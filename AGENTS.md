@@ -1,0 +1,52 @@
+# AGENTS.md
+
+Instructions for AI coding agents working in this repository.
+
+## What this repo is
+
+The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
+the shared Rust core, its bindings, the shared Flutter packages, and the
+apps. Invest is the first product. Backends live in the product repos.
+
+## Architecture rules
+
+1. **The core is the product; every UI is a thin client.** State, memory,
+   sync and domain rules live in `core/dutiva-core`. Apps render and
+   collect input; they never reimplement a rule.
+2. **The core stays portable.** No UI toolkit, platform SDK or binding
+   generator inside `dutiva-core`. Bindings are adapters in `bindings/`.
+   Anything heavy sits behind a Cargo feature so watches can leave it out.
+3. **The server writes verdicts.** Clients draft, read and record; they
+   never compute or write a verdict.
+4. **Memory records carry provenance, scope, consent and expiry.** A
+   model-proposed memory stays a draft until the person confirms it.
+   Vaults are per domain; nothing crosses between products by default.
+5. **No provider keys in any client.** Model calls go through the
+   product's server-side AI gateway and its provider chain.
+6. **Money is fixed-precision decimal**, never floating point, with one
+   conversion path.
+
+## Product non-negotiables (carried from the product repos)
+
+- **Bilingual everything.** Every user-facing string is an `{ en, fr }`
+  pair in `dutiva_l10n`. Never upgrade a hedge; EN and FR carry the same
+  hedge strength.
+- **Design tokens, not literals.** Colours, type and spacing come from
+  `dutiva_design`. Two designed themes, light and dark; verify both.
+- **No emoji** in UI, copy or product strings.
+- **Accessibility floor:** text 4.5:1, control borders 3:1, in both themes.
+- Each product's fact sheet governs its claims (`docs/FACTS.md` in
+  Invest, `docs/CANONICAL_FACTS.md` in Wellness). Invest is informational
+  tooling, not investment advice.
+
+## Versions
+
+Every tool and dependency uses its latest stable release. When adding a
+dependency, take the current stable and state why it is needed.
+
+## Before committing
+
+```bash
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+flutter analyze && flutter test   # per app/package
+```

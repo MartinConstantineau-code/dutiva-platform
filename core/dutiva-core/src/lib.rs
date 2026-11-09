@@ -1,0 +1,29 @@
+//! `dutiva-core` — the one library behind every Dutiva app and device.
+//!
+//! The core owns everything that must behave the same everywhere: the
+//! encrypted local store, the memory engine, offline-first sync, and the
+//! domain rules the client and server must compute identically. User
+//! interfaces stay thin and call into it through a binding crate:
+//! Flutter apps through `flutter_rust_bridge`, native Swift and Kotlin
+//! apps (watchOS, Wear OS, visionOS, Android XR) through `UniFFI`.
+//!
+//! Nothing here depends on a UI toolkit, a platform SDK or a binding
+//! generator; that is what keeps every device class reachable.
+
+/// The core's version, as built. Every app shows it in its "about" view
+/// and every sync request carries it, so the server can refuse a client
+/// whose data rules are older than the rows it would write.
+#[must_use]
+pub const fn version() -> &'static str {
+    env!("CARGO_PKG_VERSION")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::version;
+
+    #[test]
+    fn version_matches_the_manifest() {
+        assert_eq!(version(), env!("CARGO_PKG_VERSION"));
+    }
+}

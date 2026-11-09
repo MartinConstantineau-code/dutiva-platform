@@ -1,0 +1,26 @@
+[package]
+name = "dutiva-core"
+description = "The shared Dutiva core: store, memory, sync and domain rules for every app and device."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+# rlib for Rust callers and tests; staticlib/cdylib for the binding crates.
+crate-type = ["rlib"]
+
+[features]
+# Every device class picks only what fits it. A watch build is
+# `--no-default-features --features store,sync`.
+default = ["store", "sync", "memory"]
+store = []
+sync = ["store"]
+memory = ["store"]
+# On-device inference (embeddings, small models): phones, desktop, headsets.
+ai = ["memory"]
+
+[dependencies]
+
+[lints]
+workspace = true

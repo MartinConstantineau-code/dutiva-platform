@@ -1,0 +1,30 @@
+# Rust
+/target/
+
+# Dart / Flutter
+.dart_tool/
+.packages
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+*.iml
+.idea/
+pubspec_overrides.yaml
+
+# Secrets and local env — never committed
+.env
+.env.*
+!.env.example
+*.tmp
+*.tmp.*
+*.keystore
+*.jks
+key.properties
+local.properties
+GoogleService-Info.plist
+google-services.json
+
+# OS / editors
+.DS_Store
+Thumbs.db
+.vscode/
