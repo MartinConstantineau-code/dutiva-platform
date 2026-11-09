@@ -30,7 +30,11 @@ fn main() {
     // libtomcrypt: each source its own unit, with its internals exposed.
     let ltc_objects = base()
         .define("LTC_SOURCE", None)
-        .files(sqlcipher_src::LIBTOMCRYPT_SOURCES.iter().map(|s| src.join(s)))
+        .files(
+            sqlcipher_src::LIBTOMCRYPT_SOURCES
+                .iter()
+                .map(|s| src.join(s)),
+        )
         .compile_intermediates();
 
     // SQLCipher: the same SQLite options rusqlite's bundled-sqlcipher build
