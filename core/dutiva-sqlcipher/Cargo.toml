@@ -1,0 +1,20 @@
+[package]
+name = "dutiva-sqlcipher"
+description = "SQLCipher with the libtomcrypt crypto provider, as a static library: no OpenSSL on any platform."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+build = "build.rs"
+
+[lib]
+path = "src/lib.rs"
+
+[build-dependencies]
+cc = "1.2"
+# The SQLCipher amalgamation and libtomcrypt sources (same version rusqlite's
+# own bundled-sqlcipher build uses).
+sqlcipher-src = "=419.0.6"
+
+[lints]
+workspace = true

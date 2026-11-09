@@ -5,6 +5,7 @@ The decision behind it is [ADR-0001](docs/adr/0001-native-platform.md).
 
 ```
 core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase client (no UI, no platform SDK)
+core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for every target
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
 packages/dutiva_design/      Flutter: semantic tokens, two designed themes
@@ -12,7 +13,6 @@ packages/dutiva_l10n/        Flutter: every user-facing string as an en/fr pair
 apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook OS, Linux)
 apps/wellness/               Dutiva Wellness — later
 bindings/uniffi/             UniFFI adapter for native watch / XR clients — when wanted
-tools/                       Machine setup scripts
 docs/adr/                    Architecture decision records
 ```
 
@@ -32,18 +32,18 @@ Always the latest stable release of each tool. Verified 2026-11-09:
 | Android NDK / CMake | 30.0.16248370 / 4.1.2 |
 | cargo-ndk | 4.1.2 (Rust targets: aarch64, x86_64, armv7 Android) |
 | Java (Gradle) | Corretto 25 LTS |
-| SQLCipher | 4.19.0 (SQLite 3.53.4), via rusqlite 0.41 |
+| SQLCipher | 4.19.0 (SQLite 3.53.4) with libtomcrypt 1.18.2, via rusqlite 0.41 |
 
 ## Machine setup
 
 - **Windows:** turn on Developer Mode (Settings → System → For
-  developers). Flutter needs it to build any app with plugins.
-- **Windows, Android builds:** run `tools\setup-windows.ps1` once. SQLCipher
-  builds OpenSSL from source per Android ABI; the script gives Git's Perl
-  the modules that build needs. Known limit (ADR-0001, spike results):
-  the OpenSSL build currently works when cargo runs from **Git Bash**, not
-  from a plain Windows shell or Android Studio. The first build per ABI
-  takes about 45 minutes; later builds reuse it.
+  developers). Flutter needs it to build any app with plugins. Android
+  builds need nothing else: the encrypted store compiles from C with the
+  NDK alone (about 4 minutes per ABI the first time), from any shell or
+  Android Studio.
+- **Rust tests** run on Linux (WSL or CI). Windows is not a product target,
+  and its host build doesn't link libtomcrypt's Windows random source in
+  the right order.
 - **Linux builds:** WSL Ubuntu with `clang cmake ninja-build pkg-config
   libgtk-3-dev libsecret-1-dev`, Flutter and Rust. The keyring must have a
   login collection (`gnome-keyring-daemon --login`), as a desktop session

@@ -205,6 +205,19 @@ mod tests {
     }
 
     #[test]
+    fn the_cipher_is_sqlcipher_with_libtomcrypt() {
+        let s = Store::open_in_memory(&[2; 32]).unwrap();
+        let pragma = |p: &str| -> String {
+            s.conn
+                .query_row(&format!("PRAGMA {p}"), [], |r| r.get(0))
+                .unwrap()
+        };
+        // No OpenSSL anywhere: the provider is the bundled libtomcrypt.
+        assert_eq!(pragma("cipher_provider"), "libtomcrypt");
+        assert!(pragma("cipher_version").starts_with("4."));
+    }
+
+    #[test]
     fn migrations_are_idempotent() {
         let s = Store::open_in_memory(&[1; 32]).unwrap();
         let v: i64 = s

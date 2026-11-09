@@ -409,7 +409,7 @@ The Invest cash ledger, end to end, as far as this machine allowed.
   (server rows and the member's pending entries kept apart), an outbox
   with idempotency keys, and the sync engine against Supabase (GoTrue
   email codes, PostgREST reads with numerics cast to text, `invest-bot`
-  writes). 19 unit tests, including a lost response retried without a
+  writes). 20 unit tests, including a lost response retried without a
   double post, a refused entry kept with its reason without blocking
   the queue, offline stopping the queue in order, a token renewed
   mid-sync, and a different person signing in starting from nothing.
@@ -418,35 +418,44 @@ The Invest cash ledger, end to end, as far as this machine allowed.
 - Server: `record-cash` accepts an `opId`; migration `0026` posts each op
   once per holder. Verified on PostgreSQL 18 (replay, overdraft,
   cross-holder refusal, key scope, guards, no client grant, re-run).
-  Committed on the Invest branch `feat/record-cash-idempotency`, **not
-  deployed**.
+  Applied to the INVEST project on 2026-11-09 (recorded as `0026`) and
+  merged to Invest `main` (`d5d0d4e`).
 - `dutiva_bridge` (flutter_rust_bridge 2.13 + cargokit) and the Invest
   app: email-code sign-in, an adaptive ledger (one pane on phones, two
   from 840 px), the record form, pending and refused states, sync on
   launch, resume, pull and after each entry, en/fr, both themes.
+- **Android native libraries** for arm64-v8a (3.9 MB), armeabi-v7a
+  (3.2 MB) and x86_64 (4.2 MB), cross-compiled from a plain Windows shell:
+  the core, SQLCipher with libtomcrypt, and rustls. They depend only on
+  Android's `libc`, `libm`, `libdl` and `liblog`.
 - **Linux release build, end to end:** Flutter UI → bridge → core with
-  SQLCipher. Bundle 36 MB (Flutter engine 17 MB, Rust core with
-  SQLCipher, OpenSSL and rustls 9.1 MB, Dart code 5.9 MB). It launches,
+  SQLCipher. First measured with OpenSSL: bundle 36 MB (Flutter engine
+  17 MB, Rust core with SQLCipher, OpenSSL and rustls 9.1 MB, Dart code
+  5.9 MB); with libtomcrypt in place of OpenSSL, 31 MB and 4.6 MB. It
+  launches,
   stores its key in the system keyring and opens the encrypted book.
   WSL timings (software rendering, a fresh keyring) are not
   representative and are not recorded as results.
 
 **Found**
 
-1. **SQLCipher's vendored OpenSSL is the costliest part of the stack.**
-   It builds from source per target (about 45 minutes per Android ABI on
-   this machine, then cached) and needs a Unix-style Perl and shell. On
-   Windows it builds for Android from Git Bash (with three Perl modules
-   from `tools/setup-windows.ps1`), but not from a plain Windows
-   environment, which is where Android Studio and Gradle run: OpenSSL's
-   Makefile calls `/usr/bin/perl`. Two ways out:
-   - **SQLCipher with libtomcrypt** instead of OpenSSL. `sqlcipher-src`
-     ships it and documents the build; its CI opens files across native
-     and WebAssembly builds, so the same encrypted format would also
-     serve the future web app. `rusqlite` has no feature for it yet, so
-     it needs a small build crate of our own (or an upstream feature).
-   - **Build Android in CI on Linux** and keep OpenSSL; developers on
-     Windows build Android from Git Bash.
+1. **SQLCipher's vendored OpenSSL was the costliest part of the stack, so
+   it is gone.** It built from source per target (about 45 minutes per
+   Android ABI here) and needed a Unix-style Perl and shell, so on Windows
+   it built only from Git Bash, never from Android Studio or Gradle.
+   **Decided 2026-11-09: SQLCipher with libtomcrypt.** `core/dutiva-sqlcipher`
+   compiles SQLCipher 4.19 and libtomcrypt 1.18.2 (from `sqlcipher-src`)
+   into one static library that rusqlite links in place of a system
+   `sqlcipher`; pkg-config is switched off repo-wide so a system copy
+   can never be picked up. The libtomcrypt configuration mirrors
+   `sqlite-wasm-rs`'s SQLCipher build minus its WebAssembly-only parts,
+   and keeps the OS random source (`/dev/urandom`, `CryptGenRandom`) with
+   no clock fallback, so a failed random source fails the open. A test
+   checks `PRAGMA cipher_provider` is `libtomcrypt`. Result: Android
+   builds from a plain Windows shell in about 4 minutes per ABI, with no
+   Perl, and the libraries are less than half the size. The format is the
+   one SQLCipher's WebAssembly build uses, so it also serves the future
+   web app.
 2. **Windows needs Developer Mode** for any Flutter app with plugins.
 3. **Linux needs a keyring with a login collection.** Without one the
    key store waits; the app now says what it is waiting for.
@@ -454,10 +463,10 @@ The Invest cash ledger, end to end, as far as this machine allowed.
    cross the bridge as a plain enum plus a code, so no second code
    generator (freezed) is needed.
 
-**Not yet done:** an Android device or emulator run, iOS, a live sync
-against the Invest project (needs migration `0026` deployed and a
-signed-in holder), cold-start and memory on real hardware, and the
-UniFFI proof (2a).
+**Not yet done:** an Android device or emulator run (needs Windows
+Developer Mode for the Flutter build), iOS, a live sync against the
+Invest project (needs a signed-in holder), cold-start and memory on real
+hardware, and the UniFFI proof (2a).
 
 ## Action items
 

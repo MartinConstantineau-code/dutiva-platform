@@ -1,0 +1,5 @@
+# Repo-wide Cargo settings (machine-specific ones live in ~/.cargo/config.toml).
+[env]
+# rusqlite must link the SQLCipher that core/dutiva-sqlcipher builds, never a
+# system libsqlcipher that pkg-config might find.
+SQLCIPHER_NO_PKG_CONFIG = "1"
