@@ -25,6 +25,10 @@ apps. Invest is the first product. Backends live in the product repos.
    product's server-side AI gateway and its provider chain.
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
+7. **Every screen is adaptive.** Phone, tablet, and a resizable laptop
+   window (Googlebook OS, Chromebook, Linux desktop) are all first-class;
+   keyboard, mouse and trackpad work everywhere; nothing assumes touch.
+   Android builds ship arm64-v8a and x86_64.
 
 ## Product non-negotiables (carried from the product repos)
 

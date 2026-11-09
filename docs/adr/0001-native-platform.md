@@ -227,6 +227,7 @@ only as an iPad app), and Wear OS support is partial. So the rule is:
   | Device class | Client | Notes |
   |---|---|---|
   | Phone, tablet, Linux desktop | Flutter | the main apps |
+  | Googlebook OS laptops (and Chromebooks) | Flutter, the Android build | Android-based laptop OS on Intel, Qualcomm and MediaTek: ship arm64-v8a and x86_64, touchscreen not required, resizable windows, keyboard / mouse / trackpad first-class, adaptive layouts for large screens |
   | Apple Watch | SwiftUI (watchOS) over UniFFI | glances, quick capture, complications |
   | Wear OS | Jetpack Compose for Wear over UniFFI | tiles, quick capture |
   | Vision Pro | SwiftUI + RealityKit (visionOS) over UniFFI | windows first, volumes and spaces where they earn it |
