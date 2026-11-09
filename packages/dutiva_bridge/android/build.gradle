@@ -1,0 +1,47 @@
+// Builds the Rust crate (../rust) for every Android ABI with cargokit.
+
+group = "ca.dutiva.dutiva_bridge"
+version = "1.0"
+
+buildscript {
+    repositories {
+        google()
+        mavenCentral()
+    }
+
+    dependencies {
+        classpath("com.android.tools.build:gradle:9.1.0")
+    }
+}
+
+rootProject.allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+apply plugin: "com.android.library"
+
+android {
+    namespace = "ca.dutiva.dutiva_bridge"
+    compileSdk = 36
+
+    // Use the app's NDK (pinned in apps/*/android/app/build.gradle.kts).
+    ndkVersion = android.ndkVersion
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    defaultConfig {
+        minSdk = 24
+    }
+}
+
+apply from: "../cargokit/gradle/plugin.gradle"
+cargokit {
+    manifestDir = "../rust"
+    libname = "dutiva_bridge"
+}

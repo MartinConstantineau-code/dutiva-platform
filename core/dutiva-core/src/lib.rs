@@ -10,6 +10,28 @@
 //! Nothing here depends on a UI toolkit, a platform SDK or a binding
 //! generator; that is what keeps every device class reachable.
 
+mod error;
+pub mod money;
+
+#[cfg(feature = "store")]
+pub mod ledger;
+#[cfg(feature = "store")]
+pub mod store;
+
+#[cfg(feature = "sync")]
+pub mod api;
+#[cfg(feature = "sync")]
+pub mod remote;
+#[cfg(feature = "sync")]
+pub mod supabase;
+
+pub use error::{CoreError, Result};
+
+#[cfg(feature = "sync")]
+pub use api::{Core, SyncReport};
+#[cfg(feature = "store")]
+pub use ledger::{AccountView, CashKind, EntryView};
+
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client
 /// whose data rules are older than the rows it would write.

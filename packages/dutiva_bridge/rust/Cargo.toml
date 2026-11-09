@@ -1,0 +1,18 @@
+[package]
+name = "dutiva_bridge"
+description = "flutter_rust_bridge adapter: exposes dutiva-core to the Flutter apps."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+crate-type = ["cdylib", "staticlib"]
+
+[dependencies]
+dutiva-core = { path = "../../../core/dutiva-core" }
+# Pinned exactly: the Dart package must match the Rust crate's version.
+flutter_rust_bridge = "=2.13.0"
+
+[lints.rust]
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(frb_expand)'] }

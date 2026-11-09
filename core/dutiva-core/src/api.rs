@@ -1,0 +1,513 @@
+//! The core's public face: the one object every app and binding holds.
+//!
+//! Every method is synchronous and thread-safe; bindings run them off the
+//! UI thread. The database lock is never held across a network call, so
+//! reads stay instant while a sync is in flight.
+
+use std::path::Path;
+use std::sync::{Mutex, MutexGuard};
+
+use time::OffsetDateTime;
+
+use crate::error::{CoreError, Result};
+use crate::ledger::{AccountView, CashKind, EntryView};
+use crate::remote::{Remote, Session};
+use crate::store::Store;
+
+const SESSION_KEY: &str = "session";
+const OWNER_KEY: &str = "owner_user_id";
+const LAST_SYNC_KEY: &str = "last_sync_at";
+/// Renew the access token this many seconds before it expires.
+const REFRESH_MARGIN_S: i64 = 120;
+/// How much ledger history a device keeps.
+const EVENTS_KEPT: u32 = 500;
+
+/// What a sync did.
+#[derive(Debug, Clone, Default, PartialEq, Eq, serde::Serialize)]
+pub struct SyncReport {
+    /// Queued entries the server confirmed.
+    pub pushed: u32,
+    /// Queued entries the server refused (kept, with the reason, until dismissed).
+    pub rejected: u32,
+    /// Accounts now on the device.
+    pub accounts: u32,
+    /// Ledger rows now on the device.
+    pub events: u32,
+}
+
+/// The Dutiva core for one product on one device.
+pub struct Core {
+    store: Mutex<Store>,
+    remote: Box<dyn Remote>,
+}
+
+impl Core {
+    /// Opens the encrypted database and binds a backend.
+    ///
+    /// # Errors
+    /// [`CoreError::StoreLocked`] for a wrong key; any store failure.
+    pub fn open(db_path: &Path, key: &[u8; 32], remote: Box<dyn Remote>) -> Result<Self> {
+        Ok(Self {
+            store: Mutex::new(Store::open(db_path, key)?),
+            remote,
+        })
+    }
+
+    /// [`Core::open`] against a Supabase project.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "sync")]
+    pub fn open_supabase(
+        db_path: &Path,
+        key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::new(url, anon_key)),
+        )
+    }
+
+    #[cfg(test)]
+    fn in_memory(remote: Box<dyn Remote>) -> Self {
+        Self {
+            store: Mutex::new(Store::open_in_memory(&[9; 32]).unwrap()),
+            remote,
+        }
+    }
+
+    fn db(&self) -> MutexGuard<'_, Store> {
+        // A panic mid-write rolled its transaction back; the data is sound.
+        self.store
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+    }
+
+    // ── auth ──────────────────────────────────────────────────────────
+
+    /// Emails a sign-in code.
+    ///
+    /// # Errors
+    /// [`CoreError::Offline`], [`CoreError::Rejected`] (e.g. `rate_limited`).
+    pub fn request_code(&self, email: &str) -> Result<()> {
+        self.remote.request_code(email.trim())
+    }
+
+    /// Signs in with the emailed code. A different person signing in on
+    /// this device starts from an empty database.
+    ///
+    /// # Errors
+    /// [`CoreError::Rejected`] for a wrong or expired code.
+    pub fn verify_code(&self, email: &str, code: &str) -> Result<()> {
+        let session = self.remote.verify_code(email.trim(), code)?;
+        let db = self.db();
+        if db
+            .meta_get(OWNER_KEY)?
+            .is_some_and(|owner| owner != session.user_id)
+        {
+            db.wipe()?;
+        }
+        db.meta_set(OWNER_KEY, Some(&session.user_id))?;
+        save_session(&db, Some(&session))
+    }
+
+    /// The signed-in email, if any. Works offline.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(load_session(&self.db())?.map(|s| s.email))
+    }
+
+    /// Signs out and erases everything this device holds for the member,
+    /// including entries not yet synced.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn sign_out(&self) -> Result<()> {
+        self.db().wipe()
+    }
+
+    // ── ledger ────────────────────────────────────────────────────────
+
+    /// Accounts with synced and projected balances.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn accounts(&self) -> Result<Vec<AccountView>> {
+        self.db().accounts()
+    }
+
+    /// One account's ledger, newest first.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn entries(&self, account_id: &str) -> Result<Vec<EntryView>> {
+        self.db().entries(account_id, EVENTS_KEPT)
+    }
+
+    /// Records a deposit or withdrawal; it is pending until the next sync.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidAmount`], [`CoreError::Overdraft`], [`CoreError::AccountNotFound`].
+    pub fn record_cash(
+        &self,
+        account_id: &str,
+        kind: CashKind,
+        amount: &str,
+        note: Option<&str>,
+    ) -> Result<String> {
+        self.db().record_cash(account_id, kind, amount, note)
+    }
+
+    /// Clears a refused entry after the member has seen why.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn dismiss_rejected(&self, op_id: &str) -> Result<()> {
+        self.db().dismiss_rejected(op_id)
+    }
+
+    /// RFC 3339 time of the last complete sync, if any.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn last_sync_at(&self) -> Result<Option<String>> {
+        self.db().meta_get(LAST_SYNC_KEY)
+    }
+
+    // ── sync ──────────────────────────────────────────────────────────
+
+    /// Sends queued entries in order, then refreshes the device's copy of
+    /// the book. Stops at the first entry that cannot be delivered, so
+    /// entries always reach the server in the order the member made them.
+    ///
+    /// # Errors
+    /// [`CoreError::SignedOut`] (the member must sign in again; nothing is
+    /// lost), [`CoreError::Offline`] / [`CoreError::Server`] (queued entries
+    /// stay queued and are retried with the same ids).
+    pub fn sync(&self) -> Result<SyncReport> {
+        let mut report = SyncReport::default();
+        let mut session = self.fresh_session()?;
+
+        // Bound first: a temporary guard in the `for` header would hold the
+        // lock for the whole loop and deadlock on the first confirmation.
+        let ops = self.db().pending_ops()?;
+        for op in ops {
+            let sent = match self.remote.record_cash(&session.access_token, &op) {
+                Err(CoreError::SignedOut) => {
+                    session = self.renew(&session)?;
+                    self.remote.record_cash(&session.access_token, &op)
+                }
+                other => other,
+            };
+            let db = self.db();
+            match sent {
+                Ok(()) => {
+                    db.op_confirmed(&op.op_id)?;
+                    report.pushed += 1;
+                }
+                Err(CoreError::Rejected(code)) => {
+                    db.op_rejected(&op.op_id, &code)?;
+                    report.rejected += 1;
+                }
+                Err(e) => {
+                    db.op_attempted(&op.op_id)?;
+                    return Err(e);
+                }
+            }
+        }
+
+        let accounts = self.remote.fetch_accounts(&session.access_token)?;
+        let events = self
+            .remote
+            .fetch_cash_events(&session.access_token, EVENTS_KEPT)?;
+        let mut db = self.db();
+        db.replace_server_rows(&accounts, &events)?;
+        db.meta_set(LAST_SYNC_KEY, Some(&now_rfc3339()))?;
+        report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
+        report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
+        Ok(report)
+    }
+
+    fn fresh_session(&self) -> Result<Session> {
+        let session = load_session(&self.db())?.ok_or(CoreError::SignedOut)?;
+        if session.expires_at - REFRESH_MARGIN_S > OffsetDateTime::now_utc().unix_timestamp() {
+            return Ok(session);
+        }
+        self.renew(&session)
+    }
+
+    fn renew(&self, session: &Session) -> Result<Session> {
+        match self.remote.refresh(&session.refresh_token) {
+            Ok(next) => {
+                save_session(&self.db(), Some(&next))?;
+                Ok(next)
+            }
+            Err(CoreError::SignedOut) => {
+                // Keep the book and the queue: signing back in resumes them.
+                save_session(&self.db(), None)?;
+                Err(CoreError::SignedOut)
+            }
+            Err(e) => Err(e),
+        }
+    }
+}
+
+fn load_session(db: &Store) -> Result<Option<Session>> {
+    db.meta_get(SESSION_KEY)?
+        .map(|s| serde_json::from_str(&s).map_err(|_| CoreError::Store("bad_session".into())))
+        .transpose()
+}
+
+fn save_session(db: &Store, session: Option<&Session>) -> Result<()> {
+    let json = session
+        .map(serde_json::to_string)
+        .transpose()
+        .map_err(|_| CoreError::Store("bad_session".into()))?;
+    db.meta_set(SESSION_KEY, json.as_deref())
+}
+
+fn now_rfc3339() -> String {
+    OffsetDateTime::now_utc()
+        .format(&time::format_description::well_known::Rfc3339)
+        .unwrap_or_default()
+}
+
+#[cfg(test)]
+mod tests {
+    use std::collections::{HashSet, VecDeque};
+    use std::sync::{Arc, Mutex};
+
+    use super::*;
+    use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
+    use crate::money::{parse_server_decimal, to_wire};
+
+    /// A server that keeps a real balance, applies each op id once, and
+    /// can be told to fail the next calls in scripted ways.
+    #[derive(Default)]
+    struct Fake {
+        balance: Mutex<String>,
+        applied: Mutex<HashSet<String>>,
+        events: Mutex<Vec<ServerCashEvent>>,
+        /// Next `record_cash` outcomes; `None` = behave normally.
+        script: Mutex<VecDeque<Option<CoreError>>>,
+        /// Apply the op but then report Offline (the response was lost).
+        lose_next_response: Mutex<bool>,
+        token: Mutex<String>,
+        refreshes: Mutex<u32>,
+    }
+
+    impl Fake {
+        fn new() -> Arc<Self> {
+            let f = Self::default();
+            *f.balance.lock().unwrap() = "100".into();
+            *f.token.lock().unwrap() = "t1".into();
+            Arc::new(f)
+        }
+    }
+
+    struct Shared(Arc<Fake>);
+
+    impl Remote for Shared {
+        fn request_code(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn verify_code(&self, email: &str, code: &str) -> Result<Session> {
+            if code != "123456" {
+                return Err(CoreError::Rejected("otp_expired".into()));
+            }
+            Ok(Session {
+                access_token: self.0.token.lock().unwrap().clone(),
+                refresh_token: "r".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: if email.starts_with("other") {
+                    "u2".into()
+                } else {
+                    "u1".into()
+                },
+                email: email.into(),
+            })
+        }
+        fn refresh(&self, _: &str) -> Result<Session> {
+            *self.0.refreshes.lock().unwrap() += 1;
+            *self.0.token.lock().unwrap() = "t2".into();
+            Ok(Session {
+                access_token: "t2".into(),
+                refresh_token: "r2".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: "u1".into(),
+                email: "m@example.ca".into(),
+            })
+        }
+        fn record_cash(&self, token: &str, op: &PendingCash) -> Result<()> {
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            if let Some(Some(e)) = self.0.script.lock().unwrap().pop_front() {
+                return Err(e);
+            }
+            if self.0.applied.lock().unwrap().insert(op.op_id.clone()) {
+                let mut bal = self.0.balance.lock().unwrap();
+                let amt = parse_server_decimal(&op.amount)?;
+                let next = parse_server_decimal(&bal)?
+                    + if op.kind == CashKind::Withdrawal {
+                        -amt
+                    } else {
+                        amt
+                    };
+                *bal = to_wire(next);
+                self.0.events.lock().unwrap().insert(
+                    0,
+                    ServerCashEvent {
+                        id: format!("srv-{}", op.op_id),
+                        account_id: op.account_id.clone(),
+                        kind: op.kind.as_str().into(),
+                        amount: op.amount.clone(),
+                        currency: "CAD".into(),
+                        balance_after: bal.clone(),
+                        note: op.note.clone(),
+                        created_at: "2026-11-08T12:00:00Z".into(),
+                    },
+                );
+            }
+            let mut lose = self.0.lose_next_response.lock().unwrap();
+            if *lose {
+                *lose = false;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<ServerAccount>> {
+            Ok(vec![ServerAccount {
+                id: "a1".into(),
+                name: "TFSA".into(),
+                kind: "external".into(),
+                base_currency: "CAD".into(),
+                cash_balance: self.0.balance.lock().unwrap().clone(),
+                status: "active".into(),
+            }])
+        }
+        fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
+            Ok(self.0.events.lock().unwrap().clone())
+        }
+    }
+
+    fn signed_in() -> (Core, Arc<Fake>) {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        (core, fake)
+    }
+
+    #[test]
+    fn an_offline_deposit_reaches_the_server_once() {
+        let (core, fake) = signed_in();
+        core.record_cash("a1", CashKind::Deposit, "50", None)
+            .unwrap();
+        assert_eq!(core.accounts().unwrap()[0].projected_balance, "150.00");
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "100.00");
+
+        let r = core.sync().unwrap();
+        assert_eq!((r.pushed, r.rejected), (1, 0));
+        let a = &core.accounts().unwrap()[0];
+        assert_eq!((a.synced_balance.as_str(), a.pending_count), ("150.00", 0));
+        assert_eq!(fake.applied.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_lost_response_is_retried_with_the_same_id_and_not_double_posted() {
+        let (core, fake) = signed_in();
+        core.record_cash("a1", CashKind::Deposit, "50", None)
+            .unwrap();
+        *fake.lose_next_response.lock().unwrap() = true;
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        // Still pending on the device, though the server applied it.
+        assert_eq!(core.accounts().unwrap()[0].pending_count, 1);
+        core.sync().unwrap();
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+        assert_eq!(fake.events.lock().unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_refused_entry_is_kept_with_its_reason_and_does_not_block_the_rest() {
+        let (core, fake) = signed_in();
+        let bad = core
+            .record_cash("a1", CashKind::Deposit, "10", None)
+            .unwrap();
+        core.record_cash("a1", CashKind::Deposit, "20", None)
+            .unwrap();
+        fake.script
+            .lock()
+            .unwrap()
+            .push_back(Some(CoreError::Rejected("account_not_found".into())));
+        let r = core.sync().unwrap();
+        assert_eq!((r.pushed, r.rejected), (1, 1));
+        let entries = core.entries("a1").unwrap();
+        let refused = entries.iter().find(|e| e.id == bad).unwrap();
+        assert_eq!(
+            (refused.state.as_str(), refused.error.as_deref()),
+            ("rejected", Some("account_not_found"))
+        );
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "120.00");
+    }
+
+    #[test]
+    fn offline_stops_the_queue_in_order() {
+        let (core, fake) = signed_in();
+        core.record_cash("a1", CashKind::Deposit, "10", None)
+            .unwrap();
+        core.record_cash("a1", CashKind::Withdrawal, "105", None)
+            .unwrap();
+        fake.script
+            .lock()
+            .unwrap()
+            .push_back(Some(CoreError::Offline));
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        assert!(fake.applied.lock().unwrap().is_empty());
+        let r = core.sync().unwrap();
+        assert_eq!(r.pushed, 2);
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "5.00");
+    }
+
+    #[test]
+    fn an_expired_token_is_renewed_mid_sync() {
+        let (core, fake) = signed_in();
+        *fake.token.lock().unwrap() = "rotated".into();
+        core.record_cash("a1", CashKind::Deposit, "1", None)
+            .unwrap();
+        // record_cash says SignedOut → refresh → retry with t2.
+        core.sync().unwrap();
+        assert_eq!(*fake.refreshes.lock().unwrap(), 1);
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "101.00");
+    }
+
+    #[test]
+    fn another_person_signing_in_starts_from_nothing() {
+        let (core, _) = signed_in();
+        core.record_cash("a1", CashKind::Deposit, "5", None)
+            .unwrap();
+        core.verify_code("other@example.ca", "123456").unwrap();
+        assert_eq!(core.accounts().unwrap(), vec![]);
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("other@example.ca")
+        );
+    }
+
+    #[test]
+    fn a_wrong_code_signs_nobody_in() {
+        let fake = Fake::new();
+        let core = Core::in_memory(Box::new(Shared(fake)));
+        assert!(matches!(
+            core.verify_code("m@example.ca", "000000"),
+            Err(CoreError::Rejected(_))
+        ));
+        assert!(core.signed_in_email().unwrap().is_none());
+        assert!(matches!(core.sync(), Err(CoreError::SignedOut)));
+    }
+}

@@ -1,0 +1,49 @@
+//! One error type for every caller of the core. Each variant is something a
+//! UI can act on; none of them carries a secret, a token or a row's content.
+
+/// Everything the core can fail with.
+#[derive(Debug, thiserror::Error)]
+pub enum CoreError {
+    /// The amount is not a positive number with at most two decimals.
+    #[error("invalid_amount")]
+    InvalidAmount,
+    /// A withdrawal larger than the account's balance (including pending moves).
+    #[error("overdraft")]
+    Overdraft,
+    /// The account is not in this device's copy of the book.
+    #[error("account_not_found")]
+    AccountNotFound,
+    /// The database key is wrong, or the file is not a Dutiva database.
+    #[error("store_locked")]
+    StoreLocked,
+    /// Any other local database failure.
+    #[error("store: {0}")]
+    Store(String),
+    /// No signed-in session, or it expired and could not be refreshed.
+    #[error("signed_out")]
+    SignedOut,
+    /// The server could not be reached; queued work stays queued.
+    #[error("offline")]
+    Offline,
+    /// The server refused the request with a stable error code.
+    #[error("rejected: {0}")]
+    Rejected(String),
+    /// The server answered with something the core does not understand.
+    #[error("server: {0}")]
+    Server(String),
+}
+
+/// Shorthand for core results.
+pub type Result<T> = std::result::Result<T, CoreError>;
+
+#[cfg(feature = "store")]
+impl From<rusqlite::Error> for CoreError {
+    fn from(e: rusqlite::Error) -> Self {
+        if let rusqlite::Error::SqliteFailure(f, _) = &e
+            && f.code == rusqlite::ErrorCode::NotADatabase
+        {
+            return Self::StoreLocked;
+        }
+        Self::Store(e.to_string())
+    }
+}

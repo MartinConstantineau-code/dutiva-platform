@@ -398,6 +398,67 @@ time to do it.
    frozen, maintained, or retired per product once the native app
    reaches parity.
 
+## Spike results (2026-11-09, in progress)
+
+The Invest cash ledger, end to end, as far as this machine allowed.
+
+**Built and verified**
+
+- `dutiva-core`: fixed-precision money, a SQLCipher store (raw 256-bit
+  key; a wrong key does not open it; no plaintext on disk), the ledger
+  (server rows and the member's pending entries kept apart), an outbox
+  with idempotency keys, and the sync engine against Supabase (GoTrue
+  email codes, PostgREST reads with numerics cast to text, `invest-bot`
+  writes). 19 unit tests, including a lost response retried without a
+  double post, a refused entry kept with its reason without blocking
+  the queue, offline stopping the queue in order, a token renewed
+  mid-sync, and a different person signing in starting from nothing.
+  Clippy pedantic clean. The watch build (`--no-default-features`)
+  compiles.
+- Server: `record-cash` accepts an `opId`; migration `0026` posts each op
+  once per holder. Verified on PostgreSQL 18 (replay, overdraft,
+  cross-holder refusal, key scope, guards, no client grant, re-run).
+  Committed on the Invest branch `feat/record-cash-idempotency`, **not
+  deployed**.
+- `dutiva_bridge` (flutter_rust_bridge 2.13 + cargokit) and the Invest
+  app: email-code sign-in, an adaptive ledger (one pane on phones, two
+  from 840 px), the record form, pending and refused states, sync on
+  launch, resume, pull and after each entry, en/fr, both themes.
+- **Linux release build, end to end:** Flutter UI → bridge → core with
+  SQLCipher. Bundle 36 MB (Flutter engine 17 MB, Rust core with
+  SQLCipher, OpenSSL and rustls 9.1 MB, Dart code 5.9 MB). It launches,
+  stores its key in the system keyring and opens the encrypted book.
+  WSL timings (software rendering, a fresh keyring) are not
+  representative and are not recorded as results.
+
+**Found**
+
+1. **SQLCipher's vendored OpenSSL is the costliest part of the stack.**
+   It builds from source per target (about 45 minutes per Android ABI on
+   this machine, then cached) and needs a Unix-style Perl and shell. On
+   Windows it builds for Android from Git Bash (with three Perl modules
+   from `tools/setup-windows.ps1`), but not from a plain Windows
+   environment, which is where Android Studio and Gradle run: OpenSSL's
+   Makefile calls `/usr/bin/perl`. Two ways out:
+   - **SQLCipher with libtomcrypt** instead of OpenSSL. `sqlcipher-src`
+     ships it and documents the build; its CI opens files across native
+     and WebAssembly builds, so the same encrypted format would also
+     serve the future web app. `rusqlite` has no feature for it yet, so
+     it needs a small build crate of our own (or an upstream feature).
+   - **Build Android in CI on Linux** and keep OpenSSL; developers on
+     Windows build Android from Git Bash.
+2. **Windows needs Developer Mode** for any Flutter app with plugins.
+3. **Linux needs a keyring with a login collection.** Without one the
+   key store waits; the app now says what it is waiting for.
+4. `sync` is reserved in Dart; the binding is `sync_()`. Error types
+   cross the bridge as a plain enum plus a code, so no second code
+   generator (freezed) is needed.
+
+**Not yet done:** an Android device or emulator run, iOS, a live sync
+against the Invest project (needs migration `0026` deployed and a
+signed-in holder), cold-start and memory on real hardware, and the
+UniFFI proof (2a).
+
 ## Action items
 
 1. [x] Create the `dutiva-platform` repo and move this file there as

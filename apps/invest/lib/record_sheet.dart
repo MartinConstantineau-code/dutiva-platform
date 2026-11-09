@@ -1,0 +1,139 @@
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+
+import 'book.dart';
+import 'failures.dart';
+import 'format.dart';
+import 'strings.dart';
+
+/// Opens the record form: a bottom sheet on phones, a dialog on wide windows.
+Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
+  final form = _RecordForm(book: book, account: account);
+  if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
+    return showDialog(
+      context: context,
+      builder: (_) => Dialog(
+        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 440), child: form),
+      ),
+    );
+  }
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+      child: form,
+    ),
+  );
+}
+
+class _RecordForm extends StatefulWidget {
+  const _RecordForm({required this.book, required this.account});
+  final Book book;
+  final Account account;
+
+  @override
+  State<_RecordForm> createState() => _RecordFormState();
+}
+
+class _RecordFormState extends State<_RecordForm> {
+  final _amount = TextEditingController();
+  final _note = TextEditingController();
+  CashMove _kind = CashMove.deposit;
+  bool _busy = false;
+  Msg? _error;
+
+  @override
+  void dispose() {
+    _amount.dispose();
+    _note.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      final note = _note.text.trim();
+      await widget.book.record(widget.account.id, _kind, _amount.text, note.isEmpty ? null : note);
+      if (mounted) Navigator.of(context).pop();
+    } on Failure catch (f) {
+      setState(() => _error = failureMessage(f));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final a = widget.account;
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.t(S.record), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Space.xs),
+            Text(
+              '${a.name} · ${formatMoney(a.projectedBalance, a.currency, french: context.isFrench)}',
+              style: TextStyle(color: t.text2, fontFeatures: moneyFigures),
+            ),
+            const SizedBox(height: Space.lg),
+            SegmentedButton<CashMove>(
+              segments: [
+                ButtonSegment(value: CashMove.deposit, label: Text(context.t(S.deposit))),
+                ButtonSegment(value: CashMove.withdrawal, label: Text(context.t(S.withdrawal))),
+              ],
+              selected: {_kind},
+              onSelectionChanged: _busy ? null : (s) => setState(() => _kind = s.first),
+              showSelectedIcon: false,
+            ),
+            const SizedBox(height: Space.lg),
+            TextField(
+              controller: _amount,
+              enabled: !_busy,
+              autofocus: true,
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              textInputAction: TextInputAction.next,
+              style: const TextStyle(fontSize: 22, fontFeatures: moneyFigures),
+              decoration: InputDecoration(labelText: context.t(S.amount), suffixText: a.currency),
+            ),
+            const SizedBox(height: Space.md),
+            TextField(
+              controller: _note,
+              enabled: !_busy,
+              maxLength: 200,
+              textInputAction: TextInputAction.done,
+              onSubmitted: (_) => _busy ? null : _save(),
+              decoration: InputDecoration(labelText: context.t(S.note)),
+            ),
+            if (_error != null) ...[
+              Text(context.t(_error!), style: TextStyle(color: t.neg)),
+              const SizedBox(height: Space.md),
+            ],
+            const SizedBox(height: Space.sm),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  onPressed: _busy ? null : () => Navigator.of(context).pop(),
+                  child: Text(context.t(S.cancel)),
+                ),
+                const SizedBox(width: Space.sm),
+                FilledButton(onPressed: _busy ? null : _save, child: Text(context.t(S.save))),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

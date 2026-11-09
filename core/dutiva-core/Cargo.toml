@@ -7,20 +7,32 @@ license.workspace = true
 publish.workspace = true
 
 [lib]
-# rlib for Rust callers and tests; staticlib/cdylib for the binding crates.
+# rlib for Rust callers and tests; the binding crates build the native libraries.
 crate-type = ["rlib"]
 
 [features]
 # Every device class picks only what fits it. A watch build is
-# `--no-default-features --features store,sync`.
+# `--no-default-features --features store,sync`. Each feature pulls in
+# only the libraries it needs.
 default = ["store", "sync", "memory"]
-store = []
-sync = ["store"]
+# Encrypted on-device database (SQLCipher).
+store = ["dep:rusqlite"]
+# Supabase auth + offline-first sync over HTTPS.
+sync = ["store", "dep:ureq"]
+# The memory engine (next).
 memory = ["store"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 
 [dependencies]
+rust_decimal = { version = "1.43.0", default-features = false, features = ["std"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.154"
+thiserror = "2.0.21"
+time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
+uuid = { version = "1.29.2", features = ["v4", "serde"] }
+rusqlite = { version = "0.41.1", features = ["bundled-sqlcipher-vendored-openssl"], optional = true }
+ureq = { version = "3.5.1", features = ["json"], optional = true }
 
 [lints]
 workspace = true

@@ -1,16 +1,190 @@
-import 'package:flutter/material.dart';
+import 'dart:async';
+import 'dart:math';
+import 'dart:typed_data';
 
-void main() {
-  runApp(const MainApp());
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
+
+import 'book.dart';
+import 'failures.dart';
+import 'ledger_screen.dart';
+import 'sign_in.dart';
+import 'strings.dart';
+
+/// Supabase project settings come from the build, never from source:
+/// `flutter run --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…`
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+const _keyName = 'dutiva.invest.db_key.v1';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await RustLib.init();
+  runApp(InvestApp(boot: _boot()));
 }
 
-class MainApp extends StatelessWidget {
-  const MainApp({super.key});
+/// Opens the encrypted book. The 32-byte key is created once per install
+/// and lives only in the platform's secure store (Keychain, Keystore,
+/// libsecret); losing it means a fresh sync, never lost server data.
+Future<Book> _boot() async {
+  if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
+  const storage = FlutterSecureStorage();
+  var hex = await storage.read(key: _keyName);
+  if (hex == null || hex.length != 64) {
+    final rng = Random.secure();
+    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    await storage.write(key: _keyName, value: hex);
+  }
+  final key = Uint8List.fromList(
+    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
+  );
+  final dir = await getApplicationSupportDirectory();
+  final core = await DutivaCore.open(
+    dbPath: '${dir.path}/invest.db',
+    key: key,
+    supabaseUrl: _supabaseUrl,
+    anonKey: _anonKey,
+  );
+  final book = Book(core);
+  await book.load();
+  return book;
+}
+
+class _NotConfigured implements Exception {
+  const _NotConfigured();
+}
+
+class InvestApp extends StatelessWidget {
+  const InvestApp({super.key, required this.boot});
+  final Future<Book> boot;
 
   @override
   Widget build(BuildContext context) {
-    return const MaterialApp(
-      home: Scaffold(body: Center(child: Text('Hello World!'))),
+    return MaterialApp(
+      onGenerateTitle: (c) => c.t(S.appName),
+      debugShowCheckedModeBanner: false,
+      theme: dutivaTheme(DutivaTokens.light, Brightness.light),
+      darkTheme: dutivaTheme(DutivaTokens.dark, Brightness.dark),
+      themeMode: ThemeMode.system,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      localeResolutionCallback: (locale, supported) =>
+          locale?.languageCode == 'fr' ? supported.last : supported.first,
+      home: FutureBuilder<Book>(
+        future: boot,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            // The failure's type and message only: never keys or book data.
+            debugPrint('invest: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+            return _BootError(error: snap.error!);
+          }
+          if (!snap.hasData) return const _Opening();
+          return _Root(book: snap.data!);
+        },
+      ),
+    );
+  }
+}
+
+/// Signed in → ledger; signed out → sign-in. Syncs when the app returns
+/// to the foreground.
+class _Root extends StatefulWidget {
+  const _Root({required this.book});
+  final Book book;
+
+  @override
+  State<_Root> createState() => _RootState();
+}
+
+class _RootState extends State<_Root> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.book.sync()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.book,
+      builder: (context, _) =>
+          widget.book.signedIn ? LedgerScreen(book: widget.book) : SignInScreen(book: widget.book),
+    );
+  }
+}
+
+/// Blank for the usual few milliseconds; if opening takes longer (the
+/// platform key store waiting for the person to unlock it), says so.
+class _Opening extends StatefulWidget {
+  const _Opening();
+
+  @override
+  State<_Opening> createState() => _OpeningState();
+}
+
+class _OpeningState extends State<_Opening> {
+  bool _slow = false;
+  late final Timer _timer = Timer(const Duration(seconds: 2), () => setState(() => _slow = true));
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      body: Center(
+        child: _slow
+            ? Padding(
+                padding: const EdgeInsets.all(Space.xl),
+                child: Text(context.t(S.opening), textAlign: TextAlign.center),
+              )
+            : const SizedBox.shrink(),
+      ),
+    );
+  }
+}
+
+class _BootError extends StatelessWidget {
+  const _BootError({required this.error});
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    final msg = switch (error) {
+      _NotConfigured() => S.errConfig,
+      Failure f => failureMessage(f),
+      _ => S.errStore,
+    };
+    return Scaffold(
+      body: Center(
+        child: Padding(
+          padding: const EdgeInsets.all(Space.xl),
+          child: Text(context.t(msg), textAlign: TextAlign.center),
+        ),
+      ),
     );
   }
 }

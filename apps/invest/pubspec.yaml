@@ -9,8 +9,19 @@ environment:
   sdk: ^3.13.7
 
 dependencies:
+  dutiva_bridge:
+    path: ../../packages/dutiva_bridge
+  dutiva_design:
+    path: ../../packages/dutiva_design
+  dutiva_l10n:
+    path: ../../packages/dutiva_l10n
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  flutter_secure_storage: ^11.2.0
+  lucide_icons_flutter: ^4.0.2
+  path_provider: ^2.1.6
 
 dev_dependencies:
   flutter_test:
