@@ -1,0 +1,3 @@
+# Repo-root Dart files (tool/). Apps and packages carry their own.
+formatter:
+  page_width: 100

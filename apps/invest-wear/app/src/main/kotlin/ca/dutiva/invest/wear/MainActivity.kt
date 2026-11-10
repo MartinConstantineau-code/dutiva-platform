@@ -17,6 +17,7 @@ import androidx.wear.compose.foundation.lazy.ScalingLazyListScope
 import androidx.wear.compose.foundation.lazy.rememberScalingLazyListState
 import androidx.wear.compose.material3.AppScaffold
 import androidx.wear.compose.material3.Button
+import androidx.wear.compose.material3.ColorScheme
 import androidx.wear.compose.material3.FilledTonalButton
 import androidx.wear.compose.material3.ListHeader
 import androidx.wear.compose.material3.MaterialTheme
@@ -29,6 +30,7 @@ import androidx.wear.compose.navigation.composable
 import androidx.wear.compose.navigation.rememberSwipeDismissableNavController
 import ca.dutiva.core.CashMove
 import ca.dutiva.core.coreVersion
+import ca.dutiva.design.DutivaTokens
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -41,7 +43,7 @@ class MainActivity : ComponentActivity() {
 fun InvestWearApp(model: BookViewModel = viewModel()) {
     val state by model.state.collectAsStateWithLifecycle()
     val nav = rememberSwipeDismissableNavController()
-    MaterialTheme {
+    MaterialTheme(colorScheme = investColors) {
         AppScaffold {
             SwipeDismissableNavHost(navController = nav, startDestination = "home") {
                 composable("home") {
@@ -55,6 +57,28 @@ fun InvestWearApp(model: BookViewModel = viewModel()) {
         }
     }
 }
+
+/** Watch faces are dark: the signature theme, from the shared tokens. */
+private val investColors =
+    DutivaTokens.dark.let { t ->
+        ColorScheme(
+            primary = t.signal,
+            onPrimary = t.onFill,
+            secondary = t.info,
+            onSecondary = t.onFill,
+            background = t.void,
+            onBackground = t.text1,
+            surfaceContainerLow = t.floor,
+            surfaceContainer = t.panel,
+            surfaceContainerHigh = t.raised,
+            onSurface = t.text1,
+            onSurfaceVariant = t.text2,
+            outline = t.lineStrong,
+            outlineVariant = t.line,
+            error = t.neg,
+            onError = t.onFill,
+        )
+    }
 
 @Composable
 private fun french(): Boolean = LocalConfiguration.current.locales[0].language == "fr"

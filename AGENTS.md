@@ -8,6 +8,18 @@ The native Dutiva platform ([ADR-0001](docs/adr/0001-native-platform.md)):
 the shared Rust core, its bindings, the shared Flutter packages, and the
 apps. Invest is the first product. Backends live in the product repos.
 
+## Docs
+
+- `docs/wiki/` is the engineering wiki (`Home.md` indexes it): how the
+  core, store, sync, bindings, apps, design system and i18n actually
+  work. Keep it in sync with the code, in the same commit: a wrong fact
+  there is a defect.
+- `docs/adr/` holds the decisions. A change that departs from an ADR
+  amends it or adds a new one.
+- `dart run tool/check_docs.dart` guards links, the wiki index, the
+  binding parity rule, and that every core module and error kind is
+  documented.
+
 ## Architecture rules
 
 1. **The core is the product; every UI is a thin client.** State, memory,
@@ -33,10 +45,18 @@ apps. Invest is the first product. Backends live in the product repos.
 ## Product non-negotiables (carried from the product repos)
 
 - **Bilingual everything.** Every user-facing string is an `{ en, fr }`
-  pair in `dutiva_l10n`. Never upgrade a hedge; EN and FR carry the same
-  hedge strength.
-- **Design tokens, not literals.** Colours, type and spacing come from
-  `dutiva_design`. Two designed themes, light and dark; verify both.
+  pair (`Msg`). Never upgrade a hedge; EN and FR carry the same hedge
+  strength. Where the product's web catalogue already says it, use the
+  ported string (`package:dutiva_l10n/invest.dart`); mark new French
+  `[FR self-authored]`. Follow the product's vocabulary (Invest:
+  "portfolio", never "book"); the tests enforce it.
+- **Design tokens, not literals.** Colours, type, radii, spacing and
+  motion come from `dutiva_design`, generated from
+  `packages/dutiva_design/tokens/*.json` by `tool/gen_tokens.dart`. Edit
+  the JSON, never a generated file. Two designed themes, light and dark;
+  verify both. A status's colour comes from `tokens.status(...)`.
+- **Money is never a bare `$`:** format it with `formatMoney`
+  (`CA$1,234.50`, `1 234,50 $ CA`).
 - **No emoji** in UI, copy or product strings.
 - **Accessibility floor:** text 4.5:1, control borders 3:1, in both themes.
 - Each product's fact sheet governs its claims (`docs/FACTS.md` in
@@ -54,6 +74,8 @@ dependency, take the current stable and state why it is needed.
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
+dart run tool/check_docs.dart     # from the repo root
+dart run tool/gen_tokens.dart --check
 ```
 
 ## Two binding surfaces

@@ -1,7 +1,7 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_invest/book.dart';
-import 'package:dutiva_invest/format.dart';
 import 'package:dutiva_invest/ledger_screen.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/main.dart';
 import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/strings.dart';
@@ -63,8 +63,21 @@ void main() {
     testWidgets('totals cash per currency, in English', (tester) async {
       await pumpApp(tester);
       expect(find.text(S.totalCash.en), findsOneWidget);
-      expect(find.text(r'$1,250.00'), findsOneWidget);
-      expect(find.text(r'2 accounts · $1,300.00 after 1 pending'), findsOneWidget);
+      // Never a bare dollar sign: CAD reads CA$.
+      expect(find.text(r'CA$1,250.00'), findsOneWidget);
+      expect(find.text(r'2 accounts · CA$1,300.00 after 1 pending'), findsOneWidget);
+    });
+
+    testWidgets('the standing disclaimer shows on the ledger and at sign-in', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tester.scrollUntilVisible(find.text(S.disclaimer.en), 200);
+      expect(find.text(S.disclaimer.en), findsOneWidget);
+
+      core.email = null;
+      await pumpApp(tester, core: core, language: 'fr');
+      expect(find.text(S.signInTitle.fr), findsWidgets);
+      expect(find.text(S.disclaimer.fr), findsOneWidget);
     });
 
     testWidgets('and in French, dark', (tester) async {

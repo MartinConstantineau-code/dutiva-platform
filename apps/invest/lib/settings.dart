@@ -149,7 +149,7 @@ class _SettingsPanel extends StatelessWidget {
                   const SizedBox(height: Space.lg),
                   Text(
                     context.tf(S.coreVersion, {'version': version}),
-                    style: TextStyle(color: t.text3, fontSize: 12),
+                    style: TextStyle(color: t.text3, fontSize: TypeScale.label),
                   ),
                 ],
               ],

@@ -1,12 +1,12 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/invest.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
 import 'failures.dart';
-import 'format.dart';
 import 'record_sheet.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -153,7 +153,7 @@ class _SyncStatus extends StatelessWidget {
         padding: const EdgeInsets.all(Space.md),
         decoration: BoxDecoration(
           color: t.raised,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Radii.panel),
           border: Border.all(color: t.line),
         ),
         child: Row(
@@ -175,7 +175,7 @@ class _SyncStatus extends StatelessWidget {
         padding: const EdgeInsets.all(Space.md),
         decoration: BoxDecoration(
           color: t.raised,
-          borderRadius: BorderRadius.circular(8),
+          borderRadius: BorderRadius.circular(Radii.panel),
           border: Border.all(color: offline ? t.line : t.warn),
         ),
         child: Row(
@@ -213,7 +213,10 @@ class _SyncStatus extends StatelessWidget {
     }
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.md),
-      child: Text(context.tf(msg, values), style: TextStyle(color: t.text3, fontSize: 13)),
+      child: Text(
+        context.tf(msg, values),
+        style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+      ),
     );
   }
 }
@@ -237,11 +240,7 @@ class _Totals extends StatelessWidget {
           for (final total in book.totals) ...[
             Text(
               formatMoney(total.synced, total.currency, french: fr),
-              style: const TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.w600,
-                fontFeatures: moneyFigures,
-              ),
+              style: dataStyle(size: TypeScale.heroSmall, weight: FontWeight.w600),
             ),
             Text(
               [
@@ -252,10 +251,9 @@ class _Totals extends StatelessWidget {
                     'count': '${total.pendingCount}',
                   }),
               ].join(' · '),
-              style: TextStyle(
-                color: total.pendingCount > 0 ? t.warn : t.text3,
-                fontSize: 13,
-                fontFeatures: moneyFigures,
+              style: dataStyle(
+                size: TypeScale.bodySmall,
+                color: total.pendingCount > 0 ? t.status('pending') : t.text3,
               ),
             ),
             const SizedBox(height: Space.sm),
@@ -317,10 +315,9 @@ class _AccountList extends StatelessWidget {
                                     ),
                                     'count': '${a.pendingCount}',
                                   }),
-                                  style: TextStyle(
-                                    color: t.warn,
-                                    fontSize: 13,
-                                    fontFeatures: moneyFigures,
+                                  style: dataStyle(
+                                    size: TypeScale.bodySmall,
+                                    color: t.status('pending'),
                                   ),
                                 ),
                             ],
@@ -328,7 +325,7 @@ class _AccountList extends StatelessWidget {
                         ),
                         Text(
                           formatMoney(a.syncedBalance, a.currency, french: fr),
-                          style: const TextStyle(fontSize: 17, fontFeatures: moneyFigures),
+                          style: dataStyle(size: TypeScale.bodyLarge),
                         ),
                       ],
                     ),
@@ -337,7 +334,15 @@ class _AccountList extends StatelessWidget {
               ),
             ),
           const SizedBox(height: Space.lg),
-          Text(context.t(S.ledgerFootnote), style: TextStyle(color: t.text3, fontSize: 12)),
+          Text(
+            context.t(S.ledgerFootnote),
+            style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+          ),
+          const SizedBox(height: Space.sm),
+          Text(
+            context.t(S.disclaimer),
+            style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+          ),
         ],
       ),
     );
@@ -397,11 +402,7 @@ class _AccountLedger extends StatelessWidget {
                   Text(context.t(S.balance), style: TextStyle(color: t.text2)),
                   Text(
                     formatMoney(account.syncedBalance, account.currency, french: fr),
-                    style: const TextStyle(
-                      fontSize: 34,
-                      fontWeight: FontWeight.w600,
-                      fontFeatures: moneyFigures,
-                    ),
+                    style: dataStyle(size: TypeScale.hero, weight: FontWeight.w600),
                   ),
                   if (account.pendingCount > 0)
                     Text(
@@ -413,7 +414,7 @@ class _AccountLedger extends StatelessWidget {
                         ),
                         'count': '${account.pendingCount}',
                       }),
-                      style: TextStyle(color: t.warn, fontFeatures: moneyFigures),
+                      style: dataStyle(color: t.status('pending')),
                     ),
                   const SizedBox(height: Space.xl),
                   if (snap.hasData && entries.isEmpty)
@@ -429,7 +430,7 @@ class _AccountLedger extends StatelessWidget {
                           formatMonth(e.createdAt, french: fr),
                           style: TextStyle(
                             color: t.text3,
-                            fontSize: 13,
+                            fontSize: TypeScale.label,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -507,23 +508,26 @@ class _EntryTile extends StatelessWidget {
     final subtitle = <Widget>[
       Text(
         formatWhen(entry.createdAt, french: fr),
-        style: TextStyle(color: t.text3, fontSize: 12),
+        style: TextStyle(color: t.text3, fontSize: TypeScale.label),
       ),
       if (entry.note != null) Text(entry.note!, style: TextStyle(color: t.text2)),
       if (pending)
         Row(
           children: [
-            Icon(LucideIcons.clock, size: 14, color: t.warn),
+            Icon(LucideIcons.clock, size: 14, color: t.status('pending')),
             const SizedBox(width: Space.xs),
             Flexible(
-              child: Text(context.t(S.pending), style: TextStyle(color: t.warn, fontSize: 13)),
+              child: Text(
+                context.t(S.pending),
+                style: TextStyle(color: t.status('pending'), fontSize: TypeScale.bodySmall),
+              ),
             ),
           ],
         ),
       if (rejected)
         Text(
-          context.tf(S.rejected, {'reason': context.t(rejectedMessage(entry.error ?? ''))}),
-          style: TextStyle(color: t.neg, fontSize: 13),
+          context.tf(S.rejected, {'reason': context.t(investErrorMessage(entry.error))}),
+          style: TextStyle(color: t.status('rejected'), fontSize: TypeScale.bodySmall),
         ),
       // Actions sit under the text, not beside the amount: a long French
       // label there would squeeze the description to a word per line.
@@ -573,10 +577,10 @@ class _EntryTile extends StatelessWidget {
             Column(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
+                // A move always carries its sign: hue never shows direction alone.
                 Text(
-                  out ? '−$amount' : amount,
-                  style: TextStyle(
-                    fontFeatures: moneyFigures,
+                  out ? '−$amount' : '+$amount',
+                  style: dataStyle().copyWith(
                     decoration: rejected ? TextDecoration.lineThrough : null,
                   ),
                 ),
@@ -585,7 +589,7 @@ class _EntryTile extends StatelessWidget {
                     context.tf(S.balanceAfter, {
                       'amount': formatMoney(entry.balanceAfter!, entry.currency, french: fr),
                     }),
-                    style: TextStyle(color: t.text3, fontSize: 12, fontFeatures: moneyFigures),
+                    style: dataStyle(size: TypeScale.label, color: t.text3),
                   ),
               ],
             ),

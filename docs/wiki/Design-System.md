@@ -1,0 +1,161 @@
+# Design system: `dutiva_design`
+
+Back to [Home](Home.md). Colour, type, shape, spacing and motion for
+every Dutiva client (`packages/dutiva_design`).
+
+## One token source, every client
+
+The tokens live in one file, `packages/dutiva_design/tokens/invest.json`
+(ADR-0001, section 6). `tool/gen_tokens.dart` writes each client's
+constants from it:
+
+| Output | For |
+|---|---|
+| `packages/dutiva_design/lib/src/tokens.g.dart` | The Flutter apps |
+| `packages/dutiva_design/native/kotlin/ca/dutiva/design/DutivaTokens.kt` | Compose clients: Wear OS now, Android XR later |
+
+```bash
+dart run tool/gen_tokens.dart           # after editing tokens/invest.json
+dart run tool/gen_tokens.dart --check   # fails if a generated file is stale
+```
+
+Never edit a generated file. Swift output will be added when the first
+Swift client (watchOS, visionOS) exists, so it can be compiled where it
+is used.
+
+The values are Invest's: its `docs/BRAND.md` is the spec and its
+`src/styles/tokens.css` the web implementation. The brand calls the
+look "obsidian terminal": a dark, quiet instrument console where the
+numbers are what glow. Wellness has its own palette and gets its own
+token file when `apps/wellness` starts.
+
+## Rules
+
+From Invest's `BRAND.md`, and enforced where a test can:
+
+- **Semantic tokens, never literals.** Screens read colours through
+  `DutivaTokens.of(context)` by meaning (`panel`, `text2`, `neg`), never
+  as hex values, and never branch on the theme.
+- **Two designed themes.** Dark is the signature; light is a designed
+  peer, not an inversion. Verify every screen in both.
+- **The contrast floor** (`test/tokens_test.dart`, both themes): every
+  text and status colour holds 4.5:1 on every surface rung; control
+  borders (`lineStrong`) hold 3:1; labels on filled controls (`onFill`)
+  hold 4.5:1 on every fill. The test's maths reproduces the ratios
+  `BRAND.md` publishes (4.72:1, 4.57:1).
+- **One accent.** `signal` owns interaction: links, focus, primary
+  actions, selections. Status colours carry status only.
+- **A move carries its sign.** A delta always shows `+` or `−`; hue
+  never carries direction alone.
+- **Corners stay near-square:** 4 to 6 px on panels and controls; pills
+  only on chips and the theme toggle.
+- **Motion is functional:** at most 150 ms, fades and slides only.
+- **Icons** come from `lucide_icons_flutter` only. No emoji anywhere.
+- **Every screen is adaptive:** phone, tablet, and a resizable laptop
+  window are all first-class; keyboard, mouse and trackpad work
+  everywhere; nothing assumes touch.
+
+## Colour tokens
+
+| Token | Use | Dark | Light |
+|---|---|---|---|
+| `void_` | Page void, overscroll | `#06080A` | `#F4F6F7` |
+| `floor` | App floor, app bar | `#0A0D10` | `#ECEFF1` |
+| `panel` | Panels, cards | `#0F1419` | `#FFFFFF` |
+| `raised` | Sheets, dialogs, banners | `#151B22` | `#FFFFFF` |
+| `line` | Hairline borders, decorative | `#1D2530` | `#D4DAE0` |
+| `lineStrong` | Control borders (3:1) | `#646E7C` | `#76818E` |
+| `text1` | Primary text | `#E8EDF2` | `#141A20` |
+| `text2` | Secondary text | `#9AA7B4` | `#4D5A68` |
+| `text3` | Labels, muted text, disabled controls | `#7A8794` | `#5F6B77` |
+| `signal` | Interaction accent | `#3DDC84` | `#0D7A4A` |
+| `signalSoft` | Accent wash, selections | `#3DDC84` at 12% | `#0D7A4A` at 10% |
+| `pos` | Positive deltas, outcome-positive statuses | `#3DDC84` | `#0D7A4A` |
+| `neg` | Negative deltas, failures, destructive | `#F4556B` | `#C92F47` |
+| `warn` | Stale, degraded, caution | `#E0A63F` | `#8A5F0C` |
+| `info` | In flight, informational | `#53B3E0` | `#1A6F99` |
+| `onFill` | Label on a filled control | `#06080A` | `#FFFFFF` |
+| `scrim` | Behind a modal | black at 72% | `#141A20` at 45% |
+| `ambient` | A faint signal glow over the floor | `#3DDC84` at 4.5% | `#0D7A4A` at 5% |
+
+`DutivaTokens.of` falls back to `dark` when a theme carries no tokens.
+Themes switch without blending the two palettes.
+
+## Status colours
+
+Each status has one fixed colour, set once in the token file and read
+with `t.status('pending')`. A screen never picks a status colour itself.
+
+| Colour | Statuses |
+|---|---|
+| `pos` | healthy, on_track, achieved, executed, accepted, tailwind |
+| `warn` | drifting, behind, expired, stale |
+| `neg` | broken, missed, failed, headwind, rejected |
+| `info` | queued, acknowledged, monitor |
+| `signal` | draft, new, pending, live |
+| `text3` | cancelled, dismissed, archived |
+| `text2` | active, and any status not listed |
+
+`rejected` is the native app's addition (an entry the server refused);
+it reads like `failed`. A pending cash entry is a proposed move, so it
+takes `signal`; `warn` is for what is stale or degraded, such as a sync
+failure.
+
+## Type
+
+| Token | Size | Use |
+|---|---|---|
+| `TypeScale.labelSmall` | 11 | The smallest labels |
+| `TypeScale.label` | 12 | Labels, footnotes, timestamps |
+| `TypeScale.bodySmall` | 13 | Secondary lines |
+| `TypeScale.body` | 14 | Body text and routine data values |
+| `TypeScale.bodyLarge` | 15 | Emphasized body, account balances in lists |
+| `TypeScale.title` | 20 | Sheet and dialog titles |
+| `TypeScale.input` | 22 | Amount and code fields |
+| `TypeScale.heroSmall` | 28 | A secondary hero figure (cash across accounts) |
+| `TypeScale.hero` | 32 | The hero figure (an account's balance) |
+
+Two faces: **Inter** (`Fonts.text`) for chrome and prose, **JetBrains
+Mono** (`Fonts.data`) for every data value, through
+`dataStyle(size:, color:, weight:)`, which also sets tabular figures.
+**The font files are not bundled yet**, so the platform's sans-serif and
+monospace fonts stand in ([Roadmap](Roadmap.md)).
+
+## Shape, spacing, layout, motion
+
+| Token | Value |
+|---|---|
+| `Radii.control` | 4: buttons, fields |
+| `Radii.panel` | 6: cards, dialogs, sheets, banners |
+| `Radii.pill` | 999: chips and the theme toggle only |
+| `Space.xs` … `Space.xxl` | 4, 8, 12, 16, 24, 32 |
+| `wideBreakpoint` | 840: at this width and above, layouts go two-pane |
+| `minTarget` | 44: the smallest touch target on narrative surfaces |
+| `Motion.fast` | 150 ms |
+
+## Theme
+
+`dutivaTheme(tokens, brightness)` builds the Material 3 `ThemeData`:
+
+- **Surfaces:** scaffold and app bar on `floor`, flat (no elevation, no
+  tint when scrolled). Cards on `panel`; dialogs and bottom sheets on
+  `raised`. All flat, with `Radii.panel` corners and a `line` or
+  `lineStrong` edge.
+- **Controls:** text fields with `Radii.control` and `lineStrong`
+  borders, `signal` at 2 px when focused and `neg` on error. Filled,
+  outlined and text buttons use `Radii.control`; filled buttons are
+  `signal` with an `onFill` label and at least 48 px tall.
+- **Disabled controls** dim to `text3`, never to a faded accent.
+- **Selections and the cursor** use `signal` and `signalSoft`.
+- **Type:** Material 2021 typography at the sizes above, in `Fonts.text`,
+  coloured `text1`.
+
+The app passes `dutivaTheme(DutivaTokens.light, Brightness.light)` and
+the dark equivalent to `MaterialApp`, and the member picks the mode in
+settings ([Invest app](Invest-App.md#settings)).
+
+## On the watch
+
+The Wear OS client builds its Wear Material 3 colour scheme from
+`DutivaTokens.dark` in the generated Kotlin. Watch faces are dark, so
+the watch uses the signature theme only ([Wear OS](Wear-OS.md)).

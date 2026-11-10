@@ -1,0 +1,116 @@
+# Internationalization: `dutiva_l10n`
+
+Back to [Home](Home.md). Every Dutiva app ships in Canadian English and
+Canadian French (`packages/dutiva_l10n`).
+
+## Rules
+
+- **Every user-facing string is an en/fr pair.** No string reaches a
+  screen without both languages.
+- **Never upgrade a hedge.** EN and FR carry the same hedge strength.
+  "Records cash you moved" is not "manages your money"; "points at" is
+  not "detects".
+- **Reuse the product's catalogue first.** Where the web app already
+  says the same thing, the native app uses its ported string, whose
+  French is authored.
+- **Mark self-authored French.** French written in this repo, not ported
+  from an approved catalogue, is marked `[FR self-authored]` where it is
+  defined, and needs review before release.
+- **Follow the product's vocabulary.** Invest retires some words from
+  what a holder reads ("book" becomes "portfolio", "thesis" becomes "why
+  I own it"). A test enforces it.
+- **Each product's fact sheet governs its claims** (`docs/FACTS.md` in
+  Invest, `docs/CANONICAL_FACTS.md` in Wellness).
+- **No emoji** in any string.
+
+## The API (`package:dutiva_l10n/dutiva_l10n.dart`)
+
+```dart
+class Msg { const Msg(this.en, this.fr); final String en; final String fr; }
+
+const supportedLocales = [Locale('en', 'CA'), Locale('fr', 'CA')];
+
+context.t(S.signOut)                           // the string in the current locale
+context.tf(S.codeSent, {'email': email})       // fills {email}
+context.isFrench                               // for formatting choices
+plural(n, one, other)                          // English singular at 1, French below 2
+```
+
+- **`Msg.of(locale)`** returns `fr` for any French locale and `en` for
+  everything else. Two `Msg` with the same text are equal.
+- **`tf`** replaces `{name}` placeholders. A missing value leaves the
+  placeholder visible, so a test catches it.
+- **`plural`** picks the singular in English only at 1, and in French
+  below 2 ("0 règle", "1 règle", "2 règles").
+
+## Invest's catalogue (`package:dutiva_l10n/invest.dart`)
+
+Ported from the Invest web app (`dutiva-canada/invest`, commit
+`d5d0d4e`), entry for entry:
+
+| Part | From the web's | What it holds |
+|---|---|---|
+| `InvestCommon` | `src/i18n/common.ts`, `common` (127 strings) | Chrome, sign-in, the standing disclaimer, shared feedback |
+| `investStatus`, `statusLabel(s)` | `common.ts`, `STATUS_LABEL` (42) | The word for each stored status; unknown ones read as themselves |
+| `investErrors`, `investErrorMessage(code)` | `src/i18n/errors.ts`, `CODES` (82), `GENERIC`, `ALIASES` | One sentence per stable server error code |
+| `investBannedTerms`, `bannedIn(text, french:)` | `src/i18n/vocabulary.ts` | Words that never reach the screen, and what to say instead |
+
+`investErrorMessage` also folds the GoTrue codes the native core receives
+directly (`otp_expired`, `otp_disabled`, `over_email_send_rate_limit`
+and others) onto the web's messages; the web app matches those by their
+English text instead. Raw server text never reaches the screen.
+
+Screen-specific catalogues (check-ups, Tally, trades) move over with
+their screens. Change a ported string in the web catalogue and here
+together.
+
+**Known web catalogue issue.** Four ported error messages use retired
+words: `thesis_not_found`, `strategy_not_found`, `undo_incomplete` and
+`thesis_eval_failed`. The web's own vocabulary test misses them because
+its error table is not exported. The native test lists them explicitly,
+so a fifth fails it; fix them in the web catalogue first, then here.
+
+## Locale resolution
+
+`MaterialApp` gets `supportedLocales`, the global Material localization
+delegates, and a resolution callback: a French system locale gives
+`fr-CA`, anything else `en-CA`. The member can override the system in
+settings (follow the system, English, French). The choice is stored
+outside the encrypted portfolio copy, so it applies before sign-in and
+after sign-out ([Invest app](Invest-App.md#settings)).
+
+## Money and dates (`formatMoney`, `formatMonth`, `formatWhen`)
+
+Formatted from the core's exact text, never through a double. A currency
+is never a bare `$`: a CAD and USD portfolio cannot tell CA$ from US$ by
+the glyph (Invest `BRAND.md`).
+
+| | English (en-CA) | French (fr-CA) |
+|---|---|---|
+| CAD | `CA$1,234.50` | `1 234,50 $ CA` |
+| USD | `US$1,234.50` | `1 234,50 $ US` |
+| Other currency | `EUR 1,234.50` | `1 234,50 EUR` |
+| Negative | `−CA$20.50` | `−20,50 $ CA` |
+| Month | November 2026 | novembre 2026 |
+| Date and time | Nov 10, 2026, 15:03 | 10 nov. 2026, 15 h 03 |
+
+- **Spaces:** French groups thousands with a no-break space (U+00A0), as
+  fr-CA does, and every space inside an amount is a no-break space, so a
+  currency marker never wraps away from its figure.
+- **Minus sign:** negative amounts take a true minus sign (U+2212).
+- **Other currencies in French:** the web app writes `$ EUR` for a
+  non-dollar currency in French; the native formatter writes the code
+  alone.
+- **Tests** build expected amounts with `formatMoney` or spell the
+  no-break spaces out.
+- **The Wear client** has the same rules in Kotlin (`Money.kt`), with the
+  same test cases.
+
+The core accepts amounts typed either way: `"1 234,50"` and `"1,234.50"`
+are both 1234.50 ([Core](Core.md#money)).
+
+## Native clients
+
+Android string resources (`res/values`, `res/values-fr`) carry the Wear
+client's strings. Generating them from the same catalogue, as the design
+tokens already are, is the next step for native clients.

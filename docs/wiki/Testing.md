@@ -1,0 +1,151 @@
+# Testing
+
+Back to [Home](Home.md). Each rule is tested once, in the layer that
+owns it: domain rules in Rust, screens in Dart, the bindings in the
+languages that use them.
+
+## Where each thing is tested
+
+| Layer | Tests | Against |
+|---|---|---|
+| `dutiva-core` | 26 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| Invest app | 15 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
+| `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
+| `dutiva_l10n` | 13 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
+| Kotlin bindings | 6 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
+| Swift bindings | 6 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
+| Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
+| Docs | `tool/check_docs.dart` | The wiki and the code |
+| Generated tokens | `tool/gen_tokens.dart --check` | The token source and its outputs |
+
+## The core
+
+The Rust tests are named for the rule they hold:
+
+- **Money:** accepts plain and localized amounts; refuses what a ledger
+  cannot hold; server decimals stay exact.
+- **Store:** a wrong key does not open the file, and no plaintext
+  reaches the disk; the cipher is SQLCipher with libtomcrypt; migrations
+  are idempotent.
+- **Ledger:** pending entries project without touching the synced
+  balance; a withdrawal cannot overdraw the projected balance; unknown
+  accounts and bad amounts are refused; totals add up per currency and
+  never across; only an untried pending entry can be cancelled; rejected
+  entries stop counting and can be dismissed.
+- **Sync:**
+  - an offline deposit reaches the server once;
+  - a lost response is retried with the same id and not double-posted;
+  - a refused entry keeps its reason and does not block the rest;
+  - offline stops the queue in order;
+  - an expired token is renewed mid-sync;
+  - another person signing in starts from nothing;
+  - a cancelled entry never reaches the server;
+  - an entry cannot be cancelled while it is being sent;
+  - an entry whose send failed cannot be cancelled;
+  - a wrong code signs nobody in.
+- **Supabase:** error codes come from either body shape; sessions parse
+  with either expiry field.
+- **Preview:** the preview book runs every local rule and stays offline.
+
+The fake server in `api.rs` keeps a real balance and applies each
+`op_id` once, as the real one must. It accepts only the code `123456`,
+and it can be scripted to fail the next sends, apply a send but lose the
+response, rotate the access token (to force a renewal), or **pause** a
+send. The cancel test uses the pause: it holds a send open on one thread
+while the test tries to cancel on another.
+
+Run them on Linux, with every feature, so the preview tests run too:
+
+```bash
+cargo test -p dutiva-core --all-features
+```
+
+## The app
+
+Widget tests drive the **whole app** (`InvestApp`) over `FakeCore`: two
+CAD accounts, RRSP and TFSA, with one pending deposit on the TFSA. The
+fake can be told to fail a cancel and counts sync calls. `pumpApp` sets
+the window size, theme, language and preview flag.
+
+Every screen is checked:
+
+- **At phone size** (400 by 860) and **laptop size** (1280 by 800).
+- **In English and French.**
+- **In light and dark.**
+
+A new screen gets the same treatment.
+
+Groups today: the preview book; the account list (totals in CA$, both
+languages, dark, the standing disclaimer on the ledger and at sign-in);
+the ledger (month headers in both languages, the cancel flow, a cancel
+the sync beat, the record sheet staying above the keyboard, the two-pane
+laptop layout); settings (switching and remembering language and theme,
+sign-out confirming first, unknown stored values).
+
+`strings_test.dart` scans every pair in `lib/strings.dart` against
+Invest's vocabulary and checks that EN and FR carry the same
+placeholders, and that sign-in, legal and status words come from the
+ported catalogue.
+
+## The shared packages
+
+- **`dutiva_design`** holds the brand's contrast floor in both themes
+  (text and status colours 4.5:1 on every rung, control borders 3:1,
+  labels on fills 4.5:1), checks the maths against the two ratios
+  `BRAND.md` publishes, and checks the status map, the near-square
+  corners, motion at most 150 ms, and that the theme carries the tokens.
+- **`dutiva_l10n`**:
+  - every ported pair has both languages and the same placeholders;
+  - all 127 common strings pass the vocabulary, and the error table's
+    known web violations are listed exactly;
+  - the disclaimer carries the phrases Invest's `FACTS.md` requires;
+  - server and GoTrue codes map to sentences;
+  - plurals work;
+  - money is never a bare `$` in either language, and exact decimals
+    are never rounded.
+
+Conventions:
+
+- **Build expected French amounts with `formatMoney`.** They contain
+  narrow no-break spaces that look like plain ones.
+- **Find buttons by type and label** (`find.widgetWithText(FilledButton,
+  ...)`), since a label like "Cancel entry" can appear on two buttons.
+- **Avoid `tester.pageBack()` in French tests.** It looks for the English
+  "Back" tooltip; tap `find.byType(BackButton)` instead.
+- **Check that a regression test fails without its fix** before relying
+  on it.
+
+## On a device
+
+Widget tests cannot catch everything: the keyboard covering the record
+sheet showed up only on the Android emulator. Before calling a screen
+done, run the preview build on an emulator or a device
+([Build and toolchain](Build-and-Toolchain.md#running-on-an-emulator)).
+
+## The docs check
+
+`dart run tool/check_docs.dart`, from the repository root, fails when:
+
+- **A link breaks:** a relative Markdown link in `docs/` points at a file
+  that does not exist.
+- **A page is missing from the index:** a wiki page is not linked from
+  `Home.md`.
+- **The parity rule breaks:** a public `Core` method in `api.rs` is
+  missing from the Flutter adapter or the UniFFI adapter, or from
+  [Core](Core.md).
+- **A core module is undocumented:** a module in `core/dutiva-core/src`
+  is not named in [Core](Core.md).
+- **An error kind is undocumented:** a `CoreError` variant is not named
+  in [Core](Core.md).
+
+## Before committing
+
+From [`AGENTS.md`](../../AGENTS.md):
+
+```bash
+cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+dart format --set-exit-if-changed lib test   # per app or package; width 100
+flutter analyze && flutter test              # per app or package
+dart run tool/check_docs.dart
+dart run tool/gen_tokens.dart --check
+```

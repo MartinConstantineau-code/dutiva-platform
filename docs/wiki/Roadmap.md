@@ -1,0 +1,68 @@
+# Roadmap
+
+Back to [Home](Home.md). The action items are those of
+[ADR-0001](../adr/0001-native-platform.md); the ADR's Spike results
+section records the measurements. This page says where each one stands.
+
+## Done
+
+| When | What |
+|---|---|
+| 2026-11-08 | The `dutiva-platform` repository, with ADR-0001 (item 1), and the Android build set up for Googlebook OS and Chromebooks (arm64-v8a and x86_64). |
+| 2026-11-09 | The Rust core: the encrypted store (SQLCipher with libtomcrypt, no OpenSSL), money, the cash ledger, offline-first sync with Supabase, 26 tests. |
+| 2026-11-09 | The Flutter Invest app over the core: sign-in, accounts, totals, recording, adaptive phone and laptop layouts, en/fr, light and dark. |
+| 2026-11-09 | The Linux release build launches and creates its encrypted database. |
+| 2026-11-09 | Cash per currency, month headers, cancelling an untried entry (race-safe against a running sync), settings for language and theme. |
+| 2026-11-10 | The second binding surface (item 2a): UniFFI with the core called from Kotlin and Swift (6 tests each), and a Wear OS client built. |
+| 2026-11-10 | Android on the Android 17 emulator (x86_64, 16 KB pages): the encrypted database and its Keystore-wrapped key checked on the device, and the preview build's flows. Two device-only bugs fixed. |
+| 2026-11-10 | This wiki, and `tool/check_docs.dart`. |
+| 2026-11-10 | Item 4 for Invest: the design tokens in one JSON source generating Dart and Kotlin, with the brand's contrast floor tested; Invest's shared catalogue (common, statuses, error codes, vocabulary) and money rules ported into `dutiva_l10n`. The app now shows CA$ amounts, the standing disclaimer, the web's sign-in copy, "portfolio" for "book", near-square corners and the fixed status colours. |
+
+## In progress
+
+- **The spike (item 2)** is done on Android and Linux except for the live
+  sync to the Invest Supabase project and measurements on real hardware.
+  iOS waits for a macOS runner.
+
+## Next, needing nothing outside this repo
+
+1. **Item 3: the memory record** as a schema and migration draft,
+   mapping `invest_memories` and the Mira memory rows onto it
+   ([Memory and AI](Memory-and-AI.md)).
+2. **Item 8: ADR-0002**, shared identity and cross-domain memory.
+3. **The rest of item 4:** Wellness's tokens and catalogue (when
+   `apps/wellness` starts), native string resources generated from the
+   catalogue, and Swift token output with the first Swift client.
+
+## Waiting on something
+
+| Item | Waiting on |
+|---|---|
+| Live sync against the Invest project | Supabase work, postponed: `invest-bot` with `record-cash` deployed, and a signed-in holder |
+| Item 5: APNs and FCM in `portal-notify` | Supabase work |
+| Item 6: AI gateway spend caps and cost telemetry | Supabase work |
+| Item 7: the Law 25 privacy impact assessment | A legal review |
+| iOS, watchOS and visionOS builds | A macOS machine or hosted runner |
+| The Wear OS app on a watch or emulator | A machine with more free memory, or a real watch |
+| Cold start and memory on real hardware | A real phone |
+
+## Known gaps
+
+- **Sync covers the cash ledger only.** The general row-level
+  replication in ADR-0001 is not built ([Sync](Sync.md#not-built-yet)).
+- **No background sync.** The app syncs on start, after recording, on
+  returning to the foreground, and on request.
+- **No app lock** (Face ID, fingerprint) yet.
+- **Native-only French is self-authored** and needs review before
+  release; ported strings carry the web's authored French
+  ([Internationalization](Internationalization.md)).
+- **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
+  OFL) need their `.ttf` files in `dutiva_design`; until then the
+  platform's fonts stand in.
+- **Sync banners are banners.** Invest's brand reserves full-width
+  banners for blocking states; a degraded sync should read as a warn
+  chip.
+- **Four web error messages use retired words** (`thesis_not_found`,
+  `strategy_not_found`, `undo_incomplete`, `thesis_eval_failed`): fix
+  them in the Invest web catalogue, then here.
+- **`apps/wellness` does not exist yet.** Wellness follows Invest.

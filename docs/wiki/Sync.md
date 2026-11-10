@@ -1,0 +1,127 @@
+# Sync
+
+Back to [Home](Home.md). Offline-first sync between one device and one
+product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
+`supabase.rs` in `dutiva-core`.
+
+## The model
+
+- **Recording never waits for the network.** `record_cash` writes an
+  outbox row and returns. The entry shows at once as pending, with the
+  projected balance beside the synced one.
+- **The server is the source of truth.** A sync sends the queue, then
+  replaces the device's copy of the accounts and the last 500 cash
+  events with what the server holds, in one transaction: it lands whole
+  or not at all.
+- **Each entry carries an idempotency key.** Its `op_id` is a UUID made
+  when it is recorded. The server applies each `op_id` once, so sending
+  the same entry twice is safe.
+
+## A sync, step by step
+
+`Core::sync()`:
+
+1. **Gets a fresh session.** The stored session is renewed if its access
+   token expires within 120 seconds. No session means `SignedOut`.
+2. **Reads the queue** in the order the member made the entries
+   (`created_at`, then `rowid`).
+3. **For each entry:**
+   1. Under the database lock, re-checks it is still pending (the member
+      may have cancelled it since the list was read) and marks it as
+      being sent.
+   2. Releases the lock and posts it to the server.
+   3. If the server says the token expired, renews the session once and
+      posts again. If renewing fails, the sync stops there with
+      `SignedOut`.
+   4. Retakes the lock and clears the "being sent" mark.
+   5. **Accepted:** removes the outbox row.
+   6. **Refused** (`Rejected(code)`): marks it rejected with the code and
+      carries on with the next entry.
+   7. **Anything else** (`Offline`, `Server`, `SignedOut`): counts the
+      attempt and stops. Later entries wait, so entries always reach the
+      server in the order the member made them.
+4. **Refreshes the device's copy** of accounts and the 500 most recent
+   cash events, and records the time as `last_sync_at`.
+
+It returns `SyncReport { pushed, rejected, accounts, events }`.
+
+## Cancelling a pending entry
+
+A member can take back an entry only while it has certainly never left
+the device:
+
+- It must be `pending` with `attempts = 0`. Once a send has been tried,
+  the server may hold it, even if the response was lost.
+- It must not be the entry a sync is sending right now. `Core.sending`
+  holds that `op_id`; it is set and cleared only while the store lock is
+  held, and a drop guard clears it however the send ends. `cancel_pending`
+  checks it under the same lock.
+
+Otherwise the cancel fails with `AlreadySent` and the entry stays. The
+core tests cover all three cases: a cancelled entry never reaches the
+server, an entry cannot be cancelled mid-send (a paused fake server
+holds the send open while the test tries), and an entry whose send
+failed cannot be cancelled.
+
+## Rejected entries
+
+A refused entry keeps its reason (`error`), stops counting towards the
+projected balance, and stays in the ledger until the member dismisses it
+(`dismiss_rejected`). The app turns the code into a sentence
+([Invest app](Invest-App.md#failures-into-words)).
+
+## Sessions
+
+`Session { access_token, refresh_token, expires_at, user_id, email }`
+lives only in the encrypted `meta` table, as JSON.
+
+- **Sign-in** (`verify_code`) stores the session and the owner's user
+  id. If a different user id was there before, the database is wiped
+  first.
+- **Renewal fails** with `SignedOut` (the refresh token was refused):
+  the session is cleared but the book and the queue are kept, so signing
+  back in resumes them.
+- **Sign-out** wipes everything, unsynced entries included. The app
+  warns first and says how many entries would be lost.
+
+## The `Remote` trait and its error contract
+
+The sync engine talks to a `Remote`, never to HTTP directly, so it is
+tested against a fake. Each method maps failures this way:
+
+| Error | Means | The engine |
+|---|---|---|
+| `Offline` | The request may or may not have arrived. | Keeps the entry and retries it later with the same `op_id`. |
+| `SignedOut` | The token is expired or revoked. | Renews once, then gives up to sign-in. |
+| `Rejected(code)` | A definitive refusal with a stable code. | Marks the entry rejected. |
+| `Server(code)` | A server-side failure worth retrying. | Keeps the entry for later. |
+
+## Over Supabase
+
+`Supabase` implements `Remote` ([Backend](Backend.md) has the full
+endpoint list):
+
+- **Requests:** a ureq agent with a 20-second overall timeout and a
+  `dutiva-core/<version>` user agent. Every request sends the anon key
+  as `apikey`, and the member's access token (or the anon key, for
+  sign-in) as the bearer.
+- **No float on the way in.** Numerics are selected with `::text` casts,
+  so no amount ever passes through a JSON number.
+- **No member data in a URL.** The email and the code travel in the
+  request body.
+- **Error codes** are read from `error_code`, `error` or `code` in the
+  body, whichever is present.
+- **Retryable refusals.** `ledger_write_failed` and `rate_limited` from
+  the edge function count as `Server`, so the entry waits instead of
+  being marked rejected.
+
+## Not built yet
+
+- **Generic replication.** Today the sync covers the cash ledger only.
+  ADR-0001 plans a row-level change log with tombstones and
+  last-writer-wins per field for member-owned rows, porting Wellness's
+  `deviceSync.ts`.
+- **Background sync.** The app syncs on start, after recording, when it
+  returns to the foreground, and on request. There is no background
+  scheduler.
+- **Watch sync through the paired phone** ([Wear OS](Wear-OS.md)).

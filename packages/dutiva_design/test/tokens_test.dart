@@ -1,0 +1,112 @@
+import 'dart:math';
+
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// WCAG 2 relative luminance of an opaque colour.
+double luminance(Color c) {
+  double channel(double v) => v <= 0.04045 ? v / 12.92 : pow((v + 0.055) / 1.055, 2.4).toDouble();
+  return 0.2126 * channel(c.r) + 0.7152 * channel(c.g) + 0.0722 * channel(c.b);
+}
+
+double contrast(Color a, Color b) {
+  final (hi, lo) = (max(luminance(a), luminance(b)), min(luminance(a), luminance(b)));
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+void main() {
+  // The contrast floor (Invest BRAND.md, QUALITY.md): measured on every rung.
+  for (final (name, t) in [('dark', DutivaTokens.dark), ('light', DutivaTokens.light)]) {
+    group('$name theme', () {
+      final rungs = {'void': t.void_, 'floor': t.floor, 'panel': t.panel, 'raised': t.raised};
+
+      test('text and status colours hold 4.5:1 on every rung', () {
+        final inks = {
+          'text1': t.text1,
+          'text2': t.text2,
+          'text3': t.text3,
+          'signal': t.signal,
+          'pos': t.pos,
+          'neg': t.neg,
+          'warn': t.warn,
+          'info': t.info,
+        };
+        for (final MapEntry(key: ink, value: fg) in inks.entries) {
+          for (final MapEntry(key: rung, value: bg) in rungs.entries) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$ink on $rung');
+          }
+        }
+      });
+
+      test('control borders hold 3:1 on every rung', () {
+        for (final MapEntry(key: rung, value: bg) in rungs.entries) {
+          expect(
+            contrast(t.lineStrong, bg),
+            greaterThanOrEqualTo(3),
+            reason: 'lineStrong on $rung',
+          );
+        }
+      });
+
+      test('labels on filled controls hold 4.5:1 on every fill', () {
+        final fills = {
+          'signal': t.signal,
+          'pos': t.pos,
+          'neg': t.neg,
+          'warn': t.warn,
+          'info': t.info,
+        };
+        for (final MapEntry(key: fill, value: bg) in fills.entries) {
+          expect(contrast(t.onFill, bg), greaterThanOrEqualTo(4.5), reason: 'onFill on $fill');
+        }
+      });
+    });
+  }
+
+  test('the contrast maths matches the ratios BRAND.md publishes', () {
+    // "the tightest pairs are --text-3 on --ink-3 (4.72:1) and --neg on --paper-1 (4.57:1)"
+    expect(contrast(DutivaTokens.dark.text3, DutivaTokens.dark.raised), closeTo(4.72, 0.01));
+    expect(contrast(DutivaTokens.light.neg, DutivaTokens.light.floor), closeTo(4.57, 0.01));
+  });
+
+  test('each status has one fixed colour', () {
+    final t = DutivaTokens.dark;
+    expect(t.status('pending'), t.signal);
+    expect(t.status('executed'), t.pos);
+    expect(t.status('stale'), t.warn);
+    expect(t.status('rejected'), t.neg);
+    expect(t.status('queued'), t.info);
+    expect(t.status('cancelled'), t.text3);
+    expect(t.status('active'), t.text2);
+    expect(t.status('anything else'), t.text2);
+  });
+
+  test('corners stay near-square and motion stays short', () {
+    expect(Radii.control, inInclusiveRange(4, 6));
+    expect(Radii.panel, inInclusiveRange(4, 6));
+    expect(Motion.fast.inMilliseconds, lessThanOrEqualTo(150));
+    expect(TypeScale.hero, inInclusiveRange(28, 32));
+    expect(TypeScale.heroSmall, inInclusiveRange(28, 32));
+  });
+
+  testWidgets('the theme carries the tokens and the near-square shapes', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: dutivaTheme(DutivaTokens.light, Brightness.light),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final theme = Theme.of(context);
+    expect(DutivaTokens.of(context), DutivaTokens.light);
+    expect(theme.scaffoldBackgroundColor, DutivaTokens.light.floor);
+    final shape = theme.cardTheme.shape! as RoundedRectangleBorder;
+    expect(shape.borderRadius, BorderRadius.circular(Radii.panel));
+  });
+}

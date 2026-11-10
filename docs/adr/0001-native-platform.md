@@ -80,8 +80,12 @@ Every app is a Flutter app, compiled ahead of time to native code on
 iOS, Android and Linux (Linux is a stable Flutter desktop target). UI is
 rebuilt from scratch against a shared design-system package that carries
 the semantic tokens (light and dark as designed peers), typography and
-components. Strings stay `{ en, fr }` pairs, moved to ARB files in a
-shared localization package; the "never upgrade a hedge" rule and both
+components. Strings stay `{ en, fr }` pairs in a shared localization
+package (amended 2026-11-10: as Dart `Msg` pairs ported from each
+product's catalogue, not ARB files, so every French string sits beside
+its English for hedge review and nothing is code-generated; an ARB
+export for translators can be produced from them later); the "never
+upgrade a hedge" rule and both
 products' fact sheets keep governing copy.
 
 Native capabilities go through platform channels or established plugins:
@@ -217,8 +221,9 @@ only as an iPad app), and Wear OS support is partial. So the rule is:
 
 > **The core is the product; every UI is a thin, replaceable client.**
 
-- **Two binding surfaces over one core.** `bindings/flutter`
-  (`flutter_rust_bridge`) serves the Flutter apps; `bindings/uniffi`
+- **Two binding surfaces over one core.** The `flutter_rust_bridge`
+  adapter (built as `packages/dutiva_bridge/rust`, inside the Flutter
+  plugin) serves the Flutter apps; `bindings/uniffi`
   (UniFFI) generates Swift and Kotlin for native clients. The core's
   public API is written once, binding-agnostic, and both crates are thin
   adapters over it.
@@ -553,8 +558,12 @@ headset builds (need macOS), a live sync against the Invest project
 3. [ ] Specify the memory record and its sync rules as a schema +
        migration draft, mapping the existing `invest_memories` and Mira
        memory rows onto it.
-4. [ ] Port the design tokens and the en/fr catalogues into
-       `dutiva_design` and `dutiva_l10n`.
+4. [x] Port the design tokens and the en/fr catalogues into
+       `dutiva_design` and `dutiva_l10n` (2026-11-10, for Invest: tokens
+       in one JSON source generating Dart and Kotlin; the shared common,
+       status, error and vocabulary catalogues. Wellness follows with
+       `apps/wellness`; see the wiki's Design system and
+       Internationalization pages).
 5. [ ] Add APNs/FCM to `portal-notify` alongside web push.
 6. [ ] AI gateway: add spend caps and per-route cost telemetry; add a
        `routingPrefs` entry and test for each new aggregator before its

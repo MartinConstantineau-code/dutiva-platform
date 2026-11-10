@@ -1,0 +1,16 @@
+# bindings/uniffi
+
+The UniFFI adapter that exposes `dutiva-core` to native Swift and Kotlin
+clients (watchOS, Wear OS, visionOS, Android XR).
+
+- `src/`: the adapter crate `dutiva-uniffi` (UniFFI 0.32 proc-macros).
+  It is the watch slice of the core: `store`, `sync`, `preview`.
+- `kotlin/`, `swift/`: the generated bindings, committed. Do not edit by
+  hand.
+- `swift-check/`: the Swift bindings run under Swift Testing (Linux or
+  macOS), via `run.sh`.
+- `bindgen/`: the host-only generator binary.
+
+Regenerate after changing `src/`, and keep the Flutter adapter in step,
+in the same commit. Commands and the type mapping are in the wiki:
+[Bindings](../../docs/wiki/Bindings.md).

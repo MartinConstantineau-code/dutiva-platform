@@ -1,0 +1,52 @@
+# Dutiva platform: engineering wiki
+
+The native Dutiva platform: one Rust core, and thin clients over it for
+phones, laptops, watches and, later, headsets. Dutiva Invest is the first
+product built on it; Dutiva Wellness follows.
+
+This wiki documents **how the platform is actually built**, as of the
+code in this repository. Read it alongside:
+
+- [`AGENTS.md`](../../AGENTS.md): the rules every change follows.
+- [ADR-0001](../adr/0001-native-platform.md): why the platform is shaped
+  this way, the options it rejected, and the spike results so far.
+- Each product's fact sheet for what the product may claim:
+  `docs/FACTS.md` in the Invest repo, `docs/CANONICAL_FACTS.md` in the
+  Wellness repo. Invest is informational tooling, not investment advice.
+
+When the code and a page disagree, the page is wrong: fix it in the same
+change. `dart run tool/check_docs.dart` catches the drift it can detect
+(see [Testing](Testing.md)).
+
+## Pages
+
+| Page | What it covers |
+|---|---|
+| [Architecture](Architecture.md) | Layers, repo layout, Cargo features, threading, how a call travels |
+| [Core](Core.md) | `dutiva-core`: modules, the `Core` API, money, errors |
+| [Store and encryption](Store-and-Encryption.md) | SQLCipher with libtomcrypt, the key, schema, migrations, wipe |
+| [Sync](Sync.md) | The outbox, ordering, idempotency, cancelling, sessions, the error contract |
+| [Bindings](Bindings.md) | flutter_rust_bridge and UniFFI: the two surfaces, type mapping, regeneration |
+| [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, screens, preview mode, settings |
+| [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
+| [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
+| [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
+| [Memory and AI](Memory-and-AI.md) | The memory record and cloud inference: designed, not built yet |
+| [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |
+| [Build and toolchain](Build-and-Toolchain.md) | Versions, machine setup, every build, running on emulators |
+| [Testing](Testing.md) | What is tested where, fakes, the preview book, the pre-commit gate |
+| [Roadmap](Roadmap.md) | What is done, what is next, what is waiting on something |
+
+## The shape of it in one paragraph
+
+`dutiva-core` (Rust 2024) owns everything that must behave the same on
+every device: an encrypted SQLite store (SQLCipher with libtomcrypt, no
+OpenSSL), fixed-precision money, the cash ledger, and offline-first sync
+with Supabase through an ordered outbox with idempotency keys. Two thin
+adapters expose the same API: `flutter_rust_bridge` for the Flutter apps
+(iOS, Android, Googlebook OS and Chromebook through the Android build,
+Linux) and UniFFI for native Swift and Kotlin clients (watchOS, Wear OS,
+visionOS, Android XR). The apps render and collect input; they never
+compute a balance or a rule. Every user-facing string is an en/fr pair,
+every colour a semantic token, and every screen adapts from a phone to a
+laptop window.

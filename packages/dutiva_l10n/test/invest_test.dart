@@ -1,0 +1,121 @@
+import 'dart:io';
+
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/invest.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+/// Every pair the catalogue ships, with where it came from.
+Map<String, Msg> allPairs() => {
+  for (final MapEntry(:key, :value) in investStatus.entries) 'status.$key': value,
+  for (final MapEntry(:key, :value) in investErrors.entries) 'errors.$key': value,
+  'errors.generic': investGenericError,
+  ...commonPairs,
+};
+
+/// [InvestCommon] has no reflection; these are the entries a holder reads in
+/// the native app today, plus the legal lines. The source-scan test below
+/// covers the rest of the file.
+const commonPairs = {
+  'common.appName': InvestCommon.appName,
+  'common.signInTitle': InvestCommon.signInTitle,
+  'common.signInBody': InvestCommon.signInBody,
+  'common.codeSentTo': InvestCommon.codeSentTo,
+  'common.changeEmail': InvestCommon.changeEmail,
+  'common.disclaimer': InvestCommon.disclaimer,
+  'common.cancel': InvestCommon.cancel,
+  'common.signOut': InvestCommon.signOut,
+};
+
+/// The `Msg('en', 'fr')` literals in Dart source, unescaped.
+List<(String, String)> msgPairsIn(String source) {
+  const lit = r"'((?:[^'\\]|\\.)*)'";
+  String unescape(String s) => s.replaceAll(r"\'", "'").replaceAll(r'\$', r'$');
+  return [
+    for (final m in RegExp('Msg\\(\\s*$lit,\\s*$lit,?\\s*\\)').allMatches(source))
+      (unescape(m.group(1)!), unescape(m.group(2)!)),
+  ];
+}
+
+Set<String> placeholders(String s) =>
+    RegExp(r'\{(\w+)\}').allMatches(s).map((m) => m.group(1)!).toSet();
+
+/// Strings the web catalogue (commit d5d0d4e) ships with a retired word. The
+/// web app's own vocabulary test misses them because `CODES` is not
+/// exported. Fix them in the web catalogue first, then here, and remove
+/// them from this list; a new one fails the test.
+const knownWebViolations = {
+  'errors.thesis_not_found',
+  'errors.strategy_not_found',
+  'errors.undo_incomplete',
+  'errors.thesis_eval_failed',
+};
+
+void main() {
+  test('every pair has both languages and the same placeholders', () {
+    for (final MapEntry(key: where, value: m) in allPairs().entries) {
+      expect(m.en.trim(), isNotEmpty, reason: '$where en');
+      expect(m.fr.trim(), isNotEmpty, reason: '$where fr');
+      expect(placeholders(m.fr), placeholders(m.en), reason: '$where placeholders');
+    }
+  });
+
+  test('no pair shows a retired word, except the known web ones', () {
+    final hits = <String>{};
+    for (final MapEntry(key: where, value: m) in allPairs().entries) {
+      if (bannedIn(m.en, french: false).isNotEmpty || bannedIn(m.fr, french: true).isNotEmpty) {
+        hits.add(where);
+      }
+    }
+    expect(hits, knownWebViolations);
+  });
+
+  test('every string in the common catalogue passes the same checks', () {
+    final pairs = msgPairsIn(File('lib/src/invest/common.dart').readAsStringSync());
+    expect(pairs, hasLength(127)); // the web catalogue's `common`, entry for entry
+    for (final (en, fr) in pairs) {
+      expect(placeholders(fr), placeholders(en), reason: en);
+      expect(bannedIn(en, french: false), isEmpty, reason: en);
+      expect(bannedIn(fr, french: true), isEmpty, reason: fr);
+    }
+  });
+
+  test('the vocabulary catches the words it is meant to catch', () {
+    expect(bannedIn('Thesis broken', french: false), hasLength(2));
+    expect(bannedIn('Nouvelle thèse', french: true), hasLength(1));
+    expect(bannedIn('bookmark this', french: false), isEmpty);
+    expect(bannedIn('your book', french: false).single.say, 'portfolio');
+  });
+
+  test('the standing disclaimer carries the facts the product must state', () {
+    // Invest docs/FACTS.md: these phrases MUST_APPEAR.
+    final d = InvestCommon.disclaimer.en;
+    expect(d, contains('not investment advice'));
+    expect(d, contains('not a registered dealer or adviser'));
+    expect(d.toLowerCase(), contains('informational and educational'));
+  });
+
+  test('server codes map to sentences, through aliases, never raw text', () {
+    expect(investErrorMessage('overdraft'), investErrors['overdraft']);
+    expect(investErrorMessage('otp_expired'), investErrors['code_invalid']);
+    expect(investErrorMessage('otp_disabled'), investErrors['invite_only']);
+    expect(investErrorMessage('over_email_send_rate_limit'), investErrors['rate_limited']);
+    expect(investErrorMessage('PGRST301'), investErrors['unauthorized']);
+    expect(investErrorMessage('incomplete_thesis'), investErrors['incomplete']);
+    expect(investErrorMessage('a server said something odd'), investGenericError);
+    expect(investErrorMessage(null), investGenericError);
+  });
+
+  test('status words, and unknown statuses as themselves', () {
+    expect(statusLabel('deposit'), const Msg('Deposit', 'Dépôt'));
+    expect(statusLabel('external'), const Msg('External', 'Externe'));
+    expect(statusLabel('brand_new'), const Msg('brand_new', 'brand_new'));
+  });
+
+  test('plural: English singular only at 1, French below 2', () {
+    const one = Msg('{n} entry', '{n} mouvement');
+    const other = Msg('{n} entries', '{n} mouvements');
+    expect(plural(0, one, other), const Msg('{n} entries', '{n} mouvement'));
+    expect(plural(1, one, other), one);
+    expect(plural(2, one, other), other);
+  });
+}

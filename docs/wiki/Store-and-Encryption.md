@@ -1,0 +1,104 @@
+# Store and encryption
+
+Back to [Home](Home.md). The on-device database: `store.rs` in
+`dutiva-core`, built on `core/dutiva-sqlcipher`.
+
+## The cipher: SQLCipher with libtomcrypt
+
+`dutiva-sqlcipher` is a build-only crate with no Rust API. Its build
+script compiles one static archive, `libsqlcipher.a`, from the
+`sqlcipher-src` crate (pinned at `=419.0.6`): the SQLCipher 4.19
+amalgamation (SQLite 3.53.4) plus libtomcrypt 1.18.2, which provides
+AES-256, HMAC, PBKDF2 and the Fortuna random generator. rusqlite (feature
+`sqlcipher`, not bundled) asks the linker for `sqlcipher`; depending on
+this crate is what puts the library on the link path.
+
+Why this shape:
+
+- **No OpenSSL anywhere.** The same C builds for Android, iOS, Linux and
+  macOS, cross-compiled from any host, with only the NDK or Xcode. There
+  is no Perl or OpenSSL build step, so Android builds run from any shell
+  or Android Studio.
+- **One file format everywhere.** It is the format SQLCipher's
+  WebAssembly build (`sqlite-wasm-rs`) reads and writes, which keeps the
+  later web app open.
+- **Randomness fails closed.** Fortuna is seeded from the operating
+  system (`/dev/urandom`, or `CryptGenRandom` on Windows). The
+  clock-jitter fallback is compiled out, so if the system source fails,
+  opening a database fails rather than using weak randomness.
+- **Temp files stay off plaintext disk.** `SQLITE_TEMP_STORE` is 2
+  (memory unless asked) everywhere and 3 (always memory) on Android.
+
+The SQLite options match rusqlite's own bundled-SQLCipher build (FTS5,
+JSON1, R-tree, STAT4 and so on; extension loading is compiled out).
+`.cargo/config.toml` sets `SQLCIPHER_NO_PKG_CONFIG=1` so rusqlite can
+never pick up a system `libsqlcipher` instead.
+
+The store test `the_cipher_is_sqlcipher_with_libtomcrypt` checks
+`PRAGMA cipher_provider` is `libtomcrypt` and the cipher version is 4.x.
+
+## The key
+
+- **32 random bytes per install, held by the platform's secure store:**
+  Keychain on iOS and macOS, Android Keystore, libsecret on Linux. The
+  core receives the key on `open` and never writes it anywhere.
+- **Raw key, no passphrase step.** The store sets `PRAGMA key =
+  "x'…'"`, which skips SQLCipher's passphrase key derivation because the
+  key is already 256 random bits.
+- **A wrong key fails fast.** The first query against `sqlite_master`
+  proves the key; a wrong one returns `StoreLocked`.
+- **Losing the key** (an app reinstall, a wiped keystore) means a fresh
+  sign-in and a fresh sync, never lost server data. Entries that had not
+  synced are lost with the old file.
+
+In the Invest app, `flutter_secure_storage` holds the key as 64 hex
+characters under `dutiva.invest.db_key.v1`. On Android it stores the
+value wrapped by a key from the Android Keystore; the on-device check
+of 2026-11-10 confirmed the database has no readable SQLite header and
+the key is never stored raw ([Roadmap](Roadmap.md)).
+
+## Schema (version 1)
+
+Two kinds of rows live here and never mix:
+
+- **Server rows** are a copy of what the server holds. A sync replaces
+  them wholesale in one transaction; the client never edits them.
+- **The outbox** is what the member did on this device that the server
+  has not confirmed yet.
+
+| Table | Columns | Notes |
+|---|---|---|
+| `accounts` | `id`, `name`, `kind`, `base_currency`, `cash_balance`, `status` | Server rows. Balances stored as decimal text. |
+| `cash_events` | `id`, `account_id`, `kind`, `amount`, `currency`, `balance_after`, `note`, `created_at` | Server rows; indexed by `(account_id, created_at DESC)`. |
+| `outbox` | `op_id`, `op`, `account_id`, `cash_kind`, `amount`, `note`, `created_at`, `state`, `error`, `attempts` | `state` is `pending` or `rejected` (a `CHECK`). `attempts` counts sends tried. |
+| `meta` | `key`, `value` | The session, the owner's user id, the last sync time. |
+
+All tables are `STRICT`. Each connection runs `journal_mode = WAL`,
+`foreign_keys = ON` and `secure_delete = ON`, so deleted rows are
+overwritten on disk.
+
+## Migrations
+
+`MIGRATIONS` is an ordered list of SQL batches; `PRAGMA user_version`
+records how many have run. Opening a database runs the missing ones in
+one transaction. A file whose `user_version` is **newer** than the app's
+`SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather
+than risk corrupting it.
+
+To change the schema: append a batch to `MIGRATIONS`, bump
+`SCHEMA_VERSION`, and never edit a batch that has shipped.
+
+## Wipe
+
+`Store::wipe` deletes every row of every table. It runs on sign-out and
+when a different person signs in on the same device, so the next person
+starts from nothing. Because `secure_delete` is on, the deleted content
+is overwritten in the file.
+
+## What is on disk
+
+The Invest app keeps its database at `invest.db` in the platform's
+application-support directory, with `-wal` and `-shm` beside it, all
+readable only by the app. The plaintext never reaches the disk: the
+store test `a_wrong_key_does_not_open_the_file` checks the file has no
+`SQLite format 3` header and does not contain a value written into it.

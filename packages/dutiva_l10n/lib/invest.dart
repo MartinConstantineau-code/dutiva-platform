@@ -1,0 +1,50 @@
+/// Dutiva Invest's shared catalogue, ported from the web app: chrome and
+/// sign-in copy ([InvestCommon]), status words ([investStatus]), the
+/// sentence for each server error code ([investErrorMessage]), and the
+/// words that never reach the screen ([bannedIn]).
+///
+/// Screen-specific catalogues (check-ups, Tally, trades) move over with
+/// their screens.
+library;
+
+import 'dutiva_l10n.dart';
+
+part 'src/invest/common.dart';
+part 'src/invest/errors.dart';
+part 'src/invest/status.dart';
+part 'src/invest/vocabulary.dart';
+
+/// Synonyms folded onto one message: the web app's own, then the codes the
+/// native core receives straight from GoTrue (the web app matches those by
+/// their English text instead).
+const _aliases = <String, String>{
+  'model_unreachable': 'model_unavailable',
+  'no_provider': 'model_unavailable',
+  'no_suggestion': 'suggestion_not_found',
+  'missing_strategy': 'strategy_not_found',
+  '42501': 'no_access',
+  'PGRST301': 'unauthorized',
+  'PGRST116': 'not_found',
+  '23505': 'duplicate',
+  // GoTrue error_code values.
+  'otp_expired': 'code_invalid',
+  'invalid_credentials': 'code_invalid',
+  'otp_disabled': 'invite_only',
+  'signup_disabled': 'invite_only',
+  'user_not_found': 'invite_only',
+  'over_email_send_rate_limit': 'rate_limited',
+  'over_request_rate_limit': 'rate_limited',
+  'session_expired': 'unauthorized',
+  'session_not_found': 'unauthorized',
+};
+
+/// The holder-facing sentence for a stable server error code; the generic
+/// sentence for an unknown or empty one. Raw server text never shows.
+Msg investErrorMessage(String? code) {
+  final k = code?.trim() ?? '';
+  if (k.isEmpty) return investGenericError;
+  final known = investErrors[k] ?? investErrors[_aliases[k]];
+  if (known != null) return known;
+  if (k.startsWith('incomplete_')) return investErrors['incomplete']!;
+  return investGenericError;
+}

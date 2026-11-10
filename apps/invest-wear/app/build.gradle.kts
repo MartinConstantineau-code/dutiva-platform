@@ -36,6 +36,8 @@ android {
         getByName("main") {
             // The same generated bindings :core-check runs on the JVM.
             kotlin.directories += "../../../bindings/uniffi/kotlin"
+            // The design tokens, generated from packages/dutiva_design/tokens.
+            kotlin.directories += "../../../packages/dutiva_design/native/kotlin"
             jniLibs.directories += layout.buildDirectory.dir("rustJniLibs").get().asFile.path
         }
     }

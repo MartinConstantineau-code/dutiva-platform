@@ -1,0 +1,124 @@
+# Build and toolchain
+
+Back to [Home](Home.md). Every tool and dependency uses its latest
+stable release ([`AGENTS.md`](../../AGENTS.md), Versions). The pinned
+versions are in [`README.md`](../../README.md), Toolchain; update that
+table, not this page, when a version moves.
+
+## Machines and what runs where
+
+| Work | Where | Why |
+|---|---|---|
+| Rust tests, clippy, codegen | Linux (WSL Ubuntu or CI) | Windows is not a product target, and its host build links libtomcrypt's random source in the wrong order. |
+| Flutter tests and analyze | Linux or Windows | Widget tests use the fake core, not the native library. |
+| Android and Googlebook OS builds | Windows or Linux | SQLCipher compiles from C with the NDK alone. |
+| Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
+| Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
+| Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
+| iOS, watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
+
+## Setting up a machine
+
+- **Windows:** turn on Developer Mode (Settings, System, For
+  developers). Flutter needs it to build any app with plugins. The
+  Android SDK lives at `C:\Users\Marti\src\android-sdk` on the
+  development laptop; Java is Corretto 25.
+- **WSL / Linux:** `clang cmake ninja-build pkg-config libgtk-3-dev
+  libsecret-1-dev`, Flutter and Rust. The keyring needs a login
+  collection (`gnome-keyring-daemon --login`, as a desktop session
+  provides); without one the app waits at "Waiting for this device's key
+  store".
+- **Android cross-builds:** `cargo-ndk` and the Rust targets
+  `aarch64-linux-android`, `armv7-linux-androideabi` and
+  `x86_64-linux-android`.
+- **Separate target directories.** When Windows and WSL share the
+  checkout, give WSL its own `CARGO_TARGET_DIR` so the two hosts never
+  write the same build files.
+
+## Commands
+
+```bash
+# Core
+cargo test -p dutiva-core --all-features
+cargo clippy --workspace --all-features --all-targets -- -D warnings
+cargo fmt --all -- --check
+
+# Dart workspace
+flutter pub get
+flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
+cd apps/invest && flutter test
+cd packages/dutiva_design && flutter test
+cd packages/dutiva_l10n && flutter test
+dart run tool/check_docs.dart
+dart run tool/gen_tokens.dart --check
+
+# The Flutter app
+cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true             # no server needed
+cd apps/invest && flutter run --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+cd apps/invest && flutter build apk --release --target-platform android-arm64,android-x64
+cd apps/invest && flutter build linux --release
+```
+
+The binding and Wear commands are in [Bindings](Bindings.md) and
+[Wear OS](Wear-OS.md).
+
+## Android builds
+
+- **ABIs.** The Android build is also the Googlebook OS and Chromebook
+  build, so it ships arm64-v8a **and** x86_64 (Intel laptops). It never
+  requires a touchscreen and runs in resizable windows.
+- **First builds are slow.** Cargokit builds the Rust core per ABI
+  during Gradle; the first build of each compiles SQLCipher from C,
+  about 4 minutes on a quiet machine. Later builds reuse it: a release
+  APK rebuild after a Dart-only change took about 2 minutes.
+- **Size.** The x86_64 release APK of Invest is 24.8 MB.
+- **Ids.** Application id `ca.dutiva.invest`. The Kotlin namespace is
+  `ca.dutiva.dutiva_invest`, so the launch activity is
+  `ca.dutiva.invest/ca.dutiva.dutiva_invest.MainActivity`.
+
+## Running on an emulator
+
+The SDK has two AVDs on the development laptop: `dutiva_phone` (Android
+17, API 37.2, 16 KB memory pages) and `dutiva_watch` (Wear OS 7). Both
+run on the Windows Hypervisor Platform.
+
+```bash
+emulator -avd dutiva_phone -no-snapshot -no-boot-anim -gpu swiftshader_indirect
+adb install -r build/app/outputs/flutter-apk/app-release.apk
+adb shell am start -n ca.dutiva.invest/ca.dutiva.dutiva_invest.MainActivity
+adb emu screenrecord screenshot <directory>
+```
+
+What this emulator image needs, none of it caused by the app:
+
+- **Software rendering** (`-gpu swiftshader_indirect`). Without it the
+  system server crashed after a long session.
+- **Three-button navigation.** With gesture navigation, SurfaceFlinger's
+  region sampling crashes every few seconds and takes the package
+  service with it. Switch once per boot:
+  `adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton`.
+- **Host-side screenshots.** `screencap` inside the guest fails on the
+  same graphics path, so use `adb emu screenrecord screenshot`.
+- **A quiet UWB service.** Its HAL crash-loops every 5 seconds; with
+  `adb root`, `adb shell setprop ctl.stop vendor.uwb_hal` stops it.
+- **Memory.** Each emulator takes 2 to 3 GB. On a 16 GB laptop, run one
+  at a time and stop idle build daemons (`gradlew --stop`, `wsl
+  --shutdown`) first. The watch emulator did not boot with under 1 GB
+  free.
+
+## The Linux build
+
+`flutter build linux --release` from WSL. The app keeps its database at
+`~/.local/share/ca.dutiva.dutiva_invest/invest.db` and its key in the
+login keyring through libsecret.
+
+## Generated code
+
+Never edit generated files by hand. Regenerate them, in the same commit
+as the change that needs it:
+
+| Generated | From | Command |
+|---|---|---|
+| `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` |
+| `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
+| `packages/dutiva_design/lib/src/tokens.g.dart`, `packages/dutiva_design/native/kotlin/` | `packages/dutiva_design/tokens/invest.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |

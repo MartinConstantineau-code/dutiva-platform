@@ -5,7 +5,6 @@ import 'package:flutter/material.dart';
 
 import 'book.dart';
 import 'failures.dart';
-import 'format.dart';
 import 'strings.dart';
 
 /// Opens the record form: a bottom sheet on phones, a dialog on wide windows.
@@ -86,7 +85,7 @@ class _RecordFormState extends State<_RecordForm> {
             const SizedBox(height: Space.xs),
             Text(
               '${a.name} · ${formatMoney(a.projectedBalance, a.currency, french: context.isFrench)}',
-              style: TextStyle(color: t.text2, fontFeatures: moneyFigures),
+              style: dataStyle(color: t.text2),
             ),
             const SizedBox(height: Space.lg),
             SegmentedButton<CashMove>(
@@ -105,7 +104,7 @@ class _RecordFormState extends State<_RecordForm> {
               autofocus: true,
               keyboardType: const TextInputType.numberWithOptions(decimal: true),
               textInputAction: TextInputAction.next,
-              style: const TextStyle(fontSize: 22, fontFeatures: moneyFigures),
+              style: dataStyle(size: TypeScale.input),
               decoration: InputDecoration(labelText: context.t(S.amount), suffixText: a.currency),
             ),
             const SizedBox(height: Space.md),

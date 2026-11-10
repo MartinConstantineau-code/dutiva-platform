@@ -1,0 +1,97 @@
+{
+  "$comment": "Dutiva Invest design tokens: the one source for every client. Ported from the Invest repo's docs/BRAND.md (the spec) and src/styles/tokens.css (the web values). Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "product": "invest",
+  "color": {
+    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. Each key is a semantic name; both themes define every key.",
+    "dark": {
+      "void": "#06080A",
+      "floor": "#0A0D10",
+      "panel": "#0F1419",
+      "raised": "#151B22",
+      "line": "#1D2530",
+      "lineStrong": "#646E7C",
+      "text1": "#E8EDF2",
+      "text2": "#9AA7B4",
+      "text3": "#7A8794",
+      "signal": "#3DDC84",
+      "signalSoft": "#3DDC84@12",
+      "pos": "#3DDC84",
+      "neg": "#F4556B",
+      "warn": "#E0A63F",
+      "info": "#53B3E0",
+      "onFill": "#06080A",
+      "scrim": "#000000@72",
+      "ambient": "#3DDC84@4.5"
+    },
+    "light": {
+      "void": "#F4F6F7",
+      "floor": "#ECEFF1",
+      "panel": "#FFFFFF",
+      "raised": "#FFFFFF",
+      "line": "#D4DAE0",
+      "lineStrong": "#76818E",
+      "text1": "#141A20",
+      "text2": "#4D5A68",
+      "text3": "#5F6B77",
+      "signal": "#0D7A4A",
+      "signalSoft": "#0D7A4A@10",
+      "pos": "#0D7A4A",
+      "neg": "#C92F47",
+      "warn": "#8A5F0C",
+      "info": "#1A6F99",
+      "onFill": "#FFFFFF",
+      "scrim": "#141A20@45",
+      "ambient": "#0D7A4A@5"
+    }
+  },
+  "radius": {
+    "$comment": "Corners stay near-square: 4-6 px on panels and controls; pills only on chips and the theme toggle.",
+    "control": 4,
+    "panel": 6,
+    "pill": 999
+  },
+  "font": {
+    "$comment": "Inter for chrome and prose, JetBrains Mono for every data value (both OFL). Until the font files are bundled, the platform's fonts stand in.",
+    "text": "Inter",
+    "data": "JetBrains Mono"
+  },
+  "size": {
+    "$comment": "The scale stays narrow: labels 11-12, body and chrome 13-15, routine data values at body size, the hero figure 28-32.",
+    "labelSmall": 11,
+    "label": 12,
+    "bodySmall": 13,
+    "body": 14,
+    "bodyLarge": 15,
+    "title": 20,
+    "input": 22,
+    "heroSmall": 28,
+    "hero": 32
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "layout": {
+    "$comment": "At this width and above, layouts go two-pane. Touch targets on narrative surfaces are at least 44.",
+    "wide": 840,
+    "target": 44
+  },
+  "motion": {
+    "$comment": "Functional only: at most 150 ms fades and slides; reduced motion collapses it to none.",
+    "fastMs": 150
+  },
+  "status": {
+    "$comment": "Each status has one fixed colour (BRAND.md): set here once, never chosen per screen. Unknown statuses read as text2.",
+    "pos": ["healthy", "on_track", "achieved", "executed", "accepted", "tailwind"],
+    "warn": ["drifting", "behind", "expired", "stale"],
+    "neg": ["broken", "missed", "failed", "headwind", "rejected"],
+    "info": ["queued", "acknowledged", "monitor"],
+    "signal": ["draft", "new", "pending", "live"],
+    "text3": ["cancelled", "dismissed", "archived"],
+    "text2": ["active"]
+  }
+}
