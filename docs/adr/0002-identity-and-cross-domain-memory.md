@@ -1,6 +1,6 @@
 # ADR-0002: Separate identities per product; memory crosses only when the member carries it
 
-**Status:** Proposed
+**Status:** Accepted (2026-11-10)
 **Date:** 2026-11-10
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness, Dutiva Invest, Dutiva Web (the HR

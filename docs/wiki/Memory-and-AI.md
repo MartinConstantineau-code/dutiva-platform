@@ -73,7 +73,7 @@ It also sets out:
    stays a draft until the member confirms it.
 2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
    back on its own. [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
-   (proposed) keeps one account per product with no server-side link.
+   (accepted) keeps one account per product with no server-side link.
    It lets a memory cross only as a copy the member carries through the
    system share sheet: one item, shown in full, and kept by the member
    in the other app. The copy arrives with no back-link and no assistant

@@ -17,7 +17,7 @@ changes only the client side of the contract.
 
 Each product's people live only in its own project. There is no shared
 account, and nothing queries, replicates or keys across projects
-([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), proposed).
+([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted).
 
 ## What the core calls (Invest)
 
