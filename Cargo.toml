@@ -1,6 +1,12 @@
 [workspace]
 resolver = "3"
-members = ["core/dutiva-core", "core/dutiva-sqlcipher", "packages/dutiva_bridge/rust"]
+members = [
+  "core/dutiva-core",
+  "core/dutiva-sqlcipher",
+  "packages/dutiva_bridge/rust",
+  "bindings/uniffi",
+  "bindings/uniffi/bindgen",
+]
 
 [workspace.package]
 version = "0.1.0"

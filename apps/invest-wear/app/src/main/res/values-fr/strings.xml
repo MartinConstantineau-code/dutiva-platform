@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- [FR self-authored]: review before release. -->
+<resources>
+    <string name="app_name">Dutiva Invest</string>
+    <string name="cash">Encaisse</string>
+    <string name="accounts_count">%1$d comptes</string>
+    <string name="after_pending">%1$s après %2$d en attente</string>
+    <string name="preview_note">Aperçu : comptes fictifs sur cette montre seulement. Rien ne se synchronise.</string>
+    <string name="deposit_amount">Déposer %1$s</string>
+    <string name="withdraw_amount">Retirer %1$s</string>
+    <string name="deposit">Dépôt</string>
+    <string name="withdrawal">Retrait</string>
+    <string name="waiting">En attente de synchronisation</string>
+    <string name="cancel_entry">Annuler le mouvement</string>
+    <string name="recent">Récents</string>
+    <string name="err_overdraft">C’est plus que l’encaisse du compte, mouvements en attente compris.</string>
+    <string name="err_already_sent">Ce mouvement a peut-être déjà atteint le serveur; il ne peut donc pas être annulé ici.</string>
+    <string name="err_other">Une erreur est survenue. Rien n’a été inscrit.</string>
+    <string name="core_version">Noyau Dutiva %1$s</string>
+</resources>

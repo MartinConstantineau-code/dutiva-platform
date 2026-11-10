@@ -1,0 +1,329 @@
+//! `dutiva-uniffi` — the native face of `dutiva-core`, for clients Flutter
+//! cannot reach: watchOS and visionOS (Swift), Wear OS and Android XR
+//! (Kotlin). It is the same surface as the Flutter bridge
+//! (`packages/dutiva_bridge`), adapted to UniFFI: plain records, one error
+//! enum, one object. No rule lives here.
+//!
+//! Every method blocks until the core answers; a sync waits on the network.
+//! Clients call from a background thread or coroutine, never the UI thread.
+
+use std::path::Path;
+use std::sync::Arc;
+
+use dutiva_core::{CashKind, CoreError};
+
+uniffi::setup_scaffolding!();
+
+/// Why a call failed. Each variant is one message in the client's own
+/// en/fr strings; none carries a secret or a row's content.
+#[derive(Debug, thiserror::Error, uniffi::Error)]
+pub enum DutivaError {
+    /// Not a positive amount with at most two decimals.
+    #[error("invalid_amount")]
+    InvalidAmount,
+    /// A withdrawal larger than the balance, pending entries included.
+    #[error("overdraft")]
+    Overdraft,
+    /// The account is not on this device.
+    #[error("account_not_found")]
+    AccountNotFound,
+    /// The entry may already be on the server; it can't be cancelled.
+    #[error("already_sent")]
+    AlreadySent,
+    /// The key did not open the database.
+    #[error("store_locked")]
+    StoreLocked,
+    /// Sign in again; nothing on the device is lost.
+    #[error("signed_out")]
+    SignedOut,
+    /// No connection; queued entries stay queued.
+    #[error("offline")]
+    Offline,
+    /// The server refused; `code` says why.
+    #[error("rejected: {code}")]
+    Rejected { code: String },
+    /// The server failed; worth retrying later.
+    #[error("server: {code}")]
+    Server { code: String },
+    /// A local database failure.
+    #[error("store: {code}")]
+    Store { code: String },
+}
+
+impl From<CoreError> for DutivaError {
+    fn from(e: CoreError) -> Self {
+        match e {
+            CoreError::InvalidAmount => Self::InvalidAmount,
+            CoreError::Overdraft => Self::Overdraft,
+            CoreError::AccountNotFound => Self::AccountNotFound,
+            CoreError::AlreadySent => Self::AlreadySent,
+            CoreError::StoreLocked => Self::StoreLocked,
+            CoreError::SignedOut => Self::SignedOut,
+            CoreError::Offline => Self::Offline,
+            CoreError::Rejected(code) => Self::Rejected { code },
+            CoreError::Server(code) => Self::Server { code },
+            CoreError::Store(code) => Self::Store { code },
+        }
+    }
+}
+
+type Result<T> = std::result::Result<T, DutivaError>;
+
+/// Deposit or withdrawal.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum CashMove {
+    /// Money in.
+    Deposit,
+    /// Money out.
+    Withdrawal,
+}
+
+/// One account. Amounts are exact decimal strings; never parse them into
+/// a floating-point number.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Account {
+    pub id: String,
+    pub name: String,
+    pub kind: String,
+    pub currency: String,
+    /// What the server last confirmed.
+    pub synced_balance: String,
+    /// Synced plus pending entries.
+    pub projected_balance: String,
+    pub pending_count: u32,
+}
+
+/// Cash in one currency across every account. Currencies never mix.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CashTotal {
+    pub currency: String,
+    pub synced: String,
+    pub projected: String,
+    pub pending_count: u32,
+    pub accounts: u32,
+}
+
+/// One ledger line, newest first.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Entry {
+    pub id: String,
+    pub kind: String,
+    pub amount: String,
+    pub currency: String,
+    pub balance_after: Option<String>,
+    pub note: Option<String>,
+    /// RFC 3339.
+    pub created_at: String,
+    /// `synced`, `pending` or `rejected`.
+    pub state: String,
+    pub error: Option<String>,
+    /// Pending and never sent: the client may offer to cancel it.
+    pub cancellable: bool,
+}
+
+/// What a sync did.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SyncResult {
+    pub pushed: u32,
+    pub rejected: u32,
+    pub accounts: u32,
+    pub events: u32,
+}
+
+/// The core for one product on one device. Thread-safe; hold one for the
+/// app's lifetime.
+#[derive(uniffi::Object)]
+pub struct DutivaCore(dutiva_core::Core);
+
+#[uniffi::export]
+impl DutivaCore {
+    /// Opens (or creates) the encrypted database. `key` is 32 random bytes
+    /// the app keeps in the platform's secure store (Keychain, Keystore).
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::Core::open_supabase(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// The seeded, always-offline preview book (two CAD accounts). For
+    /// SwiftUI and Compose previews, demos and binding checks.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[uniffi::constructor]
+    pub fn preview() -> Result<Arc<Self>> {
+        Ok(Arc::new(Self(dutiva_core::Core::open_preview()?)))
+    }
+
+    /// Emails a sign-in code (invite-only).
+    ///
+    /// # Errors
+    /// `Offline`, `Rejected`.
+    pub fn request_code(&self, email: String) -> Result<()> {
+        Ok(self.0.request_code(&email)?)
+    }
+
+    /// Signs in with the emailed code.
+    ///
+    /// # Errors
+    /// `Rejected` for a wrong or expired code.
+    pub fn verify_code(&self, email: String, code: String) -> Result<()> {
+        Ok(self.0.verify_code(&email, &code)?)
+    }
+
+    /// The signed-in email, if any. Works offline.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn signed_in_email(&self) -> Result<Option<String>> {
+        Ok(self.0.signed_in_email()?)
+    }
+
+    /// Signs out and erases this device's copy, unsynced entries included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn sign_out(&self) -> Result<()> {
+        Ok(self.0.sign_out()?)
+    }
+
+    /// Accounts with synced and projected balances.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn accounts(&self) -> Result<Vec<Account>> {
+        Ok(self
+            .0
+            .accounts()?
+            .into_iter()
+            .map(|a| Account {
+                id: a.id,
+                name: a.name,
+                kind: a.kind,
+                currency: a.currency,
+                synced_balance: a.synced_balance,
+                projected_balance: a.projected_balance,
+                pending_count: a.pending_count,
+            })
+            .collect())
+    }
+
+    /// Cash per currency across every account.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>> {
+        Ok(self
+            .0
+            .cash_totals()?
+            .into_iter()
+            .map(|t| CashTotal {
+                currency: t.currency,
+                synced: t.synced,
+                projected: t.projected,
+                pending_count: t.pending_count,
+                accounts: t.accounts,
+            })
+            .collect())
+    }
+
+    /// One account's ledger, newest first.
+    ///
+    /// # Errors
+    /// `AccountNotFound`, a store failure.
+    pub fn entries(&self, account_id: String) -> Result<Vec<Entry>> {
+        Ok(self
+            .0
+            .entries(&account_id)?
+            .into_iter()
+            .map(|e| Entry {
+                id: e.id,
+                kind: e.kind,
+                amount: e.amount,
+                currency: e.currency,
+                balance_after: e.balance_after,
+                note: e.note,
+                created_at: e.created_at,
+                state: e.state,
+                error: e.error,
+                cancellable: e.cancellable,
+            })
+            .collect())
+    }
+
+    /// Records a deposit or withdrawal on the device; pending until the
+    /// next sync. Returns the entry's id.
+    ///
+    /// # Errors
+    /// `InvalidAmount`, `Overdraft`, `AccountNotFound`.
+    pub fn record_cash(
+        &self,
+        account_id: String,
+        kind: CashMove,
+        amount: String,
+        note: Option<String>,
+    ) -> Result<String> {
+        let kind = match kind {
+            CashMove::Deposit => CashKind::Deposit,
+            CashMove::Withdrawal => CashKind::Withdrawal,
+        };
+        Ok(self
+            .0
+            .record_cash(&account_id, kind, &amount, note.as_deref())?)
+    }
+
+    /// Takes back an entry that has never left the device.
+    ///
+    /// # Errors
+    /// `AlreadySent` once the server may hold it.
+    pub fn cancel_pending(&self, op_id: String) -> Result<()> {
+        Ok(self.0.cancel_pending(&op_id)?)
+    }
+
+    /// Clears a refused entry after the member has seen why.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn dismiss_rejected(&self, op_id: String) -> Result<()> {
+        Ok(self.0.dismiss_rejected(&op_id)?)
+    }
+
+    /// RFC 3339 time of the last complete sync.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn last_sync_at(&self) -> Result<Option<String>> {
+        Ok(self.0.last_sync_at()?)
+    }
+
+    /// Sends queued entries in order, then refreshes the device's copy.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`.
+    pub fn sync(&self) -> Result<SyncResult> {
+        let r = self.0.sync()?;
+        Ok(SyncResult {
+            pushed: r.pushed,
+            rejected: r.rejected,
+            accounts: r.accounts,
+            events: r.events,
+        })
+    }
+}
+
+/// The core's version, for an "about" line.
+#[uniffi::export]
+#[must_use]
+pub fn core_version() -> String {
+    dutiva_core::version().to_owned()
+}

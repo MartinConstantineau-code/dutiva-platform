@@ -11,6 +11,16 @@ build/
 .idea/
 pubspec_overrides.yaml
 
+# Gradle / Kotlin (native Android and Wear OS clients)
+.gradle/
+.kotlin/
+
+# Swift: build output, and the generated sources run.sh stages
+.build/
+.swiftpm/
+/bindings/uniffi/swift-check/Sources/DutivaCore/
+/bindings/uniffi/swift-check/Sources/DutivaCoreFFI/include/DutivaCoreFFI.h
+
 # Secrets and local env — never committed
 .env
 .env.*

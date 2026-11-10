@@ -11,8 +11,13 @@ packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_b
 packages/dutiva_design/      Flutter: semantic tokens, two designed themes
 packages/dutiva_l10n/        Flutter: every user-facing string as an en/fr pair
 apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook OS, Linux)
+apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
+                             and the Kotlin bindings run on the JVM (:core-check)
 apps/wellness/               Dutiva Wellness — later
-bindings/uniffi/             UniFFI adapter for native watch / XR clients — when wanted
+bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
+                             Android XR): src/ (Rust), kotlin/ and swift/ (generated),
+                             swift-check/ (the Swift bindings run under Swift Testing),
+                             bindgen/ (the host-only generator)
 docs/adr/                    Architecture decision records
 ```
 
@@ -33,6 +38,10 @@ Always the latest stable release of each tool. Verified 2026-11-09:
 | cargo-ndk | 4.1.2 (Rust targets: aarch64, x86_64, armv7 Android) |
 | Java (Gradle) | Corretto 25 LTS |
 | SQLCipher | 4.19.0 (SQLite 3.53.4) with libtomcrypt 1.18.2, via rusqlite 0.41 |
+| UniFFI | 0.32.2 |
+| Gradle / Android Gradle plugin / Kotlin | 9.9.0 / 9.5.1 / 2.4.21 |
+| Compose for Wear OS / JNA | 1.7.1 / 5.19.1 |
+| Swift (Linux checks; Apple builds use Xcode's) | 6.4.2 |
 
 ## Machine setup
 
@@ -71,10 +80,18 @@ UniFFI (ADR-0001, section 6).
 ## Commands
 
 ```bash
-cargo test -p dutiva-core                              # core tests
-cargo clippy -p dutiva-core --all-targets -- -D warnings
+cargo test -p dutiva-core --all-features               # core tests (all features: includes the preview book)
+cargo clippy --workspace --all-features --all-targets -- -D warnings
 flutter pub get                                        # resolve the Dart workspace
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
 cd apps/invest && flutter test                         # app tests
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all   # after changing rust/src/api
+
+# Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
+cargo build -p dutiva-uniffi
+cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language kotlin --out-dir bindings/uniffi/kotlin
+cargo run -p dutiva-uniffi-bindgen -- generate --library target/debug/libdutiva_uniffi.so --language swift --out-dir bindings/uniffi/swift
+cd apps/invest-wear && DUTIVA_LIB_DIR=../../target/debug ./gradlew :core-check:test   # Kotlin on the JVM
+DUTIVA_LIB_DIR=target/debug bindings/uniffi/swift-check/run.sh                          # Swift (Linux or macOS)
+cd apps/invest-wear && ./gradlew :app:assembleDebug       # Wear OS APK (Android SDK + cargo-ndk; builds the core per ABI)
 ```

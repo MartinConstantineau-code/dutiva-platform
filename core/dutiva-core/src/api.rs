@@ -62,11 +62,15 @@ impl Core {
     /// # Errors
     /// [`CoreError::StoreLocked`] for a wrong key; any store failure.
     pub fn open(db_path: &Path, key: &[u8; 32], remote: Box<dyn Remote>) -> Result<Self> {
-        Ok(Self {
-            store: Mutex::new(Store::open(db_path, key)?),
+        Ok(Self::with_store(Store::open(db_path, key)?, remote))
+    }
+
+    pub(crate) fn with_store(store: Store, remote: Box<dyn Remote>) -> Self {
+        Self {
+            store: Mutex::new(store),
             remote,
             sending: Mutex::new(None),
-        })
+        }
     }
 
     /// [`Core::open`] against a Supabase project.
@@ -89,11 +93,7 @@ impl Core {
 
     #[cfg(test)]
     fn in_memory(remote: Box<dyn Remote>) -> Self {
-        Self {
-            store: Mutex::new(Store::open_in_memory(&[9; 32]).unwrap()),
-            remote,
-            sending: Mutex::new(None),
-        }
+        Self::with_store(Store::open_in_memory(&[9; 32]).unwrap(), remote)
     }
 
     fn db(&self) -> MutexGuard<'_, Store> {

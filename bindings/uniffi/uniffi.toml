@@ -1,0 +1,9 @@
+# Generated-code settings for dutiva-uniffi.
+[bindings.kotlin]
+package_name = "ca.dutiva.core"
+cdylib_name = "dutiva_uniffi"
+
+[bindings.swift]
+module_name = "DutivaCore"
+ffi_module_name = "DutivaCoreFFI"
+ffi_module_filename = "DutivaCoreFFI"

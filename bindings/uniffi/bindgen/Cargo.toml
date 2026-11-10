@@ -1,0 +1,15 @@
+[package]
+name = "dutiva-uniffi-bindgen"
+description = "Generates the Swift and Kotlin sources for dutiva-uniffi (a host tool; never shipped)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/main.rs"
+
+[dependencies]
+# Its own crate so the CLI's dependencies never reach a device build.
+uniffi = { version = "0.32.2", features = ["cli"] }

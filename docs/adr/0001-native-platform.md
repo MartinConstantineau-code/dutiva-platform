@@ -463,10 +463,46 @@ The Invest cash ledger, end to end, as far as this machine allowed.
    cross the bridge as a plain enum plus a code, so no second code
    generator (freezed) is needed.
 
-**Not yet done:** an Android device or emulator run (needs Windows
-Developer Mode for the Flutter build), iOS, a live sync against the
-Invest project (needs a signed-in holder), cold-start and memory on real
-hardware, and the UniFFI proof (2a).
+**The second binding surface (2a), 2026-11-10.** The same core, reached
+from Kotlin and Swift with no Flutter involved:
+
+- `bindings/uniffi` (UniFFI 0.32.2) exposes the bridge's surface (one
+  object, plain records, one error enum) over `dutiva-core` built with
+  only `store`, `sync` and `preview`: the watch slice of section 6, with
+  no memory engine or on-device AI. The generated Kotlin and Swift are
+  committed beside it; the generator is its own host-only crate so its
+  CLI never reaches a device build.
+- `Core::open_preview` (feature `preview`): an encrypted in-memory book
+  seeded with two sample accounts and an always-offline backend. Every
+  local rule runs for real. It serves SwiftUI and Compose previews,
+  demos, and the binding checks below.
+- **Kotlin, run:** 6 JUnit tests on JVM 25 (Gradle 9.9, JNA 5.19)
+  against the Linux build of the core: the preview book's rules,
+  refusals as typed exceptions (`DutivaException.Overdraft`…), French
+  amounts and exact decimals, an encrypted file that refuses a wrong
+  key, and 64 entries recorded from 8 threads on one core.
+- **Swift, run:** the same 6 checks under Swift Testing with Swift 6.4.2
+  on Linux, through the generated Swift and C header as SwiftPM modules.
+  An Apple build (watchOS, visionOS) links the same sources against the
+  `staticlib`; it needs macOS and was not run here.
+- **Wear OS, built:** `apps/invest-wear`, Kotlin with Compose for Wear OS
+  1.7 (AGP 9.5, compile SDK 37.2, min SDK 33), opens the preview book and
+  shows cash per currency, each account, quick deposits and withdrawals,
+  pending entries with cancel, and recent history, in en/fr. Gradle
+  builds the core for arm64-v8a (3.8 MB), armeabi-v7a (3.1 MB) and
+  x86_64 (4.1 MB) through cargo-ndk; the release APK with all three is
+  13.9 MB (R8 on). It has not run on a watch or emulator yet, and it has
+  no sign-in or phone-companion sync: those come with the watch product
+  work.
+- Found: current androidx releases require compile SDK 37; Java 25
+  wants `--enable-native-access` for JNA; on Android, `kotlin.test` needs
+  its JUnit 5 adapter named; UniFFI's generated Swift module map names
+  Darwin, so the Linux check carries its own.
+
+**Not yet done:** an Android device or emulator run of either app (the
+Flutter build needs Windows Developer Mode), iOS and the Apple watch and
+headset builds (need macOS), a live sync against the Invest project
+(needs a signed-in holder), and cold-start and memory on real hardware.
 
 ## Action items
 
@@ -478,7 +514,8 @@ hardware, and the UniFFI proof (2a).
        offline → sync to the Invest Supabase project — on Android and
        Linux, then iOS on a hosted macOS runner. Measure cold start,
        binary size, memory, and bridge ergonomics; record results here.
-2a. [ ] Prove the second binding surface: the same core call from a
+2a. [x] Prove the second binding surface (2026-11-10: Kotlin and Swift
+       run, Wear OS APK built; see Spike results): the same core call from a
        UniFFI-generated Kotlin test, so native watch and XR clients are
        a known quantity before they are needed.
 3. [ ] Specify the memory record and its sync rules as a schema +

@@ -19,6 +19,8 @@ default = ["store", "sync", "memory"]
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher"]
 # Supabase auth + offline-first sync over HTTPS.
 sync = ["store", "dep:ureq"]
+# A seeded, always-offline book for UI previews and binding checks.
+preview = ["sync"]
 # The memory engine (next).
 memory = ["store"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.

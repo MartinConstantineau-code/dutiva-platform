@@ -1,0 +1,6 @@
+// The generated DutivaCoreFFI.modulemap names Darwin; this one builds on
+// Linux and Apple platforms alike.
+module DutivaCoreFFI {
+    header "DutivaCoreFFI.h"
+    export *
+}

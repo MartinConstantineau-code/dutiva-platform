@@ -1,0 +1,20 @@
+[package]
+name = "dutiva-uniffi"
+description = "UniFFI adapter: exposes dutiva-core to native Swift and Kotlin clients (watch, headset)."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[lib]
+name = "dutiva_uniffi"
+# cdylib: Android / Wear OS / Android XR and the JVM check; staticlib: Apple
+# platforms (watchOS, visionOS) link it into the app; lib: the bindgen.
+crate-type = ["cdylib", "staticlib", "lib"]
+
+[dependencies]
+# The watch slice: store + sync, no memory engine or on-device AI.
+# preview: the seeded offline book for SwiftUI / Compose previews.
+dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "preview"] }
+uniffi = "0.32.2"
+thiserror = "2.0.21"

@@ -1,0 +1,95 @@
+import DutivaCore
+import Foundation
+import Testing
+
+/// The Rust core called from Swift through the UniFFI bindings: the same
+/// calls an Apple Watch or Vision Pro client makes. No server is involved.
+@Suite struct CoreFromSwift {
+    @Test func thePreviewBookRunsEveryLocalRule() throws {
+        let core = try DutivaCore.preview()
+        let before = try #require(try core.cashTotals().first)
+        #expect(before.currency == "CAD" && before.synced == "1250.00" && before.accounts == 2)
+
+        let op = try core.recordCash(accountId: "preview-tfsa", kind: .withdrawal, amount: "100", note: "groceries")
+        let after = try #require(try core.cashTotals().first)
+        #expect(after.synced == "1250.00", "the synced figure waits for the server")
+        #expect(after.projected == "1150.00")
+        #expect(after.pendingCount == 1)
+
+        let top = try #require(try core.entries(accountId: "preview-tfsa").first)
+        #expect(top.id == op && top.kind == "withdrawal" && top.amount == "100.00" && top.state == "pending")
+        #expect(top.note == "groceries" && top.cancellable && top.balanceAfter == nil)
+
+        try core.cancelPending(opId: op)
+        #expect(try core.cashTotals().first?.projected == "1250.00")
+        #expect(throws: DutivaError.AlreadySent) { try core.cancelPending(opId: op) }
+    }
+
+    @Test func refusalsArriveAsTypedSwiftErrors() throws {
+        let core = try DutivaCore.preview()
+        #expect(throws: DutivaError.Overdraft) {
+            try core.recordCash(accountId: "preview-rrsp", kind: .withdrawal, amount: "250.01", note: nil)
+        }
+        #expect(throws: DutivaError.InvalidAmount) {
+            try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "1.001", note: nil)
+        }
+        #expect(throws: DutivaError.AccountNotFound) {
+            try core.recordCash(accountId: "nope", kind: .deposit, amount: "1", note: nil)
+        }
+        #expect(try core.signedInEmail() == nil)
+        #expect(throws: DutivaError.SignedOut) { try core.sync() }
+        #expect(throws: DutivaError.Offline) { try core.requestCode(email: "m@example.ca") }
+    }
+
+    @Test func frenchAmountsParseAndMoneyStaysExact() throws {
+        let core = try DutivaCore.preview()
+        _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "1 234,56", note: nil)
+        _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "0.1", note: nil)
+        _ = try core.recordCash(accountId: "preview-rrsp", kind: .deposit, amount: "0.2", note: nil)
+        let rrsp = try #require(try core.accounts().first { $0.name == "RRSP" })
+        #expect(rrsp.projectedBalance == "1484.86")
+        #expect(rrsp.pendingCount == 3)
+    }
+
+    @Test func theBookOnDiskIsEncryptedAndNeedsItsKey() throws {
+        let dir = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let path = dir.appendingPathComponent("invest.db").path
+        let key = Data((0..<32).map { UInt8($0) })
+
+        do {
+            let core = try DutivaCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
+            #expect(try core.accounts().isEmpty)
+        }
+        let header = try #require(FileHandle(forReadingAtPath: path)).readData(ofLength: 16)
+        #expect(header != Data("SQLite format 3\0".utf8), "no plaintext header")
+
+        var wrong = key
+        wrong[0] = 99
+        #expect(throws: DutivaError.StoreLocked) {
+            try DutivaCore.open(dbPath: path, key: wrong, supabaseUrl: "https://example.invalid", anonKey: "anon")
+        }
+        _ = try DutivaCore.open(dbPath: path, key: key, supabaseUrl: "https://example.invalid", anonKey: "anon")
+    }
+
+    @Test func oneCoreServesManyTasks() async throws {
+        let core = try DutivaCore.preview()
+        let ids = try await withThrowingTaskGroup(of: String.self) { group in
+            for i in 1...64 {
+                group.addTask {
+                    _ = try core.cashTotals()
+                    return try core.recordCash(accountId: "preview-tfsa", kind: .deposit, amount: "1", note: "t\(i)")
+                }
+            }
+            return try await group.reduce(into: Set<String>()) { $0.insert($1) }
+        }
+        #expect(ids.count == 64)
+        let total = try #require(try core.cashTotals().first)
+        #expect(total.projected == "1314.00" && total.pendingCount == 64)
+    }
+
+    @Test func theVersionIsTheCores() {
+        #expect(coreVersion() == "0.1.0")
+    }
+}

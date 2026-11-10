@@ -20,6 +20,8 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(feature = "preview")]
+mod preview;
 #[cfg(feature = "sync")]
 pub mod remote;
 #[cfg(feature = "sync")]

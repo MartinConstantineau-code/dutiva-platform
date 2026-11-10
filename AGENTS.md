@@ -56,6 +56,13 @@ dart format --set-exit-if-changed lib test   # per app/package; width 100, set i
 flutter analyze && flutter test   # per app/package
 ```
 
+## Two binding surfaces
+
+The Flutter bridge (`packages/dutiva_bridge/rust`) and the UniFFI adapter
+(`bindings/uniffi`) expose the same core surface. A change to the core's
+public API lands in both, in the same commit, with both sets of generated
+code regenerated (`README.md`, Commands). Neither adapter holds a rule.
+
 ## Testing
 
 - Domain rules (balances, the outbox, sync order, what may be cancelled)
@@ -64,5 +71,9 @@ flutter analyze && flutter test   # per app/package
   Widget tests drive the whole app over an in-memory fake
   (`apps/invest/test/fake_core.dart`), at phone and laptop sizes, in
   English and French, light and dark. A new screen gets the same.
+- The UniFFI bindings are tested from the languages that use them:
+  Kotlin on the JVM (`apps/invest-wear/core-check`) and Swift under Swift
+  Testing (`bindings/uniffi/swift-check`), against the real core and its
+  preview book (`Core::open_preview`, feature `preview`).
 - Build expected French amounts with `formatMoney`: they use a narrow
   no-break space, not a plain one.
