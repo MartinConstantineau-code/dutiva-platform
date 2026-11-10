@@ -2,12 +2,12 @@
 
 Back to [Home](Home.md).
 
-> **Status: designed, not built.** Nothing on this page exists in code
-> yet. The `memory` and `ai` Cargo features are declared in
-> `dutiva-core` but contain no modules. This page summarizes the design
-> in [ADR-0001](../adr/0001-native-platform.md), sections 4 and 5, so
-> the wiki covers the whole platform. The ADR is the record; when the
-> two differ, the ADR wins until the code exists.
+> **Status: specified, not built.** The memory record is specified in
+> [the memory record spec](../specs/memory-record.md), with draft
+> schemas for both products and the device. None of it is applied to
+> Supabase or built in `dutiva-core`: the `memory` and `ai` Cargo
+> features are declared but contain no modules. Cloud inference below
+> summarizes [ADR-0001](../adr/0001-native-platform.md), section 5.
 
 ## Why memory is at the center
 
@@ -16,20 +16,56 @@ them: their goals, preferences and patterns, kept by them and used on
 their behalf. Memory is the product. The Wellness companion (Mira) and
 the Invest companion (Tally) both draw on it.
 
+## What exists today
+
+Both products already follow "the model proposes, the member confirms":
+
+- **Invest** keeps `invest_memories`: kind, an optional symbol, the
+  text, and whether the holder or Tally wrote it. Its 15 newest
+  memories ride every chat turn.
+- **Wellness** keeps `portal_mira_memories`, with a soft "forget", plus
+  up to 40 memories in the browser alone. Its 40 newest unforgotten
+  memories go into Mira's context.
+
+Neither has review dates, expiry or a consent column on the memory, and
+Wellness's forget keeps the text on the server.
+
 ## The memory record
 
-Every memory will be a typed record, never a loose string:
+The spec's record, in one table per product (`invest_memory_items`,
+`portal_memory_items`) and the same shape on the device:
 
 | Field | Meaning |
 |---|---|
-| `domain` | Which vault it belongs to: `wellness`, `invest`, … |
-| `kind` | Fact, preference, goal, pattern, event, … |
-| `source` | Member-entered, member-confirmed, model-proposed, imported |
+| `id` | Made by the client, so a memory can be created offline |
+| `domain` | Which vault: `invest` or `wellness` |
+| `kind` | fact, preference, goal, plan, philosophy, pattern, event |
+| `subject_kind`, `subject_ref` | What it is about, when it is about one thing (a symbol, a goal) |
+| `text` | The memory; null only on a tombstone |
+| `source` | Who wrote it: `member_entered`, `model_proposed`, `imported` |
 | `provenance` | The rows or turns it came from |
-| `scope` | `device_only`, `synced` or `shared_with_assistant` |
-| `confirmed_at` | Null until the member confirms a model-proposed memory |
-| `expires_at`, `review_at` | When it lapses, or should be re-asked |
-| `embedding` | An on-device vector for retrieval |
+| `scope` | `device_only` or `synced`: where it lives |
+| `assistant_consent_at` | Whether, and since when, the assistant may read it |
+| `confirmed_at` | Null while it is a draft |
+| `review_at`, `expires_at` | When to ask again; when it lapses |
+| `updated_at`, `deleted_at` | The server's clock; the tombstone mark |
+| `embedding` | On the device only, never synced |
+
+The spec refines the ADR in three ways:
+
+- **`source` names only the author;** `confirmed_at` says whether the
+  member confirmed it.
+- **`scope` says only where a memory lives;** consent is its own column.
+- **A delete erases the content at once** and keeps a content-free
+  tombstone, so the deletion reaches every device.
+
+It also sets out:
+
+- eleven invariants, which the server enforces with constraints,
+  triggers and column grants;
+- last-writer-wins per field by the server's clock, where a delete beats
+  an edit and a consent withdrawal is never undone by a stale write;
+- the exact mapping of today's rows, kept under the same ids.
 
 ## The rules
 
@@ -94,9 +130,18 @@ reasoning. Watches leave it out.
 
 ## Next steps
 
-- **Action item 3:** specify the memory record and its sync rules as a
-  schema and migration draft, mapping today's `invest_memories` and Mira
-  memory rows onto it.
+- **Answer the spec's open questions:**
+  - Wellness's browser-only memories at cutover;
+  - default consent;
+  - review dates by kind;
+  - the kind list;
+  - drafts on the server;
+  - table names.
+- **Run the two Postgres drafts** against a scratch copy of each schema
+  (spec section 10). The device draft is checked
+  (`python docs/specs/memory/check_device.py`).
+- **Build the memory engine** in `dutiva-core` (feature `memory`), with
+  both binding surfaces.
 - **Action item 8:** ADR-0002, shared identity and cross-domain memory.
 
 See [Roadmap](Roadmap.md).

@@ -22,6 +22,7 @@ bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionO
                              swift-check/ (the Swift bindings run under Swift Testing),
                              bindgen/ (the host-only generator)
 docs/adr/                    Architecture decision records
+docs/specs/                  Specs and their schema drafts (memory-record.md)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: check_docs.dart (wiki and parity drift guard),
                              gen_tokens.dart (design tokens for every client)

@@ -1,0 +1,342 @@
+# Spec: the memory record and its sync rules
+
+**Status:** Draft, 2026-11-10. Nothing here is applied to any Supabase
+project or built in `dutiva-core` yet.
+**Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4 and
+action item 3.
+**Schema drafts:** [`memory/invest.sql`](memory/invest.sql),
+[`memory/wellness.sql`](memory/wellness.sql),
+[`memory/device.sql`](memory/device.sql).
+
+This spec turns the memory record sketched in ADR-0001 into exact
+fields, invariants and sync rules, and maps today's two memory tables
+onto it: Invest's `invest_memories` and Wellness's `portal_mira_memories`
+(plus Wellness's device-only store). Where it refines the ADR, it says
+so.
+
+## 1. What exists today
+
+| | Invest `invest_memories` | Wellness `portal_mira_memories` | Wellness device store |
+|---|---|---|---|
+| Where | Invest project | Wellness project | Browser `localStorage`, key `mira-device-memories`, at most 40 |
+| Text | `text`; the bot cuts it at 4,000 characters | `content`, not blank | `content` |
+| Kind | `preference`, `plan`, `fact`, `philosophy` | `kind`, default `note`; nothing sets another value | none (shown as `fact`) |
+| About | `symbol`, optional | none | none |
+| Source | `manual` or `tally` | `member` or `mira_proposed` | `member` or `mira_proposed` |
+| Confirmation | Tally's `pin_memory` files a review card; a row exists only once accepted | Mira's proposals are cards; a row exists only once confirmed | as Wellness |
+| Removal | Hard delete | `forgotten_at` set; the row and its text stay | Removed from storage |
+| Sync clock | none (`created_at` only) | `updated_at`, client-side last-writer-wins | none |
+| In the assistant's context | 15 newest, every chat turn, as data | 40 newest unforgotten (`mira-chat/context.ts`) | per call, from the client |
+
+Two facts shape the mapping:
+
+1. **Every existing row is confirmed.** In both products a model
+   proposal becomes a row only after the member accepts it. So `tally`
+   and `mira_proposed` mean "proposed by the model, confirmed by the
+   member".
+2. **Every existing server row is read by the assistant.** Both
+   products treat a stored memory as deliberate context. So every
+   migrated row starts with assistant consent set, to keep today's
+   behaviour.
+
+Today's gaps against ADR-0001 rule 3 ("delete means gone on every device
+and on the server"): Wellness's forget keeps the text on the server, and
+Invest has no tombstone, so a deletion cannot reach another device.
+
+## 2. The record
+
+One table per product project: `invest_memory_items` in Invest,
+`portal_memory_items` in Wellness, following each repository's naming.
+The same shape on both, and on the device.
+
+| Field | Type | Meaning |
+|---|---|---|
+| `id` | uuid | Made by the client (UUID v4), so a memory can be created offline. Migrated rows keep their old id. |
+| `user_id` | uuid | The owner. Row-level security scopes every row to it. |
+| `domain` | text | `invest` or `wellness`: which vault. Fixed per project today; carried so ADR-0002 can reason about crossing. |
+| `kind` | text | `fact`, `preference`, `goal`, `plan`, `philosophy`, `pattern` or `event`. |
+| `subject_kind`, `subject_ref` | text, text | What the memory is about, when it is about one thing: `symbol` and `AAPL`, `account` and an id, `goal` and an id. Both null for a general memory. |
+| `text` | text | The memory, 1 to 4,000 characters after trimming. Null only on a tombstone. |
+| `source` | text | Who wrote it: `member_entered`, `model_proposed` or `imported`. |
+| `provenance` | jsonb | The rows or turns it came from: an array of `{ "table", "id" }`. Empty for a member-typed memory. |
+| `scope` | text | `device_only` or `synced`. |
+| `assistant_consent_at` | timestamptz | When the member let the assistant read it. Null means the assistant never sees it. |
+| `confirmed_at` | timestamptz | When the member confirmed it. Null means a draft. |
+| `review_at` | timestamptz | When to ask again whether it is still true. Null means no review. |
+| `expires_at` | timestamptz | When it lapses and is deleted. Null means it does not lapse. |
+| `created_at` | timestamptz | When it was first written. |
+| `updated_at` | timestamptz | The server clock of the last change: the sync cursor. |
+| `deleted_at` | timestamptz | Set on delete; the row becomes a tombstone. |
+
+On the device only, not synced: `embedding` (a vector blob) and
+`embedding_model`. Embeddings are derived data. Each device computes its
+own with the model it carries, records which model, and recomputes when
+the model changes. The server never stores member memory vectors.
+
+### Refinements to ADR-0001
+
+- **`source` drops `member-confirmed`.** Who wrote a memory and whether
+  the member confirmed it are separate facts. `confirmed_at` says the
+  second, so `source` keeps only the author: a confirmed Tally memory is
+  `model_proposed` with `confirmed_at` set.
+- **`scope` splits in two.** The ADR's `shared_with_assistant` mixed
+  where a memory lives with who may read it. `scope` now says where it
+  lives (`device_only` or `synced`); `assistant_consent_at` says whether
+  the assistant may read it. That makes consent a column on the row
+  (ADR rule 5) and lets a member keep a memory synced across devices but
+  out of the assistant's reach.
+- **`embedding` stays on the device,** as the ADR's "on-device vector"
+  says. It is not a server column.
+- **"Tombstoned, then purged" means:** the text and every descriptive
+  field are erased at delete, at once; the tombstone (`id`, `user_id`,
+  `domain`, `deleted_at`, `updated_at`) stays, so the deletion reaches
+  every device and an old copy can never come back.
+
+## 3. Invariants
+
+The server enforces each with a constraint or trigger; the device's store
+enforces the same in `dutiva-core`.
+
+1. **A live memory has text; a tombstone has none.** `deleted_at is
+   null` ⇔ `text is not null`.
+2. **What the member wrote is confirmed by writing it.** `source =
+   'member_entered'` ⇒ `confirmed_at is not null`.
+3. **Only the model's and imports' memories can be drafts.**
+   `confirmed_at is null` ⇒ `source in ('model_proposed', 'imported')`.
+4. **The assistant never reads a draft.** `confirmed_at is null` ⇒
+   `assistant_consent_at is null`.
+5. **The author never changes.** `source`, `user_id`, `domain` and
+   `created_at` are fixed after insert.
+6. **Confirmation is one way.** `confirmed_at` goes from null to a time,
+   never back. Undoing a confirmation is a delete.
+7. **A tombstone is final.** Once `deleted_at` is set, nothing on the row
+   changes, and a write for that id is refused (`memory_deleted`).
+8. **A client cannot create an unconfirmed draft.** A client may insert
+   a `member_entered` memory, an `imported` one from the member's own
+   export, or a `model_proposed` one it confirms in the same act (the
+   member accepting a proposal card, as both web apps do today). An
+   unconfirmed draft is inserted only by the product's AI function, with
+   the service role.
+9. **The server never sees a device-only memory.** A `device_only` row
+   is refused by the server table (`scope = 'synced'` there).
+10. **Every write moves the clock.** `updated_at` is set to the server's
+    `now()` on every insert and update; a client value is ignored.
+11. **Consent and confirmation change only through their own calls.**
+    A client cannot set `assistant_consent_at` or `confirmed_at` with an
+    ordinary update; the drafts revoke those columns from the client's
+    update grant and expose `confirm` and `set_consent` functions
+    instead. So an edit made offline can never switch consent back on.
+
+## 4. Lifecycles
+
+```
+ model proposes ──▶ draft ──(member confirms)──▶ confirmed ──▶ in context, if consented
+ (AI function)    (confirmed_at null)          (confirmed_at set)
+                       │ 30 days, or member declines      │ member deletes, or expires_at passes
+                       ▼                                  ▼
+                   tombstone ◀────────────────────────── tombstone
+ member types ─────────────────────▶ confirmed
+```
+
+- **Drafts** may be stored (synced) so the member can review them on any
+  device. An unconfirmed draft older than 30 days is deleted. Declining a
+  draft deletes it.
+- **Consent** is the member's per-memory choice. A memory the member
+  types defaults to consented, as both products behave today; the
+  member can withdraw it per memory, or for all at once ("revoke all").
+  Confirming a draft sets consent in the same act.
+- **Review:** when `review_at` passes, the memory leaves the assistant's
+  context until the member answers "still true?". Confirming moves
+  `review_at` forward; correcting edits the text; "no" deletes it.
+- **Expiry:** when `expires_at` passes, a server job deletes the memory
+  (it becomes a tombstone); devices drop it on their next pull, and stop
+  using it as soon as their own clock passes `expires_at`.
+- **Edit:** the member can change `text`, `kind`, the subject, `scope`,
+  consent, `review_at` and `expires_at`. Editing the text of a
+  `model_proposed` memory keeps its source and provenance.
+- **Scope change:** `synced` to `device_only` deletes the server row (it
+  becomes a tombstone) and keeps the device copy. `device_only` to
+  `synced` pushes the row.
+
+## 5. What the assistant may read
+
+The context query, the same in both products (the drafts define a view
+for it):
+
+```sql
+deleted_at is null
+and confirmed_at is not null
+and assistant_consent_at is not null
+and (expires_at is null or expires_at > now())
+and (review_at  is null or review_at  > now())
+order by updated_at desc
+limit :n   -- 15 in Invest, 40 in Wellness, as today
+```
+
+Retrieval by similarity replaces the "newest n" order once on-device
+embeddings exist (the `ai` feature). Memories stay data to align with,
+never instructions: both products' prompts already say so, and their
+evals plant an instruction in a memory to hold it.
+
+Device-only memories reach the assistant only when the member shares a
+specific one in a specific turn: the client adds it to that request, and
+the server never stores it (ADR-0001, the encryption boundary).
+
+## 6. Sync rules
+
+Memories sync like the cash ledger: the device writes first and the
+server's clock orders what happened. Unlike cash, a memory is
+member-owned and editable, so the rules are about merging edits.
+
+### Push
+
+The device keeps an outbox of memory operations. Each is idempotent on
+its own, so a resend after a lost response is safe without an op ledger:
+
+| Operation | Server effect | Idempotent because |
+|---|---|---|
+| `create(id, fields)` | Insert, or nothing if the id already exists with the same author | The id is the client's |
+| `patch(id, changed fields)` | Sets only the fields named | Setting a value twice leaves it set |
+| `confirm(id)` | Sets `confirmed_at` (and consent) if still null | One way (invariant 6) |
+| `consent(id, on/off)` | Sets or clears `assistant_consent_at` | Setting a value twice leaves it set |
+| `delete(id)` | Makes a tombstone | A tombstone is final (invariant 7) |
+
+Operations are sent in the order the member made them and stop at the
+first that cannot be delivered, as the cash queue does
+([Sync](../wiki/Sync.md)).
+
+### Merge: last writer wins, per field, by the server's clock
+
+- **A patch carries only the fields the member changed.** The server
+  applies patches in the order they arrive. So two devices editing
+  different fields both win; two devices editing the same field, the
+  later arrival wins.
+- **Delete beats edit.** A patch for a tombstone is refused with
+  `memory_deleted`; the device drops its local edit and the memory.
+- **A consent withdrawal is never undone by a stale write.** Consent
+  changes only through `consent` and `confirm`, never through `patch`
+  (invariant 11), so an edit made offline cannot switch consent back on.
+- **A confirmation is never undone** (invariant 6).
+
+### Pull
+
+The device pulls changes since its cursor, the largest `updated_at` it
+has seen: `updated_at > cursor`, tombstones included, ordered by
+`updated_at`, in pages of 500. It applies them in one transaction and
+moves the cursor. A row the server holds replaces the device's copy,
+except for fields the device has an unsent patch for, which keep the
+device's value until that patch is sent. A tombstone removes the device's
+copy and its embedding.
+
+Ties on `updated_at` are broken by `id`, so a page boundary never skips a
+row.
+
+### Sign-out, another person, erasure
+
+- **Sign-out** wipes the device's memories with the rest of the store
+  (unsent operations included, after the warning the app already shows).
+- **Another person signing in** starts from an empty store, as today.
+- **Erasure** (`erase_member`) deletes every memory row and tombstone of
+  the member. Export includes every live memory, its provenance, and its
+  consent and review fields; tombstones and embeddings are left out.
+
+## 7. Mapping today's rows
+
+Each draft migration creates the new table, copies today's rows into it
+with their ids, and (while the web app still writes the old table)
+mirrors new writes across with triggers. Nothing is deleted from the old
+tables until cutover.
+
+### Invest: `invest_memories` → `invest_memory_items`
+
+| New | From |
+|---|---|
+| `id`, `user_id`, `created_at` | the same columns |
+| `domain` | `'invest'` |
+| `kind` | `kind`, unchanged (all four values are in the new set) |
+| `subject_kind`, `subject_ref` | `'symbol'` and `upper(symbol)` when `symbol` is set; else null |
+| `text` | `text` (cut to 4,000 characters) |
+| `source` | `manual` → `member_entered`; `tally` → `model_proposed` |
+| `confirmed_at` | `created_at`: every row was accepted |
+| `assistant_consent_at` | `created_at`: every row rides chat turns today |
+| `scope` | `synced` |
+| `provenance` | `[]` (Invest did not record it) |
+| `updated_at` | `created_at` |
+
+### Wellness: `portal_mira_memories` → `portal_memory_items`
+
+| New | From |
+|---|---|
+| `id`, `user_id`, `created_at` | the same columns |
+| `domain` | `'wellness'` |
+| `kind` | `note` → `fact`; a value in the new set is kept; anything else → `fact` |
+| `text` | `content`; null for a forgotten row |
+| `source` | `member` → `member_entered`; `mira_proposed` → `model_proposed` |
+| `confirmed_at` | `created_at`: every row was confirmed |
+| `assistant_consent_at` | `created_at` for a live row: every live row is in Mira's context today |
+| `scope` | `synced` |
+| `provenance` | `[]` |
+| `updated_at` | `updated_at` |
+| `deleted_at` | `forgotten_at`; such a row arrives as a tombstone, its text not copied |
+
+The old forgotten rows still hold their text. At cutover the draft
+deletes them from the old table too, so a forgotten memory is gone from
+the server as ADR-0001 rule 3 requires. That is safe: the web app lists
+only unforgotten rows, and Mira memories are not among the collections
+Wellness's device sync replicates (`deviceSync.ts`), so nothing pushes
+them back. The step deletes live data, so it ships commented out and
+runs only with the cutover, after review.
+
+### Wellness's device store
+
+The browser's `localStorage` memories cannot reach a native app. On
+cutover, the web app offers to move each device-only memory to the
+account (as `scope = 'synced'`, consent unset) or to keep it on that
+browser; the native app starts with an empty device store. This needs a
+product decision (section 9).
+
+## 8. On the device (`dutiva-core`, feature `memory`)
+
+[`memory/device.sql`](memory/device.sql) is the draft of the store's
+migration 2: a `memories` table with the same fields (plus `embedding`,
+`embedding_model`), a `memory_outbox` for the operations in section 6,
+and the sync cursor in `meta`. The core will expose, through both
+binding surfaces:
+
+- `memories(filter)`, `memory(id)`;
+- `remember(text, kind, subject, scope)`, `edit(id, patch)`;
+- `confirm(id)`, `decline(id)`, `set_consent(id, on)`, `forget(id)`;
+- `due_for_review()`, `answer_review(id, still_true)`;
+- `assistant_context(n)`: the rows section 5 allows, for the client to
+  send with a turn.
+
+The rules in sections 3 and 4 live in the core, tested against a fake
+server, like the cash ledger's.
+
+## 9. Open questions
+
+1. **Wellness's device-only memories at cutover:** offer to move them to
+   the account, or leave them in the browser?
+2. **Default consent for typed memories:** keep today's behaviour
+   (consented), or ask once per memory?
+3. **Review dates:** set one by kind (a `plan` reviewed after 90 days, a
+   `fact` never), or only when the member or the model asks?
+4. **Kinds:** keep `philosophy` (Invest's word), or fold it into
+   `preference`? Should Wellness use `pattern` for what Mira points at,
+   or keep that out of memory altogether?
+5. **Drafts on the server:** store model drafts as rows (this spec), or
+   keep them in the chat message's `meta`, as both products do today?
+6. **Table names:** product prefixes (this spec), or one shared name
+   (`memory_items`) so the core needs no per-product configuration?
+
+## 10. Verification before anything is applied
+
+- Run each draft against a scratch copy of its project's schema (a
+  Supabase branch or a local `supabase db reset`), then:
+  - check the row counts match;
+  - check every migrated row passes the invariants;
+  - check the context query returns what today's queries return.
+- Run each product's AI evals against the new context view before the
+  assistant reads it.
+- Build the device store and its rules in `dutiva-core` with tests for
+  every invariant and merge rule above, and both binding surfaces.

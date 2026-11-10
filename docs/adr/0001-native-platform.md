@@ -555,9 +555,13 @@ headset builds (need macOS), a live sync against the Invest project
        run, Wear OS APK built; see Spike results): the same core call from a
        UniFFI-generated Kotlin test, so native watch and XR clients are
        a known quantity before they are needed.
-3. [ ] Specify the memory record and its sync rules as a schema +
+3. [x] Specify the memory record and its sync rules as a schema +
        migration draft, mapping the existing `invest_memories` and Mira
-       memory rows onto it.
+       memory rows onto it (2026-11-10: `docs/specs/memory-record.md`
+       and its drafts in `docs/specs/memory/`; not applied. It refines
+       section 4: `source` names the author only, `scope` splits from a
+       consent column, and a delete erases the content at once and
+       keeps a tombstone).
 4. [x] Port the design tokens and the en/fr catalogues into
        `dutiva_design` and `dutiva_l10n` (2026-11-10, for Invest: tokens
        in one JSON source generating Dart and Kotlin; the shared common,

@@ -10,6 +10,8 @@ code in this repository. Read it alongside:
 - [`AGENTS.md`](../../AGENTS.md): the rules every change follows.
 - [ADR-0001](../adr/0001-native-platform.md): why the platform is shaped
   this way, the options it rejected, and the spike results so far.
+- `docs/specs/`: specs for what is designed but not built, such as
+  [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
   `docs/FACTS.md` in the Invest repo, `docs/CANONICAL_FACTS.md` in the
   Wellness repo. Invest is informational tooling, not investment advice.
@@ -31,7 +33,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
-| [Memory and AI](Memory-and-AI.md) | The memory record and cloud inference: designed, not built yet |
+| [Memory and AI](Memory-and-AI.md) | The memory record (specified, with schema drafts) and cloud inference: not built yet |
 | [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |
 | [Build and toolchain](Build-and-Toolchain.md) | Versions, machine setup, every build, running on emulators |
 | [Testing](Testing.md) | What is tested where, fakes, the preview book, the pre-commit gate |
