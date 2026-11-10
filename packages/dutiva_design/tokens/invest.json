@@ -45,9 +45,10 @@
     }
   },
   "radius": {
-    "$comment": "Corners stay near-square: 4-6 px on panels and controls; pills only on chips and the theme toggle.",
-    "control": 4,
-    "panel": 6,
+    "$comment": "Native shapes (founder's decision, 2026-11-10): the apps round like the platform does. Buttons and chips are pills; fields 12; cards and floating buttons 16; dialogs and sheets 28. This replaces the web brand's near-square rule for the native apps.",
+    "control": 12,
+    "panel": 16,
+    "sheet": 28,
     "pill": 999
   },
   "font": {

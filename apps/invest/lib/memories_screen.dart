@@ -10,6 +10,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
 import 'book.dart';
 import 'failures.dart';
 import 'strings.dart';
@@ -46,6 +47,7 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   /// Removal is undoable, as on the web: the memory leaves the screen at
   /// once and is deleted only once the notice closes without Undo.
   void _remove(Memory m) {
+    Feel.commit();
     setState(() => _leaving.add(m.id));
     final messenger = ScaffoldMessenger.of(context);
     final locale = Localizations.localeOf(context);
@@ -74,18 +76,14 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
   }
 
   Future<void> _revokeAll() async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(c.t(S.revokeAll)),
-        content: Text(c.t(S.revokeAllBody)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.t(S.cancel))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.t(S.revokeAll))),
-        ],
-      ),
+    final ok = await confirm(
+      context,
+      title: context.t(S.revokeAll),
+      body: context.t(S.revokeAllBody),
+      confirmLabel: context.t(S.revokeAll),
+      cancelLabel: context.t(S.cancel),
     );
-    if (ok != true || !mounted) return;
+    if (!ok || !mounted) return;
     final messenger = ScaffoldMessenger.of(context);
     final done = context.t(S.revokeAllDone);
     await book.revokeAllMemoryConsent();
@@ -140,7 +138,19 @@ class _MemoriesScreenState extends State<MemoriesScreen> {
                     for (final m in kept)
                       Padding(
                         padding: const EdgeInsets.only(bottom: Space.sm),
-                        child: _MemoryTile(memory: m, onTap: () => _edit(m)),
+                        // Swipe a memory away, as native lists allow; Undo
+                        // still follows.
+                        child: Dismissible(
+                          key: ValueKey('memory-${m.id}'),
+                          direction: DismissDirection.endToStart,
+                          background: _SwipeBackground(),
+                          onDismissed: (_) => _remove(m),
+                          child: _MemoryTile(
+                            memory: m,
+                            preview: book.preview,
+                            onTap: () => _edit(m),
+                          ),
+                        ),
                       ),
                     if (kept.any((m) => m.assistantMayRead))
                       Align(
@@ -235,8 +245,11 @@ List<Widget> _chips(BuildContext context, Memory m) => [
 ];
 
 class _MemoryTile extends StatelessWidget {
-  const _MemoryTile({required this.memory, required this.onTap});
+  const _MemoryTile({required this.memory, required this.preview, required this.onTap});
   final Memory memory;
+
+  /// The preview book never syncs, so a waiting-to-sync mark would never clear.
+  final bool preview;
   final VoidCallback onTap;
 
   @override
@@ -270,7 +283,7 @@ class _MemoryTile extends StatelessWidget {
                     child: Icon(LucideIcons.eyeOff, size: 16, color: t.text3),
                   ),
                 ),
-              if (m.pendingSync)
+              if (m.pendingSync && !preview)
                 Tooltip(
                   message: context.t(S.pending),
                   child: Padding(
@@ -308,7 +321,10 @@ class _DraftCard extends StatelessWidget {
               runSpacing: Space.xs,
               children: [
                 FilledButton(
-                  onPressed: () => book.confirmMemory(memory.id),
+                  onPressed: () {
+                    Feel.commit();
+                    book.confirmMemory(memory.id);
+                  },
                   child: Text(context.t(S.accept)),
                 ),
                 TextButton(
@@ -441,6 +457,7 @@ class _MemoryFormState extends State<_MemoryForm> {
           await book.setMemoryConsent(m.id, _read);
         }
       }
+      Feel.commit();
       if (mounted) Navigator.of(context).pop();
     } on Failure catch (f) {
       if (mounted) {
@@ -498,12 +515,17 @@ class _MemoryFormState extends State<_MemoryForm> {
                         ChoiceChip(
                           label: Text(context.t(kindLabel(k))),
                           selected: _kind == k,
-                          onSelected: _busy ? null : (_) => setState(() => _kind = k),
+                          onSelected: _busy
+                              ? null
+                              : (_) {
+                                  Feel.selection();
+                                  setState(() => _kind = k);
+                                },
                         ),
                     ],
                   ),
                   const SizedBox(height: Space.md),
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(context.t(S.tallyMayRead)),
                     subtitle: Text(
@@ -515,7 +537,7 @@ class _MemoryFormState extends State<_MemoryForm> {
                         ? null
                         : (v) => setState(() => _read = v),
                   ),
-                  SwitchListTile(
+                  SwitchListTile.adaptive(
                     contentPadding: EdgeInsets.zero,
                     title: Text(context.t(S.deviceOnly)),
                     subtitle: Text(
@@ -551,6 +573,20 @@ class _MemoryFormState extends State<_MemoryForm> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// What shows under a memory as it is swiped away.
+class _SwipeBackground extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Container(
+      alignment: AlignmentDirectional.centerEnd,
+      padding: const EdgeInsets.symmetric(horizontal: Space.xl),
+      decoration: BoxDecoration(color: t.neg, borderRadius: BorderRadius.circular(Radii.panel)),
+      child: Icon(LucideIcons.trash2, color: t.onFill),
     );
   }
 }

@@ -10,7 +10,7 @@ languages that use them.
 |---|---|---|
 | `dutiva-core` | 49 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
-| Invest app | 26 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
+| Invest app | 32 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
 | `dutiva_l10n` | 14 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
 | Kotlin bindings | 6 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
@@ -120,6 +120,15 @@ sign-out confirming first, unknown stored values); memories:
 - French, dark, on a laptop (the form is a dialog);
 - the form staying above the keyboard and clear of a navigation bar.
 
+Native feel:
+- a phone gets a bottom bar and a laptop window a rail;
+- tapping the current tab returns it to its first screen;
+- each tab keeps its place;
+- iOS gets the Cupertino tab bar, sliding segmented control and alert
+  dialog (`debugDefaultTargetPlatformOverride`);
+- a memory swiped away goes when not undone;
+- before sign-in, the settings sheet still offers language.
+
 `FakeCore` holds four memories (one from Tally, one typed, one draft,
 one due for review) so every section shows.
 
@@ -133,7 +142,7 @@ ported catalogue.
 - **`dutiva_design`** holds the brand's contrast floor in both themes
   (text and status colours 4.5:1 on every rung, control borders 3:1,
   labels on fills 4.5:1), checks the maths against the two ratios
-  `BRAND.md` publishes, and checks the status map, the near-square
+  `BRAND.md` publishes, and checks the status map, the native rounded
   corners, motion at most 150 ms, and that the theme carries the tokens.
 - **`dutiva_l10n`**:
   - every ported pair has both languages and the same placeholders;

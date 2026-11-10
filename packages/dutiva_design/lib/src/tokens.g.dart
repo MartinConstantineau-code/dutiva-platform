@@ -115,10 +115,11 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
       t < 0.5 || other is! DutivaTokens ? this : other;
 }
 
-/// Corner radii: near-square panels and controls; pills only on chips.
+/// Corner radii, rounded the way the platforms round.
 abstract final class Radii {
-  static const control = 4.0;
-  static const panel = 6.0;
+  static const control = 12.0;
+  static const panel = 16.0;
+  static const sheet = 28.0;
   static const pill = 999.0;
 }
 

@@ -170,7 +170,7 @@ String dartSource(Tokens t) {
       ..writeln();
   }
 
-  group('Radii', 'Corner radii: near-square panels and controls; pills only on chips.', t.radius);
+  group('Radii', 'Corner radii, rounded the way the platforms round.', t.radius);
   group('TypeScale', 'Font sizes (logical pixels). The scale stays narrow.', t.size);
   group('Space', 'Spacing scale (logical pixels).', t.space);
   b

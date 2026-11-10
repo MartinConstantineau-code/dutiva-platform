@@ -3,6 +3,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
 
+import 'adaptive.dart';
 import 'book.dart';
 import 'failures.dart';
 import 'strings.dart';
@@ -63,6 +64,7 @@ class _RecordFormState extends State<_RecordForm> {
     try {
       final note = _note.text.trim();
       await widget.book.record(widget.account.id, _kind, _amount.text, note.isEmpty ? null : note);
+      Feel.commit();
       if (mounted) Navigator.of(context).pop();
     } on Failure catch (f) {
       setState(() => _error = failureMessage(f));
@@ -89,14 +91,13 @@ class _RecordFormState extends State<_RecordForm> {
               style: dataStyle(color: t.text2),
             ),
             const SizedBox(height: Space.lg),
-            SegmentedButton<CashMove>(
-              segments: [
-                ButtonSegment(value: CashMove.deposit, label: Text(context.t(S.deposit))),
-                ButtonSegment(value: CashMove.withdrawal, label: Text(context.t(S.withdrawal))),
-              ],
-              selected: {_kind},
-              onSelectionChanged: _busy ? null : (s) => setState(() => _kind = s.first),
-              showSelectedIcon: false,
+            AdaptiveChoice<CashMove>(
+              options: {
+                CashMove.deposit: context.t(S.deposit),
+                CashMove.withdrawal: context.t(S.withdrawal),
+              },
+              selected: _kind,
+              onChanged: _busy ? null : (k) => setState(() => _kind = k),
             ),
             const SizedBox(height: Space.lg),
             TextField(

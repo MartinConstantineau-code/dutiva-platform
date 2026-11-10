@@ -15,6 +15,11 @@ import 'package:dutiva_l10n/invest.dart';
 abstract final class S {
   static const appName = InvestCommon.appName;
 
+  // The two destinations, in the web's words.
+  static const portfolioTab = InvestCommon.book;
+  static const youTab = InvestCommon.you;
+  static const account = Msg('Account', 'Compte'); // [FR self-authored]
+
   /// Invest docs/FACTS.md: informational and educational, not investment
   /// advice, not a registered dealer or adviser.
   static const disclaimer = InvestCommon.disclaimer;

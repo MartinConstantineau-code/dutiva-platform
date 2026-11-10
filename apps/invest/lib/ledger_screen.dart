@@ -7,9 +7,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
 import 'failures.dart';
-import 'memories_screen.dart';
 import 'record_sheet.dart';
-import 'settings.dart';
+import 'adaptive.dart';
 import 'strings.dart';
 
 /// The cash ledger. Phone: account list, tap through to its ledger.
@@ -26,26 +25,6 @@ class _LedgerScreenState extends State<LedgerScreen> {
   String? _selectedId;
 
   Book get book => widget.book;
-
-  Future<void> _confirmSignOut() async {
-    final pending = book.pendingCount;
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(c.t(S.signOut)),
-        content: Text(switch (pending) {
-          0 => c.t(S.signOutConfirm),
-          1 => c.t(S.signOutPendingOne),
-          _ => c.tf(S.signOutPending, {'count': '$pending'}),
-        }),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.t(S.cancel))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.t(S.signOut))),
-        ],
-      ),
-    );
-    if (ok == true) await book.signOut();
-  }
 
   @override
   Widget build(BuildContext context) {
@@ -77,33 +56,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
         return Scaffold(
           appBar: AppBar(
             title: Text(context.t(S.ledgerTitle)),
-            actions: [
-              if (!book.preview) _SyncButton(book: book),
-              SettingsButton(
-                extra: [
-                  const SizedBox(height: Space.lg),
-                  _MemoriesRow(book: book),
-                  // The preview book has no account to sign out of.
-                  if (!book.preview) ...[
-                    const SizedBox(height: Space.xl),
-                    if (book.email != null)
-                      Text(
-                        context.tf(S.signedInAs, {'email': book.email!}),
-                        style: TextStyle(color: DutivaTokens.of(context).text2),
-                      ),
-                    const SizedBox(height: Space.sm),
-                    OutlinedButton.icon(
-                      onPressed: () {
-                        Navigator.of(context).pop();
-                        _confirmSignOut();
-                      },
-                      icon: const Icon(LucideIcons.logOut, size: 18),
-                      label: Text(context.t(S.signOut)),
-                    ),
-                  ],
-                ],
-              ),
-            ],
+            actions: [if (!book.preview) _SyncButton(book: book)],
           ),
           body: SafeArea(
             child: wide
@@ -127,34 +80,6 @@ class _LedgerScreenState extends State<LedgerScreen> {
   }
 }
 
-/// The settings sheet's way to Memories, with what is waiting for the holder.
-class _MemoriesRow extends StatelessWidget {
-  const _MemoriesRow({required this.book});
-  final Book book;
-
-  @override
-  Widget build(BuildContext context) {
-    final waiting = book.memoryDrafts.length + book.memoriesDue.length;
-    return ListTile(
-      contentPadding: EdgeInsets.zero,
-      leading: const Icon(LucideIcons.bookmark),
-      title: Text(context.t(S.memories)),
-      subtitle: waiting == 0
-          ? null
-          : Text(
-              context.tf(S.memoriesWaitingCount, {'n': '$waiting'}),
-              style: TextStyle(color: DutivaTokens.of(context).status('pending')),
-            ),
-      trailing: const Icon(LucideIcons.chevronRight),
-      onTap: () {
-        // Close the settings sheet, then open Memories over the ledger.
-        final navigator = Navigator.of(context)..pop();
-        navigator.push(MaterialPageRoute<void>(builder: (_) => MemoriesScreen(book: book)));
-      },
-    );
-  }
-}
-
 class _SyncButton extends StatelessWidget {
   const _SyncButton({required this.book});
   final Book book;
@@ -165,7 +90,10 @@ class _SyncButton extends StatelessWidget {
       tooltip: context.t(book.syncing ? S.syncing : S.syncNow),
       onPressed: book.syncing ? null : book.sync,
       icon: book.syncing
-          ? const SizedBox.square(dimension: 18, child: CircularProgressIndicator(strokeWidth: 2))
+          ? const SizedBox.square(
+              dimension: 18,
+              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+            )
           : const Icon(LucideIcons.refreshCw),
     );
   }
@@ -305,7 +233,7 @@ class _AccountList extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     final fr = context.isFrench;
-    return RefreshIndicator(
+    return RefreshIndicator.adaptive(
       onRefresh: book.sync,
       child: ListView(
         padding: const EdgeInsets.all(Space.lg),
@@ -425,7 +353,7 @@ class _AccountLedger extends StatelessWidget {
           future: book.entries(account.id),
           builder: (context, snap) {
             final entries = snap.data ?? const <Entry>[];
-            return RefreshIndicator(
+            return RefreshIndicator.adaptive(
               onRefresh: book.sync,
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, 96),
@@ -498,18 +426,16 @@ class _EntryTile extends StatelessWidget {
   );
 
   Future<void> _cancel(BuildContext context) async {
-    final ok = await showDialog<bool>(
-      context: context,
-      builder: (c) => AlertDialog(
-        title: Text(c.t(S.cancelEntry)),
-        content: Text(c.t(S.cancelEntryBody)),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.t(S.keepEntry))),
-          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.t(S.cancelEntry))),
-        ],
-      ),
+    final ok = await confirm(
+      context,
+      title: context.t(S.cancelEntry),
+      body: context.t(S.cancelEntryBody),
+      confirmLabel: context.t(S.cancelEntry),
+      cancelLabel: context.t(S.keepEntry),
+      destructive: true,
     );
-    if (ok != true || !context.mounted) return;
+    if (!ok || !context.mounted) return;
+    Feel.commit();
     // The tile is gone once the book reloads: read what the snack bar
     // needs before awaiting.
     final messenger = ScaffoldMessenger.of(context);

@@ -1,6 +1,7 @@
 import 'dart:math';
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -82,15 +83,17 @@ void main() {
     expect(t.status('anything else'), t.text2);
   });
 
-  test('corners stay near-square and motion stays short', () {
-    expect(Radii.control, inInclusiveRange(4, 6));
-    expect(Radii.panel, inInclusiveRange(4, 6));
+  test('corners round the way the platforms do, and motion stays short', () {
+    // Native shapes (founder's decision, 2026-11-10).
+    expect(Radii.control, inInclusiveRange(8, 16));
+    expect(Radii.panel, inInclusiveRange(12, 20));
+    expect(Radii.sheet, inInclusiveRange(24, 32));
     expect(Motion.fast.inMilliseconds, lessThanOrEqualTo(150));
     expect(TypeScale.hero, inInclusiveRange(28, 32));
     expect(TypeScale.heroSmall, inInclusiveRange(28, 32));
   });
 
-  testWidgets('the theme carries the tokens and the near-square shapes', (tester) async {
+  testWidgets('the theme carries the tokens and the native shapes', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(
       MaterialApp(
@@ -110,6 +113,21 @@ void main() {
     expect(shape.borderRadius, BorderRadius.circular(Radii.panel));
     final fab = theme.floatingActionButtonTheme.shape! as RoundedRectangleBorder;
     expect(fab.borderRadius, BorderRadius.circular(Radii.panel));
+    expect(
+      theme.filledButtonTheme.style!.shape!.resolve({}),
+      const StadiumBorder(),
+      reason: 'buttons are pills',
+    );
+    final dialog = theme.dialogTheme.shape! as RoundedRectangleBorder;
+    expect(dialog.borderRadius, BorderRadius.circular(Radii.sheet));
+    expect(
+      theme.pageTransitionsTheme.builders[TargetPlatform.android],
+      isA<PredictiveBackPageTransitionsBuilder>(),
+    );
+    expect(
+      theme.pageTransitionsTheme.builders[TargetPlatform.iOS],
+      isA<CupertinoPageTransitionsBuilder>(),
+    );
     // Selections take the accent wash, not the information colour.
     expect(theme.colorScheme.secondaryContainer, DutivaTokens.light.signalSoft);
     expect(theme.chipTheme.selectedColor, DutivaTokens.light.signalSoft);

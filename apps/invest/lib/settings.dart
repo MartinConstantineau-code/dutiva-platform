@@ -9,6 +9,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
 import 'strings.dart';
 
 const themeKey = 'invest.theme';
@@ -62,25 +63,24 @@ class PrefsScope extends InheritedNotifier<Prefs> {
       context.dependOnInheritedWidgetOfExactType<PrefsScope>()!.notifier!;
 }
 
-/// The app bar's settings button. [extra] adds rows below the shared ones
-/// (the ledger adds sign-out).
+/// The sign-in screen's settings button: appearance and language before
+/// anyone is signed in. Signed in, the You tab holds them.
 class SettingsButton extends StatelessWidget {
-  const SettingsButton({super.key, this.extra = const []});
-  final List<Widget> extra;
+  const SettingsButton({super.key});
 
   @override
   Widget build(BuildContext context) {
     return IconButton(
       tooltip: context.t(S.settings),
       icon: const Icon(LucideIcons.settings),
-      onPressed: () => showSettings(context, extra: extra),
+      onPressed: () => showSettings(context),
     );
   }
 }
 
-Future<void> showSettings(BuildContext context, {List<Widget> extra = const []}) {
+Future<void> showSettings(BuildContext context) {
   final prefs = PrefsScope.of(context);
-  final panel = _SettingsPanel(prefs: prefs, extra: extra);
+  final panel = _SettingsPanel(prefs: prefs);
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog(
       context: context,
@@ -89,8 +89,6 @@ Future<void> showSettings(BuildContext context, {List<Widget> extra = const []})
       ),
     );
   }
-  // Scroll-controlled and scrollable: the panel grows (memories, sign-out)
-  // and must still fit a short phone or a landscape window.
   return showModalBottomSheet(
     context: context,
     isScrollControlled: true,
@@ -100,9 +98,32 @@ Future<void> showSettings(BuildContext context, {List<Widget> extra = const []})
 }
 
 class _SettingsPanel extends StatelessWidget {
-  const _SettingsPanel({required this.prefs, required this.extra});
+  const _SettingsPanel({required this.prefs});
   final Prefs prefs;
-  final List<Widget> extra;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.t(S.settings), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: Space.lg),
+            PreferenceControls(prefs: prefs),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Appearance and language, as native segmented controls.
+class PreferenceControls extends StatelessWidget {
+  const PreferenceControls({super.key, required this.prefs});
+  final Prefs prefs;
 
   @override
   Widget build(BuildContext context) {
@@ -110,60 +131,44 @@ class _SettingsPanel extends StatelessWidget {
       listenable: prefs,
       builder: (context, _) {
         final t = DutivaTokens.of(context);
-        String version;
-        try {
-          version = coreVersion();
-        } on Object {
-          // No native library (tests): leave the line out.
-          version = '';
-        }
-        return SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(Space.xl, Space.sm, Space.xl, Space.xl),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(context.t(S.settings), style: Theme.of(context).textTheme.titleLarge),
-                const SizedBox(height: Space.lg),
-                Text(context.t(S.appearance), style: TextStyle(color: t.text2)),
-                const SizedBox(height: Space.sm),
-                SegmentedButton<ThemeMode>(
-                  segments: [
-                    ButtonSegment(value: ThemeMode.system, label: Text(context.t(S.followSystem))),
-                    ButtonSegment(value: ThemeMode.light, label: Text(context.t(S.light))),
-                    ButtonSegment(value: ThemeMode.dark, label: Text(context.t(S.dark))),
-                  ],
-                  selected: {prefs.themeMode},
-                  onSelectionChanged: (s) => prefs.setTheme(s.first),
-                  showSelectedIcon: false,
-                ),
-                const SizedBox(height: Space.lg),
-                Text(context.t(S.language), style: TextStyle(color: t.text2)),
-                const SizedBox(height: Space.sm),
-                SegmentedButton<String>(
-                  segments: [
-                    ButtonSegment(value: '', label: Text(context.t(S.followSystem))),
-                    ButtonSegment(value: 'en', label: Text(context.t(S.english))),
-                    ButtonSegment(value: 'fr', label: Text(context.t(S.french))),
-                  ],
-                  selected: {prefs.language ?? ''},
-                  onSelectionChanged: (s) => prefs.setLanguage(s.first.isEmpty ? null : s.first),
-                  showSelectedIcon: false,
-                ),
-                ...extra,
-                if (version.isNotEmpty) ...[
-                  const SizedBox(height: Space.lg),
-                  Text(
-                    context.tf(S.coreVersion, {'version': version}),
-                    style: TextStyle(color: t.text3, fontSize: TypeScale.label),
-                  ),
-                ],
-              ],
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(context.t(S.appearance), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.sm),
+            AdaptiveChoice<ThemeMode>(
+              options: {
+                ThemeMode.system: context.t(S.followSystem),
+                ThemeMode.light: context.t(S.light),
+                ThemeMode.dark: context.t(S.dark),
+              },
+              selected: prefs.themeMode,
+              onChanged: prefs.setTheme,
             ),
-          ),
+            const SizedBox(height: Space.lg),
+            Text(context.t(S.language), style: TextStyle(color: t.text2)),
+            const SizedBox(height: Space.sm),
+            AdaptiveChoice<String>(
+              options: {
+                '': context.t(S.followSystem),
+                'en': context.t(S.english),
+                'fr': context.t(S.french),
+              },
+              selected: prefs.language ?? '',
+              onChanged: (v) => prefs.setLanguage(v.isEmpty ? null : v),
+            ),
+          ],
         );
       },
     );
+  }
+}
+
+/// The core's version, or '' where no native library is loaded (tests).
+String coreVersionOrEmpty() {
+  try {
+    return coreVersion();
+  } on Object {
+    return '';
   }
 }

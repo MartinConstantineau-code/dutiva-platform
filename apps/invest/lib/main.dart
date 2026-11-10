@@ -1,11 +1,11 @@
 import 'dart:async';
 import 'dart:math';
-import 'dart:typed_data';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
@@ -14,7 +14,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
-import 'ledger_screen.dart';
+import 'home_shell.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
@@ -33,6 +33,9 @@ const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Edge to edge, as native apps draw: the app paints behind the status and
+  // navigation bars, and each screen keeps its content clear of them.
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   await RustLib.init();
   // Read before the first frame, so the app opens in the chosen theme and
   // language. A preferences failure falls back to the system's.
@@ -112,6 +115,11 @@ class InvestApp extends StatelessWidget {
       locale: prefs.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      // The system bars' icons follow the theme, light on dark, dark on light.
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(Theme.of(context).brightness),
+        child: child!,
+      ),
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
       home: FutureBuilder<Book>(
@@ -160,7 +168,7 @@ class _RootState extends State<_Root> {
     return ListenableBuilder(
       listenable: widget.book,
       builder: (context, _) =>
-          widget.book.signedIn ? LedgerScreen(book: widget.book) : SignInScreen(book: widget.book),
+          widget.book.signedIn ? HomeShell(book: widget.book) : SignInScreen(book: widget.book),
     );
   }
 }

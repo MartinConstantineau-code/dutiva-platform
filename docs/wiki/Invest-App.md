@@ -13,11 +13,14 @@ recording cash, cancelling, and sync.
 | `lib/main.dart` | Boot: preferences, the key, opening the core, `InvestApp`, the signed-in or signed-out root. |
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
+| `lib/home_shell.dart` | The signed-in app: Portfolio and You, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. |
+| `lib/you_screen.dart` | You: memories, appearance, language, account, the core's version and the disclaimer. |
+| `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed code. |
 | `lib/ledger_screen.dart` | Accounts, totals, sync status, each account's ledger, entry actions. |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
-| `lib/settings.dart` | Appearance and language preferences, and the settings sheet. |
+| `lib/settings.dart` | Appearance and language preferences, their shared controls, and the sign-in screen's settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
 
@@ -79,6 +82,29 @@ The root syncs when the app returns to the foreground
 
 ## Screens
 
+The app is built to feel native on each device
+([Design system](Design-System.md#native-feel)).
+
+### Navigation
+
+Signed in, the app has two destinations, in the web's words:
+
+- **Portfolio:** the cash ledger.
+- **You:** memories, preferences and the account, as on the web's You
+  page.
+
+Here is how the shell navigates:
+
+- **On a phone,** a bottom bar: Material 3's navigation bar on Android,
+  the Cupertino tab bar on iOS.
+- **On a wide window** (840 px and up), a navigation rail at the side.
+- **Each tab keeps its own stack,** so the bar stays while you drill
+  in, and switching tabs keeps each tab's place.
+- **Back** pops within the current tab first (predictive back on
+  Android, swipe back on iOS).
+- **Tapping the current tab** returns it to its first screen.
+- **The You tab carries a badge** with the number of memories waiting.
+
 ### Sign-in
 
 Email, then a code, in the web app's words (ported from its
@@ -121,7 +147,8 @@ confirm first. A rejected entry, in `neg`, shows the server's reason and
 offers **Dismiss**. The actions sit under the description, so long
 French labels never squeeze it.
 
-The app bar has **Sync** (hidden in preview) and **Settings**.
+The app bar has **Sync** (hidden in preview). Pull to refresh works too,
+with the platform's own indicator.
 
 ### Record cash
 
@@ -134,7 +161,7 @@ to hold that.
 
 ### Memories
 
-Opened from the settings sheet's **Memories** row, which says how many
+Opened from the **Memories** row at the top of You, which says how many
 memories are waiting ("2 waiting"). It is the web app's You page memory
 section, in its words (ported to `InvestMemoryText`), over the core's
 memory record ([Core](Core.md#memory)).
@@ -161,23 +188,30 @@ memory record ([Core](Core.md#memory)).
   The form is a bottom sheet on a phone and a dialog on a wide window.
   Its fields scroll, and its buttons stay above the keyboard and clear of
   the system's navigation bar (the record sheet does the same).
+- **Swipe a memory away,** or tap Remove in its form.
 - **Removing is undoable:** the memory leaves the screen at once with a
   "Removed: …" notice and **Undo**, and is deleted only when the notice
   closes without Undo (it times out; it is not left on screen).
 
-### Settings
+### You
 
-A sheet with:
+The second tab, top to bottom:
 
+- **Memories**, with what is waiting.
 - **Appearance:** follow the system, light or dark.
 - **Language:** follow the system, English or French.
-- **Memories**, with what is waiting.
-- **The core's version.**
-- **When signed in, outside preview:** "Signed in as" the email, and
-  **Sign out**.
+- **Account,** outside preview: "Signed in as" the email, and **Sign
+  out** (in `neg`).
+- **The core's version** and the standing disclaimer.
 
-Signing out asks first. When entries are pending it says how many will
-be lost, with a separate sentence for exactly one.
+Appearance and language are native segmented controls: sliding on iOS,
+Material 3 elsewhere. Signing out asks first in the platform's own
+dialog, with Sign out as the destructive action. When entries are
+pending it says how many will be lost, with a separate sentence for
+exactly one.
+
+Before sign-in there is no tab bar. The sign-in screen keeps a settings
+sheet with appearance and language.
 
 Preferences are stored in plain platform preferences
 (`shared_preferences`, keys `invest.theme` and `invest.language`), not

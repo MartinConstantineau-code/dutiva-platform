@@ -54,8 +54,13 @@ apps. Invest is the first product. Backends live in the product repos.
    - **System:** edge-to-edge drawing with system bars styled per theme;
      sheets and forms clear of the keyboard and the navigation bar.
 
-   The brand's tokens still apply; native means behaviour and structure,
-   not a different palette. Check every screen on a device or emulator
+   - **Shapes:** rounded the way the platforms round (pill buttons and
+     chips, 16 px cards, 28 px sheets and dialogs; the founder's decision,
+     2026-11-10, replacing the web brand's near-square corners).
+   - **Type:** the platform's own font, tabular figures for money.
+
+   The brand's colour tokens still apply; native means shape, behaviour
+   and structure, not a different palette. Check every screen on a device or emulator
    before calling it done. See the wiki's Design system page, Native feel.
 
 ## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))

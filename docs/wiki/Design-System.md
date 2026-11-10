@@ -47,9 +47,14 @@ From Invest's `BRAND.md`, and enforced where a test can:
   actions, selections. Status colours carry status only.
 - **A move carries its sign.** A delta always shows `+` or `−`; hue
   never carries direction alone.
-- **Corners stay near-square:** 4 to 6 px on panels and controls; pills
-  only on chips and the theme toggle.
-- **Motion is functional:** at most 150 ms, fades and slides only.
+- **Shapes are native:** rounded the way Android and iOS round. Buttons
+  and chips are pills; fields 12 px; cards and floating buttons 16 px;
+  dialogs and sheets 28 px. This is the founder's decision for the native
+  apps (2026-11-10). It replaces the Invest web brand's near-square rule
+  (`BRAND.md`, "corners stay near-square"), which still governs the web
+  app until `BRAND.md` is updated to match.
+- **Motion is functional:** short, and the platform's own page
+  transitions (predictive back on Android, Cupertino on iOS).
 - **Icons** come from `lucide_icons_flutter` only. No emoji anywhere.
 - **Every screen is adaptive:** phone, tablet, and a resizable laptop
   window are all first-class; keyboard, mouse and trackpad work
@@ -63,14 +68,16 @@ first. The tokens set the look; the platform sets the behaviour.
 
 | Area | Rule | Invest app today |
 |---|---|---|
-| Navigation | Bottom navigation bar on phones, navigation rail on wide windows | Not yet: Memories is reached through the settings sheet |
-| Controls | `Switch.adaptive`, adaptive dialogs and progress indicators | Not yet: Material only |
-| Back and transitions | Predictive back on Android, swipe back on iOS | Partly: iOS swipe back is Flutter's default; predictive back is not on |
-| Lists | Swipe actions where a list invites them (swipe a memory away, with Undo) | Not yet |
-| Feedback | Haptics on commits and toggles | Not yet |
-| System bars | Edge-to-edge, bar icons styled per theme | Not yet set explicitly |
+| Shapes | Rounded as the platforms round: pill buttons and chips, 16 px cards, 28 px sheets and dialogs | Done (theme) |
+| Navigation | Bottom navigation bar on phones (the Cupertino tab bar on iOS), navigation rail on wide windows; each tab keeps its own stack | Done: Portfolio and You (`home_shell.dart`) |
+| Controls | `Switch.adaptive`, adaptive dialogs, segmented controls and progress indicators | Done (`adaptive.dart`): Cupertino on iOS, Material 3 elsewhere |
+| Back and transitions | Predictive back on Android, swipe back on iOS | Done: `PredictiveBackPageTransitionsBuilder`, `enableOnBackInvokedCallback` in the manifest; back pops within a tab first; tapping the current tab returns to its root |
+| Lists | Swipe actions where a list invites them | Done for memories (swipe away, then Undo) |
+| Feedback | Haptics on commits and toggles | Done (`Feel`: a tick for a choice, a firm tap on save, send or remove) |
+| System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
-| Touch targets | At least 48 px | Done for buttons; check chips and icon actions |
+| Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
+| Type | The platform's own fonts | Done for now: Inter and JetBrains Mono are not bundled, so system fonts show |
 
 ## Colour tokens
 
@@ -132,19 +139,23 @@ failure.
 | `TypeScale.heroSmall` | 28 | A secondary hero figure (cash across accounts) |
 | `TypeScale.hero` | 32 | The hero figure (an account's balance) |
 
-Two faces: **Inter** (`Fonts.text`) for chrome and prose, **JetBrains
-Mono** (`Fonts.data`) for every data value, through
-`dataStyle(size:, color:, weight:)`, which also sets tabular figures.
-**The font files are not bundled yet**, so the platform's sans-serif and
-monospace fonts stand in ([Roadmap](Roadmap.md)).
+The brand names two faces: **Inter** (`Fonts.text`) for chrome and
+prose, and **JetBrains Mono** (`Fonts.data`) for data values. **Neither
+is bundled**, so the apps use the platform's own font, which is also the
+native choice ([Roadmap](Roadmap.md)). Data values go through
+`dataStyle(size:, color:, weight:)`: the system font with tabular
+figures, so columns of money line up. It does not fall back to the
+system monospace, which on Android reads as typewriter text (seen on the
+emulator, 2026-11-10).
 
 ## Shape, spacing, layout, motion
 
 | Token | Value |
 |---|---|
-| `Radii.control` | 4: buttons, fields |
-| `Radii.panel` | 6: cards, dialogs, sheets, banners |
-| `Radii.pill` | 999: chips and the theme toggle only |
+| `Radii.control` | 12: text fields, notices |
+| `Radii.panel` | 16: cards, banners, floating buttons |
+| `Radii.sheet` | 28: dialogs and bottom sheets |
+| `Radii.pill` | 999: buttons (as `StadiumBorder`) and chips |
 | `Space.xs` … `Space.xxl` | 4, 8, 12, 16, 24, 32 |
 | `wideBreakpoint` | 840: at this width and above, layouts go two-pane |
 | `minTarget` | 44: the smallest touch target on narrative surfaces |
@@ -155,27 +166,35 @@ monospace fonts stand in ([Roadmap](Roadmap.md)).
 `dutivaTheme(tokens, brightness)` builds the Material 3 `ThemeData`:
 
 - **Surfaces:** scaffold and app bar on `floor`, flat (no elevation, no
-  tint when scrolled). Cards on `panel`; dialogs and bottom sheets on
-  `raised`. All flat, with `Radii.panel` corners and a `line` or
-  `lineStrong` edge.
+  tint when scrolled). Cards on `panel` with `Radii.panel` corners and a
+  `line` edge; dialogs and bottom sheets on `raised` with `Radii.sheet`
+  corners. Notices (snack bars) float, with `Radii.control` corners.
+- **Navigation:** the bar on `panel` and the rail on `floor`, the
+  selected destination in `signal` over a `signalSoft` indicator.
 - **Controls:** text fields with `Radii.control` and `lineStrong`
   borders, `signal` at 2 px when focused and `neg` on error. Filled,
-  outlined and text buttons use `Radii.control`; filled buttons are
-  `signal` with an `onFill` label and at least 48 px tall.
+  outlined and text buttons are pills; filled buttons are `signal` with
+  an `onFill` label and at least 48 px tall. Switches turn `signal` when
+  on.
 - **Disabled controls** dim to `text3`, never to a faded accent.
 - **Selections and the cursor** use `signal` and `signalSoft`. The colour
   scheme's `secondaryContainer` is `signalSoft`, so selected chips and
   segmented buttons take the accent wash, never `info` blue.
-- **Chips** are pills (the one place pills belong), `lineStrong`-edged,
-  with a `signal` checkmark when selected.
-- **Floating action buttons** are `signal` with `onFill`, flat, with
-  `Radii.panel` corners.
+- **Chips** are pills, `lineStrong`-edged, with a `signal` checkmark
+  when selected.
+- **Floating action buttons** are `signal` with `onFill`, with
+  `Radii.panel` corners and a slight lift.
+- **Page transitions** are the platform's: predictive back on Android,
+  Cupertino on iOS and macOS, fade-forwards on Linux.
+- **System bars:** `systemBarsFor(brightness)` gives transparent bars
+  with icons that read on the theme; the app sets it at its root and in
+  the app bar theme.
 - **Type:** Material 2021 typography at the sizes above, in `Fonts.text`,
   coloured `text1`.
 
 The app passes `dutivaTheme(DutivaTokens.light, Brightness.light)` and
-the dark equivalent to `MaterialApp`, and the member picks the mode in
-settings ([Invest app](Invest-App.md#settings)).
+the dark equivalent to `MaterialApp`, and the member picks the mode on
+You ([Invest app](Invest-App.md#you)).
 
 ## On the watch
 

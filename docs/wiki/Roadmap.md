@@ -16,6 +16,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | The second binding surface (item 2a): UniFFI with the core called from Kotlin and Swift (6 tests each), and a Wear OS client built. |
 | 2026-11-10 | Android on the Android 17 emulator (x86_64, 16 KB pages): the encrypted database and its Keystore-wrapped key checked on the device, and the preview build's flows. Two device-only bugs fixed. |
 | 2026-11-10 | This wiki, and `tool/check_docs.dart`. |
+| 2026-11-10 | The native pass (AGENTS.md rule 8): rounded native shapes (founder's decision), Portfolio and You as a bottom bar or Cupertino tab bar on phones and a rail on wide windows, adaptive dialogs, switches and segmented controls, predictive back, swipe to remove a memory, haptics, edge-to-edge system bars. 32 app tests. |
 | 2026-11-10 | The Invest app's Memories screen: reviews, Tally's drafts, kept memories with their consent and device-only state, an undoable removal, revoke-all, in the web's words where it has them; 11 widget tests. On the emulator it showed three fixes: sheets clear of the navigation bar, selections in signal green (not blue), near-square floating buttons. |
 | 2026-11-10 | The memory engine in `dutiva-core` (feature `memory`, now in both adapters): store migration 2, every rule of the spec, an outbox with ordered, idempotent ops, a cursor pull that keeps unsent changes, and the Supabase calls written against the Invest draft. 23 new Rust tests, two devices on one fake server included. |
 | 2026-11-10 | Item 8: [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted. One account per product, no server-side link between products, and memory crosses only as a member-carried copy through the share sheet; Wellness is never joined with Dutiva Web. Its binding rules are in this repo's `AGENTS.md`. |
@@ -60,6 +61,9 @@ section records the measurements. This page says where each one stands.
 - **Native-only French is self-authored** and needs review before
   release; ported strings carry the web's authored French
   ([Internationalization](Internationalization.md)).
+- **Invest's `BRAND.md` still says corners stay near-square.** The
+  native apps now round like the platforms do (the founder's decision,
+  2026-11-10); the web brand file should be updated to say so.
 - **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
   OFL) need their `.ttf` files in `dutiva_design`; until then the
   platform's fonts stand in.

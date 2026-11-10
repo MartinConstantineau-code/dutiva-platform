@@ -75,9 +75,9 @@ so a fifth fails it; fix them in the web catalogue first, then here.
 `MaterialApp` gets `supportedLocales`, the global Material localization
 delegates, and a resolution callback: a French system locale gives
 `fr-CA`, anything else `en-CA`. The member can override the system in
-settings (follow the system, English, French). The choice is stored
+You (follow the system, English, French). The choice is stored
 outside the encrypted portfolio copy, so it applies before sign-in and
-after sign-out ([Invest app](Invest-App.md#settings)).
+after sign-out ([Invest app](Invest-App.md#you)).
 
 ## Money and dates (`formatMoney`, `formatMonth`, `formatWhen`)
 

@@ -6,7 +6,8 @@
         android:label="Dutiva Invest"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher"
-        android:resizeableActivity="true">
+        android:resizeableActivity="true"
+        android:enableOnBackInvokedCallback="true">
         <activity
             android:name=".MainActivity"
             android:exported="true"

@@ -130,7 +130,7 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 
 | Binding | Check | Where |
 |---|---|---|
-| Dart | 26 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md) |
+| Dart | 32 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md) |
 | Kotlin | 6 JUnit 5 tests on the JVM against the real core and the preview book | `apps/invest-wear/core-check` |
 | Swift | 6 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` |
 

@@ -7,26 +7,42 @@
 /// the theme. Dark is the signature; light is a designed peer.
 library;
 
+import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 part 'src/tokens.g.dart';
 
 /// Tabular figures, so columns of money line up.
 const moneyFigures = [FontFeature.tabularFigures()];
 
-/// The style for a data value (an amount, a balance): the data face with
-/// tabular figures. Until the face is bundled, the platform's monospace
-/// stands in.
-TextStyle dataStyle({double size = TypeScale.body, Color? color, FontWeight? weight}) => TextStyle(
-  fontFamily: Fonts.data,
-  fontFamilyFallback: const ['monospace'],
-  fontFeatures: moneyFigures,
-  fontSize: size,
-  color: color,
-  fontWeight: weight,
-);
+/// The style for a data value (an amount, a balance): tabular figures, so
+/// columns of money line up. It uses the platform's own font, as native
+/// finance apps do. [Fonts.data] (JetBrains Mono) is not bundled, and the
+/// system monospace that would stand in for it reads as typewriter text,
+/// not native (seen on the Android emulator, 2026-11-10).
+TextStyle dataStyle({double size = TypeScale.body, Color? color, FontWeight? weight}) =>
+    TextStyle(fontFeatures: moneyFigures, fontSize: size, color: color, fontWeight: weight);
+
+/// System bars drawn over the app (edge to edge), with icons that read on
+/// the theme: light icons on dark, dark on light.
+SystemUiOverlayStyle systemBarsFor(Brightness brightness) {
+  final dark = brightness == Brightness.dark;
+  return SystemUiOverlayStyle(
+    statusBarColor: Colors.transparent,
+    systemNavigationBarColor: Colors.transparent,
+    systemNavigationBarContrastEnforced: false,
+    statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+    statusBarBrightness: brightness,
+    systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+  );
+}
 
 /// Builds a [ThemeData] from a token set.
+///
+/// Shapes are native: rounded the way Android and iOS round (founder's
+/// decision, 2026-11-10). Page transitions and back gestures are the
+/// platform's own: predictive back on Android, swipe back on iOS.
 ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
   final scheme = ColorScheme(
     brightness: brightness,
@@ -34,8 +50,8 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     onPrimary: t.onFill,
     secondary: t.info,
     onSecondary: t.onFill,
-    // Selections (chips, segmented buttons) ride the accent wash: signal
-    // owns interaction, info only informs.
+    // Selections (chips, segmented buttons, the navigation indicator) ride
+    // the accent wash: signal owns interaction, info only informs.
     secondaryContainer: t.signalSoft,
     onSecondaryContainer: t.text1,
     error: t.neg,
@@ -52,11 +68,9 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     outlineVariant: t.line,
     scrim: t.scrim,
   );
-  final control = BorderRadius.circular(Radii.control);
-  final panel = BorderRadius.circular(Radii.panel);
-  final controlShape = RoundedRectangleBorder(borderRadius: control);
-  final border = OutlineInputBorder(
-    borderRadius: control,
+  const pill = StadiumBorder();
+  final field = OutlineInputBorder(
+    borderRadius: BorderRadius.circular(Radii.control),
     borderSide: BorderSide(color: t.lineStrong),
   );
   // Disabled controls dim to text3 on their surface, never to a faded accent.
@@ -64,6 +78,13 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     (s) => s.contains(WidgetState.disabled) ? t.text3 : null,
   );
   final base = Typography.material2021(platform: TargetPlatform.android).englishLike;
+  final labels = WidgetStateProperty.resolveWith<TextStyle?>(
+    (s) => TextStyle(
+      fontSize: TypeScale.label,
+      fontWeight: s.contains(WidgetState.selected) ? FontWeight.w600 : FontWeight.w500,
+      color: s.contains(WidgetState.selected) ? t.text1 : t.text2,
+    ),
+  );
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
@@ -72,7 +93,14 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     scaffoldBackgroundColor: t.floor,
     extensions: [t],
     dividerColor: t.line,
-    // Selections ride the accent wash.
+    pageTransitionsTheme: const PageTransitionsTheme(
+      builders: {
+        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
+        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
+        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
+      },
+    ),
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: t.signal,
       selectionColor: t.signalSoft,
@@ -83,39 +111,62 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
       foregroundColor: t.text1,
       elevation: 0,
       scrolledUnderElevation: 0,
+      systemOverlayStyle: systemBarsFor(brightness),
+    ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: t.panel,
+      indicatorColor: t.signalSoft,
+      elevation: 0,
+      labelTextStyle: labels,
+      iconTheme: WidgetStateProperty.resolveWith(
+        (s) => IconThemeData(color: s.contains(WidgetState.selected) ? t.signal : t.text2),
+      ),
+    ),
+    navigationRailTheme: NavigationRailThemeData(
+      backgroundColor: t.floor,
+      indicatorColor: t.signalSoft,
+      selectedIconTheme: IconThemeData(color: t.signal),
+      unselectedIconTheme: IconThemeData(color: t.text2),
+      selectedLabelTextStyle: TextStyle(
+        color: t.text1,
+        fontSize: TypeScale.label,
+        fontWeight: FontWeight.w600,
+      ),
+      unselectedLabelTextStyle: TextStyle(color: t.text2, fontSize: TypeScale.label),
     ),
     cardTheme: CardThemeData(
       color: t.panel,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
-        borderRadius: panel,
+        borderRadius: BorderRadius.circular(Radii.panel),
         side: BorderSide(color: t.line),
       ),
     ),
     dialogTheme: DialogThemeData(
       backgroundColor: t.raised,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: panel,
-        side: BorderSide(color: t.lineStrong),
-      ),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.sheet)),
     ),
     bottomSheetTheme: BottomSheetThemeData(
       backgroundColor: t.raised,
       modalBackgroundColor: t.raised,
       elevation: 0,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.panel)),
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(Radii.sheet)),
       ),
       dragHandleColor: t.lineStrong,
     ),
+    snackBarTheme: SnackBarThemeData(
+      behavior: SnackBarBehavior.floating,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.control)),
+    ),
     inputDecorationTheme: InputDecorationTheme(
-      border: border,
-      enabledBorder: border,
-      focusedBorder: border.copyWith(borderSide: BorderSide(color: t.signal, width: 2)),
-      errorBorder: border.copyWith(borderSide: BorderSide(color: t.neg)),
-      focusedErrorBorder: border.copyWith(borderSide: BorderSide(color: t.neg, width: 2)),
+      border: field,
+      enabledBorder: field,
+      focusedBorder: field.copyWith(borderSide: BorderSide(color: t.signal, width: 2)),
+      errorBorder: field.copyWith(borderSide: BorderSide(color: t.neg)),
+      focusedErrorBorder: field.copyWith(borderSide: BorderSide(color: t.neg, width: 2)),
       labelStyle: TextStyle(color: t.text2),
       helperStyle: TextStyle(color: t.text3),
       errorStyle: TextStyle(color: t.neg),
@@ -127,7 +178,7 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
         disabledBackgroundColor: t.raised,
         disabledForegroundColor: t.text3,
         minimumSize: const Size(64, 48),
-        shape: controlShape,
+        shape: pill,
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -135,30 +186,34 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
         foregroundColor: t.text1,
         side: BorderSide(color: t.lineStrong),
         minimumSize: const Size(64, 48),
-        shape: controlShape,
+        shape: pill,
+      ).copyWith(foregroundColor: disabled),
+    ),
+    textButtonTheme: TextButtonThemeData(
+      style: TextButton.styleFrom(
+        foregroundColor: t.signal,
+        shape: pill,
       ).copyWith(foregroundColor: disabled),
     ),
     floatingActionButtonTheme: FloatingActionButtonThemeData(
       backgroundColor: t.signal,
       foregroundColor: t.onFill,
-      elevation: 0,
-      highlightElevation: 0,
-      shape: RoundedRectangleBorder(borderRadius: panel),
+      elevation: 2,
+      highlightElevation: 4,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(Radii.panel)),
     ),
-    // Chips are the one place pills belong (BRAND.md).
     chipTheme: ChipThemeData(
       backgroundColor: t.panel,
       selectedColor: t.signalSoft,
       checkmarkColor: t.signal,
       side: BorderSide(color: t.lineStrong),
-      shape: const StadiumBorder(),
+      shape: pill,
       labelStyle: TextStyle(color: t.text1),
     ),
-    textButtonTheme: TextButtonThemeData(
-      style: TextButton.styleFrom(
-        foregroundColor: t.signal,
-        shape: controlShape,
-      ).copyWith(foregroundColor: disabled),
+    switchTheme: SwitchThemeData(
+      trackColor: WidgetStateProperty.resolveWith(
+        (s) => s.contains(WidgetState.selected) ? t.signal : null,
+      ),
     ),
     textTheme: base
         .copyWith(

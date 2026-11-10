@@ -87,8 +87,9 @@ object DutivaTokens {
         )
 
     object Radius {
-        val control = 4.dp
-        val panel = 6.dp
+        val control = 12.dp
+        val panel = 16.dp
+        val sheet = 28.dp
         val pill = 999.dp
     }
 
