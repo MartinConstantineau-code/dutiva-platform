@@ -30,7 +30,7 @@ pub use error::{CoreError, Result};
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
 #[cfg(feature = "store")]
-pub use ledger::{AccountView, CashKind, EntryView};
+pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

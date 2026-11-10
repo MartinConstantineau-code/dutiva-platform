@@ -9,6 +9,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidAmount => S.errInvalidAmount,
   FailureKind.overdraft => S.errOverdraft,
   FailureKind.accountNotFound => S.errAccount,
+  FailureKind.alreadySent => S.errAlreadySent,
   FailureKind.offline => S.errOffline,
   FailureKind.signedOut => S.errSignedOut,
   FailureKind.storeLocked || FailureKind.store => S.errStore,

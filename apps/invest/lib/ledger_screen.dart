@@ -8,6 +8,7 @@ import 'book.dart';
 import 'failures.dart';
 import 'format.dart';
 import 'record_sheet.dart';
+import 'settings.dart';
 import 'strings.dart';
 
 /// The cash ledger. Phone: account list, tap through to its ledger.
@@ -31,9 +32,11 @@ class _LedgerScreenState extends State<LedgerScreen> {
       context: context,
       builder: (c) => AlertDialog(
         title: Text(c.t(S.signOut)),
-        content: Text(
-          pending > 0 ? c.tf(S.signOutPending, {'count': '$pending'}) : c.t(S.signOutConfirm),
-        ),
+        content: Text(switch (pending) {
+          0 => c.t(S.signOutConfirm),
+          1 => c.t(S.signOutPendingOne),
+          _ => c.tf(S.signOutPending, {'count': '$pending'}),
+        }),
         actions: [
           TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.t(S.cancel))),
           FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.t(S.signOut))),
@@ -75,10 +78,24 @@ class _LedgerScreenState extends State<LedgerScreen> {
             title: Text(context.t(S.ledgerTitle)),
             actions: [
               _SyncButton(book: book),
-              IconButton(
-                tooltip: context.t(S.signOut),
-                icon: const Icon(LucideIcons.logOut),
-                onPressed: _confirmSignOut,
+              SettingsButton(
+                extra: [
+                  const SizedBox(height: Space.xl),
+                  if (book.email != null)
+                    Text(
+                      context.tf(S.signedInAs, {'email': book.email!}),
+                      style: TextStyle(color: DutivaTokens.of(context).text2),
+                    ),
+                  const SizedBox(height: Space.sm),
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      _confirmSignOut();
+                    },
+                    icon: const Icon(LucideIcons.logOut, size: 18),
+                    label: Text(context.t(S.signOut)),
+                  ),
+                ],
               ),
             ],
           ),
@@ -178,6 +195,54 @@ class _SyncStatus extends StatelessWidget {
   }
 }
 
+/// Cash per currency across accounts. Shown only with two or more accounts;
+/// with one, the account card already says it.
+class _Totals extends StatelessWidget {
+  const _Totals({required this.book});
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final fr = context.isFrench;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.lg),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t(S.totalCash), style: TextStyle(color: t.text2)),
+          for (final total in book.totals) ...[
+            Text(
+              formatMoney(total.synced, total.currency, french: fr),
+              style: const TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.w600,
+                fontFeatures: moneyFigures,
+              ),
+            ),
+            Text(
+              [
+                context.tf(S.totalAccounts, {'count': '${total.accounts}'}),
+                if (total.pendingCount > 0)
+                  context.tf(S.afterPending, {
+                    'amount': formatMoney(total.projected, total.currency, french: fr),
+                    'count': '${total.pendingCount}',
+                  }),
+              ].join(' · '),
+              style: TextStyle(
+                color: total.pendingCount > 0 ? t.warn : t.text3,
+                fontSize: 13,
+                fontFeatures: moneyFigures,
+              ),
+            ),
+            const SizedBox(height: Space.sm),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
 class _AccountList extends StatelessWidget {
   const _AccountList({required this.book, required this.onSelect, this.selectedId});
   final Book book;
@@ -194,6 +259,7 @@ class _AccountList extends StatelessWidget {
         padding: const EdgeInsets.all(Space.lg),
         children: [
           _SyncStatus(book: book),
+          if (book.accounts.length > 1) _Totals(book: book),
           if (book.accounts.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: Space.xxl),
@@ -329,7 +395,24 @@ class _AccountLedger extends StatelessWidget {
                   const SizedBox(height: Space.xl),
                   if (snap.hasData && entries.isEmpty)
                     Text(context.t(S.noEntries), style: TextStyle(color: t.text2)),
-                  for (final e in entries) _EntryTile(book: book, entry: e),
+                  for (final (i, e) in entries.indexed) ...[
+                    // A month header wherever the month changes (newest first).
+                    if (i == 0 ||
+                        formatMonth(entries[i - 1].createdAt, french: fr) !=
+                            formatMonth(e.createdAt, french: fr))
+                      Padding(
+                        padding: EdgeInsets.only(top: i == 0 ? 0 : Space.lg, bottom: Space.xs),
+                        child: Text(
+                          formatMonth(e.createdAt, french: fr),
+                          style: TextStyle(
+                            color: t.text3,
+                            fontSize: 13,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ),
+                    _EntryTile(book: book, entry: e),
+                  ],
                 ],
               ),
             );
@@ -353,6 +436,36 @@ class _EntryTile extends StatelessWidget {
   const _EntryTile({required this.book, required this.entry});
   final Book book;
   final Entry entry;
+
+  static final _compact = TextButton.styleFrom(
+    padding: const EdgeInsets.symmetric(horizontal: Space.sm),
+    visualDensity: VisualDensity.compact,
+  );
+
+  Future<void> _cancel(BuildContext context) async {
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(c.t(S.cancelEntry)),
+        content: Text(c.t(S.cancelEntryBody)),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, false), child: Text(c.t(S.keepEntry))),
+          FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(c.t(S.cancelEntry))),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    // The tile is gone once the book reloads: read what the snack bar
+    // needs before awaiting.
+    final messenger = ScaffoldMessenger.of(context);
+    final locale = Localizations.localeOf(context);
+    try {
+      await book.cancel(entry.id);
+      messenger.showSnackBar(SnackBar(content: Text(S.entryCancelled.of(locale))));
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(failureMessage(f).of(locale))));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -379,13 +492,33 @@ class _EntryTile extends StatelessWidget {
           children: [
             Icon(LucideIcons.clock, size: 14, color: t.warn),
             const SizedBox(width: Space.xs),
-            Text(context.t(S.pending), style: TextStyle(color: t.warn, fontSize: 13)),
+            Flexible(
+              child: Text(context.t(S.pending), style: TextStyle(color: t.warn, fontSize: 13)),
+            ),
           ],
         ),
       if (rejected)
         Text(
           context.tf(S.rejected, {'reason': context.t(rejectedMessage(entry.error ?? ''))}),
           style: TextStyle(color: t.neg, fontSize: 13),
+        ),
+      // Actions sit under the text, not beside the amount: a long French
+      // label there would squeeze the description to a word per line.
+      if (entry.cancellable || rejected)
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: entry.cancellable
+              ? TextButton(
+                  onPressed: () => _cancel(context),
+                  style: _compact,
+                  child: Text(context.t(S.cancelEntry)),
+                )
+              : TextButton.icon(
+                  onPressed: () => book.dismiss(entry.id),
+                  style: _compact,
+                  icon: const Icon(LucideIcons.x, size: 16),
+                  label: Text(context.t(S.dismiss)),
+                ),
         ),
     ];
 
@@ -430,12 +563,6 @@ class _EntryTile extends StatelessWidget {
                       'amount': formatMoney(entry.balanceAfter!, entry.currency, french: fr),
                     }),
                     style: TextStyle(color: t.text3, fontSize: 12, fontFeatures: moneyFigures),
-                  ),
-                if (rejected)
-                  TextButton.icon(
-                    onPressed: () => book.dismiss(entry.id),
-                    icon: const Icon(LucideIcons.x, size: 16),
-                    label: Text(context.t(S.dismiss)),
                   ),
               ],
             ),

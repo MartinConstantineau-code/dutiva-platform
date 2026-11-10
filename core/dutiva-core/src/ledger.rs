@@ -85,6 +85,24 @@ pub struct EntryView {
     pub state: String,
     /// The server's reason, for a rejected entry.
     pub error: Option<String>,
+    /// Pending and never tried: the member can still take it back.
+    pub cancellable: bool,
+}
+
+/// Cash across every account in one currency. Currencies are never added
+/// together: there is no conversion on the device.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize)]
+pub struct CashTotal {
+    /// ISO currency code.
+    pub currency: String,
+    /// Sum of the synced balances.
+    pub synced: String,
+    /// Sum of the projected balances.
+    pub projected: String,
+    /// Pending entries across these accounts.
+    pub pending_count: u32,
+    /// How many accounts are in this total.
+    pub accounts: u32,
 }
 
 /// A queued write, as the sync engine sends it.
@@ -148,7 +166,7 @@ impl Store {
         let currency = self.account_currency(account_id)?;
         let mut out = Vec::new();
         let mut stmt = self.conn.prepare(
-            "SELECT op_id, cash_kind, amount, note, created_at, state, error FROM outbox
+            "SELECT op_id, cash_kind, amount, note, created_at, state, error, attempts FROM outbox
              WHERE account_id = ?1 ORDER BY created_at DESC",
         )?;
         for row in stmt.query_map([account_id], |r| {
@@ -162,6 +180,7 @@ impl Store {
                 created_at: r.get(4)?,
                 state: r.get(5)?,
                 error: r.get(6)?,
+                cancellable: r.get::<_, String>(5)? == "pending" && r.get::<_, i64>(7)? == 0,
             })
         })? {
             out.push(row?);
@@ -181,6 +200,7 @@ impl Store {
                 created_at: r.get(6)?,
                 state: "synced".into(),
                 error: None,
+                cancellable: false,
             })
         })? {
             out.push(row?);
@@ -230,6 +250,70 @@ impl Store {
             ],
         )?;
         Ok(op_id)
+    }
+
+    /// Cash per currency across every active account, CAD first, then by
+    /// currency code.
+    ///
+    /// # Errors
+    /// Any SQLite failure, or a corrupt stored amount.
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>> {
+        let mut by_currency: Vec<(String, Decimal, Decimal, u32, u32)> = Vec::new();
+        for a in self.accounts()? {
+            let synced = parse_server_decimal(&a.synced_balance)?;
+            let projected = parse_server_decimal(&a.projected_balance)?;
+            if let Some(t) = by_currency.iter_mut().find(|t| t.0 == a.currency) {
+                t.1 += synced;
+                t.2 += projected;
+                t.3 += a.pending_count;
+                t.4 += 1;
+            } else {
+                by_currency.push((a.currency, synced, projected, a.pending_count, 1));
+            }
+        }
+        by_currency.sort_by(|x, y| (x.0 != "CAD", &x.0).cmp(&(y.0 != "CAD", &y.0)));
+        Ok(by_currency
+            .into_iter()
+            .map(
+                |(currency, synced, projected, pending_count, accounts)| CashTotal {
+                    currency,
+                    synced: to_wire(synced),
+                    projected: to_wire(projected),
+                    pending_count,
+                    accounts,
+                },
+            )
+            .collect())
+    }
+
+    /// Takes back an entry that has never left the device. Once a send has
+    /// been tried, the server may hold it, so the device refuses.
+    ///
+    /// # Errors
+    /// [`CoreError::AlreadySent`] when the entry is not pending or a send was
+    /// tried; any SQLite failure.
+    pub fn cancel_pending(&self, op_id: &str) -> Result<()> {
+        let removed = self.conn.execute(
+            "DELETE FROM outbox WHERE op_id = ?1 AND state = 'pending' AND attempts = 0",
+            [op_id],
+        )?;
+        if removed == 0 {
+            return Err(CoreError::AlreadySent);
+        }
+        Ok(())
+    }
+
+    /// Whether an op is still waiting to be sent.
+    pub(crate) fn is_pending(&self, op_id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT 1 FROM outbox WHERE op_id = ?1 AND state = 'pending'",
+                [op_id],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some())
     }
 
     /// Clears a rejected entry once the member has seen why.
@@ -495,6 +579,82 @@ pub(crate) mod tests {
         assert!(matches!(
             s.record_cash("a1", CashKind::Deposit, "5.001", None),
             Err(CoreError::InvalidAmount)
+        ));
+    }
+
+    #[test]
+    fn totals_add_up_per_currency_and_never_across() {
+        let mut s = Store::open_in_memory(&[3; 32]).unwrap();
+        let acct = |id: &str, cur: &str, bal: &str| ServerAccount {
+            id: id.into(),
+            name: id.into(),
+            kind: "external".into(),
+            base_currency: cur.into(),
+            cash_balance: bal.into(),
+            status: "active".into(),
+        };
+        s.replace_server_rows(
+            &[
+                acct("u1", "USD", "10.10"),
+                acct("c1", "CAD", "0.1"),
+                acct("c2", "CAD", "0.2"),
+            ],
+            &[],
+        )
+        .unwrap();
+        s.record_cash("c2", CashKind::Deposit, "5", None).unwrap();
+        let t = s.cash_totals().unwrap();
+        assert_eq!(t.len(), 2);
+        assert_eq!(
+            (
+                t[0].currency.as_str(),
+                t[0].synced.as_str(),
+                t[0].projected.as_str()
+            ),
+            ("CAD", "0.30", "5.30")
+        );
+        assert_eq!((t[0].pending_count, t[0].accounts), (1, 2));
+        assert_eq!(
+            (t[1].currency.as_str(), t[1].synced.as_str()),
+            ("USD", "10.10")
+        );
+    }
+
+    #[test]
+    fn only_an_untried_pending_entry_can_be_cancelled() {
+        let s = book();
+        let op = s.record_cash("a1", CashKind::Deposit, "10", None).unwrap();
+        s.cancel_pending(&op).unwrap();
+        assert_eq!(s.accounts().unwrap()[0].pending_count, 0);
+        assert!(matches!(s.cancel_pending(&op), Err(CoreError::AlreadySent)));
+
+        let tried = s.record_cash("a1", CashKind::Deposit, "10", None).unwrap();
+        let fresh = |id: &str| {
+            s.entries("a1", 50)
+                .unwrap()
+                .into_iter()
+                .find(|e| e.id == id)
+                .unwrap()
+                .cancellable
+        };
+        assert!(fresh(&tried));
+        s.op_attempted(&tried).unwrap();
+        assert!(!fresh(&tried));
+        assert!(!fresh("e1"));
+        assert!(matches!(
+            s.cancel_pending(&tried),
+            Err(CoreError::AlreadySent)
+        ));
+
+        let refused = s.record_cash("a1", CashKind::Deposit, "10", None).unwrap();
+        s.op_rejected(&refused, "overdraft").unwrap();
+        assert!(matches!(
+            s.cancel_pending(&refused),
+            Err(CoreError::AlreadySent)
+        ));
+        assert!(matches!(
+            s.cancel_pending("e1"),
+            Err(CoreError::AlreadySent)
         ));
     }
 

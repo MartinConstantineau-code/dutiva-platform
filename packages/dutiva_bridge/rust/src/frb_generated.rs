@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 762387825;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 467590558;
 
 // Section: executor
 
@@ -91,6 +91,106 @@ fn wire__crate__api__core__DutivaCore_accounts_impl(
                     }
                     let api_that_guard = api_that_guard.unwrap();
                     let output_ok = crate::api::core::DutivaCore::accounts(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_cancel_pending_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_cancel_pending",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            let api_op_id = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok =
+                        crate::api::core::DutivaCore::cancel_pending(&*api_that_guard, api_op_id)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__DutivaCore_cash_totals_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "DutivaCore_cash_totals",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::DutivaCore::cash_totals(&*api_that_guard)?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -726,6 +826,13 @@ impl SseDecode for crate::api::core::Account {
     }
 }
 
+impl SseDecode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_u8().unwrap() != 0
+    }
+}
+
 impl SseDecode for crate::api::core::CashMove {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -734,6 +841,24 @@ impl SseDecode for crate::api::core::CashMove {
             0 => crate::api::core::CashMove::Deposit,
             1 => crate::api::core::CashMove::Withdrawal,
             _ => unreachable!("Invalid variant for CashMove: {}", inner),
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::CashTotal {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_currency = <String>::sse_decode(deserializer);
+        let mut var_synced = <String>::sse_decode(deserializer);
+        let mut var_projected = <String>::sse_decode(deserializer);
+        let mut var_pendingCount = <u32>::sse_decode(deserializer);
+        let mut var_accounts = <u32>::sse_decode(deserializer);
+        return crate::api::core::CashTotal {
+            currency: var_currency,
+            synced: var_synced,
+            projected: var_projected,
+            pending_count: var_pendingCount,
+            accounts: var_accounts,
         };
     }
 }
@@ -750,6 +875,7 @@ impl SseDecode for crate::api::core::Entry {
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_state = <String>::sse_decode(deserializer);
         let mut var_error = <Option<String>>::sse_decode(deserializer);
+        let mut var_cancellable = <bool>::sse_decode(deserializer);
         return crate::api::core::Entry {
             id: var_id,
             kind: var_kind,
@@ -760,6 +886,7 @@ impl SseDecode for crate::api::core::Entry {
             created_at: var_createdAt,
             state: var_state,
             error: var_error,
+            cancellable: var_cancellable,
         };
     }
 }
@@ -784,12 +911,13 @@ impl SseDecode for crate::api::core::FailureKind {
             0 => crate::api::core::FailureKind::InvalidAmount,
             1 => crate::api::core::FailureKind::Overdraft,
             2 => crate::api::core::FailureKind::AccountNotFound,
-            3 => crate::api::core::FailureKind::StoreLocked,
-            4 => crate::api::core::FailureKind::SignedOut,
-            5 => crate::api::core::FailureKind::Offline,
-            6 => crate::api::core::FailureKind::Rejected,
-            7 => crate::api::core::FailureKind::Server,
-            8 => crate::api::core::FailureKind::Store,
+            3 => crate::api::core::FailureKind::AlreadySent,
+            4 => crate::api::core::FailureKind::StoreLocked,
+            5 => crate::api::core::FailureKind::SignedOut,
+            6 => crate::api::core::FailureKind::Offline,
+            7 => crate::api::core::FailureKind::Rejected,
+            8 => crate::api::core::FailureKind::Server,
+            9 => crate::api::core::FailureKind::Store,
             _ => unreachable!("Invalid variant for FailureKind: {}", inner),
         };
     }
@@ -809,6 +937,18 @@ impl SseDecode for Vec<crate::api::core::Account> {
         let mut ans_ = Vec::with_capacity(len_ as usize);
         for idx_ in 0..len_ {
             ans_.push(<crate::api::core::Account>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
+impl SseDecode for Vec<crate::api::core::CashTotal> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::CashTotal>::sse_decode(deserializer));
         }
         return ans_;
     }
@@ -891,13 +1031,6 @@ impl SseDecode for usize {
     }
 }
 
-impl SseDecode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
-        deserializer.cursor.read_u8().unwrap() != 0
-    }
-}
-
 fn pde_ffi_dispatcher_primary_impl(
     func_id: i32,
     port: flutter_rust_bridge::for_generated::MessagePort,
@@ -908,33 +1041,40 @@ fn pde_ffi_dispatcher_primary_impl(
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
         1 => wire__crate__api__core__DutivaCore_accounts_impl(port, ptr, rust_vec_len, data_len),
-        2 => wire__crate__api__core__DutivaCore_dismiss_rejected_impl(
+        2 => wire__crate__api__core__DutivaCore_cancel_pending_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        3 => wire__crate__api__core__DutivaCore_entries_impl(port, ptr, rust_vec_len, data_len),
-        4 => {
+        3 => wire__crate__api__core__DutivaCore_cash_totals_impl(port, ptr, rust_vec_len, data_len),
+        4 => wire__crate__api__core__DutivaCore_dismiss_rejected_impl(
+            port,
+            ptr,
+            rust_vec_len,
+            data_len,
+        ),
+        5 => wire__crate__api__core__DutivaCore_entries_impl(port, ptr, rust_vec_len, data_len),
+        6 => {
             wire__crate__api__core__DutivaCore_last_sync_at_impl(port, ptr, rust_vec_len, data_len)
         }
-        5 => wire__crate__api__core__DutivaCore_open_impl(port, ptr, rust_vec_len, data_len),
-        6 => wire__crate__api__core__DutivaCore_record_cash_impl(port, ptr, rust_vec_len, data_len),
-        7 => {
+        7 => wire__crate__api__core__DutivaCore_open_impl(port, ptr, rust_vec_len, data_len),
+        8 => wire__crate__api__core__DutivaCore_record_cash_impl(port, ptr, rust_vec_len, data_len),
+        9 => {
             wire__crate__api__core__DutivaCore_request_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        8 => wire__crate__api__core__DutivaCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
-        9 => wire__crate__api__core__DutivaCore_signed_in_email_impl(
+        10 => wire__crate__api__core__DutivaCore_sign_out_impl(port, ptr, rust_vec_len, data_len),
+        11 => wire__crate__api__core__DutivaCore_signed_in_email_impl(
             port,
             ptr,
             rust_vec_len,
             data_len,
         ),
-        10 => wire__crate__api__core__DutivaCore_sync_impl(port, ptr, rust_vec_len, data_len),
-        11 => {
+        12 => wire__crate__api__core__DutivaCore_sync_impl(port, ptr, rust_vec_len, data_len),
+        13 => {
             wire__crate__api__core__DutivaCore_verify_code_impl(port, ptr, rust_vec_len, data_len)
         }
-        13 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        15 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -947,7 +1087,7 @@ fn pde_ffi_dispatcher_sync_impl(
 ) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
     // Codec=Pde (Serialization + dispatch), see doc to use other codecs
     match func_id {
-        12 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        14 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -1007,6 +1147,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CashMove> for crate::ap
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::CashTotal {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.currency.into_into_dart().into_dart(),
+            self.synced.into_into_dart().into_dart(),
+            self.projected.into_into_dart().into_dart(),
+            self.pending_count.into_into_dart().into_dart(),
+            self.accounts.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::CashTotal {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::CashTotal>
+    for crate::api::core::CashTotal
+{
+    fn into_into_dart(self) -> crate::api::core::CashTotal {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::Entry {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -1019,6 +1180,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Entry {
             self.created_at.into_into_dart().into_dart(),
             self.state.into_into_dart().into_dart(),
             self.error.into_into_dart().into_dart(),
+            self.cancellable.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -1052,12 +1214,13 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::FailureKind {
             Self::InvalidAmount => 0.into_dart(),
             Self::Overdraft => 1.into_dart(),
             Self::AccountNotFound => 2.into_dart(),
-            Self::StoreLocked => 3.into_dart(),
-            Self::SignedOut => 4.into_dart(),
-            Self::Offline => 5.into_dart(),
-            Self::Rejected => 6.into_dart(),
-            Self::Server => 7.into_dart(),
-            Self::Store => 8.into_dart(),
+            Self::AlreadySent => 3.into_dart(),
+            Self::StoreLocked => 4.into_dart(),
+            Self::SignedOut => 5.into_dart(),
+            Self::Offline => 6.into_dart(),
+            Self::Rejected => 7.into_dart(),
+            Self::Server => 8.into_dart(),
+            Self::Store => 9.into_dart(),
             _ => unreachable!(),
         }
     }
@@ -1129,6 +1292,13 @@ impl SseEncode for crate::api::core::Account {
     }
 }
 
+impl SseEncode for bool {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_u8(self as _).unwrap();
+    }
+}
+
 impl SseEncode for crate::api::core::CashMove {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1145,6 +1315,17 @@ impl SseEncode for crate::api::core::CashMove {
     }
 }
 
+impl SseEncode for crate::api::core::CashTotal {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.currency, serializer);
+        <String>::sse_encode(self.synced, serializer);
+        <String>::sse_encode(self.projected, serializer);
+        <u32>::sse_encode(self.pending_count, serializer);
+        <u32>::sse_encode(self.accounts, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::Entry {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -1157,6 +1338,7 @@ impl SseEncode for crate::api::core::Entry {
         <String>::sse_encode(self.created_at, serializer);
         <String>::sse_encode(self.state, serializer);
         <Option<String>>::sse_encode(self.error, serializer);
+        <bool>::sse_encode(self.cancellable, serializer);
     }
 }
 
@@ -1176,12 +1358,13 @@ impl SseEncode for crate::api::core::FailureKind {
                 crate::api::core::FailureKind::InvalidAmount => 0,
                 crate::api::core::FailureKind::Overdraft => 1,
                 crate::api::core::FailureKind::AccountNotFound => 2,
-                crate::api::core::FailureKind::StoreLocked => 3,
-                crate::api::core::FailureKind::SignedOut => 4,
-                crate::api::core::FailureKind::Offline => 5,
-                crate::api::core::FailureKind::Rejected => 6,
-                crate::api::core::FailureKind::Server => 7,
-                crate::api::core::FailureKind::Store => 8,
+                crate::api::core::FailureKind::AlreadySent => 3,
+                crate::api::core::FailureKind::StoreLocked => 4,
+                crate::api::core::FailureKind::SignedOut => 5,
+                crate::api::core::FailureKind::Offline => 6,
+                crate::api::core::FailureKind::Rejected => 7,
+                crate::api::core::FailureKind::Server => 8,
+                crate::api::core::FailureKind::Store => 9,
                 _ => {
                     unimplemented!("");
                 }
@@ -1204,6 +1387,16 @@ impl SseEncode for Vec<crate::api::core::Account> {
         <i32>::sse_encode(self.len() as _, serializer);
         for item in self {
             <crate::api::core::Account>::sse_encode(item, serializer);
+        }
+    }
+}
+
+impl SseEncode for Vec<crate::api::core::CashTotal> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::CashTotal>::sse_encode(item, serializer);
         }
     }
 }
@@ -1274,13 +1467,6 @@ impl SseEncode for usize {
             .cursor
             .write_u64::<NativeEndian>(self as _)
             .unwrap();
-    }
-}
-
-impl SseEncode for bool {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
-        serializer.cursor.write_u8(self as _).unwrap();
     }
 }
 

@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `of`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -16,6 +16,11 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Account>> accounts();
+
+  /// Takes back an entry that has never left the device.
+  Future<void> cancelPending({required String opId});
+
+  Future<List<CashTotal>> cashTotals();
 
   Future<void> dismissRejected({required String opId});
 
@@ -112,6 +117,42 @@ enum CashMove {
   withdrawal,
 }
 
+/// Cash in one currency across every account. Currencies never mix.
+class CashTotal {
+  final String currency;
+  final String synced;
+  final String projected;
+  final int pendingCount;
+  final int accounts;
+
+  const CashTotal({
+    required this.currency,
+    required this.synced,
+    required this.projected,
+    required this.pendingCount,
+    required this.accounts,
+  });
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      synced.hashCode ^
+      projected.hashCode ^
+      pendingCount.hashCode ^
+      accounts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CashTotal &&
+          runtimeType == other.runtimeType &&
+          currency == other.currency &&
+          synced == other.synced &&
+          projected == other.projected &&
+          pendingCount == other.pendingCount &&
+          accounts == other.accounts;
+}
+
 /// One ledger line.
 class Entry {
   final String id;
@@ -126,6 +167,9 @@ class Entry {
   final String state;
   final String? error;
 
+  /// Pending and never sent: the app may offer to cancel it.
+  final bool cancellable;
+
   const Entry({
     required this.id,
     required this.kind,
@@ -136,6 +180,7 @@ class Entry {
     required this.createdAt,
     required this.state,
     this.error,
+    required this.cancellable,
   });
 
   @override
@@ -148,7 +193,8 @@ class Entry {
       note.hashCode ^
       createdAt.hashCode ^
       state.hashCode ^
-      error.hashCode;
+      error.hashCode ^
+      cancellable.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -163,7 +209,8 @@ class Entry {
           note == other.note &&
           createdAt == other.createdAt &&
           state == other.state &&
-          error == other.error;
+          error == other.error &&
+          cancellable == other.cancellable;
 }
 
 /// Why a call failed: thrown as an exception in Dart.
@@ -199,6 +246,9 @@ enum FailureKind {
   /// The account is not on this device.
   accountNotFound,
 
+  /// The entry may already be on the server; it can't be cancelled.
+  alreadySent,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -233,8 +283,7 @@ class SyncResult {
   });
 
   @override
-  int get hashCode =>
-      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>

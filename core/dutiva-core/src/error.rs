@@ -10,6 +10,10 @@ pub enum CoreError {
     /// A withdrawal larger than the account's balance (including pending moves).
     #[error("overdraft")]
     Overdraft,
+    /// The entry may already have reached the server (it is being sent, a
+    /// send was tried, or it synced), so the device can no longer cancel it.
+    #[error("already_sent")]
+    AlreadySent,
     /// The account is not in this device's copy of the book.
     #[error("account_not_found")]
     AccountNotFound,

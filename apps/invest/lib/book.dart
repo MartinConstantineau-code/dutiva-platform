@@ -6,13 +6,18 @@ import 'dart:async';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
+import 'core_port.dart';
+
 class Book extends ChangeNotifier {
   Book(this._core);
 
-  final DutivaCore _core;
+  final CorePort _core;
 
   String? email;
   List<Account> accounts = const [];
+
+  /// Cash per currency across accounts, from the core (exact decimals).
+  List<CashTotal> totals = const [];
   String? lastSyncAt;
   bool syncing = false;
 
@@ -32,10 +37,10 @@ class Book extends ChangeNotifier {
     if (signedIn) unawaited(sync());
   }
 
-  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  Future<void> requestCode(String email) => _core.requestCode(email);
 
   Future<void> verifyCode(String email, String code) async {
-    await _core.verifyCode(email: email, code: code);
+    await _core.verifyCode(email, code);
     this.email = await _core.signedInEmail();
     await _reload();
     await sync();
@@ -48,17 +53,27 @@ class Book extends ChangeNotifier {
     await _reload();
   }
 
-  Future<List<Entry>> entries(String accountId) => _core.entries(accountId: accountId);
+  Future<List<Entry>> entries(String accountId) => _core.entries(accountId);
 
   /// Records on the device (instant, works offline), then tries to sync.
   Future<void> record(String accountId, CashMove kind, String amount, String? note) async {
-    await _core.recordCash(accountId: accountId, kind: kind, amount: amount, note: note);
+    await _core.recordCash(accountId, kind, amount, note);
     await _reload();
     unawaited(sync());
   }
 
+  /// Takes back an entry that has not left the device. Throws a [Failure]
+  /// (`alreadySent`) if a sync got to it first.
+  Future<void> cancel(String opId) async {
+    try {
+      await _core.cancelPending(opId);
+    } finally {
+      await _reload();
+    }
+  }
+
   Future<void> dismiss(String opId) async {
-    await _core.dismissRejected(opId: opId);
+    await _core.dismissRejected(opId);
     await _reload();
   }
 
@@ -67,8 +82,7 @@ class Book extends ChangeNotifier {
     syncing = true;
     notifyListeners();
     try {
-      // `sync` is reserved in Dart; the generated binding is `sync_`.
-      await _core.sync_();
+      await _core.sync();
       syncFailure = null;
     } on Failure catch (f) {
       syncFailure = f;
@@ -84,6 +98,7 @@ class Book extends ChangeNotifier {
 
   Future<void> _reload() async {
     accounts = await _core.accounts();
+    totals = await _core.cashTotals();
     lastSyncAt = await _core.lastSyncAt();
     revision++;
     notifyListeners();

@@ -10,7 +10,7 @@ use std::sync::{Mutex, MutexGuard};
 use time::OffsetDateTime;
 
 use crate::error::{CoreError, Result};
-use crate::ledger::{AccountView, CashKind, EntryView};
+use crate::ledger::{AccountView, CashKind, CashTotal, EntryView};
 use crate::remote::{Remote, Session};
 use crate::store::Store;
 
@@ -39,6 +39,21 @@ pub struct SyncReport {
 pub struct Core {
     store: Mutex<Store>,
     remote: Box<dyn Remote>,
+    /// The op a sync is sending right now. Set and cleared only while the
+    /// store lock is held, so a cancel never races the network call.
+    sending: Mutex<Option<String>>,
+}
+
+/// Clears [`Core::sending`] however the send ends, early returns included.
+struct Sending<'a>(&'a Mutex<Option<String>>);
+
+impl Drop for Sending<'_> {
+    fn drop(&mut self) {
+        *self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner) = None;
+    }
 }
 
 impl Core {
@@ -50,6 +65,7 @@ impl Core {
         Ok(Self {
             store: Mutex::new(Store::open(db_path, key)?),
             remote,
+            sending: Mutex::new(None),
         })
     }
 
@@ -76,6 +92,7 @@ impl Core {
         Self {
             store: Mutex::new(Store::open_in_memory(&[9; 32]).unwrap()),
             remote,
+            sending: Mutex::new(None),
         }
     }
 
@@ -163,6 +180,34 @@ impl Core {
         self.db().record_cash(account_id, kind, amount, note)
     }
 
+    /// Cash per currency across every account; currencies never mix.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>> {
+        self.db().cash_totals()
+    }
+
+    /// Takes back an entry that has never left the device.
+    ///
+    /// # Errors
+    /// [`CoreError::AlreadySent`] while a sync is sending it, or once a
+    /// send has been tried: the server may already hold it.
+    pub fn cancel_pending(&self, op_id: &str) -> Result<()> {
+        let db = self.db();
+        if self.sending_now().as_deref() == Some(op_id) {
+            return Err(CoreError::AlreadySent);
+        }
+        db.cancel_pending(op_id)
+    }
+
+    fn sending_now(&self) -> Option<String> {
+        self.sending
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .clone()
+    }
+
     /// Clears a refused entry after the member has seen why.
     ///
     /// # Errors
@@ -197,6 +242,19 @@ impl Core {
         // lock for the whole loop and deadlock on the first confirmation.
         let ops = self.db().pending_ops()?;
         for op in ops {
+            // Re-checked under the lock: the member may have cancelled it
+            // since the list was read. Marked as sending in the same step.
+            let guard = {
+                let db = self.db();
+                if !db.is_pending(&op.op_id)? {
+                    continue;
+                }
+                *self
+                    .sending
+                    .lock()
+                    .unwrap_or_else(std::sync::PoisonError::into_inner) = Some(op.op_id.clone());
+                Sending(&self.sending)
+            };
             let sent = match self.remote.record_cash(&session.access_token, &op) {
                 Err(CoreError::SignedOut) => {
                     session = self.renew(&session)?;
@@ -205,6 +263,7 @@ impl Core {
                 other => other,
             };
             let db = self.db();
+            drop(guard);
             match sent {
                 Ok(()) => {
                     db.op_confirmed(&op.op_id)?;
@@ -280,7 +339,7 @@ fn now_rfc3339() -> String {
 #[cfg(test)]
 mod tests {
     use std::collections::{HashSet, VecDeque};
-    use std::sync::{Arc, Mutex};
+    use std::sync::{Arc, Mutex, mpsc};
 
     use super::*;
     use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
@@ -299,6 +358,8 @@ mod tests {
         lose_next_response: Mutex<bool>,
         token: Mutex<String>,
         refreshes: Mutex<u32>,
+        /// Pause the next `record_cash`: signal `entered`, wait on `resume`.
+        pause: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
     }
 
     impl Fake {
@@ -346,6 +407,11 @@ mod tests {
         fn record_cash(&self, token: &str, op: &PendingCash) -> Result<()> {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
+            }
+            let pause = self.0.pause.lock().unwrap().take();
+            if let Some((entered, resume)) = pause {
+                entered.send(()).unwrap();
+                resume.recv().unwrap();
             }
             if let Some(Some(e)) = self.0.script.lock().unwrap().pop_front() {
                 return Err(e);
@@ -497,6 +563,60 @@ mod tests {
             core.signed_in_email().unwrap().as_deref(),
             Some("other@example.ca")
         );
+    }
+
+    #[test]
+    fn a_cancelled_entry_never_reaches_the_server() {
+        let (core, fake) = signed_in();
+        let op = core
+            .record_cash("a1", CashKind::Deposit, "50", None)
+            .unwrap();
+        core.cancel_pending(&op).unwrap();
+        let r = core.sync().unwrap();
+        assert_eq!(r.pushed, 0);
+        assert!(fake.applied.lock().unwrap().is_empty());
+        assert_eq!(core.cash_totals().unwrap()[0].synced, "100.00");
+    }
+
+    #[test]
+    fn an_entry_cannot_be_cancelled_while_it_is_being_sent() {
+        let (core, fake) = signed_in();
+        let op = core
+            .record_cash("a1", CashKind::Deposit, "50", None)
+            .unwrap();
+        let (entered_tx, entered_rx) = mpsc::channel();
+        let (resume_tx, resume_rx) = mpsc::channel();
+        *fake.pause.lock().unwrap() = Some((entered_tx, resume_rx));
+        std::thread::scope(|s| {
+            let sync = s.spawn(|| core.sync());
+            entered_rx.recv().unwrap();
+            // Mid-send: the store is not locked, but the entry is.
+            assert_eq!(core.accounts().unwrap()[0].pending_count, 1);
+            assert!(matches!(
+                core.cancel_pending(&op),
+                Err(CoreError::AlreadySent)
+            ));
+            resume_tx.send(()).unwrap();
+            sync.join().unwrap().unwrap();
+        });
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+    }
+
+    #[test]
+    fn an_entry_whose_send_failed_cannot_be_cancelled() {
+        let (core, fake) = signed_in();
+        let op = core
+            .record_cash("a1", CashKind::Deposit, "50", None)
+            .unwrap();
+        *fake.lose_next_response.lock().unwrap() = true;
+        assert!(matches!(core.sync(), Err(CoreError::Offline)));
+        // The server applied it; cancelling here would hide real money.
+        assert!(matches!(
+            core.cancel_pending(&op),
+            Err(CoreError::AlreadySent)
+        ));
+        core.sync().unwrap();
+        assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
     }
 
     #[test]

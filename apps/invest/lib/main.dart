@@ -9,10 +9,13 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'book.dart';
+import 'core_port.dart';
 import 'failures.dart';
 import 'ledger_screen.dart';
+import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
 
@@ -26,7 +29,23 @@ const _keyName = 'dutiva.invest.db_key.v1';
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
-  runApp(InvestApp(boot: _boot()));
+  // Read before the first frame, so the app opens in the chosen theme and
+  // language. A preferences failure falls back to the system's.
+  final store = SharedPreferencesAsync();
+  String? theme;
+  String? language;
+  try {
+    theme = await store.getString(themeKey);
+    language = await store.getString(languageKey);
+  } on Object catch (e) {
+    debugPrint('invest: preferences unavailable: ${e.runtimeType}');
+  }
+  final prefs = Prefs.fromStored(
+    theme: theme,
+    language: language,
+    write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
+  );
+  runApp(InvestApp(boot: _boot(), prefs: prefs));
 }
 
 /// Opens the encrypted book. The 32-byte key is created once per install
@@ -51,7 +70,7 @@ Future<Book> _boot() async {
     supabaseUrl: _supabaseUrl,
     anonKey: _anonKey,
   );
-  final book = Book(core);
+  final book = Book(RustCore(core));
   await book.load();
   return book;
 }
@@ -61,17 +80,26 @@ class _NotConfigured implements Exception {
 }
 
 class InvestApp extends StatelessWidget {
-  const InvestApp({super.key, required this.boot});
+  const InvestApp({super.key, required this.boot, required this.prefs});
   final Future<Book> boot;
+  final Prefs prefs;
 
   @override
   Widget build(BuildContext context) {
+    return PrefsScope(
+      prefs: prefs,
+      child: ListenableBuilder(listenable: prefs, builder: (context, _) => _app()),
+    );
+  }
+
+  Widget _app() {
     return MaterialApp(
       onGenerateTitle: (c) => c.t(S.appName),
       debugShowCheckedModeBanner: false,
       theme: dutivaTheme(DutivaTokens.light, Brightness.light),
       darkTheme: dutivaTheme(DutivaTokens.dark, Brightness.dark),
-      themeMode: ThemeMode.system,
+      themeMode: prefs.themeMode,
+      locale: prefs.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       localeResolutionCallback: (locale, supported) =>

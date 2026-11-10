@@ -52,5 +52,17 @@ dependency, take the current stable and state why it is needed.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
 ```
+
+## Testing
+
+- Domain rules (balances, the outbox, sync order, what may be cancelled)
+  are tested in Rust, in `dutiva-core`, against a fake server.
+- Screens talk to the core only through `CorePort` (`apps/invest/lib/core_port.dart`).
+  Widget tests drive the whole app over an in-memory fake
+  (`apps/invest/test/fake_core.dart`), at phone and laptop sizes, in
+  English and French, light and dark. A new screen gets the same.
+- Build expected French amounts with `formatMoney`: they use a narrow
+  no-break space, not a plain one.

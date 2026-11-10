@@ -76,5 +76,5 @@ cargo clippy -p dutiva-core --all-targets -- -D warnings
 flutter pub get                                        # resolve the Dart workspace
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
 cd apps/invest && flutter test                         # app tests
-cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate   # after changing rust/src/api
+cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all   # after changing rust/src/api
 ```

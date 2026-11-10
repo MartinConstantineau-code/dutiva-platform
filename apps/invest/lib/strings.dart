@@ -40,6 +40,29 @@ abstract final class S {
   );
   static const noEntries = Msg('No cash entries yet.', 'Aucun mouvement pour l’instant.');
   static const balanceAfter = Msg('Balance {amount}', 'Solde {amount}');
+  static const totalCash = Msg('Cash across all accounts', 'Encaisse de tous les comptes');
+  static const totalAccounts = Msg('{count} accounts', '{count} comptes');
+
+  // Cancelling a pending entry
+  static const cancelEntry = Msg('Cancel entry', 'Annuler le mouvement');
+  static const cancelEntryBody = Msg(
+    'This entry has not left this device yet. Cancel it?',
+    'Ce mouvement n’a pas encore quitté cet appareil. L’annuler?',
+  );
+  static const keepEntry = Msg('Keep', 'Garder');
+  static const entryCancelled = Msg('Entry cancelled.', 'Mouvement annulé.');
+
+  // Settings
+  static const settings = Msg('Settings', 'Paramètres');
+  static const appearance = Msg('Appearance', 'Apparence');
+  static const followSystem = Msg('System', 'Système');
+  static const light = Msg('Light', 'Clair');
+  static const dark = Msg('Dark', 'Sombre');
+  static const language = Msg('Language', 'Langue');
+  // Language names stay in their own language.
+  static const english = Msg('English', 'English');
+  static const french = Msg('Français', 'Français');
+  static const coreVersion = Msg('Dutiva core {version}', 'Noyau Dutiva {version}');
 
   // Recording
   static const record = Msg('Record cash', 'Inscrire un mouvement');
@@ -64,9 +87,14 @@ abstract final class S {
 
   // Account
   static const signOut = Msg('Sign out', 'Se déconnecter');
+  static const signedInAs = Msg('Signed in as {email}', 'Connecté en tant que {email}');
   static const signOutConfirm = Msg(
     'Signing out erases this device’s copy of your book.',
     'La déconnexion efface la copie de votre registre sur cet appareil.',
+  );
+  static const signOutPendingOne = Msg(
+    'Signing out erases this device’s copy of your book, including 1 entry not yet synced. It will not reach the server.',
+    'La déconnexion efface la copie de votre registre sur cet appareil, y compris 1 mouvement pas encore synchronisé. Il n’atteindra pas le serveur.',
   );
   static const signOutPending = Msg(
     'Signing out erases this device’s copy of your book, including {count} entries not yet synced. They will not reach the server.',
@@ -81,6 +109,10 @@ abstract final class S {
   static const errOverdraft = Msg(
     'That is more than the cash in this account, pending entries included.',
     'C’est plus que l’encaisse du compte, mouvements en attente compris.',
+  );
+  static const errAlreadySent = Msg(
+    'This entry may already have reached the server, so it can’t be cancelled here. Once it syncs, record the opposite move to undo it.',
+    'Ce mouvement a peut-être déjà atteint le serveur; il ne peut donc pas être annulé ici. Une fois synchronisé, inscrivez le mouvement inverse pour l’annuler.',
   );
   static const errAccount = Msg(
     'This account is no longer in your book.',

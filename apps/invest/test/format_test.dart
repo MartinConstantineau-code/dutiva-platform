@@ -21,8 +21,10 @@ void main() {
     });
 
     test('exact decimals are never rounded through a double', () {
-      expect(formatMoney('9007199254740993.10', 'CAD', french: false),
-          r'$9,007,199,254,740,993.10');
+      expect(
+        formatMoney('9007199254740993.10', 'CAD', french: false),
+        r'$9,007,199,254,740,993.10',
+      );
     });
   });
 
@@ -33,5 +35,11 @@ void main() {
     expect(en, startsWith('Nov'));
     expect(fr, contains('nov.'));
     expect(formatWhen('not a date', french: false), '');
+  });
+
+  test('formatMonth names the local month in each language', () {
+    expect(formatMonth('2026-11-15T12:00:00Z', french: false), 'November 2026');
+    expect(formatMonth('2026-02-15T12:00:00Z', french: true), 'février 2026');
+    expect(formatMonth('nope', french: true), '');
   });
 }

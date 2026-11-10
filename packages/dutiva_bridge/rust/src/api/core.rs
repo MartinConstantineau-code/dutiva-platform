@@ -19,6 +19,8 @@ pub enum FailureKind {
     Overdraft,
     /// The account is not on this device.
     AccountNotFound,
+    /// The entry may already be on the server; it can't be cancelled.
+    AlreadySent,
     /// The database key did not open the file.
     StoreLocked,
     /// Sign in again; nothing on the device is lost.
@@ -56,6 +58,7 @@ impl From<CoreError> for Failure {
             CoreError::InvalidAmount => Self::of(FailureKind::InvalidAmount),
             CoreError::Overdraft => Self::of(FailureKind::Overdraft),
             CoreError::AccountNotFound => Self::of(FailureKind::AccountNotFound),
+            CoreError::AlreadySent => Self::of(FailureKind::AlreadySent),
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
             CoreError::SignedOut => Self::of(FailureKind::SignedOut),
             CoreError::Offline => Self::of(FailureKind::Offline),
@@ -98,6 +101,16 @@ pub struct Account {
     pub pending_count: u32,
 }
 
+/// Cash in one currency across every account. Currencies never mix.
+#[derive(Debug, Clone)]
+pub struct CashTotal {
+    pub currency: String,
+    pub synced: String,
+    pub projected: String,
+    pub pending_count: u32,
+    pub accounts: u32,
+}
+
 /// One ledger line.
 #[derive(Debug, Clone)]
 pub struct Entry {
@@ -111,6 +124,8 @@ pub struct Entry {
     /// `synced`, `pending` or `rejected`.
     pub state: String,
     pub error: Option<String>,
+    /// Pending and never sent: the app may offer to cancel it.
+    pub cancellable: bool,
 }
 
 /// What a sync did.
@@ -191,6 +206,7 @@ impl DutivaCore {
                 created_at: e.created_at,
                 state: e.state,
                 error: e.error,
+                cancellable: e.cancellable,
             })
             .collect())
     }
@@ -209,6 +225,26 @@ impl DutivaCore {
         Ok(self
             .0
             .record_cash(&account_id, kind, &amount, note.as_deref())?)
+    }
+
+    pub fn cash_totals(&self) -> Result<Vec<CashTotal>, Failure> {
+        Ok(self
+            .0
+            .cash_totals()?
+            .into_iter()
+            .map(|t| CashTotal {
+                currency: t.currency,
+                synced: t.synced,
+                projected: t.projected,
+                pending_count: t.pending_count,
+                accounts: t.accounts,
+            })
+            .collect())
+    }
+
+    /// Takes back an entry that has never left the device.
+    pub fn cancel_pending(&self, op_id: String) -> Result<(), Failure> {
+        Ok(self.0.cancel_pending(&op_id)?)
     }
 
     pub fn dismiss_rejected(&self, op_id: String) -> Result<(), Failure> {

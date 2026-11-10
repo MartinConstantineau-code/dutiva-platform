@@ -24,6 +24,22 @@ String formatMoney(String amount, String currency, {required bool french}) {
   return '$sign$number $currency';
 }
 
+/// The local month of an RFC 3339 time as `November 2026` /
+/// `novembre 2026`, or '' when it does not parse.
+String formatMonth(String rfc3339, {required bool french}) {
+  final t = DateTime.tryParse(rfc3339)?.toLocal();
+  if (t == null) return '';
+  const en = [
+    'January', 'February', 'March', 'April', 'May', 'June', //
+    'July', 'August', 'September', 'October', 'November', 'December',
+  ];
+  const fr = [
+    'janvier', 'février', 'mars', 'avril', 'mai', 'juin', //
+    'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre',
+  ];
+  return '${(french ? fr : en)[t.month - 1]} ${t.year}';
+}
+
 /// A short local date and time from an RFC 3339 string.
 String formatWhen(String rfc3339, {required bool french}) {
   final t = DateTime.tryParse(rfc3339)?.toLocal();

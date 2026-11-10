@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 
 import 'book.dart';
 import 'failures.dart';
+import 'settings.dart';
 import 'strings.dart';
 
 /// Email → emailed code. Invite-only: the server sends codes only to
@@ -61,6 +62,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     return Scaffold(
+      appBar: AppBar(actions: const [SettingsButton()]),
       body: SafeArea(
         child: Center(
           child: SingleChildScrollView(
