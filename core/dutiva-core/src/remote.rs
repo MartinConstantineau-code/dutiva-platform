@@ -31,6 +31,13 @@ pub struct Session {
 /// code; [`crate::CoreError::Server`] for a server-side failure worth
 /// retrying later.
 pub trait Remote: Send + Sync {
+    /// Which product's vault this backend holds: `invest` or `wellness`.
+    /// Every memory written through it carries this domain. The Supabase
+    /// backend in this crate is Invest's.
+    fn domain(&self) -> &'static str {
+        "invest"
+    }
+
     /// Emails a one-time sign-in code. Invite-only: unknown emails get none.
     ///
     /// # Errors
@@ -67,4 +74,28 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     fn fetch_cash_events(&self, access_token: &str, limit: u32) -> Result<Vec<ServerCashEvent>>;
+
+    /// Sends one queued memory change. Each op is idempotent on its own
+    /// (docs/specs/memory-record.md, section 6), so a resend is safe.
+    /// `Rejected("memory_deleted")` means the memory is a tombstone there.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "memory")]
+    fn push_memory(&self, access_token: &str, op: &crate::memory::MemoryOp) -> Result<()>;
+
+    /// The caller's memory changes after the cursor `(since_at, since_id)`,
+    /// tombstones included, ordered by `(updated_at, id)`, at most `limit`.
+    /// `None` starts from the beginning.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "memory")]
+    fn fetch_memory_changes(
+        &self,
+        access_token: &str,
+        since_at: Option<&str>,
+        since_id: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::memory::ServerMemory>>;
 }

@@ -1,7 +1,7 @@
-"""Runs the device draft (device.sql) after the core's migration 1 and checks
+"""Runs migration 2 (0002_memory.sql) after the core's migration 1 and checks
 each invariant constraint accepts what it should and refuses what it should.
 
-    python docs/specs/memory/check_device.py
+    python -I core/dutiva-core/src/migrations/check_0002.py
 
 SQLite only: the store's SQLCipher is SQLite with encryption, so the schema
 behaves the same. Exits non-zero on the first wrong answer.
@@ -13,12 +13,11 @@ import sqlite3
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parents[2]
 
 # Migration 1, read from the core so this check follows it.
-store = (ROOT / "core" / "dutiva-core" / "src" / "store.rs").read_text(encoding="utf-8")
+store = (HERE.parent / "store.rs").read_text(encoding="utf-8")
 migration_1 = re.search(r'const MIGRATIONS: &\[&str\] = &\[\s*// 1[^\n]*\n\s*"(.*?)",', store, re.S).group(1)
-migration_2 = (HERE / "device.sql").read_text(encoding="utf-8")
+migration_2 = (HERE / "0002_memory.sql").read_text(encoding="utf-8")
 
 db = sqlite3.connect(":memory:")
 db.executescript(migration_1)
@@ -95,4 +94,4 @@ if "memories_context" not in plan:
     print(f"FAIL: the context query does not use memories_context: {plan}")
     sys.exit(1)
 print("ok    the context query uses its index")
-print(f"device.sql: all checks pass (SQLite {sqlite3.sqlite_version})")
+print(f"0002_memory.sql: all checks pass (SQLite {sqlite3.sqlite_version})")

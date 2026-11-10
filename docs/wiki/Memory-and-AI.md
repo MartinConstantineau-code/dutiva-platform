@@ -2,12 +2,18 @@
 
 Back to [Home](Home.md).
 
-> **Status: specified, not built.** The memory record is specified in
-> [the memory record spec](../specs/memory-record.md), with draft
-> schemas for both products and the device. None of it is applied to
-> Supabase or built in `dutiva-core`: the `memory` and `ai` Cargo
-> features are declared but contain no modules. Cloud inference below
-> summarizes [ADR-0001](../adr/0001-native-platform.md), section 5.
+> **Status: the device side is built; the server side is drafted.**
+> The memory record is specified in
+> [the memory record spec](../specs/memory-record.md).
+> - **Built:** the device's store and rules, in `dutiva-core`
+>   ([Core](Core.md#memory), [Sync](Sync.md#memories)), with both binding
+>   surfaces.
+> - **Not applied:** the Supabase schemas for Invest and Wellness, still
+>   drafts.
+> - **No UI yet:** no app screen uses memories.
+>
+> The `ai` feature (on-device inference) is still empty. Cloud inference
+> below summarizes [ADR-0001](../adr/0001-native-platform.md), section 5.
 
 ## Why memory is at the center
 
@@ -142,10 +148,11 @@ reasoning. Watches leave it out.
   - drafts on the server;
   - table names.
 - **Run the two Postgres drafts** against a scratch copy of each schema
-  (spec section 10). The device draft is checked
-  (`python docs/specs/memory/check_device.py`).
-- **Build the memory engine** in `dutiva-core` (feature `memory`), with
-  both binding surfaces.
+  (spec section 10), then apply Invest's. The core's Supabase calls for
+  memories are written against it and untested until then.
+- **Memory screens** in the apps: the list, edit, consent, review
+  cards for drafts and "still true?", and the share and receive flows of
+  ADR-0002.
 - **ADR-0002's share action and receive screen,** once both native apps
   exist.
 

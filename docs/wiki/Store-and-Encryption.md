@@ -57,7 +57,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 1)
+## Schema (version 2)
 
 Two kinds of rows live here and never mix:
 
@@ -71,7 +71,9 @@ Two kinds of rows live here and never mix:
 | `accounts` | `id`, `name`, `kind`, `base_currency`, `cash_balance`, `status` | Server rows. Balances stored as decimal text. |
 | `cash_events` | `id`, `account_id`, `kind`, `amount`, `currency`, `balance_after`, `note`, `created_at` | Server rows; indexed by `(account_id, created_at DESC)`. |
 | `outbox` | `op_id`, `op`, `account_id`, `cash_kind`, `amount`, `note`, `created_at`, `state`, `error`, `attempts` | `state` is `pending` or `rejected` (a `CHECK`). `attempts` counts sends tried. |
-| `meta` | `key`, `value` | The session, the owner's user id, the last sync time. |
+| `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor. |
+| `memories` | The memory record's fields, plus `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`). Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
+| `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts` | Memory changes not yet confirmed by the server, in order. |
 
 All tables are `STRICT`. Each connection runs `journal_mode = WAL`,
 `foreign_keys = ON` and `secure_delete = ON`, so deleted rows are
@@ -79,7 +81,9 @@ overwritten on disk.
 
 ## Migrations
 
-`MIGRATIONS` is an ordered list of SQL batches; `PRAGMA user_version`
+`MIGRATIONS` is an ordered list of SQL batches (migration 2 is
+`include_str!`'d from `src/migrations/0002_memory.sql`, with its
+constraint check `check_0002.py` beside it); `PRAGMA user_version`
 records how many have run. Opening a database runs the missing ones in
 one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather

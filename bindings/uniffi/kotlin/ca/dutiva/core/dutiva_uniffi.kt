@@ -679,19 +679,45 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_entries(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
@@ -735,20 +761,46 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_entries(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(`ptr`: Long,`accountId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -884,25 +936,64 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() and 0xFFFF) != 25129) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() and 0xFFFF) != 43152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() and 0xFFFF) != 32629) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals() and 0xFFFF) != 20476) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() and 0xFFFF) != 19473) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory() and 0xFFFF) != 51648) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() and 0xFFFF) != 52252) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() and 0xFFFF) != 53858) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_entries() and 0xFFFF) != 20055) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() and 0xFFFF) != 41118) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() and 0xFFFF) != 44701) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() and 0xFFFF) != 41041) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review() and 0xFFFF) != 2789) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash() and 0xFFFF) != 16464) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() and 0xFFFF) != 6151) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() and 0xFFFF) != 8844) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() and 0xFFFF) != 32373) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
@@ -1313,6 +1404,22 @@ public interface DutivaCoreInterface {
     fun `accounts`(): List<Account>
     
     /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    fun `answerMemoryReview`(`id`: kotlin.String, `stillTrue`: kotlin.Boolean)
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `assistantContext`(`limit`: kotlin.UInt): List<Memory>
+    
+    /**
      * Takes back an entry that has never left the device.
      *
      * # Errors
@@ -1329,12 +1436,36 @@ public interface DutivaCoreInterface {
     fun `cashTotals`(): List<CashTotal>
     
     /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    fun `confirmMemory`(`id`: kotlin.String)
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    fun `declineMemory`(`id`: kotlin.String)
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
      * A store failure.
      */
     fun `dismissRejected`(`opId`: kotlin.String)
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
     
     /**
      * One account's ledger, newest first.
@@ -1345,12 +1476,44 @@ public interface DutivaCoreInterface {
     fun `entries`(`accountId`: kotlin.String): List<Entry>
     
     /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    fun `forgetMemory`(`id`: kotlin.String)
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
      * A store failure.
      */
     fun `lastSyncAt`(): kotlin.String?
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `memories`(): List<Memory>
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `memoriesDueForReview`(): List<Memory>
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    fun `memory`(`id`: kotlin.String): Memory
     
     /**
      * Records a deposit or withdrawal on the device; pending until the
@@ -1362,12 +1525,44 @@ public interface DutivaCoreInterface {
     fun `recordCash`(`accountId`: kotlin.String, `kind`: CashMove, `amount`: kotlin.String, `note`: kotlin.String?): kotlin.String
     
     /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+    fun `remember`(`new`: NewMemory): kotlin.String
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
     fun `requestCode`(`email`: kotlin.String)
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `revokeAllMemoryConsent`()
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    fun `setMemoryConsent`(`id`: kotlin.String, `allow`: kotlin.Boolean)
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    fun `setMemoryDeviceOnly`(`id`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String
     
     /**
      * Signs out and erases this device's copy, unsynced entries included.
@@ -1531,6 +1726,48 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `answerMemoryReview`(`id`: kotlin.String, `stillTrue`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`stillTrue`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `assistantContext`(`limit`: kotlin.UInt): List<Memory> {
+            return FfiConverterSequenceTypeMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(
+        it,
+        
+        FfiConverterUInt.lower(`limit`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Takes back an entry that has never left the device.
      *
      * # Errors
@@ -1571,6 +1808,46 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `confirmMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    @Throws(DutivaException::class)override fun `declineMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -1584,6 +1861,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`opId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    @Throws(DutivaException::class)override fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`kind`),_status)
 }
     }
     
@@ -1612,6 +1911,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `forgetMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -1624,6 +1943,67 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `memories`(): List<Memory> {
+            return FfiConverterSequenceTypeMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_memories(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `memoriesDueForReview`(): List<Memory> {
+            return FfiConverterSequenceTypeMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    @Throws(DutivaException::class)override fun `memory`(`id`: kotlin.String): Memory {
+            return FfiConverterTypeMemory.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
 }
     }
     )
@@ -1657,6 +2037,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+    @Throws(DutivaException::class)override fun `remember`(`new`: NewMemory): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_remember(
+        it,
+        
+        FfiConverterTypeNewMemory.lower(`new`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
@@ -1673,6 +2074,68 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `revokeAllMemoryConsent`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    @Throws(DutivaException::class)override fun `setMemoryConsent`(`id`: kotlin.String, `allow`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`allow`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    @Throws(DutivaException::class)override fun `setMemoryDeviceOnly`(`id`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`deviceOnly`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -2055,6 +2518,190 @@ public object FfiConverterTypeEntry: FfiConverterRustBuffer<Entry> {
 
 
 /**
+ * One memory (docs/specs/memory-record.md). Tombstones are never shown.
+ */
+data class Memory (
+    var `id`: kotlin.String
+    , 
+    /**
+     * fact, preference, goal, plan, philosophy, pattern or event.
+     */
+    var `kind`: kotlin.String
+    , 
+    var `subjectKind`: kotlin.String?
+    , 
+    var `subjectRef`: kotlin.String?
+    , 
+    var `text`: kotlin.String
+    , 
+    /**
+     * `member_entered`, `model_proposed` or `imported`.
+     */
+    var `source`: kotlin.String
+    , 
+    var `deviceOnly`: kotlin.Boolean
+    , 
+    var `assistantMayRead`: kotlin.Boolean
+    , 
+    /**
+     * False for a draft the model proposed.
+     */
+    var `confirmed`: kotlin.Boolean
+    , 
+    var `reviewAt`: kotlin.String?
+    , 
+    var `expiresAt`: kotlin.String?
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    var `pendingSync`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMemory: FfiConverterRustBuffer<Memory> {
+    override fun read(buf: ByteBuffer): Memory {
+        return Memory(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Memory) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectKind`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectRef`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterBoolean.allocationSize(value.`deviceOnly`) +
+            FfiConverterBoolean.allocationSize(value.`assistantMayRead`) +
+            FfiConverterBoolean.allocationSize(value.`confirmed`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewAt`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+    )
+
+    override fun write(value: Memory, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`subjectKind`, buf)
+            FfiConverterOptionalString.write(value.`subjectRef`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterBoolean.write(value.`deviceOnly`, buf)
+            FfiConverterBoolean.write(value.`assistantMayRead`, buf)
+            FfiConverterBoolean.write(value.`confirmed`, buf)
+            FfiConverterOptionalString.write(value.`reviewAt`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+    }
+}
+
+
+
+/**
+ * A memory the member writes, or carries in from another Dutiva app.
+ */
+data class NewMemory (
+    var `text`: kotlin.String
+    , 
+    var `kind`: kotlin.String
+    , 
+    var `subjectKind`: kotlin.String?
+    , 
+    var `subjectRef`: kotlin.String?
+    , 
+    var `deviceOnly`: kotlin.Boolean
+    , 
+    var `assistantMayRead`: kotlin.Boolean
+    , 
+    var `reviewAt`: kotlin.String?
+    , 
+    var `expiresAt`: kotlin.String?
+    , 
+    /**
+     * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+     */
+    var `imported`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNewMemory: FfiConverterRustBuffer<NewMemory> {
+    override fun read(buf: ByteBuffer): NewMemory {
+        return NewMemory(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NewMemory) = (
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectKind`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectRef`) +
+            FfiConverterBoolean.allocationSize(value.`deviceOnly`) +
+            FfiConverterBoolean.allocationSize(value.`assistantMayRead`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewAt`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`) +
+            FfiConverterBoolean.allocationSize(value.`imported`)
+    )
+
+    override fun write(value: NewMemory, buf: ByteBuffer) {
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`subjectKind`, buf)
+            FfiConverterOptionalString.write(value.`subjectRef`, buf)
+            FfiConverterBoolean.write(value.`deviceOnly`, buf)
+            FfiConverterBoolean.write(value.`assistantMayRead`, buf)
+            FfiConverterOptionalString.write(value.`reviewAt`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+            FfiConverterBoolean.write(value.`imported`, buf)
+    }
+}
+
+
+
+/**
  * What a sync did.
  */
 data class SyncResult (
@@ -2193,6 +2840,24 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A memory that breaks the record's rules.
+     */
+    class InvalidMemory(
+        ) : DutivaException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
+     * The memory is not on this device, or it was deleted.
+     */
+    class MemoryNotFound(
+        ) : DutivaException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -2275,16 +2940,18 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             2 -> DutivaException.Overdraft()
             3 -> DutivaException.AccountNotFound()
             4 -> DutivaException.AlreadySent()
-            5 -> DutivaException.StoreLocked()
-            6 -> DutivaException.SignedOut()
-            7 -> DutivaException.Offline()
-            8 -> DutivaException.Rejected(
+            5 -> DutivaException.InvalidMemory()
+            6 -> DutivaException.MemoryNotFound()
+            7 -> DutivaException.StoreLocked()
+            8 -> DutivaException.SignedOut()
+            9 -> DutivaException.Offline()
+            10 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            9 -> DutivaException.Server(
+            11 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            10 -> DutivaException.Store(
+            12 -> DutivaException.Store(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -2306,6 +2973,14 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 4UL
             )
             is DutivaException.AlreadySent -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DutivaException.InvalidMemory -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DutivaException.MemoryNotFound -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -2357,30 +3032,38 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 buf.putInt(4)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidMemory -> {
                 buf.putInt(5)
                 Unit
             }
-            is DutivaException.SignedOut -> {
+            is DutivaException.MemoryNotFound -> {
                 buf.putInt(6)
                 Unit
             }
-            is DutivaException.Offline -> {
+            is DutivaException.StoreLocked -> {
                 buf.putInt(7)
                 Unit
             }
-            is DutivaException.Rejected -> {
+            is DutivaException.SignedOut -> {
                 buf.putInt(8)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(9)
+                Unit
+            }
+            is DutivaException.Rejected -> {
+                buf.putInt(10)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
             is DutivaException.Server -> {
-                buf.putInt(9)
+                buf.putInt(11)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
             is DutivaException.Store -> {
-                buf.putInt(10)
+                buf.putInt(12)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -2501,6 +3184,34 @@ public object FfiConverterSequenceTypeEntry: FfiConverterRustBuffer<List<Entry>>
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeEntry.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMemory: FfiConverterRustBuffer<List<Memory>> {
+    override fun read(buf: ByteBuffer): List<Memory> {
+        val len = buf.getInt()
+        return List<Memory>(len) {
+            FfiConverterTypeMemory.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Memory>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMemory.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Memory>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMemory.write(it, buf)
         }
     }
 }

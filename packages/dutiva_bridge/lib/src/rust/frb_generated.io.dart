@@ -53,6 +53,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
+
+  @protected
   CashMove dco_decode_cash_move(dynamic raw);
 
   @protected
@@ -80,10 +83,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Entry> dco_decode_list_entry(dynamic raw);
 
   @protected
+  List<Memory> dco_decode_list_memory(dynamic raw);
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  Memory dco_decode_memory(dynamic raw);
+
+  @protected
+  NewMemory dco_decode_new_memory(dynamic raw);
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
@@ -131,6 +143,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
   CashMove sse_decode_cash_move(SseDeserializer deserializer);
 
   @protected
@@ -158,10 +173,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
 
   @protected
+  List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  Memory sse_decode_memory(SseDeserializer deserializer);
+
+  @protected
+  NewMemory sse_decode_new_memory(SseDeserializer deserializer);
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
@@ -212,6 +236,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_new_memory(
+    NewMemory self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_cash_move(CashMove self, SseSerializer serializer);
 
   @protected
@@ -242,6 +272,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_memory(List<Memory> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
@@ -249,6 +282,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     Uint8List self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_memory(Memory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);

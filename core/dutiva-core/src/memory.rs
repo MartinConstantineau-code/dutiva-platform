@@ -1,0 +1,1500 @@
+//! The memory record on the device: what the member keeps for themselves
+//! and lets the assistant read. Spec: `docs/specs/memory-record.md`.
+//!
+//! The rules live here, not in the apps:
+//! - the model proposes, the member confirms: a draft never reaches the
+//!   assistant's context;
+//! - consent is a column on the row, changed only by its own call;
+//! - a delete erases the content at once and leaves a tombstone until the
+//!   server has it, so the deletion reaches every device;
+//! - a device-only memory never leaves the device.
+//!
+//! Every change to a synced memory is queued in `memory_outbox` and sent in
+//! order by [`crate::Core::sync`]; the server's changes come back through a
+//! cursor and are merged here.
+
+use rusqlite::{OptionalExtension, Transaction, params};
+use serde::Deserialize;
+use serde_json::{Map, Value, json};
+use time::format_description::well_known::Rfc3339;
+use time::{Duration, OffsetDateTime};
+use uuid::Uuid;
+
+use crate::error::{CoreError, Result};
+use crate::store::Store;
+
+/// The kinds a memory can be (spec section 2).
+pub const KINDS: [&str; 7] = [
+    "fact",
+    "preference",
+    "goal",
+    "plan",
+    "philosophy",
+    "pattern",
+    "event",
+];
+
+/// The longest memory, in characters.
+const MAX_TEXT: usize = 4000;
+/// The longest subject kind or reference, in characters.
+const MAX_SUBJECT: usize = 64;
+/// A memory confirmed as still true is asked about again after this long.
+const REVIEW_AGAIN: Duration = Duration::days(90);
+/// Changes pulled per request.
+pub(crate) const PAGE: u32 = 500;
+
+const CURSOR_AT: &str = "memory_cursor_at";
+const CURSOR_ID: &str = "memory_cursor_id";
+
+/// One memory as a screen shows it. Tombstones are never shown.
+// The flags are the record's own fields, each shown on its own.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Debug, Clone, PartialEq, Eq, serde::Serialize)]
+pub struct MemoryView {
+    /// Made by the device that created it.
+    pub id: String,
+    /// One of [`KINDS`].
+    pub kind: String,
+    /// What it is about, when it is about one thing (`symbol`, `goal`…).
+    pub subject_kind: Option<String>,
+    /// The thing itself (`AAPL`, a goal's id).
+    pub subject_ref: Option<String>,
+    /// The memory.
+    pub text: String,
+    /// `member_entered`, `model_proposed` or `imported`.
+    pub source: String,
+    /// Kept on this device only; never synced.
+    pub device_only: bool,
+    /// The member lets the assistant read it.
+    pub assistant_may_read: bool,
+    /// False for a draft the model proposed: the member has not confirmed it.
+    pub confirmed: bool,
+    /// When to ask again whether it is still true (RFC 3339).
+    pub review_at: Option<String>,
+    /// When it lapses (RFC 3339).
+    pub expires_at: Option<String>,
+    /// When it was first written (RFC 3339).
+    pub created_at: String,
+    /// A change to it has not reached the server yet.
+    pub pending_sync: bool,
+}
+
+/// A memory the member writes, or carries in from another Dutiva app.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct NewMemory {
+    /// The memory, 1 to 4,000 characters.
+    pub text: String,
+    /// One of [`KINDS`].
+    pub kind: String,
+    /// What it is about; set both or neither.
+    pub subject_kind: Option<String>,
+    /// The thing itself.
+    pub subject_ref: Option<String>,
+    /// Keep it on this device only.
+    pub device_only: bool,
+    /// Let the assistant read it. Ignored for a carried copy.
+    pub assistant_may_read: bool,
+    /// When to ask again (RFC 3339).
+    pub review_at: Option<String>,
+    /// When it lapses (RFC 3339).
+    pub expires_at: Option<String>,
+    /// Carried from another Dutiva app or an export (ADR-0002): stored as
+    /// `imported`, with no provenance and no assistant consent.
+    pub imported: bool,
+}
+
+/// A queued change, as the sync engine sends it.
+#[derive(Debug, Clone, PartialEq)]
+pub enum MemoryOp {
+    /// Insert the memory; nothing if the server already has the id.
+    Create {
+        /// The memory.
+        id: String,
+        /// Every field the server stores.
+        fields: Value,
+    },
+    /// Set only these fields.
+    Patch {
+        /// The memory.
+        id: String,
+        /// The changed fields.
+        fields: Value,
+    },
+    /// Confirm a draft, with consent.
+    Confirm {
+        /// The memory.
+        id: String,
+    },
+    /// Let the assistant read it, or stop it.
+    Consent {
+        /// The memory.
+        id: String,
+        /// Allow or withdraw.
+        allow: bool,
+    },
+    /// Make it a tombstone.
+    Delete {
+        /// The memory.
+        id: String,
+    },
+}
+
+impl MemoryOp {
+    /// The memory the op is about.
+    #[must_use]
+    pub fn id(&self) -> &str {
+        match self {
+            Self::Create { id, .. }
+            | Self::Patch { id, .. }
+            | Self::Confirm { id }
+            | Self::Consent { id, .. }
+            | Self::Delete { id } => id,
+        }
+    }
+
+    fn name(&self) -> &'static str {
+        match self {
+            Self::Create { .. } => "create",
+            Self::Patch { .. } => "patch",
+            Self::Confirm { .. } => "confirm",
+            Self::Consent { .. } => "consent",
+            Self::Delete { .. } => "delete",
+        }
+    }
+
+    fn payload(&self) -> Value {
+        match self {
+            Self::Create { fields, .. } | Self::Patch { fields, .. } => fields.clone(),
+            Self::Consent { allow, .. } => json!({ "allow": allow }),
+            Self::Confirm { .. } | Self::Delete { .. } => json!({}),
+        }
+    }
+
+    fn from_row(id: String, op: &str, payload: &str) -> Result<Self> {
+        let payload: Value =
+            serde_json::from_str(payload).map_err(|_| CoreError::Store("bad_memory_op".into()))?;
+        Ok(match op {
+            "create" => Self::Create {
+                id,
+                fields: payload,
+            },
+            "patch" => Self::Patch {
+                id,
+                fields: payload,
+            },
+            "confirm" => Self::Confirm { id },
+            "consent" => Self::Consent {
+                id,
+                allow: payload["allow"].as_bool().unwrap_or(false),
+            },
+            "delete" => Self::Delete { id },
+            _ => return Err(CoreError::Store("bad_memory_op".into())),
+        })
+    }
+}
+
+/// A queued op with its place in the queue.
+#[derive(Debug, Clone, PartialEq)]
+pub struct PendingMemoryOp {
+    /// Queue position.
+    pub seq: i64,
+    /// What to send.
+    pub op: MemoryOp,
+}
+
+/// A memory row as the server's change feed returns it, tombstones included.
+#[derive(Debug, Clone, Deserialize, PartialEq, Eq)]
+pub struct ServerMemory {
+    /// The memory.
+    pub id: String,
+    /// Null on a tombstone.
+    pub kind: Option<String>,
+    /// What it is about.
+    pub subject_kind: Option<String>,
+    /// The thing itself.
+    pub subject_ref: Option<String>,
+    /// Null on a tombstone.
+    pub text: Option<String>,
+    /// Who wrote it.
+    pub source: String,
+    /// Where it came from.
+    #[serde(default = "empty_array")]
+    pub provenance: Value,
+    /// Consent, if given.
+    pub assistant_consent_at: Option<String>,
+    /// Confirmation, if given.
+    pub confirmed_at: Option<String>,
+    /// Review date.
+    pub review_at: Option<String>,
+    /// Expiry.
+    pub expires_at: Option<String>,
+    /// First written.
+    pub created_at: String,
+    /// The server's clock: the cursor.
+    pub updated_at: String,
+    /// Set on a tombstone.
+    pub deleted_at: Option<String>,
+}
+
+fn empty_array() -> Value {
+    Value::Array(Vec::new())
+}
+
+// ── validation ───────────────────────────────────────────────────────────
+
+fn check_text(text: &str) -> Result<String> {
+    let t = text.trim();
+    if t.is_empty() || t.chars().count() > MAX_TEXT {
+        return Err(CoreError::InvalidMemory);
+    }
+    Ok(t.to_owned())
+}
+
+fn check_kind(kind: &str) -> Result<&'static str> {
+    KINDS
+        .iter()
+        .find(|k| **k == kind)
+        .copied()
+        .ok_or(CoreError::InvalidMemory)
+}
+
+fn check_subject(
+    kind: Option<&str>,
+    reference: Option<&str>,
+) -> Result<(Option<String>, Option<String>)> {
+    let clean = |s: Option<&str>| {
+        s.map(str::trim)
+            .filter(|s| !s.is_empty())
+            .map(str::to_owned)
+    };
+    match (clean(kind), clean(reference)) {
+        (None, None) => Ok((None, None)),
+        (Some(k), Some(r))
+            if k.chars().count() <= MAX_SUBJECT && r.chars().count() <= MAX_SUBJECT =>
+        {
+            Ok((Some(k), Some(r)))
+        }
+        _ => Err(CoreError::InvalidMemory),
+    }
+}
+
+fn check_time(t: Option<&str>) -> Result<Option<String>> {
+    match t.map(str::trim).filter(|t| !t.is_empty()) {
+        None => Ok(None),
+        Some(t) => OffsetDateTime::parse(t, &Rfc3339)
+            .map(|_| Some(t.to_owned()))
+            .map_err(|_| CoreError::InvalidMemory),
+    }
+}
+
+fn parse_time(t: &str) -> Option<OffsetDateTime> {
+    OffsetDateTime::parse(t, &Rfc3339).ok()
+}
+
+fn now() -> OffsetDateTime {
+    OffsetDateTime::now_utc()
+}
+
+fn stamp(t: OffsetDateTime) -> String {
+    t.format(&Rfc3339).unwrap_or_default()
+}
+
+/// True once `t` has passed. An unparseable time counts as not passed.
+fn passed(t: Option<&str>, at: OffsetDateTime) -> bool {
+    t.and_then(parse_time).is_some_and(|t| t <= at)
+}
+
+// ── the stored row ───────────────────────────────────────────────────────
+
+/// The row as stored, for the rules to decide on.
+#[derive(Debug, Clone)]
+struct Row {
+    id: String,
+    domain: String,
+    kind: Option<String>,
+    subject_kind: Option<String>,
+    subject_ref: Option<String>,
+    text: Option<String>,
+    source: String,
+    scope: String,
+    assistant_consent_at: Option<String>,
+    confirmed_at: Option<String>,
+    review_at: Option<String>,
+    expires_at: Option<String>,
+    created_at: String,
+    updated_at: Option<String>,
+    deleted_at: Option<String>,
+}
+
+const COLUMNS: &str = "id, domain, kind, subject_kind, subject_ref, text, source, scope, \
+     assistant_consent_at, confirmed_at, review_at, expires_at, created_at, updated_at, deleted_at";
+
+impl Row {
+    fn read(r: &rusqlite::Row<'_>) -> rusqlite::Result<Self> {
+        Ok(Self {
+            id: r.get(0)?,
+            domain: r.get(1)?,
+            kind: r.get(2)?,
+            subject_kind: r.get(3)?,
+            subject_ref: r.get(4)?,
+            text: r.get(5)?,
+            source: r.get(6)?,
+            scope: r.get(7)?,
+            assistant_consent_at: r.get(8)?,
+            confirmed_at: r.get(9)?,
+            review_at: r.get(10)?,
+            expires_at: r.get(11)?,
+            created_at: r.get(12)?,
+            updated_at: r.get(13)?,
+            deleted_at: r.get(14)?,
+        })
+    }
+
+    fn synced(&self) -> bool {
+        self.scope == "synced"
+    }
+
+    fn live(&self) -> bool {
+        self.deleted_at.is_none()
+    }
+
+    /// Every field the server stores, for a create.
+    fn create_fields(&self) -> Value {
+        json!({
+            "id": self.id,
+            "kind": self.kind,
+            "subject_kind": self.subject_kind,
+            "subject_ref": self.subject_ref,
+            "text": self.text,
+            "source": self.source,
+            "provenance": [],
+            "scope": "synced",
+            "assistant_consent_at": self.assistant_consent_at,
+            "confirmed_at": self.confirmed_at,
+            "review_at": self.review_at,
+            "expires_at": self.expires_at,
+            "created_at": self.created_at,
+        })
+    }
+
+    fn view(self, pending_sync: bool) -> MemoryView {
+        MemoryView {
+            id: self.id,
+            kind: self.kind.unwrap_or_default(),
+            subject_kind: self.subject_kind,
+            subject_ref: self.subject_ref,
+            text: self.text.unwrap_or_default(),
+            source: self.source,
+            device_only: self.scope == "device_only",
+            assistant_may_read: self.assistant_consent_at.is_some(),
+            confirmed: self.confirmed_at.is_some(),
+            review_at: self.review_at,
+            expires_at: self.expires_at,
+            created_at: self.created_at,
+            pending_sync,
+        }
+    }
+}
+
+// ── the store's memory operations ────────────────────────────────────────
+
+impl Store {
+    fn memory_row(&self, id: &str) -> Result<Row> {
+        self.conn
+            .query_row(
+                &format!("SELECT {COLUMNS} FROM memories WHERE id = ?1"),
+                [id],
+                Row::read,
+            )
+            .optional()?
+            .ok_or(CoreError::MemoryNotFound)
+    }
+
+    /// A live memory, or `MemoryNotFound`.
+    fn live_row(&self, id: &str) -> Result<Row> {
+        let row = self.memory_row(id)?;
+        if row.live() {
+            Ok(row)
+        } else {
+            Err(CoreError::MemoryNotFound)
+        }
+    }
+
+    fn has_pending_ops(&self, id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT 1 FROM memory_outbox WHERE memory_id = ?1 AND state = 'pending' LIMIT 1",
+                [id],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some())
+    }
+
+    fn queue(&self, op: &MemoryOp) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO memory_outbox (memory_id, op, payload, created_at) VALUES (?1, ?2, ?3, ?4)",
+            params![op.id(), op.name(), op.payload().to_string(), stamp(now())],
+        )?;
+        Ok(())
+    }
+
+    /// Live memories the member can see, newest first; drafts included,
+    /// lapsed ones left out. A lapsed device-only memory is deleted here,
+    /// since no server will do it.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn memories(&self) -> Result<Vec<MemoryView>> {
+        let at = now();
+        let rows = self.rows("deleted_at IS NULL ORDER BY created_at DESC, id")?;
+        let mut out = Vec::with_capacity(rows.len());
+        for row in rows {
+            if passed(row.expires_at.as_deref(), at) {
+                if !row.synced() {
+                    self.conn
+                        .execute("DELETE FROM memories WHERE id = ?1", [&row.id])?;
+                }
+                continue;
+            }
+            let pending = self.has_pending_ops(&row.id)?;
+            out.push(row.view(pending));
+        }
+        Ok(out)
+    }
+
+    fn rows(&self, filter: &str) -> Result<Vec<Row>> {
+        let mut stmt = self
+            .conn
+            .prepare(&format!("SELECT {COLUMNS} FROM memories WHERE {filter}"))?;
+        let rows = stmt
+            .query_map([], Row::read)?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    /// One live memory.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn memory(&self, id: &str) -> Result<MemoryView> {
+        let row = self.live_row(id)?;
+        let pending = self.has_pending_ops(id)?;
+        Ok(row.view(pending))
+    }
+
+    /// Writes a memory the member typed, or carried in (`imported`).
+    /// It is confirmed by being written; a carried copy arrives with no
+    /// assistant consent (ADR-0002).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`] for blank or long text, an unknown kind,
+    /// half a subject or a bad date.
+    pub fn remember(&self, domain: &str, new: &NewMemory) -> Result<String> {
+        let text = check_text(&new.text)?;
+        let kind = check_kind(&new.kind)?;
+        let (subject_kind, subject_ref) =
+            check_subject(new.subject_kind.as_deref(), new.subject_ref.as_deref())?;
+        let review_at = check_time(new.review_at.as_deref())?;
+        let expires_at = check_time(new.expires_at.as_deref())?;
+        let at = stamp(now());
+        let row = Row {
+            id: Uuid::new_v4().to_string(),
+            domain: domain.to_owned(),
+            kind: Some(kind.to_owned()),
+            subject_kind,
+            subject_ref,
+            text: Some(text),
+            source: if new.imported {
+                "imported"
+            } else {
+                "member_entered"
+            }
+            .to_owned(),
+            scope: if new.device_only {
+                "device_only"
+            } else {
+                "synced"
+            }
+            .to_owned(),
+            assistant_consent_at: (new.assistant_may_read && !new.imported && !new.device_only)
+                .then(|| at.clone()),
+            confirmed_at: Some(at.clone()),
+            review_at,
+            expires_at,
+            created_at: at,
+            updated_at: None,
+            deleted_at: None,
+        };
+        self.insert_row(&row)?;
+        if row.synced() {
+            self.queue(&MemoryOp::Create {
+                id: row.id.clone(),
+                fields: row.create_fields(),
+            })?;
+        }
+        Ok(row.id)
+    }
+
+    fn insert_row(&self, r: &Row) -> Result<()> {
+        self.conn.execute(
+            &format!(
+                "INSERT INTO memories ({COLUMNS}) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15)"
+            ),
+            params![
+                r.id,
+                r.domain,
+                r.kind,
+                r.subject_kind,
+                r.subject_ref,
+                r.text,
+                r.source,
+                r.scope,
+                r.assistant_consent_at,
+                r.confirmed_at,
+                r.review_at,
+                r.expires_at,
+                r.created_at,
+                r.updated_at,
+                r.deleted_at
+            ],
+        )?;
+        Ok(())
+    }
+
+    /// Changes a memory's words and kind. Source and provenance stay.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()> {
+        let row = self.live_row(id)?;
+        let text = check_text(text)?;
+        let kind = check_kind(kind)?;
+        self.conn.execute(
+            "UPDATE memories SET text = ?2, kind = ?3, embedding = NULL, embedding_model = NULL \
+             WHERE id = ?1",
+            params![id, text, kind],
+        )?;
+        if row.synced() {
+            self.queue(&MemoryOp::Patch {
+                id: id.to_owned(),
+                fields: json!({ "text": text, "kind": kind }),
+            })?;
+        }
+        Ok(())
+    }
+
+    /// Confirms a draft the model proposed, and lets the assistant read it
+    /// in the same act. Confirming twice is fine.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn confirm_memory(&self, id: &str) -> Result<()> {
+        let row = self.live_row(id)?;
+        if row.confirmed_at.is_some() {
+            return Ok(());
+        }
+        let at = stamp(now());
+        self.conn.execute(
+            "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?2 WHERE id = ?1",
+            params![id, at],
+        )?;
+        if row.synced() {
+            self.queue(&MemoryOp::Confirm { id: id.to_owned() })?;
+        }
+        Ok(())
+    }
+
+    /// Lets the assistant read a confirmed, synced memory, or stops it.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// draft, or a device-only memory (which reaches the assistant only
+    /// when the member shares it in a turn).
+    pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
+        let row = self.live_row(id)?;
+        if row.confirmed_at.is_none() || !row.synced() {
+            return Err(CoreError::InvalidMemory);
+        }
+        if row.assistant_consent_at.is_some() == allow {
+            return Ok(());
+        }
+        self.conn.execute(
+            "UPDATE memories SET assistant_consent_at = ?2 WHERE id = ?1",
+            params![id, allow.then(|| stamp(now()))],
+        )?;
+        self.queue(&MemoryOp::Consent {
+            id: id.to_owned(),
+            allow,
+        })
+    }
+
+    /// Withdraws the assistant's access to every memory at once.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        for row in self.rows("deleted_at IS NULL AND assistant_consent_at IS NOT NULL")? {
+            self.set_memory_consent(&row.id, false)?;
+        }
+        Ok(())
+    }
+
+    /// Deletes a memory: gone from this device now, and from the server and
+    /// every other device on the next sync. A memory the server never saw
+    /// is simply removed.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn forget_memory(&self, id: &str) -> Result<()> {
+        let row = self.live_row(id)?;
+        let tx = self.conn.unchecked_transaction()?;
+        if !row.synced() {
+            tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
+            return Ok(tx.commit()?);
+        }
+        // Never sent: the server cannot hold it, so nothing needs telling.
+        let untried_create: bool = tx
+            .query_row(
+                "SELECT 1 FROM memory_outbox WHERE memory_id = ?1 AND op = 'create' \
+                 AND state = 'pending' AND attempts = 0",
+                [id],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some();
+        tx.execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
+        if untried_create && row.updated_at.is_none() {
+            tx.execute("DELETE FROM memories WHERE id = ?1", [id])?;
+        } else {
+            tombstone(&tx, id, &stamp(now()))?;
+            tx.execute(
+                "INSERT INTO memory_outbox (memory_id, op, payload, created_at) \
+                 VALUES (?1, 'delete', '{}', ?2)",
+                params![id, stamp(now())],
+            )?;
+        }
+        Ok(tx.commit()?)
+    }
+
+    /// Declines a draft the model proposed: it is deleted.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// memory that is not a draft.
+    pub fn decline_memory(&self, id: &str) -> Result<()> {
+        if self.live_row(id)?.confirmed_at.is_some() {
+            return Err(CoreError::InvalidMemory);
+        }
+        self.forget_memory(id)
+    }
+
+    /// Moves a memory to this device only, or back to syncing. Moving it to
+    /// the device gives it a new id and deletes the server's copy, so the
+    /// server's tombstone can never remove the device's. Returns the
+    /// memory's id afterwards.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a draft.
+    pub fn set_memory_device_only(&self, id: &str, device_only: bool) -> Result<String> {
+        let row = self.live_row(id)?;
+        if row.confirmed_at.is_none() {
+            return Err(CoreError::InvalidMemory);
+        }
+        if device_only != row.synced() {
+            return Ok(row.id);
+        }
+        if device_only {
+            let copy = Row {
+                id: Uuid::new_v4().to_string(),
+                scope: "device_only".into(),
+                assistant_consent_at: None,
+                updated_at: None,
+                ..row
+            };
+            self.insert_row(&copy)?;
+            self.forget_memory(id)?;
+            Ok(copy.id)
+        } else {
+            self.conn
+                .execute("UPDATE memories SET scope = 'synced' WHERE id = ?1", [id])?;
+            let row = self.live_row(id)?;
+            self.queue(&MemoryOp::Create {
+                id: id.to_owned(),
+                fields: row.create_fields(),
+            })?;
+            Ok(row.id)
+        }
+    }
+
+    /// Confirmed memories whose review date has passed: the app asks the
+    /// member whether each is still true.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn memories_due_for_review(&self) -> Result<Vec<MemoryView>> {
+        let at = now();
+        Ok(self
+            .memories()?
+            .into_iter()
+            .filter(|m| m.confirmed && passed(m.review_at.as_deref(), at))
+            .collect())
+    }
+
+    /// The member's answer to "still true?": yes asks again in 90 days, no
+    /// deletes it.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn answer_memory_review(&self, id: &str, still_true: bool) -> Result<()> {
+        let row = self.live_row(id)?;
+        if !still_true {
+            return self.forget_memory(id);
+        }
+        let next = stamp(now() + REVIEW_AGAIN);
+        self.conn.execute(
+            "UPDATE memories SET review_at = ?2 WHERE id = ?1",
+            params![id, next],
+        )?;
+        if row.synced() {
+            self.queue(&MemoryOp::Patch {
+                id: id.to_owned(),
+                fields: json!({ "review_at": next }),
+            })?;
+        }
+        Ok(())
+    }
+
+    /// What the assistant may read (spec section 5): confirmed, consented,
+    /// synced, not lapsed and not waiting for review; the newest `limit`.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<MemoryView>> {
+        let at = now();
+        let rows = self.rows(
+            "deleted_at IS NULL AND confirmed_at IS NOT NULL AND assistant_consent_at IS NOT NULL \
+             AND scope = 'synced' ORDER BY coalesce(updated_at, created_at) DESC, id",
+        )?;
+        Ok(rows
+            .into_iter()
+            .filter(|r| !passed(r.expires_at.as_deref(), at) && !passed(r.review_at.as_deref(), at))
+            .take(usize::try_from(limit).unwrap_or(usize::MAX))
+            .map(|r| r.view(false))
+            .collect())
+    }
+
+    // ── sync ──────────────────────────────────────────────────────────
+
+    /// Queued memory changes, in the order the member made them.
+    pub(crate) fn pending_memory_ops(&self) -> Result<Vec<PendingMemoryOp>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT seq, memory_id, op, payload FROM memory_outbox WHERE state = 'pending' ORDER BY seq",
+        )?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, i64>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
+                ))
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        rows.into_iter()
+            .map(|(seq, id, op, payload)| {
+                Ok(PendingMemoryOp {
+                    seq,
+                    op: MemoryOp::from_row(id, &op, &payload)?,
+                })
+            })
+            .collect()
+    }
+
+    pub(crate) fn is_memory_op_pending(&self, seq: i64) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT 1 FROM memory_outbox WHERE seq = ?1 AND state = 'pending'",
+                [seq],
+                |_| Ok(()),
+            )
+            .optional()?
+            .is_some())
+    }
+
+    /// The server has the change. A delivered delete ends the tombstone.
+    pub(crate) fn memory_op_done(&self, op: &PendingMemoryOp) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM memory_outbox WHERE seq = ?1", [op.seq])?;
+        if let MemoryOp::Delete { id } = &op.op {
+            self.conn.execute(
+                "DELETE FROM memories WHERE id = ?1 AND deleted_at IS NOT NULL",
+                [id],
+            )?;
+        }
+        Ok(())
+    }
+
+    /// The server refused the change. `memory_deleted` means another device
+    /// deleted it: the device drops the memory and everything queued for it.
+    pub(crate) fn memory_op_rejected(&self, op: &PendingMemoryOp, code: &str) -> Result<()> {
+        if code == "memory_deleted" {
+            let id = op.op.id();
+            self.conn
+                .execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [id])?;
+            self.conn
+                .execute("DELETE FROM memories WHERE id = ?1", [id])?;
+            return Ok(());
+        }
+        self.conn.execute(
+            "UPDATE memory_outbox SET state = 'rejected', error = ?2, attempts = attempts + 1 \
+             WHERE seq = ?1",
+            params![op.seq, code],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn memory_op_attempted(&self, op: &PendingMemoryOp) -> Result<()> {
+        self.conn.execute(
+            "UPDATE memory_outbox SET attempts = attempts + 1 WHERE seq = ?1",
+            [op.seq],
+        )?;
+        Ok(())
+    }
+
+    /// The pull cursor: the last `(updated_at, id)` applied.
+    pub(crate) fn memory_cursor(&self) -> Result<(Option<String>, Option<String>)> {
+        Ok((self.meta_get(CURSOR_AT)?, self.meta_get(CURSOR_ID)?))
+    }
+
+    /// Applies one page of the server's changes in one transaction, keeping
+    /// every change this device has not sent yet, then moves the cursor.
+    pub(crate) fn apply_memory_changes(
+        &mut self,
+        domain: &str,
+        rows: &[ServerMemory],
+    ) -> Result<()> {
+        let tx = self.conn.transaction()?;
+        for s in rows {
+            if s.deleted_at.is_some() {
+                tx.execute("DELETE FROM memory_outbox WHERE memory_id = ?1", [&s.id])?;
+                tx.execute("DELETE FROM memories WHERE id = ?1", [&s.id])?;
+                continue;
+            }
+            let (Some(text), Some(kind)) = (&s.text, &s.kind) else {
+                return Err(CoreError::Server("bad_memory".into()));
+            };
+            check_kind(kind).map_err(|_| CoreError::Server("bad_memory".into()))?;
+            tx.execute(
+                "INSERT INTO memories (id, kind, subject_kind, subject_ref, text, source, provenance, \
+                   scope, assistant_consent_at, confirmed_at, review_at, expires_at, created_at, \
+                   updated_at, deleted_at, domain) \
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 'synced', ?8, ?9, ?10, ?11, ?12, ?13, NULL, ?14) \
+                 ON CONFLICT (id) DO UPDATE SET \
+                   kind = excluded.kind, subject_kind = excluded.subject_kind, \
+                   subject_ref = excluded.subject_ref, \
+                   embedding = CASE WHEN memories.text = excluded.text THEN memories.embedding END, \
+                   embedding_model = CASE WHEN memories.text = excluded.text \
+                     THEN memories.embedding_model END, \
+                   text = excluded.text, source = excluded.source, \
+                   provenance = excluded.provenance, scope = 'synced', \
+                   assistant_consent_at = excluded.assistant_consent_at, \
+                   confirmed_at = excluded.confirmed_at, review_at = excluded.review_at, \
+                   expires_at = excluded.expires_at, created_at = excluded.created_at, \
+                   updated_at = excluded.updated_at, deleted_at = NULL",
+                params![
+                    s.id,
+                    kind,
+                    s.subject_kind,
+                    s.subject_ref,
+                    text,
+                    s.source,
+                    s.provenance.to_string(),
+                    s.assistant_consent_at,
+                    s.confirmed_at,
+                    s.review_at,
+                    s.expires_at,
+                    s.created_at,
+                    s.updated_at,
+                    domain
+                ],
+            )?;
+            reapply_unsent(&tx, &s.id)?;
+        }
+        if let Some(last) = rows.last() {
+            for (k, v) in [(CURSOR_AT, &last.updated_at), (CURSOR_ID, &last.id)] {
+                tx.execute(
+                    "INSERT INTO meta (key, value) VALUES (?1, ?2) \
+                     ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                    params![k, v],
+                )?;
+            }
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+/// Erases a memory's content in place, leaving the tombstone.
+fn tombstone(tx: &Transaction<'_>, id: &str, at: &str) -> Result<()> {
+    tx.execute(
+        "UPDATE memories SET deleted_at = ?2, text = NULL, kind = NULL, subject_kind = NULL, \
+           subject_ref = NULL, provenance = '[]', assistant_consent_at = NULL, confirmed_at = NULL, \
+           review_at = NULL, expires_at = NULL, embedding = NULL, embedding_model = NULL \
+         WHERE id = ?1",
+        params![id, at],
+    )?;
+    Ok(())
+}
+
+/// Lays this device's unsent changes back over a row the server just sent,
+/// in the order they were made, so a pull never undoes an edit still queued.
+fn reapply_unsent(tx: &Transaction<'_>, id: &str) -> Result<()> {
+    let mut stmt = tx.prepare(
+        "SELECT op, payload, created_at FROM memory_outbox \
+         WHERE memory_id = ?1 AND state = 'pending' ORDER BY seq",
+    )?;
+    let ops = stmt
+        .query_map([id], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })?
+        .collect::<std::result::Result<Vec<_>, _>>()?;
+    for (op, payload, at) in ops {
+        match MemoryOp::from_row(id.to_owned(), &op, &payload)? {
+            // The server has the row now; the create has nothing left to say.
+            MemoryOp::Create { .. } => {}
+            MemoryOp::Patch { fields, .. } => {
+                let Value::Object(fields) = fields else {
+                    continue;
+                };
+                apply_patch(tx, id, &fields)?;
+            }
+            MemoryOp::Confirm { .. } => {
+                tx.execute(
+                    "UPDATE memories SET confirmed_at = coalesce(confirmed_at, ?2), \
+                       assistant_consent_at = coalesce(assistant_consent_at, ?2) WHERE id = ?1",
+                    params![id, at],
+                )?;
+            }
+            MemoryOp::Consent { allow, .. } => {
+                tx.execute(
+                    "UPDATE memories SET assistant_consent_at = ?2 WHERE id = ?1",
+                    params![id, allow.then_some(at)],
+                )?;
+            }
+            MemoryOp::Delete { .. } => tombstone(tx, id, &at)?,
+        }
+    }
+    Ok(())
+}
+
+/// The fields a patch may carry; anything else is ignored.
+const PATCHABLE: [&str; 6] = [
+    "text",
+    "kind",
+    "subject_kind",
+    "subject_ref",
+    "review_at",
+    "expires_at",
+];
+
+fn apply_patch(tx: &Transaction<'_>, id: &str, fields: &Map<String, Value>) -> Result<()> {
+    for (k, v) in fields {
+        if !PATCHABLE.contains(&k.as_str()) {
+            continue;
+        }
+        let value = v.as_str().map(str::to_owned);
+        tx.execute(
+            &format!("UPDATE memories SET {k} = ?2 WHERE id = ?1"),
+            params![id, value],
+        )?;
+    }
+    Ok(())
+}
+
+// ── the Core's memory calls ──────────────────────────────────────────────
+
+impl crate::Core {
+    /// Live memories, newest first, drafts included.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn memories(&self) -> Result<Vec<MemoryView>> {
+        self.db().memories()
+    }
+
+    /// One live memory.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn memory(&self, id: &str) -> Result<MemoryView> {
+        self.db().memory(id)
+    }
+
+    /// Writes a memory the member typed or carried in; returns its id.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`].
+    pub fn remember(&self, new: &NewMemory) -> Result<String> {
+        self.db().remember(self.domain(), new)
+    }
+
+    /// Changes a memory's words and kind.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()> {
+        self.db().edit_memory(id, text, kind)
+    }
+
+    /// Confirms a draft, with consent.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn confirm_memory(&self, id: &str) -> Result<()> {
+        self.db().confirm_memory(id)
+    }
+
+    /// Declines a draft.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn decline_memory(&self, id: &str) -> Result<()> {
+        self.db().decline_memory(id)
+    }
+
+    /// Lets the assistant read a memory, or stops it.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
+        self.db().set_memory_consent(id, allow)
+    }
+
+    /// Withdraws the assistant's access to every memory.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        self.db().revoke_all_memory_consent()
+    }
+
+    /// Moves a memory to this device only, or back; returns its id.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
+    pub fn set_memory_device_only(&self, id: &str, device_only: bool) -> Result<String> {
+        self.db().set_memory_device_only(id, device_only)
+    }
+
+    /// Deletes a memory everywhere.
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn forget_memory(&self, id: &str) -> Result<()> {
+        self.db().forget_memory(id)
+    }
+
+    /// Memories waiting for "still true?".
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn memories_due_for_review(&self) -> Result<Vec<MemoryView>> {
+        self.db().memories_due_for_review()
+    }
+
+    /// The member's answer to "still true?".
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`].
+    pub fn answer_memory_review(&self, id: &str, still_true: bool) -> Result<()> {
+        self.db().answer_memory_review(id, still_true)
+    }
+
+    /// What the assistant may read, newest first.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<MemoryView>> {
+        self.db().assistant_context(limit)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn store() -> Store {
+        Store::open_in_memory(&[4; 32]).unwrap()
+    }
+
+    fn typed(text: &str) -> NewMemory {
+        NewMemory {
+            text: text.into(),
+            kind: "fact".into(),
+            assistant_may_read: true,
+            ..NewMemory::default()
+        }
+    }
+
+    fn ops(s: &Store) -> Vec<&'static str> {
+        s.pending_memory_ops()
+            .unwrap()
+            .iter()
+            .map(|p| p.op.name())
+            .collect()
+    }
+
+    fn server(id: &str, at: &str) -> ServerMemory {
+        ServerMemory {
+            id: id.into(),
+            kind: Some("fact".into()),
+            subject_kind: None,
+            subject_ref: None,
+            text: Some("From the server".into()),
+            source: "model_proposed".into(),
+            provenance: json!([]),
+            assistant_consent_at: None,
+            confirmed_at: None,
+            review_at: None,
+            expires_at: None,
+            created_at: "2026-11-01T00:00:00Z".into(),
+            updated_at: at.into(),
+            deleted_at: None,
+        }
+    }
+
+    #[test]
+    fn what_the_member_types_is_confirmed_consented_and_queued() {
+        let s = store();
+        let id = s
+            .remember("invest", &typed("  Prefers dividend payers  "))
+            .unwrap();
+        let m = s.memory(&id).unwrap();
+        assert_eq!(m.text, "Prefers dividend payers");
+        assert!(m.confirmed && m.assistant_may_read && !m.device_only && m.pending_sync);
+        assert_eq!(m.source, "member_entered");
+        assert_eq!(ops(&s), ["create"]);
+        assert_eq!(s.assistant_context(15).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn bad_memories_are_refused() {
+        let s = store();
+        for bad in [
+            typed("   "),
+            typed(&"x".repeat(4001)),
+            NewMemory {
+                kind: "secret".into(),
+                ..typed("ok")
+            },
+            NewMemory {
+                subject_kind: Some("symbol".into()),
+                ..typed("ok")
+            },
+            NewMemory {
+                review_at: Some("next tuesday".into()),
+                ..typed("ok")
+            },
+        ] {
+            assert!(
+                matches!(s.remember("invest", &bad), Err(CoreError::InvalidMemory)),
+                "accepted {bad:?}"
+            );
+        }
+        assert_eq!(s.memories().unwrap(), Vec::<MemoryView>::new());
+    }
+
+    #[test]
+    fn a_device_only_memory_never_queues_and_never_reaches_the_assistant() {
+        let s = store();
+        let id = s
+            .remember(
+                "invest",
+                &NewMemory {
+                    device_only: true,
+                    ..typed("Only here")
+                },
+            )
+            .unwrap();
+        let m = s.memory(&id).unwrap();
+        assert!(m.device_only && !m.assistant_may_read);
+        assert_eq!(ops(&s), Vec::<&str>::new());
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+        assert!(matches!(
+            s.set_memory_consent(&id, true),
+            Err(CoreError::InvalidMemory)
+        ));
+        s.forget_memory(&id).unwrap();
+        assert_eq!(s.memories().unwrap(), Vec::<MemoryView>::new());
+        assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn a_carried_copy_arrives_with_no_assistant_consent() {
+        let s = store();
+        let id = s
+            .remember(
+                "invest",
+                &NewMemory {
+                    imported: true,
+                    ..typed("Carried from another app")
+                },
+            )
+            .unwrap();
+        let m = s.memory(&id).unwrap();
+        assert_eq!(m.source, "imported");
+        assert!(m.confirmed && !m.assistant_may_read);
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+    }
+
+    #[test]
+    fn a_draft_is_never_in_context_until_confirmed() {
+        let mut s = store();
+        s.apply_memory_changes("invest", &[server("d1", "2026-11-10T00:00:01Z")])
+            .unwrap();
+        let d = s.memory("d1").unwrap();
+        assert!(!d.confirmed && !d.assistant_may_read);
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+        assert!(matches!(
+            s.set_memory_consent("d1", true),
+            Err(CoreError::InvalidMemory)
+        ));
+        s.confirm_memory("d1").unwrap();
+        assert!(s.memory("d1").unwrap().assistant_may_read);
+        assert_eq!(s.assistant_context(15).unwrap().len(), 1);
+        assert_eq!(ops(&s), ["confirm"]);
+        assert!(matches!(
+            s.decline_memory("d1"),
+            Err(CoreError::InvalidMemory)
+        ));
+    }
+
+    #[test]
+    fn declining_a_draft_deletes_it_everywhere() {
+        let mut s = store();
+        s.apply_memory_changes("invest", &[server("d1", "2026-11-10T00:00:01Z")])
+            .unwrap();
+        s.decline_memory("d1").unwrap();
+        assert!(matches!(s.memory("d1"), Err(CoreError::MemoryNotFound)));
+        assert_eq!(ops(&s), ["delete"]);
+    }
+
+    #[test]
+    fn forgetting_an_unsent_memory_leaves_nothing_to_send() {
+        let s = store();
+        let id = s.remember("invest", &typed("Oops")).unwrap();
+        s.edit_memory(&id, "Oops, fixed", "fact").unwrap();
+        s.forget_memory(&id).unwrap();
+        assert_eq!(ops(&s), Vec::<&str>::new());
+        assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
+    }
+
+    #[test]
+    fn forgetting_a_synced_memory_erases_it_and_queues_the_tombstone() {
+        let mut s = store();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+                assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
+                ..server("m1", "2026-11-10T00:00:01Z")
+            }],
+        )
+        .unwrap();
+        s.forget_memory("m1").unwrap();
+        assert_eq!(s.memories().unwrap(), Vec::<MemoryView>::new());
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+        let text: Option<String> = s
+            .conn
+            .query_row("SELECT text FROM memories WHERE id = 'm1'", [], |r| {
+                r.get(0)
+            })
+            .unwrap();
+        assert_eq!(text, None, "the content is gone at once");
+        assert_eq!(ops(&s), ["delete"]);
+        let op = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_done(&op).unwrap();
+        let left: i64 = s
+            .conn
+            .query_row("SELECT count(*) FROM memories", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(left, 0, "the tombstone ends once the server has it");
+    }
+
+    #[test]
+    fn a_pull_keeps_unsent_edits_and_consent() {
+        let mut s = store();
+        let confirmed = ServerMemory {
+            confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+            assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
+            ..server("m1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", std::slice::from_ref(&confirmed))
+            .unwrap();
+        s.edit_memory("m1", "Edited here", "preference").unwrap();
+        s.set_memory_consent("m1", false).unwrap();
+        // Another device's older view of the row arrives before ours is sent.
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                updated_at: "2026-11-10T00:00:02Z".into(),
+                ..confirmed
+            }],
+        )
+        .unwrap();
+        let m = s.memory("m1").unwrap();
+        assert_eq!(
+            (m.text.as_str(), m.kind.as_str()),
+            ("Edited here", "preference")
+        );
+        assert!(
+            !m.assistant_may_read,
+            "a withdrawal is never undone by a pull"
+        );
+        assert_eq!(
+            s.memory_cursor().unwrap(),
+            (Some("2026-11-10T00:00:02Z".into()), Some("m1".into()))
+        );
+    }
+
+    #[test]
+    fn a_tombstone_from_the_server_removes_the_memory_and_its_queue() {
+        let mut s = store();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+                ..server("m1", "2026-11-10T00:00:01Z")
+            }],
+        )
+        .unwrap();
+        s.edit_memory("m1", "Edited", "fact").unwrap();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                text: None,
+                kind: None,
+                deleted_at: Some("2026-11-10T00:00:02Z".into()),
+                ..server("m1", "2026-11-10T00:00:02Z")
+            }],
+        )
+        .unwrap();
+        assert!(matches!(s.memory("m1"), Err(CoreError::MemoryNotFound)));
+        assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn moving_a_memory_to_the_device_gives_it_a_new_id() {
+        let mut s = store();
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                confirmed_at: Some("2026-11-01T00:00:00Z".into()),
+                assistant_consent_at: Some("2026-11-01T00:00:00Z".into()),
+                ..server("m1", "2026-11-10T00:00:01Z")
+            }],
+        )
+        .unwrap();
+        let local = s.set_memory_device_only("m1", true).unwrap();
+        assert_ne!(local, "m1");
+        assert_eq!(ops(&s), ["delete"]);
+        // The server's tombstone for m1 leaves the device copy alone.
+        s.apply_memory_changes(
+            "invest",
+            &[ServerMemory {
+                text: None,
+                kind: None,
+                deleted_at: Some("2026-11-10T00:00:02Z".into()),
+                ..server("m1", "2026-11-10T00:00:02Z")
+            }],
+        )
+        .unwrap();
+        let m = s.memory(&local).unwrap();
+        assert!(m.device_only && !m.assistant_may_read);
+        assert_eq!(s.set_memory_device_only(&local, false).unwrap(), local);
+        assert_eq!(ops(&s), ["create"]);
+    }
+
+    #[test]
+    fn review_and_expiry_take_a_memory_out_of_context() {
+        let s = store();
+        let past = "2020-01-01T00:00:00Z";
+        let due = s
+            .remember(
+                "invest",
+                &NewMemory {
+                    review_at: Some(past.into()),
+                    ..typed("Due for review")
+                },
+            )
+            .unwrap();
+        s.remember(
+            "invest",
+            &NewMemory {
+                expires_at: Some(past.into()),
+                device_only: true,
+                ..typed("Lapsed")
+            },
+        )
+        .unwrap();
+        s.remember("invest", &typed("Current")).unwrap();
+        let ctx: Vec<_> = s
+            .assistant_context(15)
+            .unwrap()
+            .into_iter()
+            .map(|m| m.text)
+            .collect();
+        assert_eq!(ctx, ["Current"]);
+        assert_eq!(s.memories_due_for_review().unwrap()[0].id, due);
+        assert_eq!(
+            s.memories().unwrap().len(),
+            2,
+            "the lapsed device memory is gone"
+        );
+        s.answer_memory_review(&due, true).unwrap();
+        assert_eq!(
+            s.memories_due_for_review().unwrap(),
+            Vec::<MemoryView>::new()
+        );
+        assert_eq!(s.assistant_context(15).unwrap().len(), 2);
+        s.answer_memory_review(&due, false).unwrap();
+        assert!(matches!(s.memory(&due), Err(CoreError::MemoryNotFound)));
+    }
+
+    #[test]
+    fn revoke_all_withdraws_every_consent() {
+        let s = store();
+        s.remember("invest", &typed("One")).unwrap();
+        s.remember("invest", &typed("Two")).unwrap();
+        s.revoke_all_memory_consent().unwrap();
+        assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+        assert!(s.memories().unwrap().iter().all(|m| !m.assistant_may_read));
+    }
+
+    #[test]
+    fn the_server_says_another_device_deleted_it() {
+        let s = store();
+        let id = s.remember("invest", &typed("Doomed")).unwrap();
+        let op = s.pending_memory_ops().unwrap().remove(0);
+        s.memory_op_rejected(&op, "memory_deleted").unwrap();
+        assert!(matches!(s.memory(&id), Err(CoreError::MemoryNotFound)));
+        assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+
+    #[test]
+    fn sign_out_wipes_memories_too() {
+        let s = store();
+        s.remember("invest", &typed("Private")).unwrap();
+        s.wipe().unwrap();
+        assert_eq!(s.memories().unwrap(), Vec::<MemoryView>::new());
+        assert_eq!(ops(&s), Vec::<&str>::new());
+    }
+}

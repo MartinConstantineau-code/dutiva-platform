@@ -30,6 +30,12 @@ pub enum DutivaError {
     /// The entry may already be on the server; it can't be cancelled.
     #[error("already_sent")]
     AlreadySent,
+    /// A memory that breaks the record's rules.
+    #[error("invalid_memory")]
+    InvalidMemory,
+    /// The memory is not on this device, or it was deleted.
+    #[error("memory_not_found")]
+    MemoryNotFound,
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -57,6 +63,8 @@ impl From<CoreError> for DutivaError {
             CoreError::Overdraft => Self::Overdraft,
             CoreError::AccountNotFound => Self::AccountNotFound,
             CoreError::AlreadySent => Self::AlreadySent,
+            CoreError::InvalidMemory => Self::InvalidMemory,
+            CoreError::MemoryNotFound => Self::MemoryNotFound,
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -119,6 +127,60 @@ pub struct Entry {
     pub error: Option<String>,
     /// Pending and never sent: the client may offer to cancel it.
     pub cancellable: bool,
+}
+
+/// One memory (docs/specs/memory-record.md). Tombstones are never shown.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Memory {
+    pub id: String,
+    /// fact, preference, goal, plan, philosophy, pattern or event.
+    pub kind: String,
+    pub subject_kind: Option<String>,
+    pub subject_ref: Option<String>,
+    pub text: String,
+    /// `member_entered`, `model_proposed` or `imported`.
+    pub source: String,
+    pub device_only: bool,
+    pub assistant_may_read: bool,
+    /// False for a draft the model proposed.
+    pub confirmed: bool,
+    pub review_at: Option<String>,
+    pub expires_at: Option<String>,
+    pub created_at: String,
+    pub pending_sync: bool,
+}
+
+/// A memory the member writes, or carries in from another Dutiva app.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct NewMemory {
+    pub text: String,
+    pub kind: String,
+    pub subject_kind: Option<String>,
+    pub subject_ref: Option<String>,
+    pub device_only: bool,
+    pub assistant_may_read: bool,
+    pub review_at: Option<String>,
+    pub expires_at: Option<String>,
+    /// Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+    pub imported: bool,
+}
+
+fn memory(m: dutiva_core::MemoryView) -> Memory {
+    Memory {
+        id: m.id,
+        kind: m.kind,
+        subject_kind: m.subject_kind,
+        subject_ref: m.subject_ref,
+        text: m.text,
+        source: m.source,
+        device_only: m.device_only,
+        assistant_may_read: m.assistant_may_read,
+        confirmed: m.confirmed,
+        review_at: m.review_at,
+        expires_at: m.expires_at,
+        created_at: m.created_at,
+        pending_sync: m.pending_sync,
+    }
 }
 
 /// What a sync did.
@@ -304,6 +366,132 @@ impl DutivaCore {
     /// A store failure.
     pub fn last_sync_at(&self) -> Result<Option<String>> {
         Ok(self.0.last_sync_at()?)
+    }
+
+    // ── memories ──────────────────────────────────────────────────────
+
+    /// Live memories, newest first, drafts included.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn memories(&self) -> Result<Vec<Memory>> {
+        Ok(self.0.memories()?.into_iter().map(memory).collect())
+    }
+
+    /// One live memory.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn memory(&self, id: String) -> Result<Memory> {
+        Ok(memory(self.0.memory(&id)?))
+    }
+
+    /// Writes a memory the member typed or carried in; returns its id.
+    ///
+    /// # Errors
+    /// `InvalidMemory`.
+    pub fn remember(&self, new: NewMemory) -> Result<String> {
+        Ok(self.0.remember(&dutiva_core::NewMemory {
+            text: new.text,
+            kind: new.kind,
+            subject_kind: new.subject_kind,
+            subject_ref: new.subject_ref,
+            device_only: new.device_only,
+            assistant_may_read: new.assistant_may_read,
+            review_at: new.review_at,
+            expires_at: new.expires_at,
+            imported: new.imported,
+        })?)
+    }
+
+    /// Changes a memory's words and kind.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<()> {
+        Ok(self.0.edit_memory(&id, &text, &kind)?)
+    }
+
+    /// Confirms a draft the model proposed, with consent.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn confirm_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.confirm_memory(&id)?)
+    }
+
+    /// Declines a draft: it is deleted.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn decline_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.decline_memory(&id)?)
+    }
+
+    /// Lets the assistant read a memory, or stops it.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<()> {
+        Ok(self.0.set_memory_consent(&id, allow)?)
+    }
+
+    /// Withdraws the assistant's access to every memory.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn revoke_all_memory_consent(&self) -> Result<()> {
+        Ok(self.0.revoke_all_memory_consent()?)
+    }
+
+    /// Moves a memory to this device only, or back; returns its id afterwards.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`, `InvalidMemory`.
+    pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String> {
+        Ok(self.0.set_memory_device_only(&id, device_only)?)
+    }
+
+    /// Deletes a memory everywhere.
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn forget_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.forget_memory(&id)?)
+    }
+
+    /// Memories waiting for "still true?".
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn memories_due_for_review(&self) -> Result<Vec<Memory>> {
+        Ok(self
+            .0
+            .memories_due_for_review()?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+
+    /// The member's answer to "still true?".
+    ///
+    /// # Errors
+    /// `MemoryNotFound`.
+    pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<()> {
+        Ok(self.0.answer_memory_review(&id, still_true)?)
+    }
+
+    /// What the assistant may read, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>> {
+        Ok(self
+            .0
+            .assistant_context(limit)?
+            .into_iter()
+            .map(memory)
+            .collect())
     }
 
     /// Sends queued entries in order, then refreshes the device's copy.

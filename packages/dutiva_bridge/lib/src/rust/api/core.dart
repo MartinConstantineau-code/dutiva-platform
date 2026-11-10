@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `of`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `memory`, `of`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -17,16 +17,41 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Account>> accounts();
 
+  Future<void> answerMemoryReview({
+    required String id,
+    required bool stillTrue,
+  });
+
+  Future<List<Memory>> assistantContext({required int limit});
+
   /// Takes back an entry that has never left the device.
   Future<void> cancelPending({required String opId});
 
   Future<List<CashTotal>> cashTotals();
 
+  Future<void> confirmMemory({required String id});
+
+  Future<void> declineMemory({required String id});
+
   Future<void> dismissRejected({required String opId});
+
+  Future<void> editMemory({
+    required String id,
+    required String text,
+    required String kind,
+  });
 
   Future<List<Entry>> entries({required String accountId});
 
+  Future<void> forgetMemory({required String id});
+
   Future<String?> lastSyncAt();
+
+  Future<List<Memory>> memories();
+
+  Future<List<Memory>> memoriesDueForReview();
+
+  Future<Memory> memory({required String id});
 
   /// Opens (or creates) the encrypted database. `key` is 32 random bytes
   /// the app keeps in the platform's secure store.
@@ -54,7 +79,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? note,
   });
 
+  Future<String> remember({required NewMemory new_});
+
   Future<void> requestCode({required String email});
+
+  Future<void> revokeAllMemoryConsent();
+
+  Future<void> setMemoryConsent({required String id, required bool allow});
+
+  /// Returns the memory's id afterwards: moving it to the device gives it a new one.
+  Future<String> setMemoryDeviceOnly({
+    required String id,
+    required bool deviceOnly,
+  });
 
   Future<void> signOut();
 
@@ -254,6 +291,13 @@ enum FailureKind {
   /// The entry may already be on the server; it can't be cancelled.
   alreadySent,
 
+  /// A memory that breaks the record's rules (blank, too long, a bad
+  /// kind or date, or a change its state does not allow).
+  invalidMemory,
+
+  /// The memory is not on this device, or it was deleted.
+  memoryNotFound,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -271,6 +315,134 @@ enum FailureKind {
 
   /// A local database failure.
   store,
+}
+
+/// One memory (docs/specs/memory-record.md). Tombstones are never shown.
+class Memory {
+  final String id;
+
+  /// fact, preference, goal, plan, philosophy, pattern or event.
+  final String kind;
+  final String? subjectKind;
+  final String? subjectRef;
+  final String text;
+
+  /// `member_entered`, `model_proposed` or `imported`.
+  final String source;
+  final bool deviceOnly;
+  final bool assistantMayRead;
+
+  /// False for a draft the model proposed.
+  final bool confirmed;
+  final String? reviewAt;
+  final String? expiresAt;
+  final String createdAt;
+  final bool pendingSync;
+
+  const Memory({
+    required this.id,
+    required this.kind,
+    this.subjectKind,
+    this.subjectRef,
+    required this.text,
+    required this.source,
+    required this.deviceOnly,
+    required this.assistantMayRead,
+    required this.confirmed,
+    this.reviewAt,
+    this.expiresAt,
+    required this.createdAt,
+    required this.pendingSync,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      subjectKind.hashCode ^
+      subjectRef.hashCode ^
+      text.hashCode ^
+      source.hashCode ^
+      deviceOnly.hashCode ^
+      assistantMayRead.hashCode ^
+      confirmed.hashCode ^
+      reviewAt.hashCode ^
+      expiresAt.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Memory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          subjectKind == other.subjectKind &&
+          subjectRef == other.subjectRef &&
+          text == other.text &&
+          source == other.source &&
+          deviceOnly == other.deviceOnly &&
+          assistantMayRead == other.assistantMayRead &&
+          confirmed == other.confirmed &&
+          reviewAt == other.reviewAt &&
+          expiresAt == other.expiresAt &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync;
+}
+
+/// A memory the member writes, or carries in from another Dutiva app.
+class NewMemory {
+  final String text;
+  final String kind;
+  final String? subjectKind;
+  final String? subjectRef;
+  final bool deviceOnly;
+  final bool assistantMayRead;
+  final String? reviewAt;
+  final String? expiresAt;
+
+  /// Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+  final bool imported;
+
+  const NewMemory({
+    required this.text,
+    required this.kind,
+    this.subjectKind,
+    this.subjectRef,
+    required this.deviceOnly,
+    required this.assistantMayRead,
+    this.reviewAt,
+    this.expiresAt,
+    required this.imported,
+  });
+
+  @override
+  int get hashCode =>
+      text.hashCode ^
+      kind.hashCode ^
+      subjectKind.hashCode ^
+      subjectRef.hashCode ^
+      deviceOnly.hashCode ^
+      assistantMayRead.hashCode ^
+      reviewAt.hashCode ^
+      expiresAt.hashCode ^
+      imported.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewMemory &&
+          runtimeType == other.runtimeType &&
+          text == other.text &&
+          kind == other.kind &&
+          subjectKind == other.subjectKind &&
+          subjectRef == other.subjectRef &&
+          deviceOnly == other.deviceOnly &&
+          assistantMayRead == other.assistantMayRead &&
+          reviewAt == other.reviewAt &&
+          expiresAt == other.expiresAt &&
+          imported == other.imported;
 }
 
 /// What a sync did.

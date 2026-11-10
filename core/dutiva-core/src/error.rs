@@ -17,6 +17,14 @@ pub enum CoreError {
     /// The account is not in this device's copy of the book.
     #[error("account_not_found")]
     AccountNotFound,
+    /// A memory that breaks the record's rules: blank or too long, an
+    /// unknown kind, half a subject, a bad date, or a change its state
+    /// does not allow (consent on a draft, say).
+    #[error("invalid_memory")]
+    InvalidMemory,
+    /// The memory is not on this device, or it was deleted.
+    #[error("memory_not_found")]
+    MemoryNotFound,
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

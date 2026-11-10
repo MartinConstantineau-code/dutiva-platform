@@ -269,6 +269,16 @@ uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(RustCallStatus *
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
+void uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(uint64_t ptr, RustBuffer id, int8_t still_true, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(uint64_t ptr, uint32_t limit, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CANCEL_PENDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CANCEL_PENDING
 void uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(uint64_t ptr, RustBuffer op_id, RustCallStatus *_Nonnull out_status
@@ -279,9 +289,24 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(uint64_t ptr, Rust
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CONFIRM_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CONFIRM_MEMORY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DECLINE_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DECLINE_MEMORY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DISMISS_REJECTED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DISMISS_REJECTED
 void uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(uint64_t ptr, RustBuffer op_id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_MEMORY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(uint64_t ptr, RustBuffer id, RustBuffer text, RustBuffer kind, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ENTRIES
@@ -289,9 +314,29 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(uint64_t ptr, Ru
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_entries(uint64_t ptr, RustBuffer account_id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_MEMORY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LAST_SYNC_AT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LAST_SYNC_AT
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORIES
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memories(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORY
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECORD_CASH
@@ -299,9 +344,29 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(uint64_t ptr, 
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(uint64_t ptr, RustBuffer account_id, RustBuffer kind, RustBuffer amount, RustBuffer note, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMEMBER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMEMBER
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_remember(uint64_t ptr, RustBuffer new, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_CODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REQUEST_CODE
 void uniffi_dutiva_uniffi_fn_method_dutivacore_request_code(uint64_t ptr, RustBuffer email, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
+void uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(uint64_t ptr, RustBuffer id, int8_t allow, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(uint64_t ptr, RustBuffer id, int8_t device_only, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SIGN_OUT
@@ -602,6 +667,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ANSWER_MEMORY_REVIEW
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ASSISTANT_CONTEXT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(void
@@ -614,9 +691,27 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DECLINE_MEMORY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_REJECTED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DISMISS_REJECTED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_MEMORY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory(void
     
 );
 #endif
@@ -626,9 +721,33 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_entries(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LAST_SYNC_AT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LAST_SYNC_AT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORIES_DUE_FOR_REVIEW
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(void
     
 );
 #endif
@@ -638,9 +757,33 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_CODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REQUEST_CODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_MEMORY_DEVICE_ONLY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only(void
     
 );
 #endif

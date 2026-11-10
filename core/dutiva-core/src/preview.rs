@@ -34,6 +34,20 @@ impl Remote for Offline {
     fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
         Err(CoreError::Offline)
     }
+    #[cfg(feature = "memory")]
+    fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+        Err(CoreError::Offline)
+    }
+    #[cfg(feature = "memory")]
+    fn fetch_memory_changes(
+        &self,
+        _: &str,
+        _: Option<&str>,
+        _: Option<&str>,
+        _: u32,
+    ) -> Result<Vec<crate::memory::ServerMemory>> {
+        Err(CoreError::Offline)
+    }
 }
 
 impl Core {

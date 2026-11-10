@@ -86,9 +86,11 @@ void checkIndex() {
   }
 }
 
-/// `pub fn name(` inside the first `impl Core {` block of a file.
+/// `pub fn name(` inside the first `impl Core {` (or `impl crate::Core {`)
+/// block of a file.
 List<String> coreMethods(String source) {
-  final start = source.indexOf('impl Core {');
+  var start = source.indexOf('impl Core {');
+  if (start < 0) start = source.indexOf('impl crate::Core {');
   if (start < 0) return const [];
   final body = source.substring(start, _blockEnd(source, source.indexOf('{', start)));
   return RegExp(
@@ -110,6 +112,7 @@ void checkParity() {
   final methods = [
     ...coreMethods(read('core/dutiva-core/src/api.rs')),
     ...coreMethods(read('core/dutiva-core/src/preview.rs')),
+    ...coreMethods(read('core/dutiva-core/src/memory.rs')),
   ];
   if (methods.isEmpty) fail('tool/check_docs.dart', 'found no `impl Core` methods to check');
   final adapters = {

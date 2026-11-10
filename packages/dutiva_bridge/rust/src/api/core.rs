@@ -21,6 +21,11 @@ pub enum FailureKind {
     AccountNotFound,
     /// The entry may already be on the server; it can't be cancelled.
     AlreadySent,
+    /// A memory that breaks the record's rules (blank, too long, a bad
+    /// kind or date, or a change its state does not allow).
+    InvalidMemory,
+    /// The memory is not on this device, or it was deleted.
+    MemoryNotFound,
     /// The database key did not open the file.
     StoreLocked,
     /// Sign in again; nothing on the device is lost.
@@ -59,6 +64,8 @@ impl From<CoreError> for Failure {
             CoreError::Overdraft => Self::of(FailureKind::Overdraft),
             CoreError::AccountNotFound => Self::of(FailureKind::AccountNotFound),
             CoreError::AlreadySent => Self::of(FailureKind::AlreadySent),
+            CoreError::InvalidMemory => Self::of(FailureKind::InvalidMemory),
+            CoreError::MemoryNotFound => Self::of(FailureKind::MemoryNotFound),
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
             CoreError::SignedOut => Self::of(FailureKind::SignedOut),
             CoreError::Offline => Self::of(FailureKind::Offline),
@@ -126,6 +133,60 @@ pub struct Entry {
     pub error: Option<String>,
     /// Pending and never sent: the app may offer to cancel it.
     pub cancellable: bool,
+}
+
+/// One memory (docs/specs/memory-record.md). Tombstones are never shown.
+#[derive(Debug, Clone)]
+pub struct Memory {
+    pub id: String,
+    /// fact, preference, goal, plan, philosophy, pattern or event.
+    pub kind: String,
+    pub subject_kind: Option<String>,
+    pub subject_ref: Option<String>,
+    pub text: String,
+    /// `member_entered`, `model_proposed` or `imported`.
+    pub source: String,
+    pub device_only: bool,
+    pub assistant_may_read: bool,
+    /// False for a draft the model proposed.
+    pub confirmed: bool,
+    pub review_at: Option<String>,
+    pub expires_at: Option<String>,
+    pub created_at: String,
+    pub pending_sync: bool,
+}
+
+/// A memory the member writes, or carries in from another Dutiva app.
+#[derive(Debug, Clone)]
+pub struct NewMemory {
+    pub text: String,
+    pub kind: String,
+    pub subject_kind: Option<String>,
+    pub subject_ref: Option<String>,
+    pub device_only: bool,
+    pub assistant_may_read: bool,
+    pub review_at: Option<String>,
+    pub expires_at: Option<String>,
+    /// Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+    pub imported: bool,
+}
+
+fn memory(m: dutiva_core::MemoryView) -> Memory {
+    Memory {
+        id: m.id,
+        kind: m.kind,
+        subject_kind: m.subject_kind,
+        subject_ref: m.subject_ref,
+        text: m.text,
+        source: m.source,
+        device_only: m.device_only,
+        assistant_may_read: m.assistant_may_read,
+        confirmed: m.confirmed,
+        review_at: m.review_at,
+        expires_at: m.expires_at,
+        created_at: m.created_at,
+        pending_sync: m.pending_sync,
+    }
 }
 
 /// What a sync did.
@@ -261,6 +322,81 @@ impl DutivaCore {
 
     pub fn last_sync_at(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.last_sync_at()?)
+    }
+
+    // ── memories ──────────────────────────────────────────────────────
+
+    pub fn memories(&self) -> Result<Vec<Memory>, Failure> {
+        Ok(self.0.memories()?.into_iter().map(memory).collect())
+    }
+
+    pub fn memory(&self, id: String) -> Result<Memory, Failure> {
+        Ok(memory(self.0.memory(&id)?))
+    }
+
+    pub fn remember(&self, new: NewMemory) -> Result<String, Failure> {
+        Ok(self.0.remember(&dutiva_core::NewMemory {
+            text: new.text,
+            kind: new.kind,
+            subject_kind: new.subject_kind,
+            subject_ref: new.subject_ref,
+            device_only: new.device_only,
+            assistant_may_read: new.assistant_may_read,
+            review_at: new.review_at,
+            expires_at: new.expires_at,
+            imported: new.imported,
+        })?)
+    }
+
+    pub fn edit_memory(&self, id: String, text: String, kind: String) -> Result<(), Failure> {
+        Ok(self.0.edit_memory(&id, &text, &kind)?)
+    }
+
+    pub fn confirm_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.confirm_memory(&id)?)
+    }
+
+    pub fn decline_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.decline_memory(&id)?)
+    }
+
+    pub fn set_memory_consent(&self, id: String, allow: bool) -> Result<(), Failure> {
+        Ok(self.0.set_memory_consent(&id, allow)?)
+    }
+
+    pub fn revoke_all_memory_consent(&self) -> Result<(), Failure> {
+        Ok(self.0.revoke_all_memory_consent()?)
+    }
+
+    /// Returns the memory's id afterwards: moving it to the device gives it a new one.
+    pub fn set_memory_device_only(&self, id: String, device_only: bool) -> Result<String, Failure> {
+        Ok(self.0.set_memory_device_only(&id, device_only)?)
+    }
+
+    pub fn forget_memory(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.forget_memory(&id)?)
+    }
+
+    pub fn memories_due_for_review(&self) -> Result<Vec<Memory>, Failure> {
+        Ok(self
+            .0
+            .memories_due_for_review()?
+            .into_iter()
+            .map(memory)
+            .collect())
+    }
+
+    pub fn answer_memory_review(&self, id: String, still_true: bool) -> Result<(), Failure> {
+        Ok(self.0.answer_memory_review(&id, still_true)?)
+    }
+
+    pub fn assistant_context(&self, limit: u32) -> Result<Vec<Memory>, Failure> {
+        Ok(self
+            .0
+            .assistant_context(limit)?
+            .into_iter()
+            .map(memory)
+            .collect())
     }
 
     pub fn sync(&self) -> Result<SyncResult, Failure> {

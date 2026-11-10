@@ -1,7 +1,11 @@
--- DRAFT: migration 2 of dutiva-core's encrypted store (store.rs MIGRATIONS),
--- for the `memory` feature. Spec: docs/specs/memory-record.md, section 8.
--- Checked with SQLite 3 against migration 1 by
--- docs/specs/memory/check_device.py; not yet in the core.
+-- 2 — memories (store.rs MIGRATIONS). Spec: docs/specs/memory-record.md,
+-- section 8. Never edit after it ships: add migration 3 instead.
+-- check_0002.py, beside this file, runs it after migration 1 and checks
+-- every constraint accepts and refuses what it should; memory.rs holds the
+-- same rules in Rust, tested in its own module.
+--
+-- The tables exist in every build; only builds with the `memory` feature
+-- use them, so one database file works whatever the feature set.
 --
 -- The same record as the server's, plus what only a device holds:
 -- the embedding, and the outbox of memory operations (spec section 6).

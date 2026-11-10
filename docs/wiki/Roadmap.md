@@ -9,13 +9,14 @@ section records the measurements. This page says where each one stands.
 | When | What |
 |---|---|
 | 2026-11-08 | The `dutiva-platform` repository, with ADR-0001 (item 1), and the Android build set up for Googlebook OS and Chromebooks (arm64-v8a and x86_64). |
-| 2026-11-09 | The Rust core: the encrypted store (SQLCipher with libtomcrypt, no OpenSSL), money, the cash ledger, offline-first sync with Supabase, 26 tests. |
+| 2026-11-09 | The Rust core: the encrypted store (SQLCipher with libtomcrypt, no OpenSSL), money, the cash ledger, offline-first sync with Supabase. |
 | 2026-11-09 | The Flutter Invest app over the core: sign-in, accounts, totals, recording, adaptive phone and laptop layouts, en/fr, light and dark. |
 | 2026-11-09 | The Linux release build launches and creates its encrypted database. |
 | 2026-11-09 | Cash per currency, month headers, cancelling an untried entry (race-safe against a running sync), settings for language and theme. |
 | 2026-11-10 | The second binding surface (item 2a): UniFFI with the core called from Kotlin and Swift (6 tests each), and a Wear OS client built. |
 | 2026-11-10 | Android on the Android 17 emulator (x86_64, 16 KB pages): the encrypted database and its Keystore-wrapped key checked on the device, and the preview build's flows. Two device-only bugs fixed. |
 | 2026-11-10 | This wiki, and `tool/check_docs.dart`. |
+| 2026-11-10 | The memory engine in `dutiva-core` (feature `memory`, now in both adapters): store migration 2, every rule of the spec, an outbox with ordered, idempotent ops, a cursor pull that keeps unsent changes, and the Supabase calls written against the Invest draft. 23 new Rust tests, two devices on one fake server included. |
 | 2026-11-10 | Item 8: [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted. One account per product, no server-side link between products, and memory crosses only as a member-carried copy through the share sheet; Wellness is never joined with Dutiva Web. Its binding rules are in this repo's `AGENTS.md`. |
 | 2026-11-10 | Item 3: [the memory record spec](../specs/memory-record.md), with draft schemas for Invest and Wellness (table, invariants, RLS, consent functions, the context view, backfill and mirror triggers) and the device's store. The device draft is checked with SQLite; the Postgres drafts are not run. |
 | 2026-11-10 | Item 4 for Invest: the design tokens in one JSON source generating Dart and Kotlin, with the brand's contrast floor tested; Invest's shared catalogue (common, statuses, error codes, vocabulary) and money rules ported into `dutiva_l10n`. The app now shows CA$ amounts, the standing disclaimer, the web's sign-in copy, "portfolio" for "book", near-square corners and the fixed status colours. |
@@ -28,8 +29,8 @@ section records the measurements. This page says where each one stands.
 
 ## Next, needing nothing outside this repo
 
-1. **The memory engine** in `dutiva-core`, from the memory record spec,
-   once its open questions are answered ([Memory and AI](Memory-and-AI.md)).
+1. **Memory screens** in the Invest app over the built engine, and the
+   spec's open questions ([Memory and AI](Memory-and-AI.md)).
 2. **ADR-0002's open questions** (three), and its rules copied into the
    Invest, Wellness and Dutiva Web repos' `AGENTS.md`.
 3. **The rest of item 4:** Wellness's tokens and catalogue (when

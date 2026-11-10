@@ -20,6 +20,8 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(all(feature = "memory", feature = "sync"))]
+pub mod memory;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "sync")]
@@ -33,6 +35,8 @@ pub use error::{CoreError, Result};
 pub use api::{Core, SyncReport};
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
+#[cfg(all(feature = "memory", feature = "sync"))]
+pub use memory::{MemoryView, NewMemory};
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

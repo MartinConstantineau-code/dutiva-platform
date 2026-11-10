@@ -1,12 +1,16 @@
 # Spec: the memory record and its sync rules
 
-**Status:** Draft, 2026-11-10. Nothing here is applied to any Supabase
-project or built in `dutiva-core` yet.
+**Status:** Draft, 2026-11-10.
+- **Device side: built.** `dutiva-core`'s `memory.rs` and store
+  migration 2 (`core/dutiva-core/src/migrations/0002_memory.sql`), tested
+  against a fake server; [Core](../wiki/Core.md#memory).
+- **Server side: drafted.** Not applied to any Supabase project.
+
 **Implements:** [ADR-0001](../adr/0001-native-platform.md), section 4 and
 action item 3.
-**Schema drafts:** [`memory/invest.sql`](memory/invest.sql),
-[`memory/wellness.sql`](memory/wellness.sql),
-[`memory/device.sql`](memory/device.sql).
+**Schema:** the server drafts [`memory/invest.sql`](memory/invest.sql)
+and [`memory/wellness.sql`](memory/wellness.sql); the device's, in the
+core ([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)).
 
 This spec turns the memory record sketched in ADR-0001 into exact
 fields, invariants and sync rules, and maps today's two memory tables
@@ -301,21 +305,40 @@ product decision (section 9).
 
 ## 8. On the device (`dutiva-core`, feature `memory`)
 
-[`memory/device.sql`](memory/device.sql) is the draft of the store's
-migration 2: a `memories` table with the same fields (plus `embedding`,
+**Built** (2026-11-10). Store migration 2
+([`0002_memory.sql`](../../core/dutiva-core/src/migrations/0002_memory.sql)):
+a `memories` table with the same fields (plus `embedding`,
 `embedding_model`), a `memory_outbox` for the operations in section 6,
-and the sync cursor in `meta`. The core will expose, through both
-binding surfaces:
+and the sync cursor in `meta`. `check_0002.py` beside it checks every
+constraint with SQLite.
 
-- `memories(filter)`, `memory(id)`;
-- `remember(text, kind, subject, scope)`, `edit(id, patch)`;
-- `confirm(id)`, `decline(id)`, `set_consent(id, on)`, `forget(id)`;
-- `due_for_review()`, `answer_review(id, still_true)`;
-- `assistant_context(n)`: the rows section 5 allows, for the client to
-  send with a turn.
+`memory.rs` holds the rules of sections 3 and 4, tested against a fake
+server like the cash ledger's. It exposes, through both binding
+surfaces:
 
-The rules in sections 3 and 4 live in the core, tested against a fake
-server, like the cash ledger's.
+- `memories()`, `memory(id)`;
+- `remember(new)` (typed, or carried in with `imported`);
+- `edit_memory(id, text, kind)`;
+- `confirm_memory(id)`, `decline_memory(id)`;
+- `set_memory_consent(id, allow)`, `revoke_all_memory_consent()`;
+- `set_memory_device_only(id, device_only)`, `forget_memory(id)`;
+- `memories_due_for_review()`, `answer_memory_review(id, still_true)`;
+- `assistant_context(limit)`: the rows section 5 allows, for the client
+  to send with a turn.
+
+See [Core](../wiki/Core.md#memory) and [Sync](../wiki/Sync.md#memories).
+
+Choices the build made where section 9 is still open (each a small
+change if decided otherwise):
+
+- A typed memory takes the member's consent choice
+  (`assistant_may_read`).
+- "Still true" asks again after 90 days.
+- Review dates are set only when the member or the app asks.
+- Drafts are rows on the server.
+
+Moving a synced memory to the device gives it a new id, so the server's
+tombstone of the old one can never remove the device copy.
 
 ## 9. Open questions
 

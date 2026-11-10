@@ -8,7 +8,8 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 26 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 49 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 15 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
 | `dutiva_l10n` | 13 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
@@ -43,8 +44,36 @@ The Rust tests are named for the rule they hold:
   - an entry cannot be cancelled while it is being sent;
   - an entry whose send failed cannot be cancelled;
   - a wrong code signs nobody in.
-- **Supabase:** error codes come from either body shape; sessions parse
-  with either expiry field.
+- **Supabase:** error codes come from any body shape (a database rule's
+  `P0001` included); sessions parse with either expiry field.
+- **Memory, on the device** (`memory.rs`, 15):
+  - what the member types is confirmed, consented and queued;
+  - bad memories are refused;
+  - a device-only memory never queues or reaches the assistant;
+  - a carried copy arrives with no consent;
+  - a draft stays out of context until confirmed, and declining deletes
+    it everywhere;
+  - forgetting an unsent memory leaves nothing to send, while forgetting
+    a synced one erases it and queues the tombstone;
+  - a pull keeps unsent edits and consent, and a server tombstone
+    removes the memory and its queue;
+  - moving a memory to the device gives it a new id;
+  - review and expiry take a memory out of context;
+  - revoke-all, `memory_deleted`, and sign-out wiping memories.
+- **Memory sync, two devices on one fake server** (`api.rs`, 8):
+  - a memory reaches every device, and a delete erases the server's text
+    and reaches every device;
+  - edits on two devices merge per field, and a consent withdrawal
+    sticks;
+  - a model draft waits for the member;
+  - a lost response resends with no duplicate, and a forget after a
+    tried send still tells the server;
+  - a device-only memory never reaches the server;
+  - the pull pages through more than 500 changes.
+
+  The fake follows the Invest draft's rules: duplicate creates ignored,
+  tombstones final, consent only on confirmed memories, a server clock
+  on every write.
 - **Preview:** the preview book runs every local rule and stays offline.
 
 The fake server in `api.rs` keeps a real balance and applies each

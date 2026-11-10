@@ -68,12 +68,12 @@ functions stay in the product repos (`dutiva-canada/invest`,
 | `store` | rusqlite, libsqlite3-sys, `dutiva-sqlcipher` | everything |
 | `sync` | `store`, ureq | everything that talks to a server |
 | `preview` | `sync` | both adapters (the seeded offline book) |
-| `memory` | `store` | default; the memory engine is not written yet |
+| `memory` | `store` | default, and both adapters: the memory record (`memory.rs`) |
 | `ai` | `memory` | on-device inference; not written yet |
 
 The default set is `store`, `sync`, `memory`. The Flutter adapter takes
 the default set plus `preview`. The UniFFI adapter is the watch slice:
-`default-features = false` with `store`, `sync`, `preview`.
+`default-features = false` with `store`, `sync`, `memory`, `preview`.
 
 ## Threading
 

@@ -115,9 +115,43 @@ endpoint list):
   the edge function count as `Server`, so the entry waits instead of
   being marked rejected.
 
+## Memories
+
+`Core::sync` sends the memory queue after the cash queue, and pulls
+memory changes after refreshing the cash ledger
+([the memory record spec](../specs/memory-record.md), section 6).
+
+- **Push:** operations go out in the order the member made them:
+  create, patch, confirm, consent and delete. The queue stops at the
+  first one that cannot be delivered. Each is idempotent: a create
+  carries the device's id and the server ignores a duplicate.
+- **A send counts as tried before it leaves.** So a memory forgotten
+  while its first send is in flight still sends a tombstone, in case the
+  server stored it.
+- **`memory_deleted`** means another device deleted the memory. The
+  device drops it and everything queued for it.
+- **Pull:** the cursor is the last `(updated_at, id)` applied, kept in
+  `meta`. Pages of 500 are applied in one transaction each, until a short
+  page.
+- **Merging:** a row the server sends replaces the device's copy. The
+  device's own unsent changes are then laid back over it, so a pull
+  never undoes an edit or a consent withdrawal still in the queue. A
+  tombstone removes the memory and its queue.
+- **Over Supabase:** the calls are written against the Invest draft
+  (`docs/specs/memory/invest.sql`):
+  - a create is an insert that ignores duplicates;
+  - a patch or delete is a PATCH on the row;
+  - confirm and consent go through `invest_memory_confirm` and
+    `invest_memory_set_consent`;
+  - the pull is `invest_memory_changes`.
+
+  A database rule's `raise exception` arrives as code `P0001`; the core
+  reads the real code from its message. **This path is untested
+  against a real project** until that schema is applied.
+
 ## Not built yet
 
-- **Generic replication.** Today the sync covers the cash ledger only.
+- **Generic replication.** The sync covers the cash ledger and memories.
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.

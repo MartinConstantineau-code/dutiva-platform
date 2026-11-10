@@ -16,6 +16,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `remote.rs` | `sync` | The `Remote` trait (what the core needs from a backend) and `Session`. |
 | `supabase.rs` | `sync` | `Remote` over Supabase. The only code that speaks HTTP. |
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book. |
+| `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
 
 ## The `Core` API
 
@@ -37,7 +38,20 @@ Every app and both adapters hold one `Core` per product per device.
 | `cancel_pending(op_id)` | Takes back an entry that has never left the device. | `AlreadySent` |
 | `dismiss_rejected(op_id)` | Clears a refused entry after the member has seen why. | `Store` |
 | `last_sync_at()` | RFC 3339 time of the last complete sync. | `Store` |
-| `sync()` | Sends the queue in order, then refreshes the device's copy. Returns a `SyncReport { pushed, rejected, accounts, events }`. | `SignedOut`, `Offline`, `Server` |
+| `sync()` | Sends the cash queue, then the memory queue, in order; then refreshes the cash ledger and pulls memory changes. Returns a `SyncReport { pushed, rejected, accounts, events }` (cash counts). | `SignedOut`, `Offline`, `Server` |
+| `memories()` | Live memories, newest first, drafts included, lapsed ones left out. | `Store` |
+| `memory(id)` | One live memory. | `MemoryNotFound` |
+| `remember(new)` | Writes a memory the member typed, or carried in (`imported`); returns its id. Confirmed by being written. | `InvalidMemory` |
+| `edit_memory(id, text, kind)` | Changes the words and kind. | `MemoryNotFound`, `InvalidMemory` |
+| `confirm_memory(id)` | Confirms a model draft, with assistant consent. | `MemoryNotFound` |
+| `decline_memory(id)` | Deletes a draft. | `MemoryNotFound`, `InvalidMemory` |
+| `set_memory_consent(id, allow)` | Lets the assistant read a confirmed, synced memory, or stops it. | `MemoryNotFound`, `InvalidMemory` |
+| `revoke_all_memory_consent()` | Withdraws the assistant's access to every memory. | `Store` |
+| `set_memory_device_only(id, device_only)` | Moves a memory to this device only (with a new id) or back; returns its id. | `MemoryNotFound`, `InvalidMemory` |
+| `forget_memory(id)` | Deletes a memory everywhere. | `MemoryNotFound` |
+| `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |
+| `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
+| `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -105,6 +119,8 @@ a secret, a token or row content.
 | `Overdraft` | A withdrawal over the projected balance. | Says so under the field. |
 | `AlreadySent` | The entry is being sent, a send was tried, or it synced. | Explains it can no longer be cancelled. |
 | `AccountNotFound` | The account is not on this device. | Generic message. |
+| `InvalidMemory` | A memory breaks the record's rules: blank or over 4,000 characters, an unknown kind, half a subject, a bad date, or a change its state does not allow (consent on a draft or a device-only memory). | Says so where it was typed. |
+| `MemoryNotFound` | The memory is not on this device, or it was deleted. | Refreshes the list. |
 | `StoreLocked` | The key does not open the file, or it is not a Dutiva database. | Startup error. |
 | `Store(code)` | Any other local database failure. | Startup or generic error. |
 | `SignedOut` | No session, or it could not be renewed. | Back to sign-in; nothing is lost. |
@@ -115,6 +131,42 @@ a secret, a token or row content.
 A SQLite "not a database" error becomes `StoreLocked`; any other SQLite
 error becomes `Store` with its message. A poisoned lock is recovered
 (the panicking write's transaction rolled back, so the data is sound).
+
+## Memory
+
+`memory.rs` implements [the memory record spec](../specs/memory-record.md)
+on the device. The table is migration 2 of the store
+(`src/migrations/0002_memory.sql`), present in every build; only builds
+with the `memory` feature use it. Both binding surfaces, the watch slice
+included, carry `memory`.
+
+- **A `MemoryView`** carries `id`, `kind`, `subject_kind`, `subject_ref`,
+  `text`, `source` (`member_entered`, `model_proposed`, `imported`),
+  `device_only`, `assistant_may_read`, `confirmed` (false for a draft),
+  `review_at`, `expires_at`, `created_at` and `pending_sync`.
+- **A `NewMemory`** is what `remember` takes: the text, kind, optional
+  subject, `device_only`, `assistant_may_read`, optional review and expiry
+  dates, and `imported` for a copy carried in from another Dutiva app
+  ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)), which
+  arrives with no assistant consent.
+
+The rules the core enforces, on top of the table's constraints:
+
+- **Drafts:** the model proposes and the member confirms. A draft never
+  reaches `assistant_context`, cannot be given consent, and confirming it
+  sets consent in the same act.
+- **Deletes:** the content is erased at once. A memory the server never
+  saw is simply removed. Any other leaves a tombstone, which ends once
+  the server has the delete.
+- **Device-only memories** never queue anything and never reach the
+  assistant's context. Moving a synced memory to the device gives it a
+  new id, so the server's tombstone of the old one cannot remove it.
+- **Review and expiry:** a passed `review_at` takes a memory out of the
+  assistant's context until the member answers "still true?". A passed
+  `expires_at` hides it, and a lapsed device-only memory is deleted on
+  the device, since no server will.
+
+Sync follows the spec's section 6 ([Sync](Sync.md#memories)).
 
 ## The preview book
 

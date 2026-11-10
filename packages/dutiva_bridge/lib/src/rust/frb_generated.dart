@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -487273827;
+  int get rustContentHash => 1310901766;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -85,6 +85,17 @@ abstract class RustLibApi extends BaseApi {
     required DutivaCore that,
   });
 
+  Future<void> crateApiCoreDutivaCoreAnswerMemoryReview({
+    required DutivaCore that,
+    required String id,
+    required bool stillTrue,
+  });
+
+  Future<List<Memory>> crateApiCoreDutivaCoreAssistantContext({
+    required DutivaCore that,
+    required int limit,
+  });
+
   Future<void> crateApiCoreDutivaCoreCancelPending({
     required DutivaCore that,
     required String opId,
@@ -94,9 +105,26 @@ abstract class RustLibApi extends BaseApi {
     required DutivaCore that,
   });
 
+  Future<void> crateApiCoreDutivaCoreConfirmMemory({
+    required DutivaCore that,
+    required String id,
+  });
+
+  Future<void> crateApiCoreDutivaCoreDeclineMemory({
+    required DutivaCore that,
+    required String id,
+  });
+
   Future<void> crateApiCoreDutivaCoreDismissRejected({
     required DutivaCore that,
     required String opId,
+  });
+
+  Future<void> crateApiCoreDutivaCoreEditMemory({
+    required DutivaCore that,
+    required String id,
+    required String text,
+    required String kind,
   });
 
   Future<List<Entry>> crateApiCoreDutivaCoreEntries({
@@ -104,7 +132,25 @@ abstract class RustLibApi extends BaseApi {
     required String accountId,
   });
 
+  Future<void> crateApiCoreDutivaCoreForgetMemory({
+    required DutivaCore that,
+    required String id,
+  });
+
   Future<String?> crateApiCoreDutivaCoreLastSyncAt({required DutivaCore that});
+
+  Future<List<Memory>> crateApiCoreDutivaCoreMemories({
+    required DutivaCore that,
+  });
+
+  Future<List<Memory>> crateApiCoreDutivaCoreMemoriesDueForReview({
+    required DutivaCore that,
+  });
+
+  Future<Memory> crateApiCoreDutivaCoreMemory({
+    required DutivaCore that,
+    required String id,
+  });
 
   Future<DutivaCore> crateApiCoreDutivaCoreOpen({
     required String dbPath,
@@ -123,9 +169,30 @@ abstract class RustLibApi extends BaseApi {
     String? note,
   });
 
+  Future<String> crateApiCoreDutivaCoreRemember({
+    required DutivaCore that,
+    required NewMemory new_,
+  });
+
   Future<void> crateApiCoreDutivaCoreRequestCode({
     required DutivaCore that,
     required String email,
+  });
+
+  Future<void> crateApiCoreDutivaCoreRevokeAllMemoryConsent({
+    required DutivaCore that,
+  });
+
+  Future<void> crateApiCoreDutivaCoreSetMemoryConsent({
+    required DutivaCore that,
+    required String id,
+    required bool allow,
+  });
+
+  Future<String> crateApiCoreDutivaCoreSetMemoryDeviceOnly({
+    required DutivaCore that,
+    required String id,
+    required bool deviceOnly,
   });
 
   Future<void> crateApiCoreDutivaCoreSignOut({required DutivaCore that});
@@ -197,6 +264,84 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "DutivaCore_accounts", argNames: ["that"]);
 
   @override
+  Future<void> crateApiCoreDutivaCoreAnswerMemoryReview({
+    required DutivaCore that,
+    required String id,
+    required bool stillTrue,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_bool(stillTrue, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreAnswerMemoryReviewConstMeta,
+        argValues: [that, id, stillTrue],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreAnswerMemoryReviewConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_answer_memory_review",
+        argNames: ["that", "id", "stillTrue"],
+      );
+
+  @override
+  Future<List<Memory>> crateApiCoreDutivaCoreAssistantContext({
+    required DutivaCore that,
+    required int limit,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_u_32(limit, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_memory,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreAssistantContextConstMeta,
+        argValues: [that, limit],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreAssistantContextConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_assistant_context",
+        argNames: ["that", "limit"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreCancelPending({
     required DutivaCore that,
     required String opId,
@@ -213,7 +358,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 2,
+            funcId: 4,
             port: port_,
           );
         },
@@ -249,7 +394,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 3,
+            funcId: 5,
             port: port_,
           );
         },
@@ -271,6 +416,82 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiCoreDutivaCoreConfirmMemory({
+    required DutivaCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreConfirmMemoryConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreConfirmMemoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_confirm_memory",
+        argNames: ["that", "id"],
+      );
+
+  @override
+  Future<void> crateApiCoreDutivaCoreDeclineMemory({
+    required DutivaCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreDeclineMemoryConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreDeclineMemoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_decline_memory",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreDismissRejected({
     required DutivaCore that,
     required String opId,
@@ -287,7 +508,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 4,
+            funcId: 8,
             port: port_,
           );
         },
@@ -309,6 +530,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiCoreDutivaCoreEditMemory({
+    required DutivaCore that,
+    required String id,
+    required String text,
+    required String kind,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_String(text, serializer);
+          sse_encode_String(kind, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreEditMemoryConstMeta,
+        argValues: [that, id, text, kind],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreEditMemoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_edit_memory",
+        argNames: ["that", "id", "text", "kind"],
+      );
+
+  @override
   Future<List<Entry>> crateApiCoreDutivaCoreEntries({
     required DutivaCore that,
     required String accountId,
@@ -325,7 +588,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 5,
+            funcId: 10,
             port: port_,
           );
         },
@@ -347,6 +610,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiCoreDutivaCoreForgetMemory({
+    required DutivaCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreForgetMemoryConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreForgetMemoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_forget_memory",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<String?> crateApiCoreDutivaCoreLastSyncAt({required DutivaCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -359,7 +660,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 12,
             port: port_,
           );
         },
@@ -381,6 +682,113 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<List<Memory>> crateApiCoreDutivaCoreMemories({
+    required DutivaCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_memory,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreMemoriesConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreMemoriesConstMeta =>
+      const TaskConstMeta(debugName: "DutivaCore_memories", argNames: ["that"]);
+
+  @override
+  Future<List<Memory>> crateApiCoreDutivaCoreMemoriesDueForReview({
+    required DutivaCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_memory,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreMemoriesDueForReviewConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreMemoriesDueForReviewConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_memories_due_for_review",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<Memory> crateApiCoreDutivaCoreMemory({
+    required DutivaCore that,
+    required String id,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 15,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_memory,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreMemoryConstMeta,
+        argValues: [that, id],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreMemoryConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_memory",
+        argNames: ["that", "id"],
+      );
+
+  @override
   Future<DutivaCore> crateApiCoreDutivaCoreOpen({
     required String dbPath,
     required List<int> key,
@@ -398,7 +806,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 16,
             port: port_,
           );
         },
@@ -428,7 +836,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 17,
             port: port_,
           );
         },
@@ -470,7 +878,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 18,
             port: port_,
           );
         },
@@ -492,6 +900,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<String> crateApiCoreDutivaCoreRemember({
+    required DutivaCore that,
+    required NewMemory new_,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_box_autoadd_new_memory(new_, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 19,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreRememberConstMeta,
+        argValues: [that, new_],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreRememberConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_remember",
+        argNames: ["that", "new_"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreRequestCode({
     required DutivaCore that,
     required String email,
@@ -508,7 +954,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 20,
             port: port_,
           );
         },
@@ -530,6 +976,122 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<void> crateApiCoreDutivaCoreRevokeAllMemoryConsent({
+    required DutivaCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 21,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreRevokeAllMemoryConsentConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreRevokeAllMemoryConsentConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_revoke_all_memory_consent",
+        argNames: ["that"],
+      );
+
+  @override
+  Future<void> crateApiCoreDutivaCoreSetMemoryConsent({
+    required DutivaCore that,
+    required String id,
+    required bool allow,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_bool(allow, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 22,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreSetMemoryConsentConstMeta,
+        argValues: [that, id, allow],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreSetMemoryConsentConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_set_memory_consent",
+        argNames: ["that", "id", "allow"],
+      );
+
+  @override
+  Future<String> crateApiCoreDutivaCoreSetMemoryDeviceOnly({
+    required DutivaCore that,
+    required String id,
+    required bool deviceOnly,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(id, serializer);
+          sse_encode_bool(deviceOnly, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 23,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreSetMemoryDeviceOnlyConstMeta,
+        argValues: [that, id, deviceOnly],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreSetMemoryDeviceOnlyConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_set_memory_device_only",
+        argNames: ["that", "id", "deviceOnly"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreSignOut({required DutivaCore that}) {
     return handler.executeNormal(
       NormalTask(
@@ -542,7 +1104,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 24,
             port: port_,
           );
         },
@@ -575,7 +1137,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 25,
             port: port_,
           );
         },
@@ -609,7 +1171,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 26,
             port: port_,
           );
         },
@@ -646,7 +1208,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 27,
             port: port_,
           );
         },
@@ -673,7 +1235,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 28)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -698,7 +1260,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 29,
             port: port_,
           );
         },
@@ -778,6 +1340,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   bool dco_decode_bool(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as bool;
+  }
+
+  @protected
+  NewMemory dco_decode_box_autoadd_new_memory(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_new_memory(raw);
   }
 
   @protected
@@ -864,6 +1432,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<Memory> dco_decode_list_memory(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_memory).toList();
+  }
+
+  @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as List<int>;
@@ -873,6 +1447,48 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as Uint8List;
+  }
+
+  @protected
+  Memory dco_decode_memory(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 13)
+      throw Exception('unexpected arr length: expect 13 but see ${arr.length}');
+    return Memory(
+      id: dco_decode_String(arr[0]),
+      kind: dco_decode_String(arr[1]),
+      subjectKind: dco_decode_opt_String(arr[2]),
+      subjectRef: dco_decode_opt_String(arr[3]),
+      text: dco_decode_String(arr[4]),
+      source: dco_decode_String(arr[5]),
+      deviceOnly: dco_decode_bool(arr[6]),
+      assistantMayRead: dco_decode_bool(arr[7]),
+      confirmed: dco_decode_bool(arr[8]),
+      reviewAt: dco_decode_opt_String(arr[9]),
+      expiresAt: dco_decode_opt_String(arr[10]),
+      createdAt: dco_decode_String(arr[11]),
+      pendingSync: dco_decode_bool(arr[12]),
+    );
+  }
+
+  @protected
+  NewMemory dco_decode_new_memory(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 9)
+      throw Exception('unexpected arr length: expect 9 but see ${arr.length}');
+    return NewMemory(
+      text: dco_decode_String(arr[0]),
+      kind: dco_decode_String(arr[1]),
+      subjectKind: dco_decode_opt_String(arr[2]),
+      subjectRef: dco_decode_opt_String(arr[3]),
+      deviceOnly: dco_decode_bool(arr[4]),
+      assistantMayRead: dco_decode_bool(arr[5]),
+      reviewAt: dco_decode_opt_String(arr[6]),
+      expiresAt: dco_decode_opt_String(arr[7]),
+      imported: dco_decode_bool(arr[8]),
+    );
   }
 
   @protected
@@ -990,6 +1606,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_new_memory(deserializer));
+  }
+
+  @protected
   CashMove sse_decode_cash_move(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -1098,6 +1720,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<Memory> sse_decode_list_memory(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Memory>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_memory(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
@@ -1109,6 +1743,64 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var len_ = sse_decode_i_32(deserializer);
     return deserializer.buffer.getUint8List(len_);
+  }
+
+  @protected
+  Memory sse_decode_memory(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_id = sse_decode_String(deserializer);
+    var var_kind = sse_decode_String(deserializer);
+    var var_subjectKind = sse_decode_opt_String(deserializer);
+    var var_subjectRef = sse_decode_opt_String(deserializer);
+    var var_text = sse_decode_String(deserializer);
+    var var_source = sse_decode_String(deserializer);
+    var var_deviceOnly = sse_decode_bool(deserializer);
+    var var_assistantMayRead = sse_decode_bool(deserializer);
+    var var_confirmed = sse_decode_bool(deserializer);
+    var var_reviewAt = sse_decode_opt_String(deserializer);
+    var var_expiresAt = sse_decode_opt_String(deserializer);
+    var var_createdAt = sse_decode_String(deserializer);
+    var var_pendingSync = sse_decode_bool(deserializer);
+    return Memory(
+      id: var_id,
+      kind: var_kind,
+      subjectKind: var_subjectKind,
+      subjectRef: var_subjectRef,
+      text: var_text,
+      source: var_source,
+      deviceOnly: var_deviceOnly,
+      assistantMayRead: var_assistantMayRead,
+      confirmed: var_confirmed,
+      reviewAt: var_reviewAt,
+      expiresAt: var_expiresAt,
+      createdAt: var_createdAt,
+      pendingSync: var_pendingSync,
+    );
+  }
+
+  @protected
+  NewMemory sse_decode_new_memory(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_text = sse_decode_String(deserializer);
+    var var_kind = sse_decode_String(deserializer);
+    var var_subjectKind = sse_decode_opt_String(deserializer);
+    var var_subjectRef = sse_decode_opt_String(deserializer);
+    var var_deviceOnly = sse_decode_bool(deserializer);
+    var var_assistantMayRead = sse_decode_bool(deserializer);
+    var var_reviewAt = sse_decode_opt_String(deserializer);
+    var var_expiresAt = sse_decode_opt_String(deserializer);
+    var var_imported = sse_decode_bool(deserializer);
+    return NewMemory(
+      text: var_text,
+      kind: var_kind,
+      subjectKind: var_subjectKind,
+      subjectRef: var_subjectRef,
+      deviceOnly: var_deviceOnly,
+      assistantMayRead: var_assistantMayRead,
+      reviewAt: var_reviewAt,
+      expiresAt: var_expiresAt,
+      imported: var_imported,
+    );
   }
 
   @protected
@@ -1224,6 +1916,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_new_memory(
+    NewMemory self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_new_memory(self, serializer);
+  }
+
+  @protected
   void sse_encode_cash_move(CashMove self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -1304,6 +2005,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_memory(List<Memory> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_memory(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_prim_u_8_loose(
     List<int> self,
     SseSerializer serializer,
@@ -1323,6 +2033,38 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
+  }
+
+  @protected
+  void sse_encode_memory(Memory self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.id, serializer);
+    sse_encode_String(self.kind, serializer);
+    sse_encode_opt_String(self.subjectKind, serializer);
+    sse_encode_opt_String(self.subjectRef, serializer);
+    sse_encode_String(self.text, serializer);
+    sse_encode_String(self.source, serializer);
+    sse_encode_bool(self.deviceOnly, serializer);
+    sse_encode_bool(self.assistantMayRead, serializer);
+    sse_encode_bool(self.confirmed, serializer);
+    sse_encode_opt_String(self.reviewAt, serializer);
+    sse_encode_opt_String(self.expiresAt, serializer);
+    sse_encode_String(self.createdAt, serializer);
+    sse_encode_bool(self.pendingSync, serializer);
+  }
+
+  @protected
+  void sse_encode_new_memory(NewMemory self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.text, serializer);
+    sse_encode_String(self.kind, serializer);
+    sse_encode_opt_String(self.subjectKind, serializer);
+    sse_encode_opt_String(self.subjectRef, serializer);
+    sse_encode_bool(self.deviceOnly, serializer);
+    sse_encode_bool(self.assistantMayRead, serializer);
+    sse_encode_opt_String(self.reviewAt, serializer);
+    sse_encode_opt_String(self.expiresAt, serializer);
+    sse_encode_bool(self.imported, serializer);
   }
 
   @protected
@@ -1390,6 +2132,20 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<List<Account>> accounts() =>
       RustLib.instance.api.crateApiCoreDutivaCoreAccounts(that: this);
 
+  Future<void> answerMemoryReview({
+    required String id,
+    required bool stillTrue,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreAnswerMemoryReview(
+    that: this,
+    id: id,
+    stillTrue: stillTrue,
+  );
+
+  Future<List<Memory>> assistantContext({required int limit}) => RustLib
+      .instance
+      .api
+      .crateApiCoreDutivaCoreAssistantContext(that: this, limit: limit);
+
   /// Takes back an entry that has never left the device.
   Future<void> cancelPending({required String opId}) => RustLib.instance.api
       .crateApiCoreDutivaCoreCancelPending(that: this, opId: opId);
@@ -1397,16 +2153,45 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<List<CashTotal>> cashTotals() =>
       RustLib.instance.api.crateApiCoreDutivaCoreCashTotals(that: this);
 
+  Future<void> confirmMemory({required String id}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreConfirmMemory(that: this, id: id);
+
+  Future<void> declineMemory({required String id}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreDeclineMemory(that: this, id: id);
+
   Future<void> dismissRejected({required String opId}) => RustLib.instance.api
       .crateApiCoreDutivaCoreDismissRejected(that: this, opId: opId);
+
+  Future<void> editMemory({
+    required String id,
+    required String text,
+    required String kind,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreEditMemory(
+    that: this,
+    id: id,
+    text: text,
+    kind: kind,
+  );
 
   Future<List<Entry>> entries({required String accountId}) => RustLib
       .instance
       .api
       .crateApiCoreDutivaCoreEntries(that: this, accountId: accountId);
 
+  Future<void> forgetMemory({required String id}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreForgetMemory(that: this, id: id);
+
   Future<String?> lastSyncAt() =>
       RustLib.instance.api.crateApiCoreDutivaCoreLastSyncAt(that: this);
+
+  Future<List<Memory>> memories() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreMemories(that: this);
+
+  Future<List<Memory>> memoriesDueForReview() => RustLib.instance.api
+      .crateApiCoreDutivaCoreMemoriesDueForReview(that: this);
+
+  Future<Memory> memory({required String id}) =>
+      RustLib.instance.api.crateApiCoreDutivaCoreMemory(that: this, id: id);
 
   Future<String> recordCash({
     required String accountId,
@@ -1421,8 +2206,31 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
     note: note,
   );
 
+  Future<String> remember({required NewMemory new_}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreRemember(that: this, new_: new_);
+
   Future<void> requestCode({required String email}) => RustLib.instance.api
       .crateApiCoreDutivaCoreRequestCode(that: this, email: email);
+
+  Future<void> revokeAllMemoryConsent() => RustLib.instance.api
+      .crateApiCoreDutivaCoreRevokeAllMemoryConsent(that: this);
+
+  Future<void> setMemoryConsent({required String id, required bool allow}) =>
+      RustLib.instance.api.crateApiCoreDutivaCoreSetMemoryConsent(
+        that: this,
+        id: id,
+        allow: allow,
+      );
+
+  /// Returns the memory's id afterwards: moving it to the device gives it a new one.
+  Future<String> setMemoryDeviceOnly({
+    required String id,
+    required bool deviceOnly,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreSetMemoryDeviceOnly(
+    that: this,
+    id: id,
+    deviceOnly: deviceOnly,
+  );
 
   Future<void> signOut() =>
       RustLib.instance.api.crateApiCoreDutivaCoreSignOut(that: this);

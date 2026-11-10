@@ -584,6 +584,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func accounts() throws  -> [Account]
     
     /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func answerMemoryReview(id: String, stillTrue: Bool) throws 
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func assistantContext(limit: UInt32) throws  -> [Memory]
+    
+    /**
      * Takes back an entry that has never left the device.
      *
      * # Errors
@@ -600,12 +616,36 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cashTotals() throws  -> [CashTotal]
     
     /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func confirmMemory(id: String) throws 
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func declineMemory(id: String) throws 
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
      * A store failure.
      */
     func dismissRejected(opId: String) throws 
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func editMemory(id: String, text: String, kind: String) throws 
     
     /**
      * One account's ledger, newest first.
@@ -616,12 +656,44 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func entries(accountId: String) throws  -> [Entry]
     
     /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func forgetMemory(id: String) throws 
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
      * A store failure.
      */
     func lastSyncAt() throws  -> String?
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func memories() throws  -> [Memory]
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+    func memoriesDueForReview() throws  -> [Memory]
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+    func memory(id: String) throws  -> Memory
     
     /**
      * Records a deposit or withdrawal on the device; pending until the
@@ -633,12 +705,44 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func recordCash(accountId: String, kind: CashMove, amount: String, note: String?) throws  -> String
     
     /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+    func remember(new: NewMemory) throws  -> String
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
      * `Offline`, `Rejected`.
      */
     func requestCode(email: String) throws 
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func revokeAllMemoryConsent() throws 
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func setMemoryConsent(id: String, allow: Bool) throws 
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+    func setMemoryDeviceOnly(id: String, deviceOnly: Bool) throws  -> String
     
     /**
      * Signs out and erases this device's copy, unsynced entries included.
@@ -780,6 +884,38 @@ open func accounts()throws  -> [Account]  {
 }
     
     /**
+     * The member's answer to "still true?".
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func answerMemoryReview(id: String, stillTrue: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(stillTrue),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * What the assistant may read, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func assistantContext(limit: UInt32)throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(limit),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Takes back an entry that has never left the device.
      *
      * # Errors
@@ -810,6 +946,36 @@ open func cashTotals()throws  -> [CashTotal]  {
 }
     
     /**
+     * Confirms a draft the model proposed, with consent.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func confirmMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Declines a draft: it is deleted.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func declineMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -820,6 +986,23 @@ open func dismissRejected(opId: String)throws   {try rustCallWithError(FfiConver
     uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Changes a memory's words and kind.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func editMemory(id: String, text: String, kind: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(kind),uniffiCallStatus
     )
 }
 }
@@ -841,6 +1024,21 @@ open func entries(accountId: String)throws  -> [Entry]  {
 }
     
     /**
+     * Deletes a memory everywhere.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func forgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -851,6 +1049,52 @@ open func lastSyncAt()throws  -> String?  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Live memories, newest first, drafts included.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func memories()throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_memories(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Memories waiting for "still true?".
+     *
+     * # Errors
+     * A store failure.
+     */
+open func memoriesDueForReview()throws  -> [Memory]  {
+    return try  FfiConverterSequenceTypeMemory.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One live memory.
+     *
+     * # Errors
+     * `MemoryNotFound`.
+     */
+open func memory(id: String)throws  -> Memory  {
+    return try  FfiConverterTypeMemory_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 })
 }
@@ -876,6 +1120,22 @@ open func recordCash(accountId: String, kind: CashMove, amount: String, note: St
 }
     
     /**
+     * Writes a memory the member typed or carried in; returns its id.
+     *
+     * # Errors
+     * `InvalidMemory`.
+     */
+open func remember(new: NewMemory)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_remember(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeNewMemory_lower(new),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
@@ -888,6 +1148,53 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
         FfiConverterString.lower(email),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Withdraws the assistant's access to every memory.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Lets the assistant read a memory, or stops it.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func setMemoryConsent(id: String, allow: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(allow),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Moves a memory to this device only, or back; returns its id afterwards.
+     *
+     * # Errors
+     * `MemoryNotFound`, `InvalidMemory`.
+     */
+open func setMemoryDeviceOnly(id: String, deviceOnly: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(deviceOnly),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -1265,6 +1572,216 @@ public func FfiConverterTypeEntry_lower(_ value: Entry) -> RustBuffer {
 
 
 /**
+ * One memory (docs/specs/memory-record.md). Tombstones are never shown.
+ */
+public struct Memory: Equatable, Hashable {
+    public var id: String
+    /**
+     * fact, preference, goal, plan, philosophy, pattern or event.
+     */
+    public var kind: String
+    public var subjectKind: String?
+    public var subjectRef: String?
+    public var text: String
+    /**
+     * `member_entered`, `model_proposed` or `imported`.
+     */
+    public var source: String
+    public var deviceOnly: Bool
+    public var assistantMayRead: Bool
+    /**
+     * False for a draft the model proposed.
+     */
+    public var confirmed: Bool
+    public var reviewAt: String?
+    public var expiresAt: String?
+    public var createdAt: String
+    public var pendingSync: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * fact, preference, goal, plan, philosophy, pattern or event.
+         */kind: String, subjectKind: String?, subjectRef: String?, text: String, 
+        /**
+         * `member_entered`, `model_proposed` or `imported`.
+         */source: String, deviceOnly: Bool, assistantMayRead: Bool, 
+        /**
+         * False for a draft the model proposed.
+         */confirmed: Bool, reviewAt: String?, expiresAt: String?, createdAt: String, pendingSync: Bool) {
+        self.id = id
+        self.kind = kind
+        self.subjectKind = subjectKind
+        self.subjectRef = subjectRef
+        self.text = text
+        self.source = source
+        self.deviceOnly = deviceOnly
+        self.assistantMayRead = assistantMayRead
+        self.confirmed = confirmed
+        self.reviewAt = reviewAt
+        self.expiresAt = expiresAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Memory: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMemory: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Memory {
+        return
+            try Memory(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                subjectKind: FfiConverterOptionString.read(from: &buf), 
+                subjectRef: FfiConverterOptionString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                deviceOnly: FfiConverterBool.read(from: &buf), 
+                assistantMayRead: FfiConverterBool.read(from: &buf), 
+                confirmed: FfiConverterBool.read(from: &buf), 
+                reviewAt: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Memory, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.subjectKind, into: &buf)
+        FfiConverterOptionString.write(value.subjectRef, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterBool.write(value.deviceOnly, into: &buf)
+        FfiConverterBool.write(value.assistantMayRead, into: &buf)
+        FfiConverterBool.write(value.confirmed, into: &buf)
+        FfiConverterOptionString.write(value.reviewAt, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemory_lift(_ buf: RustBuffer) throws -> Memory {
+    return try FfiConverterTypeMemory.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMemory_lower(_ value: Memory) -> RustBuffer {
+    return FfiConverterTypeMemory.lower(value)
+}
+
+
+/**
+ * A memory the member writes, or carries in from another Dutiva app.
+ */
+public struct NewMemory: Equatable, Hashable {
+    public var text: String
+    public var kind: String
+    public var subjectKind: String?
+    public var subjectRef: String?
+    public var deviceOnly: Bool
+    public var assistantMayRead: Bool
+    public var reviewAt: String?
+    public var expiresAt: String?
+    /**
+     * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+     */
+    public var imported: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(text: String, kind: String, subjectKind: String?, subjectRef: String?, deviceOnly: Bool, assistantMayRead: Bool, reviewAt: String?, expiresAt: String?, 
+        /**
+         * Carried in (ADR-0002): stored as `imported`, with no assistant consent.
+         */imported: Bool) {
+        self.text = text
+        self.kind = kind
+        self.subjectKind = subjectKind
+        self.subjectRef = subjectRef
+        self.deviceOnly = deviceOnly
+        self.assistantMayRead = assistantMayRead
+        self.reviewAt = reviewAt
+        self.expiresAt = expiresAt
+        self.imported = imported
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NewMemory: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNewMemory: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NewMemory {
+        return
+            try NewMemory(
+                text: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                subjectKind: FfiConverterOptionString.read(from: &buf), 
+                subjectRef: FfiConverterOptionString.read(from: &buf), 
+                deviceOnly: FfiConverterBool.read(from: &buf), 
+                assistantMayRead: FfiConverterBool.read(from: &buf), 
+                reviewAt: FfiConverterOptionString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf), 
+                imported: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NewMemory, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.subjectKind, into: &buf)
+        FfiConverterOptionString.write(value.subjectRef, into: &buf)
+        FfiConverterBool.write(value.deviceOnly, into: &buf)
+        FfiConverterBool.write(value.assistantMayRead, into: &buf)
+        FfiConverterOptionString.write(value.reviewAt, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+        FfiConverterBool.write(value.imported, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNewMemory_lift(_ buf: RustBuffer) throws -> NewMemory {
+    return try FfiConverterTypeNewMemory.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNewMemory_lower(_ value: NewMemory) -> RustBuffer {
+    return FfiConverterTypeNewMemory.lower(value)
+}
+
+
+/**
  * What a sync did.
  */
 public struct SyncResult: Equatable, Hashable {
@@ -1430,6 +1947,14 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case AlreadySent
     /**
+     * A memory that breaks the record's rules.
+     */
+    case InvalidMemory
+    /**
+     * The memory is not on this device, or it was deleted.
+     */
+    case MemoryNotFound
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -1489,16 +2014,18 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 2: return .Overdraft
         case 3: return .AccountNotFound
         case 4: return .AlreadySent
-        case 5: return .StoreLocked
-        case 6: return .SignedOut
-        case 7: return .Offline
-        case 8: return .Rejected(
+        case 5: return .InvalidMemory
+        case 6: return .MemoryNotFound
+        case 7: return .StoreLocked
+        case 8: return .SignedOut
+        case 9: return .Offline
+        case 10: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 9: return .Server(
+        case 11: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 10: return .Store(
+        case 12: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -1529,30 +2056,38 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(4))
         
         
-        case .StoreLocked:
+        case .InvalidMemory:
             writeInt(&buf, Int32(5))
         
         
-        case .SignedOut:
+        case .MemoryNotFound:
             writeInt(&buf, Int32(6))
         
         
-        case .Offline:
+        case .StoreLocked:
             writeInt(&buf, Int32(7))
         
         
-        case let .Rejected(code):
+        case .SignedOut:
             writeInt(&buf, Int32(8))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(9))
+        
+        
+        case let .Rejected(code):
+            writeInt(&buf, Int32(10))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Server(code):
-            writeInt(&buf, Int32(9))
+            writeInt(&buf, Int32(11))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Store(code):
-            writeInt(&buf, Int32(10))
+            writeInt(&buf, Int32(12))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -1672,6 +2207,31 @@ fileprivate struct FfiConverterSequenceTypeEntry: FfiConverterRustBuffer {
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
+    typealias SwiftType = [Memory]
+
+    public static func write(_ value: [Memory], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMemory.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Memory] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Memory]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMemory.read(from: &buf))
+        }
+        return seq
+    }
+}
 /**
  * The core's version, for an "about" line.
  */
@@ -1704,25 +2264,64 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() != 25129) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() != 43152) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() != 32629) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals() != 20476) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() != 19473) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory() != 51648) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() != 53858) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_entries() != 20055) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() != 44701) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() != 41041) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review() != 2789) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash() != 16464) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() != 6151) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() != 8844) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() != 32373) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {

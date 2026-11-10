@@ -28,6 +28,15 @@ either adapter ([Testing](Testing.md)).
 | `dismiss_rejected` | `dismissRejected(opId:)` | `dismissRejected(opId)` |
 | `last_sync_at` | `lastSyncAt()` | `lastSyncAt()` |
 | `sync` | `sync_()` (`sync` is reserved in Dart) | `sync()` |
+| `memories`, `memory` | `memories()`, `memory(id:)` | `memories()`, `memory(id)` |
+| `remember` | `remember(new: NewMemory(...))` | `remember(NewMemory(...))` |
+| `edit_memory` | `editMemory(id:, text:, kind:)` | `editMemory(id, text, kind)` |
+| `confirm_memory`, `decline_memory` | `confirmMemory(id:)`, `declineMemory(id:)` | `confirmMemory(id)`, `declineMemory(id)` |
+| `set_memory_consent`, `revoke_all_memory_consent` | `setMemoryConsent(id:, allow:)`, `revokeAllMemoryConsent()` | `setMemoryConsent(id, allow)`, `revokeAllMemoryConsent()` |
+| `set_memory_device_only` | `setMemoryDeviceOnly(id:, deviceOnly:)` | `setMemoryDeviceOnly(id, deviceOnly)` |
+| `forget_memory` | `forgetMemory(id:)` | `forgetMemory(id)` |
+| `memories_due_for_review`, `answer_memory_review` | `memoriesDueForReview()`, `answerMemoryReview(id:, stillTrue:)` | `memoriesDueForReview()`, `answerMemoryReview(id, stillTrue)` |
+| `assistant_context` | `assistantContext(limit:)` | `assistantContext(limit)` |
 | `dutiva_core::version` | `coreVersion()` (synchronous) | `coreVersion()` |
 
 Both adapters take the key as bytes and refuse anything but 32 of them
@@ -40,6 +49,8 @@ Both adapters define the same plain data:
 - **`Account`**, **`CashTotal`**, **`Entry`**, **`SyncResult`**: the
   core's views with the same fields ([Core](Core.md#ledger-views)).
   Amounts stay strings.
+- **`Memory`** and **`NewMemory`**: the core's `MemoryView` and
+  `NewMemory` ([Core](Core.md#memory)).
 - **`CashMove`**: `Deposit`, `Withdrawal` (the core's `CashKind`).
 
 Errors differ in shape, not in content:
@@ -50,6 +61,8 @@ Errors differ in shape, not in content:
 | `Overdraft` | `overdraft` | `Overdraft` |
 | `AccountNotFound` | `accountNotFound` | `AccountNotFound` |
 | `AlreadySent` | `alreadySent` | `AlreadySent` |
+| `InvalidMemory` | `invalidMemory` | `InvalidMemory` |
+| `MemoryNotFound` | `memoryNotFound` | `MemoryNotFound` |
 | `StoreLocked` | `storeLocked` | `StoreLocked` |
 | `SignedOut` | `signedOut` | `SignedOut` |
 | `Offline` | `offline` | `Offline` |
@@ -91,8 +104,8 @@ not formatted.
   `cdylib` (Android, Wear OS, Android XR, the JVM check), a `staticlib`
   (Apple platforms link it into the app) and an `rlib` for the
   generator.
-- **It is the watch slice** of the core: `store`, `sync` and `preview`,
-  without the memory engine or on-device AI.
+- **It is the watch slice** of the core: `store`, `sync`, `memory` and
+  `preview`, without on-device AI.
 - **`uniffi.toml`:** Kotlin package `ca.dutiva.core`; Swift module
   `DutivaCore` with the C module `DutivaCoreFFI`.
 - **Generated sources are committed:** `kotlin/ca/dutiva/core/dutiva_uniffi.kt`,

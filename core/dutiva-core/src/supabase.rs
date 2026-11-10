@@ -80,6 +80,37 @@ impl Supabase {
         }
     }
 
+    /// A member-authenticated write: POST or PATCH, with an optional
+    /// `Prefer` header. Returns the status and the parsed body.
+    #[cfg(feature = "memory")]
+    fn write(
+        &self,
+        is_patch: bool,
+        path: &str,
+        token: &str,
+        body: &Value,
+        prefer: Option<&str>,
+    ) -> Result<(u16, Value)> {
+        let url = format!("{}{path}", self.base);
+        let mut req = if is_patch {
+            self.agent.patch(&url)
+        } else {
+            self.agent.post(&url)
+        }
+        .header("apikey", &self.anon_key)
+        .header("Authorization", &format!("Bearer {token}"));
+        if let Some(p) = prefer {
+            req = req.header("Prefer", p);
+        }
+        let mut response = req.send_json(body).map_err(|_| CoreError::Offline)?;
+        let status = response.status().as_u16();
+        let value = response
+            .body_mut()
+            .read_json::<Value>()
+            .unwrap_or(Value::Null);
+        Ok((status, value))
+    }
+
     fn session_from(value: &Value) -> Result<Session> {
         #[derive(Deserialize)]
         struct User {
@@ -110,8 +141,15 @@ impl Supabase {
 }
 
 /// The stable code inside an error body (`{ "error": "overdraft" }` from
-/// edge functions, `error_code` from `GoTrue`).
+/// edge functions, `error_code` from `GoTrue`, and a `raise exception` from
+/// a database rule, which `PostgREST` sends as code `P0001` with the code in
+/// `message`).
 fn error_code(value: &Value) -> String {
+    if value.get("code").and_then(Value::as_str) == Some("P0001")
+        && let Some(message) = value.get("message").and_then(Value::as_str)
+    {
+        return message.to_owned();
+    }
     ["error_code", "error", "code"]
         .iter()
         .find_map(|k| value.get(*k).and_then(Value::as_str))
@@ -201,6 +239,97 @@ impl Remote for Supabase {
             access_token,
         )
     }
+
+    // Memories: the table and functions of docs/specs/memory/invest.sql.
+
+    #[cfg(feature = "memory")]
+    fn push_memory(&self, access_token: &str, op: &crate::memory::MemoryOp) -> Result<()> {
+        use crate::memory::MemoryOp;
+        const TABLE: &str = "/rest/v1/invest_memory_items";
+        let (status, body) = match op {
+            // The id is the device's: a resend after a lost response is a
+            // duplicate the server ignores.
+            MemoryOp::Create { fields, .. } => self.write(
+                false,
+                TABLE,
+                access_token,
+                fields,
+                Some("resolution=ignore-duplicates,return=minimal"),
+            )?,
+            MemoryOp::Patch { id, fields } => self.write(
+                true,
+                &format!("{TABLE}?id=eq.{id}"),
+                access_token,
+                fields,
+                Some("return=minimal"),
+            )?,
+            MemoryOp::Delete { id } => self.write(
+                true,
+                &format!("{TABLE}?id=eq.{id}"),
+                access_token,
+                &json!({ "deleted_at": OffsetDateTime::now_utc()
+                    .format(&time::format_description::well_known::Rfc3339)
+                    .unwrap_or_default() }),
+                Some("return=minimal"),
+            )?,
+            MemoryOp::Confirm { id } => self.write(
+                false,
+                "/rest/v1/rpc/invest_memory_confirm",
+                access_token,
+                &json!({ "memory_id": id }),
+                None,
+            )?,
+            MemoryOp::Consent { id, allow } => self.write(
+                false,
+                "/rest/v1/rpc/invest_memory_set_consent",
+                access_token,
+                &json!({ "memory_id": id, "allow": allow }),
+                None,
+            )?,
+        };
+        match status {
+            200..=299 => Ok(()),
+            401 => Err(CoreError::SignedOut),
+            400..=499 => {
+                let code = error_code(&body);
+                if RETRYABLE.contains(&code.as_str()) {
+                    Err(CoreError::Server(code))
+                } else {
+                    Err(CoreError::Rejected(code))
+                }
+            }
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "memory")]
+    fn fetch_memory_changes(
+        &self,
+        access_token: &str,
+        since_at: Option<&str>,
+        since_id: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::memory::ServerMemory>> {
+        let mut args = json!({ "page": limit });
+        if let (Some(at), Some(id)) = (since_at, since_id) {
+            args["since_at"] = json!(at);
+            args["since_id"] = json!(id);
+        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/rpc/invest_memory_changes",
+            access_token,
+            &args,
+            None,
+        )?;
+        match status {
+            200..=299 => {
+                serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))
+            }
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
 }
 
 #[cfg(test)]
@@ -215,6 +344,15 @@ mod tests {
             "otp_expired"
         );
         assert_eq!(error_code(&Value::Null), "unknown");
+        // A database rule's raise exception carries its code in the message.
+        assert_eq!(
+            error_code(&json!({ "code": "P0001", "message": "memory_deleted" })),
+            "memory_deleted"
+        );
+        assert_eq!(
+            error_code(&json!({ "code": "23505", "message": "dup" })),
+            "23505"
+        );
     }
 
     #[test]

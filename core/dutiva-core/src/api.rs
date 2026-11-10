@@ -96,7 +96,13 @@ impl Core {
         Self::with_store(Store::open_in_memory(&[9; 32]).unwrap(), remote)
     }
 
-    fn db(&self) -> MutexGuard<'_, Store> {
+    /// The product whose vault this core holds (from its backend).
+    #[cfg(feature = "memory")]
+    pub(crate) fn domain(&self) -> &'static str {
+        self.remote.domain()
+    }
+
+    pub(crate) fn db(&self) -> MutexGuard<'_, Store> {
         // A panic mid-write rolled its transaction back; the data is sound.
         self.store
             .lock()
@@ -280,16 +286,82 @@ impl Core {
             }
         }
 
+        #[cfg(feature = "memory")]
+        self.push_memories(&mut session)?;
+
         let accounts = self.remote.fetch_accounts(&session.access_token)?;
         let events = self
             .remote
             .fetch_cash_events(&session.access_token, EVENTS_KEPT)?;
-        let mut db = self.db();
-        db.replace_server_rows(&accounts, &events)?;
-        db.meta_set(LAST_SYNC_KEY, Some(&now_rfc3339()))?;
+        self.db().replace_server_rows(&accounts, &events)?;
+
+        #[cfg(feature = "memory")]
+        self.pull_memories(&mut session)?;
+
+        self.db().meta_set(LAST_SYNC_KEY, Some(&now_rfc3339()))?;
         report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
         report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
         Ok(report)
+    }
+
+    /// Sends queued memory changes in order; stops at the first that cannot
+    /// be delivered, as the cash queue does.
+    #[cfg(feature = "memory")]
+    fn push_memories(&self, session: &mut Session) -> Result<()> {
+        let ops = self.db().pending_memory_ops()?;
+        for op in ops {
+            {
+                let db = self.db();
+                // Forgotten since the list was read.
+                if !db.is_memory_op_pending(op.seq)? {
+                    continue;
+                }
+                // Counted as tried before it leaves: a forget during the
+                // send must assume the server may hold it (memory.rs).
+                db.memory_op_attempted(&op)?;
+            }
+            let sent = match self.remote.push_memory(&session.access_token, &op.op) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_memory(&session.access_token, &op.op)
+                }
+                other => other,
+            };
+            let db = self.db();
+            match sent {
+                Ok(()) => db.memory_op_done(&op)?,
+                Err(CoreError::Rejected(code)) => db.memory_op_rejected(&op, &code)?,
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+
+    /// Pulls memory changes page by page from the cursor.
+    #[cfg(feature = "memory")]
+    fn pull_memories(&self, session: &mut Session) -> Result<()> {
+        loop {
+            let (at, id) = self.db().memory_cursor()?;
+            let fetch = |token: &str| {
+                self.remote.fetch_memory_changes(
+                    token,
+                    at.as_deref(),
+                    id.as_deref(),
+                    crate::memory::PAGE,
+                )
+            };
+            let page = match fetch(&session.access_token) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    fetch(&session.access_token)
+                }
+                other => other,
+            }?;
+            self.db().apply_memory_changes(self.domain(), &page)?;
+            if page.len() < crate::memory::PAGE as usize {
+                return Ok(());
+            }
+        }
     }
 
     fn fresh_session(&self) -> Result<Session> {
@@ -360,6 +432,56 @@ mod tests {
         refreshes: Mutex<u32>,
         /// Pause the next `record_cash`: signal `entered`, wait on `resume`.
         pause: Mutex<Option<(mpsc::Sender<()>, mpsc::Receiver<()>)>>,
+        /// The server's memory table, tombstones included, under the
+        /// draft's rules (docs/specs/memory/invest.sql).
+        memories: Mutex<Vec<crate::memory::ServerMemory>>,
+        /// The server clock: every memory write ticks it.
+        clock: Mutex<u32>,
+        /// Apply the next memory op but report Offline.
+        lose_next_memory_response: Mutex<bool>,
+    }
+
+    impl Fake {
+        fn tick(&self) -> String {
+            let mut c = self.clock.lock().unwrap();
+            *c += 1;
+            format!(
+                "2026-11-10T{:02}:{:02}:{:02}Z",
+                *c / 3600,
+                *c / 60 % 60,
+                *c % 60
+            )
+        }
+
+        /// The model proposes a memory (an AI function, with the service role).
+        fn propose(&self, id: &str, text: &str) {
+            let at = self.tick();
+            self.memories.lock().unwrap().push(crate::memory::ServerMemory {
+                id: id.into(),
+                kind: Some("fact".into()),
+                subject_kind: None,
+                subject_ref: None,
+                text: Some(text.into()),
+                source: "model_proposed".into(),
+                provenance: serde_json::json!([{ "table": "invest_chat_messages", "id": "t1" }]),
+                assistant_consent_at: None,
+                confirmed_at: None,
+                review_at: None,
+                expires_at: None,
+                created_at: at.clone(),
+                updated_at: at,
+                deleted_at: None,
+            });
+        }
+
+        fn memory(&self, id: &str) -> Option<crate::memory::ServerMemory> {
+            self.memories
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|m| m.id == id)
+                .cloned()
+        }
     }
 
     impl Fake {
@@ -459,6 +581,116 @@ mod tests {
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
+        }
+
+        #[cfg(feature = "memory")]
+        fn push_memory(&self, token: &str, op: &crate::memory::MemoryOp) -> Result<()> {
+            use crate::memory::{MemoryOp, ServerMemory};
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            let at = self.0.tick();
+            let s = |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
+            let mut rows = self.0.memories.lock().unwrap();
+            let found = rows.iter().position(|m| m.id == op.id());
+            match (op, found) {
+                (MemoryOp::Create { .. }, Some(_)) | (MemoryOp::Delete { .. }, None) => {}
+                (MemoryOp::Create { id, fields }, None) => rows.push(ServerMemory {
+                    id: id.clone(),
+                    kind: s(fields, "kind"),
+                    subject_kind: s(fields, "subject_kind"),
+                    subject_ref: s(fields, "subject_ref"),
+                    text: s(fields, "text"),
+                    source: s(fields, "source").unwrap(),
+                    provenance: serde_json::json!([]),
+                    assistant_consent_at: s(fields, "assistant_consent_at"),
+                    confirmed_at: s(fields, "confirmed_at"),
+                    review_at: s(fields, "review_at"),
+                    expires_at: s(fields, "expires_at"),
+                    created_at: s(fields, "created_at").unwrap(),
+                    updated_at: at,
+                    deleted_at: None,
+                }),
+                (_, None) => return Err(CoreError::Rejected("memory_not_found".into())),
+                (_, Some(i)) if rows[i].deleted_at.is_some() => {
+                    return Err(CoreError::Rejected("memory_deleted".into()));
+                }
+                (MemoryOp::Patch { fields, .. }, Some(i)) => {
+                    let m = &mut rows[i];
+                    for (k, v) in fields.as_object().unwrap() {
+                        let v = v.as_str().map(str::to_owned);
+                        match k.as_str() {
+                            "text" => m.text = v,
+                            "kind" => m.kind = v,
+                            "review_at" => m.review_at = v,
+                            "expires_at" => m.expires_at = v,
+                            _ => {}
+                        }
+                    }
+                    m.updated_at = at;
+                }
+                (MemoryOp::Confirm { .. }, Some(i)) => {
+                    let m = &mut rows[i];
+                    m.confirmed_at.get_or_insert_with(|| at.clone());
+                    m.assistant_consent_at.get_or_insert_with(|| at.clone());
+                    m.updated_at = at;
+                }
+                (MemoryOp::Consent { allow, .. }, Some(i)) => {
+                    let m = &mut rows[i];
+                    if m.confirmed_at.is_none() {
+                        return Err(CoreError::Rejected("memory_not_found".into()));
+                    }
+                    m.assistant_consent_at = allow.then(|| at.clone());
+                    m.updated_at = at;
+                }
+                (MemoryOp::Delete { .. }, Some(i)) => {
+                    let m = &mut rows[i];
+                    *m = ServerMemory {
+                        kind: None,
+                        subject_kind: None,
+                        subject_ref: None,
+                        text: None,
+                        provenance: serde_json::json!([]),
+                        assistant_consent_at: None,
+                        confirmed_at: None,
+                        review_at: None,
+                        expires_at: None,
+                        deleted_at: Some(at.clone()),
+                        updated_at: at,
+                        ..m.clone()
+                    };
+                }
+            }
+            drop(rows);
+            let mut lose = self.0.lose_next_memory_response.lock().unwrap();
+            if *lose {
+                *lose = false;
+                return Err(CoreError::Offline);
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            since_at: Option<&str>,
+            since_id: Option<&str>,
+            limit: u32,
+        ) -> Result<Vec<crate::memory::ServerMemory>> {
+            let after = (since_at.unwrap_or(""), since_id.unwrap_or(""));
+            let mut rows: Vec<_> = self
+                .0
+                .memories
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|m| (m.updated_at.as_str(), m.id.as_str()) > after)
+                .cloned()
+                .collect();
+            rows.sort_by(|a, b| (&a.updated_at, &a.id).cmp(&(&b.updated_at, &b.id)));
+            rows.truncate(limit as usize);
+            Ok(rows)
         }
     }
 
@@ -617,6 +849,182 @@ mod tests {
         ));
         core.sync().unwrap();
         assert_eq!(core.accounts().unwrap()[0].synced_balance, "150.00");
+    }
+
+    // ── memory sync (docs/specs/memory-record.md, section 6) ─────────────
+
+    #[cfg(feature = "memory")]
+    fn another_device(fake: &Arc<Fake>) -> Core {
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        core
+    }
+
+    #[cfg(feature = "memory")]
+    fn typed(text: &str) -> crate::NewMemory {
+        crate::NewMemory {
+            text: text.into(),
+            kind: "fact".into(),
+            assistant_may_read: true,
+            ..crate::NewMemory::default()
+        }
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_memory_reaches_the_server_and_every_other_device() {
+        let (phone, fake) = signed_in();
+        let laptop = another_device(&fake);
+        let id = phone.remember(&typed("Prefers dividend payers")).unwrap();
+        assert!(phone.memory(&id).unwrap().pending_sync);
+        phone.sync().unwrap();
+        assert!(!phone.memory(&id).unwrap().pending_sync);
+        let on_server = fake.memory(&id).unwrap();
+        assert_eq!(
+            (on_server.source.as_str(), on_server.text.as_deref()),
+            ("member_entered", Some("Prefers dividend payers"))
+        );
+        laptop.sync().unwrap();
+        let there = laptop.memory(&id).unwrap();
+        assert!(there.confirmed && there.assistant_may_read);
+        assert_eq!(laptop.assistant_context(15).unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_delete_erases_the_text_on_the_server_and_reaches_every_device() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Private")).unwrap();
+        phone.sync().unwrap();
+        let laptop = another_device(&fake);
+        assert!(laptop.memory(&id).is_ok());
+        phone.forget_memory(&id).unwrap();
+        phone.sync().unwrap();
+        let tomb = fake.memory(&id).unwrap();
+        assert!(tomb.deleted_at.is_some() && tomb.text.is_none());
+        laptop.sync().unwrap();
+        assert!(matches!(laptop.memory(&id), Err(CoreError::MemoryNotFound)));
+        // An old edit from the laptop can never bring it back.
+        assert!(matches!(
+            laptop.edit_memory(&id, "Back again", "fact"),
+            Err(CoreError::MemoryNotFound)
+        ));
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn edits_on_two_devices_merge_per_field_and_a_withdrawal_sticks() {
+        let (phone, fake) = signed_in();
+        let id = phone
+            .remember(&typed("Reviews the portfolio monthly"))
+            .unwrap();
+        phone.sync().unwrap();
+        let laptop = another_device(&fake);
+        // Offline on both: the phone edits the words, the laptop withdraws
+        // the assistant's access.
+        phone
+            .edit_memory(&id, "Reviews the portfolio weekly", "plan")
+            .unwrap();
+        laptop.set_memory_consent(&id, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        for device in [&phone, &laptop] {
+            let m = device.memory(&id).unwrap();
+            assert_eq!(
+                (m.text.as_str(), m.kind.as_str(), m.assistant_may_read),
+                ("Reviews the portfolio weekly", "plan", false)
+            );
+            assert_eq!(
+                device.assistant_context(15).unwrap(),
+                Vec::<crate::MemoryView>::new()
+            );
+        }
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_model_draft_waits_for_the_member_then_reaches_the_assistant() {
+        let (phone, fake) = signed_in();
+        fake.propose("d1", "Wants to retire at 60");
+        phone.sync().unwrap();
+        let d = phone.memory("d1").unwrap();
+        assert!(!d.confirmed && !d.assistant_may_read);
+        assert_eq!(
+            phone.assistant_context(15).unwrap(),
+            Vec::<crate::MemoryView>::new()
+        );
+        phone.confirm_memory("d1").unwrap();
+        phone.sync().unwrap();
+        let on_server = fake.memory("d1").unwrap();
+        assert!(on_server.confirmed_at.is_some() && on_server.assistant_consent_at.is_some());
+        assert_eq!(phone.assistant_context(15).unwrap()[0].id, "d1");
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_lost_response_resends_the_same_memory_without_a_duplicate() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Once only")).unwrap();
+        *fake.lose_next_memory_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        phone.sync().unwrap();
+        let copies = fake
+            .memories
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|m| m.id == id)
+            .count();
+        assert_eq!(copies, 1);
+        assert!(!phone.memory(&id).unwrap().pending_sync);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn forgetting_a_memory_whose_send_was_tried_still_tells_the_server() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Sent, maybe")).unwrap();
+        *fake.lose_next_memory_response.lock().unwrap() = true;
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        // The server holds it, though the phone never heard back.
+        assert!(fake.memory(&id).is_some());
+        phone.forget_memory(&id).unwrap();
+        phone.sync().unwrap();
+        assert!(fake.memory(&id).unwrap().deleted_at.is_some());
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_device_only_memory_never_reaches_the_server() {
+        let (phone, fake) = signed_in();
+        phone
+            .remember(&crate::NewMemory {
+                device_only: true,
+                ..typed("Only on this phone")
+            })
+            .unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            *fake.memories.lock().unwrap(),
+            Vec::<crate::memory::ServerMemory>::new()
+        );
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn the_pull_pages_through_every_change() {
+        let (phone, fake) = signed_in();
+        let n = crate::memory::PAGE as usize + 3;
+        for i in 0..n {
+            fake.propose(&format!("d{i:04}"), "A proposal");
+        }
+        phone.sync().unwrap();
+        assert_eq!(phone.memories().unwrap().len(), n);
+        // Nothing new: the next sync pulls nothing and changes nothing.
+        phone.sync().unwrap();
+        assert_eq!(phone.memories().unwrap().len(), n);
     }
 
     #[test]
