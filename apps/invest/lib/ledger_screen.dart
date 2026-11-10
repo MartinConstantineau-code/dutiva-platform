@@ -77,24 +77,27 @@ class _LedgerScreenState extends State<LedgerScreen> {
           appBar: AppBar(
             title: Text(context.t(S.ledgerTitle)),
             actions: [
-              _SyncButton(book: book),
+              if (!book.preview) _SyncButton(book: book),
               SettingsButton(
+                // The preview book has no account to sign out of.
                 extra: [
-                  const SizedBox(height: Space.xl),
-                  if (book.email != null)
-                    Text(
-                      context.tf(S.signedInAs, {'email': book.email!}),
-                      style: TextStyle(color: DutivaTokens.of(context).text2),
+                  if (!book.preview) ...[
+                    const SizedBox(height: Space.xl),
+                    if (book.email != null)
+                      Text(
+                        context.tf(S.signedInAs, {'email': book.email!}),
+                        style: TextStyle(color: DutivaTokens.of(context).text2),
+                      ),
+                    const SizedBox(height: Space.sm),
+                    OutlinedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        _confirmSignOut();
+                      },
+                      icon: const Icon(LucideIcons.logOut, size: 18),
+                      label: Text(context.t(S.signOut)),
                     ),
-                  const SizedBox(height: Space.sm),
-                  OutlinedButton.icon(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      _confirmSignOut();
-                    },
-                    icon: const Icon(LucideIcons.logOut, size: 18),
-                    label: Text(context.t(S.signOut)),
-                  ),
+                  ],
                 ],
               ),
             ],
@@ -144,6 +147,26 @@ class _SyncStatus extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    if (book.preview) {
+      return Container(
+        margin: const EdgeInsets.only(bottom: Space.md),
+        padding: const EdgeInsets.all(Space.md),
+        decoration: BoxDecoration(
+          color: t.raised,
+          borderRadius: BorderRadius.circular(8),
+          border: Border.all(color: t.line),
+        ),
+        child: Row(
+          children: [
+            Icon(LucideIcons.eye, size: 18, color: t.text2),
+            const SizedBox(width: Space.sm),
+            Expanded(
+              child: Text(context.t(S.previewBanner), style: TextStyle(color: t.text2)),
+            ),
+          ],
+        ),
+      );
+    }
     final failure = book.syncFailure;
     if (failure != null) {
       final offline = failure.kind == FailureKind.offline;
@@ -336,7 +359,7 @@ class _AccountPage extends StatelessWidget {
         return Scaffold(
           appBar: AppBar(
             title: Text(account?.name ?? ''),
-            actions: [_SyncButton(book: book)],
+            actions: [if (!book.preview) _SyncButton(book: book)],
           ),
           body: SafeArea(
             child: account == null

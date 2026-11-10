@@ -499,8 +499,40 @@ from Kotlin and Swift with no Flutter involved:
   its JUnit 5 adapter named; UniFFI's generated Swift module map names
   Darwin, so the Linux check carries its own.
 
-**Not yet done:** an Android device or emulator run of either app (the
-Flutter build needs Windows Developer Mode), iOS and the Apple watch and
+**On Android, 2026-11-10.** The Flutter app ran on the Android 17
+emulator (API 37.2, x86_64, 16 KB memory pages), built on Windows once
+Developer Mode was on.
+
+- The x86_64 release APK is 24.8 MB. A cold start to the first screen
+  took 3.2 s on a heavily loaded laptop; that is an emulator figure, not
+  a phone one.
+- **Normal build:** it opens the sign-in screen and creates `invest.db`
+  in the app's private files, readable only by the app. The first bytes
+  are random, not the `SQLite format 3` header, and neither the database
+  nor its write-ahead log holds any plain SQL text. The database key is
+  stored wrapped by `flutter_secure_storage`, whose wrapping key comes
+  from the Android Keystore; it is never stored raw.
+- **Preview build** (`--dart-define=DUTIVA_PREVIEW=true`): it opens the
+  sample book. Recording a deposit, the pending state and projected
+  balance, and cancelling through the confirm dialog all worked on the
+  device.
+- **Two bugs** showed up only on the device, and both are now fixed and
+  covered by tests:
+  - The keyboard covered the record sheet. The sheet read the keyboard
+    height from the screen's context instead of its own.
+  - The phone's account page still offered Sync in preview.
+- **Emulator setup:** this emulator image needed software rendering
+  (`-gpu swiftshader_indirect`) and three-button navigation. Gesture
+  navigation crashed SurfaceFlinger's region sampling, and `screencap`
+  failed the same way, so screenshots were taken from the emulator host
+  side. Its UWB service also crash-loops. None of this involves the app.
+
+The Wear OS 7 emulator did not boot far enough to run the watch app.
+It never reached adb in two tries of 10 minutes or more, while the
+laptop had under 1 GB of memory free. A watch run waits for a quieter
+machine or a real watch.
+
+**Not yet done:** the Wear OS app on a watch or emulator, iOS and the Apple watch and
 headset builds (need macOS), a live sync against the Invest project
 (needs a signed-in holder), and cold-start and memory on real hardware.
 

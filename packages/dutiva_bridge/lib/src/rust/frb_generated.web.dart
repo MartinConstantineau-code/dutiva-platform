@@ -23,7 +23,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
-  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DutivaCorePtr => wire
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_DutivaCorePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore;
 
   @protected
@@ -39,7 +40,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  DutivaCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     dynamic raw,
   );
 
@@ -116,7 +118,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  DutivaCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     SseDeserializer deserializer,
   );
 
@@ -188,13 +191,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   );
@@ -230,7 +235,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_cash_total(List<CashTotal> self, SseSerializer serializer);
+  void sse_encode_list_cash_total(
+    List<CashTotal> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
@@ -239,7 +247,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
+  void sse_encode_list_prim_u_8_strict(
+    Uint8List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);

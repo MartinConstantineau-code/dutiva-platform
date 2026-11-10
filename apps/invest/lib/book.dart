@@ -9,9 +9,12 @@ import 'package:flutter/foundation.dart';
 import 'core_port.dart';
 
 class Book extends ChangeNotifier {
-  Book(this._core);
+  Book(this._core, {this.preview = false});
 
   final CorePort _core;
+
+  /// The core's preview book: sample accounts, no sign-in, never syncs.
+  final bool preview;
 
   String? email;
   List<Account> accounts = const [];
@@ -27,7 +30,7 @@ class Book extends ChangeNotifier {
   /// Bumped whenever ledger rows may have changed, so open lists reload.
   int revision = 0;
 
-  bool get signedIn => email != null;
+  bool get signedIn => preview || email != null;
 
   int get pendingCount => accounts.fold(0, (n, a) => n + a.pendingCount);
 
@@ -78,7 +81,7 @@ class Book extends ChangeNotifier {
   }
 
   Future<void> sync() async {
-    if (syncing || !signedIn) return;
+    if (syncing || !signedIn || preview) return;
     syncing = true;
     notifyListeners();
     try {

@@ -20,13 +20,14 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   Size size = phone,
   ThemeMode theme = ThemeMode.light,
   String? language = 'en',
+  bool preview = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final written = <String, String?>{};
   final prefs = Prefs(themeMode: theme, language: language, write: (k, v) async => written[k] = v);
-  final book = Book(core ?? FakeCore());
+  final book = Book(core ?? FakeCore(), preview: preview);
   await book.load();
   await tester.pumpWidget(InvestApp(boot: Future.value(book), prefs: prefs));
   await tester.pumpAndSettle();
@@ -39,6 +40,25 @@ Future<void> openTfsa(WidgetTester tester) async {
 }
 
 void main() {
+  group('preview book', () {
+    testWidgets('says so, never syncs, and has no sign-out', (tester) async {
+      final core = FakeCore()..email = null;
+      await pumpApp(tester, core: core, preview: true, language: 'fr');
+      expect(find.text(S.previewBanner.fr), findsOneWidget);
+      expect(find.text(S.totalCash.fr), findsOneWidget);
+      expect(find.byTooltip(S.syncNow.fr), findsNothing);
+      expect(core.syncs, 0);
+      // The account page on a phone has its own app bar; no sync there either.
+      await openTfsa(tester);
+      expect(find.byTooltip(S.syncNow.fr), findsNothing);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(S.settings.fr));
+      await tester.pumpAndSettle();
+      expect(find.text(S.signOut.fr), findsNothing);
+    });
+  });
+
   group('account list', () {
     testWidgets('totals cash per currency, in English', (tester) async {
       await pumpApp(tester);
@@ -109,6 +129,18 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(S.errAlreadySent.fr), findsOneWidget);
       expect(find.text(S.pending.fr), findsOneWidget);
+    });
+
+    testWidgets('the record sheet stays above the keyboard', (tester) async {
+      await pumpApp(tester);
+      await openTfsa(tester);
+      await tester.tap(find.text(S.record.en));
+      await tester.pumpAndSettle();
+      // Open a 400 px keyboard, as a phone does when the amount field takes focus.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 400);
+      await tester.pumpAndSettle();
+      final save = tester.getRect(find.widgetWithText(FilledButton, S.save.en));
+      expect(save.bottom, lessThanOrEqualTo(phone.height - 400));
     });
 
     testWidgets('a laptop window shows list and ledger side by side', (tester) async {

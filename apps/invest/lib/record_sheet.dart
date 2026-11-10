@@ -23,9 +23,11 @@ Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
     context: context,
     isScrollControlled: true,
     showDragHandle: true,
-    builder: (_) => Padding(
-      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
-      child: form,
+    // The sheet's own context: the caller's does not rebuild the sheet when
+    // the keyboard opens, which left the form under the keyboard.
+    builder: (sheet) => Padding(
+      padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
+      child: SingleChildScrollView(child: form),
     ),
   );
 }

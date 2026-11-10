@@ -6,6 +6,7 @@ class FakeCore implements CorePort {
   String? email = 'm@example.ca';
   Failure? cancelFailure;
   final cancelled = <String>[];
+  int syncs = 0;
 
   bool get _pending => !cancelled.contains('op-1');
 
@@ -89,5 +90,5 @@ class FakeCore implements CorePort {
   @override
   Future<String?> lastSyncAt() async => null;
   @override
-  Future<void> sync() async {}
+  Future<void> sync() async => syncs++;
 }

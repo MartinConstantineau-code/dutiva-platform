@@ -43,6 +43,11 @@ abstract final class S {
   static const totalCash = Msg('Cash across all accounts', 'Encaisse de tous les comptes');
   static const totalAccounts = Msg('{count} accounts', '{count} comptes');
 
+  static const previewBanner = Msg(
+    'Preview: sample accounts on this device only. Nothing syncs.',
+    'Aperçu : comptes fictifs sur cet appareil seulement. Rien ne se synchronise.',
+  );
+
   // Cancelling a pending entry
   static const cancelEntry = Msg('Cancel entry', 'Annuler le mouvement');
   static const cancelEntryBody = Msg(

@@ -9,7 +9,8 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'frb_generated.dart';
-import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'frb_generated.io.dart'
+    if (dart.library.js_interop) 'frb_generated.web.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
@@ -48,10 +49,12 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   static void dispose() => instance.disposeImpl();
 
   @override
-  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor => RustLibApiImpl.new;
+  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor =>
+      RustLibApiImpl.new;
 
   @override
-  WireConstructor<RustLibWire> get wireConstructor => RustLibWire.fromExternalLibrary;
+  WireConstructor<RustLibWire> get wireConstructor =>
+      RustLibWire.fromExternalLibrary;
 
   @override
   Future<void> executeRustInitializers() async {
@@ -66,25 +69,30 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 467590558;
+  int get rustContentHash => -487273827;
 
-  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
-    stem: 'dutiva_bridge',
-    ioDirectory: 'rust/target/release/',
-    webPrefix: 'pkg/',
-    wasmBindgenName: 'wasm_bindgen',
-  );
+  static const kDefaultExternalLibraryLoaderConfig =
+      ExternalLibraryLoaderConfig(
+        stem: 'dutiva_bridge',
+        ioDirectory: 'rust/target/release/',
+        webPrefix: 'pkg/',
+        wasmBindgenName: 'wasm_bindgen',
+      );
 }
 
 abstract class RustLibApi extends BaseApi {
-  Future<List<Account>> crateApiCoreDutivaCoreAccounts({required DutivaCore that});
+  Future<List<Account>> crateApiCoreDutivaCoreAccounts({
+    required DutivaCore that,
+  });
 
   Future<void> crateApiCoreDutivaCoreCancelPending({
     required DutivaCore that,
     required String opId,
   });
 
-  Future<List<CashTotal>> crateApiCoreDutivaCoreCashTotals({required DutivaCore that});
+  Future<List<CashTotal>> crateApiCoreDutivaCoreCashTotals({
+    required DutivaCore that,
+  });
 
   Future<void> crateApiCoreDutivaCoreDismissRejected({
     required DutivaCore that,
@@ -105,6 +113,8 @@ abstract class RustLibApi extends BaseApi {
     required String anonKey,
   });
 
+  Future<DutivaCore> crateApiCoreDutivaCorePreview();
+
   Future<String> crateApiCoreDutivaCoreRecordCash({
     required DutivaCore that,
     required String accountId,
@@ -113,11 +123,16 @@ abstract class RustLibApi extends BaseApi {
     String? note,
   });
 
-  Future<void> crateApiCoreDutivaCoreRequestCode({required DutivaCore that, required String email});
+  Future<void> crateApiCoreDutivaCoreRequestCode({
+    required DutivaCore that,
+    required String email,
+  });
 
   Future<void> crateApiCoreDutivaCoreSignOut({required DutivaCore that});
 
-  Future<String?> crateApiCoreDutivaCoreSignedInEmail({required DutivaCore that});
+  Future<String?> crateApiCoreDutivaCoreSignedInEmail({
+    required DutivaCore that,
+  });
 
   Future<SyncResult> crateApiCoreDutivaCoreSync({required DutivaCore that});
 
@@ -131,9 +146,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiCoreInitApp();
 
-  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_DutivaCore;
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_DutivaCore;
 
-  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_DutivaCore;
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_DutivaCore;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DutivaCorePtr;
 }
@@ -147,7 +164,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   });
 
   @override
-  Future<List<Account>> crateApiCoreDutivaCoreAccounts({required DutivaCore that}) {
+  Future<List<Account>> crateApiCoreDutivaCoreAccounts({
+    required DutivaCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -156,7 +175,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 1,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_account,
@@ -186,9 +210,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(opId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 2,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreCancelPendingConstMeta,
         argValues: [that, opId],
         apiImpl: this,
@@ -197,10 +229,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreCancelPendingConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_cancel_pending", argNames: ["that", "opId"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_cancel_pending",
+        argNames: ["that", "opId"],
+      );
 
   @override
-  Future<List<CashTotal>> crateApiCoreDutivaCoreCashTotals({required DutivaCore that}) {
+  Future<List<CashTotal>> crateApiCoreDutivaCoreCashTotals({
+    required DutivaCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -209,7 +246,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 3,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_cash_total,
@@ -223,7 +265,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreCashTotalsConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_cash_totals", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_cash_totals",
+        argNames: ["that"],
+      );
 
   @override
   Future<void> crateApiCoreDutivaCoreDismissRejected({
@@ -239,9 +284,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(opId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 4,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreDismissRejectedConstMeta,
         argValues: [that, opId],
         apiImpl: this,
@@ -250,7 +303,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreDismissRejectedConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_dismiss_rejected", argNames: ["that", "opId"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_dismiss_rejected",
+        argNames: ["that", "opId"],
+      );
 
   @override
   Future<List<Entry>> crateApiCoreDutivaCoreEntries({
@@ -266,7 +322,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(accountId, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 5,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_list_entry,
@@ -280,7 +341,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreEntriesConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_entries", argNames: ["that", "accountId"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_entries",
+        argNames: ["that", "accountId"],
+      );
 
   @override
   Future<String?> crateApiCoreDutivaCoreLastSyncAt({required DutivaCore that}) {
@@ -292,7 +356,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -306,7 +375,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreLastSyncAtConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_last_sync_at", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_last_sync_at",
+        argNames: ["that"],
+      );
 
   @override
   Future<DutivaCore> crateApiCoreDutivaCoreOpen({
@@ -323,7 +395,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_prim_u_8_loose(key, serializer);
           sse_encode_String(supabaseUrl, serializer);
           sse_encode_String(anonKey, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 7,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -341,6 +418,34 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     debugName: "DutivaCore_open",
     argNames: ["dbPath", "key", "supabaseUrl", "anonKey"],
   );
+
+  @override
+  Future<DutivaCore> crateApiCoreDutivaCorePreview() {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 8,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCorePreviewConstMeta,
+        argValues: [],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCorePreviewConstMeta =>
+      const TaskConstMeta(debugName: "DutivaCore_preview", argNames: []);
 
   @override
   Future<String> crateApiCoreDutivaCoreRecordCash({
@@ -362,9 +467,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_cash_move(kind, serializer);
           sse_encode_String(amount, serializer);
           sse_encode_opt_String(note, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 9,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreRecordCashConstMeta,
         argValues: [that, accountId, kind, amount, note],
         apiImpl: this,
@@ -372,10 +485,11 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     );
   }
 
-  TaskConstMeta get kCrateApiCoreDutivaCoreRecordCashConstMeta => const TaskConstMeta(
-    debugName: "DutivaCore_record_cash",
-    argNames: ["that", "accountId", "kind", "amount", "note"],
-  );
+  TaskConstMeta get kCrateApiCoreDutivaCoreRecordCashConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_record_cash",
+        argNames: ["that", "accountId", "kind", "amount", "note"],
+      );
 
   @override
   Future<void> crateApiCoreDutivaCoreRequestCode({
@@ -391,9 +505,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_String(email, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 10,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreRequestCodeConstMeta,
         argValues: [that, email],
         apiImpl: this,
@@ -402,7 +524,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreRequestCodeConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_request_code", argNames: ["that", "email"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_request_code",
+        argNames: ["that", "email"],
+      );
 
   @override
   Future<void> crateApiCoreDutivaCoreSignOut({required DutivaCore that}) {
@@ -414,9 +539,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 11,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreSignOutConstMeta,
         argValues: [that],
         apiImpl: this,
@@ -428,7 +561,9 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       const TaskConstMeta(debugName: "DutivaCore_sign_out", argNames: ["that"]);
 
   @override
-  Future<String?> crateApiCoreDutivaCoreSignedInEmail({required DutivaCore that}) {
+  Future<String?> crateApiCoreDutivaCoreSignedInEmail({
+    required DutivaCore that,
+  }) {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
@@ -437,7 +572,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 12,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_String,
@@ -451,7 +591,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreSignedInEmailConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_signed_in_email", argNames: ["that"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_signed_in_email",
+        argNames: ["that"],
+      );
 
   @override
   Future<SyncResult> crateApiCoreDutivaCoreSync({required DutivaCore that}) {
@@ -463,7 +606,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 13,
+            port: port_,
+          );
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_sync_result,
@@ -495,9 +643,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_String(email, serializer);
           sse_encode_String(code, serializer);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 14,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_failure,
+        ),
         constMeta: kCrateApiCoreDutivaCoreVerifyCodeConstMeta,
         argValues: [that, email, code],
         apiImpl: this,
@@ -506,7 +662,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   TaskConstMeta get kCrateApiCoreDutivaCoreVerifyCodeConstMeta =>
-      const TaskConstMeta(debugName: "DutivaCore_verify_code", argNames: ["that", "email", "code"]);
+      const TaskConstMeta(
+        debugName: "DutivaCore_verify_code",
+        argNames: ["that", "email", "code"],
+      );
 
   @override
   String crateApiCoreCoreVersion() {
@@ -514,9 +673,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        ),
         constMeta: kCrateApiCoreCoreVersionConstMeta,
         argValues: [],
         apiImpl: this,
@@ -533,9 +695,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15, port: port_);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 16,
+            port: port_,
+          );
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        ),
         constMeta: kCrateApiCoreInitAppConstMeta,
         argValues: [],
         apiImpl: this,
@@ -546,10 +716,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCoreInitAppConstMeta =>
       const TaskConstMeta(debugName: "init_app", argNames: []);
 
-  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_DutivaCore => wire
+  RustArcIncrementStrongCountFnType
+  get rust_arc_increment_strong_count_DutivaCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore;
 
-  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_DutivaCore => wire
+  RustArcDecrementStrongCountFnType
+  get rust_arc_decrement_strong_count_DutivaCore => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore;
 
   @protected
@@ -571,7 +743,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DutivaCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     dynamic raw,
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
@@ -588,7 +761,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Account dco_decode_account(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return Account(
       id: dco_decode_String(arr[0]),
       name: dco_decode_String(arr[1]),
@@ -616,7 +790,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CashTotal dco_decode_cash_total(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 5)
+      throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
     return CashTotal(
       currency: dco_decode_String(arr[0]),
       synced: dco_decode_String(arr[1]),
@@ -630,7 +805,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Entry dco_decode_entry(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 10) throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
+    if (arr.length != 10)
+      throw Exception('unexpected arr length: expect 10 but see ${arr.length}');
     return Entry(
       id: dco_decode_String(arr[0]),
       kind: dco_decode_String(arr[1]),
@@ -649,8 +825,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Failure dco_decode_failure(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
-    return Failure(kind: dco_decode_failure_kind(arr[0]), code: dco_decode_String(arr[1]));
+    if (arr.length != 2)
+      throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
+    return Failure(
+      kind: dco_decode_failure_kind(arr[0]),
+      code: dco_decode_String(arr[1]),
+    );
   }
 
   @protected
@@ -705,7 +885,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   SyncResult dco_decode_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    if (arr.length != 4)
+      throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
     return SyncResult(
       pushed: dco_decode_u_32(arr[0]),
       rejected: dco_decode_u_32(arr[1]),
@@ -763,7 +944,8 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  DutivaCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     SseDeserializer deserializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
@@ -985,25 +1167,36 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as DutivaCoreImpl).frbInternalSseEncode(move: true), serializer);
+    sse_encode_usize(
+      (self as DutivaCoreImpl).frbInternalSseEncode(move: true),
+      serializer,
+    );
   }
 
   @protected
-  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as DutivaCoreImpl).frbInternalSseEncode(move: false), serializer);
+    sse_encode_usize(
+      (self as DutivaCoreImpl).frbInternalSseEncode(move: false),
+      serializer,
+    );
   }
 
   @protected
-  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_usize((self as DutivaCoreImpl).frbInternalSseEncode(move: null), serializer);
+    sse_encode_usize(
+      (self as DutivaCoreImpl).frbInternalSseEncode(move: null),
+      serializer,
+    );
   }
 
   @protected
@@ -1090,7 +1283,10 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_cash_total(List<CashTotal> self, SseSerializer serializer) {
+  void sse_encode_list_cash_total(
+    List<CashTotal> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
@@ -1108,14 +1304,22 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
-  void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer) {
+  void sse_encode_list_prim_u_8_loose(
+    List<int> self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint8List(self is Uint8List ? self : Uint8List.fromList(self));
+    serializer.buffer.putUint8List(
+      self is Uint8List ? self : Uint8List.fromList(self),
+    );
   }
 
   @protected
-  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer) {
+  void sse_encode_list_prim_u_8_strict(
+    Uint8List self,
+    SseSerializer serializer,
+  ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
     serializer.buffer.putUint8List(self);
@@ -1175,8 +1379,10 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
     : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
 
   static final _kStaticData = RustArcStaticData(
-    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_DutivaCore,
-    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_DutivaCore,
+    rustArcIncrementStrongCount:
+        RustLib.instance.api.rust_arc_increment_strong_count_DutivaCore,
+    rustArcDecrementStrongCount:
+        RustLib.instance.api.rust_arc_decrement_strong_count_DutivaCore,
     rustArcDecrementStrongCountPtr:
         RustLib.instance.api.rust_arc_decrement_strong_count_DutivaCorePtr,
   );
@@ -1185,19 +1391,22 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
       RustLib.instance.api.crateApiCoreDutivaCoreAccounts(that: this);
 
   /// Takes back an entry that has never left the device.
-  Future<void> cancelPending({required String opId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreCancelPending(that: this, opId: opId);
+  Future<void> cancelPending({required String opId}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreCancelPending(that: this, opId: opId);
 
   Future<List<CashTotal>> cashTotals() =>
       RustLib.instance.api.crateApiCoreDutivaCoreCashTotals(that: this);
 
-  Future<void> dismissRejected({required String opId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreDismissRejected(that: this, opId: opId);
+  Future<void> dismissRejected({required String opId}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreDismissRejected(that: this, opId: opId);
 
-  Future<List<Entry>> entries({required String accountId}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreEntries(that: this, accountId: accountId);
+  Future<List<Entry>> entries({required String accountId}) => RustLib
+      .instance
+      .api
+      .crateApiCoreDutivaCoreEntries(that: this, accountId: accountId);
 
-  Future<String?> lastSyncAt() => RustLib.instance.api.crateApiCoreDutivaCoreLastSyncAt(that: this);
+  Future<String?> lastSyncAt() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreLastSyncAt(that: this);
 
   Future<String> recordCash({
     required String accountId,
@@ -1212,16 +1421,22 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
     note: note,
   );
 
-  Future<void> requestCode({required String email}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreRequestCode(that: this, email: email);
+  Future<void> requestCode({required String email}) => RustLib.instance.api
+      .crateApiCoreDutivaCoreRequestCode(that: this, email: email);
 
-  Future<void> signOut() => RustLib.instance.api.crateApiCoreDutivaCoreSignOut(that: this);
+  Future<void> signOut() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreSignOut(that: this);
 
   Future<String?> signedInEmail() =>
       RustLib.instance.api.crateApiCoreDutivaCoreSignedInEmail(that: this);
 
-  Future<SyncResult> sync_() => RustLib.instance.api.crateApiCoreDutivaCoreSync(that: this);
+  Future<SyncResult> sync_() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreSync(that: this);
 
   Future<void> verifyCode({required String email, required String code}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreVerifyCode(that: this, email: email, code: code);
+      RustLib.instance.api.crateApiCoreDutivaCoreVerifyCode(
+        that: this,
+        email: email,
+        code: code,
+      );
 }

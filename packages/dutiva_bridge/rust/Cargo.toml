@@ -10,7 +10,8 @@ publish.workspace = true
 crate-type = ["cdylib", "staticlib"]
 
 [dependencies]
-dutiva-core = { path = "../../../core/dutiva-core" }
+# preview: the seeded offline book, for demos and previews (same as the UniFFI adapter).
+dutiva-core = { path = "../../../core/dutiva-core", features = ["preview"] }
 # Pinned exactly: the Dart package must match the Rust crate's version.
 flutter_rust_bridge = "=2.13.0"
 

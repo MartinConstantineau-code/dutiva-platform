@@ -26,6 +26,11 @@ const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
 const _keyName = 'dutiva.invest.db_key.v1';
 
+/// `--dart-define=DUTIVA_PREVIEW=true` opens the core's preview book: sample
+/// accounts in memory, no server, nothing synced. For demos and device
+/// checks; the build says so on screen.
+const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
+
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await RustLib.init();
@@ -52,6 +57,11 @@ Future<void> main() async {
 /// and lives only in the platform's secure store (Keychain, Keystore,
 /// libsecret); losing it means a fresh sync, never lost server data.
 Future<Book> _boot() async {
+  if (_preview) {
+    final book = Book(RustCore(await DutivaCore.preview()), preview: true);
+    await book.load();
+    return book;
+  }
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
   const storage = FlutterSecureStorage();
   var hex = await storage.read(key: _keyName);

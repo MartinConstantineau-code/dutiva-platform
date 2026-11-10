@@ -158,6 +158,14 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    /// The seeded, always-offline preview book (two CAD accounts, nobody
+    /// signed in). For demos and previews; nothing reaches a network.
+    pub fn preview() -> Result<DutivaCore, Failure> {
+        dutiva_core::Core::open_preview()
+            .map(DutivaCore)
+            .map_err(Into::into)
+    }
+
     pub fn request_code(&self, email: String) -> Result<(), Failure> {
         Ok(self.0.request_code(&email)?)
     }

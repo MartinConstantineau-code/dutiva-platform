@@ -42,6 +42,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// The seeded, always-offline preview book (two CAD accounts, nobody
+  /// signed in). For demos and previews; nothing reaches a network.
+  static Future<DutivaCore> preview() =>
+      RustLib.instance.api.crateApiCoreDutivaCorePreview();
+
   Future<String> recordCash({
     required String accountId,
     required CashMove kind,
@@ -283,7 +288,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
