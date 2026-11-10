@@ -391,7 +391,10 @@ time to do it.
 1. **One Dutiva identity or one per product?** A shared sign-in and a
    cross-domain memory are the natural next step for the ecosystem, and
    the riskiest for privacy. Decide in ADR-0002 before any cross-domain
-   feature.
+   feature. (Proposed 2026-11-10 in
+   [ADR-0002](0002-identity-and-cross-domain-memory.md): one identity per
+   product, no server-side link, and memory crosses only as a
+   member-carried copy.)
 2. **Which cheaper aggregator, if any, besides OpenRouter?** Each
    candidate is checked against the eligibility bar in section 5 first.
 3. **Data residency.** Aggregators and their upstreams mostly run
@@ -574,4 +577,6 @@ headset builds (need macOS), a live sync against the Invest project
        row exists.
 7. [ ] Privacy impact assessment (Law 25) for the cloud rung; update the
        Wellness and Invest consent notices to name the aggregator.
-8. [ ] Write ADR-0002 (shared identity and cross-domain memory).
+8. [x] Write ADR-0002 (shared identity and cross-domain memory):
+       [ADR-0002](0002-identity-and-cross-domain-memory.md), proposed
+       2026-11-10.

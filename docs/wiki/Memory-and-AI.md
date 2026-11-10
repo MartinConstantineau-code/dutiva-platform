@@ -72,8 +72,12 @@ It also sets out:
 1. **The model proposes, the member confirms.** A model-proposed memory
    stays a draft until the member confirms it.
 2. **Vaults are per domain.** Nothing crosses from Wellness to Invest or
-   back. Crossing will be a later, explicit, per-item or per-category
-   opt-in (ADR-0002, not written yet).
+   back on its own. [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
+   (proposed) keeps one account per product with no server-side link.
+   It lets a memory cross only as a copy the member carries through the
+   system share sheet: one item, shown in full, and kept by the member
+   in the other app. The copy arrives with no back-link and no assistant
+   consent. Dutiva Web (the HR product) never receives one.
 3. **Visible, editable, deletable.** The member can list every memory,
    see where it came from, correct it and delete it. Delete means gone
    on every device and on the server: tombstoned, then purged.
@@ -142,6 +146,7 @@ reasoning. Watches leave it out.
   (`python docs/specs/memory/check_device.py`).
 - **Build the memory engine** in `dutiva-core` (feature `memory`), with
   both binding surfaces.
-- **Action item 8:** ADR-0002, shared identity and cross-domain memory.
+- **ADR-0002's share action and receive screen,** once both native apps
+  exist.
 
 See [Roadmap](Roadmap.md).

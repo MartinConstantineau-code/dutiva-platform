@@ -15,6 +15,10 @@ repository.
 A schema or policy change happens there, in a migration. This repo
 changes only the client side of the contract.
 
+Each product's people live only in its own project. There is no shared
+account, and nothing queries, replicates or keys across projects
+([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), proposed).
+
 ## What the core calls (Invest)
 
 All through `core/dutiva-core/src/supabase.rs`

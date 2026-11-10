@@ -10,6 +10,9 @@ code in this repository. Read it alongside:
 - [`AGENTS.md`](../../AGENTS.md): the rules every change follows.
 - [ADR-0001](../adr/0001-native-platform.md): why the platform is shaped
   this way, the options it rejected, and the spike results so far.
+- [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
+  (proposed): one account per product, no server-side link between
+  products, and memory crosses only when the member carries it.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:

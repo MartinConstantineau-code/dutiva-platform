@@ -42,6 +42,21 @@ apps. Invest is the first product. Backends live in the product repos.
    keyboard, mouse and trackpad work everywhere; nothing assumes touch.
    Android builds ship arm64-v8a and x86_64.
 
+## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))
+
+- One account per product, in that product's Supabase project. No shared
+  sign-in, session or account between products.
+- Nothing joins one product's people with another's: no cross-project
+  query, replication or shared service key, and no telemetry identifier
+  stable across products (no shared device id or email hash).
+- No shared keychain access group, app group or container between Dutiva
+  apps.
+- Memory crosses only as a member-carried copy through the OS share
+  sheet, one item, shown in full and kept by the member in the receiving
+  app: `source = 'imported'`, `provenance = []`, no assistant consent.
+  Dutiva Web (the HR product) never receives one, and Wellness is never
+  joined with it.
+
 ## Product non-negotiables (carried from the product repos)
 
 - **Bilingual everything.** Every user-facing string is an `{ en, fr }`

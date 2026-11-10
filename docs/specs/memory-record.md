@@ -112,9 +112,13 @@ enforces the same in `dutiva-core`.
 7. **A tombstone is final.** Once `deleted_at` is set, nothing on the row
    changes, and a write for that id is refused (`memory_deleted`).
 8. **A client cannot create an unconfirmed draft.** A client may insert
-   a `member_entered` memory, an `imported` one from the member's own
-   export, or a `model_proposed` one it confirms in the same act (the
-   member accepting a proposal card, as both web apps do today). An
+   a `member_entered` memory, an `imported` one (from the member's own
+   export, or carried from another Dutiva app through the share sheet,
+   [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)), or a
+   `model_proposed` one it confirms in the same act (the member
+   accepting a proposal card, as both web apps do today). A client's
+   `imported` insert is confirmed by that act; a carried copy also
+   arrives with `provenance = []` and no assistant consent. An
    unconfirmed draft is inserted only by the product's AI function, with
    the service role.
 9. **The server never sees a device-only memory.** A `device_only` row
