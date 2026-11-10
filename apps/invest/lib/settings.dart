@@ -89,7 +89,14 @@ Future<void> showSettings(BuildContext context, {List<Widget> extra = const []})
       ),
     );
   }
-  return showModalBottomSheet(context: context, showDragHandle: true, builder: (_) => panel);
+  // Scroll-controlled and scrollable: the panel grows (memories, sign-out)
+  // and must still fit a short phone or a landscape window.
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => SingleChildScrollView(child: panel),
+  );
 }
 
 class _SettingsPanel extends StatelessWidget {

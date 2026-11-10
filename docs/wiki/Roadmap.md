@@ -16,6 +16,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | The second binding surface (item 2a): UniFFI with the core called from Kotlin and Swift (6 tests each), and a Wear OS client built. |
 | 2026-11-10 | Android on the Android 17 emulator (x86_64, 16 KB pages): the encrypted database and its Keystore-wrapped key checked on the device, and the preview build's flows. Two device-only bugs fixed. |
 | 2026-11-10 | This wiki, and `tool/check_docs.dart`. |
+| 2026-11-10 | The Invest app's Memories screen: reviews, Tally's drafts, kept memories with their consent and device-only state, an undoable removal, revoke-all, in the web's words where it has them; 11 widget tests. On the emulator it showed three fixes: sheets clear of the navigation bar, selections in signal green (not blue), near-square floating buttons. |
 | 2026-11-10 | The memory engine in `dutiva-core` (feature `memory`, now in both adapters): store migration 2, every rule of the spec, an outbox with ordered, idempotent ops, a cursor pull that keeps unsent changes, and the Supabase calls written against the Invest draft. 23 new Rust tests, two devices on one fake server included. |
 | 2026-11-10 | Item 8: [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted. One account per product, no server-side link between products, and memory crosses only as a member-carried copy through the share sheet; Wellness is never joined with Dutiva Web. Its binding rules are in this repo's `AGENTS.md`. |
 | 2026-11-10 | Item 3: [the memory record spec](../specs/memory-record.md), with draft schemas for Invest and Wellness (table, invariants, RLS, consent functions, the context view, backfill and mirror triggers) and the device's store. The device draft is checked with SQLite; the Postgres drafts are not run. |
@@ -29,8 +30,7 @@ section records the measurements. This page says where each one stands.
 
 ## Next, needing nothing outside this repo
 
-1. **Memory screens** in the Invest app over the built engine, and the
-   spec's open questions ([Memory and AI](Memory-and-AI.md)).
+1. **The memory spec's open questions** ([Memory and AI](Memory-and-AI.md)).
 2. **ADR-0002's open questions** (three), and its rules copied into the
    Invest, Wellness and Dutiva Web repos' `AGENTS.md`.
 3. **The rest of item 4:** Wellness's tokens and catalogue (when

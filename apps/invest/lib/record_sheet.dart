@@ -26,7 +26,8 @@ Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
     // the keyboard opens, which left the form under the keyboard.
     builder: (sheet) => Padding(
       padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(sheet).bottom),
-      child: SingleChildScrollView(child: form),
+      // Clear of the system's navigation bar when the keyboard is closed.
+      child: SafeArea(top: false, child: SingleChildScrollView(child: form)),
     ),
   );
 }

@@ -30,6 +30,22 @@ class Book extends ChangeNotifier {
   /// Bumped whenever ledger rows may have changed, so open lists reload.
   int revision = 0;
 
+  /// Every live memory, newest first, drafts included (from the core).
+  List<Memory> memories = const [];
+  List<Memory> _due = const [];
+
+  /// Tally's proposals waiting for the holder's OK.
+  List<Memory> get memoryDrafts => memories.where((m) => !m.confirmed).toList();
+
+  /// Confirmed memories whose review date has passed: "still true?".
+  List<Memory> get memoriesDue => _due;
+
+  /// Confirmed memories not waiting for review.
+  List<Memory> get memoriesKept {
+    final due = {for (final m in _due) m.id};
+    return memories.where((m) => m.confirmed && !due.contains(m.id)).toList();
+  }
+
   bool get signedIn => preview || email != null;
 
   int get pendingCount => accounts.fold(0, (n, a) => n + a.pendingCount);
@@ -80,6 +96,33 @@ class Book extends ChangeNotifier {
     await _reload();
   }
 
+  // ── memories ─────────────────────────────────────────────────────────
+  // Each change lands on the device at once and syncs in the background,
+  // like a cash entry. Failures (a Failure) reach the caller to explain.
+
+  Future<String> remember(NewMemory memory) => _change(() => _core.remember(memory));
+  Future<void> editMemory(String id, String text, String kind) =>
+      _change(() => _core.editMemory(id, text, kind));
+  Future<void> confirmMemory(String id) => _change(() => _core.confirmMemory(id));
+  Future<void> declineMemory(String id) => _change(() => _core.declineMemory(id));
+  Future<void> setMemoryConsent(String id, bool allow) =>
+      _change(() => _core.setMemoryConsent(id, allow));
+  Future<void> revokeAllMemoryConsent() => _change(_core.revokeAllMemoryConsent);
+  Future<String> setMemoryDeviceOnly(String id, bool deviceOnly) =>
+      _change(() => _core.setMemoryDeviceOnly(id, deviceOnly));
+  Future<void> forgetMemory(String id) => _change(() => _core.forgetMemory(id));
+  Future<void> answerMemoryReview(String id, bool stillTrue) =>
+      _change(() => _core.answerMemoryReview(id, stillTrue));
+
+  Future<T> _change<T>(Future<T> Function() call) async {
+    try {
+      return await call();
+    } finally {
+      await _reload();
+      unawaited(sync());
+    }
+  }
+
   Future<void> sync() async {
     if (syncing || !signedIn || preview) return;
     syncing = true;
@@ -103,6 +146,8 @@ class Book extends ChangeNotifier {
     accounts = await _core.accounts();
     totals = await _core.cashTotals();
     lastSyncAt = await _core.lastSyncAt();
+    memories = await _core.memories();
+    _due = await _core.memoriesDueForReview();
     revision++;
     notifyListeners();
   }

@@ -17,6 +17,19 @@ abstract interface class CorePort {
   Future<void> dismissRejected(String opId);
   Future<String?> lastSyncAt();
   Future<void> sync();
+
+  // Memories (docs/specs/memory-record.md).
+  Future<List<Memory>> memories();
+  Future<List<Memory>> memoriesDueForReview();
+  Future<String> remember(NewMemory memory);
+  Future<void> editMemory(String id, String text, String kind);
+  Future<void> confirmMemory(String id);
+  Future<void> declineMemory(String id);
+  Future<void> setMemoryConsent(String id, bool allow);
+  Future<void> revokeAllMemoryConsent();
+  Future<String> setMemoryDeviceOnly(String id, bool deviceOnly);
+  Future<void> forgetMemory(String id);
+  Future<void> answerMemoryReview(String id, bool stillTrue);
 }
 
 /// The Rust core.
@@ -50,4 +63,31 @@ class RustCore implements CorePort {
   // `sync` is reserved in Dart; the generated binding is `sync_`.
   @override
   Future<void> sync() => _core.sync_();
+
+  @override
+  Future<List<Memory>> memories() => _core.memories();
+  @override
+  Future<List<Memory>> memoriesDueForReview() => _core.memoriesDueForReview();
+  @override
+  Future<String> remember(NewMemory memory) => _core.remember(new_: memory);
+  @override
+  Future<void> editMemory(String id, String text, String kind) =>
+      _core.editMemory(id: id, text: text, kind: kind);
+  @override
+  Future<void> confirmMemory(String id) => _core.confirmMemory(id: id);
+  @override
+  Future<void> declineMemory(String id) => _core.declineMemory(id: id);
+  @override
+  Future<void> setMemoryConsent(String id, bool allow) =>
+      _core.setMemoryConsent(id: id, allow: allow);
+  @override
+  Future<void> revokeAllMemoryConsent() => _core.revokeAllMemoryConsent();
+  @override
+  Future<String> setMemoryDeviceOnly(String id, bool deviceOnly) =>
+      _core.setMemoryDeviceOnly(id: id, deviceOnly: deviceOnly);
+  @override
+  Future<void> forgetMemory(String id) => _core.forgetMemory(id: id);
+  @override
+  Future<void> answerMemoryReview(String id, bool stillTrue) =>
+      _core.answerMemoryReview(id: id, stillTrue: stillTrue);
 }

@@ -34,6 +34,10 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
     onPrimary: t.onFill,
     secondary: t.info,
     onSecondary: t.onFill,
+    // Selections (chips, segmented buttons) ride the accent wash: signal
+    // owns interaction, info only informs.
+    secondaryContainer: t.signalSoft,
+    onSecondaryContainer: t.text1,
     error: t.neg,
     onError: t.onFill,
     surface: t.panel,
@@ -133,6 +137,22 @@ ThemeData dutivaTheme(DutivaTokens t, Brightness brightness) {
         minimumSize: const Size(64, 48),
         shape: controlShape,
       ).copyWith(foregroundColor: disabled),
+    ),
+    floatingActionButtonTheme: FloatingActionButtonThemeData(
+      backgroundColor: t.signal,
+      foregroundColor: t.onFill,
+      elevation: 0,
+      highlightElevation: 0,
+      shape: RoundedRectangleBorder(borderRadius: panel),
+    ),
+    // Chips are the one place pills belong (BRAND.md).
+    chipTheme: ChipThemeData(
+      backgroundColor: t.panel,
+      selectedColor: t.signalSoft,
+      checkmarkColor: t.signal,
+      side: BorderSide(color: t.lineStrong),
+      shape: const StadiumBorder(),
+      labelStyle: TextStyle(color: t.text1),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(

@@ -55,6 +55,23 @@ From Invest's `BRAND.md`, and enforced where a test can:
   window are all first-class; keyboard, mouse and trackpad work
   everywhere; nothing assumes touch.
 
+## Native feel
+
+Every screen should feel native on the device it runs on
+([`AGENTS.md`](../../AGENTS.md), rule 8). Mobile form factors come
+first. The tokens set the look; the platform sets the behaviour.
+
+| Area | Rule | Invest app today |
+|---|---|---|
+| Navigation | Bottom navigation bar on phones, navigation rail on wide windows | Not yet: Memories is reached through the settings sheet |
+| Controls | `Switch.adaptive`, adaptive dialogs and progress indicators | Not yet: Material only |
+| Back and transitions | Predictive back on Android, swipe back on iOS | Partly: iOS swipe back is Flutter's default; predictive back is not on |
+| Lists | Swipe actions where a list invites them (swipe a memory away, with Undo) | Not yet |
+| Feedback | Haptics on commits and toggles | Not yet |
+| System bars | Edge-to-edge, bar icons styled per theme | Not yet set explicitly |
+| Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
+| Touch targets | At least 48 px | Done for buttons; check chips and icon actions |
+
 ## Colour tokens
 
 | Token | Use | Dark | Light |
@@ -146,7 +163,13 @@ monospace fonts stand in ([Roadmap](Roadmap.md)).
   outlined and text buttons use `Radii.control`; filled buttons are
   `signal` with an `onFill` label and at least 48 px tall.
 - **Disabled controls** dim to `text3`, never to a faded accent.
-- **Selections and the cursor** use `signal` and `signalSoft`.
+- **Selections and the cursor** use `signal` and `signalSoft`. The colour
+  scheme's `secondaryContainer` is `signalSoft`, so selected chips and
+  segmented buttons take the accent wash, never `info` blue.
+- **Chips** are pills (the one place pills belong), `lineStrong`-edged,
+  with a `signal` checkmark when selected.
+- **Floating action buttons** are `signal` with `onFill`, flat, with
+  `Radii.panel` corners.
 - **Type:** Material 2021 typography at the sizes above, in `Fonts.text`,
   coloured `text1`.
 

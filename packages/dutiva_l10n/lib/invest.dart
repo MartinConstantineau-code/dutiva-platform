@@ -1,7 +1,8 @@
 /// Dutiva Invest's shared catalogue, ported from the web app: chrome and
 /// sign-in copy ([InvestCommon]), status words ([investStatus]), the
-/// sentence for each server error code ([investErrorMessage]), and the
-/// words that never reach the screen ([bannedIn]).
+/// sentence for each server error code ([investErrorMessage]), what the web
+/// says about memories ([InvestMemoryText]), and the words that never reach
+/// the screen ([bannedIn]).
 ///
 /// Screen-specific catalogues (check-ups, Tally, trades) move over with
 /// their screens.
@@ -11,6 +12,7 @@ import 'dutiva_l10n.dart';
 
 part 'src/invest/common.dart';
 part 'src/invest/errors.dart';
+part 'src/invest/memories.dart';
 part 'src/invest/status.dart';
 part 'src/invest/vocabulary.dart';
 

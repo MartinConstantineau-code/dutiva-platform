@@ -10,7 +10,10 @@ Back to [Home](Home.md).
 >   surfaces.
 > - **Not applied:** the Supabase schemas for Invest and Wellness, still
 >   drafts.
-> - **No UI yet:** no app screen uses memories.
+> - **Screens:** the Invest app's Memories screen
+>   ([Invest app](Invest-App.md#memories)) works on the device and the
+>   preview book. Its sync is unverified until the Invest schema is
+>   applied.
 >
 > The `ai` feature (on-device inference) is still empty. Cloud inference
 > below summarizes [ADR-0001](../adr/0001-native-platform.md), section 5.
@@ -150,9 +153,8 @@ reasoning. Watches leave it out.
 - **Run the two Postgres drafts** against a scratch copy of each schema
   (spec section 10), then apply Invest's. The core's Supabase calls for
   memories are written against it and untested until then.
-- **Memory screens** in the apps: the list, edit, consent, review
-  cards for drafts and "still true?", and the share and receive flows of
-  ADR-0002.
+- **The share and receive flows of ADR-0002,** once a second native
+  app exists, and memory screens in the Wear client.
 - **ADR-0002's share action and receive screen,** once both native apps
   exist.
 

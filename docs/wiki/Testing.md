@@ -10,9 +10,9 @@ languages that use them.
 |---|---|---|
 | `dutiva-core` | 49 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
-| Invest app | 15 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
+| Invest app | 26 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
-| `dutiva_l10n` | 13 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
+| `dutiva_l10n` | 14 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
 | Kotlin bindings | 6 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
 | Swift bindings | 6 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
@@ -109,7 +109,19 @@ languages, dark, the standing disclaimer on the ledger and at sign-in);
 the ledger (month headers in both languages, the cancel flow, a cancel
 the sync beat, the record sheet staying above the keyboard, the two-pane
 laptop layout); settings (switching and remembering language and theme,
-sign-out confirming first, unknown stored values).
+sign-out confirming first, unknown stored values); memories:
+- Memories opened from settings, with the waiting count;
+- accepting and dismissing a draft, and answering "still true?";
+- adding a device-only memory;
+- editing the words and withdrawing Tally's access;
+- removal both undone and let through;
+- revoke-all after confirming;
+- a refused memory saying why;
+- French, dark, on a laptop (the form is a dialog);
+- the form staying above the keyboard and clear of a navigation bar.
+
+`FakeCore` holds four memories (one from Tally, one typed, one draft,
+one due for review) so every section shows.
 
 `strings_test.dart` scans every pair in `lib/strings.dart` against
 Invest's vocabulary and checks that EN and FR carry the same

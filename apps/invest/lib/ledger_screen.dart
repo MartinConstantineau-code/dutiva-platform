@@ -7,6 +7,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
 import 'failures.dart';
+import 'memories_screen.dart';
 import 'record_sheet.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -79,8 +80,10 @@ class _LedgerScreenState extends State<LedgerScreen> {
             actions: [
               if (!book.preview) _SyncButton(book: book),
               SettingsButton(
-                // The preview book has no account to sign out of.
                 extra: [
+                  const SizedBox(height: Space.lg),
+                  _MemoriesRow(book: book),
+                  // The preview book has no account to sign out of.
                   if (!book.preview) ...[
                     const SizedBox(height: Space.xl),
                     if (book.email != null)
@@ -119,6 +122,34 @@ class _LedgerScreenState extends State<LedgerScreen> {
                 : list,
           ),
         );
+      },
+    );
+  }
+}
+
+/// The settings sheet's way to Memories, with what is waiting for the holder.
+class _MemoriesRow extends StatelessWidget {
+  const _MemoriesRow({required this.book});
+  final Book book;
+
+  @override
+  Widget build(BuildContext context) {
+    final waiting = book.memoryDrafts.length + book.memoriesDue.length;
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: const Icon(LucideIcons.bookmark),
+      title: Text(context.t(S.memories)),
+      subtitle: waiting == 0
+          ? null
+          : Text(
+              context.tf(S.memoriesWaitingCount, {'n': '$waiting'}),
+              style: TextStyle(color: DutivaTokens.of(context).status('pending')),
+            ),
+      trailing: const Icon(LucideIcons.chevronRight),
+      onTap: () {
+        // Close the settings sheet, then open Memories over the ledger.
+        final navigator = Navigator.of(context)..pop();
+        navigator.push(MaterialPageRoute<void>(builder: (_) => MemoriesScreen(book: book)));
       },
     );
   }

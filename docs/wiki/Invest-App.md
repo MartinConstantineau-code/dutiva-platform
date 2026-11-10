@@ -16,6 +16,7 @@ recording cash, cancelling, and sync.
 | `lib/sign_in.dart` | Email, then the emailed code. |
 | `lib/ledger_screen.dart` | Accounts, totals, sync status, each account's ledger, entry actions. |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
+| `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
 | `lib/settings.dart` | Appearance and language preferences, and the settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
@@ -131,12 +132,46 @@ height from its own context and scrolls, so the keyboard never covers
 the form or the Record button; a widget test opens a simulated keyboard
 to hold that.
 
+### Memories
+
+Opened from the settings sheet's **Memories** row, which says how many
+memories are waiting ("2 waiting"). It is the web app's You page memory
+section, in its words (ported to `InvestMemoryText`), over the core's
+memory record ([Core](Core.md#memory)).
+
+- **Still true?** Memories whose review date has passed, with **Still
+  true** (asked again in 90 days) and **Not anymore** (deleted).
+- **Waiting for your OK:** Tally's drafts, with **Accept** (kept, and
+  Tally may read it) and **Dismiss** (deleted).
+- **The kept memories:** each shows its kind, its source ("Added by
+  you", "From Tally", or carried in), its subject (a symbol) and badges:
+  - "On this device only";
+  - an eye-off icon when Tally can't read it;
+  - a clock while a change waits to sync.
+
+  **Stop Tally reading all memories** asks first, then withdraws
+  consent from every memory.
+- **Add a memory, or tap one to edit:**
+  - the words, up to 4,000 characters, with the web's example;
+  - the kind: fact, preference, plan or philosophy;
+  - **Tally can read this**;
+  - **Keep on this device only**, which never syncs and which Tally
+    never reads.
+
+  The form is a bottom sheet on a phone and a dialog on a wide window.
+  Its fields scroll, and its buttons stay above the keyboard and clear of
+  the system's navigation bar (the record sheet does the same).
+- **Removing is undoable:** the memory leaves the screen at once with a
+  "Removed: …" notice and **Undo**, and is deleted only when the notice
+  closes without Undo (it times out; it is not left on screen).
+
 ### Settings
 
 A sheet with:
 
 - **Appearance:** follow the system, light or dark.
 - **Language:** follow the system, English or French.
+- **Memories**, with what is waiting.
 - **The core's version.**
 - **When signed in, outside preview:** "Signed in as" the email, and
   **Sign out**.

@@ -79,6 +79,16 @@ void main() {
     }
   });
 
+  test('the memory strings pass the same checks', () {
+    final pairs = msgPairsIn(File('lib/src/invest/memories.dart').readAsStringSync());
+    expect(pairs, hasLength(14));
+    for (final (en, fr) in pairs) {
+      expect(placeholders(fr), placeholders(en), reason: en);
+      expect(bannedIn(en, french: false), isEmpty, reason: en);
+      expect(bannedIn(fr, french: true), isEmpty, reason: fr);
+    }
+  });
+
   test('the vocabulary catches the words it is meant to catch', () {
     expect(bannedIn('Thesis broken', french: false), hasLength(2));
     expect(bannedIn('Nouvelle thèse', french: true), hasLength(1));

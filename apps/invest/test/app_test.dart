@@ -167,6 +167,179 @@ void main() {
     });
   });
 
+  group('memories', () {
+    Future<void> openMemories(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.byTooltip(french ? S.settings.fr : S.settings.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(french ? S.memories.fr : S.memories.en));
+      await tester.pumpAndSettle();
+    }
+
+    Memory memory(FakeCore core, String id) => core.memoryList.firstWhere((m) => m.id == id);
+
+    testWidgets('settings opens Memories, with what is waiting', (tester) async {
+      await pumpApp(tester);
+      await tester.tap(find.byTooltip(S.settings.en));
+      await tester.pumpAndSettle();
+      // One draft and one review wait for the holder.
+      expect(find.text('2 waiting'), findsOneWidget);
+      await tester.tap(find.text(S.memories.en));
+      await tester.pumpAndSettle();
+      expect(find.text(S.memoriesHint.en), findsOneWidget);
+      expect(find.text(S.stillTrueTitle.en), findsOneWidget);
+      expect(find.text(S.memoriesWaiting.en), findsOneWidget);
+      expect(find.text('Keeps three months of expenses in cash'), findsOneWidget);
+      expect(find.text(S.sourceTally.en), findsWidgets);
+      expect(find.text('VDY'), findsOneWidget);
+    });
+
+    testWidgets('accepting a draft keeps it, and Tally may read it', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.tap(find.widgetWithText(FilledButton, S.accept.en));
+      await tester.pumpAndSettle();
+      final d = memory(core, 'd1');
+      expect((d.confirmed, d.assistantMayRead), (true, true));
+      expect(find.text(S.memoriesWaiting.en), findsNothing);
+    });
+
+    testWidgets('dismissing a draft and answering "still true?"', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.tap(find.widgetWithText(TextButton, S.decline.en));
+      await tester.pumpAndSettle();
+      expect(core.memoryList.any((m) => m.id == 'd1'), isFalse);
+      await tester.tap(find.widgetWithText(OutlinedButton, S.stillTrue.en));
+      await tester.pumpAndSettle();
+      expect(memory(core, 'r1').reviewAt, isNull);
+      expect(find.text(S.stillTrueTitle.en), findsNothing);
+    });
+
+    testWidgets('a new memory kept on this device only', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.tap(find.text(S.addMemory.en));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'Never more than 10% in one company');
+      await tester.tap(find.widgetWithText(ChoiceChip, S.kindPreferenceLabel.en));
+      await tester.tap(find.text(S.deviceOnly.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, S.saveMemory.en));
+      await tester.pumpAndSettle();
+      final m = core.memoryList.first;
+      expect(
+        (m.text, m.kind, m.deviceOnly, m.assistantMayRead),
+        ('Never more than 10% in one company', 'preference', true, false),
+      );
+      expect(find.text(S.onThisDevice.en), findsOneWidget);
+      expect(find.byTooltip(S.notReadable.en), findsWidgets);
+    });
+
+    testWidgets('editing the words and withdrawing Tally’s access', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.tap(find.text('Keeps three months of expenses in cash'));
+      await tester.pumpAndSettle();
+      expect(find.text(S.editMemory.en), findsOneWidget);
+      await tester.enterText(find.byType(TextField), 'Keeps six months of expenses in cash');
+      await tester.tap(find.text(S.tallyMayRead.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, S.saveMemory.en));
+      await tester.pumpAndSettle();
+      final m = memory(core, 'm1');
+      expect((m.text, m.assistantMayRead), ('Keeps six months of expenses in cash', false));
+    });
+
+    testWidgets('removing is undoable, and goes through when not undone', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      Future<void> remove() async {
+        await tester.tap(find.text('Prefers dividend payers'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(S.removeMemory.en));
+        await tester.pumpAndSettle();
+      }
+
+      await remove();
+      expect(find.text('Removed: Prefers dividend payers'), findsOneWidget);
+      expect(find.text('Prefers dividend payers'), findsNothing);
+      await tester.tap(find.text(S.undo.en));
+      await tester.pumpAndSettle();
+      expect(core.memoryList.any((m) => m.id == 'm2'), isTrue);
+      expect(find.text('Prefers dividend payers'), findsOneWidget);
+
+      await remove();
+      await tester.pump(const Duration(seconds: 6));
+      await tester.pumpAndSettle();
+      expect(core.memoryList.any((m) => m.id == 'm2'), isFalse);
+    });
+
+    testWidgets('stop Tally reading all memories, after confirming', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.scrollUntilVisible(find.text(S.revokeAll.en), 200);
+      await tester.tap(find.text(S.revokeAll.en));
+      await tester.pumpAndSettle();
+      expect(find.text(S.revokeAllBody.en), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, S.revokeAll.en));
+      await tester.pumpAndSettle();
+      expect(core.consentRevoked, isTrue);
+      expect(find.text(S.revokeAllDone.en), findsOneWidget);
+    });
+
+    testWidgets('a memory the core refuses says why', (tester) async {
+      final core = FakeCore()
+        ..memoryFailure = const Failure(kind: FailureKind.invalidMemory, code: '');
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      await tester.tap(find.text(S.addMemory.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, S.saveMemory.en));
+      await tester.pumpAndSettle();
+      expect(find.text(S.errMemory.en), findsOneWidget);
+    });
+
+    testWidgets('in French and dark, on a laptop, the form is a dialog', (tester) async {
+      await pumpApp(tester, size: laptop, language: 'fr', theme: ThemeMode.dark);
+      await openMemories(tester, french: true);
+      expect(find.text(S.memoriesHint.fr), findsOneWidget);
+      expect(find.text(S.stillTrueTitle.fr), findsOneWidget);
+      expect(find.text(S.sourceTally.fr), findsWidgets);
+      await tester.tap(find.text(S.addMemory.fr));
+      await tester.pumpAndSettle();
+      expect(find.byType(Dialog), findsOneWidget);
+      expect(find.text(S.deviceOnly.fr), findsOneWidget);
+    });
+
+    testWidgets('the memory form stays clear of the navigation bar', (tester) async {
+      // A three-button navigation bar, as Android phones and Googlebook OS show.
+      tester.view.padding = const FakeViewPadding(bottom: 64);
+      await pumpApp(tester);
+      await openMemories(tester);
+      await tester.tap(find.text(S.addMemory.en));
+      await tester.pumpAndSettle();
+      final save = tester.getRect(find.widgetWithText(FilledButton, S.saveMemory.en));
+      expect(save.bottom, lessThanOrEqualTo(phone.height - 64));
+    });
+
+    testWidgets('the memory form stays above the keyboard', (tester) async {
+      await pumpApp(tester);
+      await openMemories(tester);
+      await tester.tap(find.text(S.addMemory.en));
+      await tester.pumpAndSettle();
+      tester.view.viewInsets = const FakeViewPadding(bottom: 400);
+      await tester.pumpAndSettle();
+      final save = tester.getRect(find.widgetWithText(FilledButton, S.saveMemory.en));
+      expect(save.bottom, lessThanOrEqualTo(phone.height - 400));
+    });
+  });
+
   group('settings', () {
     testWidgets('switch the language and theme, and remember them', (tester) async {
       final (_, prefs, written) = await pumpApp(tester, theme: ThemeMode.system, language: null);

@@ -108,5 +108,10 @@ void main() {
     expect(theme.scaffoldBackgroundColor, DutivaTokens.light.floor);
     final shape = theme.cardTheme.shape! as RoundedRectangleBorder;
     expect(shape.borderRadius, BorderRadius.circular(Radii.panel));
+    final fab = theme.floatingActionButtonTheme.shape! as RoundedRectangleBorder;
+    expect(fab.borderRadius, BorderRadius.circular(Radii.panel));
+    // Selections take the accent wash, not the information colour.
+    expect(theme.colorScheme.secondaryContainer, DutivaTokens.light.signalSoft);
+    expect(theme.chipTheme.selectedColor, DutivaTokens.light.signalSoft);
   });
 }

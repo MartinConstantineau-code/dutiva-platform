@@ -41,6 +41,22 @@ apps. Invest is the first product. Backends live in the product repos.
    window (Googlebook OS, Chromebook, Linux desktop) are all first-class;
    keyboard, mouse and trackpad work everywhere; nothing assumes touch.
    Android builds ship arm64-v8a and x86_64.
+8. **Every screen feels native on the device it runs on.** Mobile form
+   factors come first: design at phone size, then widen. That means:
+   - **Navigation:** the platform's own patterns, a bottom navigation bar
+     on phones and a navigation rail on wide windows, never navigation
+     hidden in a settings sheet.
+   - **Controls:** adaptive ones (`Switch.adaptive`, adaptive dialogs and
+     progress indicators), so iOS shows iOS controls.
+   - **Gestures and motion:** platform page transitions and back gestures
+     (predictive back on Android, swipe back on iOS); swipe actions where
+     a list invites them; haptics on commits and toggles.
+   - **System:** edge-to-edge drawing with system bars styled per theme;
+     sheets and forms clear of the keyboard and the navigation bar.
+
+   The brand's tokens still apply; native means behaviour and structure,
+   not a different palette. Check every screen on a device or emulator
+   before calling it done. See the wiki's Design system page, Native feel.
 
 ## Identity and cross-product data ([ADR-0002](docs/adr/0002-identity-and-cross-domain-memory.md))
 

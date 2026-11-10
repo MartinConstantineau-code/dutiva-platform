@@ -116,6 +116,74 @@ abstract final class S {
     'La déconnexion efface la copie de votre portefeuille sur cet appareil, y compris {count} mouvements pas encore synchronisés. Ils n’atteindront pas le serveur.',
   );
 
+  // Memories: the web's words (InvestMemoryText, InvestCommon) where it
+  // has them.
+  static const memories = InvestMemoryText.memories;
+  static const memoriesHint = InvestMemoryText.memoriesHint;
+  static const noMemories = InvestMemoryText.noMemories;
+  static const addMemory = InvestMemoryText.addMemoryOpen;
+  static const memoryInput = InvestMemoryText.memoryInput;
+  static const memoryExample = InvestMemoryText.memoryExample;
+  static const sourceManual = InvestMemoryText.sourceManual;
+  static const sourceTally = InvestMemoryText.sourceTally;
+  static const accept = InvestMemoryText.accept;
+  static const decline = InvestMemoryText.dismiss;
+  static const memoriesWaiting = InvestCommon.noticeWaiting;
+  static const memoriesWaitingCount = InvestCommon.notices;
+  static const removeMemory = InvestCommon.delete;
+  static const removed = InvestCommon.removed;
+  static const undo = InvestCommon.undo;
+
+  /// The kinds the Invest app offers, in the web's words; the core's others
+  /// read as themselves if a memory arrives with one.
+  static const memoryKinds = {
+    'fact': InvestMemoryText.kindFact,
+    'preference': InvestMemoryText.kindPreference,
+    'plan': InvestMemoryText.kindPlan,
+    'philosophy': InvestMemoryText.kindPhilosophy,
+  };
+  static const kindPreferenceLabel = InvestMemoryText.kindPreference;
+  static const otherMemoryKinds = {
+    'goal': Msg('Goal', 'Objectif'), // [FR self-authored]
+    'pattern': Msg('Pattern', 'Tendance'), // [FR self-authored]
+    'event': InvestCommon.newsKindEvent,
+  };
+
+  // Memories, native only [FR self-authored].
+  static const sourceImported = Msg(
+    'Carried in from another app',
+    'Apporté d’une autre application',
+  );
+  static const stillTrueTitle = Msg('Still true?', 'Toujours vrai ?');
+  static const stillTrue = Msg('Still true', 'Toujours vrai');
+  static const noLonger = Msg('Not anymore', 'Plus maintenant');
+  static const editMemory = Msg('Edit memory', 'Modifier le souvenir');
+  static const saveMemory = Msg('Save', 'Enregistrer');
+  static const tallyMayRead = Msg('Tally can read this', 'Tally peut le lire');
+  static const tallyMayReadHint = Msg(
+    'Tally keeps it in mind when you ask. Turn it off to keep it for yourself.',
+    'Tally en tient compte quand vous lui posez une question. Désactivez-le pour le garder pour vous.',
+  );
+  static const deviceOnly = Msg('Keep on this device only', 'Garder sur cet appareil seulement');
+  static const deviceOnlyHint = Msg(
+    'It never syncs, and Tally never reads it.',
+    'Il ne se synchronise jamais, et Tally ne le lit jamais.',
+  );
+  static const notReadable = Msg('Tally can’t read this', 'Tally ne peut pas le lire');
+  static const onThisDevice = Msg('On this device only', 'Sur cet appareil seulement');
+  static const revokeAll = Msg(
+    'Stop Tally reading all memories',
+    'Empêcher Tally de lire tous les souvenirs',
+  );
+  static const revokeAllBody = Msg(
+    'Tally will stop reading every memory you keep. You can turn each one back on.',
+    'Tally cessera de lire chacun de vos souvenirs. Vous pourrez les réactiver un par un.',
+  );
+  static const revokeAllDone = Msg(
+    'Tally no longer reads your memories.',
+    'Tally ne lit plus vos souvenirs.',
+  );
+
   // Failures the device itself reports [FR self-authored]. A refusal from
   // the server reads from the ported catalogue (failures.dart).
   static const errInvalidAmount = Msg(
@@ -133,6 +201,14 @@ abstract final class S {
   static const errAccount = Msg(
     'This account is no longer on this device.',
     'Ce compte n’est plus sur cet appareil.',
+  );
+  static const errMemory = Msg(
+    'Write something, in 4,000 characters or fewer.',
+    'Écrivez quelque chose, en 4 000 caractères ou moins.',
+  );
+  static const errMemoryGone = Msg(
+    'This memory was removed, maybe on another device.',
+    'Ce souvenir a été retiré, peut-être sur un autre appareil.',
   );
   static const errOffline = Msg(
     'Offline. Entries stay on this device and sync when you are back online.',

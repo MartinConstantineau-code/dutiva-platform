@@ -91,4 +91,148 @@ class FakeCore implements CorePort {
   Future<String?> lastSyncAt() async => null;
   @override
   Future<void> sync() async => syncs++;
+
+  // Memories: one from Tally, one typed by the holder, one draft Tally
+  // proposed, and one due for "still true?".
+  final List<Memory> memoryList = [
+    _memory('m1', 'Keeps three months of expenses in cash', source: 'model_proposed'),
+    _memory('m2', 'Prefers dividend payers', kind: 'preference', subject: 'VDY'),
+    _memory('d1', 'Wants to retire at 60', source: 'model_proposed', confirmed: false),
+    _memory('r1', 'Rebalances every January', kind: 'plan', review: '2020-01-01T00:00:00Z'),
+  ];
+  Failure? memoryFailure;
+  bool consentRevoked = false;
+
+  static Memory _memory(
+    String id,
+    String text, {
+    String kind = 'fact',
+    String source = 'member_entered',
+    bool confirmed = true,
+    String? subject,
+    String? review,
+    bool deviceOnly = false,
+  }) => Memory(
+    id: id,
+    kind: kind,
+    subjectKind: subject == null ? null : 'symbol',
+    subjectRef: subject,
+    text: text,
+    source: source,
+    deviceOnly: deviceOnly,
+    assistantMayRead: confirmed && !deviceOnly,
+    confirmed: confirmed,
+    reviewAt: review,
+    createdAt: '2026-11-01T12:00:00Z',
+    pendingSync: false,
+  );
+
+  int _find(String id) {
+    final i = memoryList.indexWhere((m) => m.id == id);
+    if (i < 0) throw const Failure(kind: FailureKind.memoryNotFound, code: '');
+    return i;
+  }
+
+  Memory _with(Memory m, {String? text, String? kind, bool? read, bool? device, bool? ok}) =>
+      Memory(
+        id: m.id,
+        kind: kind ?? m.kind,
+        subjectKind: m.subjectKind,
+        subjectRef: m.subjectRef,
+        text: text ?? m.text,
+        source: m.source,
+        deviceOnly: device ?? m.deviceOnly,
+        assistantMayRead: read ?? m.assistantMayRead,
+        confirmed: ok ?? m.confirmed,
+        reviewAt: m.reviewAt,
+        createdAt: m.createdAt,
+        pendingSync: true,
+      );
+
+  void _check() {
+    if (memoryFailure != null) throw memoryFailure!;
+  }
+
+  @override
+  Future<List<Memory>> memories() async => List.of(memoryList);
+  @override
+  Future<List<Memory>> memoriesDueForReview() async =>
+      memoryList.where((m) => m.confirmed && m.reviewAt != null).toList();
+  @override
+  Future<String> remember(NewMemory memory) async {
+    _check();
+    final m = Memory(
+      id: 'new${memoryList.length}',
+      kind: memory.kind,
+      text: memory.text.trim(),
+      source: memory.imported ? 'imported' : 'member_entered',
+      deviceOnly: memory.deviceOnly,
+      assistantMayRead: memory.assistantMayRead && !memory.deviceOnly && !memory.imported,
+      confirmed: true,
+      createdAt: '2026-11-10T12:00:00Z',
+      pendingSync: !memory.deviceOnly,
+    );
+    memoryList.insert(0, m);
+    return m.id;
+  }
+
+  @override
+  Future<void> editMemory(String id, String text, String kind) async {
+    _check();
+    final i = _find(id);
+    memoryList[i] = _with(memoryList[i], text: text.trim(), kind: kind);
+  }
+
+  @override
+  Future<void> confirmMemory(String id) async {
+    final i = _find(id);
+    memoryList[i] = _with(memoryList[i], ok: true, read: true);
+  }
+
+  @override
+  Future<void> declineMemory(String id) async => memoryList.removeAt(_find(id));
+  @override
+  Future<void> setMemoryConsent(String id, bool allow) async {
+    final i = _find(id);
+    memoryList[i] = _with(memoryList[i], read: allow);
+  }
+
+  @override
+  Future<void> revokeAllMemoryConsent() async {
+    consentRevoked = true;
+    for (var i = 0; i < memoryList.length; i++) {
+      memoryList[i] = _with(memoryList[i], read: false);
+    }
+  }
+
+  @override
+  Future<String> setMemoryDeviceOnly(String id, bool deviceOnly) async {
+    final i = _find(id);
+    memoryList[i] = _with(memoryList[i], device: deviceOnly, read: false);
+    return id;
+  }
+
+  @override
+  Future<void> forgetMemory(String id) async => memoryList.removeAt(_find(id));
+  @override
+  Future<void> answerMemoryReview(String id, bool stillTrue) async {
+    final i = _find(id);
+    if (!stillTrue) {
+      memoryList.removeAt(i);
+      return;
+    }
+    final m = memoryList[i];
+    memoryList[i] = Memory(
+      id: m.id,
+      kind: m.kind,
+      text: m.text,
+      source: m.source,
+      deviceOnly: m.deviceOnly,
+      assistantMayRead: m.assistantMayRead,
+      confirmed: true,
+      reviewAt: null,
+      createdAt: m.createdAt,
+      pendingSync: true,
+    );
+  }
 }

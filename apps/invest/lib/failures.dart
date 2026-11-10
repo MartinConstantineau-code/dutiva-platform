@@ -17,7 +17,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.signedOut => S.errSignedOut,
   FailureKind.storeLocked || FailureKind.store => S.errStore,
   FailureKind.server => S.errServer,
-  // No memory screens yet; they bring their own sentences.
-  FailureKind.invalidMemory || FailureKind.memoryNotFound => investGenericError,
+  FailureKind.invalidMemory => S.errMemory,
+  FailureKind.memoryNotFound => S.errMemoryGone,
   FailureKind.rejected => investErrorMessage(f.code),
 };
