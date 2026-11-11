@@ -26,6 +26,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | Quick fixes: four error messages reworded out of retired words (web and native, now caught by both vocabulary tests); a failed sync shows as a chip; Invest web's phone lists no longer overflow in French; the Invest checkout keeps LF so `npm run check` passes on Windows. 34 app tests. |
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
+| 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
 
 ## In progress
 
@@ -37,8 +38,10 @@ section records the measurements. This page says where each one stands.
 
 1. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
    Wellness have them; Dutiva Web needs its repository checked out here.
-2. **The rest of item 4:** Wellness's tokens and catalogue (when
-   `apps/wellness` starts), native string resources generated from the
+2. **`apps/wellness`:** the Wellness theme builder over its tokens (with
+   the time-of-day atmospheres), sign-in, and the shell, in the ported
+   words.
+3. **The rest of item 4:** native string resources generated from the
    catalogue, and Swift token output with the first Swift client.
 
 ## Waiting on something

@@ -1,0 +1,29 @@
+/// Dutiva Wellness's shared catalogue, ported from the web app: the brand,
+/// the standing notices, sign-in and the shell ([WellnessCommon]), what the
+/// web says about Mira's memories ([WellnessMemoryText]), the copy rule's
+/// words that never appear ([wellnessBannedIn]), and the sentence for a
+/// sign-in failure ([wellnessSignInError]).
+///
+/// Wellness's French is self-authored on the web too, so all of it needs
+/// review before release. Screen-specific catalogues (today, the guide,
+/// the community, Mira's practices) move over with their screens.
+library;
+
+import 'dutiva_l10n.dart';
+
+part 'src/wellness/common.dart';
+part 'src/wellness/memories.dart';
+part 'src/wellness/vocabulary.dart';
+
+/// The sentence for a failed sign-in step, from the GoTrue `error_code` the
+/// core passes on; an unknown code reads as that step failing ([verifying]
+/// the code, or sending it). Raw server text never shows.
+Msg wellnessSignInError(String? code, {required bool verifying}) => switch (code?.trim()) {
+  'otp_expired' || 'invalid_credentials' || 'code_invalid' => WellnessCommon.codeFailed,
+  'otp_disabled' ||
+  'signup_disabled' ||
+  'user_not_found' ||
+  'invite_only' => WellnessCommon.inviteBody,
+  'email_address_invalid' || 'validation_failed' => WellnessCommon.invalidEmail,
+  _ => verifying ? WellnessCommon.codeFailed : WellnessCommon.sendFailed,
+};

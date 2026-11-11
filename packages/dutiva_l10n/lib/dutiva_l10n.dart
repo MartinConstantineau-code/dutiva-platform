@@ -1,7 +1,8 @@
 /// Dutiva localization: every user-facing string as an `{ en, fr }` pair,
 /// and money and dates formatted the same way in every app.
 ///
-/// Product catalogues sit beside this library (`invest.dart`). French
+/// Product catalogues sit beside this library (`invest.dart`,
+/// `wellness.dart`). French
 /// written in the native apps, not ported from an approved catalogue, is
 /// marked `[FR self-authored]` where it is defined; it needs review before
 /// release.

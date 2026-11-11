@@ -121,4 +121,4 @@ as the change that needs it:
 |---|---|---|
 | `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` |
 | `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
-| `packages/dutiva_design/lib/src/tokens.g.dart`, `packages/dutiva_design/native/kotlin/` | `packages/dutiva_design/tokens/invest.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
+| `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |

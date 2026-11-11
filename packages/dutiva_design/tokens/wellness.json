@@ -1,0 +1,91 @@
+{
+  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. Ported from the Wellness repo's src/index.css (commit 995b633), 'calm & organic': warm cream, sage and clay in light; deep moss in dark. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "product": "wellness",
+  "color": {
+    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. The web's semantic names, camel-cased. glow1-3 are the default ambient light; the time-of-day variants are not ported yet.",
+    "dark": {
+      "bg": "#141A13",
+      "surface": "#1D251B",
+      "surface2": "#10160E",
+      "text": "#E9E7DA",
+      "text2": "#A6AF97",
+      "text3": "#8A947E",
+      "border": "#2D382A",
+      "borderStrong": "#66755D",
+      "accent": "#93AF8B",
+      "accentStrong": "#ABC5A2",
+      "accentFg": "#141A13",
+      "accentSoft": "#28351F",
+      "clay": "#CF9070",
+      "claySoft": "#36261B",
+      "field": "#1D251B",
+      "glow1": "#2C2A1C",
+      "glow2": "#1F2C1C",
+      "glow3": "#262418"
+    },
+    "light": {
+      "bg": "#F6F3EA",
+      "surface": "#FFFDF7",
+      "surface2": "#ECE7D7",
+      "text": "#2A3328",
+      "text2": "#59624F",
+      "text3": "#616854",
+      "border": "#E0D9C4",
+      "borderStrong": "#958C6E",
+      "accent": "#56744F",
+      "accentStrong": "#4A6647",
+      "accentFg": "#F8F6EE",
+      "accentSoft": "#E4EBDB",
+      "clay": "#9A5A3A",
+      "claySoft": "#F0DFD0",
+      "field": "#FFFDF7",
+      "glow1": "#F1DFC8",
+      "glow2": "#DFE9D4",
+      "glow3": "#EFE6D2"
+    }
+  },
+  "radius": {
+    "$comment": "The web is already round: fields rounded-2xl (16), cards rounded-3xl (24), the largest surfaces 2rem (32), buttons and chips full pills.",
+    "control": 16,
+    "panel": 24,
+    "sheet": 32,
+    "pill": 999
+  },
+  "font": {
+    "$comment": "Inter for chrome and prose, Newsreader for page and card titles (both OFL). Until the font files are bundled, the platform's fonts stand in.",
+    "text": "Inter",
+    "display": "Newsreader"
+  },
+  "size": {
+    "$comment": "From the web's classes: labels text-xs, body text-sm and the 15px field, section body 17px, card titles text-xl, section titles text-3xl, page titles text-4xl.",
+    "label": 12,
+    "bodySmall": 14,
+    "body": 15,
+    "bodyLarge": 17,
+    "title": 20,
+    "heading": 30,
+    "page": 36
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "layout": {
+    "$comment": "Two-pane from 840, 44 touch targets, and the web's one reading column for every member surface (--col: 720px).",
+    "wide": 840,
+    "target": 44,
+    "readingColumn": 720
+  },
+  "motion": {
+    "$comment": "Fast for small state changes; settle is how content arrives (the web's .settle, 0.5 s). Reduced motion collapses both.",
+    "fastMs": 150,
+    "settleMs": 500
+  },
+  "status": {
+    "$comment": "Wellness has no status colours: soft counts only, nothing is scored or flagged (PORTAL_REBUILD.md)."
+  }
+}

@@ -1,0 +1,96 @@
+import 'package:dutiva_design/wellness.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'tokens_test.dart' show contrast;
+
+/// Pairs below the floor in the web's own palette, measured 2026-11-10. The
+/// colours are the Wellness web's (src/index.css); fix them there first,
+/// then here, and remove the pair. A new gap, or this one fixed, fails.
+const knownGaps = {
+  'light: accent on surface2', // 4.24:1
+  'light: clay on surface2', // 4.36:1
+};
+
+void main() {
+  final gaps = <String>{};
+  tearDownAll(() => expect(gaps, knownGaps, reason: 'contrast gaps changed'));
+
+  // The floor the Wellness web states in src/index.css: text, accent and
+  // clay at 4.5:1 on the page and every surface; control edges at 3:1.
+  for (final (name, t) in [('dark', WellnessTokens.dark), ('light', WellnessTokens.light)]) {
+    group('$name theme', () {
+      final rungs = {'bg': t.bg, 'surface': t.surface, 'surface2': t.surface2, 'field': t.field};
+
+      test('text, accent and clay hold 4.5:1 on every rung', () {
+        final inks = {
+          'text': t.text,
+          'text2': t.text2,
+          'text3': t.text3,
+          'accent': t.accent,
+          'accentStrong': t.accentStrong,
+          'clay': t.clay,
+        };
+        for (final MapEntry(key: ink, value: fg) in inks.entries) {
+          for (final MapEntry(key: rung, value: bg) in rungs.entries) {
+            final pair = '$name: $ink on $rung';
+            if (contrast(fg, bg) < 4.5) gaps.add(pair);
+            if (!knownGaps.contains(pair)) {
+              expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: pair);
+            }
+          }
+        }
+      });
+
+      test('text holds 4.5:1 on the soft washes', () {
+        for (final (wash, bg) in [('accentSoft', t.accentSoft), ('claySoft', t.claySoft)]) {
+          expect(contrast(t.text, bg), greaterThanOrEqualTo(4.5), reason: 'text on $wash');
+        }
+      });
+
+      test('control edges hold 3:1 on the page and the fields', () {
+        for (final (rung, bg) in [('bg', t.bg), ('surface', t.surface), ('field', t.field)]) {
+          expect(
+            contrast(t.borderStrong, bg),
+            greaterThanOrEqualTo(3),
+            reason: 'borderStrong on $rung',
+          );
+        }
+      });
+
+      test('a filled button\'s label holds 4.5:1, resting and pressed', () {
+        expect(contrast(t.accentFg, t.accent), greaterThanOrEqualTo(4.5), reason: 'on accent');
+        expect(
+          contrast(t.accentFg, t.accentStrong),
+          greaterThanOrEqualTo(4.5),
+          reason: 'on accentStrong',
+        );
+      });
+    });
+  }
+
+  test('Wellness is rounder than Invest, and arrives slowly', () {
+    expect(WellnessRadii.control, 16);
+    expect(WellnessRadii.panel, 24);
+    expect(WellnessRadii.sheet, 32);
+    expect(WellnessMotion.fast.inMilliseconds, lessThanOrEqualTo(150));
+    expect(WellnessMotion.settle.inMilliseconds, 500);
+    expect(wellnessReadingColumn, 720);
+  });
+
+  testWidgets('the tokens ride the theme as an extension', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: ThemeData(extensions: const [WellnessTokens.light]),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    expect(WellnessTokens.of(context), WellnessTokens.light);
+  });
+}

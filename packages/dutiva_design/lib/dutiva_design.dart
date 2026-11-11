@@ -1,7 +1,8 @@
-/// Dutiva design system: semantic tokens and the two designed themes.
+/// Dutiva design system: Invest's semantic tokens and its two designed
+/// themes. Wellness's tokens are in `wellness.dart`.
 ///
 /// The tokens are generated from `tokens/invest.json` (the one source every
-/// client shares) into `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart`
+/// Invest client shares) into `src/tokens.g.dart`: run `dart run tool/gen_tokens.dart`
 /// after changing them. Screens read colours through [DutivaTokens.of] by
 /// meaning (`panel`, `text2`, `neg`), never as literals, and never branch on
 /// the theme. Dark is the signature; light is a designed peer.

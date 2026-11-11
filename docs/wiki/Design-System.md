@@ -5,17 +5,17 @@ every Dutiva client (`packages/dutiva_design`).
 
 ## One token source, every client
 
-The tokens live in one file, `packages/dutiva_design/tokens/invest.json`
+Each product's tokens live in one file in `packages/dutiva_design/tokens/`
 (ADR-0001, section 6). `tool/gen_tokens.dart` writes each client's
 constants from it:
 
-| Output | For |
-|---|---|
-| `packages/dutiva_design/lib/src/tokens.g.dart` | The Flutter apps |
-| `packages/dutiva_design/native/kotlin/ca/dutiva/design/DutivaTokens.kt` | Compose clients: Wear OS now, Android XR later |
+| Source | Flutter | Compose (Wear OS now, Android XR later) |
+|---|---|---|
+| `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` |
+| `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it |
 
 ```bash
-dart run tool/gen_tokens.dart           # after editing tokens/invest.json
+dart run tool/gen_tokens.dart           # after editing a token file
 dart run tool/gen_tokens.dart --check   # fails if a generated file is stale
 ```
 
@@ -23,11 +23,10 @@ Never edit a generated file. Swift output will be added when the first
 Swift client (watchOS, visionOS) exists, so it can be compiled where it
 is used.
 
-The values are Invest's: its `docs/BRAND.md` is the spec and its
-`src/styles/tokens.css` the web implementation. The brand calls the
+The rest of this page is Invest's: its `docs/BRAND.md` is the spec and
+its `src/styles/tokens.css` the web implementation. The brand calls the
 look "obsidian terminal": a dark, quiet instrument console where the
-numbers are what glow. Wellness has its own palette and gets its own
-token file when `apps/wellness` starts.
+numbers are what glow. Wellness's are [below](#wellness).
 
 ## Rules
 
@@ -203,3 +202,42 @@ You ([Invest app](Invest-App.md#you)).
 The Wear OS client builds its Wear Material 3 colour scheme from
 `DutivaTokens.dark` in the generated Kotlin. Watch faces are dark, so
 the watch uses the signature theme only ([Wear OS](Wear-OS.md)).
+
+## Wellness
+
+`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`,
+ported from the Wellness repo's `src/index.css` (commit `995b633`). The
+web calls it "calm & organic": warm cream, sage and clay in light, deep
+moss in dark. Its colour roles are its own, not Invest's:
+
+| Token | Use | Dark | Light |
+|---|---|---|---|
+| `bg` | The page | `#141A13` | `#F6F3EA` |
+| `surface` | Cards, sheets | `#1D251B` | `#FFFDF7` |
+| `surface2` | Sunken areas | `#10160E` | `#ECE7D7` |
+| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#2A3328`, `#59624F`, `#616854` |
+| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#E0D9C4`, `#958C6E` |
+| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#56744F`, `#4A6647` |
+| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#F8F6EE`, `#E4EBDB` |
+| `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#9A5A3A`, `#F0DFD0` |
+| `field` | Input fill | `#1D251B` | `#FFFDF7` |
+| `glow1`-`glow3` | The ambient light behind member surfaces | | |
+
+- **No status colours.** Soft counts only: nothing is scored or flagged.
+- **Rounder than Invest,** as the web already is: fields 16, cards 24,
+  the largest surfaces 32, buttons and chips pills.
+- **Two faces:** Inter for chrome and prose, Newsreader for page and card
+  titles (`WellnessFonts.display`); neither bundled yet.
+- **Type** runs from 12 (labels) through 15 (body) and 17 (reading) to
+  20, 30 and 36 for card, section and page titles.
+- **Motion:** 150 ms for small changes; content settles in over 500 ms.
+- **One reading column,** 720 (`wellnessReadingColumn`).
+- **Contrast** (`test/wellness_tokens_test.dart`, both themes): text,
+  accent and clay at 4.5:1 on the page, surfaces and fields; control
+  edges at 3:1; button labels at 4.5:1 resting and pressed. Two light
+  pairs fall short in the web's own palette and are pinned as known
+  gaps: `accent` on `surface2` (4.24:1) and `clay` on `surface2`
+  (4.36:1). Fix them in the web's `index.css` first, then here.
+- **Not ported yet:** the time-of-day atmospheres (morning, afternoon,
+  evening, night glows) and a Wellness theme builder; both come with
+  `apps/wellness`.

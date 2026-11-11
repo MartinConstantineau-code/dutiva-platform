@@ -11,8 +11,8 @@ languages that use them.
 | `dutiva-core` | 52 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 32 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
-| `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
-| `dutiva_l10n` | 14 tests (`test/invest_test.dart`, `test/format_test.dart`) | The ported catalogue and the formatters |
+| `dutiva_design` | 20 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`) | Both products' generated tokens, and Invest's theme |
+| `dutiva_l10n` | 21 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/format_test.dart`) | Both ported catalogues and the formatters |
 | Kotlin bindings | 6 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
 | Swift bindings | 6 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
@@ -146,12 +146,18 @@ ported catalogue.
   labels on fills 4.5:1), checks the maths against the two ratios
   `BRAND.md` publishes, and checks the status map, the native rounded
   corners, motion at most 150 ms, and that the theme carries the tokens.
+  For Wellness it measures the floor the web states (text, accent and
+  clay 4.5:1 on every surface, edges 3:1, button labels 4.5:1) in both
+  themes, with the two known light gaps pinned exactly.
 - **`dutiva_l10n`**:
   - every ported pair has both languages and the same placeholders;
-  - all 127 common strings pass the vocabulary, and the error table's
-    known web violations are listed exactly;
+  - all 127 common strings and every error message pass Invest's
+    vocabulary;
   - the disclaimer carries the phrases Invest's `FACTS.md` requires;
   - server and GoTrue codes map to sentences;
+  - Wellness's 61 strings avoid the copy rule's banned words (the two
+    standing notices aside), keep the notices' hedges in both languages,
+    and use the typographic apostrophe in French;
   - plurals work;
   - money is never a bare `$` in either language, and exact decimals
     are never rounded.

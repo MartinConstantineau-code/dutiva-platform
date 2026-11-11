@@ -568,9 +568,9 @@ headset builds (need macOS), a live sync against the Invest project
 4. [x] Port the design tokens and the en/fr catalogues into
        `dutiva_design` and `dutiva_l10n` (2026-11-10, for Invest: tokens
        in one JSON source generating Dart and Kotlin; the shared common,
-       status, error and vocabulary catalogues. Wellness follows with
-       `apps/wellness`; see the wiki's Design system and
-       Internationalization pages).
+       status, error and vocabulary catalogues; for Wellness, its own
+       token file and its shared catalogue, the same day. See the wiki's
+       Design system and Internationalization pages).
 5. [ ] Add APNs/FCM to `portal-notify` alongside web push.
 6. [ ] AI gateway: add spend caps and per-route cost telemetry; add a
        `routingPrefs` entry and test for each new aggregator before its

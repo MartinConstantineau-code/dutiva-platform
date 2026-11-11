@@ -18,7 +18,8 @@ Canadian French (`packages/dutiva_l10n`).
   defined, and needs review before release.
 - **Follow the product's vocabulary.** Invest retires some words from
   what a holder reads ("book" becomes "portfolio", "thesis" becomes "why
-  I own it"). A test enforces it.
+  I own it"); Wellness never uses clinical, surveillance or scorekeeping
+  words ("symptoms", "monitor", "streaks"). Tests enforce both.
 - **Each product's fact sheet governs its claims** (`docs/FACTS.md` in
   Invest, `docs/CANONICAL_FACTS.md` in Wellness).
 - **No emoji** in any string.
@@ -69,6 +70,32 @@ error and warning tables (`ERROR_MESSAGES`, `WARNING_MESSAGES`) for its
 test, and the native test fails on any retired word. The codes keep
 their internal names (`thesis_not_found`); only the text a member reads
 follows the vocabulary.
+
+## Wellness's catalogue (`package:dutiva_l10n/wellness.dart`)
+
+Ported from the Wellness web app (Wellness repo, commit `995b633`),
+the strings a first native Wellness screen needs. Each entry names its
+web key beside it.
+
+| Part | From the web's | What it holds |
+|---|---|---|
+| `WellnessCommon` (41) | `landing.ts` (`brand_name`, `disclaimer`), `portal.ts` | The brand, the standing disclaimer, Mira's 9-8-8 notice, invite-only sign-in, the shell, loading and failure, You's basics |
+| `WellnessMemoryText` (20) | `portal.ts` | Mira's "Remember this" proposal, her drawer's memories, You's "What Mira knows" |
+| `wellnessBannedTerms`, `wellnessBannedIn(text)` | `supabase/functions/_shared/guide.ts`, `BANNED_TERMS` | The copy rule's words (clinical, surveillance and scorekeeping framing), in both languages |
+| `wellnessSignInError(code, verifying:)` | (native) | A GoTrue `error_code` as one of the web's sign-in sentences |
+
+- **All of it is self-authored French.** The web marks its own French
+  `[FR self-authored — no design handoff]`, so nothing here is approved
+  French yet.
+- **The copy rule reaches further here.** The web applies `BANNED_TERMS`
+  to the field guide's strings; the native test applies it to every
+  Wellness string except the two standing notices, which name what the
+  product is not ("not ... treatment", "not a therapist").
+- **The notices keep their hedges in both languages:** a test pins
+  "self-tracking", "does not provide", "not a crisis service", "not a
+  therapist" and 9-8-8 against their French.
+- Screen catalogues (today, the guide, the community, practices) move
+  over with their screens.
 
 ## Locale resolution
 
