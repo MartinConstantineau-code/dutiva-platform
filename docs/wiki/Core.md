@@ -76,6 +76,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `edit_guide_line(id, body, kind)` | Changes the words and kind; new words re-affirm the line. | `InvalidGuide` |
 | `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |
 | `remove_guide_line(id)` | Archives the line (never a hard delete). | `InvalidGuide` |
+| `set_guide_line_link(id, link_type, link_ref)` | Points a line at one thing (`practice`, `exercise`, `path`, `read`, `habit`, `record`, with its id or slug), or at nothing when both are `None`. Synced with the line. | `InvalidGuide` (half a link, an unknown kind, a line that is gone) |
+| `pair_guide_line(id, sign_id)` | Pairs a move in s5 with the sign it answers, or unpairs it. | `InvalidGuide` (not a live move and a live sign in s5) |
 | `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
 | `mira_greeting(lang)` | Mira's one-line greeting for the member arriving, or `None` (the app's own line then). Asked each time Today opens; nothing stored. | `InvalidMessage`, the online errors |
 | `keep_mira_exercise(message_id, index)` | Starts an exercise Mira suggested (a run `proposed_by: mira`) on the member's yes; the run and the exercise. | `InvalidMessage` |
@@ -295,11 +297,22 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **Removing archives** a line, as the web does. New words re-affirm it;
   a line not affirmed for 120 days asks "Still true?".
 - **Nothing is ever complete, due or missed.** There is no progress.
+- **Links:** a line may point at one thing, a pause, an exercise, a
+  path, a read, a habit or a record item: both a kind and a reference,
+  or neither (half a link from the server reads as none). The app opens
+  what it can show; habits and record items are the web's for now.
+- **Sign pairs:** in s5 a move may answer one sign. A pair to a sign that
+  was removed reads as unpaired; the server sets it to null when the sign
+  goes.
+- **FG5** (`guide::suggest_link`, both bindings: `guide_suggest_link`):
+  while a move is written, an exercise whose title it names (four letters
+  or more, accents folded), else a pause it names ("breathe",
+  "ground", "soften", in English or French). Habits come first on the
+  web and are not native yet.
 - **Sync:** lines and section switches are queued by revision, like
-  check-ins, and sent as upserts that write only the columns the app
-  edits, so a link or a pair set on the web stays. A refusal is kept.
-  The pull takes every live line and switch; what the device holds
-  stays.
+  check-ins, and sent as upserts with the line's link and pair. A refusal
+  is kept. The pull takes every live line, with its link and pair, and
+  every switch; what the device holds stays.
 - **The day's mode** (`set_day_mode`, in `checkin.rs`) goes out on its
   own queue (`mode_revision`): only `day` and `day_mode`, never the day's
   words, as the web's `setDayMode`. A mode alone is a check-in. Clearing

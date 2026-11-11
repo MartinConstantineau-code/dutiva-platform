@@ -1011,6 +1011,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func notes() throws  -> NotesInbox
     
     /**
+     * Pairs a move in s5 with the sign it answers, or unpairs it.
+     *
+     * # Errors
+     * `InvalidGuide` unless a live move and a live sign in s5.
+     */
+    func pairGuideLine(id: String, signId: String?) throws 
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -1147,6 +1155,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidCheckin`.
      */
     func setDayMode(day: String, mode: String?) throws  -> Checkin
+    
+    /**
+     * Points a line at one thing, or at nothing when both are `None`.
+     *
+     * # Errors
+     * `InvalidGuide` for half a link, an unknown kind or a line that is gone.
+     */
+    func setGuideLineLink(id: String, linkType: String?, linkRef: String?) throws 
     
     /**
      * Lets Mira read a section, or stops her (never `s6`).
@@ -2235,6 +2251,22 @@ open func notes()throws  -> NotesInbox  {
 }
     
     /**
+     * Pairs a move in s5 with the sign it answers, or unpairs it.
+     *
+     * # Errors
+     * `InvalidGuide` unless a live move and a live sign in s5.
+     */
+open func pairGuideLine(id: String, signId: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(signId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -2518,6 +2550,23 @@ open func setDayMode(day: String, mode: String?)throws  -> Checkin  {
         FfiConverterOptionString.lower(mode),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Points a line at one thing, or at nothing when both are `None`.
+     *
+     * # Errors
+     * `InvalidGuide` for half a link, an unknown kind or a line that is gone.
+     */
+open func setGuideLineLink(id: String, linkType: String?, linkRef: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(linkType),
+        FfiConverterOptionString.lower(linkRef),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -4634,6 +4683,16 @@ public struct GuideLine: Equatable, Hashable {
      */
     public var stillTrueDue: Bool
     public var pendingSync: Bool
+    /**
+     * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
+     * `record`), with `link_ref`.
+     */
+    public var linkType: String?
+    public var linkRef: String?
+    /**
+     * For a move in s5: the sign it answers.
+     */
+    public var pairId: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -4652,7 +4711,14 @@ public struct GuideLine: Equatable, Hashable {
          */source: String, 
         /**
          * Not affirmed for 120 days: ask "Still true?".
-         */stillTrueDue: Bool, pendingSync: Bool) {
+         */stillTrueDue: Bool, pendingSync: Bool, 
+        /**
+         * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
+         * `record`), with `link_ref`.
+         */linkType: String?, linkRef: String?, 
+        /**
+         * For a move in s5: the sign it answers.
+         */pairId: String?) {
         self.id = id
         self.section = section
         self.kind = kind
@@ -4661,6 +4727,9 @@ public struct GuideLine: Equatable, Hashable {
         self.source = source
         self.stillTrueDue = stillTrueDue
         self.pendingSync = pendingSync
+        self.linkType = linkType
+        self.linkRef = linkRef
+        self.pairId = pairId
     }
 
     
@@ -4686,7 +4755,10 @@ public struct FfiConverterTypeGuideLine: FfiConverterRustBuffer {
                 mode: FfiConverterOptionString.read(from: &buf), 
                 source: FfiConverterString.read(from: &buf), 
                 stillTrueDue: FfiConverterBool.read(from: &buf), 
-                pendingSync: FfiConverterBool.read(from: &buf)
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                linkType: FfiConverterOptionString.read(from: &buf), 
+                linkRef: FfiConverterOptionString.read(from: &buf), 
+                pairId: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -4699,6 +4771,9 @@ public struct FfiConverterTypeGuideLine: FfiConverterRustBuffer {
         FfiConverterString.write(value.source, into: &buf)
         FfiConverterBool.write(value.stillTrueDue, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.linkType, into: &buf)
+        FfiConverterOptionString.write(value.linkRef, into: &buf)
+        FfiConverterOptionString.write(value.pairId, into: &buf)
     }
 }
 
@@ -5012,6 +5087,73 @@ public func FfiConverterTypeLibraryRead_lift(_ buf: RustBuffer) throws -> Librar
 #endif
 public func FfiConverterTypeLibraryRead_lower(_ value: LibraryRead) -> RustBuffer {
     return FfiConverterTypeLibraryRead.lower(value)
+}
+
+
+/**
+ * FG5's suggestion for a guide line being written.
+ */
+public struct LinkCandidate: Equatable, Hashable {
+    /**
+     * `exercise` or `practice`.
+     */
+    public var linkType: String
+    public var linkRef: String
+    public var label: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `exercise` or `practice`.
+         */linkType: String, linkRef: String, label: String) {
+        self.linkType = linkType
+        self.linkRef = linkRef
+        self.label = label
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LinkCandidate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLinkCandidate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LinkCandidate {
+        return
+            try LinkCandidate(
+                linkType: FfiConverterString.read(from: &buf), 
+                linkRef: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LinkCandidate, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.linkType, into: &buf)
+        FfiConverterString.write(value.linkRef, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkCandidate_lift(_ buf: RustBuffer) throws -> LinkCandidate {
+    return try FfiConverterTypeLinkCandidate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLinkCandidate_lower(_ value: LinkCandidate) -> RustBuffer {
+    return FfiConverterTypeLinkCandidate.lower(value)
 }
 
 
@@ -7071,6 +7213,30 @@ fileprivate struct FfiConverterOptionTypeCommunitySpace: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeLinkCandidate: FfiConverterRustBuffer {
+    typealias SwiftType = LinkCandidate?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLinkCandidate.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLinkCandidate.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceUInt32: FfiConverterRustBuffer {
     typealias SwiftType = [UInt32]
 
@@ -7800,6 +7966,20 @@ public func guideSectionKinds(section: String) -> [String]  {
     )
 })
 }
+/**
+ * What a move names that it could link to: an exercise by its title
+ * (`exercise_slugs` and `exercise_titles` side by side), else a pause.
+ */
+public func guideSuggestLink(body: String, exerciseSlugs: [String], exerciseTitles: [String]) -> LinkCandidate?  {
+    return try!  FfiConverterOptionTypeLinkCandidate.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_guide_suggest_link(
+        FfiConverterString.lower(body),
+        FfiConverterSequenceString.lower(exerciseSlugs),
+        FfiConverterSequenceString.lower(exerciseTitles),uniffiCallStatus
+    )
+})
+}
 
 private enum InitializationResult {
     case ok
@@ -7823,6 +8003,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() != 65079) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 30901) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
@@ -7978,6 +8161,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() != 13149) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line() != 45955) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_paths() != 19773) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -8027,6 +8213,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() != 9741) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link() != 491) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared() != 35137) {

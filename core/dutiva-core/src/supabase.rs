@@ -522,6 +522,7 @@ impl Remote for Supabase {
                 "mode": l.mode, "sort_order": l.sort_order, "source": l.source,
                 "affirmed_at": l.affirmed_at, "created_at": l.created_at,
                 "updated_at": l.updated_at, "archived_at": l.archived_at,
+                "link_type": l.link_type, "link_ref": l.link_ref, "pair_id": l.pair_id,
             }),
             Some("resolution=merge-duplicates,return=minimal"),
         )?;
@@ -561,7 +562,8 @@ impl Remote for Supabase {
     )> {
         let lines = self.get(
             "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
-             affirmed_at,created_at,updated_at&archived_at=is.null&order=sort_order,created_at",
+             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id\
+             &archived_at=is.null&order=sort_order,created_at",
             access_token,
         )?;
         let sections = self.get(

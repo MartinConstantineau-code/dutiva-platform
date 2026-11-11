@@ -318,6 +318,12 @@ pub struct GuideLine {
     /// Not affirmed for 120 days: ask "Still true?".
     pub still_true_due: bool,
     pub pending_sync: bool,
+    /// What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
+    /// `record`), with `link_ref`.
+    pub link_type: Option<String>,
+    pub link_ref: Option<String>,
+    /// For a move in s5: the sign it answers.
+    pub pair_id: Option<String>,
 }
 
 /// The field guide: every live line in order, and the sections Mira may
@@ -342,6 +348,9 @@ fn guide_view(g: dutiva_core::GuideView) -> Guide {
                 source: l.source,
                 still_true_due: l.still_true_due,
                 pending_sync: l.pending_sync,
+                link_type: l.link_type,
+                link_ref: l.link_ref,
+                pair_id: l.pair_id,
             })
             .collect(),
         shared: g.shared,
@@ -1587,6 +1596,23 @@ impl DutivaCore {
         Ok(self.0.affirm_guide_line(&id)?)
     }
 
+    /// Points a line at one thing, or at nothing when both are `None`.
+    pub fn set_guide_line_link(
+        &self,
+        id: String,
+        link_type: Option<String>,
+        link_ref: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .set_guide_line_link(&id, link_type.as_deref(), link_ref.as_deref())?)
+    }
+
+    /// Pairs a move in s5 with the sign it answers, or unpairs it.
+    pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
+        Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
+    }
+
     /// Removes a line (archived).
     pub fn remove_guide_line(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.remove_guide_line(&id)?)
@@ -1788,4 +1814,30 @@ pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
         kinder: g.kinder,
         names_label: g.names_label,
     }
+}
+
+/// FG5's suggestion for a guide line being written.
+#[derive(Debug, Clone)]
+pub struct LinkCandidate {
+    /// `exercise` or `practice`.
+    pub link_type: String,
+    pub link_ref: String,
+    pub label: String,
+}
+
+/// What a move names that it could link to: an exercise by its title
+/// (`exercise_slugs` and `exercise_titles` side by side), else a pause.
+#[frb(sync)]
+#[must_use]
+pub fn guide_suggest_link(
+    body: String,
+    exercise_slugs: Vec<String>,
+    exercise_titles: Vec<String>,
+) -> Option<LinkCandidate> {
+    let ex: Vec<(String, String)> = exercise_slugs.into_iter().zip(exercise_titles).collect();
+    dutiva_core::guide::suggest_link(&body, &ex).map(|c| LinkCandidate {
+        link_type: c.link_type,
+        link_ref: c.link_ref,
+        label: c.label,
+    })
 }

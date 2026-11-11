@@ -725,6 +725,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(
@@ -827,6 +829,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url(
@@ -860,6 +864,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared(
     ): Int
@@ -1045,6 +1051,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,`signId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_paths(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(`ptr`: Long,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1079,6 +1087,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(`ptr`: Long,`day`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(`ptr`: Long,`id`: RustBuffer.ByValue,`linkType`: RustBuffer.ByValue,`linkRef`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_section_shared(`ptr`: Long,`section`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1136,6 +1146,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_section_kinds(`section`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun ffi_dutiva_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1263,6 +1275,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() and 0xFFFF) != 65079) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 30901) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
@@ -1418,6 +1433,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() and 0xFFFF) != 13149) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line() and 0xFFFF) != 45955) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_paths() and 0xFFFF) != 19773) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1467,6 +1485,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() and 0xFFFF) != 9741) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link() and 0xFFFF) != 491) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared() and 0xFFFF) != 35137) {
@@ -2394,6 +2415,14 @@ public interface DutivaCoreInterface {
     fun `notes`(): NotesInbox
     
     /**
+     * Pairs a move in s5 with the sign it answers, or unpairs it.
+     *
+     * # Errors
+     * `InvalidGuide` unless a live move and a live sign in s5.
+     */
+    fun `pairGuideLine`(`id`: kotlin.String, `signId`: kotlin.String?)
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -2530,6 +2559,14 @@ public interface DutivaCoreInterface {
      * `InvalidCheckin`.
      */
     fun `setDayMode`(`day`: kotlin.String, `mode`: kotlin.String?): Checkin
+    
+    /**
+     * Points a line at one thing, or at nothing when both are `None`.
+     *
+     * # Errors
+     * `InvalidGuide` for half a link, an unknown kind or a line that is gone.
+     */
+    fun `setGuideLineLink`(`id`: kotlin.String, `linkType`: kotlin.String?, `linkRef`: kotlin.String?)
     
     /**
      * Lets Mira read a section, or stops her (never `s6`).
@@ -3856,6 +3893,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Pairs a move in s5 with the sign it answers, or unpairs it.
+     *
+     * # Errors
+     * `InvalidGuide` unless a live move and a live sign in s5.
+     */
+    @Throws(DutivaException::class)override fun `pairGuideLine`(`id`: kotlin.String, `signId`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`signId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -4223,6 +4281,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Points a line at one thing, or at nothing when both are `None`.
+     *
+     * # Errors
+     * `InvalidGuide` for half a link, an unknown kind or a line that is gone.
+     */
+    @Throws(DutivaException::class)override fun `setGuideLineLink`(`id`: kotlin.String, `linkType`: kotlin.String?, `linkRef`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`linkType`),
+        FfiConverterOptionalString.lower(`linkRef`),_status)
+}
+    }
+    
     
 
     
@@ -6481,6 +6561,19 @@ data class GuideLine (
     var `stillTrueDue`: kotlin.Boolean
     , 
     var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
+     * `record`), with `link_ref`.
+     */
+    var `linkType`: kotlin.String?
+    , 
+    var `linkRef`: kotlin.String?
+    , 
+    /**
+     * For a move in s5: the sign it answers.
+     */
+    var `pairId`: kotlin.String?
     
 ){
     
@@ -6505,6 +6598,9 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -6516,7 +6612,10 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterOptionalString.allocationSize(value.`mode`) +
             FfiConverterString.allocationSize(value.`source`) +
             FfiConverterBoolean.allocationSize(value.`stillTrueDue`) +
-            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`linkType`) +
+            FfiConverterOptionalString.allocationSize(value.`linkRef`) +
+            FfiConverterOptionalString.allocationSize(value.`pairId`)
     )
 
     override fun write(value: GuideLine, buf: ByteBuffer) {
@@ -6528,6 +6627,9 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterString.write(value.`source`, buf)
             FfiConverterBoolean.write(value.`stillTrueDue`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`linkType`, buf)
+            FfiConverterOptionalString.write(value.`linkRef`, buf)
+            FfiConverterOptionalString.write(value.`pairId`, buf)
     }
 }
 
@@ -6804,6 +6906,55 @@ public object FfiConverterTypeLibraryRead: FfiConverterRustBuffer<LibraryRead> {
             FfiConverterOptionalString.write(value.`theme`, buf)
             FfiConverterOptionalString.write(value.`exerciseSlug`, buf)
             FfiConverterUInt.write(value.`minutes`, buf)
+    }
+}
+
+
+
+/**
+ * FG5's suggestion for a guide line being written.
+ */
+data class LinkCandidate (
+    /**
+     * `exercise` or `practice`.
+     */
+    var `linkType`: kotlin.String
+    , 
+    var `linkRef`: kotlin.String
+    , 
+    var `label`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLinkCandidate: FfiConverterRustBuffer<LinkCandidate> {
+    override fun read(buf: ByteBuffer): LinkCandidate {
+        return LinkCandidate(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LinkCandidate) = (
+            FfiConverterString.allocationSize(value.`linkType`) +
+            FfiConverterString.allocationSize(value.`linkRef`) +
+            FfiConverterString.allocationSize(value.`label`)
+    )
+
+    override fun write(value: LinkCandidate, buf: ByteBuffer) {
+            FfiConverterString.write(value.`linkType`, buf)
+            FfiConverterString.write(value.`linkRef`, buf)
+            FfiConverterString.write(value.`label`, buf)
     }
 }
 
@@ -8624,6 +8775,38 @@ public object FfiConverterOptionalTypeCommunitySpace: FfiConverterRustBuffer<Com
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeLinkCandidate: FfiConverterRustBuffer<LinkCandidate?> {
+    override fun read(buf: ByteBuffer): LinkCandidate? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeLinkCandidate.read(buf)
+    }
+
+    override fun allocationSize(value: LinkCandidate?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeLinkCandidate.allocationSize(value)
+        }
+    }
+
+    override fun write(value: LinkCandidate?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeLinkCandidate.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
     override fun read(buf: ByteBuffer): List<kotlin.UInt> {
         val len = buf.getInt()
@@ -9438,6 +9621,23 @@ public object FfiConverterSequenceTypePathStep: FfiConverterRustBuffer<List<Path
     
         
         FfiConverterString.lower(`section`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * What a move names that it could link to: an exercise by its title
+         * (`exercise_slugs` and `exercise_titles` side by side), else a pause.
+         */ fun `guideSuggestLink`(`body`: kotlin.String, `exerciseSlugs`: List<kotlin.String>, `exerciseTitles`: List<kotlin.String>): LinkCandidate? {
+            return FfiConverterOptionalTypeLinkCandidate.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_guide_suggest_link(
+    
+        
+        FfiConverterString.lower(`body`),
+        FfiConverterSequenceString.lower(`exerciseSlugs`),
+        FfiConverterSequenceString.lower(`exerciseTitles`),_status)
 }
     )
     }

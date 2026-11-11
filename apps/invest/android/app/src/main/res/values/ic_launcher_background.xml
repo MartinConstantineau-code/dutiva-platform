@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The mark's ground, deep green (the web's favicon). -->
+    <color name="ic_launcher_background">#0F2A20</color>
+    <!-- The launch screen: the app's own background, light and dark. -->
+    <color name="launch_background">#F4F6F7</color>
+</resources>

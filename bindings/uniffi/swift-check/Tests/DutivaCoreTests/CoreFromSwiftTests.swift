@@ -94,11 +94,18 @@ import Testing
         let g = guideGentleChecks(body: "I should rest, and I take my meds", kind: "move")
         #expect(g.kinder == "I’d like to rest, and I take my meds")
         #expect(g.namesLabel)
+        let link = guideSuggestLink(body: "Some box breathing", exerciseSlugs: ["box"], exerciseTitles: ["Box breathing"])
+        #expect(link?.linkType == "exercise")
         let wellness = try DutivaCore.wellnessPreview()
         #expect(throws: DutivaError.SignedOut) { try wellness.communityPulse() }
         #expect(throws: DutivaError.SignedOut) { try wellness.miraThreads() }
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
         #expect(try wellness.hideBots() == false)
+        let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
+        let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
+        #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }
+        try wellness.setGuideLineLink(id: note, linkType: "read", linkRef: "sleep-hygiene")
+        #expect(try wellness.guide().lines.first { $0.id == note }?.linkRef == "sleep-hygiene")
         #expect(throws: DutivaError.InvalidPost) { try DutivaCore.preview().communityPulse() }
     }
 

@@ -740,6 +740,9 @@ mod tests {
                     affirmed_at: l.affirmed_at.clone(),
                     created_at: l.created_at.clone(),
                     updated_at: l.updated_at.clone(),
+                    link_type: l.link_type.clone(),
+                    link_ref: l.link_ref.clone(),
+                    pair_id: l.pair_id.clone(),
                 })
                 .collect();
             let sections = self
@@ -2198,5 +2201,43 @@ mod tests {
         assert!(phone.hide_bots().unwrap());
         let _ = phone.set_hide_bots(false);
         assert!(!phone.hide_bots().unwrap());
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn a_link_and_a_pair_go_out_with_the_line_and_keep_their_rules() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let sign = phone
+            .add_guide_line("s5", Some("sign"), "Short with people", None)
+            .unwrap();
+        let mv = phone
+            .add_guide_line("s5", Some("move"), "A slow breath", None)
+            .unwrap();
+        let note = phone.add_guide_line("s1", None, "Mornings", None).unwrap();
+        phone
+            .set_guide_line_link(&mv, Some("practice"), Some("breathe"))
+            .unwrap();
+        phone.pair_guide_line(&mv, Some(&sign)).unwrap();
+        assert!(matches!(
+            phone.pair_guide_line(&note, Some(&sign)),
+            Err(CoreError::InvalidGuide)
+        ));
+        assert!(matches!(
+            phone.pair_guide_line(&mv, Some(&note)),
+            Err(CoreError::InvalidGuide)
+        ));
+        assert!(matches!(
+            phone.set_guide_line_link(&mv, Some("practice"), None),
+            Err(CoreError::InvalidGuide)
+        ));
+        phone.sync().unwrap();
+        let sent = fake.guide_lines.lock().unwrap()[&mv].clone();
+        assert_eq!(sent.link_ref.as_deref(), Some("breathe"));
+        assert_eq!(sent.pair_id.as_deref(), Some(sign.as_str()));
+        // The sign removed: the move reads as unpaired.
+        phone.remove_guide_line(&sign).unwrap();
+        let g = phone.guide().unwrap();
+        assert_eq!(g.lines.iter().find(|l| l.id == mv).unwrap().pair_id, None);
     }
 }

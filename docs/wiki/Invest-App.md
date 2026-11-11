@@ -262,5 +262,11 @@ It is for demos and device checks; nothing persists.
 
 ## Icons and assets
 
-Icons come from `lucide_icons_flutter` only. There is no emoji in the UI
+The launcher icon is the web's favicon, three rising bars in signal green
+on deep green: an adaptive icon with a themed variant, and bitmaps for
+Android 7 and iOS drawn by `tool/brand_icons.py`. The launch screen is
+the app's own background (`void`, `#F4F6F7` and `#06080A`) with the mark,
+on Android 12's system splash, a layer list before, and iOS.
+
+Icons in the UI come from `lucide_icons_flutter` only. There is no emoji in the UI
 or the copy.

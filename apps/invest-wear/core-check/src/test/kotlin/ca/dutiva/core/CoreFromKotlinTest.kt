@@ -116,11 +116,18 @@ class CoreFromKotlinTest {
         val g = guideGentleChecks("I should rest, and I take my meds", "move")
         assertEquals("I’d like to rest, and I take my meds", g.kinder)
         assertTrue(g.namesLabel)
+        val link = guideSuggestLink("Some box breathing", listOf("box"), listOf("Box breathing"))
+        assertEquals("exercise", link?.linkType)
         DutivaCore.wellnessPreview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.communityPulse() }
             assertFailsWith<DutivaException.SignedOut> { core.miraThreads() }
             assertFailsWith<DutivaException.InvalidMessage> { core.miraFeedback("m1", "love") }
             assertFalse(core.hideBots())
+            val sign = core.addGuideLine("s5", "sign", "Short with people", null)
+            val note = core.addGuideLine("s1", null, "Mornings", null)
+            assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }
+            core.setGuideLineLink(note, "read", "sleep-hygiene")
+            assertEquals("sleep-hygiene", core.guide().lines.first { it.id == note }.linkRef)
         }
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.InvalidPost> { core.communityPulse() }

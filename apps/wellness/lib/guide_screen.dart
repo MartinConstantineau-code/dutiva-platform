@@ -17,6 +17,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'guide_links.dart';
 import 'vault.dart';
 
 /// "3 lines across 2 sections", as the web counts them.
@@ -95,6 +96,27 @@ class _SectionCardState extends State<_SectionCard> {
   /// Gentle checks dismissed for this draft; a new draft brings them back.
   final _dismissed = <String>{};
 
+  /// What the guide's lines can link to (loaded once).
+  GuideCatalog? _cat;
+  String? _catLang;
+
+  /// FG5's link, taken for the line being written.
+  LinkCandidate? _link;
+
+  /// In s5, the sign the move being written answers.
+  String? _pairId;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = context.isFrench ? 'fr' : 'en';
+    if (lang == _catLang) return;
+    _catLang = lang;
+    GuideCatalog.of(widget.vault, lang).then((c) {
+      if (mounted) setState(() => _cat = c);
+    });
+  }
+
   String get section => widget.section;
   bool get hardDay => section == 's6';
 
@@ -112,15 +134,24 @@ class _SectionCardState extends State<_SectionCard> {
 
   Future<void> _add() async {
     final body = _body.text;
-    await widget.vault.addGuideLine(
+    final vault = widget.vault;
+    final id = await vault.addGuideLine(
       section,
       body,
       kind: _kind,
       mode: section == 's4' ? _mode : null,
     );
+    if (_link case final l?) await vault.setGuideLineLink(id, l.linkType, l.linkRef);
+    if (section == 's5' && _kind == 'move' && _pairId != null) {
+      await vault.pairGuideLine(id, _pairId);
+    }
     Feel.commit();
     _body.clear();
     _dismissed.clear();
+    setState(() {
+      _link = null;
+      _pairId = null;
+    });
   }
 
   /// The core's gentle checks for the draft, each with what it offers and
@@ -158,6 +189,24 @@ class _SectionCardState extends State<_SectionCard> {
           }),
         ],
       ));
+    }
+    final cat = _cat;
+    if (_kind == 'move' && _link == null && !_dismissed.contains('fg5') && cat != null) {
+      final c = widget.vault.suggestLink(
+        _body.text,
+        [for (final e in cat.exercises) e.slug],
+        [for (final e in cat.exercises) context.isFrench ? e.titleFr : e.titleEn],
+      );
+      if (c != null) {
+        final label = linkLabel(context, cat, c.linkType, c.linkRef) ?? c.label;
+        offers.add((
+          'fg5',
+          [
+            TextSpan(text: '${context.tf(WellnessGuide.fg5, {'label': label})} '),
+            action(WellnessGuide.fg5Link, () => setState(() => _link = c)),
+          ],
+        ));
+      }
     }
     if (g.namesLabel && !_dismissed.contains('fg7')) {
       offers.add(('fg7', [TextSpan(text: context.t(WellnessGuide.fg7))]));
@@ -315,6 +364,44 @@ class _SectionCardState extends State<_SectionCard> {
               ),
             ),
             ..._gentle(context),
+            if (_link case final l?)
+              Padding(
+                padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                child: Text(
+                  '→ ${linkLabel(context, _cat, l.linkType, l.linkRef) ?? l.label}',
+                  key: const ValueKey('draft-link'),
+                  style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
+                ),
+              ),
+            if (section == 's5' && _kind == 'move' && lines.any((l) => l.kind == 'sign'))
+              Row(
+                children: [
+                  Text(context.t(WellnessGuide.pairWhen), style: TextStyle(color: t.text2)),
+                  const SizedBox(width: WellnessSpace.sm),
+                  Expanded(
+                    child: Semantics(
+                      label: context.t(WellnessGuide.pairAria),
+                      child: DropdownButton<String?>(
+                        key: const ValueKey('pair-pick'),
+                        isExpanded: true,
+                        value: _pairId,
+                        items: [
+                          DropdownMenuItem(
+                            value: null,
+                            child: Text(context.t(WellnessGuide.pairNone)),
+                          ),
+                          for (final sign in lines.where((l) => l.kind == 'sign'))
+                            DropdownMenuItem(
+                              value: sign.id,
+                              child: Text(sign.body, overflow: TextOverflow.ellipsis),
+                            ),
+                        ],
+                        onChanged: (v) => setState(() => _pairId = v),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
             const SizedBox(height: WellnessSpace.sm),
             Wrap(
               spacing: WellnessSpace.sm,
@@ -375,8 +462,25 @@ class _SectionCardState extends State<_SectionCard> {
   /// the member's order.
   List<Widget> _lines(BuildContext context, List<GuideLine> lines) {
     final t = WellnessTokens.of(context);
+    Widget item(GuideLine l) => _LineItem(vault: widget.vault, line: l, kinds: _kinds, cat: _cat);
+    if (section == 's5') {
+      // Each sign with the moves that answer it, then the rest.
+      final paired = {for (final l in lines) l.pairId};
+      return [
+        for (final sign in lines.where((l) => l.kind == 'sign' && paired.contains(l.id))) ...[
+          item(sign),
+          for (final m in lines.where((l) => l.pairId == sign.id))
+            Padding(
+              key: ValueKey('paired-${m.id}'),
+              padding: const EdgeInsetsDirectional.only(start: WellnessSpace.lg),
+              child: item(m),
+            ),
+        ],
+        for (final l in lines.where((l) => l.pairId == null && !paired.contains(l.id))) item(l),
+      ];
+    }
     if (section != 's4') {
-      return [for (final l in lines) _LineItem(vault: widget.vault, line: l, kinds: _kinds)];
+      return [for (final l in lines) item(l)];
     }
     return [
       for (final m in ['full', 'steady', 'low'])
@@ -392,18 +496,26 @@ class _SectionCardState extends State<_SectionCard> {
               ),
             ),
           ),
-          for (final l in lines.where((l) => (l.mode ?? 'steady') == m))
-            _LineItem(vault: widget.vault, line: l, kinds: _kinds),
+          for (final l in lines.where((l) => (l.mode ?? 'steady') == m)) item(l),
         ],
     ];
   }
 }
 
 class _LineItem extends StatelessWidget {
-  const _LineItem({required this.vault, required this.line, required this.kinds});
+  const _LineItem({required this.vault, required this.line, required this.kinds, this.cat});
   final Vault vault;
   final GuideLine line;
   final List<String> kinds;
+  final GuideCatalog? cat;
+
+  Future<void> _link(BuildContext context) async {
+    final picked = await pickLink(context, cat, linked: line.linkType != null);
+    if (picked == null) return;
+    final (type, ref) = picked;
+    Feel.selection();
+    await vault.setGuideLineLink(line.id, type.isEmpty ? null : type, ref.isEmpty ? null : ref);
+  }
 
   Future<void> _edit(BuildContext context) async {
     final body = TextEditingController(text: line.body);
@@ -491,6 +603,15 @@ class _LineItem extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(line.body, style: TextStyle(color: t.text, height: 1.55)),
+          if ((line.linkType, line.linkRef) case (final type?, final ref?))
+            if (linkLabel(context, cat, type, ref) case final label?)
+              TextButton.icon(
+                key: ValueKey('open-link-${line.id}'),
+                style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                onPressed: () => openLink(context, vault, cat, type, ref),
+                icon: Icon(LucideIcons.link, size: 14, color: t.accentStrong),
+                label: Text(label),
+              ),
           Wrap(
             spacing: WellnessSpace.xs,
             crossAxisAlignment: WrapCrossAlignment.center,
@@ -516,6 +637,11 @@ class _LineItem extends StatelessWidget {
               TextButton(
                 onPressed: () => _edit(context),
                 child: Text(context.t(WellnessGuide.edit)),
+              ),
+              TextButton(
+                key: ValueKey('link-${line.id}'),
+                onPressed: () => _link(context),
+                child: Text(context.t(WellnessGuide.fg5Link)),
               ),
               TextButton(
                 onPressed: () => _remove(context),

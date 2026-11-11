@@ -85,7 +85,10 @@ code generator.
   pinned to the same version, because they must match.
 - **`cargokit/`** builds the Rust crate during `flutter build`: Gradle on
   Android, CMake on Linux, a CocoaPods script phase on iOS. It is
-  vendored from upstream cargokit.
+  vendored from upstream cargokit, with one change of ours:
+  `run_build_tool.cmd` exits with the build tool's code (upstream ended
+  on an `If` and returned 0), so on Windows a failed Rust build fails
+  the Android build instead of packaging the last library it had.
 - **Use:** the app calls `RustLib.init()` once at start, then
   `DutivaCore.open(...)` or `DutivaCore.preview()`. Every call runs off
   the UI thread and returns a `Future`.

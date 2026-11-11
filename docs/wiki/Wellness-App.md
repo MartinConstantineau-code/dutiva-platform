@@ -231,9 +231,25 @@ from You:
   FG7): a long line can become a note, grading words get one kinder
   wording to take, a diagnosis or medicine is pointed to the record.
   Each has "Keep as is"; none blocks adding the line.
-- Not native yet: earlier versions, links and sign pairs, provider
-  notes, small versions of habits (and so FG3 and FG5), and markers (off
-  on the web too).
+- **Links:** any line can point at a pause, an exercise, a path or a
+  read ("Link"), and opens it in one tap. While a move is written, FG5
+  offers the exercise or pause it names; the link goes with the line
+  when it is added.
+- **Sign pairs (s5):** a move can answer a sign ("When …"); the section
+  shows each sign with the moves under it, then the rest.
+- Not native yet: earlier versions, provider notes, habits and their
+  small versions (so FG3, and opening a link to a habit or a record
+  item), and markers (off on the web too).
+
+## Icon and launch screen
+
+The launcher icon is the web's favicon, a leaf with its stem and veins
+on sage: an adaptive icon (`mipmap-anydpi-v26`, vector foreground) with a
+themed variant for Android 13's tinted icons, and bitmaps for Android 7
+and iOS drawn by `tool/brand_icons.py`. The launch screen is the app's
+own background (`#F6F3EA`, dark `#141A13`) with the mark: the system
+splash on Android 12 and later, a layer list before, a storyboard colour
+asset on iOS. Seen on the Android 17 emulator.
 
 ## Running it
 
@@ -259,7 +275,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 63 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 65 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

@@ -32,7 +32,7 @@ void main() {
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
     expect(files['mira'], hasLength(38)); // portal.ts, Mira's conversation
-    expect(files['guide'], hasLength(103)); // guide.ts (starters included) and footer_care
+    expect(files['guide'], hasLength(114)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],
       hasLength(117),

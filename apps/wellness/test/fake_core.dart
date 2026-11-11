@@ -364,6 +364,60 @@ class FakeCore implements CorePort {
   @override
   Future<Guide> guide() async => Guide(lines: List.of(guideLines), shared: guideShared.toList());
 
+  /// A stand-in for the core's link suggestion: a pause named, or an
+  /// exercise's title.
+  @override
+  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles) {
+    final b = body.toLowerCase();
+    for (var i = 0; i < slugs.length; i++) {
+      if (b.contains(titles[i].toLowerCase())) {
+        return LinkCandidate(linkType: 'exercise', linkRef: slugs[i], label: titles[i]);
+      }
+    }
+    if (b.contains('breath')) {
+      return const LinkCandidate(linkType: 'practice', linkRef: 'breathe', label: 'breathe');
+    }
+    return null;
+  }
+
+  @override
+  Future<void> setGuideLineLink(String id, String? linkType, String? linkRef) async {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    final l = guideLines[i];
+    guideLines[i] = GuideLine(
+      id: l.id,
+      section: l.section,
+      kind: l.kind,
+      body: l.body,
+      mode: l.mode,
+      source: l.source,
+      stillTrueDue: l.stillTrueDue,
+      pendingSync: true,
+      linkType: linkType,
+      linkRef: linkRef,
+      pairId: l.pairId,
+    );
+  }
+
+  @override
+  Future<void> pairGuideLine(String id, String? signId) async {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    final l = guideLines[i];
+    guideLines[i] = GuideLine(
+      id: l.id,
+      section: l.section,
+      kind: l.kind,
+      body: l.body,
+      mode: l.mode,
+      source: l.source,
+      stillTrueDue: l.stillTrueDue,
+      pendingSync: true,
+      linkType: l.linkType,
+      linkRef: l.linkRef,
+      pairId: signId,
+    );
+  }
+
   /// A stand-in for the core's gentle checks: the shape, not every word.
   @override
   GentleChecks guideGentleChecks(String body, String kind) {

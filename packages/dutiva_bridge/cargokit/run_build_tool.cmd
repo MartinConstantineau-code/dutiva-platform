@@ -82,10 +82,17 @@ if not exist "%PRECOMPILED%" (
 )
 
 "%DART%" "%PRECOMPILED%" %*
+SET CARGOKIT_EXIT=%ERRORLEVEL%
 
 REM 253 means invalid snapshot version.
-If %ERRORLEVEL% equ 253 (
+If %CARGOKIT_EXIT% equ 253 (
     "%DART%" pub get --no-precompile
     "%DART%" compile kernel bin/build_tool_runner.dart
     "%DART%" "%PRECOMPILED%" %*
+    SET CARGOKIT_EXIT=!ERRORLEVEL!
 )
+
+REM Dutiva: pass the build tool's result on. Without this the script ended
+REM on the `If` above and returned 0, so Gradle packaged the last library
+REM it had even when the Rust build failed.
+exit /b %CARGOKIT_EXIT%

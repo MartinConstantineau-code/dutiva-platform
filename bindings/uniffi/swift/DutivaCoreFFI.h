@@ -562,6 +562,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(uint64_t ptr, R
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_notes(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
+void uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(uint64_t ptr, RustBuffer id, RustBuffer sign_id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PATHS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PATHS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_paths(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -645,6 +650,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(uint64_t ptr, Rus
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_DAY_MODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_DAY_MODE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(uint64_t ptr, RustBuffer day, RustBuffer mode, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(uint64_t ptr, RustBuffer id, RustBuffer link_type, RustBuffer link_ref, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_GUIDE_SECTION_SHARED
@@ -791,6 +801,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(RustBuffer body, Rus
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_SECTION_KINDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_SECTION_KINDS
 RustBuffer uniffi_dutiva_uniffi_fn_func_guide_section_kinds(RustBuffer section, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_SUGGEST_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_SUGGEST_LINK
+RustBuffer uniffi_dutiva_uniffi_fn_func_guide_suggest_link(RustBuffer body, RustBuffer exercise_slugs, RustBuffer exercise_titles, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_DUTIVA_UNIFFI_RUSTBUFFER_ALLOC
@@ -1068,6 +1083,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SECTION_KINDS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SECTION_KINDS
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
+uint16_t uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(void
     
 );
 #endif
@@ -1377,6 +1398,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PATHS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PATHS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(void
@@ -1476,6 +1503,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_DAY_MODE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_DAY_MODE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_GUIDE_LINE_LINK
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link(void
     
 );
 #endif

@@ -151,6 +151,14 @@ class Vault extends ChangeNotifier {
       _change(() => _core.editGuideLine(id, body, kind));
   Future<void> affirmGuideLine(String id) => _change(() => _core.affirmGuideLine(id));
   Future<void> removeGuideLine(String id) => _change(() => _core.removeGuideLine(id));
+  Future<void> setGuideLineLink(String id, String? linkType, String? linkRef) =>
+      _change(() => _core.setGuideLineLink(id, linkType, linkRef));
+  Future<void> pairGuideLine(String id, String? signId) =>
+      _change(() => _core.pairGuideLine(id, signId));
+
+  /// FG5: what a move being written names that it could link to.
+  LinkCandidate? suggestLink(String body, List<String> slugs, List<String> titles) =>
+      _core.guideSuggestLink(body, slugs, titles);
   Future<void> setSectionShared(String section, bool shared) =>
       _change(() => _core.setGuideSectionShared(section, shared));
 

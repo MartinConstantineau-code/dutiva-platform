@@ -383,6 +383,21 @@ abstract final class WellnessGuide {
     'Ceci pourrait aller dans Votre dossier, qui a son propre réglage de partage.',
   ); // guide_fg7
   static const dismiss = Msg('Keep as is', 'Garder tel quel'); // guide_dismiss
+  static const fg5 = Msg('Link it to {label}?', 'Relier à {label}?'); // guide_fg5
+  static const fg5Link = Msg('Link', 'Relier'); // guide_fg5_link
+
+  // Links and sign pairs.
+  static const linkAria = Msg('Link this line', 'Relier cette ligne'); // guide_link_aria
+  static const linkNone = Msg('No link', 'Aucun lien'); // guide_link_none
+  static const linkKinds = {
+    'practice': Msg('A pause', 'Une pause'),
+    'exercise': Msg('An exercise', 'Un exercice'),
+    'path': Msg('A path', 'Un parcours'),
+    'read': Msg('A read', 'Une lecture'),
+  }; // guide_link_*
+  static const pairAria = Msg('Answers which sign', 'Répond à quel signe'); // guide_pair_aria
+  static const pairNone = Msg('Not paired', 'Sans signe'); // guide_pair_none
+  static const pairWhen = Msg('When', 'Quand'); // guide_pair_when
 }
 
 /// The sections in the order the guide shows them.

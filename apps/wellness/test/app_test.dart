@@ -440,6 +440,63 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    testWidgets('a line links to a pause and opens it in one tap', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      await tester.enterText(find.byKey(const ValueKey('guide-add-s1')), 'Mornings are slow');
+      await tester.pumpAndSettle();
+      await tapIn(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('guide-s1')),
+          matching: find.widgetWithText(FilledButton, WellnessGuide.add.en),
+        ),
+      );
+      final id = core.guideLines.single.id;
+      await tapIn(tester, find.byKey(ValueKey('link-$id')));
+      await tester.tap(find.byKey(const ValueKey('link-practice-breathe')));
+      await tester.pumpAndSettle();
+      expect(core.guideLines.single.linkRef, 'breathe');
+      await tapIn(tester, find.byKey(ValueKey('open-link-$id')));
+      expect(find.byKey(const ValueKey('breathe')), findsOneWidget);
+    });
+
+    testWidgets('in s5 a move answers a sign, and FG5 offers its link', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      final card = find.byKey(const ValueKey('guide-s5'));
+      await tester.scrollUntilVisible(card, 300, scrollable: pageScroll());
+      final field = find.byKey(const ValueKey('guide-add-s5'));
+      Finder addIn() => find.descendant(
+        of: card,
+        matching: find.widgetWithText(FilledButton, WellnessGuide.add.en),
+      );
+      await tester.enterText(field, 'Short with people');
+      await tester.pumpAndSettle();
+      await tapIn(tester, addIn());
+      final sign = core.guideLines.single.id;
+      await tapIn(
+        tester,
+        find.descendant(of: card, matching: find.text(WellnessGuide.kinds['move']!.en)),
+      );
+      await tester.enterText(field, 'A slow breath first');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('gentle-fg5')));
+      await tester.pumpAndSettle();
+      await tester.tapOnText(find.textRange.ofSubstring(WellnessGuide.fg5Link.en).last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('draft-link')), findsOneWidget);
+      await tapIn(tester, find.byKey(const ValueKey('pair-pick')));
+      await tester.tap(find.text('Short with people').last);
+      await tester.pumpAndSettle();
+      await tapIn(tester, addIn());
+      final move = core.guideLines.last;
+      expect((move.linkRef, move.pairId), ('breathe', sign));
+      expect(find.byKey(ValueKey('paired-${move.id}')), findsOneWidget);
+    });
+
     testWidgets('gentle checks offer a kinder line and never block adding it', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);

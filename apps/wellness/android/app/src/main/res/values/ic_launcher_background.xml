@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- The mark's ground, sage (the web's favicon). -->
+    <color name="ic_launcher_background">#5C7A57</color>
+    <!-- The launch screen: the app's own background, light and dark. -->
+    <color name="launch_background">#F6F3EA</color>
+</resources>

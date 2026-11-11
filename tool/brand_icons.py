@@ -1,0 +1,132 @@
+"""Draws an app's bitmap icons from its brand mark (Pillow).
+
+The mark is the product web app's favicon, redrawn here from the same
+geometry: Wellness's leaf with its stem and two veins on sage
+(`public/favicon.svg` in the Wellness repo, a 32-unit grid), Invest's three
+rising bars on deep green (inlined in its `index.html`, a 24-unit grid). Android's launcher uses the
+vector drawables in `res/` (adaptive, with a themed variant); these bitmaps
+are for Android before 8.0 and for iOS, which takes no vectors for its icon.
+
+    python tool/brand_icons.py wellness
+    python tool/brand_icons.py invest
+
+Writes into the app's `android/app/src/main/res/mipmap-*` and
+`ios/Runner/Assets.xcassets/{AppIcon.appiconset,LaunchImage.imageset}`.
+"""
+
+import json
+import os
+import sys
+
+from PIL import Image, ImageDraw
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+MARKS = {
+    'wellness': {
+        'grid': 32,
+        'radius': 9,
+        'centre': (16, 14.5),
+        'ground': (0x5C, 0x7A, 0x57),
+        'leaf': (0xF7, 0xF4, 0xEC),
+        # The favicon's leaf: M16 24 c-4.4 0-8-3.6-8-8 c0-5 4-8.6 8-11
+        # c4 2.4 8 6 8 11 c0 4.4-3.6 8-8 8Z
+        'outline': [
+            ((16, 24), (11.6, 24), (8, 20.4), (8, 16)),
+            ((8, 16), (8, 11), (12, 7.4), (16, 5)),
+            ((16, 5), (20, 7.4), (24, 11), (24, 16)),
+            ((24, 16), (24, 20.4), (20.4, 24), (16, 24)),
+        ],
+        # Stem and veins, drawn in the ground colour.
+        'strokes': [
+            ([((16, 22), (16, 22), (16, 12), (16, 12))], 1.6),
+            ([((16, 16), (13.8, 16), (12, 14.2), (12, 12))], 1.4),
+            ([((16, 19), (18.6, 19), (20.6, 17), (20.6, 14.4))], 1.4),
+        ],
+    },
+    # Invest's favicon (inlined in its index.html): three rising bars in
+    # signal green on deep green, on a 24-unit grid.
+    'invest': {
+        'grid': 24,
+        'radius': 6,
+        'centre': (12, 12),
+        'ground': (0x0F, 0x2A, 0x20),
+        'bar': (0x3D, 0xDC, 0x84),
+        'bars': [(5, 11, 3, 7), (10.5, 8, 3, 8), (16, 5, 3, 8)],
+    },
+}
+
+
+def bezier(seg, steps=48):
+    (x0, y0), (x1, y1), (x2, y2), (x3, y3) = seg
+    out = []
+    for i in range(steps + 1):
+        t = i / steps
+        a, b, c, d = (1 - t) ** 3, 3 * (1 - t) ** 2 * t, 3 * (1 - t) * t**2, t**3
+        out.append((a * x0 + b * x1 + c * x2 + d * x3, a * y0 + b * y1 + c * y2 + d * y3))
+    return out
+
+
+def draw(name, size, *, rounded, mark_scale=1.0):
+    """The mark at `size` px: the ground (rounded like the favicon, or full
+    bleed for iOS, which masks it), then the mark itself."""
+    m = MARKS[name]
+    ss = 4
+    px = size * ss
+    img = Image.new('RGBA', (px, px), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    unit = px / m['grid']
+    if rounded:
+        d.rounded_rectangle([0, 0, px - 1, px - 1], radius=m['radius'] * unit, fill=m['ground'] + (255,))
+    else:
+        d.rectangle([0, 0, px, px], fill=m['ground'] + (255,))
+    # Scale the mark about its centre on the grid.
+    k = unit * mark_scale
+    cx, cy = m['centre']
+
+    def at(p):
+        return (px / 2 + (p[0] - cx) * k, px / 2 + (p[1] - cy) * k)
+
+    if 'bars' in m:
+        for x, y, w, h in m['bars']:
+            (x0, y0), (x1, y1) = at((x, y)), at((x + w, y + h))
+            d.rounded_rectangle([x0, y0, x1, y1], radius=k, fill=m['bar'] + (255,))
+        return img.resize((size, size), Image.LANCZOS)
+
+    leaf = [at(p) for seg in m['outline'] for p in bezier(seg)]
+    d.polygon(leaf, fill=m['leaf'] + (235,))
+    for segs, width in m['strokes']:
+        # A round pen stamped along the curve: smooth edges and round caps.
+        pts = [at(p) for seg in segs for p in bezier(seg, steps=400)]
+        r = width * k / 2
+        for x, y in pts:
+            d.ellipse([x - r, y - r, x + r, y + r], fill=m['ground'] + (255,))
+    return img.resize((size, size), Image.LANCZOS)
+
+
+def main(name):
+    app = os.path.join(ROOT, 'apps', name)
+    res = os.path.join(app, 'android', 'app', 'src', 'main', 'res')
+    for folder, size in [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]:
+        draw(name, size, rounded=True).save(os.path.join(res, f'mipmap-{folder}', 'ic_launcher.png'))
+
+    ios = os.path.join(app, 'ios', 'Runner', 'Assets.xcassets')
+    icons = os.path.join(ios, 'AppIcon.appiconset')
+    contents = json.load(open(os.path.join(icons, 'Contents.json'), encoding='utf-8'))
+    for entry in contents['images']:
+        base = float(entry['size'].split('x')[0])
+        scale = int(entry['scale'].rstrip('x'))
+        size = round(base * scale)
+        # iOS masks the corners itself and wants no transparency.
+        draw(name, size, rounded=False, mark_scale=1.15).convert('RGB').save(
+            os.path.join(icons, entry['filename'])
+        )
+
+    launch = os.path.join(ios, 'LaunchImage.imageset')
+    for suffix, scale in [('', 1), ('@2x', 2), ('@3x', 3)]:
+        draw(name, 96 * scale, rounded=True).save(os.path.join(launch, f'LaunchImage{suffix}.png'))
+    print('ok')
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else 'wellness')

@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | Builds and brands: cargokit's Windows runner now exits with the build tool's code, so a failed Rust build fails the Android build instead of packaging the last library (both apps); the debug APK carries the core again. Wellness and Invest have their own launcher icons (adaptive, with a themed variant, from each web app's favicon; `tool/brand_icons.py` for the bitmaps) and launch screens in both themes, Android and iOS. The field guide's links and sign pairs: store migration 5, `set_guide_line_link`, `pair_guide_line`, FG5 (`guide::suggest_link`); a linked line opens its pause, exercise, path or read. 116 core tests, Kotlin and Swift 13 each, 65 Wellness app tests. |
 | 2026-11-11 | Wellness on the Android emulator (release build, fake core), with what it showed fixed: stacked cards now keep a gap, Edit shows only where the core says a post can change (`editable`), Back on another tab returns to Today, the sent-request row and the topic title. Found and fixed: post queries never asked for `media_path`, so photos on posts could not show. Then the pieces not built yet: Today's pause tiles, "From the library" and the community pulse (`community_pulse`); Mira's conversations, edit and resend, and Helpful / Not helpful; Bot replies (`hide_bots`); the whole shelf; the guide's gentle checks (`guide::gentle_checks`). 113 core tests, Kotlin and Swift 13 each, 63 Wellness app tests. |
 | 2026-11-11 | ADR-0002's rules in Dutiva Web's `AGENTS.md` (the HR repo), as in Invest's and Wellness's, with Dutiva Web's two of its own: it never receives a carried item, and Wellness is never joined with it; the sunset `/wellness` portal stays unrouted. |
 | 2026-11-11 | Fonts: Newsreader (OFL) bundled in `dutiva_design` for Wellness's titles, one variable file with its weight and optical size set from the style, its licence on the app's licence page. Text and money stay in the platform's own font (the founder's decision): Inter and JetBrains Mono are the web's only. 22 design tests. |
@@ -66,15 +67,10 @@ section records the measurements. This page says where each one stands.
 
 ## Known gaps
 
-- **A debug Android build leaves out the Rust core.** cargokit builds the
-  debug library but it is not copied into the debug APK, so a debug run
-  stops at `RustLib.init`; release builds carry it. And when cargokit's
-  build step fails, Gradle still reports success and packages the last
-  library it had (seen once, 2026-11-11, as a content-hash mismatch at
-  start). Check a release APK's `lib/` and the build log after changing
-  the core.
-- **Wellness has no launcher icon or launch screen of its own** on
-  Android: both are still Flutter's defaults.
+- **Habits are not native.** The web's habits on Today, with their
+  low-battery versions, have no native screen yet; so neither do the
+  guide's FG3 (a smaller version of a big move) and links to a habit
+  (shown, not opened).
 
 - **Sync covers the cash ledger only.** The general row-level
   replication in ADR-0001 is not built ([Sync](Sync.md#not-built-yet)).

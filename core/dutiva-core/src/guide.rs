@@ -261,6 +261,92 @@ pub struct GuideLine {
     pub still_true_due: bool,
     /// Saved here; the server does not have this version yet.
     pub pending_sync: bool,
+    /// What it points at: `practice`, `exercise`, `path`, `read`, `habit`
+    /// or `record`, with [`GuideLine::link_ref`].
+    pub link_type: Option<String>,
+    /// The linked thing's id or slug.
+    pub link_ref: Option<String>,
+    /// For a move in s5: the sign it answers (a live sign only).
+    pub pair_id: Option<String>,
+}
+
+/// What a line can link to.
+pub const LINK_TYPES: [&str; 6] = ["habit", "practice", "exercise", "path", "read", "record"];
+
+/// The section where a move can answer a sign.
+pub const PAIRS: &str = "s5";
+
+/// FG5's suggestion: a move that names something it could link to.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LinkCandidate {
+    /// `exercise` or `practice` (habits are not native yet).
+    pub link_type: String,
+    /// The exercise's slug or the pause's id.
+    pub link_ref: String,
+    /// What it is called (an exercise's title; a pause's id).
+    pub label: String,
+}
+
+fn fold(s: &str) -> String {
+    s.to_lowercase()
+        .chars()
+        .map(|c| match c {
+            'à' | 'â' | 'ä' => 'a',
+            'é' | 'è' | 'ê' | 'ë' => 'e',
+            'î' | 'ï' => 'i',
+            'ô' | 'ö' => 'o',
+            'ù' | 'û' | 'ü' => 'u',
+            'ç' => 'c',
+            c => c,
+        })
+        .collect()
+}
+
+/// FG5 (`_shared/guide.ts`, `suggestLink`): an exercise whose title the
+/// line names (four letters or more), else a pause it names, else none.
+/// `exercises` are (slug, title) in the member's language.
+#[must_use]
+pub fn suggest_link(body: &str, exercises: &[(String, String)]) -> Option<LinkCandidate> {
+    let b = fold(body);
+    for (slug, title) in exercises {
+        let t = title.trim();
+        if t.chars().count() >= 4 && b.contains(&fold(t)) {
+            return Some(LinkCandidate {
+                link_type: "exercise".into(),
+                link_ref: slug.clone(),
+                label: t.to_owned(),
+            });
+        }
+    }
+    let words: Vec<&str> = b
+        .split(|c: char| !(c.is_alphanumeric() || c == '-'))
+        .collect();
+    let starts = |stems: &[&str]| words.iter().any(|w| stems.iter().any(|s| w.starts_with(s)));
+    let practice = if starts(&["breath", "respir"]) {
+        Some("breathe")
+    } else if starts(&["ground", "ancr", "5-4-3-2-1"]) {
+        Some("ground")
+    } else if starts(&["soften", "unclench", "relach", "detend"]) {
+        Some("soften")
+    } else {
+        None
+    }?;
+    Some(LinkCandidate {
+        link_type: "practice".into(),
+        link_ref: practice.into(),
+        label: practice.into(),
+    })
+}
+
+/// A link is both a kind and a reference, or neither.
+fn valid_link(link_type: Option<&str>, link_ref: Option<&str>) -> bool {
+    match (link_type, link_ref) {
+        (None, None) => true,
+        (Some(t), Some(r)) => {
+            LINK_TYPES.contains(&t) && !r.trim().is_empty() && r.chars().count() <= 200
+        }
+        _ => false,
+    }
 }
 
 /// The guide: every live line, in order, and the sections Mira may read.
@@ -297,6 +383,12 @@ pub struct GuideLinePush {
     pub updated_at: String,
     /// Set when the member removed it.
     pub archived_at: Option<String>,
+    /// Its link's kind, if any.
+    pub link_type: Option<String>,
+    /// Its link's reference, if any.
+    pub link_ref: Option<String>,
+    /// The sign it answers, if any.
+    pub pair_id: Option<String>,
 }
 
 /// One row of the server's `portal_guide_lines`, as read.
@@ -322,6 +414,15 @@ pub struct ServerGuideLine {
     pub created_at: String,
     /// RFC 3339.
     pub updated_at: String,
+    /// Its link's kind, if any.
+    #[serde(default)]
+    pub link_type: Option<String>,
+    /// Its link's reference, if any.
+    #[serde(default)]
+    pub link_ref: Option<String>,
+    /// The sign it answers, if any.
+    #[serde(default)]
+    pub pair_id: Option<String>,
 }
 
 /// One row of the server's `portal_guide_sections`, as read.
@@ -356,7 +457,7 @@ impl Store {
             .join(" ");
         let mut stmt = self.conn.prepare(&format!(
             "SELECT id, section, kind, body, mode, source, affirmed_at < ?1,
-                    revision > sent AND error IS NULL
+                    revision > sent AND error IS NULL, link_type, link_ref, pair_id
              FROM guide_lines WHERE archived_at IS NULL
              ORDER BY CASE section {order} END, sort_order, created_at, id"
         ))?;
@@ -371,9 +472,27 @@ impl Store {
                     source: r.get(5)?,
                     still_true_due: r.get(6)?,
                     pending_sync: r.get(7)?,
+                    link_type: r.get(8)?,
+                    link_ref: r.get(9)?,
+                    pair_id: r.get(10)?,
                 })
             })?
-            .collect::<std::result::Result<_, _>>()?;
+            .collect::<std::result::Result<Vec<GuideLine>, _>>()?;
+        // A pair holds only while its sign is there.
+        let signs: Vec<String> = lines
+            .iter()
+            .filter(|l| l.section == PAIRS && l.kind == "sign")
+            .map(|l| l.id.clone())
+            .collect();
+        let lines = lines
+            .into_iter()
+            .map(|mut l| {
+                if l.pair_id.as_ref().is_some_and(|p| !signs.contains(p)) {
+                    l.pair_id = None;
+                }
+                l
+            })
+            .collect();
         let shared = self
             .conn
             .prepare(
@@ -458,7 +577,8 @@ impl Store {
         self.conn
             .prepare(
                 "SELECT revision, id, section, kind, body, mode, sort_order, source,
-                        affirmed_at, created_at, updated_at, archived_at
+                        affirmed_at, created_at, updated_at, archived_at,
+                        link_type, link_ref, pair_id
                  FROM guide_lines WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -477,6 +597,9 @@ impl Store {
                         created_at: r.get(9)?,
                         updated_at: r.get(10)?,
                         archived_at: r.get(11)?,
+                        link_type: r.get(12)?,
+                        link_ref: r.get(13)?,
+                        pair_id: r.get(14)?,
                     },
                 })
             })?
@@ -542,10 +665,20 @@ impl Store {
                 .mode
                 .as_deref()
                 .filter(|m| valid_mode(m) && l.section == DAY_MODES);
+            let (link_type, link_ref) = if valid_link(l.link_type.as_deref(), l.link_ref.as_deref())
+            {
+                (l.link_type.as_deref(), l.link_ref.as_deref())
+            } else {
+                (None, None)
+            };
+            let pair = l
+                .pair_id
+                .as_deref()
+                .filter(|_| l.section == PAIRS && l.kind == "move");
             tx.execute(
                 "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
-                   affirmed_at, created_at, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)
+                   affirmed_at, created_at, updated_at, link_type, link_ref, pair_id)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
                  ON CONFLICT (id) DO NOTHING",
                 params![
                     l.id,
@@ -557,7 +690,10 @@ impl Store {
                     l.source,
                     l.affirmed_at,
                     l.created_at,
-                    l.updated_at
+                    l.updated_at,
+                    link_type,
+                    link_ref,
+                    pair
                 ],
             )?;
         }
@@ -655,6 +791,52 @@ impl Core {
     /// [`CoreError::InvalidGuide`] for a line that is gone.
     pub fn affirm_guide_line(&self, id: &str) -> Result<()> {
         self.db().change_line(id, "affirmed_at = ?2", &[])
+    }
+
+    /// Points a line at one thing (`practice`, `exercise`, `path`, `read`,
+    /// `habit` or `record`, with its id or slug), or at nothing when both
+    /// are `None`. Saved here, synced with the line.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] for a kind without a reference (or the
+    /// other way round), an unknown kind, or a line that is gone.
+    pub fn set_guide_line_link(
+        &self,
+        id: &str,
+        link_type: Option<&str>,
+        link_ref: Option<&str>,
+    ) -> Result<()> {
+        self.guide_product()?;
+        let link_ref = link_ref.map(str::trim);
+        if !valid_link(link_type, link_ref) {
+            return Err(CoreError::InvalidGuide);
+        }
+        self.db().change_line(
+            id,
+            "link_type = ?3, link_ref = ?4",
+            &[&link_type, &link_ref],
+        )
+    }
+
+    /// Pairs a move in s5 with the sign it answers, or unpairs it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] unless the line is a live move in s5 and
+    /// the sign a live sign in s5.
+    pub fn pair_guide_line(&self, id: &str, sign_id: Option<&str>) -> Result<()> {
+        self.guide_product()?;
+        let db = self.db();
+        let (section, kind, _) = db.live_line(id)?;
+        if section != PAIRS || kind != "move" {
+            return Err(CoreError::InvalidGuide);
+        }
+        if let Some(sign) = sign_id {
+            let (s, k, _) = db.live_line(sign)?;
+            if s != PAIRS || k != "sign" {
+                return Err(CoreError::InvalidGuide);
+            }
+        }
+        db.change_line(id, "pair_id = ?3", &[&sign_id])
     }
 
     /// Removes a line from the guide (archived, as the web does).
@@ -762,6 +944,53 @@ mod tests {
     use super::*;
 
     #[test]
+    fn a_move_names_what_it_could_link_to() {
+        let ex = vec![("box-breath".to_owned(), "Box breathing".to_owned())];
+        let c = suggest_link("Some box breathing before bed", &ex).unwrap();
+        assert_eq!(
+            (c.link_type.as_str(), c.link_ref.as_str()),
+            ("exercise", "box-breath")
+        );
+        let c = suggest_link("Je respire lentement", &[]).unwrap();
+        assert_eq!(c.link_ref, "breathe");
+        assert_eq!(suggest_link("Call my sister", &ex), None);
+        assert!(valid_link(None, None) && valid_link(Some("read"), Some("sleep")));
+        assert!(!valid_link(Some("read"), None) && !valid_link(Some("song"), Some("x")));
+    }
+
+    #[test]
+    fn links_and_pairs_come_in_from_the_server_within_the_rules() {
+        let db = store();
+        let row = |id: &str, section: &str, kind: &str| ServerGuideLine {
+            id: id.into(),
+            section: section.into(),
+            kind: kind.into(),
+            body: "Words".into(),
+            mode: None,
+            sort_order: 0,
+            source: "member".into(),
+            affirmed_at: "2026-11-01T00:00:00Z".into(),
+            created_at: "2026-11-01T00:00:00Z".into(),
+            updated_at: "2026-11-01T00:00:00Z".into(),
+            link_type: Some("practice".into()),
+            link_ref: Some("breathe".into()),
+            pair_id: None,
+        };
+        let mut paired = row("m", "s5", "move");
+        paired.pair_id = Some("sg".into());
+        let mut half = row("h", "s1", "note");
+        half.link_ref = None;
+        db.apply_guide(&[row("sg", "s5", "sign"), paired, half], &[])
+            .unwrap();
+        let g = db.guide(now()).unwrap();
+        let by = |id: &str| g.lines.iter().find(|l| l.id == id).unwrap().clone();
+        assert_eq!(by("m").pair_id.as_deref(), Some("sg"));
+        assert_eq!(by("m").link_ref.as_deref(), Some("breathe"));
+        // Half a link is no link.
+        assert_eq!((by("h").link_type, by("h").link_ref), (None, None));
+    }
+
+    #[test]
     fn gentle_checks_offer_a_kinder_line_and_name_what_belongs_elsewhere() {
         assert_eq!(
             kinder_rewrite("I should walk. I'm lazy.").as_deref(),
@@ -854,6 +1083,9 @@ mod tests {
             affirmed_at: "2026-11-01T00:00:00Z".into(),
             created_at: "2026-11-01T00:00:00Z".into(),
             updated_at: "2026-11-01T00:00:00Z".into(),
+            link_type: None,
+            link_ref: None,
+            pair_id: None,
         };
         db.apply_guide(
             &[

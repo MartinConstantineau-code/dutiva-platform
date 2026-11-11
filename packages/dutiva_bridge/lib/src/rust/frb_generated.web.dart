@@ -73,6 +73,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
 
   @protected
+  LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw);
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
@@ -146,6 +149,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LibraryRead dco_decode_library_read(dynamic raw);
+
+  @protected
+  LinkCandidate dco_decode_link_candidate(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -295,6 +301,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
 
   @protected
+  LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
 
   @protected
@@ -376,6 +385,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LinkCandidate sse_decode_box_autoadd_link_candidate(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
 
   @protected
@@ -451,6 +465,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LibraryRead sse_decode_library_read(SseDeserializer deserializer);
+
+  @protected
+  LinkCandidate sse_decode_link_candidate(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -628,6 +645,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
@@ -714,6 +736,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_box_autoadd_community_space(
     CommunitySpace self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_link_candidate(
+    LinkCandidate self,
     SseSerializer serializer,
   );
 
@@ -815,6 +843,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_library_read(LibraryRead self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_link_candidate(LinkCandidate self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -1038,6 +1069,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_opt_box_autoadd_community_space(
     CommunitySpace? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_link_candidate(
+    LinkCandidate? self,
     SseSerializer serializer,
   );
 

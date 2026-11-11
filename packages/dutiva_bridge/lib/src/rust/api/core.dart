@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -21,6 +21,18 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 /// The gentle checks for a guide line of `kind` being written.
 GentleChecks guideGentleChecks({required String body, required String kind}) =>
     RustLib.instance.api.crateApiCoreGuideGentleChecks(body: body, kind: kind);
+
+/// What a move names that it could link to: an exercise by its title
+/// (`exercise_slugs` and `exercise_titles` side by side), else a pause.
+LinkCandidate? guideSuggestLink({
+  required String body,
+  required List<String> exerciseSlugs,
+  required List<String> exerciseTitles,
+}) => RustLib.instance.api.crateApiCoreGuideSuggestLink(
+  body: body,
+  exerciseSlugs: exerciseSlugs,
+  exerciseTitles: exerciseTitles,
+);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -244,6 +256,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// Pairs a move in s5 with the sign it answers, or unpairs it.
+  Future<void> pairGuideLine({required String id, String? signId});
+
   /// The paths and the member's place on them.
   Future<Paths> paths();
 
@@ -332,6 +347,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The day's mode, as the member picks it (`None` clears it).
   Future<Checkin> setDayMode({required String day, String? mode});
+
+  /// Points a line at one thing, or at nothing when both are `None`.
+  Future<void> setGuideLineLink({
+    required String id,
+    String? linkType,
+    String? linkRef,
+  });
 
   /// Lets Mira read a section, or stops her (never `s6`).
   Future<void> setGuideSectionShared({
@@ -1183,6 +1205,14 @@ class GuideLine {
   final bool stillTrueDue;
   final bool pendingSync;
 
+  /// What it points at (`practice`, `exercise`, `path`, `read`, `habit`,
+  /// `record`), with `link_ref`.
+  final String? linkType;
+  final String? linkRef;
+
+  /// For a move in s5: the sign it answers.
+  final String? pairId;
+
   const GuideLine({
     required this.id,
     required this.section,
@@ -1192,6 +1222,9 @@ class GuideLine {
     required this.source,
     required this.stillTrueDue,
     required this.pendingSync,
+    this.linkType,
+    this.linkRef,
+    this.pairId,
   });
 
   @override
@@ -1203,7 +1236,10 @@ class GuideLine {
       mode.hashCode ^
       source.hashCode ^
       stillTrueDue.hashCode ^
-      pendingSync.hashCode;
+      pendingSync.hashCode ^
+      linkType.hashCode ^
+      linkRef.hashCode ^
+      pairId.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1217,7 +1253,10 @@ class GuideLine {
           mode == other.mode &&
           source == other.source &&
           stillTrueDue == other.stillTrueDue &&
-          pendingSync == other.pendingSync;
+          pendingSync == other.pendingSync &&
+          linkType == other.linkType &&
+          linkRef == other.linkRef &&
+          pairId == other.pairId;
 }
 
 /// A source a Knowledge Centre topic is written from.
@@ -1412,6 +1451,32 @@ class LibraryRead {
           theme == other.theme &&
           exerciseSlug == other.exerciseSlug &&
           minutes == other.minutes;
+}
+
+/// FG5's suggestion for a guide line being written.
+class LinkCandidate {
+  /// `exercise` or `practice`.
+  final String linkType;
+  final String linkRef;
+  final String label;
+
+  const LinkCandidate({
+    required this.linkType,
+    required this.linkRef,
+    required this.label,
+  });
+
+  @override
+  int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LinkCandidate &&
+          runtimeType == other.runtimeType &&
+          linkType == other.linkType &&
+          linkRef == other.linkRef &&
+          label == other.label;
 }
 
 /// What a live watch reports.

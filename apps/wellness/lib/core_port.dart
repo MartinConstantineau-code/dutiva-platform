@@ -34,6 +34,9 @@ abstract interface class CorePort {
   Future<Guide> guide();
   List<String> guideSectionKinds(String section);
   GentleChecks guideGentleChecks(String body, String kind);
+  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles);
+  Future<void> setGuideLineLink(String id, String? linkType, String? linkRef);
+  Future<void> pairGuideLine(String id, String? signId);
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode});
   Future<void> editGuideLine(String id, String body, String kind);
   Future<void> affirmGuideLine(String id);
@@ -147,6 +150,15 @@ class RustCore implements CorePort {
   List<String> guideSectionKinds(String section) => _sectionKinds(section);
   @override
   GentleChecks guideGentleChecks(String body, String kind) => _gentle(body, kind);
+  @override
+  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles) =>
+      _suggest(body, slugs, titles);
+  @override
+  Future<void> setGuideLineLink(String id, String? linkType, String? linkRef) =>
+      _core.setGuideLineLink(id: id, linkType: linkType, linkRef: linkRef);
+  @override
+  Future<void> pairGuideLine(String id, String? signId) =>
+      _core.pairGuideLine(id: id, signId: signId);
   @override
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
       _core.addGuideLine(section: section, kind: kind, body: body, mode: mode);
@@ -295,3 +307,5 @@ class RustCore implements CorePort {
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
+LinkCandidate? _suggest(String body, List<String> slugs, List<String> titles) =>
+    guideSuggestLink(body: body, exerciseSlugs: slugs, exerciseTitles: titles);
