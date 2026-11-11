@@ -495,6 +495,199 @@ void main() {
     });
   });
 
+  group('arriving, pauses, practices and paths', () {
+    Future<void> tapIn(WidgetTester tester, Finder f) async {
+      await scrollTo(tester, f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('Mira greets the member, or Today says she is here', (tester) async {
+      await pumpApp(tester);
+      expect(find.text(WellnessArrival.fallback.en), findsOneWidget);
+    });
+
+    testWidgets('her greeting, when she has one', (tester) async {
+      final core = FakeCore()..greetingText = 'Good to see you. Yesterday you wrote about a walk.';
+      final (vault, _) = await pumpApp(tester, core: core);
+      expect(vault.greeting, core.greetingText);
+      expect(find.text(core.greetingText!), findsOneWidget);
+      expect(find.text(WellnessArrival.fallback.en), findsNothing);
+    });
+
+    testWidgets('a pause: breathe counts six slow breaths; ground walks five senses', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await tapIn(tester, find.text(WellnessArrival.takePause.en));
+      expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('pause-breathe')));
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text(WellnessPause.breatheIn.en), findsOneWidget);
+      expect(find.text('Breath 1 of 6'), findsOneWidget);
+      await tester.tap(find.byTooltip(WellnessPause.back.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pause-ground')));
+      await tester.pumpAndSettle();
+      for (var i = 0; i < 5; i++) {
+        await tester.tap(find.text(WellnessPause.next.en));
+        await tester.pumpAndSettle();
+      }
+      expect(find.text(WellnessPause.done['ground']!.en), findsOneWidget);
+      await tester.tap(find.text(WellnessPause.finish.en));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessPause.title.en), findsNothing);
+    });
+
+    testWidgets('after a heavy day the thanks offers a slow minute', (tester) async {
+      await pumpApp(tester);
+      await tapIn(tester, find.text('Heavy'));
+      await tapIn(tester, find.widgetWithText(FilledButton, WellnessToday.save.en));
+      await tapIn(tester, find.byKey(const ValueKey('slow-minute')));
+      expect(find.text(WellnessPause.titles['breathe']!.en), findsOneWidget);
+    });
+
+    testWidgets('a guided practice: steps, notes where they help, an optional line', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessExercise.practices.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('exercise-wind-down')));
+      await tester.pumpAndSettle();
+      expect(find.text('Dim the lights.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('exercise-note-0')), findsNothing);
+      await tester.tap(find.text(WellnessExercise.next.en));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('exercise-note-1')), 'Tea.');
+      await tester.tap(find.text(WellnessExercise.last.en));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessExercise.complete.en), findsOneWidget);
+      await tester.tap(find.text(WellnessExercise.done.en));
+      await tester.pumpAndSettle();
+      final (answers, _) = core.finished['run0']!;
+      expect(answers.last.note, 'Tea.');
+    });
+
+    testWidgets('a path: start one, check steps as they happen, finished to revisit', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tapIn(tester, find.widgetWithText(FilledButton, WellnessPaths.start.en));
+      expect(core.enrollments.single.status, 'active');
+      await tapIn(tester, find.byKey(const ValueKey('path-step-1')));
+      await tapIn(tester, find.byKey(const ValueKey('path-step-2')));
+      expect(core.enrollments.single.status, 'finished');
+      expect(find.textContaining(WellnessPaths.finished.en), findsOneWidget);
+      expect(find.text(WellnessPaths.leave.en), findsNothing);
+    });
+  });
+
+  group('the community', () {
+    Future<void> openCommunity(WidgetTester tester) async {
+      await tester.tap(find.text(WellnessCommunity.brand.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a handle comes first, under the community rules', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openCommunity(tester);
+      expect(find.text(WellnessCommunity.joinTitle.en), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('handle-field')), 'taken');
+      await tester.pumpAndSettle();
+      final join = find.widgetWithText(FilledButton, WellnessCommunity.joinCta.en);
+      expect(tester.widget<FilledButton>(join).onPressed, isNull); // rules not read yet
+      await tester.tap(find.byKey(const ValueKey('rules-check')));
+      await tester.pumpAndSettle();
+      await tester.tap(join);
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessCommunity.handleTaken.en), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('handle-field')), 'quiet river');
+      await tester.tap(join);
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessCommunity.rooms.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('room-open-floor')), findsOneWidget);
+    });
+
+    testWidgets('a post: published, not posted with its reason, or met with support', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = const CommunityMe(
+          handle: 'quiet river',
+          handleStatus: 'active',
+          tier: 'new',
+          suspended: false,
+          joined: [],
+        )
+        ..posts.add(FakeCore.postOf('c0', 'Hello from Sam.'));
+      await pumpApp(tester, core: core);
+      await openCommunity(tester);
+      await tester.tap(find.byKey(const ValueKey('room-open-floor')));
+      await tester.pumpAndSettle();
+      expect(find.text('Hello from Sam.'), findsOneWidget);
+
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), 'A small win.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(find.text('A small win.'), findsOneWidget);
+      expect(find.textContaining(WellnessCommunity.you.en), findsWidgets);
+
+      core.nextOutcome = const PostOutcome(
+        status: 'rejected',
+        reason: 'This didn’t fit this space.',
+        crisis: false,
+      );
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), 'Buy now');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(find.text('This didn’t fit this space.'), findsOneWidget);
+
+      core.nextOutcome = const PostOutcome(status: 'held', postId: 'c9', crisis: true);
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), 'Heavy words');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      expect(find.text(WellnessCommunity.supportBody.en), findsOneWidget);
+      // Support, never a refusal: no reason line under it.
+      expect(find.byKey(const ValueKey('post-problem')), findsNothing);
+      await tester.tap(find.text(WellnessCommunity.supportMira.en));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessMira.presence.en), findsOneWidget);
+    });
+
+    testWidgets('reporting someone else’s post', (tester) async {
+      final core = FakeCore()
+        ..me = const CommunityMe(
+          handle: 'quiet river',
+          handleStatus: 'active',
+          tier: 'new',
+          suspended: false,
+          joined: [],
+        )
+        ..posts.add(FakeCore.postOf('c0', 'Something unkind.'));
+      await pumpApp(tester, core: core);
+      await openCommunity(tester);
+      await tester.tap(find.byKey(const ValueKey('room-open-floor')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessCommunity.report.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessCommunity.reportReasons['abuse']!.en));
+      await tester.tap(find.text(WellnessCommunity.reportSend.en));
+      await tester.pumpAndSettle();
+      expect(core.reports, [('c0', 'abuse')]);
+      expect(find.text(WellnessCommunity.reportSent.en), findsOneWidget);
+    });
+  });
+
   group('what Mira knows', () {
     testWidgets('lists what waits, what is kept, who said it and where it lives', (tester) async {
       await pumpApp(tester);

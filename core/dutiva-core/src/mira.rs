@@ -62,6 +62,12 @@ pub struct MiraProposal {
     /// For a guide line: its kind (`sign`, `move`, `reason`, `note`).
     #[serde(default, rename = "guideKind")]
     pub guide_kind: Option<String>,
+    /// For an exercise: its slug in the catalogue.
+    #[serde(default, rename = "exerciseSlug")]
+    pub exercise_slug: Option<String>,
+    /// For a path: its slug in the catalogue.
+    #[serde(default, rename = "pathSlug")]
+    pub path_slug: Option<String>,
     /// `pending`, `accepted` or `declined`.
     #[serde(default = "pending")]
     pub status: String,
@@ -334,6 +340,23 @@ impl Core {
         }
     }
 
+    /// Mira's greeting for the member arriving on Today: one short line,
+    /// or `None` when she has nothing (the app then shows its own line).
+    /// Fetched each time Today opens, as on the web; nothing is stored.
+    /// She mentions only today's or yesterday's check-in, and is gentle
+    /// after a heavy record: the server decides and guards it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for an unknown language or a product
+    /// without Mira; the online errors.
+    pub fn mira_greeting(&self, lang: &str) -> Result<Option<String>> {
+        self.wellness_only()?;
+        let lang = check_lang(lang)?;
+        let text = self.online(|t| self.remote.mira_greeting(t, lang))?;
+        let text = text.trim();
+        Ok((!text.is_empty()).then(|| text.to_owned()))
+    }
+
     /// The member's conversation with Mira: the newest one, or a new one.
     ///
     /// # Errors
@@ -465,6 +488,60 @@ impl Core {
         }
         let section = proposal.guide_section.unwrap_or_default();
         let id = self.add_mira_guide_line(&section, proposal.guide_kind.as_deref(), body)?;
+        self.answer_proposal(message_id, meta, index, "accepted", None)?;
+        Ok(id)
+    }
+
+    /// Starts an exercise Mira suggested, the member having said yes:
+    /// a run `proposed_by: mira`. Returns the run's id and the exercise.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] when there is no pending exercise at
+    /// `index` or it is not in the catalogue; the online errors.
+    #[cfg(feature = "practice")]
+    pub fn keep_mira_exercise(
+        &self,
+        message_id: &str,
+        index: u32,
+    ) -> Result<(String, crate::practice::Exercise)> {
+        self.wellness_only()?;
+        let (meta, p) = self.pending_proposal(message_id, index)?;
+        let slug = p
+            .exercise_slug
+            .filter(|_| p.kind == "exercise")
+            .ok_or(CoreError::InvalidMessage)?;
+        let exercise = self
+            .exercises()?
+            .into_iter()
+            .find(|e| e.slug == slug)
+            .ok_or(CoreError::InvalidMessage)?;
+        let run = self.start_exercise(&exercise.id, true)?;
+        self.answer_proposal(message_id, meta, index, "accepted", None)?;
+        Ok((run, exercise))
+    }
+
+    /// Starts a path Mira suggested, the member having said yes. Returns
+    /// the enrolment's id.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] when there is no pending path at
+    /// `index` or it is not in the catalogue; [`CoreError::InvalidPractice`]
+    /// while another path is active; the online errors.
+    #[cfg(feature = "practice")]
+    pub fn keep_mira_path(&self, message_id: &str, index: u32) -> Result<String> {
+        self.wellness_only()?;
+        let (meta, p) = self.pending_proposal(message_id, index)?;
+        let slug = p
+            .path_slug
+            .filter(|_| p.kind == "path")
+            .ok_or(CoreError::InvalidMessage)?;
+        let path = self
+            .paths()?
+            .paths
+            .into_iter()
+            .find(|x| x.slug == slug)
+            .ok_or(CoreError::InvalidMessage)?;
+        let id = self.start_path(&path.id)?;
         self.answer_proposal(message_id, meta, index, "accepted", None)?;
         Ok(id)
     }

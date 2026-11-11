@@ -45,6 +45,12 @@ pub enum DutivaError {
     /// A field-guide change that breaks its rules.
     #[error("invalid_guide")]
     InvalidGuide,
+    /// An exercise or path change the rules refuse.
+    #[error("invalid_practice")]
+    InvalidPractice,
+    /// A community post or report the rules refuse.
+    #[error("invalid_post")]
+    InvalidPost,
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -77,6 +83,8 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidCheckin => Self::InvalidCheckin,
             CoreError::InvalidMessage => Self::InvalidMessage,
             CoreError::InvalidGuide => Self::InvalidGuide,
+            CoreError::InvalidPractice => Self::InvalidPractice,
+            CoreError::InvalidPost => Self::InvalidPost,
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -170,6 +178,10 @@ pub struct MiraProposal {
     pub guide_section: Option<String>,
     /// For a guide line: `sign`, `move`, `reason` or `note`.
     pub guide_kind: Option<String>,
+    /// For an exercise: its slug.
+    pub exercise_slug: Option<String>,
+    /// For a path: its slug.
+    pub path_slug: Option<String>,
     /// `pending`, `accepted` or `declined`.
     pub status: String,
     /// For a kept memory: `account` or `device`.
@@ -213,6 +225,8 @@ fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
         content: p.content,
         guide_section: p.guide_section,
         guide_kind: p.guide_kind,
+        exercise_slug: p.exercise_slug,
+        path_slug: p.path_slug,
         status: p.status,
         scope: p.scope,
     }
@@ -325,6 +339,219 @@ fn guide_view(g: dutiva_core::GuideView) -> Guide {
             .collect(),
         shared: g.shared,
     }
+}
+
+/// A guided exercise from the catalogue, in both languages.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Exercise {
+    pub id: String,
+    pub slug: String,
+    pub title_en: String,
+    pub title_fr: String,
+    pub summary_en: String,
+    pub summary_fr: String,
+    pub steps_en: Vec<String>,
+    pub steps_fr: Vec<String>,
+    pub category: String,
+    /// Each step's writing field, as the core's rule offers it (English steps).
+    pub writing_en: Vec<bool>,
+    /// Each step's writing field (French steps).
+    pub writing_fr: Vec<bool>,
+}
+
+fn exercise(e: dutiva_core::practice::Exercise) -> Exercise {
+    let writing = |steps: &[String]| steps.iter().map(|s| e.wants_writing(s)).collect();
+    Exercise {
+        writing_en: writing(&e.steps.en),
+        writing_fr: writing(&e.steps.fr),
+        id: e.id,
+        slug: e.slug,
+        title_en: e.title.en,
+        title_fr: e.title.fr,
+        summary_en: e.summary.en,
+        summary_fr: e.summary.fr,
+        steps_en: e.steps.en,
+        steps_fr: e.steps.fr,
+        category: e.category,
+    }
+}
+
+/// One step's answer, for the reflection a finished run keeps.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ExerciseAnswer {
+    pub step: String,
+    pub note: String,
+}
+
+/// A run Mira suggested and the member started.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ExerciseRun {
+    pub run_id: String,
+    pub exercise: Exercise,
+}
+
+/// One step of a path.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PathStep {
+    pub position: u32,
+    pub title_en: String,
+    pub title_fr: String,
+    pub body_en: String,
+    pub body_fr: String,
+    pub exercise_slug: Option<String>,
+}
+
+/// A path in the catalogue.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GrowthPath {
+    pub id: String,
+    pub slug: String,
+    pub title_en: String,
+    pub title_fr: String,
+    pub summary_en: String,
+    pub summary_fr: String,
+    pub theme: String,
+    pub steps: Vec<PathStep>,
+}
+
+/// The member on a path (`active` or `finished`).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PathEnrollment {
+    pub id: String,
+    pub path_id: String,
+    pub status: String,
+    pub done_positions: Vec<u32>,
+    pub started_at: String,
+}
+
+/// The paths and the member's place on them.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Paths {
+    pub paths: Vec<GrowthPath>,
+    pub enrollments: Vec<PathEnrollment>,
+}
+
+fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
+    Paths {
+        paths: v
+            .paths
+            .into_iter()
+            .map(|p| GrowthPath {
+                id: p.id,
+                slug: p.slug,
+                title_en: p.title.en,
+                title_fr: p.title.fr,
+                summary_en: p.summary.en,
+                summary_fr: p.summary.fr,
+                theme: p.theme,
+                steps: p
+                    .steps
+                    .into_iter()
+                    .map(|s| PathStep {
+                        position: s.position,
+                        title_en: s.title.en,
+                        title_fr: s.title.fr,
+                        body_en: s.body.en,
+                        body_fr: s.body.fr,
+                        exercise_slug: s.exercise_slug,
+                    })
+                    .collect(),
+            })
+            .collect(),
+        enrollments: v
+            .enrollments
+            .into_iter()
+            .map(|e| PathEnrollment {
+                id: e.id,
+                path_id: e.path_id,
+                status: e.status,
+                done_positions: e.done_positions,
+                started_at: e.started_at,
+            })
+            .collect(),
+    }
+}
+
+/// The member's handle, standing and rooms.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityMe {
+    pub handle: Option<String>,
+    pub handle_status: Option<String>,
+    pub tier: String,
+    pub muted_until: Option<String>,
+    pub suspended: bool,
+    pub joined: Vec<String>,
+}
+
+/// A room.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunitySpace {
+    pub id: String,
+    pub slug: String,
+    pub kind: String,
+    pub name_en: String,
+    pub name_fr: String,
+    pub desc_en: Option<String>,
+    pub desc_fr: Option<String>,
+    pub prompt_en: Option<String>,
+    pub prompt_fr: Option<String>,
+    pub is_public: bool,
+}
+
+/// A post or a reply. `mine` marks the member's own; no author id leaves
+/// the core.
+#[allow(clippy::struct_excessive_bools)]
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityPost {
+    pub id: String,
+    pub space_id: String,
+    pub parent_id: Option<String>,
+    pub handle_text: String,
+    pub body: String,
+    pub status: String,
+    pub status_reason: Option<String>,
+    pub is_bot: bool,
+    pub is_prompt: bool,
+    pub pinned: bool,
+    pub mine: bool,
+    pub created_at: String,
+    pub published_at: Option<String>,
+    pub edited_at: Option<String>,
+}
+
+fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
+    CommunityPost {
+        id: p.id,
+        space_id: p.space_id,
+        parent_id: p.parent_id,
+        handle_text: p.handle_text,
+        body: p.body,
+        status: p.status,
+        status_reason: p.status_reason,
+        is_bot: p.is_bot,
+        is_prompt: p.is_prompt,
+        pinned: p.pinned,
+        mine: p.mine,
+        created_at: p.created_at,
+        published_at: p.published_at,
+        edited_at: p.edited_at,
+    }
+}
+
+/// A thread: its first post and its replies, oldest first.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityThread {
+    pub first: CommunityPost,
+    pub replies: Vec<CommunityPost>,
+}
+
+/// What the server decided about a post. `crisis`: show support (9-8-8).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct PostOutcome {
+    pub status: String,
+    pub post_id: Option<String>,
+    pub reason: Option<String>,
+    pub crisis: bool,
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -788,6 +1015,216 @@ impl DutivaCore {
         )?))
     }
 
+    // ── exercises and paths (Wellness) ────────────────────────────────
+
+    /// The guided-exercise catalogue.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn exercises(&self) -> Result<Vec<Exercise>> {
+        Ok(self.0.exercises()?.into_iter().map(exercise).collect())
+    }
+
+    /// Starts a run of an exercise; returns its id.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn start_exercise(&self, exercise_id: String, proposed_by_mira: bool) -> Result<String> {
+        Ok(self.0.start_exercise(&exercise_id, proposed_by_mira)?)
+    }
+
+    /// Finishes a run, keeping what the member wrote.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn finish_exercise(
+        &self,
+        run_id: String,
+        answers: Vec<ExerciseAnswer>,
+        closing: Option<String>,
+    ) -> Result<()> {
+        let answers: Vec<_> = answers
+            .into_iter()
+            .map(|a| dutiva_core::practice::ExerciseAnswer {
+                step: a.step,
+                note: a.note,
+            })
+            .collect();
+        Ok(self
+            .0
+            .finish_exercise(&run_id, &answers, closing.as_deref())?)
+    }
+
+    /// The paths and the member's place on them.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn paths(&self) -> Result<Paths> {
+        Ok(paths_view(self.0.paths()?))
+    }
+
+    /// Starts a path (one active at a time); returns the enrolment's id.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn start_path(&self, path_id: String) -> Result<String> {
+        Ok(self.0.start_path(&path_id)?)
+    }
+
+    /// Checks or unchecks a step of the active path.
+    ///
+    /// # Errors
+    /// `InvalidPractice`, the online errors.
+    pub fn set_path_step(&self, enrollment_id: String, position: u32, done: bool) -> Result<()> {
+        Ok(self.0.set_path_step(&enrollment_id, position, done)?)
+    }
+
+    /// Leaves the active path.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn leave_path(&self, enrollment_id: String) -> Result<()> {
+        Ok(self.0.leave_path(&enrollment_id)?)
+    }
+
+    /// Starts an exercise Mira suggested, on the member's yes.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, the online errors.
+    pub fn keep_mira_exercise(&self, message_id: String, index: u32) -> Result<ExerciseRun> {
+        let (run_id, e) = self.0.keep_mira_exercise(&message_id, index)?;
+        Ok(ExerciseRun {
+            run_id,
+            exercise: exercise(e),
+        })
+    }
+
+    /// Starts a path Mira suggested, on the member's yes.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `InvalidPractice`, the online errors.
+    pub fn keep_mira_path(&self, message_id: String, index: u32) -> Result<String> {
+        Ok(self.0.keep_mira_path(&message_id, index)?)
+    }
+
+    // ── the community (Wellness) ──────────────────────────────────────
+
+    /// The member's handle, standing and rooms.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn community_me(&self) -> Result<CommunityMe> {
+        let m = self.0.community_me()?;
+        Ok(CommunityMe {
+            handle: m.handle,
+            handle_status: m.handle_status,
+            tier: m.tier,
+            muted_until: m.muted_until,
+            suspended: m.suspended,
+            joined: m.joined,
+        })
+    }
+
+    /// The rooms, in order.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn spaces(&self) -> Result<Vec<CommunitySpace>> {
+        Ok(self
+            .0
+            .spaces()?
+            .into_iter()
+            .map(|s| CommunitySpace {
+                id: s.id,
+                slug: s.slug,
+                kind: s.kind,
+                name_en: s.name_en,
+                name_fr: s.name_fr,
+                desc_en: s.desc_en,
+                desc_fr: s.desc_fr,
+                prompt_en: s.prompt_en,
+                prompt_fr: s.prompt_fr,
+                is_public: s.is_public,
+            })
+            .collect())
+    }
+
+    /// Joins or leaves a room.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn set_space_joined(&self, space_id: String, joined: bool) -> Result<()> {
+        Ok(self.0.set_space_joined(&space_id, joined)?)
+    }
+
+    /// A room's threads, 30 at a time.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn threads(&self, space_id: String, before: Option<String>) -> Result<Vec<CommunityPost>> {
+        Ok(self
+            .0
+            .threads(&space_id, before.as_deref())?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// A thread with its replies.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn thread(&self, post_id: String) -> Result<CommunityThread> {
+        let (first, replies) = self.0.thread(&post_id)?;
+        Ok(CommunityThread {
+            first: community_post(first),
+            replies: replies.into_iter().map(community_post).collect(),
+        })
+    }
+
+    /// Chooses the member's handle.
+    ///
+    /// # Errors
+    /// `Rejected` (`handle_invalid:<reason>`, `handle_taken`), the online errors.
+    pub fn create_handle(&self, handle: String) -> Result<()> {
+        Ok(self.0.create_handle(&handle)?)
+    }
+
+    /// Posts or replies; the server decides what happens to it.
+    ///
+    /// # Errors
+    /// `InvalidPost`, `Rejected`, the online errors.
+    pub fn post(
+        &self,
+        space_id: String,
+        parent_id: Option<String>,
+        body: String,
+    ) -> Result<PostOutcome> {
+        let o = self.0.post(&space_id, parent_id.as_deref(), &body)?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Deletes one of the member's own posts.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_post(&self, post_id: String) -> Result<()> {
+        Ok(self.0.delete_post(&post_id)?)
+    }
+
+    /// Reports a post.
+    ///
+    /// # Errors
+    /// `InvalidPost`, the online errors.
+    pub fn report_post(&self, post_id: String, reason: String, note: Option<String>) -> Result<()> {
+        Ok(self.0.report_post(&post_id, &reason, note.as_deref())?)
+    }
+
     // ── the field guide (Wellness) ───────────────────────────────────
 
     /// The member's field guide.
@@ -869,6 +1306,14 @@ impl DutivaCore {
     }
 
     // ── Mira (Wellness) ──────────────────────────────────────────────
+
+    /// Mira's greeting for the member arriving, or `None`.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, the online errors.
+    pub fn mira_greeting(&self, lang: String) -> Result<Option<String>> {
+        Ok(self.0.mira_greeting(&lang)?)
+    }
 
     /// The member's conversation with Mira (the newest, or a new one).
     ///

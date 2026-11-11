@@ -111,7 +111,9 @@ impl Supabase {
         feature = "memory",
         feature = "checkin",
         feature = "mira",
-        feature = "guide"
+        feature = "guide",
+        feature = "practice",
+        feature = "community"
     ))]
     fn write(
         &self,
@@ -139,6 +141,24 @@ impl Supabase {
             .read_json::<Value>()
             .unwrap_or(Value::Null);
         Ok((status, value))
+    }
+
+    /// A member-authenticated DELETE.
+    #[cfg(feature = "community")]
+    fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
+        let mut resp = self
+            .agent
+            .delete(format!("{}{path}", self.base))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .call()
+            .map_err(|_| CoreError::Offline)?;
+        let _ = resp.body_mut().read_to_string();
+        match resp.status().as_u16() {
+            200..=299 => Ok(()),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
     }
 
     fn session_from(value: &Value) -> Result<Session> {
@@ -510,6 +530,256 @@ impl Remote for Supabase {
     // Mira: Wellness's `portal_chat_threads` and `portal_chat_messages`
     // (owner RLS), and the `mira-chat` edge function, as the web calls them.
 
+    // Exercises and paths: the catalogues (member reads) and the member's
+    // own runs and enrolments (owner RLS).
+
+    #[cfg(feature = "practice")]
+    fn fetch_exercises(&self, access_token: &str) -> Result<Vec<crate::practice::Exercise>> {
+        self.get(
+            "/rest/v1/portal_exercises?select=id,slug,title,summary,steps,category&order=category",
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "practice")]
+    fn fetch_paths(
+        &self,
+        access_token: &str,
+    ) -> Result<(
+        Vec<crate::practice::GrowthPath>,
+        Vec<crate::practice::PathEnrollment>,
+    )> {
+        let paths = self.get(
+            "/rest/v1/portal_paths?select=id,slug,title,summary,theme,\
+             steps:portal_path_steps(position,title,body,exercise_slug)&order=created_at",
+            access_token,
+        )?;
+        let enrollments = self.get(
+            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at\
+             &order=started_at.desc",
+            access_token,
+        )?;
+        Ok((paths, enrollments))
+    }
+
+    #[cfg(feature = "practice")]
+    fn insert_row(&self, access_token: &str, table: &str, row: &Value) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            &format!("/rest/v1/{table}?select=id"),
+            access_token,
+            row,
+            Some("return=representation"),
+        )?;
+        write_status_any(status, &body)?;
+        body.get(0)
+            .and_then(|r| r["id"].as_str())
+            .map(str::to_owned)
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
+    }
+
+    #[cfg(feature = "practice")]
+    fn update_row(&self, access_token: &str, table: &str, id: &str, fields: &Value) -> Result<()> {
+        let (status, body) = self.write(
+            true,
+            &format!("/rest/v1/{table}?id=eq.{}", query_value(id)),
+            access_token,
+            fields,
+            Some("return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
+    // The community: reads under RLS, writes through `community-submit`
+    // (and the few the web makes directly: joining, reporting, deleting).
+
+    #[cfg(feature = "community")]
+    fn fetch_community_me(
+        &self,
+        access_token: &str,
+        member_id: &str,
+    ) -> Result<crate::community::CommunityMe> {
+        let id = query_value(member_id);
+        let handles: Vec<Value> = self.get(
+            &format!("/rest/v1/community_handles?select=handle,status&user_id=eq.{id}"),
+            access_token,
+        )?;
+        let standing: Vec<Value> = self.get(
+            &format!("/rest/v1/member_standing?select=tier,muted_until,suspended&user_id=eq.{id}"),
+            access_token,
+        )?;
+        let joined: Vec<Value> = self.get(
+            &format!("/rest/v1/community_space_members?select=space_id&member_id=eq.{id}"),
+            access_token,
+        )?;
+        let h = handles.first();
+        let s = standing.first();
+        let text = |v: Option<&Value>, k: &str| v.and_then(|v| v[k].as_str()).map(str::to_owned);
+        Ok(crate::community::CommunityMe {
+            handle: text(h, "handle"),
+            handle_status: text(h, "status"),
+            tier: text(s, "tier").unwrap_or_else(|| "new".into()),
+            muted_until: text(s, "muted_until"),
+            suspended: s.and_then(|s| s["suspended"].as_bool()).unwrap_or(false),
+            joined: joined
+                .iter()
+                .filter_map(|j| j["space_id"].as_str().map(str::to_owned))
+                .collect(),
+        })
+    }
+
+    #[cfg(feature = "community")]
+    fn fetch_spaces(&self, access_token: &str) -> Result<Vec<crate::community::Space>> {
+        self.get(
+            "/rest/v1/community_spaces?select=*&order=position",
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "community")]
+    fn set_space_joined(&self, access_token: &str, space_id: &str, joined: bool) -> Result<()> {
+        if joined {
+            let (status, body) = self.write(
+                false,
+                "/rest/v1/community_space_members",
+                access_token,
+                &json!({ "space_id": space_id }),
+                Some("return=minimal"),
+            )?;
+            return write_status_any(status, &body);
+        }
+        self.delete_where(
+            access_token,
+            &format!(
+                "/rest/v1/community_space_members?space_id=eq.{}",
+                query_value(space_id)
+            ),
+        )
+    }
+
+    #[cfg(feature = "community")]
+    fn fetch_posts(
+        &self,
+        access_token: &str,
+        space_id: &str,
+        parent: Option<&str>,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        const COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
+             is_prompt,pinned,author_id,created_at,published_at,edited_at";
+        let mut path = match parent {
+            None => format!(
+                "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
+                 &status=neq.expired&order=pinned.desc,published_at.desc.nullslast&limit={limit}",
+                query_value(space_id)
+            ),
+            Some(p) => format!(
+                "/rest/v1/community_posts?select={COLS}&parent_id=eq.{}&status=neq.expired\
+                 &order=created_at.desc&limit={limit}",
+                query_value(p)
+            ),
+        };
+        if let Some(b) = before {
+            path.push_str("&pinned=is.false&published_at=lt.");
+            path.push_str(&query_value(b));
+        }
+        self.get(&path, access_token)
+    }
+
+    #[cfg(feature = "community")]
+    fn fetch_post(
+        &self,
+        access_token: &str,
+        post_id: &str,
+    ) -> Result<Option<crate::community::Post>> {
+        let rows: Vec<crate::community::Post> = self.get(
+            &format!(
+                "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at\
+                 &id=eq.{}",
+                query_value(post_id)
+            ),
+            access_token,
+        )?;
+        Ok(rows.into_iter().next())
+    }
+
+    #[cfg(feature = "community")]
+    fn community_submit(&self, access_token: &str, body: &Value) -> Result<Value> {
+        let (status, v) = self.write(
+            false,
+            "/functions/v1/community-submit",
+            access_token,
+            body,
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(v),
+            401 => Err(CoreError::SignedOut),
+            400..=499 => {
+                let code = v["error"].as_str().unwrap_or("unknown");
+                Err(CoreError::Rejected(match v["reason"].as_str() {
+                    Some(r) if code == "handle_invalid" => format!("handle_invalid:{r}"),
+                    _ => code.to_owned(),
+                }))
+            }
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "community")]
+    fn delete_post(&self, access_token: &str, post_id: &str) -> Result<()> {
+        self.delete_where(
+            access_token,
+            &format!("/rest/v1/community_posts?id=eq.{}", query_value(post_id)),
+        )
+    }
+
+    #[cfg(feature = "community")]
+    fn report_post(
+        &self,
+        access_token: &str,
+        post_id: &str,
+        reason: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/community_reports",
+            access_token,
+            &json!({ "post_id": post_id, "reason": reason, "note": note }),
+            Some("return=minimal"),
+        )?;
+        // Reported twice is still reported (unique per reporter and post).
+        if status == 409 {
+            return Ok(());
+        }
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_greeting(&self, access_token: &str, lang: &str) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/mira-chat",
+            access_token,
+            &json!({ "kind": "greeting", "lang": lang }),
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(body["text"].as_str().unwrap_or_default().trim().to_owned()),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("not_a_member".into())),
+            429 => Err(CoreError::Rejected("rate_limited".into())),
+            s => Err(CoreError::Server(
+                body["error"]
+                    .as_str()
+                    .map_or_else(|| format!("http_{s}"), str::to_owned),
+            )),
+        }
+    }
+
     #[cfg(feature = "mira")]
     fn mira_thread(&self, access_token: &str) -> Result<String> {
         #[derive(Deserialize)]
@@ -698,10 +968,21 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     }
 }
 
+/// A member write's answer, for any feature.
+#[cfg(any(feature = "practice", feature = "community"))]
+fn write_status_any(status: u16, body: &Value) -> Result<()> {
+    match status {
+        200..=299 => Ok(()),
+        401 => Err(CoreError::SignedOut),
+        400..=499 => Err(CoreError::Rejected(error_code(body))),
+        s => Err(CoreError::Server(format!("http_{s}"))),
+    }
+}
+
 /// A value placed in a `PostgREST` query string: ids and timestamps only,
 /// never member text. Percent-encodes everything but unreserved
 /// characters, so a `+` in a time zone offset survives.
-#[cfg(feature = "mira")]
+#[cfg(any(feature = "mira", feature = "community", feature = "practice"))]
 fn query_value(v: &str) -> String {
     v.bytes()
         .map(|b| match b {

@@ -40,6 +40,16 @@ pub enum CoreError {
     /// gone, or a product without a guide.
     #[error("invalid_guide")]
     InvalidGuide,
+    /// An exercise or path change its rules do not allow: a second active
+    /// path, a step the path does not have, a path that is not active, or
+    /// a product without them.
+    #[error("invalid_practice")]
+    InvalidPractice,
+    /// A community post or report the rules refuse before sending: empty
+    /// or over 1,200 characters, an unknown report reason, a long note, a
+    /// post that is not there, or a product without a community.
+    #[error("invalid_post")]
+    InvalidPost,
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

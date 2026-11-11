@@ -9,10 +9,10 @@ project, its own encrypted database and key, and no cash ledger
 
 ## What it is today
 
-It holds what is real in the core: sign-in, the day's welcome, the
-day's check-in, Mira's conversation, the field guide, and the member's
-memories. The community, practices and paths come with their own
-screens.
+It holds what is real in the core: sign-in, the day's welcome and
+Mira's greeting, the day's check-in, Mira's conversation, pauses, guided
+practices, paths, the field guide, the community, and the member's
+memories.
 
 | Screen | What it shows |
 |---|---|
@@ -20,6 +20,9 @@ screens.
 | Today | The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", the day's check-in, what waits on the member said softly ("2 waiting for you"), the card into what Mira remembers, and the standing disclaimer. A failed sync shows as a chip. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it; Forget; and Teach Mira. |
 | Mira | Her conversation, a tab of its own (the web's drawer, opened from anywhere): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
+| Community | Its own tab: a handle first (with the community rules), then the rooms, a room's posts with the composer, and a thread's replies. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
+| Pause | From Today ("Take a pause"), and "Take a slow minute" after a heavy check-in: breathe (one slow minute, six breaths following a circle), ground, soften; the member's first two hard-day "what helps" lines; the 9‑8‑8 line always at the bottom. Never stored. |
+| Practices | From Mira's "Practices", or her suggestion: the guided exercises, one step at a time, with room to write where it helps and one optional closing line. |
 | Field guide | From You: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
 | Hard-day card | From Today, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
 | You | What Mira knows, the field guide, theme and language, the account (sign out asks first), the core's version, the disclaimer. |
@@ -35,6 +38,8 @@ screens.
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `today_screen.dart`, `memories_screen.dart`, `you_screen.dart`, `sign_in.dart` | The screens above; `SyncChip`. |
 | `checkin_card.dart` | The check-in on Today ([below](#the-check-in)), with the day's mode once day modes have lines. |
+| `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart` | The pauses, the guided practices, and paths on Today. |
+| `community_screen.dart` | The community: rooms, a room, a thread, the composer, the support card, reporting. |
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
@@ -101,6 +106,40 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - Not native yet: other conversations, photos, voice, feedback, editing
   a turn, and the greeting on Today.
 
+## Arriving, pauses, practices and paths
+
+- **Mira's greeting** under the welcome, asked for each time Today opens
+  (as on the web); while there is none, Today's own line ("Mira's here
+  when you want to talk through your day."). Under it, "Talk it through
+  with Mira" and "Take a pause".
+- **Paths** under the check-in ("For you today"): the member's path with
+  its steps to check, or one suggestion (a sleep path in the evening,
+  else the web's daily pick) and the others on request.
+- **Mira's suggestions** of an exercise or a path start it only on the
+  member's yes.
+- Not native yet: the 9-8-8 dial button, the pause tiles on Today and
+  the library.
+
+## The community
+
+The web's `/community`, in its words (`WellnessCommunity`):
+
+- A handle comes first, with the community rules (policy v1 as seeded)
+  and a checkbox; refusals read in the web's words.
+- Rooms with their descriptions; the public square is open to every
+  member, other rooms are joined first.
+- A room: its prompt, the composer, then its threads (older ones on
+  request). A thread: the first post, its replies, and the composer.
+- What the server decided: published (in the list), held or refused
+  (the author sees the status and reason), rate limited, muted or
+  suspended (said plainly). A crisis hold shows the support card with
+  9-8-8 and "Talk to Mira about it", never a refusal.
+- The report sheet opens above the tab bar (on the root navigator) so it
+  is never covered.
+- Not native yet: private notes, photos, search, live updates, editing,
+  appeals, the hide-bots switch, the pulse on Today, and sharing a
+  check-in to the square.
+
 ## The field guide
 
 The web's `GuidePage` (`WellnessGuide`, ported at `c04af9f`), reached
@@ -147,7 +186,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 31 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 40 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;
@@ -170,6 +209,14 @@ unapplied draft does not hold them back.
   second tap, and no question without day modes; the hard-day card with
   its fixed 9-8-8 line (French, dark); a guide line from Mira added in
   the member's words.
+- Arriving: Today's own line, and Mira's greeting when she has one.
+- Pauses: breathe counting six breaths, ground walking five steps to its
+  closing line, the 9‑8‑8 line; a slow minute after a heavy check-in.
+- A guided practice with a note where it helps; a path started, its
+  steps checked, finished to revisit.
+- The community: a handle under the rules (taken, then chosen); a post
+  published, one refused with its reason, a crisis hold met with the
+  support card and Mira; a report.
 - What Mira knows: every part listed; keeping a proposal, "Not anymore",
   Forget; Teach Mira, where "on this device only" turns off Mira's
   reading, and a typed memory is readable by default.

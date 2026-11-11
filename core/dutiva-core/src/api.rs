@@ -502,6 +502,15 @@ mod tests {
         guide_lines: Mutex<std::collections::BTreeMap<String, crate::guide::GuideLinePush>>,
         #[cfg(feature = "guide")]
         guide_shared: Mutex<std::collections::BTreeMap<String, Option<String>>>,
+        /// The member's rows in any table (id, table, fields), for exercise
+        /// runs and path enrolments.
+        #[cfg(feature = "practice")]
+        rows: Mutex<Vec<(String, String, serde_json::Value)>>,
+        /// What `community-submit` answers next (or how it fails).
+        #[cfg(feature = "community")]
+        submit_answer: Mutex<Option<Result<serde_json::Value>>>,
+        #[cfg(feature = "community")]
+        submitted: Mutex<Vec<serde_json::Value>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
     }
@@ -745,6 +754,105 @@ mod tests {
                 })
                 .collect();
             Ok((lines, sections))
+        }
+
+        #[cfg(feature = "practice")]
+        fn fetch_exercises(&self, _: &str) -> Result<Vec<crate::practice::Exercise>> {
+            Ok(vec![
+                serde_json::from_value(serde_json::json!({
+                    "id": "ex1", "slug": "wind-down", "category": "sleep",
+                    "title": { "en": "Wind-down", "fr": "Descente" },
+                    "summary": { "en": "Slow.", "fr": "Lent." },
+                    "steps": { "en": ["Lights low."], "fr": ["Lumières basses."] },
+                }))
+                .unwrap(),
+            ])
+        }
+
+        #[cfg(feature = "practice")]
+        fn fetch_paths(
+            &self,
+            _: &str,
+        ) -> Result<(
+            Vec<crate::practice::GrowthPath>,
+            Vec<crate::practice::PathEnrollment>,
+        )> {
+            let step = |n: u32| {
+                serde_json::json!({
+                    "position": n, "title": { "en": "Step", "fr": "Pas" },
+                    "body": { "en": "Do it.", "fr": "Faites-le." }, "exercise_slug": null,
+                })
+            };
+            let paths = vec![
+                serde_json::from_value(serde_json::json!({
+                    "id": "p1", "slug": "gentle-evenings", "theme": "sleep",
+                    "title": { "en": "Gentle evenings", "fr": "Des soirées douces" },
+                    "summary": { "en": "Four steps.", "fr": "Quatre pas." },
+                    "steps": [step(2), step(1)],
+                }))
+                .unwrap(),
+            ];
+            let enrollments = self
+                .0
+                .rows
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|r| r.1 == "portal_path_enrollments")
+                .map(|r| {
+                    let mut v = r.2.clone();
+                    v["id"] = serde_json::json!(r.0);
+                    v["started_at"] = serde_json::json!("2026-11-11T09:00:00Z");
+                    if v.get("status").is_none() {
+                        v["status"] = serde_json::json!("active");
+                    }
+                    serde_json::from_value(v).unwrap()
+                })
+                .collect();
+            Ok((paths, enrollments))
+        }
+
+        #[cfg(feature = "practice")]
+        fn insert_row(&self, _: &str, table: &str, row: &serde_json::Value) -> Result<String> {
+            let mut rows = self.0.rows.lock().unwrap();
+            let id = format!("row{}", rows.len());
+            rows.push((id.clone(), table.into(), row.clone()));
+            Ok(id)
+        }
+
+        #[cfg(feature = "practice")]
+        fn update_row(
+            &self,
+            _: &str,
+            table: &str,
+            id: &str,
+            fields: &serde_json::Value,
+        ) -> Result<()> {
+            let mut rows = self.0.rows.lock().unwrap();
+            let r = rows
+                .iter_mut()
+                .find(|r| r.0 == id && r.1 == table)
+                .ok_or_else(|| CoreError::Server("http_404".into()))?;
+            for (k, v) in fields.as_object().unwrap() {
+                r.2[k] = v.clone();
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "community")]
+        fn community_submit(&self, _: &str, body: &serde_json::Value) -> Result<serde_json::Value> {
+            self.0.submitted.lock().unwrap().push(body.clone());
+            self.0
+                .submit_answer
+                .lock()
+                .unwrap()
+                .take()
+                .unwrap_or_else(|| Ok(serde_json::json!({ "status": "published", "postId": "c1" })))
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_greeting(&self, _: &str, lang: &str) -> Result<String> {
+            Ok(if lang == "fr" { "  Bonjour.  " } else { "" }.into())
         }
 
         #[cfg(feature = "mira")]
@@ -1845,6 +1953,138 @@ mod tests {
         assert!(matches!(
             phone.keep_mira_guide_line("r1", 0, "Again"),
             Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_greeting_is_her_line_trimmed_or_nothing() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone.mira_greeting("fr").unwrap().as_deref(),
+            Some("Bonjour.")
+        );
+        assert_eq!(phone.mira_greeting("en").unwrap(), None);
+        assert!(matches!(
+            phone.mira_greeting("de"),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn one_path_at_a_time_and_the_last_step_finishes_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let view = phone.paths().unwrap();
+        // Steps come in order.
+        let positions: Vec<_> = view.paths[0].steps.iter().map(|s| s.position).collect();
+        assert_eq!(positions, [1, 2]);
+        let e = phone.start_path("p1").unwrap();
+        assert!(matches!(
+            phone.start_path("p1"),
+            Err(CoreError::InvalidPractice)
+        ));
+        assert!(matches!(
+            phone.set_path_step(&e, 9, true),
+            Err(CoreError::InvalidPractice)
+        ));
+        phone.set_path_step(&e, 1, true).unwrap();
+        assert_eq!(phone.paths().unwrap().enrollments[0].status, "active");
+        phone.set_path_step(&e, 2, true).unwrap();
+        let done = phone.paths().unwrap().enrollments[0].clone();
+        assert_eq!(
+            (done.status.as_str(), done.done_positions.clone()),
+            ("finished", vec![1, 2])
+        );
+        // A finished path does not change; leaving is never a failure.
+        assert!(matches!(
+            phone.set_path_step(&e, 1, false),
+            Err(CoreError::InvalidPractice)
+        ));
+        phone.leave_path(&e).unwrap();
+        assert_eq!(phone.paths().unwrap().enrollments, vec![]);
+        phone.start_path("p1").unwrap();
+    }
+
+    #[cfg(all(feature = "practice", feature = "mira"))]
+    #[test]
+    fn an_exercise_mira_suggests_starts_only_on_the_members_yes() {
+        let fake = Fake::new();
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let phone = wellness_device(&fake);
+        phone
+            .mira_send("t1", "Can't sleep", "en", &mut |_| true)
+            .unwrap();
+        fake.mira_rows.lock().unwrap().last_mut().unwrap().3 = serde_json::json!({ "proposals": [
+            { "kind": "exercise", "exerciseSlug": "wind-down", "status": "pending" },
+            { "kind": "exercise", "exerciseSlug": "made-up", "status": "pending" },
+        ]});
+        assert!(fake.rows.lock().unwrap().is_empty());
+        let (run, ex) = phone.keep_mira_exercise("r1", 0).unwrap();
+        assert_eq!(ex.slug, "wind-down");
+        let row = fake.rows.lock().unwrap()[0].clone();
+        assert_eq!(
+            (row.0, row.2["proposed_by"].as_str()),
+            (run.clone(), Some("mira"))
+        );
+        assert!(matches!(
+            phone.keep_mira_exercise("r1", 1),
+            Err(CoreError::InvalidMessage)
+        ));
+        let answers = [crate::practice::ExerciseAnswer {
+            step: "Lights low.".into(),
+            note: "Done".into(),
+        }];
+        phone.finish_exercise(&run, &answers, None).unwrap();
+        let row = fake.rows.lock().unwrap()[0].clone();
+        assert_eq!(row.2["status"], "done");
+        assert_eq!(row.2["reflection"], "Lights low.\nDone");
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn the_server_decides_a_post_and_a_crisis_hold_comes_back_as_one() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let o = phone.post("s1", None, "  A small win today.  ").unwrap();
+        assert_eq!(o.status, "published");
+        assert_eq!(
+            fake.submitted.lock().unwrap()[0]["body"],
+            "A small win today."
+        );
+        *fake.submit_answer.lock().unwrap() = Some(Ok(
+            serde_json::json!({ "status": "held", "postId": "c2", "crisis": true }),
+        ));
+        let o = phone
+            .post("s1", Some("c1"), "I can't do this anymore")
+            .unwrap();
+        assert!(o.crisis);
+        assert_eq!(fake.submitted.lock().unwrap()[1]["parentId"], "c1");
+        *fake.submit_answer.lock().unwrap() = Some(Err(CoreError::Rejected("rate_limited".into())));
+        assert!(
+            matches!(phone.post("s1", None, "Again"), Err(CoreError::Rejected(c)) if c == "rate_limited")
+        );
+        for bad in ["   ", &"x".repeat(1201)] {
+            assert!(matches!(
+                phone.post("s1", None, bad),
+                Err(CoreError::InvalidPost)
+            ));
+        }
+        assert!(matches!(
+            phone.create_handle("Mira"),
+            Err(CoreError::Rejected(c)) if c == "handle_invalid:reserved"
+        ));
+        phone.create_handle("quiet river").unwrap();
+        assert!(matches!(
+            phone.report_post("c1", "rude", None),
+            Err(CoreError::InvalidPost)
+        ));
+        let (invest, _) = signed_in();
+        assert!(matches!(
+            invest.post("s1", None, "Hi"),
+            Err(CoreError::InvalidPost)
         ));
     }
 }

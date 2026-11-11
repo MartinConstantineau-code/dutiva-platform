@@ -48,6 +48,25 @@ class Vault extends ChangeNotifier {
   /// Today's check-in, if the member made one.
   Checkin? today;
 
+  /// The core, for the online screens (exercises, paths, the community),
+  /// which read from the server each time they open.
+  CorePort get core => _core;
+
+  /// Mira's greeting for the member arriving, once fetched (none while it
+  /// loads or when she has nothing: Today shows its own line then).
+  String? greeting;
+
+  /// Asks Mira for her greeting, as the web does each time Today opens.
+  Future<void> loadGreeting(String lang) async {
+    if (preview || !signedIn) return;
+    try {
+      greeting = await _core.miraGreeting(lang);
+    } on Failure {
+      greeting = null;
+    }
+    notifyListeners();
+  }
+
   /// The member's field guide.
   Guide guide = const Guide(lines: [], shared: []);
 

@@ -12,6 +12,8 @@ final files = {
   'today': msgPairsIn(File('lib/src/wellness/today.dart').readAsStringSync()),
   'mira': msgPairsIn(File('lib/src/wellness/mira.dart').readAsStringSync()),
   'guide': msgPairsIn(File('lib/src/wellness/guide.dart').readAsStringSync()),
+  'practice': msgPairsIn(File('lib/src/wellness/practice.dart').readAsStringSync()),
+  'community': msgPairsIn(File('lib/src/wellness/community.dart').readAsStringSync()),
 };
 
 /// The two standing notices name what the product is not ("not ...
@@ -25,6 +27,8 @@ void main() {
     expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
     expect(files['mira'], hasLength(24)); // portal.ts, Mira's conversation
     expect(files['guide'], hasLength(97)); // guide.ts (starters included) and footer_care
+    expect(files['practice'], hasLength(58)); // portal.ts: arrival, pauses, exercises, paths
+    expect(files['community'], hasLength(75)); // community.ts
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {

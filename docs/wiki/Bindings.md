@@ -133,8 +133,8 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 | Binding | Check | Where |
 |---|---|---|
 | Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md); 16 more in `apps/wellness/test`, [Wellness app](Wellness-App.md) |
-| Kotlin | 10 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide and Mira's refusals included) | `apps/invest-wear/core-check` |
-| Swift | 10 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
+| Kotlin | 11 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide, and the refusals of Mira, practices and the community included) | `apps/invest-wear/core-check` |
+| Swift | 11 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
 
 The Kotlin and Swift checks cover the same ground: every local rule on
 the preview book, typed errors, French amounts and exact decimals, an
@@ -148,6 +148,9 @@ same events: the Flutter bridge returns a `Stream<MiraEvent>` (a
 takes a `MiraListener` the client implements (`on_event` returns false
 to stop). `MiraEvent` is one record with a plain `kind` enum, so no
 language needs a sealed-class generator.
+
+A community room crosses as `CommunitySpace`, not `Space`, so it never
+collides with the design system's spacing scale in the Flutter apps.
 
 The generated Swift module map imports Darwin, so the Linux check ships
 its own (`swift-check/Sources/DutivaCoreFFI/include/module.modulemap`)

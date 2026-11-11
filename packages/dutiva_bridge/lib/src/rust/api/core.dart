@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin`, `guide_view`, `memory`, `mira_event`, `mira_page`, `of`, `proposal`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `exercise`, `guide_view`, `memory`, `mira_event`, `mira_page`, `of`, `paths_view`, `proposal`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -49,7 +49,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
+  /// The member's handle, standing and rooms.
+  Future<CommunityMe> communityMe();
+
   Future<void> confirmMemory({required String id});
+
+  /// Chooses the member's handle.
+  Future<void> createHandle({required String handle});
 
   Future<void> declineMemory({required String id});
 
@@ -58,6 +64,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String messageId,
     required int index,
   });
+
+  /// Deletes one of the member's own posts.
+  Future<void> deletePost({required String postId});
 
   Future<void> dismissRejected({required String opId});
 
@@ -76,10 +85,26 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<List<Entry>> entries({required String accountId});
 
+  /// The guided-exercise catalogue.
+  Future<List<Exercise>> exercises();
+
+  /// Finishes a run, keeping what the member wrote.
+  Future<void> finishExercise({
+    required String runId,
+    required List<ExerciseAnswer> answers,
+    String? closing,
+  });
+
   Future<void> forgetMemory({required String id});
 
   /// The member's field guide.
   Future<Guide> guide();
+
+  /// Starts an exercise Mira suggested, on the member's yes.
+  Future<ExerciseRun> keepMiraExercise({
+    required String messageId,
+    required int index,
+  });
 
   /// Adds a line Mira proposed, in the member's final words; returns its id.
   Future<String> keepMiraGuideLine({
@@ -87,6 +112,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required int index,
     required String body,
   });
+
+  /// Starts a path Mira suggested, on the member's yes.
+  Future<String> keepMiraPath({required String messageId, required int index});
 
   /// Keeps a memory Mira proposed; returns the memory's id.
   Future<String> keepMiraProposal({
@@ -97,11 +125,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<String?> lastSyncAt();
 
+  /// Leaves the active path.
+  Future<void> leavePath({required String enrollmentId});
+
   Future<List<Memory>> memories();
 
   Future<List<Memory>> memoriesDueForReview();
 
   Future<Memory> memory({required String id});
+
+  /// Mira's greeting for the member arriving, or `None`.
+  Future<String?> miraGreeting({required String lang});
 
   /// A page of the conversation, oldest first.
   Future<MiraPage> miraMessages({required String threadId, String? before});
@@ -146,6 +180,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// The paths and the member's place on them.
+  Future<Paths> paths();
+
+  /// Posts or replies; the server decides what happens to it.
+  Future<PostOutcome> post({
+    required String spaceId,
+    String? parentId,
+    required String body,
+  });
+
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
   static Future<DutivaCore> preview() =>
@@ -165,6 +209,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
+
+  /// Reports a post.
+  Future<void> reportPost({
+    required String postId,
+    required String reason,
+    String? note,
+  });
 
   Future<void> requestCode({required String email});
 
@@ -195,11 +246,42 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required bool deviceOnly,
   });
 
+  /// Checks or unchecks a step of the active path.
+  Future<void> setPathStep({
+    required String enrollmentId,
+    required int position,
+    required bool done,
+  });
+
+  /// Joins or leaves a room.
+  Future<void> setSpaceJoined({required String spaceId, required bool joined});
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
 
+  /// The rooms, in order.
+  Future<List<CommunitySpace>> spaces();
+
+  /// Starts a run of an exercise; returns its id.
+  Future<String> startExercise({
+    required String exerciseId,
+    required bool proposedByMira,
+  });
+
+  /// Starts a path (one active at a time); returns the enrolment's id.
+  Future<String> startPath({required String pathId});
+
   Future<SyncResult> sync_();
+
+  /// A thread with its replies.
+  Future<CommunityThread> thread({required String postId});
+
+  /// A room's threads, 30 at a time.
+  Future<List<CommunityPost>> threads({
+    required String spaceId,
+    String? before,
+  });
 
   Future<void> verifyCode({required String email, required String code});
 
@@ -355,6 +437,194 @@ class Checkin {
           refused == other.refused;
 }
 
+/// The member's handle, standing and rooms.
+class CommunityMe {
+  final String? handle;
+  final String? handleStatus;
+  final String tier;
+  final String? mutedUntil;
+  final bool suspended;
+  final List<String> joined;
+
+  const CommunityMe({
+    this.handle,
+    this.handleStatus,
+    required this.tier,
+    this.mutedUntil,
+    required this.suspended,
+    required this.joined,
+  });
+
+  @override
+  int get hashCode =>
+      handle.hashCode ^
+      handleStatus.hashCode ^
+      tier.hashCode ^
+      mutedUntil.hashCode ^
+      suspended.hashCode ^
+      joined.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunityMe &&
+          runtimeType == other.runtimeType &&
+          handle == other.handle &&
+          handleStatus == other.handleStatus &&
+          tier == other.tier &&
+          mutedUntil == other.mutedUntil &&
+          suspended == other.suspended &&
+          joined == other.joined;
+}
+
+/// A post or a reply. `mine` marks the member's own; no author id leaves
+/// the core.
+class CommunityPost {
+  final String id;
+  final String spaceId;
+  final String? parentId;
+  final String handleText;
+  final String body;
+  final String status;
+  final String? statusReason;
+  final bool isBot;
+  final bool isPrompt;
+  final bool pinned;
+  final bool mine;
+  final String createdAt;
+  final String? publishedAt;
+  final String? editedAt;
+
+  const CommunityPost({
+    required this.id,
+    required this.spaceId,
+    this.parentId,
+    required this.handleText,
+    required this.body,
+    required this.status,
+    this.statusReason,
+    required this.isBot,
+    required this.isPrompt,
+    required this.pinned,
+    required this.mine,
+    required this.createdAt,
+    this.publishedAt,
+    this.editedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      spaceId.hashCode ^
+      parentId.hashCode ^
+      handleText.hashCode ^
+      body.hashCode ^
+      status.hashCode ^
+      statusReason.hashCode ^
+      isBot.hashCode ^
+      isPrompt.hashCode ^
+      pinned.hashCode ^
+      mine.hashCode ^
+      createdAt.hashCode ^
+      publishedAt.hashCode ^
+      editedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunityPost &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          spaceId == other.spaceId &&
+          parentId == other.parentId &&
+          handleText == other.handleText &&
+          body == other.body &&
+          status == other.status &&
+          statusReason == other.statusReason &&
+          isBot == other.isBot &&
+          isPrompt == other.isPrompt &&
+          pinned == other.pinned &&
+          mine == other.mine &&
+          createdAt == other.createdAt &&
+          publishedAt == other.publishedAt &&
+          editedAt == other.editedAt;
+}
+
+/// A room.
+class CommunitySpace {
+  final String id;
+  final String slug;
+  final String kind;
+  final String nameEn;
+  final String nameFr;
+  final String? descEn;
+  final String? descFr;
+  final String? promptEn;
+  final String? promptFr;
+  final bool isPublic;
+
+  const CommunitySpace({
+    required this.id,
+    required this.slug,
+    required this.kind,
+    required this.nameEn,
+    required this.nameFr,
+    this.descEn,
+    this.descFr,
+    this.promptEn,
+    this.promptFr,
+    required this.isPublic,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      kind.hashCode ^
+      nameEn.hashCode ^
+      nameFr.hashCode ^
+      descEn.hashCode ^
+      descFr.hashCode ^
+      promptEn.hashCode ^
+      promptFr.hashCode ^
+      isPublic.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunitySpace &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          kind == other.kind &&
+          nameEn == other.nameEn &&
+          nameFr == other.nameFr &&
+          descEn == other.descEn &&
+          descFr == other.descFr &&
+          promptEn == other.promptEn &&
+          promptFr == other.promptFr &&
+          isPublic == other.isPublic;
+}
+
+/// A thread: its first post and its replies, oldest first.
+class CommunityThread {
+  final CommunityPost first;
+  final List<CommunityPost> replies;
+
+  const CommunityThread({required this.first, required this.replies});
+
+  @override
+  int get hashCode => first.hashCode ^ replies.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunityThread &&
+          runtimeType == other.runtimeType &&
+          first == other.first &&
+          replies == other.replies;
+}
+
 /// One ledger line.
 class Entry {
   final String id;
@@ -415,6 +685,108 @@ class Entry {
           cancellable == other.cancellable;
 }
 
+/// A guided exercise from the catalogue, in both languages.
+class Exercise {
+  final String id;
+  final String slug;
+  final String titleEn;
+  final String titleFr;
+  final String summaryEn;
+  final String summaryFr;
+  final List<String> stepsEn;
+  final List<String> stepsFr;
+  final String category;
+
+  /// Each step's writing field, as the core's rule offers it (English steps).
+  final List<bool> writingEn;
+
+  /// Each step's writing field (French steps).
+  final List<bool> writingFr;
+
+  const Exercise({
+    required this.id,
+    required this.slug,
+    required this.titleEn,
+    required this.titleFr,
+    required this.summaryEn,
+    required this.summaryFr,
+    required this.stepsEn,
+    required this.stepsFr,
+    required this.category,
+    required this.writingEn,
+    required this.writingFr,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      stepsEn.hashCode ^
+      stepsFr.hashCode ^
+      category.hashCode ^
+      writingEn.hashCode ^
+      writingFr.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Exercise &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          stepsEn == other.stepsEn &&
+          stepsFr == other.stepsFr &&
+          category == other.category &&
+          writingEn == other.writingEn &&
+          writingFr == other.writingFr;
+}
+
+/// One step's answer, for the reflection a finished run keeps.
+class ExerciseAnswer {
+  final String step;
+  final String note;
+
+  const ExerciseAnswer({required this.step, required this.note});
+
+  @override
+  int get hashCode => step.hashCode ^ note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExerciseAnswer &&
+          runtimeType == other.runtimeType &&
+          step == other.step &&
+          note == other.note;
+}
+
+/// A run Mira suggested and the member started.
+class ExerciseRun {
+  final String runId;
+  final Exercise exercise;
+
+  const ExerciseRun({required this.runId, required this.exercise});
+
+  @override
+  int get hashCode => runId.hashCode ^ exercise.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ExerciseRun &&
+          runtimeType == other.runtimeType &&
+          runId == other.runId &&
+          exercise == other.exercise;
+}
+
 /// Why a call failed: thrown as an exception in Dart.
 class Failure implements FrbException {
   final FailureKind kind;
@@ -470,6 +842,14 @@ enum FailureKind {
   /// not take, blank words, sharing the hard-day card, a line that is gone).
   invalidGuide,
 
+  /// An exercise or path change the rules refuse (a second active path,
+  /// a step the path does not have).
+  invalidPractice,
+
+  /// A community post or report the rules refuse (empty or too long, an
+  /// unknown report reason).
+  invalidPost,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -487,6 +867,54 @@ enum FailureKind {
 
   /// A local database failure.
   store,
+}
+
+/// A path in the catalogue.
+class GrowthPath {
+  final String id;
+  final String slug;
+  final String titleEn;
+  final String titleFr;
+  final String summaryEn;
+  final String summaryFr;
+  final String theme;
+  final List<PathStep> steps;
+
+  const GrowthPath({
+    required this.id,
+    required this.slug,
+    required this.titleEn,
+    required this.titleFr,
+    required this.summaryEn,
+    required this.summaryFr,
+    required this.theme,
+    required this.steps,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      theme.hashCode ^
+      steps.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GrowthPath &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          theme == other.theme &&
+          steps == other.steps;
 }
 
 /// The field guide: every live line in order, and the sections Mira may
@@ -773,6 +1201,12 @@ class MiraProposal {
   /// For a guide line: `sign`, `move`, `reason` or `note`.
   final String? guideKind;
 
+  /// For an exercise: its slug.
+  final String? exerciseSlug;
+
+  /// For a path: its slug.
+  final String? pathSlug;
+
   /// `pending`, `accepted` or `declined`.
   final String status;
 
@@ -785,6 +1219,8 @@ class MiraProposal {
     this.content,
     this.guideSection,
     this.guideKind,
+    this.exerciseSlug,
+    this.pathSlug,
     required this.status,
     this.scope,
   });
@@ -796,6 +1232,8 @@ class MiraProposal {
       content.hashCode ^
       guideSection.hashCode ^
       guideKind.hashCode ^
+      exerciseSlug.hashCode ^
+      pathSlug.hashCode ^
       status.hashCode ^
       scope.hashCode;
 
@@ -809,6 +1247,8 @@ class MiraProposal {
           content == other.content &&
           guideSection == other.guideSection &&
           guideKind == other.guideKind &&
+          exerciseSlug == other.exerciseSlug &&
+          pathSlug == other.pathSlug &&
           status == other.status &&
           scope == other.scope;
 }
@@ -865,6 +1305,130 @@ class NewMemory {
           reviewAt == other.reviewAt &&
           expiresAt == other.expiresAt &&
           imported == other.imported;
+}
+
+/// The member on a path (`active` or `finished`).
+class PathEnrollment {
+  final String id;
+  final String pathId;
+  final String status;
+  final Uint32List donePositions;
+  final String startedAt;
+
+  const PathEnrollment({
+    required this.id,
+    required this.pathId,
+    required this.status,
+    required this.donePositions,
+    required this.startedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      pathId.hashCode ^
+      status.hashCode ^
+      donePositions.hashCode ^
+      startedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PathEnrollment &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          pathId == other.pathId &&
+          status == other.status &&
+          donePositions == other.donePositions &&
+          startedAt == other.startedAt;
+}
+
+/// One step of a path.
+class PathStep {
+  final int position;
+  final String titleEn;
+  final String titleFr;
+  final String bodyEn;
+  final String bodyFr;
+  final String? exerciseSlug;
+
+  const PathStep({
+    required this.position,
+    required this.titleEn,
+    required this.titleFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    this.exerciseSlug,
+  });
+
+  @override
+  int get hashCode =>
+      position.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      exerciseSlug.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PathStep &&
+          runtimeType == other.runtimeType &&
+          position == other.position &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          exerciseSlug == other.exerciseSlug;
+}
+
+/// The paths and the member's place on them.
+class Paths {
+  final List<GrowthPath> paths;
+  final List<PathEnrollment> enrollments;
+
+  const Paths({required this.paths, required this.enrollments});
+
+  @override
+  int get hashCode => paths.hashCode ^ enrollments.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Paths &&
+          runtimeType == other.runtimeType &&
+          paths == other.paths &&
+          enrollments == other.enrollments;
+}
+
+/// What the server decided about a post. `crisis`: show support (9-8-8).
+class PostOutcome {
+  final String status;
+  final String? postId;
+  final String? reason;
+  final bool crisis;
+
+  const PostOutcome({
+    required this.status,
+    this.postId,
+    this.reason,
+    required this.crisis,
+  });
+
+  @override
+  int get hashCode =>
+      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is PostOutcome &&
+          runtimeType == other.runtimeType &&
+          status == other.status &&
+          postId == other.postId &&
+          reason == other.reason &&
+          crisis == other.crisis;
 }
 
 /// What a sync did.

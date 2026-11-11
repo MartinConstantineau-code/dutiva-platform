@@ -177,6 +177,181 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// The guided-exercise catalogue.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn fetch_exercises(&self, access_token: &str) -> Result<Vec<crate::practice::Exercise>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The paths with their steps, and the member's enrolments.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn fetch_paths(
+        &self,
+        access_token: &str,
+    ) -> Result<(
+        Vec<crate::practice::GrowthPath>,
+        Vec<crate::practice::PathEnrollment>,
+    )> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Inserts one of the member's rows (owner RLS) and returns its id.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn insert_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        row: &serde_json::Value,
+    ) -> Result<String> {
+        let _ = (access_token, table, row);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Updates one of the member's rows by id.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn update_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        id: &str,
+        fields: &serde_json::Value,
+    ) -> Result<()> {
+        let _ = (access_token, table, id, fields);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's handle, standing and joined rooms.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_community_me(
+        &self,
+        access_token: &str,
+        member_id: &str,
+    ) -> Result<crate::community::CommunityMe> {
+        let _ = (access_token, member_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The rooms.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_spaces(&self, access_token: &str) -> Result<Vec<crate::community::Space>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Joins or leaves a room.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn set_space_joined(&self, access_token: &str, space_id: &str, joined: bool) -> Result<()> {
+        let _ = (access_token, space_id, joined);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A room's threads (`parent` none: pinned first, newest; before a
+    /// `published_at`), or a thread's replies (newest first).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_posts(
+        &self,
+        access_token: &str,
+        space_id: &str,
+        parent: Option<&str>,
+        before: Option<&str>,
+        limit: u32,
+    ) -> Result<Vec<crate::community::Post>> {
+        let _ = (access_token, space_id, parent, before, limit);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// One post, if the member may see it.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn fetch_post(
+        &self,
+        access_token: &str,
+        post_id: &str,
+    ) -> Result<Option<crate::community::Post>> {
+        let _ = (access_token, post_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// One call to `community-submit`; its JSON answer.
+    ///
+    /// # Errors
+    /// See the trait's error contract; a refusal arrives as `Rejected`
+    /// with the server's code.
+    #[cfg(feature = "community")]
+    fn community_submit(
+        &self,
+        access_token: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let _ = (access_token, body);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Deletes one of the member's posts.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn delete_post(&self, access_token: &str, post_id: &str) -> Result<()> {
+        let _ = (access_token, post_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Reports a post.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn report_post(
+        &self,
+        access_token: &str,
+        post_id: &str,
+        reason: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
+        let _ = (access_token, post_id, reason, note);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Mira's one-line greeting for the member arriving (`mira-chat`,
+    /// `kind: greeting`). Nothing is stored; the server guards the words.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_greeting(&self, access_token: &str, lang: &str) -> Result<String> {
+        let _ = (access_token, lang);
+        Err(crate::CoreError::Offline)
+    }
+
     /// The member's newest conversation with Mira, or a new one; its id.
     ///
     /// # Errors

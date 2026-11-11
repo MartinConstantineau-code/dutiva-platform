@@ -11,6 +11,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'atmosphere.dart';
 import 'checkin_card.dart';
+import 'paths_card.dart';
+import 'pause_screen.dart';
 import 'hard_day_screen.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
@@ -52,6 +54,8 @@ class TodayScreen extends StatelessWidget {
                     context.t(WellnessCommon.todaySubtitle),
                     style: text.bodyLarge?.copyWith(color: t.text2),
                   ),
+                  const SizedBox(height: WellnessSpace.lg),
+                  _Arrival(vault: vault),
                   if (vault.preview) ...[
                     const SizedBox(height: WellnessSpace.lg),
                     Text(context.t(S.preview), style: TextStyle(color: t.text3)),
@@ -79,6 +83,10 @@ class TodayScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  if (!vault.preview) ...[
+                    const SizedBox(height: WellnessSpace.lg),
+                    PathsCard(vault: vault, now: now ?? DateTime.now),
+                  ],
                   const SizedBox(height: WellnessSpace.lg),
                   Card(
                     clipBehavior: Clip.antiAlias,
@@ -138,6 +146,75 @@ class TodayScreen extends StatelessWidget {
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Mira's greeting as the member arrives (asked for each time Today opens,
+/// as on the web; nothing stored), or Today's own line while there is
+/// none; then the way to her and the way into a pause.
+class _Arrival extends StatefulWidget {
+  const _Arrival({required this.vault});
+  final Vault vault;
+
+  @override
+  State<_Arrival> createState() => _ArrivalState();
+}
+
+class _ArrivalState extends State<_Arrival> {
+  String? _lang;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    final lang = context.isFrench ? 'fr' : 'en';
+    if (lang != _lang) {
+      _lang = lang;
+      widget.vault.loadGreeting(lang);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final vault = widget.vault;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(top: 4),
+              child: Icon(LucideIcons.sparkles, size: 16, color: t.accentStrong),
+            ),
+            const SizedBox(width: WellnessSpace.sm),
+            Expanded(
+              child: Text(
+                vault.greeting ?? context.t(WellnessArrival.fallback),
+                key: const ValueKey('greeting'),
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(height: 1.45),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: WellnessSpace.sm),
+        Wrap(
+          spacing: WellnessSpace.sm,
+          children: [
+            if (!vault.preview)
+              TextButton(
+                onPressed: () => vault.mira.open(),
+                child: Text(context.t(WellnessArrival.talkWithMira)),
+              ),
+            TextButton.icon(
+              onPressed: () => openPause(context, vault),
+              icon: Icon(LucideIcons.wind, size: 14, color: t.accentStrong),
+              label: Text(context.t(WellnessArrival.takePause)),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

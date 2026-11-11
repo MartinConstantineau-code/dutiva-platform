@@ -77,13 +77,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin dco_decode_checkin(dynamic raw);
 
   @protected
+  CommunityMe dco_decode_community_me(dynamic raw);
+
+  @protected
+  CommunityPost dco_decode_community_post(dynamic raw);
+
+  @protected
+  CommunitySpace dco_decode_community_space(dynamic raw);
+
+  @protected
+  CommunityThread dco_decode_community_thread(dynamic raw);
+
+  @protected
   Entry dco_decode_entry(dynamic raw);
+
+  @protected
+  Exercise dco_decode_exercise(dynamic raw);
+
+  @protected
+  ExerciseAnswer dco_decode_exercise_answer(dynamic raw);
+
+  @protected
+  ExerciseRun dco_decode_exercise_run(dynamic raw);
 
   @protected
   Failure dco_decode_failure(dynamic raw);
 
   @protected
   FailureKind dco_decode_failure_kind(dynamic raw);
+
+  @protected
+  GrowthPath dco_decode_growth_path(dynamic raw);
 
   @protected
   Guide dco_decode_guide(dynamic raw);
@@ -101,13 +125,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Account> dco_decode_list_account(dynamic raw);
 
   @protected
+  List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
   List<CashTotal> dco_decode_list_cash_total(dynamic raw);
 
   @protected
   List<Checkin> dco_decode_list_checkin(dynamic raw);
 
   @protected
+  List<CommunityPost> dco_decode_list_community_post(dynamic raw);
+
+  @protected
+  List<CommunitySpace> dco_decode_list_community_space(dynamic raw);
+
+  @protected
   List<Entry> dco_decode_list_entry(dynamic raw);
+
+  @protected
+  List<Exercise> dco_decode_list_exercise(dynamic raw);
+
+  @protected
+  List<ExerciseAnswer> dco_decode_list_exercise_answer(dynamic raw);
+
+  @protected
+  List<GrowthPath> dco_decode_list_growth_path(dynamic raw);
 
   @protected
   List<GuideLine> dco_decode_list_guide_line(dynamic raw);
@@ -120,6 +162,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MiraProposal> dco_decode_list_mira_proposal(dynamic raw);
+
+  @protected
+  List<PathEnrollment> dco_decode_list_path_enrollment(dynamic raw);
+
+  @protected
+  List<PathStep> dco_decode_list_path_step(dynamic raw);
+
+  @protected
+  Uint32List dco_decode_list_prim_u_32_strict(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -156,6 +207,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  PathEnrollment dco_decode_path_enrollment(dynamic raw);
+
+  @protected
+  PathStep dco_decode_path_step(dynamic raw);
+
+  @protected
+  Paths dco_decode_paths(dynamic raw);
+
+  @protected
+  PostOutcome dco_decode_post_outcome(dynamic raw);
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
@@ -226,13 +289,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin sse_decode_checkin(SseDeserializer deserializer);
 
   @protected
+  CommunityMe sse_decode_community_me(SseDeserializer deserializer);
+
+  @protected
+  CommunityPost sse_decode_community_post(SseDeserializer deserializer);
+
+  @protected
+  CommunitySpace sse_decode_community_space(SseDeserializer deserializer);
+
+  @protected
+  CommunityThread sse_decode_community_thread(SseDeserializer deserializer);
+
+  @protected
   Entry sse_decode_entry(SseDeserializer deserializer);
+
+  @protected
+  Exercise sse_decode_exercise(SseDeserializer deserializer);
+
+  @protected
+  ExerciseAnswer sse_decode_exercise_answer(SseDeserializer deserializer);
+
+  @protected
+  ExerciseRun sse_decode_exercise_run(SseDeserializer deserializer);
 
   @protected
   Failure sse_decode_failure(SseDeserializer deserializer);
 
   @protected
   FailureKind sse_decode_failure_kind(SseDeserializer deserializer);
+
+  @protected
+  GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
 
   @protected
   Guide sse_decode_guide(SseDeserializer deserializer);
@@ -250,13 +337,37 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
 
   @protected
+  List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
   List<CashTotal> sse_decode_list_cash_total(SseDeserializer deserializer);
 
   @protected
   List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
 
   @protected
+  List<CommunityPost> sse_decode_list_community_post(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CommunitySpace> sse_decode_list_community_space(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
+
+  @protected
+  List<Exercise> sse_decode_list_exercise(SseDeserializer deserializer);
+
+  @protected
+  List<ExerciseAnswer> sse_decode_list_exercise_answer(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<GrowthPath> sse_decode_list_growth_path(SseDeserializer deserializer);
 
   @protected
   List<GuideLine> sse_decode_list_guide_line(SseDeserializer deserializer);
@@ -271,6 +382,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MiraProposal> sse_decode_list_mira_proposal(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<PathEnrollment> sse_decode_list_path_enrollment(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<PathStep> sse_decode_list_path_step(SseDeserializer deserializer);
+
+  @protected
+  Uint32List sse_decode_list_prim_u_32_strict(SseDeserializer deserializer);
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -307,6 +429,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  PathEnrollment sse_decode_path_enrollment(SseDeserializer deserializer);
+
+  @protected
+  PathStep sse_decode_path_step(SseDeserializer deserializer);
+
+  @protected
+  Paths sse_decode_paths(SseDeserializer deserializer);
+
+  @protected
+  PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -387,13 +521,46 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
 
   @protected
+  void sse_encode_community_me(CommunityMe self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_community_post(CommunityPost self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_community_space(
+    CommunitySpace self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_community_thread(
+    CommunityThread self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_entry(Entry self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_exercise(Exercise self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_exercise_answer(
+    ExerciseAnswer self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_exercise_run(ExerciseRun self, SseSerializer serializer);
 
   @protected
   void sse_encode_failure(Failure self, SseSerializer serializer);
 
   @protected
   void sse_encode_failure_kind(FailureKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
 
   @protected
   void sse_encode_guide(Guide self, SseSerializer serializer);
@@ -411,6 +578,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_cash_total(
     List<CashTotal> self,
     SseSerializer serializer,
@@ -420,7 +590,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_community_post(
+    List<CommunityPost> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_community_space(
+    List<CommunitySpace> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_exercise(List<Exercise> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_exercise_answer(
+    List<ExerciseAnswer> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_growth_path(
+    List<GrowthPath> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_guide_line(
@@ -440,6 +637,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_mira_proposal(
     List<MiraProposal> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_path_enrollment(
+    List<PathEnrollment> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_path_step(List<PathStep> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
     SseSerializer serializer,
   );
 
@@ -484,6 +696,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_path_enrollment(
+    PathEnrollment self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_path_step(PathStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_paths(Paths self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);

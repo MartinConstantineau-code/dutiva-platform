@@ -11,8 +11,8 @@
 // own notes for the mode. The mode is saved the moment it is picked, on its
 // own, as the web's setDayMode does.
 //
-// Not here yet, because their screens are not native yet: sharing to the
-// public square and the slow minute after a heavy day.
+// After a heavy day the thanks offers "Take a slow minute": the breathing
+// pause. Not here yet: sharing to the public square.
 
 import 'dart:async';
 
@@ -24,6 +24,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'pause_screen.dart';
 import 'vault.dart';
 
 enum _Ack { none, saved, failed }
@@ -233,9 +234,19 @@ class _CheckinCardState extends State<CheckinCard> {
                   ),
               ],
             ),
-            if (_ack == _Ack.saved)
-              _Acknowledgment(mood: _savedMood)
-            else if (_ack == _Ack.failed || refused)
+            if (_ack == _Ack.saved) ...[
+              _Acknowledgment(mood: _savedMood),
+              if ((_savedMood ?? 3) <= 2)
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: TextButton.icon(
+                    key: const ValueKey('slow-minute'),
+                    onPressed: () => openPause(context, widget.vault, practice: 'breathe'),
+                    icon: Icon(LucideIcons.wind, size: 14, color: t.accentStrong),
+                    label: Text(context.t(WellnessArrival.slowMinute)),
+                  ),
+                ),
+            ] else if (_ack == _Ack.failed || refused)
               Padding(
                 padding: const EdgeInsets.only(top: WellnessSpace.md),
                 child: Semantics(

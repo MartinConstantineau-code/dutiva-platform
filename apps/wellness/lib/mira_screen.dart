@@ -19,8 +19,14 @@ import 'adaptive.dart';
 import 'mira.dart';
 
 class MiraScreen extends StatefulWidget {
-  const MiraScreen({super.key, required this.mira});
+  const MiraScreen({super.key, required this.mira, this.openPractices, this.onExercise});
   final MiraConversation mira;
+
+  /// Opens the guided practices (the web's "Practices" in her drawer).
+  final VoidCallback? openPractices;
+
+  /// Runs an exercise the member started from Mira's suggestion.
+  final void Function(ExerciseRun run)? onExercise;
 
   @override
   State<MiraScreen> createState() => _MiraScreenState();
@@ -56,6 +62,13 @@ class _MiraScreenState extends State<MiraScreen> {
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
+          actions: [
+            if (widget.openPractices != null && !mira.preview)
+              TextButton(
+                onPressed: widget.openPractices,
+                child: Text(context.t(WellnessExercise.practices)),
+              ),
+          ],
           title: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -143,6 +156,8 @@ class _MiraScreenState extends State<MiraScreen> {
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
           _GuideProposal(mira: mira, message: m, proposal: p),
+        for (final p in m.proposals.where((p) => p.kind == 'exercise' || p.kind == 'path'))
+          _StartProposal(mira: mira, message: m, proposal: p, onExercise: widget.onExercise),
       ],
       if (mira.pendingText case final pending?) ...[
         _Bubble(mine: true, text: pending),
@@ -322,6 +337,71 @@ class _MemoryProposal extends StatelessWidget {
                       mira.keep(message, p, deviceOnly: true);
                     },
                     child: Text(context.t(WellnessMemoryText.yesThisDevice)),
+                  ),
+                  TextButton(
+                    onPressed: () => mira.decline(message, p),
+                    child: Text(context.t(WellnessMemoryText.noThanks)),
+                  ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// "Try this exercise" or "A path": started only on the member's yes.
+class _StartProposal extends StatelessWidget {
+  const _StartProposal({
+    required this.mira,
+    required this.message,
+    required this.proposal,
+    required this.onExercise,
+  });
+  final MiraConversation mira;
+  final MiraMessage message;
+  final MiraProposal proposal;
+  final void Function(ExerciseRun run)? onExercise;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final p = proposal;
+    final exercise = p.kind == 'exercise';
+    final name = (exercise ? p.exerciseSlug : p.pathSlug) ?? '';
+    final label = context.t(exercise ? WellnessExercise.proposal : WellnessPaths.proposal);
+    final answered = switch (p.status) {
+      'accepted' => WellnessMemoryText.kept,
+      'declined' => WellnessMemoryText.passed,
+      _ => null,
+    };
+    return Card(
+      color: t.accentSoft.withValues(alpha: 0.5),
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text('$label: ${name.replaceAll('-', ' ')}', style: TextStyle(color: t.text)),
+            const SizedBox(height: WellnessSpace.sm),
+            if (answered != null)
+              Text(context.t(answered), style: TextStyle(color: t.accentStrong))
+            else
+              Wrap(
+                spacing: WellnessSpace.sm,
+                children: [
+                  FilledButton(
+                    onPressed: () async {
+                      Feel.commit();
+                      if (exercise) {
+                        final run = await mira.keepExercise(message, p);
+                        if (run != null) onExercise?.call(run);
+                      } else {
+                        await mira.keepPath(message, p);
+                      }
+                    },
+                    child: Text(context.t(WellnessMemoryText.yes)),
                   ),
                   TextButton(
                     onPressed: () => mira.decline(message, p),

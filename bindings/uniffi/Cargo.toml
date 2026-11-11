@@ -16,6 +16,6 @@ crate-type = ["cdylib", "staticlib", "lib"]
 # The watch slice: store, sync and the memory record, without on-device AI.
 # memory: both binding surfaces expose the same API (AGENTS.md).
 # preview: the seeded offline book for SwiftUI / Compose previews.
-dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "preview"] }
+dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "preview"] }
 uniffi = "0.32.2"
 thiserror = "2.0.21"

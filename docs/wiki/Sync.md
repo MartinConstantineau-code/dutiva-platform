@@ -188,8 +188,10 @@ field guide's lines and section switches, then pulls the guide
   (`on_conflict=user_id,section`) with `mira_shared_at`.
 - **Pull:** every live line and every switch, in two reads.
 
-Mira's conversation is not part of the sync: it is online only, held by
-the server ([Core](Core.md#mira)).
+Mira's conversation, the exercises and paths, and the community are not
+part of the sync: they are online only, held by the server
+([Core](Core.md#mira), [Practices](Core.md#practices),
+[The community](Core.md#the-community)).
 
 ## Not built yet
 

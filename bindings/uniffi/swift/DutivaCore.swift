@@ -663,12 +663,28 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func checkin(day: String) throws  -> Checkin?
     
     /**
+     * The member's handle, standing and rooms.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func communityMe() throws  -> CommunityMe
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
      * `MemoryNotFound`.
      */
     func confirmMemory(id: String) throws 
+    
+    /**
+     * Chooses the member's handle.
+     *
+     * # Errors
+     * `Rejected` (`handle_invalid:<reason>`, `handle_taken`), the online errors.
+     */
+    func createHandle(handle: String) throws 
     
     /**
      * Declines a draft: it is deleted.
@@ -685,6 +701,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage` when it is not pending.
      */
     func declineMiraProposal(messageId: String, index: UInt32) throws 
+    
+    /**
+     * Deletes one of the member's own posts.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func deletePost(postId: String) throws 
     
     /**
      * Clears a refused entry after the member has seen why.
@@ -719,6 +743,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func entries(accountId: String) throws  -> [Entry]
     
     /**
+     * The guided-exercise catalogue.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func exercises() throws  -> [Exercise]
+    
+    /**
+     * Finishes a run, keeping what the member wrote.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?) throws 
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -735,12 +775,28 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func guide() throws  -> Guide
     
     /**
+     * Starts an exercise Mira suggested, on the member's yes.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    func keepMiraExercise(messageId: String, index: UInt32) throws  -> ExerciseRun
+    
+    /**
      * Adds a line Mira proposed, in the member's final words; returns its id.
      *
      * # Errors
      * `InvalidMessage`, `InvalidGuide`, the online errors.
      */
     func keepMiraGuideLine(messageId: String, index: UInt32, body: String) throws  -> String
+    
+    /**
+     * Starts a path Mira suggested, on the member's yes.
+     *
+     * # Errors
+     * `InvalidMessage`, `InvalidPractice`, the online errors.
+     */
+    func keepMiraPath(messageId: String, index: UInt32) throws  -> String
     
     /**
      * Keeps a memory Mira proposed; returns the memory's id.
@@ -757,6 +813,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func lastSyncAt() throws  -> String?
+    
+    /**
+     * Leaves the active path.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func leavePath(enrollmentId: String) throws 
     
     /**
      * Live memories, newest first, drafts included.
@@ -783,6 +847,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func memory(id: String) throws  -> Memory
     
     /**
+     * Mira's greeting for the member arriving, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    func miraGreeting(lang: String) throws  -> String?
+    
+    /**
      * A page of the conversation, oldest first.
      *
      * # Errors
@@ -807,6 +879,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
      */
     func miraThread() throws  -> String
+    
+    /**
+     * The paths and the member's place on them.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func paths() throws  -> Paths
+    
+    /**
+     * Posts or replies; the server decides what happens to it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+    func post(spaceId: String, parentId: String?, body: String) throws  -> PostOutcome
     
     /**
      * The device's recent check-ins, newest day first.
@@ -840,6 +928,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidGuide` for a line that is gone.
      */
     func removeGuideLine(id: String) throws 
+    
+    /**
+     * Reports a post.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    func reportPost(postId: String, reason: String, note: String?) throws 
     
     /**
      * Emails a sign-in code (invite-only).
@@ -899,6 +995,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMemoryDeviceOnly(id: String, deviceOnly: Bool) throws  -> String
     
     /**
+     * Checks or unchecks a step of the active path.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    func setPathStep(enrollmentId: String, position: UInt32, done: Bool) throws 
+    
+    /**
+     * Joins or leaves a room.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func setSpaceJoined(spaceId: String, joined: Bool) throws 
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -915,12 +1027,52 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func signedInEmail() throws  -> String?
     
     /**
+     * The rooms, in order.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func spaces() throws  -> [CommunitySpace]
+    
+    /**
+     * Starts a run of an exercise; returns its id.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func startExercise(exerciseId: String, proposedByMira: Bool) throws  -> String
+    
+    /**
+     * Starts a path (one active at a time); returns the enrolment's id.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    func startPath(pathId: String) throws  -> String
+    
+    /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
      * # Errors
      * `SignedOut`, `Offline`, `Server`.
      */
     func sync() throws  -> SyncResult
+    
+    /**
+     * A thread with its replies.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    func thread(postId: String) throws  -> CommunityThread
+    
+    /**
+     * A room's threads, 30 at a time.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func threads(spaceId: String, before: String?) throws  -> [CommunityPost]
     
     /**
      * Signs in with the emailed code.
@@ -1185,6 +1337,21 @@ open func checkin(day: String)throws  -> Checkin?  {
 }
     
     /**
+     * The member's handle, standing and rooms.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func communityMe()throws  -> CommunityMe  {
+    return try  FfiConverterTypeCommunityMe_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -1195,6 +1362,21 @@ open func confirmMemory(id: String)throws   {try rustCallWithError(FfiConverterT
     uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses the member's handle.
+     *
+     * # Errors
+     * `Rejected` (`handle_invalid:<reason>`, `handle_taken`), the online errors.
+     */
+open func createHandle(handle: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_create_handle(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(handle),uniffiCallStatus
     )
 }
 }
@@ -1226,6 +1408,21 @@ open func declineMiraProposal(messageId: String, index: UInt32)throws   {try rus
             self.uniffiCloneHandle(),
         FfiConverterString.lower(messageId),
         FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes one of the member's own posts.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func deletePost(postId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_delete_post(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),uniffiCallStatus
     )
 }
 }
@@ -1296,6 +1493,38 @@ open func entries(accountId: String)throws  -> [Entry]  {
 }
     
     /**
+     * The guided-exercise catalogue.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func exercises()throws  -> [Exercise]  {
+    return try  FfiConverterSequenceTypeExercise.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_exercises(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Finishes a run, keeping what the member wrote.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(runId),
+        FfiConverterSequenceTypeExerciseAnswer.lower(answers),
+        FfiConverterOptionString.lower(closing),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -1326,6 +1555,23 @@ open func guide()throws  -> Guide  {
 }
     
     /**
+     * Starts an exercise Mira suggested, on the member's yes.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+open func keepMiraExercise(messageId: String, index: UInt32)throws  -> ExerciseRun  {
+    return try  FfiConverterTypeExerciseRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Adds a line Mira proposed, in the member's final words; returns its id.
      *
      * # Errors
@@ -1339,6 +1585,23 @@ open func keepMiraGuideLine(messageId: String, index: UInt32, body: String)throw
         FfiConverterString.lower(messageId),
         FfiConverterUInt32.lower(index),
         FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a path Mira suggested, on the member's yes.
+     *
+     * # Errors
+     * `InvalidMessage`, `InvalidPractice`, the online errors.
+     */
+open func keepMiraPath(messageId: String, index: UInt32)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_path(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
     )
 })
 }
@@ -1374,6 +1637,21 @@ open func lastSyncAt()throws  -> String?  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Leaves the active path.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func leavePath(enrollmentId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_leave_path(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(enrollmentId),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -1418,6 +1696,22 @@ open func memory(id: String)throws  -> Memory  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Mira's greeting for the member arriving, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+open func miraGreeting(lang: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_greeting(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -1471,6 +1765,39 @@ open func miraThread()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The paths and the member's place on them.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func paths()throws  -> Paths  {
+    return try  FfiConverterTypePaths_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_paths(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Posts or replies; the server decides what happens to it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+open func post(spaceId: String, parentId: String?, body: String)throws  -> PostOutcome  {
+    return try  FfiConverterTypePostOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_post(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(spaceId),
+        FfiConverterOptionString.lower(parentId),
+        FfiConverterString.lower(body),uniffiCallStatus
     )
 })
 }
@@ -1537,6 +1864,23 @@ open func removeGuideLine(id: String)throws   {try rustCallWithError(FfiConverte
     uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Reports a post.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+open func reportPost(postId: String, reason: String, note: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_report_post(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),
+        FfiConverterString.lower(reason),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
     )
 }
 }
@@ -1657,6 +2001,39 @@ open func setMemoryDeviceOnly(id: String, deviceOnly: Bool)throws  -> String  {
 }
     
     /**
+     * Checks or unchecks a step of the active path.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+open func setPathStep(enrollmentId: String, position: UInt32, done: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(enrollmentId),
+        FfiConverterUInt32.lower(position),
+        FfiConverterBool.lower(done),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Joins or leaves a room.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func setSpaceJoined(spaceId: String, joined: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(spaceId),
+        FfiConverterBool.lower(joined),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -1686,6 +2063,54 @@ open func signedInEmail()throws  -> String?  {
 }
     
     /**
+     * The rooms, in order.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func spaces()throws  -> [CommunitySpace]  {
+    return try  FfiConverterSequenceTypeCommunitySpace.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_spaces(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a run of an exercise; returns its id.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func startExercise(exerciseId: String, proposedByMira: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_start_exercise(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(exerciseId),
+        FfiConverterBool.lower(proposedByMira),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a path (one active at a time); returns the enrolment's id.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+open func startPath(pathId: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(pathId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Sends queued entries in order, then refreshes the device's copy.
      *
      * # Errors
@@ -1696,6 +2121,39 @@ open func sync()throws  -> SyncResult  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_sync(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A thread with its replies.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+open func thread(postId: String)throws  -> CommunityThread  {
+    return try  FfiConverterTypeCommunityThread_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A room's threads, 30 at a time.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func threads(spaceId: String, before: String?)throws  -> [CommunityPost]  {
+    return try  FfiConverterSequenceTypeCommunityPost.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_threads(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(spaceId),
+        FfiConverterOptionString.lower(before),uniffiCallStatus
     )
 })
 }
@@ -2238,6 +2696,331 @@ public func FfiConverterTypeCheckin_lower(_ value: Checkin) -> RustBuffer {
 
 
 /**
+ * The member's handle, standing and rooms.
+ */
+public struct CommunityMe: Equatable, Hashable {
+    public var handle: String?
+    public var handleStatus: String?
+    public var tier: String
+    public var mutedUntil: String?
+    public var suspended: Bool
+    public var joined: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(handle: String?, handleStatus: String?, tier: String, mutedUntil: String?, suspended: Bool, joined: [String]) {
+        self.handle = handle
+        self.handleStatus = handleStatus
+        self.tier = tier
+        self.mutedUntil = mutedUntil
+        self.suspended = suspended
+        self.joined = joined
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CommunityMe: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCommunityMe: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CommunityMe {
+        return
+            try CommunityMe(
+                handle: FfiConverterOptionString.read(from: &buf), 
+                handleStatus: FfiConverterOptionString.read(from: &buf), 
+                tier: FfiConverterString.read(from: &buf), 
+                mutedUntil: FfiConverterOptionString.read(from: &buf), 
+                suspended: FfiConverterBool.read(from: &buf), 
+                joined: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CommunityMe, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.handle, into: &buf)
+        FfiConverterOptionString.write(value.handleStatus, into: &buf)
+        FfiConverterString.write(value.tier, into: &buf)
+        FfiConverterOptionString.write(value.mutedUntil, into: &buf)
+        FfiConverterBool.write(value.suspended, into: &buf)
+        FfiConverterSequenceString.write(value.joined, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityMe_lift(_ buf: RustBuffer) throws -> CommunityMe {
+    return try FfiConverterTypeCommunityMe.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityMe_lower(_ value: CommunityMe) -> RustBuffer {
+    return FfiConverterTypeCommunityMe.lower(value)
+}
+
+
+/**
+ * A post or a reply. `mine` marks the member's own; no author id leaves
+ * the core.
+ */
+public struct CommunityPost: Equatable, Hashable {
+    public var id: String
+    public var spaceId: String
+    public var parentId: String?
+    public var handleText: String
+    public var body: String
+    public var status: String
+    public var statusReason: String?
+    public var isBot: Bool
+    public var isPrompt: Bool
+    public var pinned: Bool
+    public var mine: Bool
+    public var createdAt: String
+    public var publishedAt: String?
+    public var editedAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, spaceId: String, parentId: String?, handleText: String, body: String, status: String, statusReason: String?, isBot: Bool, isPrompt: Bool, pinned: Bool, mine: Bool, createdAt: String, publishedAt: String?, editedAt: String?) {
+        self.id = id
+        self.spaceId = spaceId
+        self.parentId = parentId
+        self.handleText = handleText
+        self.body = body
+        self.status = status
+        self.statusReason = statusReason
+        self.isBot = isBot
+        self.isPrompt = isPrompt
+        self.pinned = pinned
+        self.mine = mine
+        self.createdAt = createdAt
+        self.publishedAt = publishedAt
+        self.editedAt = editedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CommunityPost: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CommunityPost {
+        return
+            try CommunityPost(
+                id: FfiConverterString.read(from: &buf), 
+                spaceId: FfiConverterString.read(from: &buf), 
+                parentId: FfiConverterOptionString.read(from: &buf), 
+                handleText: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                statusReason: FfiConverterOptionString.read(from: &buf), 
+                isBot: FfiConverterBool.read(from: &buf), 
+                isPrompt: FfiConverterBool.read(from: &buf), 
+                pinned: FfiConverterBool.read(from: &buf), 
+                mine: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                editedAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CommunityPost, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.spaceId, into: &buf)
+        FfiConverterOptionString.write(value.parentId, into: &buf)
+        FfiConverterString.write(value.handleText, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.statusReason, into: &buf)
+        FfiConverterBool.write(value.isBot, into: &buf)
+        FfiConverterBool.write(value.isPrompt, into: &buf)
+        FfiConverterBool.write(value.pinned, into: &buf)
+        FfiConverterBool.write(value.mine, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterOptionString.write(value.editedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityPost_lift(_ buf: RustBuffer) throws -> CommunityPost {
+    return try FfiConverterTypeCommunityPost.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityPost_lower(_ value: CommunityPost) -> RustBuffer {
+    return FfiConverterTypeCommunityPost.lower(value)
+}
+
+
+/**
+ * A room.
+ */
+public struct CommunitySpace: Equatable, Hashable {
+    public var id: String
+    public var slug: String
+    public var kind: String
+    public var nameEn: String
+    public var nameFr: String
+    public var descEn: String?
+    public var descFr: String?
+    public var promptEn: String?
+    public var promptFr: String?
+    public var isPublic: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, slug: String, kind: String, nameEn: String, nameFr: String, descEn: String?, descFr: String?, promptEn: String?, promptFr: String?, isPublic: Bool) {
+        self.id = id
+        self.slug = slug
+        self.kind = kind
+        self.nameEn = nameEn
+        self.nameFr = nameFr
+        self.descEn = descEn
+        self.descFr = descFr
+        self.promptEn = promptEn
+        self.promptFr = promptFr
+        self.isPublic = isPublic
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CommunitySpace: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCommunitySpace: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CommunitySpace {
+        return
+            try CommunitySpace(
+                id: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                nameEn: FfiConverterString.read(from: &buf), 
+                nameFr: FfiConverterString.read(from: &buf), 
+                descEn: FfiConverterOptionString.read(from: &buf), 
+                descFr: FfiConverterOptionString.read(from: &buf), 
+                promptEn: FfiConverterOptionString.read(from: &buf), 
+                promptFr: FfiConverterOptionString.read(from: &buf), 
+                isPublic: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CommunitySpace, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.nameEn, into: &buf)
+        FfiConverterString.write(value.nameFr, into: &buf)
+        FfiConverterOptionString.write(value.descEn, into: &buf)
+        FfiConverterOptionString.write(value.descFr, into: &buf)
+        FfiConverterOptionString.write(value.promptEn, into: &buf)
+        FfiConverterOptionString.write(value.promptFr, into: &buf)
+        FfiConverterBool.write(value.isPublic, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunitySpace_lift(_ buf: RustBuffer) throws -> CommunitySpace {
+    return try FfiConverterTypeCommunitySpace.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunitySpace_lower(_ value: CommunitySpace) -> RustBuffer {
+    return FfiConverterTypeCommunitySpace.lower(value)
+}
+
+
+/**
+ * A thread: its first post and its replies, oldest first.
+ */
+public struct CommunityThread: Equatable, Hashable {
+    public var first: CommunityPost
+    public var replies: [CommunityPost]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(first: CommunityPost, replies: [CommunityPost]) {
+        self.first = first
+        self.replies = replies
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CommunityThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCommunityThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CommunityThread {
+        return
+            try CommunityThread(
+                first: FfiConverterTypeCommunityPost.read(from: &buf), 
+                replies: FfiConverterSequenceTypeCommunityPost.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CommunityThread, into buf: inout [UInt8]) {
+        FfiConverterTypeCommunityPost.write(value.first, into: &buf)
+        FfiConverterSequenceTypeCommunityPost.write(value.replies, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityThread_lift(_ buf: RustBuffer) throws -> CommunityThread {
+    return try FfiConverterTypeCommunityThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCommunityThread_lower(_ value: CommunityThread) -> RustBuffer {
+    return FfiConverterTypeCommunityThread.lower(value)
+}
+
+
+/**
  * One ledger line, newest first.
  */
 public struct Entry: Equatable, Hashable {
@@ -2341,6 +3124,306 @@ public func FfiConverterTypeEntry_lift(_ buf: RustBuffer) throws -> Entry {
 #endif
 public func FfiConverterTypeEntry_lower(_ value: Entry) -> RustBuffer {
     return FfiConverterTypeEntry.lower(value)
+}
+
+
+/**
+ * A guided exercise from the catalogue, in both languages.
+ */
+public struct Exercise: Equatable, Hashable {
+    public var id: String
+    public var slug: String
+    public var titleEn: String
+    public var titleFr: String
+    public var summaryEn: String
+    public var summaryFr: String
+    public var stepsEn: [String]
+    public var stepsFr: [String]
+    public var category: String
+    /**
+     * Each step's writing field, as the core's rule offers it (English steps).
+     */
+    public var writingEn: [Bool]
+    /**
+     * Each step's writing field (French steps).
+     */
+    public var writingFr: [Bool]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, slug: String, titleEn: String, titleFr: String, summaryEn: String, summaryFr: String, stepsEn: [String], stepsFr: [String], category: String, 
+        /**
+         * Each step's writing field, as the core's rule offers it (English steps).
+         */writingEn: [Bool], 
+        /**
+         * Each step's writing field (French steps).
+         */writingFr: [Bool]) {
+        self.id = id
+        self.slug = slug
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.stepsEn = stepsEn
+        self.stepsFr = stepsFr
+        self.category = category
+        self.writingEn = writingEn
+        self.writingFr = writingFr
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Exercise: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExercise: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Exercise {
+        return
+            try Exercise(
+                id: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                stepsEn: FfiConverterSequenceString.read(from: &buf), 
+                stepsFr: FfiConverterSequenceString.read(from: &buf), 
+                category: FfiConverterString.read(from: &buf), 
+                writingEn: FfiConverterSequenceBool.read(from: &buf), 
+                writingFr: FfiConverterSequenceBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Exercise, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterSequenceString.write(value.stepsEn, into: &buf)
+        FfiConverterSequenceString.write(value.stepsFr, into: &buf)
+        FfiConverterString.write(value.category, into: &buf)
+        FfiConverterSequenceBool.write(value.writingEn, into: &buf)
+        FfiConverterSequenceBool.write(value.writingFr, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExercise_lift(_ buf: RustBuffer) throws -> Exercise {
+    return try FfiConverterTypeExercise.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExercise_lower(_ value: Exercise) -> RustBuffer {
+    return FfiConverterTypeExercise.lower(value)
+}
+
+
+/**
+ * One step's answer, for the reflection a finished run keeps.
+ */
+public struct ExerciseAnswer: Equatable, Hashable {
+    public var step: String
+    public var note: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(step: String, note: String) {
+        self.step = step
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExerciseAnswer: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExerciseAnswer: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExerciseAnswer {
+        return
+            try ExerciseAnswer(
+                step: FfiConverterString.read(from: &buf), 
+                note: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExerciseAnswer, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.step, into: &buf)
+        FfiConverterString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExerciseAnswer_lift(_ buf: RustBuffer) throws -> ExerciseAnswer {
+    return try FfiConverterTypeExerciseAnswer.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExerciseAnswer_lower(_ value: ExerciseAnswer) -> RustBuffer {
+    return FfiConverterTypeExerciseAnswer.lower(value)
+}
+
+
+/**
+ * A run Mira suggested and the member started.
+ */
+public struct ExerciseRun: Equatable, Hashable {
+    public var runId: String
+    public var exercise: Exercise
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(runId: String, exercise: Exercise) {
+        self.runId = runId
+        self.exercise = exercise
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ExerciseRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeExerciseRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ExerciseRun {
+        return
+            try ExerciseRun(
+                runId: FfiConverterString.read(from: &buf), 
+                exercise: FfiConverterTypeExercise.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ExerciseRun, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.runId, into: &buf)
+        FfiConverterTypeExercise.write(value.exercise, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExerciseRun_lift(_ buf: RustBuffer) throws -> ExerciseRun {
+    return try FfiConverterTypeExerciseRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeExerciseRun_lower(_ value: ExerciseRun) -> RustBuffer {
+    return FfiConverterTypeExerciseRun.lower(value)
+}
+
+
+/**
+ * A path in the catalogue.
+ */
+public struct GrowthPath: Equatable, Hashable {
+    public var id: String
+    public var slug: String
+    public var titleEn: String
+    public var titleFr: String
+    public var summaryEn: String
+    public var summaryFr: String
+    public var theme: String
+    public var steps: [PathStep]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, slug: String, titleEn: String, titleFr: String, summaryEn: String, summaryFr: String, theme: String, steps: [PathStep]) {
+        self.id = id
+        self.slug = slug
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.theme = theme
+        self.steps = steps
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GrowthPath: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGrowthPath: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GrowthPath {
+        return
+            try GrowthPath(
+                id: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                theme: FfiConverterString.read(from: &buf), 
+                steps: FfiConverterSequenceTypePathStep.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GrowthPath, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterString.write(value.theme, into: &buf)
+        FfiConverterSequenceTypePathStep.write(value.steps, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGrowthPath_lift(_ buf: RustBuffer) throws -> GrowthPath {
+    return try FfiConverterTypeGrowthPath.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGrowthPath_lower(_ value: GrowthPath) -> RustBuffer {
+    return FfiConverterTypeGrowthPath.lower(value)
 }
 
 
@@ -2862,6 +3945,14 @@ public struct MiraProposal: Equatable, Hashable {
      */
     public var guideKind: String?
     /**
+     * For an exercise: its slug.
+     */
+    public var exerciseSlug: String?
+    /**
+     * For a path: its slug.
+     */
+    public var pathSlug: String?
+    /**
      * `pending`, `accepted` or `declined`.
      */
     public var status: String
@@ -2886,6 +3977,12 @@ public struct MiraProposal: Equatable, Hashable {
          * For a guide line: `sign`, `move`, `reason` or `note`.
          */guideKind: String?, 
         /**
+         * For an exercise: its slug.
+         */exerciseSlug: String?, 
+        /**
+         * For a path: its slug.
+         */pathSlug: String?, 
+        /**
          * `pending`, `accepted` or `declined`.
          */status: String, 
         /**
@@ -2896,6 +3993,8 @@ public struct MiraProposal: Equatable, Hashable {
         self.content = content
         self.guideSection = guideSection
         self.guideKind = guideKind
+        self.exerciseSlug = exerciseSlug
+        self.pathSlug = pathSlug
         self.status = status
         self.scope = scope
     }
@@ -2921,6 +4020,8 @@ public struct FfiConverterTypeMiraProposal: FfiConverterRustBuffer {
                 content: FfiConverterOptionString.read(from: &buf), 
                 guideSection: FfiConverterOptionString.read(from: &buf), 
                 guideKind: FfiConverterOptionString.read(from: &buf), 
+                exerciseSlug: FfiConverterOptionString.read(from: &buf), 
+                pathSlug: FfiConverterOptionString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 scope: FfiConverterOptionString.read(from: &buf)
         )
@@ -2932,6 +4033,8 @@ public struct FfiConverterTypeMiraProposal: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.content, into: &buf)
         FfiConverterOptionString.write(value.guideSection, into: &buf)
         FfiConverterOptionString.write(value.guideKind, into: &buf)
+        FfiConverterOptionString.write(value.exerciseSlug, into: &buf)
+        FfiConverterOptionString.write(value.pathSlug, into: &buf)
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterOptionString.write(value.scope, into: &buf)
     }
@@ -3041,6 +4144,270 @@ public func FfiConverterTypeNewMemory_lift(_ buf: RustBuffer) throws -> NewMemor
 #endif
 public func FfiConverterTypeNewMemory_lower(_ value: NewMemory) -> RustBuffer {
     return FfiConverterTypeNewMemory.lower(value)
+}
+
+
+/**
+ * The member on a path (`active` or `finished`).
+ */
+public struct PathEnrollment: Equatable, Hashable {
+    public var id: String
+    public var pathId: String
+    public var status: String
+    public var donePositions: [UInt32]
+    public var startedAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String) {
+        self.id = id
+        self.pathId = pathId
+        self.status = status
+        self.donePositions = donePositions
+        self.startedAt = startedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PathEnrollment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePathEnrollment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PathEnrollment {
+        return
+            try PathEnrollment(
+                id: FfiConverterString.read(from: &buf), 
+                pathId: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                donePositions: FfiConverterSequenceUInt32.read(from: &buf), 
+                startedAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PathEnrollment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.pathId, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterSequenceUInt32.write(value.donePositions, into: &buf)
+        FfiConverterString.write(value.startedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePathEnrollment_lift(_ buf: RustBuffer) throws -> PathEnrollment {
+    return try FfiConverterTypePathEnrollment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePathEnrollment_lower(_ value: PathEnrollment) -> RustBuffer {
+    return FfiConverterTypePathEnrollment.lower(value)
+}
+
+
+/**
+ * One step of a path.
+ */
+public struct PathStep: Equatable, Hashable {
+    public var position: UInt32
+    public var titleEn: String
+    public var titleFr: String
+    public var bodyEn: String
+    public var bodyFr: String
+    public var exerciseSlug: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(position: UInt32, titleEn: String, titleFr: String, bodyEn: String, bodyFr: String, exerciseSlug: String?) {
+        self.position = position
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.exerciseSlug = exerciseSlug
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PathStep: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePathStep: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PathStep {
+        return
+            try PathStep(
+                position: FfiConverterUInt32.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                exerciseSlug: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PathStep, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.position, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterOptionString.write(value.exerciseSlug, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePathStep_lift(_ buf: RustBuffer) throws -> PathStep {
+    return try FfiConverterTypePathStep.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePathStep_lower(_ value: PathStep) -> RustBuffer {
+    return FfiConverterTypePathStep.lower(value)
+}
+
+
+/**
+ * The paths and the member's place on them.
+ */
+public struct Paths: Equatable, Hashable {
+    public var paths: [GrowthPath]
+    public var enrollments: [PathEnrollment]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(paths: [GrowthPath], enrollments: [PathEnrollment]) {
+        self.paths = paths
+        self.enrollments = enrollments
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Paths: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePaths: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Paths {
+        return
+            try Paths(
+                paths: FfiConverterSequenceTypeGrowthPath.read(from: &buf), 
+                enrollments: FfiConverterSequenceTypePathEnrollment.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Paths, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeGrowthPath.write(value.paths, into: &buf)
+        FfiConverterSequenceTypePathEnrollment.write(value.enrollments, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaths_lift(_ buf: RustBuffer) throws -> Paths {
+    return try FfiConverterTypePaths.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePaths_lower(_ value: Paths) -> RustBuffer {
+    return FfiConverterTypePaths.lower(value)
+}
+
+
+/**
+ * What the server decided about a post. `crisis`: show support (9-8-8).
+ */
+public struct PostOutcome: Equatable, Hashable {
+    public var status: String
+    public var postId: String?
+    public var reason: String?
+    public var crisis: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(status: String, postId: String?, reason: String?, crisis: Bool) {
+        self.status = status
+        self.postId = postId
+        self.reason = reason
+        self.crisis = crisis
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PostOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePostOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PostOutcome {
+        return
+            try PostOutcome(
+                status: FfiConverterString.read(from: &buf), 
+                postId: FfiConverterOptionString.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf), 
+                crisis: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PostOutcome, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.postId, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+        FfiConverterBool.write(value.crisis, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePostOutcome_lift(_ buf: RustBuffer) throws -> PostOutcome {
+    return try FfiConverterTypePostOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePostOutcome_lower(_ value: PostOutcome) -> RustBuffer {
+    return FfiConverterTypePostOutcome.lower(value)
 }
 
 
@@ -3230,6 +4597,14 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case InvalidGuide
     /**
+     * An exercise or path change the rules refuse.
+     */
+    case InvalidPractice
+    /**
+     * A community post or report the rules refuse.
+     */
+    case InvalidPost
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -3294,16 +4669,18 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 7: return .InvalidCheckin
         case 8: return .InvalidMessage
         case 9: return .InvalidGuide
-        case 10: return .StoreLocked
-        case 11: return .SignedOut
-        case 12: return .Offline
-        case 13: return .Rejected(
+        case 10: return .InvalidPractice
+        case 11: return .InvalidPost
+        case 12: return .StoreLocked
+        case 13: return .SignedOut
+        case 14: return .Offline
+        case 15: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 14: return .Server(
+        case 16: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 15: return .Store(
+        case 17: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -3354,30 +4731,38 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(9))
         
         
-        case .StoreLocked:
+        case .InvalidPractice:
             writeInt(&buf, Int32(10))
         
         
-        case .SignedOut:
+        case .InvalidPost:
             writeInt(&buf, Int32(11))
         
         
-        case .Offline:
+        case .StoreLocked:
             writeInt(&buf, Int32(12))
         
         
-        case let .Rejected(code):
+        case .SignedOut:
             writeInt(&buf, Int32(13))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(14))
+        
+        
+        case let .Rejected(code):
+            writeInt(&buf, Int32(15))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Server(code):
-            writeInt(&buf, Int32(14))
+            writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Store(code):
-            writeInt(&buf, Int32(15))
+            writeInt(&buf, Int32(17))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -3589,6 +4974,56 @@ fileprivate struct FfiConverterOptionTypeCheckin: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceUInt32: FfiConverterRustBuffer {
+    typealias SwiftType = [UInt32]
+
+    public static func write(_ value: [UInt32], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterUInt32.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [UInt32] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [UInt32]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterUInt32.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceBool: FfiConverterRustBuffer {
+    typealias SwiftType = [Bool]
+
+    public static func write(_ value: [Bool], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterBool.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Bool] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Bool]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterBool.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
     typealias SwiftType = [String]
 
@@ -3689,6 +5124,56 @@ fileprivate struct FfiConverterSequenceTypeCheckin: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeCommunityPost: FfiConverterRustBuffer {
+    typealias SwiftType = [CommunityPost]
+
+    public static func write(_ value: [CommunityPost], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCommunityPost.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CommunityPost] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CommunityPost]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCommunityPost.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffer {
+    typealias SwiftType = [CommunitySpace]
+
+    public static func write(_ value: [CommunitySpace], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCommunitySpace.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [CommunitySpace] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [CommunitySpace]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCommunitySpace.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeEntry: FfiConverterRustBuffer {
     typealias SwiftType = [Entry]
 
@@ -3706,6 +5191,81 @@ fileprivate struct FfiConverterSequenceTypeEntry: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeExercise: FfiConverterRustBuffer {
+    typealias SwiftType = [Exercise]
+
+    public static func write(_ value: [Exercise], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeExercise.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Exercise] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Exercise]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeExercise.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeExerciseAnswer: FfiConverterRustBuffer {
+    typealias SwiftType = [ExerciseAnswer]
+
+    public static func write(_ value: [ExerciseAnswer], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeExerciseAnswer.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ExerciseAnswer] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ExerciseAnswer]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeExerciseAnswer.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeGrowthPath: FfiConverterRustBuffer {
+    typealias SwiftType = [GrowthPath]
+
+    public static func write(_ value: [GrowthPath], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGrowthPath.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GrowthPath] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GrowthPath]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGrowthPath.read(from: &buf))
         }
         return seq
     }
@@ -3810,6 +5370,56 @@ fileprivate struct FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer 
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePathEnrollment: FfiConverterRustBuffer {
+    typealias SwiftType = [PathEnrollment]
+
+    public static func write(_ value: [PathEnrollment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePathEnrollment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PathEnrollment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PathEnrollment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePathEnrollment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypePathStep: FfiConverterRustBuffer {
+    typealias SwiftType = [PathStep]
+
+    public static func write(_ value: [PathStep], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePathStep.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PathStep] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PathStep]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePathStep.read(from: &buf))
+        }
+        return seq
+    }
+}
 /**
  * The core's version, for an "about" line.
  */
@@ -3877,13 +5487,22 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() != 61882) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() != 55954) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() != 19473) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_create_handle() != 54905) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory() != 51648) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() != 8255) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_post() != 12545) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
@@ -3898,19 +5517,34 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_entries() != 20055) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises() != 59219) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_guide() != 31744) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise() != 47096) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_guide_line() != 58206) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_path() != 20233) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal() != 12503) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() != 44701) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_leave_path() != 35011) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() != 41041) {
@@ -3922,6 +5556,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting() != 57538) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages() != 30330) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -3929,6 +5566,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread() != 7852) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_paths() != 19773) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 40773) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() != 59576) {
@@ -3941,6 +5584,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() != 64125) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_report_post() != 6775) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() != 8844) {
@@ -3964,13 +5610,34 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() != 32373) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email() != 13474) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_spaces() != 15427) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise() != 22383) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() != 62852) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sync() != 40299) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() != 45607) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() != 53248) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() != 62943) {

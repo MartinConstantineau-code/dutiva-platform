@@ -203,6 +203,17 @@ class MiraConversation extends ChangeNotifier {
   Future<void> keep(MiraMessage m, MiraProposal p, {required bool deviceOnly}) =>
       _answer(() => _core.keepMiraProposal(m.id, p.index, deviceOnly: deviceOnly));
 
+  /// Starts an exercise Mira suggested; the run and the exercise.
+  Future<ExerciseRun?> keepExercise(MiraMessage m, MiraProposal p) async {
+    ExerciseRun? run;
+    await _answer(() async => run = await _core.keepMiraExercise(m.id, p.index));
+    return run;
+  }
+
+  /// Starts a path Mira suggested.
+  Future<void> keepPath(MiraMessage m, MiraProposal p) =>
+      _answer(() => _core.keepMiraPath(m.id, p.index));
+
   /// Adds a line Mira proposed to the guide, in the member's final words.
   Future<void> keepGuideLine(MiraMessage m, MiraProposal p, String body) =>
       _answer(() => (addGuideLine ?? _core.keepMiraGuideLine)(m.id, p.index, body));

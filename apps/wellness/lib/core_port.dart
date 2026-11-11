@@ -38,6 +38,27 @@ abstract interface class CorePort {
   Future<void> setGuideSectionShared(String section, bool shared);
   Future<String> keepMiraGuideLine(String messageId, int index, String body);
 
+  // Exercises, paths and the community (online; the server holds them).
+  Future<String?> miraGreeting(String lang);
+  Future<List<Exercise>> exercises();
+  Future<String> startExercise(String exerciseId, {required bool byMira});
+  Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing);
+  Future<Paths> paths();
+  Future<String> startPath(String pathId);
+  Future<void> setPathStep(String enrollmentId, int position, bool done);
+  Future<void> leavePath(String enrollmentId);
+  Future<ExerciseRun> keepMiraExercise(String messageId, int index);
+  Future<String> keepMiraPath(String messageId, int index);
+  Future<CommunityMe> communityMe();
+  Future<List<CommunitySpace>> spaces();
+  Future<void> setSpaceJoined(String spaceId, bool joined);
+  Future<List<CommunityPost>> threads(String spaceId, {String? before});
+  Future<CommunityThread> thread(String postId);
+  Future<void> createHandle(String handle);
+  Future<PostOutcome> post(String spaceId, String body, {String? parentId});
+  Future<void> deletePost(String postId);
+  Future<void> reportPost(String postId, String reason, String? note);
+
   // Mira's conversation (online only; the server keeps it).
   Future<String> miraThread();
   Future<MiraPage> miraMessages(String threadId, {String? before});
@@ -109,6 +130,54 @@ class RustCore implements CorePort {
   @override
   Future<String> keepMiraGuideLine(String messageId, int index, String body) =>
       _core.keepMiraGuideLine(messageId: messageId, index: index, body: body);
+
+  @override
+  Future<String?> miraGreeting(String lang) => _core.miraGreeting(lang: lang);
+  @override
+  Future<List<Exercise>> exercises() => _core.exercises();
+  @override
+  Future<String> startExercise(String exerciseId, {required bool byMira}) =>
+      _core.startExercise(exerciseId: exerciseId, proposedByMira: byMira);
+  @override
+  Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing) =>
+      _core.finishExercise(runId: runId, answers: answers, closing: closing);
+  @override
+  Future<Paths> paths() => _core.paths();
+  @override
+  Future<String> startPath(String pathId) => _core.startPath(pathId: pathId);
+  @override
+  Future<void> setPathStep(String enrollmentId, int position, bool done) =>
+      _core.setPathStep(enrollmentId: enrollmentId, position: position, done: done);
+  @override
+  Future<void> leavePath(String enrollmentId) => _core.leavePath(enrollmentId: enrollmentId);
+  @override
+  Future<ExerciseRun> keepMiraExercise(String messageId, int index) =>
+      _core.keepMiraExercise(messageId: messageId, index: index);
+  @override
+  Future<String> keepMiraPath(String messageId, int index) =>
+      _core.keepMiraPath(messageId: messageId, index: index);
+  @override
+  Future<CommunityMe> communityMe() => _core.communityMe();
+  @override
+  Future<List<CommunitySpace>> spaces() => _core.spaces();
+  @override
+  Future<void> setSpaceJoined(String spaceId, bool joined) =>
+      _core.setSpaceJoined(spaceId: spaceId, joined: joined);
+  @override
+  Future<List<CommunityPost>> threads(String spaceId, {String? before}) =>
+      _core.threads(spaceId: spaceId, before: before);
+  @override
+  Future<CommunityThread> thread(String postId) => _core.thread(postId: postId);
+  @override
+  Future<void> createHandle(String handle) => _core.createHandle(handle: handle);
+  @override
+  Future<PostOutcome> post(String spaceId, String body, {String? parentId}) =>
+      _core.post(spaceId: spaceId, parentId: parentId, body: body);
+  @override
+  Future<void> deletePost(String postId) => _core.deletePost(postId: postId);
+  @override
+  Future<void> reportPost(String postId, String reason, String? note) =>
+      _core.reportPost(postId: postId, reason: reason, note: note);
 
   @override
   Future<String> miraThread() => _core.miraThread();

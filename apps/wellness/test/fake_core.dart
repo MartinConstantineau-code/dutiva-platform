@@ -1,3 +1,5 @@
+import 'dart:typed_data';
+
 // An in-memory stand-in for the Rust core, with the memory rules the
 // screens rely on. The core's own tests hold the real rules.
 
@@ -378,4 +380,183 @@ class FakeCore implements CorePort {
     _answer(messageId, index, 'accepted', null);
     return id;
   }
+
+  // ── greeting, exercises, paths, community ──────────────────────────
+  String? greetingText;
+  final List<ExerciseRun> runs = [];
+  final Map<String, (List<ExerciseAnswer>, String?)> finished = {};
+  final List<PathEnrollment> enrollments = [];
+  CommunityMe me = const CommunityMe(tier: 'new', suspended: false, joined: []);
+  final List<CommunityPost> posts = [];
+  final List<String> submitted = [];
+  PostOutcome nextOutcome = const PostOutcome(status: 'published', crisis: false);
+  final List<(String, String)> reports = [];
+
+  static const exercise = Exercise(
+    id: 'ex1',
+    slug: 'wind-down',
+    titleEn: 'Wind-down',
+    titleFr: 'Descente',
+    summaryEn: 'Lights low, one slow thing.',
+    summaryFr: 'Lumières basses, une chose lente.',
+    stepsEn: ['Dim the lights.', 'What is one slow thing?'],
+    stepsFr: ['Baissez les lumières.', 'Quelle chose lente ?'],
+    category: 'sleep',
+    writingEn: [false, true],
+    writingFr: [false, true],
+  );
+
+  static PathStep _step(int n) => PathStep(
+    position: n,
+    titleEn: 'Step $n',
+    titleFr: 'Pas $n',
+    bodyEn: 'Do step $n.',
+    bodyFr: 'Faites le pas $n.',
+  );
+
+  static final path = GrowthPath(
+    id: 'p1',
+    slug: 'gentle-evenings',
+    titleEn: 'Gentle evenings',
+    titleFr: 'Des soirées douces',
+    summaryEn: 'Two small steps.',
+    summaryFr: 'Deux petits pas.',
+    theme: 'sleep',
+    steps: [_step(1), _step(2)],
+  );
+
+  static const square = CommunitySpace(
+    id: 's1',
+    slug: 'open-floor',
+    kind: 'open',
+    nameEn: 'The public square',
+    nameFr: 'La place publique',
+    descEn: 'Open to all.',
+    descFr: 'Ouverte à tous.',
+    isPublic: true,
+  );
+
+  static CommunityPost postOf(
+    String id,
+    String body, {
+    String? parent,
+    bool mine = false,
+    String status = 'published',
+  }) => CommunityPost(
+    id: id,
+    spaceId: 's1',
+    parentId: parent,
+    handleText: mine ? 'quiet river' : 'sam',
+    body: body,
+    status: status,
+    isBot: false,
+    isPrompt: false,
+    pinned: false,
+    mine: mine,
+    createdAt: '2026-11-10T09:00:00Z',
+  );
+
+  @override
+  Future<String?> miraGreeting(String lang) async => greetingText;
+  @override
+  Future<List<Exercise>> exercises() async => const [exercise];
+  @override
+  Future<String> startExercise(String exerciseId, {required bool byMira}) async {
+    final id = 'run${runs.length}';
+    runs.add(ExerciseRun(runId: id, exercise: exercise));
+    return id;
+  }
+
+  @override
+  Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing) async =>
+      finished[runId] = (answers, closing);
+  @override
+  Future<Paths> paths() async => Paths(paths: [path], enrollments: List.of(enrollments));
+  @override
+  Future<String> startPath(String pathId) async {
+    enrollments.add(
+      PathEnrollment(
+        id: 'e1',
+        pathId: pathId,
+        status: 'active',
+        donePositions: Uint32List(0),
+        startedAt: 'x',
+      ),
+    );
+    return 'e1';
+  }
+
+  @override
+  Future<void> setPathStep(String enrollmentId, int position, bool done) async {
+    final e = enrollments.single;
+    final next = <int>{...e.donePositions.where((p) => p != position), if (done) position}.toList()
+      ..sort();
+    enrollments[0] = PathEnrollment(
+      id: e.id,
+      pathId: e.pathId,
+      status: next.length == 2 ? 'finished' : 'active',
+      donePositions: Uint32List.fromList(next),
+      startedAt: e.startedAt,
+    );
+  }
+
+  @override
+  Future<void> leavePath(String enrollmentId) async => enrollments.clear();
+  @override
+  Future<ExerciseRun> keepMiraExercise(String messageId, int index) async {
+    _answer(messageId, index, 'accepted', null);
+    final run = ExerciseRun(runId: 'run-mira', exercise: exercise);
+    runs.add(run);
+    return run;
+  }
+
+  @override
+  Future<String> keepMiraPath(String messageId, int index) async {
+    _answer(messageId, index, 'accepted', null);
+    return startPath('p1');
+  }
+
+  @override
+  Future<CommunityMe> communityMe() async => me;
+  @override
+  Future<List<CommunitySpace>> spaces() async => const [square];
+  @override
+  Future<void> setSpaceJoined(String spaceId, bool joined) async {}
+  @override
+  Future<List<CommunityPost>> threads(String spaceId, {String? before}) async =>
+      posts.where((p) => p.parentId == null).toList();
+  @override
+  Future<CommunityThread> thread(String postId) async => CommunityThread(
+    first: posts.firstWhere((p) => p.id == postId),
+    replies: posts.where((p) => p.parentId == postId).toList(),
+  );
+  @override
+  Future<void> createHandle(String handle) async {
+    if (handle.trim() == 'taken') {
+      throw const Failure(kind: FailureKind.rejected, code: 'handle_taken');
+    }
+    me = CommunityMe(
+      handle: handle.trim(),
+      handleStatus: 'active',
+      tier: 'new',
+      suspended: false,
+      joined: const [],
+    );
+  }
+
+  @override
+  Future<PostOutcome> post(String spaceId, String body, {String? parentId}) async {
+    submitted.add(body.trim());
+    final o = nextOutcome;
+    if (o.status == 'published' && !o.crisis) {
+      posts.add(postOf('c${posts.length}', body.trim(), parent: parentId, mine: true));
+    }
+    return o;
+  }
+
+  @override
+  Future<void> deletePost(String postId) async => posts.removeWhere((p) => p.id == postId);
+  @override
+  Future<void> reportPost(String postId, String reason, String? note) async =>
+      reports.add((postId, reason));
 }

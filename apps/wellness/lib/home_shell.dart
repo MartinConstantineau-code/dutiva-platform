@@ -1,4 +1,5 @@
-// The signed-in app: Today, Mira and You, the way a native app navigates. A
+// The signed-in app: Today, Mira, the community and You, the way a native
+// app navigates. A
 // bottom bar on phones (the Cupertino tab bar on iOS), a rail on wide
 // windows. Each tab keeps its own stack, so back pops within the tab
 // first. The ambient light sits behind both.
@@ -11,8 +12,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'atmosphere.dart';
+import 'community_screen.dart';
 import 'mira.dart';
 import 'mira_screen.dart';
+import 'practices_screen.dart';
 import 'strings.dart';
 import 'today_screen.dart';
 import 'vault.dart';
@@ -32,6 +35,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   final _stacks = [
+    GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
@@ -97,8 +101,26 @@ class _HomeShellState extends State<HomeShell> {
             index: _tab,
             children: [
               _stack(0, TodayScreen(vault: vault, now: widget.now)),
-              _stack(1, MiraScreen(mira: vault.mira)),
-              _stack(2, YouScreen(vault: vault)),
+              _stack(
+                1,
+                MiraScreen(
+                  mira: vault.mira,
+                  openPractices: () => _stacks[1].currentState?.push(
+                    MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
+                  ),
+                  onExercise: (run) => _stacks[1].currentState?.push(
+                    MaterialPageRoute<void>(
+                      builder: (_) => ExerciseFlowScreen(
+                        vault: vault,
+                        exercise: run.exercise,
+                        runId: run.runId,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+              _stack(2, CommunityScreen(vault: vault)),
+              _stack(3, YouScreen(vault: vault)),
             ],
           ),
         );
@@ -111,10 +133,12 @@ class _HomeShellState extends State<HomeShell> {
         final labels = [
           context.t(WellnessCommon.today),
           context.t(WellnessCommon.mira),
+          context.t(WellnessCommunity.brand),
           context.t(WellnessCommon.you),
         ];
         const todayIcon = Icon(LucideIcons.sunrise);
         const miraIcon = Icon(LucideIcons.sparkles);
+        const communityIcon = Icon(LucideIcons.users);
 
         if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
           return Scaffold(
@@ -129,9 +153,10 @@ class _HomeShellState extends State<HomeShell> {
                     destinations: [
                       NavigationRailDestination(icon: todayIcon, label: Text(labels[0])),
                       NavigationRailDestination(icon: miraIcon, label: Text(labels[1])),
+                      NavigationRailDestination(icon: communityIcon, label: Text(labels[2])),
                       NavigationRailDestination(
                         icon: youIcon(LucideIcons.user),
-                        label: Text(labels[2]),
+                        label: Text(labels[3]),
                       ),
                     ],
                   ),
@@ -154,7 +179,8 @@ class _HomeShellState extends State<HomeShell> {
                   items: [
                     BottomNavigationBarItem(icon: todayIcon, label: labels[0]),
                     BottomNavigationBarItem(icon: miraIcon, label: labels[1]),
-                    BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[2]),
+                    BottomNavigationBarItem(icon: communityIcon, label: labels[2]),
+                    BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[3]),
                   ],
                 )
               : NavigationBar(
@@ -163,7 +189,8 @@ class _HomeShellState extends State<HomeShell> {
                   destinations: [
                     NavigationDestination(icon: todayIcon, label: labels[0]),
                     NavigationDestination(icon: miraIcon, label: labels[1]),
-                    NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[2]),
+                    NavigationDestination(icon: communityIcon, label: labels[2]),
+                    NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[3]),
                   ],
                 ),
         );

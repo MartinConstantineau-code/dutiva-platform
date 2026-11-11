@@ -108,6 +108,18 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `practices and the community need a signed-in member`() {
+        DutivaCore.wellnessPreview().use { core ->
+            assertFailsWith<DutivaException.SignedOut> { core.exercises() }
+            assertFailsWith<DutivaException.SignedOut> { core.spaces() }
+            assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ") }
+        }
+        DutivaCore.preview().use { core ->
+            assertFailsWith<DutivaException.InvalidPractice> { core.paths() }
+        }
+    }
+
+    @Test
     fun `refusals arrive as typed Kotlin exceptions`() {
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.Overdraft> {

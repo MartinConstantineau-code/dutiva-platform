@@ -24,10 +24,14 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(feature = "community")]
+pub mod community;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub mod memory;
 #[cfg(feature = "mira")]
 pub mod mira;
+#[cfg(feature = "practice")]
+pub mod practice;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "sync")]

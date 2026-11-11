@@ -83,6 +83,14 @@ import Testing
         #expect(try core.setDayMode(day: "2026-11-11", mode: "low").dayMode == "low")
     }
 
+    @Test func practicesAndTheCommunityNeedASignedInMember() throws {
+        let core = try DutivaCore.wellnessPreview()
+        #expect(throws: DutivaError.SignedOut) { try core.exercises() }
+        #expect(throws: DutivaError.SignedOut) { try core.spaces() }
+        #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ") }
+        #expect(throws: DutivaError.InvalidPractice) { try DutivaCore.preview().paths() }
+    }
+
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
         let core = try DutivaCore.preview()
         #expect(throws: DutivaError.Overdraft) {

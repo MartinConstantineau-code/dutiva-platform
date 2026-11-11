@@ -18,6 +18,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
 | `guide.rs` | `guide` (with `sync`) | Wellness's field guide: the member's lines in nine sections, which sections Mira may read, the rules (kinds per section, day modes, the hard-day card), queued by revision. See [The field guide](#the-field-guide). |
+| `practice.rs` | `practice` | Guided exercises and paths from the server's catalogues: runs started and finished, one active path at a time, a path finished when its last step is checked. Online only. See [Practices](#practices). |
+| `community.rs` | `community` | The community: rooms, threads and replies under handles, every post through `community-submit` (the server decides it), reports. Online only. See [The community](#the-community). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 
@@ -59,6 +61,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
 | `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidMessage` | A message to Mira that cannot be sent (empty, over 4,000 characters, an unknown language), a proposal that is not pending, or a product without Mira. | The composer offers Send only for words; otherwise Mira's "isn't reachable" line. |
 | `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
+| `InvalidPractice` | An exercise or path change the rules refuse: a second active path, a step the path does not have, a path that is not active, or a product without them. | Generic message; the card shows what the server holds. |
+| `InvalidPost` | A post or report the rules refuse before sending: empty or over 1,200 characters, an unknown report reason, a long note, a post that is gone, or a product without a community. | The composer offers Post only for words within the limit. |
 | `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
@@ -68,6 +72,25 @@ Every app and both adapters hold one `Core` per product per device.
 | `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |
 | `remove_guide_line(id)` | Archives the line (never a hard delete). | `InvalidGuide` |
 | `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
+| `mira_greeting(lang)` | Mira's one-line greeting for the member arriving, or `None` (the app's own line then). Asked each time Today opens; nothing stored. | `InvalidMessage`, the online errors |
+| `keep_mira_exercise(message_id, index)` | Starts an exercise Mira suggested (a run `proposed_by: mira`) on the member's yes; the run and the exercise. | `InvalidMessage` |
+| `keep_mira_path(message_id, index)` | Starts a path Mira suggested on the member's yes. | `InvalidMessage`, `InvalidPractice` |
+| `exercises()` | The guided-exercise catalogue, in both languages. | the online errors |
+| `start_exercise(exercise_id, proposed_by_mira)` | Starts a run (`accepted`); its id. | the online errors |
+| `finish_exercise(run_id, answers, closing)` | Ends a run `done`, keeping each answered step with its note and the closing line, or nothing. | the online errors |
+| `paths()` | The paths with their steps, and the member's enrolments (dropped ones left out). | the online errors |
+| `start_path(path_id)` | Starts a path; one active at a time. | `InvalidPractice` |
+| `set_path_step(enrollment_id, position, done)` | Checks or unchecks a step of the active path; checking the last finishes it. | `InvalidPractice` |
+| `leave_path(enrollment_id)` | Leaves the active path. Nothing is lost or counted. | the online errors |
+| `community_me()` | The member's handle, standing (tier, muted, suspended) and joined rooms. | the online errors |
+| `spaces()` | The rooms, in order. | the online errors |
+| `set_space_joined(space_id, joined)` | Joins or leaves a room. | the online errors |
+| `threads(space_id, before)` | A room's threads, pinned first then newest, 30 at a time; each marked `mine` or not, with no author id. | the online errors |
+| `thread(post_id)` | A thread's first post and its replies, oldest first. | `InvalidPost` |
+| `create_handle(handle)` | Chooses the handle (checked here first, decided by the server). | `Rejected` (`handle_invalid:<reason>`, `handle_taken`) |
+| `post(space_id, parent_id, body)` | Posts or replies through `community-submit`; returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
+| `delete_post(post_id)` | Deletes one of the member's own posts. | the online errors |
+| `report_post(post_id, reason, note)` | Reports a post (`harm`, `abuse`, `privacy`, `spam`, `other`; a note of at most 280). | `InvalidPost` |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
 | `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` pages back by time. | as `mira_thread` |
 | `mira_send(thread_id, message, lang, on_event)` | Sends the member's words and streams Mira's reply to `on_event` (false stops reading). True when complete, false when stopped. A failure after the member's message was stored deletes it again. | `InvalidMessage`, `Rejected`, `Server`, `Offline`, `SignedOut` |
@@ -252,6 +275,48 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   it when nothing else was said is refused by the server's table; the
   pull then brings back what the server holds.
 
+## Practices
+
+`practice.rs` reads Wellness's catalogues (`portal_exercises`,
+`portal_paths`, `portal_path_steps`) and writes the member's own rows
+(`portal_exercise_runs`, `portal_path_enrollments`, owner RLS).
+
+- **Exercises:** the member chooses one, or keeps one Mira suggested. A
+  run starts `accepted` and ends `done` with what they wrote: each
+  answered step and its note, then the closing line, blank lines
+  between (`compose_reflection`, the web's rule). Leaving records
+  nothing more. A step invites writing for reflective kinds of exercise
+  or when it asks a question (`Exercise::wants_writing`, sent to apps as
+  `writing_en`/`writing_fr`).
+- **Paths:** one active at a time. A step is checked when it happens;
+  checking the last finishes the path ("yours to revisit"); only an
+  active path changes. Progress only accumulates, and leaving is never a
+  failure (`step_change`).
+- **The pauses** (breathe, ground, soften) are not here: the app holds
+  them and never stores them.
+
+## The community
+
+`community.rs` reads rooms and posts from the tables (RLS decides what a
+member sees) and sends every post through Wellness's `community-submit`
+edge function, as the web does.
+
+- **The server decides every post:** published, held for review (shown
+  to its author with its status), or not posted with its approved
+  reason. The core never publishes; an answer it does not understand
+  reads as held.
+- **A crisis hold** comes back `crisis: true`. The app meets it with
+  support (9-8-8, Mira), never a refusal. The server's detector decides;
+  the core does not run one.
+- **Handles:** 3 to 24 characters, letters, numbers, spaces and `. _ -`,
+  starting and ending with a letter, number or `_`; never a reserved word
+  (`mira`, `dutiva`, `911`…), an email or a phone number. Checked here
+  first; the server has the last word (`handle_taken`).
+- **Posts** are 1 to 1,200 characters; report notes at most 280.
+- **Identity:** the member appears only by their handle. The core marks
+  their own posts (`mine`) and drops every author id before a post
+  leaves it. Nothing from the community reaches Mira.
+
 ## Mira
 
 `mira.rs` reaches Mira through Wellness's `mira-chat` edge function, as
@@ -273,6 +338,10 @@ safety guard and the crisis routing; the core never decides any of it.
   member keeps it (`model_proposed`, confirmed now, with the message as
   provenance); a guide line only in the member's final words. The
   message's `meta` records the answer.
+- **Her greeting** (`mira_greeting`) is one guarded line for the member
+  arriving, asked each time Today opens and never stored. She mentions
+  only today's or yesterday's check-in, and is gentle after a heavy
+  record: the server decides.
 - **Online only,** and Wellness only: the preview and Invest have no Mira.
 
 ## The preview book

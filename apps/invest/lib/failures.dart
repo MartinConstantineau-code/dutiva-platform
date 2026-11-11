@@ -22,6 +22,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   // reaches them.
   FailureKind.invalidCheckin ||
   FailureKind.invalidMessage ||
-  FailureKind.invalidGuide => investGenericError,
+  FailureKind.invalidGuide ||
+  FailureKind.invalidPractice ||
+  FailureKind.invalidPost => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };
