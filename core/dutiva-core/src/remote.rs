@@ -119,4 +119,145 @@ pub trait Remote: Send + Sync {
         access_token: &str,
         limit: u32,
     ) -> Result<Vec<crate::checkin::ServerCheckin>>;
+
+    /// Saves the day's mode only (`None` clears it), as the web's
+    /// `setDayMode` does: the day's words are untouched.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "guide")]
+    fn push_day_mode(&self, access_token: &str, day: &str, mode: Option<&str>) -> Result<()> {
+        let _ = (access_token, day, mode);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Saves one field-guide line (an upsert by id that writes only the
+    /// columns the app edits).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "guide")]
+    fn push_guide_line(
+        &self,
+        access_token: &str,
+        line: &crate::guide::GuideLinePush,
+    ) -> Result<()> {
+        let _ = (access_token, line);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Saves whether Mira may read a section.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "guide")]
+    fn push_guide_section(
+        &self,
+        access_token: &str,
+        section: &str,
+        mira_shared_at: Option<&str>,
+    ) -> Result<()> {
+        let _ = (access_token, section, mira_shared_at);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's live guide lines and section switches.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "guide")]
+    fn fetch_guide(
+        &self,
+        access_token: &str,
+    ) -> Result<(
+        Vec<crate::guide::ServerGuideLine>,
+        Vec<crate::guide::ServerGuideSection>,
+    )> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's newest conversation with Mira, or a new one; its id.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_thread(&self, access_token: &str) -> Result<String> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A thread's messages, newest first, at most `limit`, before the
+    /// time `before` when given.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_messages(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+        limit: u32,
+        before: Option<&str>,
+    ) -> Result<Vec<crate::mira::ServerMiraMessage>> {
+        let _ = (access_token, thread_id, limit, before);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Sends one message and streams the reply to `on_event` (which
+    /// returns false to stop). `report` learns the stored member message's
+    /// id as soon as the server gives it, even if the send then fails.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Rejected` codes `rate_limited`,
+    /// `not_a_member`, `thread_not_found`; `Server` codes
+    /// `mira_not_configured`, `mira_unavailable`, `mira_failed`.
+    #[cfg(feature = "mira")]
+    fn mira_send(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+        message: &str,
+        lang: &str,
+        report: &mut crate::mira::SendReport,
+        on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
+    ) -> Result<crate::mira::SendEnd> {
+        let _ = (access_token, thread_id, message, lang, report, on_event);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Deletes one of the member's messages (a turn that failed).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_delete_message(&self, access_token: &str, message_id: &str) -> Result<()> {
+        let _ = (access_token, message_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A message's `meta` (its proposals and their answers).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_message_meta(&self, access_token: &str, message_id: &str) -> Result<serde_json::Value> {
+        let _ = (access_token, message_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Replaces a message's `meta`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_set_meta(
+        &self,
+        access_token: &str,
+        message_id: &str,
+        meta: &serde_json::Value,
+    ) -> Result<()> {
+        let _ = (access_token, message_id, meta);
+        Err(crate::CoreError::Offline)
+    }
 }

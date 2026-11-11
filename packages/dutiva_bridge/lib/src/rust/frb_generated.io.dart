@@ -26,6 +26,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCorePtr;
 
   @protected
+  AnyhowException dco_decode_AnyhowException(dynamic raw);
+
+  @protected
   DutivaCore
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     dynamic raw,
@@ -42,6 +45,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     dynamic raw,
   );
+
+  @protected
+  RustStreamSink<MiraEvent> dco_decode_StreamSink_mira_event_Sse(dynamic raw);
 
   @protected
   String dco_decode_String(dynamic raw);
@@ -80,7 +86,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind dco_decode_failure_kind(dynamic raw);
 
   @protected
+  Guide dco_decode_guide(dynamic raw);
+
+  @protected
+  GuideLine dco_decode_guide_line(dynamic raw);
+
+  @protected
   int dco_decode_i_32(dynamic raw);
+
+  @protected
+  List<String> dco_decode_list_String(dynamic raw);
 
   @protected
   List<Account> dco_decode_list_account(dynamic raw);
@@ -95,7 +110,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Entry> dco_decode_list_entry(dynamic raw);
 
   @protected
+  List<GuideLine> dco_decode_list_guide_line(dynamic raw);
+
+  @protected
   List<Memory> dco_decode_list_memory(dynamic raw);
+
+  @protected
+  List<MiraMessage> dco_decode_list_mira_message(dynamic raw);
+
+  @protected
+  List<MiraProposal> dco_decode_list_mira_proposal(dynamic raw);
 
   @protected
   List<int> dco_decode_list_prim_u_8_loose(dynamic raw);
@@ -105,6 +129,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Memory dco_decode_memory(dynamic raw);
+
+  @protected
+  MiraEvent dco_decode_mira_event(dynamic raw);
+
+  @protected
+  MiraEventKind dco_decode_mira_event_kind(dynamic raw);
+
+  @protected
+  MiraMessage dco_decode_mira_message(dynamic raw);
+
+  @protected
+  MiraPage dco_decode_mira_page(dynamic raw);
+
+  @protected
+  MiraProposal dco_decode_mira_proposal(dynamic raw);
 
   @protected
   NewMemory dco_decode_new_memory(dynamic raw);
@@ -134,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt dco_decode_usize(dynamic raw);
 
   @protected
+  AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
+
+  @protected
   DutivaCore
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     SseDeserializer deserializer,
@@ -148,6 +190,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DutivaCore
   sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  RustStreamSink<MiraEvent> sse_decode_StreamSink_mira_event_Sse(
     SseDeserializer deserializer,
   );
 
@@ -188,7 +235,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   FailureKind sse_decode_failure_kind(SseDeserializer deserializer);
 
   @protected
+  Guide sse_decode_guide(SseDeserializer deserializer);
+
+  @protected
+  GuideLine sse_decode_guide_line(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  List<String> sse_decode_list_String(SseDeserializer deserializer);
 
   @protected
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
@@ -203,7 +259,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
 
   @protected
+  List<GuideLine> sse_decode_list_guide_line(SseDeserializer deserializer);
+
+  @protected
   List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
+
+  @protected
+  List<MiraMessage> sse_decode_list_mira_message(SseDeserializer deserializer);
+
+  @protected
+  List<MiraProposal> sse_decode_list_mira_proposal(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<int> sse_decode_list_prim_u_8_loose(SseDeserializer deserializer);
@@ -213,6 +280,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Memory sse_decode_memory(SseDeserializer deserializer);
+
+  @protected
+  MiraEvent sse_decode_mira_event(SseDeserializer deserializer);
+
+  @protected
+  MiraEventKind sse_decode_mira_event_kind(SseDeserializer deserializer);
+
+  @protected
+  MiraMessage sse_decode_mira_message(SseDeserializer deserializer);
+
+  @protected
+  MiraPage sse_decode_mira_page(SseDeserializer deserializer);
+
+  @protected
+  MiraProposal sse_decode_mira_proposal(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
@@ -242,6 +324,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
@@ -259,6 +347,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void
   sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_StreamSink_mira_event_Sse(
+    RustStreamSink<MiraEvent> self,
     SseSerializer serializer,
   );
 
@@ -302,7 +396,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_failure_kind(FailureKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_guide(Guide self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_guide_line(GuideLine self, SseSerializer serializer);
+
+  @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_String(List<String> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
@@ -320,7 +423,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_guide_line(
+    List<GuideLine> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_memory(List<Memory> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_mira_message(
+    List<MiraMessage> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_mira_proposal(
+    List<MiraProposal> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
@@ -333,6 +454,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_memory(Memory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_event(MiraEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_event_kind(MiraEventKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_message(MiraMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_page(MiraPage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_proposal(MiraProposal self, SseSerializer serializer);
 
   @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);

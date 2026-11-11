@@ -11,6 +11,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'atmosphere.dart';
 import 'checkin_card.dart';
+import 'hard_day_screen.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
@@ -61,6 +62,23 @@ class TodayScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: WellnessSpace.xl),
                   CheckinCard(vault: vault, now: now ?? DateTime.now),
+                  // Quiet and in the same place every day, once the card has
+                  // something on it (the web's guide_hardday_link).
+                  if (vault.hasHardDayCard)
+                    Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: TextButton.icon(
+                        key: const ValueKey('hard-day-link'),
+                        onPressed: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => HardDayScreen(vault: vault)),
+                        ),
+                        icon: Icon(LucideIcons.heartHandshake, size: 16, color: t.text2),
+                        label: Text(
+                          context.t(WellnessGuide.hardDayLink),
+                          style: TextStyle(color: t.text2),
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: WellnessSpace.lg),
                   Card(
                     clipBehavior: Clip.antiAlias,

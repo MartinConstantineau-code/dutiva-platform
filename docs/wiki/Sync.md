@@ -172,10 +172,29 @@ must not hold a check-in back.
   migrations, unlike the memory drafts, but the native path has not run
   against it yet.
 
+## The field guide and the day's mode
+
+After check-ins, a Wellness sync sends the queued day modes, then the
+field guide's lines and section switches, then pulls the guide
+([Core](Core.md#the-field-guide)).
+
+- **Day modes:** one upsert on `portal_checkins` with only `day` and
+  `day_mode`, so the day's words are never resent with it. A refusal is
+  dropped and the pull brings back the server's mode.
+- **Lines:** an upsert by the device's id on `portal_guide_lines`
+  (`on_conflict=id`, merge), with only the columns the app edits.
+  Removing a line sends `archived_at`.
+- **Sections:** an upsert on `portal_guide_sections`
+  (`on_conflict=user_id,section`) with `mira_shared_at`.
+- **Pull:** every live line and every switch, in two reads.
+
+Mira's conversation is not part of the sync: it is online only, held by
+the server ([Core](Core.md#mira)).
+
 ## Not built yet
 
-- **Generic replication.** The sync covers the cash ledger, memories
-  and Wellness's check-ins.
+- **Generic replication.** The sync covers the cash ledger, memories,
+  and Wellness's check-ins and field guide.
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.

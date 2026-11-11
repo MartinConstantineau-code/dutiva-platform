@@ -1,0 +1,98 @@
+// Ported from the Wellness web app (Wellness repo, commit c04af9f):
+// src/i18n/messages/portal.ts, Mira's conversation (MiraChat.tsx); the web
+// key is beside each entry. Text as the web ships it. The web marks its
+// French [FR self-authored — no design handoff; reviewed against the copy
+// rules], so it needs the same review here before release. The starter
+// prompts speak to Mira in "tu", as the web's do.
+//
+// Mira's own words come from the server, already guarded (the crisis
+// route, the legal limit, the safe fallbacks); the app never writes them.
+
+part of '../../wellness.dart';
+
+/// Mira's conversation: the screen's chrome, the composer, waiting, and
+/// failures. Her name, "Talk with Mira" and the proposal answers are in
+/// [WellnessCommon] and [WellnessMemoryText].
+abstract final class WellnessMira {
+  static const presence = Msg(
+    'Here with you — take your time',
+    'Ici avec vous — prenez votre temps',
+  ); // mira_presence
+  static const loading = Msg('Mira’s getting ready…', 'Mira se prépare…'); // mira_loading
+  static const logLabel = Msg('Conversation with Mira', 'Conversation avec Mira'); // mira_log_aria
+
+  static const empty = Msg(
+    'Say hi, tell her about your day, or ask her to explain something — she can also help you log today if you’d rather talk than type.',
+    'Dites bonjour, parlez-lui de votre journée ou demandez-lui d’expliquer quelque chose — elle peut aussi noter votre journée si vous préférez parler qu’écrire.',
+  ); // mira_empty
+
+  /// Starters that fill the composer; they never send by themselves.
+  static const seedDay = Msg(
+    'Let me tell you about my day.',
+    'Laisse-moi te raconter ma journée.',
+  ); // mira_seed_day
+  static const seedLog = Msg(
+    'Can you help me log today?',
+    'Tu peux m’aider à noter ma journée ?',
+  ); // mira_seed_log
+  static const seedExplain = Msg(
+    'Can you explain something to me?',
+    'Tu peux m’expliquer quelque chose ?',
+  ); // mira_seed_explain
+
+  static const typing = Msg('Mira is thinking…', 'Mira réfléchit…'); // mira_typing
+  static const slow = Msg(
+    'Still working — replies can take a minute.',
+    'Toujours en cours — les réponses peuvent prendre une minute.',
+  ); // mira_slow
+  static const busyWeb = Msg('Searching the web…', 'Recherche sur le web…'); // mira_busy_web
+  static const busyPage = Msg('Reading a page…', 'Lecture d’une page…'); // mira_busy_page
+  static const busyRecord = Msg(
+    'Looking in your record…',
+    'Consultation de votre dossier…',
+  ); // mira_busy_record
+  static const busyGeneric = Msg(
+    'Looking something up…',
+    'Recherche en cours…',
+  ); // mira_busy_generic
+
+  static const composer = Msg('Tell Mira…', 'Dites à Mira…'); // mira_composer_ph
+  static const send = Msg('Send', 'Envoyer'); // mira_send
+  static const stop = Msg('Stop', 'Arrêter'); // mira_stop
+  static const charsLeft = Msg('{n} characters left', '{n} caractères restants'); // mira_chars_left
+  static const earlier = Msg('Earlier messages', 'Messages précédents'); // mira_earlier
+  static const earlierLoading = Msg('Loading…', 'Chargement…'); // mira_earlier_loading
+
+  static const error = Msg(
+    'Mira isn’t reachable right now — try again in a moment.',
+    'Mira n’est pas joignable pour l’instant — réessayez dans un moment.',
+  ); // mira_error
+  static const errorRateLimited = Msg(
+    'That’s a lot of messages in a short time — give it a few minutes, then try again.',
+    'Ça fait beaucoup de messages en peu de temps — attendez quelques minutes, puis réessayez.',
+  ); // mira_error_ratelimited
+  static const errorNotConfigured = Msg(
+    'Her model isn’t set up on our side yet — try again in a moment.',
+    'Son modèle n’est pas encore configuré de notre côté — réessayez dans un moment.',
+  ); // mira_error_notconfigured
+
+  /// Beside Save on the check-in: talk it through instead.
+  static const tellInstead = Msg('Tell Mira instead', 'Le dire à Mira plutôt'); // mira_tell_instead
+
+  /// What "Tell Mira instead" puts in the composer (a trailing space, so
+  /// the member writes on).
+  static const tellSeed = Msg(
+    'Let me tell you about today: ',
+    'Laissez-moi vous raconter ma journée : ',
+  ); // mira_tell_seed
+}
+
+/// The web's busy line for the tools Mira is using (busyLabel.ts).
+Msg miraBusyLabel(List<String> tools) {
+  if (tools.contains('web_search')) return WellnessMira.busyWeb;
+  if (tools.contains('web_fetch')) return WellnessMira.busyPage;
+  if (tools.any((t) => t == 'search_record' || t == 'get_recent_record')) {
+    return WellnessMira.busyRecord;
+  }
+  return WellnessMira.busyGeneric;
+}

@@ -14,7 +14,9 @@ import 'src/msg.dart';
 export 'src/msg.dart';
 
 part 'src/wellness/common.dart';
+part 'src/wellness/guide.dart';
 part 'src/wellness/memories.dart';
+part 'src/wellness/mira.dart';
 part 'src/wellness/today.dart';
 part 'src/wellness/vocabulary.dart';
 

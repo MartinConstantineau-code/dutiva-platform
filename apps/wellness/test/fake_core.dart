@@ -14,6 +14,58 @@ class FakeCore implements CorePort {
   /// Thrown by [saveCheckin] while set.
   Failure? saveFailure;
 
+  /// Mira's side: the conversation, what the next reply streams, and how
+  /// the next send fails (the core takes the member's message back).
+  final List<MiraMessage> miraLog = [];
+  List<MiraEvent> miraReply = [
+    _event(MiraEventKind.delta, text: 'Noted. '),
+    _event(MiraEventKind.delta, text: 'Walks help you.'),
+  ];
+  List<MiraProposal> miraProposals = const [
+    MiraProposal(index: 0, kind: 'memory', content: 'Walks help in the morning', status: 'pending'),
+  ];
+  Failure? miraFailure;
+  final Map<String, bool> keptMira = {};
+
+  /// The field guide, with the core's rules the screens rely on.
+  final List<GuideLine> guideLines = [];
+  final Set<String> guideShared = {};
+  int _guideIds = 0;
+
+  static const _kinds = {
+    's1': ['note', 'reason'],
+    's2': ['reason'],
+    's3': ['sign', 'move'],
+    's4': ['move', 'note'],
+    's5': ['sign', 'move'],
+    's6': ['move', 'note', 'letter'],
+    's7': ['note'],
+    's8': ['note'],
+    's9': ['note'],
+  };
+
+  static GuideLine line(
+    String id,
+    String section,
+    String kind,
+    String body, {
+    String? mode,
+    String source = 'member',
+    bool due = false,
+  }) => GuideLine(
+    id: id,
+    section: section,
+    kind: kind,
+    body: body,
+    mode: mode,
+    source: source,
+    stillTrueDue: due,
+    pendingSync: false,
+  );
+
+  static MiraEvent _event(MiraEventKind kind, {String text = ''}) =>
+      MiraEvent(kind: kind, text: text, tools: const [], proposals: const []);
+
   /// Thrown by [sync] while set.
   Failure? syncFailure;
 
@@ -167,5 +219,163 @@ class FakeCore implements CorePort {
       note: text,
       pendingSync: true,
     );
+  }
+
+  @override
+  Future<String> miraThread() async => 't1';
+
+  @override
+  Future<MiraPage> miraMessages(String threadId, {String? before}) async =>
+      MiraPage(messages: List.of(miraLog), hasMore: false);
+
+  @override
+  Stream<MiraEvent> miraSend(String threadId, String message, String lang) async* {
+    if (miraFailure != null) throw miraFailure!;
+    final n = miraLog.length;
+    miraLog.add(
+      MiraMessage(
+        id: 'm$n',
+        role: 'member',
+        content: message,
+        createdAt: '2026-11-10T09:0$n:00Z',
+        proposals: const [],
+      ),
+    );
+    yield MiraEvent(
+      kind: MiraEventKind.member,
+      text: '',
+      messageId: 'm$n',
+      tools: const [],
+      proposals: const [],
+    );
+    final text = StringBuffer();
+    for (final e in miraReply) {
+      if (e.kind == MiraEventKind.delta) text.write(e.text);
+      yield e;
+    }
+    miraLog.add(
+      MiraMessage(
+        id: 'r$n',
+        role: 'mira',
+        content: text.toString(),
+        createdAt: '2026-11-10T09:0$n:30Z',
+        proposals: miraProposals,
+      ),
+    );
+    yield MiraEvent(
+      kind: MiraEventKind.done,
+      text: '',
+      messageId: 'r$n',
+      tools: const [],
+      proposals: miraProposals,
+    );
+  }
+
+  void _answer(String id, int index, String status, String? scope) {
+    final i = miraLog.indexWhere((m) => m.id == id);
+    final m = miraLog[i];
+    if (m.proposals[index].status != 'pending') {
+      throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    }
+    miraLog[i] = MiraMessage(
+      id: m.id,
+      role: m.role,
+      content: m.content,
+      createdAt: m.createdAt,
+      proposals: [
+        for (final q in m.proposals)
+          q.index == index
+              ? MiraProposal(
+                  index: q.index,
+                  kind: q.kind,
+                  content: q.content,
+                  status: status,
+                  scope: scope,
+                )
+              : q,
+      ],
+    );
+  }
+
+  @override
+  Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly}) async {
+    _answer(messageId, index, 'accepted', deviceOnly ? 'device' : 'account');
+    keptMira[messageId] = deviceOnly;
+    return 'kept-$messageId';
+  }
+
+  @override
+  Future<void> declineMiraProposal(String messageId, int index) async =>
+      _answer(messageId, index, 'declined', null);
+
+  @override
+  Future<Checkin> setDayMode(String day, String? mode) async {
+    final c = checkins[day];
+    return checkins[day] = Checkin(
+      day: day,
+      mood: c?.mood,
+      energy: c?.energy,
+      note: c?.note,
+      dayMode: mode,
+      pendingSync: true,
+    );
+  }
+
+  @override
+  Future<Guide> guide() async => Guide(lines: List.of(guideLines), shared: guideShared.toList());
+
+  @override
+  List<String> guideSectionKinds(String section) => _kinds[section] ?? const [];
+
+  @override
+  Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) async {
+    final k = kind ?? _kinds[section]!.first;
+    if (!_kinds[section]!.contains(k) || body.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidGuide, code: '');
+    }
+    final id = 'g${_guideIds++}';
+    guideLines.add(
+      line(id, section, k, body.trim(), mode: section == 's4' ? (mode ?? 'steady') : null),
+    );
+    return id;
+  }
+
+  int _line(String id) {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    if (i < 0) throw const Failure(kind: FailureKind.invalidGuide, code: '');
+    return i;
+  }
+
+  @override
+  Future<void> editGuideLine(String id, String body, String kind) async {
+    final l = guideLines[_line(id)];
+    guideLines[_line(id)] = line(id, l.section, kind, body.trim(), mode: l.mode, source: l.source);
+  }
+
+  @override
+  Future<void> affirmGuideLine(String id) async {
+    final l = guideLines[_line(id)];
+    guideLines[_line(id)] = line(id, l.section, l.kind, l.body, mode: l.mode, source: l.source);
+  }
+
+  @override
+  Future<void> removeGuideLine(String id) async => guideLines.removeAt(_line(id));
+
+  @override
+  Future<void> setGuideSectionShared(String section, bool shared) async {
+    if (section == 's6') throw const Failure(kind: FailureKind.invalidGuide, code: '');
+    shared ? guideShared.add(section) : guideShared.remove(section);
+  }
+
+  @override
+  Future<String> keepMiraGuideLine(String messageId, int index, String body) async {
+    final m = miraLog.firstWhere((m) => m.id == messageId);
+    final p = m.proposals[index];
+    final id = 'g${_guideIds++}';
+    guideLines.add(
+      line(id, p.guideSection!, p.guideKind ?? 'note', body.trim(), source: 'mira_proposed'),
+    );
+    _answer(messageId, index, 'accepted', null);
+    return id;
   }
 }

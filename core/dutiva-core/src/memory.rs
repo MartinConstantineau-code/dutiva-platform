@@ -548,6 +548,60 @@ impl Store {
         Ok(row.id)
     }
 
+    /// Writes a memory the model proposed and the member keeps now: hers
+    /// (`model_proposed`), confirmed at once, with where she proposed it as
+    /// its provenance. Synced and readable by the assistant, or on this
+    /// device only and never read.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`] for blank or long text.
+    pub fn keep_proposed_memory(
+        &self,
+        domain: &str,
+        text: &str,
+        device_only: bool,
+        provenance: &Value,
+    ) -> Result<String> {
+        let text = check_text(text)?;
+        let at = stamp(now());
+        let row = Row {
+            id: Uuid::new_v4().to_string(),
+            domain: domain.to_owned(),
+            kind: Some("fact".to_owned()),
+            subject_kind: None,
+            subject_ref: None,
+            text: Some(text),
+            source: "model_proposed".to_owned(),
+            scope: if device_only { "device_only" } else { "synced" }.to_owned(),
+            assistant_consent_at: (!device_only).then(|| at.clone()),
+            confirmed_at: Some(at.clone()),
+            review_at: None,
+            expires_at: None,
+            created_at: at,
+            updated_at: None,
+            deleted_at: None,
+        };
+        self.insert_row(&row)?;
+        let provenance = if device_only {
+            json!([])
+        } else {
+            provenance.clone()
+        };
+        self.conn.execute(
+            "UPDATE memories SET provenance = ?2 WHERE id = ?1",
+            params![row.id, provenance.to_string()],
+        )?;
+        if row.synced() {
+            let mut fields = row.create_fields();
+            fields["provenance"] = provenance;
+            self.queue(&MemoryOp::Create {
+                id: row.id.clone(),
+                fields,
+            })?;
+        }
+        Ok(row.id)
+    }
+
     fn insert_row(&self, r: &Row) -> Result<()> {
         self.conn.execute(
             &format!(

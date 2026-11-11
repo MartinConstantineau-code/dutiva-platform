@@ -10,6 +10,8 @@ final files = {
   'common': msgPairsIn(File('lib/src/wellness/common.dart').readAsStringSync()),
   'memories': msgPairsIn(File('lib/src/wellness/memories.dart').readAsStringSync()),
   'today': msgPairsIn(File('lib/src/wellness/today.dart').readAsStringSync()),
+  'mira': msgPairsIn(File('lib/src/wellness/mira.dart').readAsStringSync()),
+  'guide': msgPairsIn(File('lib/src/wellness/guide.dart').readAsStringSync()),
 };
 
 /// The two standing notices name what the product is not ("not ...
@@ -21,6 +23,33 @@ void main() {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
+    expect(files['mira'], hasLength(24)); // portal.ts, Mira's conversation
+    expect(files['guide'], hasLength(97)); // guide.ts (starters included) and footer_care
+  });
+
+  test('the guide has nine sections, each titled and described, and its starters', () {
+    expect(guideSections, hasLength(9));
+    for (final s in guideSections) {
+      expect(WellnessGuide.sectionTitles[s], isNotNull, reason: s);
+      expect(WellnessGuide.sectionHints[s], isNotNull, reason: s);
+    }
+    expect(WellnessGuide.startLines, hasLength(26));
+    // The hard-day card is never called a plan of any kind, in either language.
+    for (final m in [
+      WellnessGuide.sectionTitles['s6']!,
+      WellnessGuide.sectionHints['s6']!,
+      WellnessGuide.hardDayTitle,
+    ]) {
+      expect(m.en.toLowerCase(), isNot(contains('plan')));
+      expect(m.fr.toLowerCase(), isNot(contains('plan')));
+    }
+  });
+
+  test('Mira says what she is looking up, as the web does', () {
+    expect(miraBusyLabel(['web_search']), WellnessMira.busyWeb);
+    expect(miraBusyLabel(['web_fetch']), WellnessMira.busyPage);
+    expect(miraBusyLabel(['get_recent_record']), WellnessMira.busyRecord);
+    expect(miraBusyLabel(['prepare_provider_note']), WellnessMira.busyGeneric);
   });
 
   test('the check-in has five words a scale and seven prompts, as the web', () {

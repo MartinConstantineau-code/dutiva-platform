@@ -10,15 +10,19 @@ project, its own encrypted database and key, and no cash ledger
 ## What it is today
 
 It holds what is real in the core: sign-in, the day's welcome, the
-day's check-in, and the member's memories. Mira's conversation, the
-field guide and the community come with their own screens.
+day's check-in, Mira's conversation, the field guide, and the member's
+memories. The community, practices and paths come with their own
+screens.
 
 | Screen | What it shows |
 |---|---|
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Today | The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", the day's check-in, what waits on the member said softly ("2 waiting for you"), the card into what Mira remembers, and the standing disclaimer. A failed sync shows as a chip. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it; Forget; and Teach Mira. |
-| You | What Mira knows, theme and language, the account (sign out asks first), the core's version, the disclaimer. |
+| Mira | Her conversation, a tab of its own (the web's drawer, opened from anywhere): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
+| Field guide | From You: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
+| Hard-day card | From Today, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
+| You | What Mira knows, the field guide, theme and language, the account (sign out asks first), the core's version, the disclaimer. |
 
 ## Structure (`lib/`)
 
@@ -30,7 +34,9 @@ field guide and the community come with their own screens.
 | `home_shell.dart` | Today and You: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840; a stack per tab; the ambient light behind both. |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `today_screen.dart`, `memories_screen.dart`, `you_screen.dart`, `sign_in.dart` | The screens above; `SyncChip`. |
-| `checkin_card.dart` | The check-in on Today ([below](#the-check-in)). |
+| `checkin_card.dart` | The check-in on Today ([below](#the-check-in)), with the day's mode once day modes have lines. |
+| `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
+| `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
@@ -70,6 +76,53 @@ Not native yet, because their screens are not: the day's mode (the field
 guide), sharing the note to the public square, "Tell Mira instead" and
 the slow minute offered after a heavy day.
 
+## Mira
+
+The web's `MiraChat`, in its words (`WellnessMira`, ported at Wellness
+commit `c04af9f`), over the core's `mira_*` calls:
+
+- Her tab loads the newest conversation the first time it opens. The
+  web's drawer does the same.
+- The member's words show at once; hers stream in. While she works:
+  "Mira is thinking…", "Still working" after 45 s, or what she is looking
+  up.
+- **Stop** stops reading. The server still saves the reply, so the
+  conversation loads again at once and 12 s later.
+- **A failure** says so in the web's words (rate limited, not set up, or
+  not reachable) and puts the member's text back in the composer; the
+  core has taken their message back.
+- **Proposals:** "Remember this" (Yes, Just this device, No thanks)
+  keeps the memory in the native vault; "A line for your guide" can be
+  edited, then added to its section. Others (exercises, screeners, paths)
+  wait for their screens.
+- "Tell Mira instead" on the check-in, and "Build my guide with Mira" on
+  a section, open her with the web's starting line in the composer.
+  They never send.
+- Not native yet: other conversations, photos, voice, feedback, editing
+  a turn, and the greeting on Today.
+
+## The field guide
+
+The web's `GuidePage` (`WellnessGuide`, ported at `c04af9f`), reached
+from You:
+
+- Nine sections in a fixed order, the count ("3 lines across 2
+  sections") and "Private. Mira reads a section only if you let her."
+  No progress, nothing to complete.
+- Adding a line offers only the kinds the core accepts for the section
+  (`guide_section_kinds`); day modes take a mode. Starters fill the
+  field and never save; they are open by default in an empty section.
+- A line from Mira says "with Mira". A line not affirmed for 120 days
+  asks "Still true?".
+- **Day modes on Today:** once s4 has a line, the check-in asks "What
+  kind of day is it?" (unset by default; tapping again clears it) and
+  shows the member's own notes for the mode picked.
+- **The hard-day card:** a quiet link under the check-in once s6 has a
+  line.
+- Not native yet: earlier versions, the gentle checks, links and sign
+  pairs, provider notes, small versions of habits, and markers (off on
+  the web too).
+
 ## Running it
 
 ```bash
@@ -86,13 +139,15 @@ Dutiva Web's. The launch activity is
 against the memory spec's `portal_memory_items` draft, which is not
 applied to the Wellness project yet ([Roadmap](Roadmap.md)). The
 check-in's table, `portal_checkins`, is applied there, but the native
-path has not run against it yet. A sync sends and pulls check-ins
-before memories, so a memory call failing against the unapplied draft
-does not hold a check-in back.
+path has not run against it yet. The same holds for the field guide's
+tables and Mira's `mira-chat`: applied on the project, written to the
+web's contract, not yet run natively. A sync sends and pulls check-ins
+and the guide before memories, so a memory call failing against the
+unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 20 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 31 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;
@@ -104,6 +159,17 @@ does not hold a check-in back.
   bright day's thanks, Update replacing the day; today's check-in coming
   back filled in, in French and dark; a failed save keeping the words,
   in a laptop window.
+- Mira: starters that fill the composer, the 9-8-8 notice; a reply
+  streaming in and a memory she proposes kept on the device; a failure
+  in her words (French, dark) with the text given back; "Tell Mira
+  instead"; the preview with no Mira.
+- The field guide: nine sections and the empty count, the hard-day
+  card unshared, a starter filling the field, a line added and the
+  count, a section shared; "Still true?" and a removal that asks first;
+  the day's mode on Today with only that mode's notes, cleared on a
+  second tap, and no question without day modes; the hard-day card with
+  its fixed 9-8-8 line (French, dark); a guide line from Mira added in
+  the member's words.
 - What Mira knows: every part listed; keeping a proposal, "Not anymore",
   Forget; Teach Mira, where "on this device only" turns off Mira's
   reading, and a typed memory is readable by default.

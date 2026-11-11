@@ -7,12 +7,17 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'mira.dart';
 
 class Vault extends ChangeNotifier {
   Vault(this._core, {this.preview = false, DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final CorePort _core;
   final DateTime Function() _now;
+
+  /// Mira's conversation: online, held by the server. A guide line she
+  /// proposes is added through the vault, so the guide shows it at once.
+  late final mira = MiraConversation(_core, preview: preview, addGuideLine: keepMiraGuideLine);
 
   /// The core's preview vault: sample memories, no sign-in, never syncs.
   final bool preview;
@@ -42,6 +47,26 @@ class Vault extends ChangeNotifier {
 
   /// Today's check-in, if the member made one.
   Checkin? today;
+
+  /// The member's field guide.
+  Guide guide = const Guide(lines: [], shared: []);
+
+  List<GuideLine> linesIn(String section) =>
+      guide.lines.where((l) => l.section == section).toList();
+
+  /// Day modes have lines: Today offers the day's mode (the web's hasModes).
+  bool get hasModes => linesIn('s4').isNotEmpty;
+
+  /// The hard-day card has something on it: Today links to it.
+  bool get hasHardDayCard => linesIn('s6').isNotEmpty;
+
+  /// The member's notes for a day mode (a line with no mode counts as
+  /// steady, as on the web).
+  List<GuideLine> modeLines(String mode) =>
+      linesIn('s4').where((l) => (l.mode ?? 'steady') == mode).toList();
+
+  /// The kinds a section takes, from the core (the default first).
+  List<String> sectionKinds(String section) => _core.guideSectionKinds(section);
 
   /// Today as the device's local calendar reads it (`YYYY-MM-DD`), as the
   /// web decides the day.
@@ -73,6 +98,10 @@ class Vault extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _core.signOut();
+    mira
+      ..threadId = null
+      ..messages = const []
+      ..draft.clear();
     email = null;
     syncFailure = null;
     await _reload();
@@ -87,6 +116,22 @@ class Vault extends ChangeNotifier {
   Future<void> forget(String id) => _change(() => _core.forgetMemory(id));
   Future<void> answerReview(String id, bool stillTrue) =>
       _change(() => _core.answerMemoryReview(id, stillTrue));
+
+  /// Picks today's mode (or clears it). Only the mode goes out.
+  Future<Checkin> setDayMode(String? mode) => _change(() => _core.setDayMode(todayKey, mode));
+
+  Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
+      _change(() => _core.addGuideLine(section, body, kind: kind, mode: mode));
+  Future<void> editGuideLine(String id, String body, String kind) =>
+      _change(() => _core.editGuideLine(id, body, kind));
+  Future<void> affirmGuideLine(String id) => _change(() => _core.affirmGuideLine(id));
+  Future<void> removeGuideLine(String id) => _change(() => _core.removeGuideLine(id));
+  Future<void> setSectionShared(String section, bool shared) =>
+      _change(() => _core.setGuideSectionShared(section, shared));
+
+  /// Adds a line Mira proposed, in the member's final words.
+  Future<String> keepMiraGuideLine(String messageId, int index, String body) =>
+      _change(() => _core.keepMiraGuideLine(messageId, index, body));
 
   /// Saves today's check-in, replacing its mood, energy and note.
   Future<Checkin> saveCheckin({int? mood, int? energy, String? note}) =>
@@ -125,6 +170,7 @@ class Vault extends ChangeNotifier {
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     today = await _core.checkin(todayKey);
+    guide = await _core.guide();
     notifyListeners();
   }
 }

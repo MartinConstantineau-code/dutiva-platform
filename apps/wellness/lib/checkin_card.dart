@@ -5,9 +5,14 @@
 // updates the day. The core holds the rules (one per day, the scales, what
 // counts as something said); the card collects and shows.
 //
-// Not here yet, because their screens are not native yet: the day's mode
-// (the field guide), sharing to the public square, "Tell Mira instead" and
-// the slow minute after a heavy day.
+// "Tell Mira instead" opens Mira with the web's starting line. Once the
+// field guide's day modes have a line, the card asks what kind of day it is
+// (unset by default; the member picks, nothing infers it) and shows their
+// own notes for the mode. The mode is saved the moment it is picked, on its
+// own, as the web's setDayMode does.
+//
+// Not here yet, because their screens are not native yet: sharing to the
+// public square and the slow minute after a heavy day.
 
 import 'dart:async';
 
@@ -141,6 +146,10 @@ class _CheckinCardState extends State<CheckinCard> {
               context.t(WellnessToday.hint),
               style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.6),
             ),
+            if (widget.vault.hasModes) ...[
+              const SizedBox(height: WellnessSpace.xl),
+              _DayMode(vault: widget.vault),
+            ],
             const SizedBox(height: WellnessSpace.xl),
             _FeelingRow(
               label: WellnessToday.moodLabel,
@@ -207,9 +216,22 @@ class _CheckinCardState extends State<CheckinCard> {
               ],
             ),
             const SizedBox(height: WellnessSpace.lg),
-            FilledButton(
-              onPressed: _hasContent && !_saving ? _save : null,
-              child: Text(context.t(label)),
+            Wrap(
+              spacing: WellnessSpace.lg,
+              runSpacing: WellnessSpace.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                FilledButton(
+                  onPressed: _hasContent && !_saving ? _save : null,
+                  child: Text(context.t(label)),
+                ),
+                if (!widget.vault.preview)
+                  TextButton.icon(
+                    onPressed: () => widget.vault.mira.open(context.t(WellnessMira.tellSeed)),
+                    icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                    label: Text(context.t(WellnessMira.tellInstead)),
+                  ),
+              ],
             ),
             if (_ack == _Ack.saved)
               _Acknowledgment(mood: _savedMood)
@@ -226,6 +248,84 @@ class _CheckinCardState extends State<CheckinCard> {
               ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+/// "What kind of day is it?": full, steady or low battery, and the
+/// member's own notes for the one they pick. Tapping it again clears it.
+class _DayMode extends StatelessWidget {
+  const _DayMode({required this.vault});
+  final Vault vault;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final mode = vault.today?.dayMode;
+    final notes = mode == null ? const <GuideLine>[] : vault.modeLines(mode);
+    return Semantics(
+      label: context.t(WellnessGuide.modeLabel),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.t(WellnessGuide.modeQuestion),
+            style: TextStyle(
+              color: t.text3,
+              fontSize: WellnessTypeScale.label,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: WellnessSpace.sm + 2),
+          Wrap(
+            spacing: WellnessSpace.sm,
+            runSpacing: WellnessSpace.sm,
+            children: [
+              for (final m in ['full', 'steady', 'low'])
+                ChoiceChip(
+                  label: Text(context.t(WellnessGuide.modes[m]!)),
+                  selected: mode == m,
+                  showCheckmark: false,
+                  onSelected: (on) {
+                    Feel.selection();
+                    vault.setDayMode(on ? m : null);
+                  },
+                ),
+            ],
+          ),
+          if (notes.isNotEmpty)
+            Container(
+              key: const ValueKey('mode-notes'),
+              margin: const EdgeInsets.only(top: WellnessSpace.md),
+              padding: const EdgeInsets.symmetric(
+                horizontal: WellnessSpace.lg,
+                vertical: WellnessSpace.md,
+              ),
+              decoration: BoxDecoration(
+                color: t.accentSoft.withValues(alpha: 0.4),
+                borderRadius: BorderRadius.circular(WellnessRadii.panel),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.t(WellnessGuide.yourModes),
+                    style: TextStyle(
+                      color: t.text3,
+                      fontSize: WellnessTypeScale.label,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  for (final l in notes)
+                    Padding(
+                      padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                      child: Text(l.body, style: TextStyle(color: t.text, height: 1.5)),
+                    ),
+                ],
+              ),
+            ),
+        ],
       ),
     );
   }

@@ -1,6 +1,8 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_wellness/guide_screen.dart';
+import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
@@ -229,6 +231,267 @@ void main() {
       expect(find.text(WellnessToday.saveFailed.en), findsOneWidget);
       expect(find.text('Still here.'), findsOneWidget);
       expect(core.checkins, isEmpty);
+    });
+  });
+
+  group('Mira', () {
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    Finder composer() => find.byKey(const ValueKey('mira-composer'));
+    String draft(WidgetTester tester) => tester.widget<TextField>(composer()).controller!.text;
+
+    testWidgets('an empty conversation offers starters; the 9-8-8 notice is always there', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openMira(tester);
+      expect(find.text(WellnessMira.presence.en), findsOneWidget);
+      expect(find.text(WellnessMira.empty.en), findsOneWidget);
+      expect(find.text(WellnessCommon.miraDisclaimer.en), findsOneWidget);
+      // A starter fills the composer; it never sends by itself.
+      await tester.tap(find.text(WellnessMira.seedLog.en));
+      await tester.pumpAndSettle();
+      expect(draft(tester), WellnessMira.seedLog.en);
+    });
+
+    testWidgets('a reply streams in, and a memory she proposes waits for the member', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(composer(), 'Rough morning.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(find.text('Rough morning.'), findsOneWidget);
+      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+      expect(find.text(WellnessMemoryText.proposeRemember.en), findsOneWidget);
+      expect(core.keptMira, isEmpty);
+
+      await tester.tap(find.text(WellnessMemoryText.yesThisDevice.en));
+      await tester.pumpAndSettle();
+      expect(core.keptMira, {'r0': true});
+      expect(find.text(WellnessMemoryText.keptOnDevice.en), findsOneWidget);
+      expect(find.text(WellnessMemoryText.yes.en), findsNothing);
+    });
+
+    testWidgets('a failed reply says so in her words and gives the words back', (tester) async {
+      final core = FakeCore()
+        ..miraFailure = const Failure(kind: FailureKind.rejected, code: 'rate_limited');
+      await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+      await openMira(tester, french: true);
+      await tester.enterText(composer(), 'Bonjour');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.fr));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessMira.errorRateLimited.fr), findsOneWidget);
+      expect(draft(tester), 'Bonjour');
+      expect(core.miraLog, isEmpty);
+    });
+
+    testWidgets('Tell Mira instead opens her with the day starting line', (tester) async {
+      await pumpApp(tester);
+      final tell = find.text(WellnessMira.tellInstead.en);
+      await tester.ensureVisible(tell);
+      await tester.pumpAndSettle();
+      await tester.tap(tell);
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessMira.presence.en), findsOneWidget);
+      expect(draft(tester), WellnessMira.tellSeed.en);
+    });
+
+    testWidgets('the preview has no Mira to reach', (tester) async {
+      await pumpApp(tester, core: FakeCore()..email = null, preview: true);
+      await openMira(tester);
+      expect(find.text(WellnessMira.error.en), findsOneWidget);
+      expect(find.text(WellnessMira.tellInstead.en), findsNothing);
+    });
+  });
+
+  group('the field guide', () {
+    /// The pushed screen's own list (a text field has a scrollable too).
+    Finder pageScroll() => find
+        .descendant(
+          of: find.byWidgetPredicate((w) => w is GuideScreen || w is HardDayScreen),
+          matching: find.byType(Scrollable),
+        )
+        .first;
+
+    Future<void> openGuide(WidgetTester tester) async {
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> tapIn(WidgetTester tester, Finder f) async {
+      if (f.evaluate().isEmpty) {
+        await tester.scrollUntilVisible(f, 300, scrollable: pageScroll());
+      }
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('nine sections, nothing to complete; a line goes where it was written', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      expect(find.textContaining(WellnessGuide.emptyCount.en), findsOneWidget);
+      expect(find.text(WellnessGuide.sectionTitles['s1']!.en), findsOneWidget);
+      // The hard-day card is never shared.
+      await tester.scrollUntilVisible(
+        find.text(WellnessGuide.hardDayUnshared.en),
+        300,
+        scrollable: pageScroll(),
+      );
+      expect(find.text(WellnessGuide.hardDayUnshared.en), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('guide-add-s1')),
+        -300,
+        scrollable: pageScroll(),
+      );
+
+      // A starter fills the field; it does not save.
+      await tapIn(tester, find.text('I think best out loud.'));
+      expect(core.guideLines, isEmpty);
+      await tapIn(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('guide-s1')),
+          matching: find.widgetWithText(FilledButton, WellnessGuide.add.en),
+        ),
+      );
+      expect(core.guideLines.single.body, 'I think best out loud.');
+      expect(core.guideLines.single.kind, 'note');
+      await tester.scrollUntilVisible(
+        find.textContaining(WellnessGuide.countOne.en),
+        -300,
+        scrollable: pageScroll(),
+      );
+      expect(find.textContaining(WellnessGuide.countOne.en), findsOneWidget);
+
+      // Letting Mira read the section.
+      await tapIn(
+        tester,
+        find.descendant(of: find.byKey(const ValueKey('guide-s1')), matching: find.byType(Switch)),
+      );
+      expect(core.guideShared, {'s1'});
+      expect(find.text(WellnessGuide.shared.en), findsOneWidget);
+    });
+
+    testWidgets('a line asks Still true?, and removing it asks first', (tester) async {
+      final core = FakeCore()
+        ..guideLines.add(FakeCore.line('g1', 's2', 'reason', 'Time outside.', due: true));
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      final line = find.byKey(const ValueKey('guide-line-g1'));
+      await tester.scrollUntilVisible(line, 300, scrollable: pageScroll());
+      expect(
+        find.descendant(of: line, matching: find.text(WellnessGuide.stillTrue.en)),
+        findsOneWidget,
+      );
+      await tapIn(
+        tester,
+        find.descendant(of: line, matching: find.text(WellnessGuide.stillTrueYes.en)),
+      );
+      expect(core.guideLines.single.stillTrueDue, isFalse);
+
+      await tapIn(tester, find.descendant(of: line, matching: find.text(WellnessGuide.remove.en)));
+      expect(core.guideLines, hasLength(1)); // asked first
+      await tester.tap(find.widgetWithText(FilledButton, WellnessGuide.remove.en));
+      await tester.pumpAndSettle();
+      expect(core.guideLines, isEmpty);
+    });
+
+    testWidgets('with day modes written, Today asks what kind of day it is', (tester) async {
+      final core = FakeCore()
+        ..guideLines.addAll([
+          FakeCore.line('g1', 's4', 'move', 'Eat something, step outside once.', mode: 'low'),
+          FakeCore.line('g2', 's4', 'move', 'The big task.', mode: 'full'),
+        ]);
+      await pumpApp(tester, core: core);
+      expect(find.text(WellnessGuide.modeQuestion.en), findsOneWidget);
+      await tapIn(tester, find.widgetWithText(ChoiceChip, WellnessGuide.modes['low']!.en));
+      expect(core.checkins['2026-11-10']!.dayMode, 'low');
+      // Only the member's notes for the mode they picked.
+      expect(find.text('Eat something, step outside once.'), findsOneWidget);
+      expect(find.text('The big task.'), findsNothing);
+      // Picking it again clears it.
+      await tapIn(tester, find.widgetWithText(ChoiceChip, WellnessGuide.modes['low']!.en));
+      expect(core.checkins['2026-11-10']!.dayMode, isNull);
+    });
+
+    testWidgets('no day modes, no question', (tester) async {
+      await pumpApp(tester);
+      expect(find.text(WellnessGuide.modeQuestion.en), findsNothing);
+      expect(find.byKey(const ValueKey('hard-day-link')), findsNothing);
+    });
+
+    testWidgets('the hard-day card gathers the member’s words, with 9-8-8 fixed', (tester) async {
+      final core = FakeCore()
+        ..guideLines.addAll([
+          FakeCore.line('g1', 's6', 'letter', 'Dear me, this passes.'),
+          FakeCore.line('g2', 's6', 'move', 'A blanket and soup.'),
+          FakeCore.line('g3', 's7', 'note', 'Sam, for a walk.'),
+        ]);
+      await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+      final link = find.byKey(const ValueKey('hard-day-link'));
+      await scrollTo(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessGuide.hardDayTitle.fr), findsOneWidget);
+      expect(find.text('Dear me, this passes.'), findsOneWidget);
+      expect(find.text('A blanket and soup.'), findsOneWidget);
+      expect(find.text('Sam, for a walk.'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('hard-day-care')),
+        200,
+        scrollable: pageScroll(),
+      );
+      expect(find.text(WellnessGuide.footerCare.fr), findsOneWidget);
+      expect(find.text(WellnessCommon.disclaimer.fr), findsOneWidget);
+    });
+
+    testWidgets('a line Mira proposes is added in the member’s words', (tester) async {
+      final core = FakeCore()
+        ..miraProposals = const [
+          MiraProposal(
+            index: 0,
+            kind: 'guide_line',
+            content: 'Mornings are slow',
+            guideSection: 's1',
+            guideKind: 'note',
+            status: 'pending',
+          ),
+        ];
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Mornings');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessGuide.proposalTitle.en), findsOneWidget);
+      await tester.enterText(
+        find.byKey(const ValueKey('guide-proposal-r0-0')),
+        'Mornings are slow, and that is fine.',
+      );
+      await tester.tap(find.text(WellnessGuide.proposalAdd.en));
+      await tester.pumpAndSettle();
+      final added = core.guideLines.single;
+      expect(
+        (added.section, added.source, added.body),
+        ('s1', 'mira_proposed', 'Mornings are slow, and that is fine.'),
+      );
+      expect(find.text(WellnessGuide.proposalAdded.en), findsOneWidget);
     });
   });
 

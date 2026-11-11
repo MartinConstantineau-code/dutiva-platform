@@ -1,0 +1,234 @@
+// Mira's conversation, as the app holds it: the newest thread's messages,
+// the draft, and the reply streaming in. The server keeps the conversation,
+// guards Mira's words and routes a crisis; the core sends one message at a
+// time and takes the member's message back if the reply fails. This
+// follows the web's MiraChat: Stop keeps reading on the server, so the
+// reply is loaded again shortly after.
+
+import 'dart:async';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/widgets.dart';
+
+import 'core_port.dart';
+
+enum MiraStatus { idle, loading, sending }
+
+class MiraConversation extends ChangeNotifier {
+  MiraConversation(this._core, {required this.preview, this.addGuideLine});
+
+  final CorePort _core;
+
+  /// Adds a guide line Mira proposed (the vault's, so the guide shows it
+  /// at once); the core's own call when not given.
+  final Future<Object?> Function(String messageId, int index, String body)? addGuideLine;
+
+  /// The preview vault never reaches a server, so Mira is not here.
+  final bool preview;
+
+  final draft = TextEditingController();
+
+  String? threadId;
+  List<MiraMessage> messages = const [];
+  bool hasMore = false;
+  bool loadingEarlier = false;
+  MiraStatus status = MiraStatus.idle;
+
+  /// What failed last, as the member reads it; cleared by the next try.
+  Msg? error;
+
+  // The turn in flight.
+  String? pendingText;
+  String streamed = '';
+  List<String> busyTools = const [];
+  bool slow = false;
+  StreamSubscription<MiraEvent>? _turn;
+  Timer? _slowTimer;
+  Timer? _afterStop;
+
+  /// Asks the shell to show Mira (with [prefill] for a starting line).
+  final openRequests = ValueNotifier<int>(0);
+
+  @override
+  void dispose() {
+    unawaited(_turn?.cancel());
+    _slowTimer?.cancel();
+    _afterStop?.cancel();
+    draft.dispose();
+    openRequests.dispose();
+    super.dispose();
+  }
+
+  /// Opens Mira with [seed] in the composer: it replaces an empty draft or
+  /// one that is the same seed, and is added after anything else (the
+  /// web's openMira). It never sends.
+  void open([String? seed]) {
+    if (seed != null) {
+      final now = draft.text;
+      draft.text = now.trim().isEmpty || now == seed ? seed : '${now.trimRight()} $seed';
+      draft.selection = TextSelection.collapsed(offset: draft.text.length);
+    }
+    openRequests.value++;
+  }
+
+  /// Loads the conversation's newest page.
+  Future<void> load() async {
+    if (preview || status == MiraStatus.sending) return;
+    status = MiraStatus.loading;
+    error = null;
+    notifyListeners();
+    try {
+      final thread = threadId ?? await _core.miraThread();
+      threadId = thread;
+      final page = await _core.miraMessages(thread);
+      messages = page.messages;
+      hasMore = page.hasMore;
+    } on Failure catch (f) {
+      error = miraFailure(f);
+    } finally {
+      status = MiraStatus.idle;
+      notifyListeners();
+    }
+  }
+
+  Future<void> loadEarlier() async {
+    final thread = threadId;
+    if (thread == null || !hasMore || loadingEarlier || messages.isEmpty) return;
+    loadingEarlier = true;
+    notifyListeners();
+    try {
+      final page = await _core.miraMessages(thread, before: messages.first.createdAt);
+      messages = [...page.messages, ...messages];
+      hasMore = page.hasMore;
+    } on Failure catch (f) {
+      error = miraFailure(f);
+    } finally {
+      loadingEarlier = false;
+      notifyListeners();
+    }
+  }
+
+  bool get canSend =>
+      !preview && status == MiraStatus.idle && draft.text.trim().isNotEmpty && threadId != null;
+
+  /// Sends the draft. The member's words show at once; Mira's stream in.
+  Future<void> send(String lang) async {
+    final thread = threadId;
+    final text = draft.text.trim();
+    if (!canSend || thread == null) return;
+    _afterStop?.cancel();
+    pendingText = text;
+    streamed = '';
+    busyTools = const [];
+    slow = false;
+    error = null;
+    status = MiraStatus.sending;
+    draft.clear();
+    notifyListeners();
+    _slowTimer = Timer(const Duration(seconds: 45), () {
+      slow = true;
+      notifyListeners();
+    });
+    final done = Completer<void>();
+    _turn = _core
+        .miraSend(thread, text, lang)
+        .listen(
+          (e) {
+            switch (e.kind) {
+              case MiraEventKind.delta:
+                streamed += e.text;
+              case MiraEventKind.restart:
+                streamed = '';
+              case MiraEventKind.replace:
+                streamed = e.text;
+              case MiraEventKind.busy:
+                busyTools = e.tools;
+              case MiraEventKind.member || MiraEventKind.done:
+                break;
+            }
+            notifyListeners();
+          },
+          onError: (Object e) {
+            // The core took the member's message back: it returns to the
+            // composer so nothing is lost.
+            draft.text = text;
+            error = e is Failure ? miraFailure(e) : WellnessMira.error;
+            if (!done.isCompleted) done.complete();
+          },
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
+    await done.future;
+    await _finish();
+  }
+
+  /// Stops reading Mira's reply. The server keeps going and saves it, so
+  /// the conversation loads again now and once more shortly after.
+  Future<void> stop() async {
+    if (status != MiraStatus.sending) return;
+    await _turn?.cancel();
+    await _finish();
+    _afterStop = Timer(const Duration(seconds: 12), () => unawaited(load()));
+  }
+
+  Future<void> _finish() async {
+    _turn = null;
+    _slowTimer?.cancel();
+    status = MiraStatus.idle;
+    final failed = error != null;
+    final page = threadId == null || failed ? null : await _tryPage(threadId!);
+    if (page != null) {
+      messages = page.messages;
+      hasMore = page.hasMore;
+    }
+    pendingText = null;
+    streamed = '';
+    busyTools = const [];
+    slow = false;
+    notifyListeners();
+  }
+
+  Future<MiraPage?> _tryPage(String thread) async {
+    try {
+      return await _core.miraMessages(thread);
+    } on Failure {
+      return null;
+    }
+  }
+
+  /// Keeps a memory Mira proposed (on this device only, or with Mira).
+  Future<void> keep(MiraMessage m, MiraProposal p, {required bool deviceOnly}) =>
+      _answer(() => _core.keepMiraProposal(m.id, p.index, deviceOnly: deviceOnly));
+
+  /// Adds a line Mira proposed to the guide, in the member's final words.
+  Future<void> keepGuideLine(MiraMessage m, MiraProposal p, String body) =>
+      _answer(() => (addGuideLine ?? _core.keepMiraGuideLine)(m.id, p.index, body));
+
+  Future<void> decline(MiraMessage m, MiraProposal p) =>
+      _answer(() => _core.declineMiraProposal(m.id, p.index));
+
+  Future<void> _answer(Future<Object?> Function() call) async {
+    try {
+      await call();
+    } on Failure catch (f) {
+      error = miraFailure(f);
+    }
+    final thread = threadId;
+    final page = thread == null ? null : await _tryPage(thread);
+    if (page != null) {
+      messages = page.messages;
+      hasMore = page.hasMore;
+    }
+    notifyListeners();
+  }
+}
+
+/// A failure as the web's drawer words it.
+Msg miraFailure(Failure f) => switch ((f.kind, f.code)) {
+  (FailureKind.rejected, 'rate_limited') => WellnessMira.errorRateLimited,
+  (FailureKind.server, 'mira_not_configured') => WellnessMira.errorNotConfigured,
+  _ => WellnessMira.error,
+};

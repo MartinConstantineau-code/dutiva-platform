@@ -56,6 +56,33 @@ import Testing
         }
     }
 
+    @Test func miraNeedsASignedInWellnessMemberAndAWordsMessage() throws {
+        final class Collect: MiraListener, @unchecked Sendable {
+            var events: [MiraEvent] = []
+            func onEvent(event: MiraEvent) -> Bool { events.append(event); return true }
+        }
+        let wellness = try DutivaCore.wellnessPreview()
+        #expect(throws: DutivaError.SignedOut) { try wellness.miraThread() }
+        #expect(throws: DutivaError.InvalidMessage) {
+            try wellness.miraSend(threadId: "t1", message: "   ", lang: "en", listener: Collect())
+        }
+        #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
+    }
+
+    @Test func theFieldGuideKeepsItsRules() throws {
+        let core = try DutivaCore.wellnessPreview()
+        let id = try core.addGuideLine(section: "s4", kind: nil, body: " One errand. ", mode: nil)
+        let guide = try core.guide()
+        #expect(guide.lines.count == 1)
+        #expect(guide.lines[0].id == id)
+        #expect(guide.lines[0].body == "One errand.")
+        #expect(guide.lines[0].mode == "steady")
+        #expect(throws: DutivaError.InvalidGuide) {
+            try core.setGuideSectionShared(section: "s6", shared: true)
+        }
+        #expect(try core.setDayMode(day: "2026-11-11", mode: "low").dayMode == "low")
+    }
+
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
         let core = try DutivaCore.preview()
         #expect(throws: DutivaError.Overdraft) {

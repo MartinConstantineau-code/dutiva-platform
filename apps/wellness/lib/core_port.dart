@@ -26,6 +26,24 @@ abstract interface class CorePort {
   // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
   Future<Checkin?> checkin(String day);
   Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note});
+
+  // The day's mode (picked on Today) and the field guide.
+  Future<Checkin> setDayMode(String day, String? mode);
+  Future<Guide> guide();
+  List<String> guideSectionKinds(String section);
+  Future<String> addGuideLine(String section, String body, {String? kind, String? mode});
+  Future<void> editGuideLine(String id, String body, String kind);
+  Future<void> affirmGuideLine(String id);
+  Future<void> removeGuideLine(String id);
+  Future<void> setGuideSectionShared(String section, bool shared);
+  Future<String> keepMiraGuideLine(String messageId, int index, String body);
+
+  // Mira's conversation (online only; the server keeps it).
+  Future<String> miraThread();
+  Future<MiraPage> miraMessages(String threadId, {String? before});
+  Stream<MiraEvent> miraSend(String threadId, String message, String lang);
+  Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly});
+  Future<void> declineMiraProposal(String messageId, int index);
 }
 
 /// The Rust core.
@@ -68,4 +86,46 @@ class RustCore implements CorePort {
   @override
   Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) =>
       _core.saveCheckin(day: day, mood: mood, energy: energy, note: note);
+
+  @override
+  Future<Checkin> setDayMode(String day, String? mode) => _core.setDayMode(day: day, mode: mode);
+  @override
+  Future<Guide> guide() => _core.guide();
+  @override
+  List<String> guideSectionKinds(String section) => _sectionKinds(section);
+  @override
+  Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
+      _core.addGuideLine(section: section, kind: kind, body: body, mode: mode);
+  @override
+  Future<void> editGuideLine(String id, String body, String kind) =>
+      _core.editGuideLine(id: id, body: body, kind: kind);
+  @override
+  Future<void> affirmGuideLine(String id) => _core.affirmGuideLine(id: id);
+  @override
+  Future<void> removeGuideLine(String id) => _core.removeGuideLine(id: id);
+  @override
+  Future<void> setGuideSectionShared(String section, bool shared) =>
+      _core.setGuideSectionShared(section: section, shared: shared);
+  @override
+  Future<String> keepMiraGuideLine(String messageId, int index, String body) =>
+      _core.keepMiraGuideLine(messageId: messageId, index: index, body: body);
+
+  @override
+  Future<String> miraThread() => _core.miraThread();
+  @override
+  Future<MiraPage> miraMessages(String threadId, {String? before}) =>
+      _core.miraMessages(threadId: threadId, before: before);
+  @override
+  Stream<MiraEvent> miraSend(String threadId, String message, String lang) =>
+      _core.miraSend(threadId: threadId, message: message, lang: lang);
+  @override
+  Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly}) =>
+      _core.keepMiraProposal(messageId: messageId, index: index, deviceOnly: deviceOnly);
+  @override
+  Future<void> declineMiraProposal(String messageId, int index) =>
+      _core.declineMiraProposal(messageId: messageId, index: index);
 }
+
+/// The core's own table (a synchronous call), kept outside the class so the
+/// name reaches the binding's function, not the method.
+List<String> _sectionKinds(String section) => guideSectionKinds(section: section);

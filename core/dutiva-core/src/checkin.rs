@@ -11,7 +11,10 @@
 //!   keeps the day's mode (picked elsewhere);
 //! - the device keeps the last [`KEPT`] days. A save is queued by revision
 //!   and sent by [`crate::Core::sync`]; a save made while one is sending
-//!   stays queued, so the latest words always reach the server.
+//!   stays queued, so the latest words always reach the server;
+//! - the day's mode (`full`, `steady`, `low`) is the member's pick, never
+//!   inferred, and goes out on its own queue: it never carries the words,
+//!   and the words never carry it.
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
@@ -120,7 +123,8 @@ impl Store {
         Ok(self
             .conn
             .query_row(
-                "SELECT day, mood, energy, note, day_mode, revision > sent AND error IS NULL, error
+                "SELECT day, mood, energy, note, day_mode,
+                        (revision > sent AND error IS NULL) OR mode_revision > mode_sent, error
                  FROM checkins WHERE day = ?1",
                 [day],
                 |r| {
@@ -194,14 +198,51 @@ impl Store {
         Ok(())
     }
 
+    #[cfg(feature = "guide")]
+    fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO checkins (day, day_mode, updated_at, mode_revision)
+             VALUES (?1, ?2, ?3, 1)
+             ON CONFLICT (day) DO UPDATE SET day_mode = excluded.day_mode,
+               mode_revision = mode_revision + 1",
+            params![day, mode, now()],
+        )?;
+        Ok(())
+    }
+
+    #[cfg(feature = "guide")]
+    fn queued_modes(&self) -> Result<Vec<(String, i64, Option<String>)>> {
+        self.conn
+            .prepare(
+                "SELECT day, mode_revision, day_mode FROM checkins
+                 WHERE mode_revision > mode_sent ORDER BY day",
+            )?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?, r.get(2)?)))?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    /// The server has the mode (or refused it: the pull then brings back
+    /// what it holds).
+    #[cfg(feature = "guide")]
+    fn mode_sent(&self, day: &str, revision: i64) -> Result<()> {
+        self.conn.execute(
+            "UPDATE checkins SET mode_sent = max(mode_sent, ?2) WHERE day = ?1",
+            params![day, revision],
+        )?;
+        Ok(())
+    }
+
     /// The server's latest check-ins replace the device's, except a day
     /// the device holds: a save the server does not have yet, or one it
-    /// refused (kept, with the refusal, until the member saves again).
-    /// Days the server no longer holds go, unless the device holds them.
+    /// refused (kept, with the refusal, until the member saves again), or
+    /// a mode not sent yet. Days the server no longer holds go, unless the
+    /// device holds them.
     fn apply_checkins(&self, rows: &[ServerCheckin]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute(
-            "DELETE FROM checkins WHERE revision <= sent AND error IS NULL",
+            "DELETE FROM checkins
+             WHERE revision <= sent AND error IS NULL AND mode_revision <= mode_sent",
             [],
         )?;
         for row in rows.iter().filter(|r| valid_day(&r.day)) {
@@ -209,7 +250,15 @@ impl Store {
             tx.execute(
                 "INSERT INTO checkins (day, mood, energy, note, day_mode, updated_at)
                  VALUES (?1, ?2, ?3, ?4, ?5, ?6)
-                 ON CONFLICT (day) DO UPDATE SET day_mode = excluded.day_mode",
+                 ON CONFLICT (day) DO UPDATE SET
+                   day_mode = CASE WHEN mode_revision > mode_sent THEN day_mode
+                                   ELSE excluded.day_mode END,
+                   mood = CASE WHEN revision > sent OR error IS NOT NULL THEN mood
+                               ELSE excluded.mood END,
+                   energy = CASE WHEN revision > sent OR error IS NOT NULL THEN energy
+                                 ELSE excluded.energy END,
+                   note = CASE WHEN revision > sent OR error IS NOT NULL THEN note
+                               ELSE excluded.note END",
                 params![
                     row.day,
                     row.mood.filter(|n| (1..=5).contains(n)),
@@ -224,7 +273,7 @@ impl Store {
         tx.execute(
             "DELETE FROM checkins WHERE day NOT IN
                (SELECT day FROM checkins ORDER BY day DESC LIMIT ?1)
-             AND revision <= sent AND error IS NULL",
+             AND revision <= sent AND error IS NULL AND mode_revision <= mode_sent",
             [KEPT],
         )?;
         tx.commit()?;
@@ -290,6 +339,27 @@ impl Core {
             .ok_or_else(|| CoreError::Store("checkin_missing".into()))
     }
 
+    /// The day's mode, as the member picks it on Today (`None` clears it).
+    /// It lands at once and goes out with the next [`Core::sync`], on its
+    /// own: the day's words are not sent with it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a malformed day, an unknown mode,
+    /// or a product without check-ins.
+    #[cfg(feature = "guide")]
+    pub fn set_day_mode(&self, day: &str, mode: Option<&str>) -> Result<CheckinView> {
+        if self.remote.domain() != "wellness"
+            || !valid_day(day)
+            || mode.is_some_and(|m| !DAY_MODES.contains(&m))
+        {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        db.set_day_mode(day, mode)?;
+        db.checkin(day)?
+            .ok_or_else(|| CoreError::Store("checkin_missing".into()))
+    }
+
     /// Sends queued saves, then refreshes the device's recent days. Stops
     /// at the first save that cannot be delivered, as the other queues do.
     pub(crate) fn sync_checkins(&self, session: &mut crate::remote::Session) -> Result<()> {
@@ -308,6 +378,28 @@ impl Core {
                     self.db()
                         .checkin_sent(&q.push.day, q.revision, Some(&code))?;
                 }
+                Err(e) => return Err(e),
+            }
+        }
+        // Bound first: a guard in the `for` header would hold the store's
+        // lock through the loop and deadlock on the first `mode_sent`.
+        #[cfg(feature = "guide")]
+        let modes = self.db().queued_modes()?;
+        #[cfg(feature = "guide")]
+        for (day, revision, mode) in modes {
+            let sent = match self
+                .remote
+                .push_day_mode(&session.access_token, &day, mode.as_deref())
+            {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote
+                        .push_day_mode(&session.access_token, &day, mode.as_deref())
+                }
+                other => other,
+            };
+            match sent {
+                Ok(()) | Err(CoreError::Rejected(_)) => self.db().mode_sent(&day, revision)?,
                 Err(e) => return Err(e),
             }
         }

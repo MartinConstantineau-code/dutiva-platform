@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'guide_screen.dart';
 import 'memories_screen.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -67,6 +68,25 @@ class YouScreen extends StatelessWidget {
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
                         ),
+                      ),
+                    ),
+                    const SizedBox(height: WellnessSpace.md),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: const ValueKey('you-guide'),
+                        minTileHeight: 72,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.bookOpen, color: t.accentStrong),
+                        title: Text(context.t(WellnessGuide.title)),
+                        subtitle: Text(
+                          context.t(guideCountLine(vault.guide.lines)),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(
+                          context,
+                        ).push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault))),
                       ),
                     ),
                     const SizedBox(height: WellnessSpace.xl),

@@ -78,6 +78,36 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `Mira needs a signed-in Wellness member and a message in words`() {
+        val listener = object : MiraListener {
+            override fun onEvent(event: MiraEvent): Boolean = true
+        }
+        DutivaCore.wellnessPreview().use { core ->
+            assertFailsWith<DutivaException.SignedOut> { core.miraThread() }
+            assertFailsWith<DutivaException.InvalidMessage> {
+                core.miraSend("t1", "   ", "en", listener)
+            }
+        }
+        DutivaCore.preview().use { core ->
+            assertFailsWith<DutivaException.InvalidMessage> { core.miraThread() }
+        }
+    }
+
+    @Test
+    fun `the field guide keeps its rules`() {
+        DutivaCore.wellnessPreview().use { core ->
+            val id = core.addGuideLine("s4", null, " One errand. ", null)
+            val guide = core.guide()
+            assertEquals(1, guide.lines.size)
+            assertEquals(id, guide.lines[0].id)
+            assertEquals("One errand.", guide.lines[0].body)
+            assertEquals("steady", guide.lines[0].mode)
+            assertFailsWith<DutivaException.InvalidGuide> { core.setGuideSectionShared("s6", true) }
+            assertEquals("low", core.setDayMode("2026-11-11", "low").dayMode)
+        }
+    }
+
+    @Test
     fun `refusals arrive as typed Kotlin exceptions`() {
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.Overdraft> {

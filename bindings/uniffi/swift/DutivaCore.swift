@@ -460,7 +460,13 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 
 
 // Public interface members begin here.
-
+// Magic number for the Rust proxy to call using the same mechanism as every other method,
+// to free the callback once it's dropped by Rust.
+private let IDX_CALLBACK_FREE: Int32 = 0
+// Callback return codes
+private let UNIFFI_CALLBACK_SUCCESS: Int32 = 0
+private let UNIFFI_CALLBACK_ERROR: Int32 = 1
+private let UNIFFI_CALLBACK_UNEXPECTED_ERROR: Int32 = 2
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -600,6 +606,23 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func accounts() throws  -> [Account]
     
     /**
+     * Adds a line in the member's words; returns its id. `kind` defaults
+     * to the section's first, `mode` (s4 only) to steady.
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+    func addGuideLine(section: String, kind: String?, body: String, mode: String?) throws  -> String
+    
+    /**
+     * "Still true?" — yes.
+     *
+     * # Errors
+     * `InvalidGuide` for a line that is gone.
+     */
+    func affirmGuideLine(id: String) throws 
+    
+    /**
      * The member's answer to "still true?".
      *
      * # Errors
@@ -656,12 +679,28 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func declineMemory(id: String) throws 
     
     /**
+     * Declines a proposal.
+     *
+     * # Errors
+     * `InvalidMessage` when it is not pending.
+     */
+    func declineMiraProposal(messageId: String, index: UInt32) throws 
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
      * A store failure.
      */
     func dismissRejected(opId: String) throws 
+    
+    /**
+     * Changes a line's words and kind; new words re-affirm it.
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+    func editGuideLine(id: String, body: String, kind: String) throws 
     
     /**
      * Changes a memory's words and kind.
@@ -686,6 +725,30 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `MemoryNotFound`.
      */
     func forgetMemory(id: String) throws 
+    
+    /**
+     * The member's field guide.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func guide() throws  -> Guide
+    
+    /**
+     * Adds a line Mira proposed, in the member's final words; returns its id.
+     *
+     * # Errors
+     * `InvalidMessage`, `InvalidGuide`, the online errors.
+     */
+    func keepMiraGuideLine(messageId: String, index: UInt32, body: String) throws  -> String
+    
+    /**
+     * Keeps a memory Mira proposed; returns the memory's id.
+     *
+     * # Errors
+     * `InvalidMessage` when it is not a pending memory proposal.
+     */
+    func keepMiraProposal(messageId: String, index: UInt32, deviceOnly: Bool) throws  -> String
     
     /**
      * RFC 3339 time of the last complete sync.
@@ -720,6 +783,32 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func memory(id: String) throws  -> Memory
     
     /**
+     * A page of the conversation, oldest first.
+     *
+     * # Errors
+     * As `mira_thread`.
+     */
+    func miraMessages(threadId: String, before: String?) throws  -> MiraPage
+    
+    /**
+     * Sends the member's message and streams Mira's answer to `listener`.
+     * True when the reply is complete, false when the listener stopped it.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected` (`rate_limited`), `Server`, `Offline`,
+     * `SignedOut`.
+     */
+    func miraSend(threadId: String, message: String, lang: String, listener: MiraListener) throws  -> Bool
+    
+    /**
+     * The member's conversation with Mira (the newest, or a new one).
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
+     */
+    func miraThread() throws  -> String
+    
+    /**
      * The device's recent check-ins, newest day first.
      *
      * # Errors
@@ -745,6 +834,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func remember(new: NewMemory) throws  -> String
     
     /**
+     * Removes a line (archived).
+     *
+     * # Errors
+     * `InvalidGuide` for a line that is gone.
+     */
+    func removeGuideLine(id: String) throws 
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
@@ -768,6 +865,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * or a product without check-ins.
      */
     func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?) throws  -> Checkin
+    
+    /**
+     * The day's mode, as the member picks it (`None` clears it).
+     *
+     * # Errors
+     * `InvalidCheckin`.
+     */
+    func setDayMode(day: String, mode: String?) throws  -> Checkin
+    
+    /**
+     * Lets Mira read a section, or stops her (never `s6`).
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+    func setGuideSectionShared(section: String, shared: Bool) throws 
     
     /**
      * Lets the assistant read a memory, or stops it.
@@ -959,6 +1072,41 @@ open func accounts()throws  -> [Account]  {
 }
     
     /**
+     * Adds a line in the member's words; returns its id. `kind` defaults
+     * to the section's first, `mode` (s4 only) to steady.
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+open func addGuideLine(section: String, kind: String?, body: String, mode: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_add_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(section),
+        FfiConverterOptionString.lower(kind),
+        FfiConverterString.lower(body),
+        FfiConverterOptionString.lower(mode),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * "Still true?" — yes.
+     *
+     * # Errors
+     * `InvalidGuide` for a line that is gone.
+     */
+open func affirmGuideLine(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The member's answer to "still true?".
      *
      * # Errors
@@ -1067,6 +1215,22 @@ open func declineMemory(id: String)throws   {try rustCallWithError(FfiConverterT
 }
     
     /**
+     * Declines a proposal.
+     *
+     * # Errors
+     * `InvalidMessage` when it is not pending.
+     */
+open func declineMiraProposal(messageId: String, index: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_decline_mira_proposal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Clears a refused entry after the member has seen why.
      *
      * # Errors
@@ -1077,6 +1241,23 @@ open func dismissRejected(opId: String)throws   {try rustCallWithError(FfiConver
     uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Changes a line's words and kind; new words re-affirm it.
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+open func editGuideLine(id: String, body: String, kind: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_edit_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(body),
+        FfiConverterString.lower(kind),uniffiCallStatus
     )
 }
 }
@@ -1127,6 +1308,57 @@ open func forgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTy
         FfiConverterString.lower(id),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * The member's field guide.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func guide()throws  -> Guide  {
+    return try  FfiConverterTypeGuide_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_guide(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds a line Mira proposed, in the member's final words; returns its id.
+     *
+     * # Errors
+     * `InvalidMessage`, `InvalidGuide`, the online errors.
+     */
+open func keepMiraGuideLine(messageId: String, index: UInt32, body: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps a memory Mira proposed; returns the memory's id.
+     *
+     * # Errors
+     * `InvalidMessage` when it is not a pending memory proposal.
+     */
+open func keepMiraProposal(messageId: String, index: UInt32, deviceOnly: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_proposal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),
+        FfiConverterBool.lower(deviceOnly),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -1191,6 +1423,59 @@ open func memory(id: String)throws  -> Memory  {
 }
     
     /**
+     * A page of the conversation, oldest first.
+     *
+     * # Errors
+     * As `mira_thread`.
+     */
+open func miraMessages(threadId: String, before: String?)throws  -> MiraPage  {
+    return try  FfiConverterTypeMiraPage_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterOptionString.lower(before),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the member's message and streams Mira's answer to `listener`.
+     * True when the reply is complete, false when the listener stopped it.
+     *
+     * # Errors
+     * `InvalidMessage`, `Rejected` (`rate_limited`), `Server`, `Offline`,
+     * `SignedOut`.
+     */
+open func miraSend(threadId: String, message: String, lang: String, listener: MiraListener)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(message),
+        FfiConverterString.lower(lang),
+        FfiConverterTypeMiraListener_lower(listener),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's conversation with Mira (the newest, or a new one).
+     *
+     * # Errors
+     * `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
+     */
+open func miraThread()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The device's recent check-ins, newest day first.
      *
      * # Errors
@@ -1242,6 +1527,21 @@ open func remember(new: NewMemory)throws  -> String  {
 }
     
     /**
+     * Removes a line (archived).
+     *
+     * # Errors
+     * `InvalidGuide` for a line that is gone.
+     */
+open func removeGuideLine(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Emails a sign-in code (invite-only).
      *
      * # Errors
@@ -1288,6 +1588,39 @@ open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?)t
         FfiConverterOptionString.lower(note),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * The day's mode, as the member picks it (`None` clears it).
+     *
+     * # Errors
+     * `InvalidCheckin`.
+     */
+open func setDayMode(day: String, mode: String?)throws  -> Checkin  {
+    return try  FfiConverterTypeCheckin_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),
+        FfiConverterOptionString.lower(mode),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Lets Mira read a section, or stops her (never `s6`).
+     *
+     * # Errors
+     * `InvalidGuide`.
+     */
+open func setGuideSectionShared(section: String, shared: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_section_shared(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(section),
+        FfiConverterBool.lower(shared),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -1426,6 +1759,217 @@ public func FfiConverterTypeDutivaCore_lift(_ handle: UInt64) throws -> DutivaCo
 #endif
 public func FfiConverterTypeDutivaCore_lower(_ value: DutivaCore) -> UInt64 {
     return FfiConverterTypeDutivaCore.lower(value)
+}
+
+
+
+
+
+
+/**
+ * Receives Mira's answer as it streams. Return false to stop reading.
+ */
+public protocol MiraListener: AnyObject, Sendable {
+    
+    /**
+     * One event; false stops the stream.
+     */
+    func onEvent(event: MiraEvent)  -> Bool
+    
+}
+/**
+ * Receives Mira's answer as it streams. Return false to stop reading.
+ */
+open class MiraListenerImpl: MiraListener, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_miralistener(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_miralistener(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * One event; false stops the stream.
+     */
+open func onEvent(event: MiraEvent) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_miralistener_on_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeMiraEvent_lower(event),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceMiraListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceMiraListener = UniffiVTableCallbackInterfaceMiraListener(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeMiraListener.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface MiraListener: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeMiraListener.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface MiraListener: handle missing in uniffiClone")
+            }
+        },
+        onEvent: { (
+            uniffiHandle: UInt64,
+            event: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterTypeMiraListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onEvent(
+                     event: try FfiConverterTypeMiraEvent_lift(event)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceMiraListener> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceMiraListener>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitMiraListener() {
+    uniffi_dutiva_uniffi_fn_init_callback_vtable_miralistener(UniffiCallbackInterfaceMiraListener.vtablePtr)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraListener: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<MiraListener>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = MiraListener
+
+    public static func lift(_ handle: UInt64) throws -> MiraListener {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return MiraListenerImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: MiraListener) -> UInt64 {
+         if let rustImpl = value as? MiraListenerImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraListener {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: MiraListener, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraListener_lift(_ handle: UInt64) throws -> MiraListener {
+    return try FfiConverterTypeMiraListener.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraListener_lower(_ value: MiraListener) -> UInt64 {
+    return FfiConverterTypeMiraListener.lower(value)
 }
 
 
@@ -1801,6 +2345,175 @@ public func FfiConverterTypeEntry_lower(_ value: Entry) -> RustBuffer {
 
 
 /**
+ * The field guide: every live line in order, and the sections Mira may
+ * read (never `s6`).
+ */
+public struct Guide: Equatable, Hashable {
+    public var lines: [GuideLine]
+    public var shared: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(lines: [GuideLine], shared: [String]) {
+        self.lines = lines
+        self.shared = shared
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Guide: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGuide: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Guide {
+        return
+            try Guide(
+                lines: FfiConverterSequenceTypeGuideLine.read(from: &buf), 
+                shared: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Guide, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeGuideLine.write(value.lines, into: &buf)
+        FfiConverterSequenceString.write(value.shared, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGuide_lift(_ buf: RustBuffer) throws -> Guide {
+    return try FfiConverterTypeGuide.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGuide_lower(_ value: Guide) -> RustBuffer {
+    return FfiConverterTypeGuide.lower(value)
+}
+
+
+/**
+ * One field-guide line.
+ */
+public struct GuideLine: Equatable, Hashable {
+    public var id: String
+    /**
+     * `s1`..`s9`.
+     */
+    public var section: String
+    /**
+     * `sign`, `move`, `reason`, `note` or `letter`.
+     */
+    public var kind: String
+    public var body: String
+    /**
+     * For a day-modes line (s4): `full`, `steady` or `low`.
+     */
+    public var mode: String?
+    /**
+     * `member`, or `mira_proposed` for a line taken from Mira.
+     */
+    public var source: String
+    /**
+     * Not affirmed for 120 days: ask "Still true?".
+     */
+    public var stillTrueDue: Bool
+    public var pendingSync: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * `s1`..`s9`.
+         */section: String, 
+        /**
+         * `sign`, `move`, `reason`, `note` or `letter`.
+         */kind: String, body: String, 
+        /**
+         * For a day-modes line (s4): `full`, `steady` or `low`.
+         */mode: String?, 
+        /**
+         * `member`, or `mira_proposed` for a line taken from Mira.
+         */source: String, 
+        /**
+         * Not affirmed for 120 days: ask "Still true?".
+         */stillTrueDue: Bool, pendingSync: Bool) {
+        self.id = id
+        self.section = section
+        self.kind = kind
+        self.body = body
+        self.mode = mode
+        self.source = source
+        self.stillTrueDue = stillTrueDue
+        self.pendingSync = pendingSync
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension GuideLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeGuideLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> GuideLine {
+        return
+            try GuideLine(
+                id: FfiConverterString.read(from: &buf), 
+                section: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                mode: FfiConverterOptionString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                stillTrueDue: FfiConverterBool.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: GuideLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.section, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterOptionString.write(value.mode, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterBool.write(value.stillTrueDue, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGuideLine_lift(_ buf: RustBuffer) throws -> GuideLine {
+    return try FfiConverterTypeGuideLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeGuideLine_lower(_ value: GuideLine) -> RustBuffer {
+    return FfiConverterTypeGuideLine.lower(value)
+}
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 public struct Memory: Equatable, Hashable {
@@ -1916,6 +2629,327 @@ public func FfiConverterTypeMemory_lift(_ buf: RustBuffer) throws -> Memory {
 #endif
 public func FfiConverterTypeMemory_lower(_ value: Memory) -> RustBuffer {
     return FfiConverterTypeMemory.lower(value)
+}
+
+
+/**
+ * One event while Mira answers. Fields beyond `kind` are filled as the
+ * kind says.
+ */
+public struct MiraEvent: Equatable, Hashable {
+    public var kind: MiraEventKind
+    public var text: String
+    public var messageId: String?
+    public var tools: [String]
+    public var proposals: [MiraProposal]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: MiraEventKind, text: String, messageId: String?, tools: [String], proposals: [MiraProposal]) {
+        self.kind = kind
+        self.text = text
+        self.messageId = messageId
+        self.tools = tools
+        self.proposals = proposals
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraEvent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraEvent {
+        return
+            try MiraEvent(
+                kind: FfiConverterTypeMiraEventKind.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                messageId: FfiConverterOptionString.read(from: &buf), 
+                tools: FfiConverterSequenceString.read(from: &buf), 
+                proposals: FfiConverterSequenceTypeMiraProposal.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraEvent, into buf: inout [UInt8]) {
+        FfiConverterTypeMiraEventKind.write(value.kind, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterOptionString.write(value.messageId, into: &buf)
+        FfiConverterSequenceString.write(value.tools, into: &buf)
+        FfiConverterSequenceTypeMiraProposal.write(value.proposals, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraEvent_lift(_ buf: RustBuffer) throws -> MiraEvent {
+    return try FfiConverterTypeMiraEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraEvent_lower(_ value: MiraEvent) -> RustBuffer {
+    return FfiConverterTypeMiraEvent.lower(value)
+}
+
+
+/**
+ * One message in the conversation.
+ */
+public struct MiraMessage: Equatable, Hashable {
+    public var id: String
+    /**
+     * `member` or `mira`.
+     */
+    public var role: String
+    public var content: String
+    public var createdAt: String
+    public var proposals: [MiraProposal]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * `member` or `mira`.
+         */role: String, content: String, createdAt: String, proposals: [MiraProposal]) {
+        self.id = id
+        self.role = role
+        self.content = content
+        self.createdAt = createdAt
+        self.proposals = proposals
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraMessage {
+        return
+            try MiraMessage(
+                id: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                proposals: FfiConverterSequenceTypeMiraProposal.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterSequenceTypeMiraProposal.write(value.proposals, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraMessage_lift(_ buf: RustBuffer) throws -> MiraMessage {
+    return try FfiConverterTypeMiraMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraMessage_lower(_ value: MiraMessage) -> RustBuffer {
+    return FfiConverterTypeMiraMessage.lower(value)
+}
+
+
+/**
+ * A page of the conversation, oldest first.
+ */
+public struct MiraPage: Equatable, Hashable {
+    public var messages: [MiraMessage]
+    /**
+     * Earlier messages exist: ask with `before` = the first one's time.
+     */
+    public var hasMore: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(messages: [MiraMessage], 
+        /**
+         * Earlier messages exist: ask with `before` = the first one's time.
+         */hasMore: Bool) {
+        self.messages = messages
+        self.hasMore = hasMore
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraPage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraPage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraPage {
+        return
+            try MiraPage(
+                messages: FfiConverterSequenceTypeMiraMessage.read(from: &buf), 
+                hasMore: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraPage, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeMiraMessage.write(value.messages, into: &buf)
+        FfiConverterBool.write(value.hasMore, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraPage_lift(_ buf: RustBuffer) throws -> MiraPage {
+    return try FfiConverterTypeMiraPage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraPage_lower(_ value: MiraPage) -> RustBuffer {
+    return FfiConverterTypeMiraPage.lower(value)
+}
+
+
+/**
+ * Something Mira proposed in a reply.
+ */
+public struct MiraProposal: Equatable, Hashable {
+    /**
+     * Its place in the reply, for keeping or declining it.
+     */
+    public var index: UInt32
+    /**
+     * `memory`, `guide_line`, `exercise`, `screening` or `path`.
+     */
+    public var kind: String
+    public var content: String?
+    /**
+     * For a guide line: `s1`..`s9`, never `s6`.
+     */
+    public var guideSection: String?
+    /**
+     * For a guide line: `sign`, `move`, `reason` or `note`.
+     */
+    public var guideKind: String?
+    /**
+     * `pending`, `accepted` or `declined`.
+     */
+    public var status: String
+    /**
+     * For a kept memory: `account` or `device`.
+     */
+    public var scope: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its place in the reply, for keeping or declining it.
+         */index: UInt32, 
+        /**
+         * `memory`, `guide_line`, `exercise`, `screening` or `path`.
+         */kind: String, content: String?, 
+        /**
+         * For a guide line: `s1`..`s9`, never `s6`.
+         */guideSection: String?, 
+        /**
+         * For a guide line: `sign`, `move`, `reason` or `note`.
+         */guideKind: String?, 
+        /**
+         * `pending`, `accepted` or `declined`.
+         */status: String, 
+        /**
+         * For a kept memory: `account` or `device`.
+         */scope: String?) {
+        self.index = index
+        self.kind = kind
+        self.content = content
+        self.guideSection = guideSection
+        self.guideKind = guideKind
+        self.status = status
+        self.scope = scope
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraProposal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraProposal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraProposal {
+        return
+            try MiraProposal(
+                index: FfiConverterUInt32.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                content: FfiConverterOptionString.read(from: &buf), 
+                guideSection: FfiConverterOptionString.read(from: &buf), 
+                guideKind: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                scope: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraProposal, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.index, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.guideSection, into: &buf)
+        FfiConverterOptionString.write(value.guideKind, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.scope, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraProposal_lift(_ buf: RustBuffer) throws -> MiraProposal {
+    return try FfiConverterTypeMiraProposal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraProposal_lower(_ value: MiraProposal) -> RustBuffer {
+    return FfiConverterTypeMiraProposal.lower(value)
 }
 
 
@@ -2188,6 +3222,14 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case InvalidCheckin
     /**
+     * A message to Mira that cannot be sent, or a proposal no longer pending.
+     */
+    case InvalidMessage
+    /**
+     * A field-guide change that breaks its rules.
+     */
+    case InvalidGuide
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -2250,16 +3292,18 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 5: return .InvalidMemory
         case 6: return .MemoryNotFound
         case 7: return .InvalidCheckin
-        case 8: return .StoreLocked
-        case 9: return .SignedOut
-        case 10: return .Offline
-        case 11: return .Rejected(
+        case 8: return .InvalidMessage
+        case 9: return .InvalidGuide
+        case 10: return .StoreLocked
+        case 11: return .SignedOut
+        case 12: return .Offline
+        case 13: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 12: return .Server(
+        case 14: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 13: return .Store(
+        case 15: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -2302,30 +3346,38 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(7))
         
         
-        case .StoreLocked:
+        case .InvalidMessage:
             writeInt(&buf, Int32(8))
         
         
-        case .SignedOut:
+        case .InvalidGuide:
             writeInt(&buf, Int32(9))
         
         
-        case .Offline:
+        case .StoreLocked:
             writeInt(&buf, Int32(10))
         
         
-        case let .Rejected(code):
+        case .SignedOut:
             writeInt(&buf, Int32(11))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(12))
+        
+        
+        case let .Rejected(code):
+            writeInt(&buf, Int32(13))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Server(code):
-            writeInt(&buf, Int32(12))
+            writeInt(&buf, Int32(14))
             FfiConverterString.write(code, into: &buf)
             
         
         case let .Store(code):
-            writeInt(&buf, Int32(13))
+            writeInt(&buf, Int32(15))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -2346,6 +3398,121 @@ public func FfiConverterTypeDutivaError_lift(_ buf: RustBuffer) throws -> Dutiva
 public func FfiConverterTypeDutivaError_lower(_ value: DutivaError) -> RustBuffer {
     return FfiConverterTypeDutivaError.lower(value)
 }
+
+
+/**
+ * What kind of [`MiraEvent`]: a plain enum, so every language gets one.
+ */
+
+public enum MiraEventKind: Equatable, Hashable {
+    
+    /**
+     * The member's message is stored (`message_id`).
+     */
+    case member
+    /**
+     * More of the reply (`text`): append it.
+     */
+    case delta
+    /**
+     * Mira is looking something up (`tools`).
+     */
+    case busy
+    /**
+     * Throw away what streamed so far.
+     */
+    case restart
+    /**
+     * The reply is `text` instead.
+     */
+    case replace
+    /**
+     * The reply is complete and stored (`message_id`, `proposals`).
+     */
+    case done
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MiraEventKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraEventKind: FfiConverterRustBuffer {
+    typealias SwiftType = MiraEventKind
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraEventKind {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .member
+        
+        case 2: return .delta
+        
+        case 3: return .busy
+        
+        case 4: return .restart
+        
+        case 5: return .replace
+        
+        case 6: return .done
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MiraEventKind, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .member:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .delta:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .busy:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .restart:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .replace:
+            writeInt(&buf, Int32(5))
+        
+        
+        case .done:
+            writeInt(&buf, Int32(6))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraEventKind_lift(_ buf: RustBuffer) throws -> MiraEventKind {
+    return try FfiConverterTypeMiraEventKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraEventKind_lower(_ value: MiraEventKind) -> RustBuffer {
+    return FfiConverterTypeMiraEventKind.lower(value)
+}
+
 
 #if swift(>=5.8)
 @_documentation(visibility: private)
@@ -2416,6 +3583,31 @@ fileprivate struct FfiConverterOptionTypeCheckin: FfiConverterRustBuffer {
         case 1: return try FfiConverterTypeCheckin.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceString: FfiConverterRustBuffer {
+    typealias SwiftType = [String]
+
+    public static func write(_ value: [String], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterString.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [String] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [String]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterString.read(from: &buf))
+        }
+        return seq
     }
 }
 
@@ -2522,6 +3714,31 @@ fileprivate struct FfiConverterSequenceTypeEntry: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeGuideLine: FfiConverterRustBuffer {
+    typealias SwiftType = [GuideLine]
+
+    public static func write(_ value: [GuideLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeGuideLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [GuideLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [GuideLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeGuideLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
     typealias SwiftType = [Memory]
 
@@ -2543,6 +3760,56 @@ fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMiraMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [MiraMessage]
+
+    public static func write(_ value: [MiraMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMiraMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MiraMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MiraMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMiraMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer {
+    typealias SwiftType = [MiraProposal]
+
+    public static func write(_ value: [MiraProposal], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMiraProposal.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MiraProposal] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MiraProposal]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMiraProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
 /**
  * The core's version, for an "about" line.
  */
@@ -2550,6 +3817,17 @@ public func coreVersion() -> String  {
     return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_func_core_version(uniffiCallStatus
+    )
+})
+}
+/**
+ * The kinds of line a field-guide section takes, the default first.
+ */
+public func guideSectionKinds(section: String) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_guide_section_kinds(
+        FfiConverterString.lower(section),uniffiCallStatus
     )
 })
 }
@@ -2572,7 +3850,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_core_version() != 15204) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() != 65079) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line() != 24052) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() != 39882) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() != 25129) {
@@ -2596,7 +3883,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory() != 51648) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() != 8255) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() != 17147) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() != 53858) {
@@ -2606,6 +3899,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_guide() != 31744) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_guide_line() != 58206) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal() != 12503) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() != 44701) {
@@ -2620,6 +3922,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages() != 30330) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send() != 51655) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread() != 7852) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() != 59576) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2629,6 +3940,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() != 6151) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() != 64125) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() != 8844) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2636,6 +3950,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 4669) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() != 9741) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared() != 35137) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {
@@ -2656,6 +3976,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() != 62943) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() != 11342) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() != 27677) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2669,6 +3992,7 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
 
+    uniffiCallbackInitMiraListener()
     return InitializationResult.ok
 }()
 

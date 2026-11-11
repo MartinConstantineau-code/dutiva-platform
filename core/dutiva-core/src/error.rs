@@ -29,6 +29,17 @@ pub enum CoreError {
     /// outside 1 to 5, nothing said at all, or a product without check-ins.
     #[error("invalid_checkin")]
     InvalidCheckin,
+    /// A message to Mira that cannot be sent: empty, over 4,000
+    /// characters, an unknown language, a proposal that is not pending, or
+    /// a product without Mira.
+    #[error("invalid_message")]
+    InvalidMessage,
+    /// A field-guide change that breaks its rules: an unknown section, a
+    /// kind the section does not take, blank or long words, a mode outside
+    /// the day-modes section, sharing the hard-day card, a line that is
+    /// gone, or a product without a guide.
+    #[error("invalid_guide")]
+    InvalidGuide,
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -27,6 +27,12 @@ memory = ["store"]
 # The daily check-in (Wellness): mood, energy and a note, one per day.
 # Syncs through `sync`.
 checkin = ["store"]
+# Mira's conversation (Wellness), through the product's `mira-chat` edge
+# function. Online only.
+mira = ["sync"]
+# The field guide (Wellness): the member's lines in nine sections, which
+# sections Mira may read, and the day's mode on the check-in.
+guide = ["checkin"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 

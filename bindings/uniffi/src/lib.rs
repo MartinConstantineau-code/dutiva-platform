@@ -39,6 +39,12 @@ pub enum DutivaError {
     /// A check-in that breaks its rules.
     #[error("invalid_checkin")]
     InvalidCheckin,
+    /// A message to Mira that cannot be sent, or a proposal no longer pending.
+    #[error("invalid_message")]
+    InvalidMessage,
+    /// A field-guide change that breaks its rules.
+    #[error("invalid_guide")]
+    InvalidGuide,
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -69,6 +75,8 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidMemory => Self::InvalidMemory,
             CoreError::MemoryNotFound => Self::MemoryNotFound,
             CoreError::InvalidCheckin => Self::InvalidCheckin,
+            CoreError::InvalidMessage => Self::InvalidMessage,
+            CoreError::InvalidGuide => Self::InvalidGuide,
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -131,6 +139,192 @@ pub struct Entry {
     pub error: Option<String>,
     /// Pending and never sent: the client may offer to cancel it.
     pub cancellable: bool,
+}
+
+/// What kind of [`MiraEvent`]: a plain enum, so every language gets one.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum MiraEventKind {
+    /// The member's message is stored (`message_id`).
+    Member,
+    /// More of the reply (`text`): append it.
+    Delta,
+    /// Mira is looking something up (`tools`).
+    Busy,
+    /// Throw away what streamed so far.
+    Restart,
+    /// The reply is `text` instead.
+    Replace,
+    /// The reply is complete and stored (`message_id`, `proposals`).
+    Done,
+}
+
+/// Something Mira proposed in a reply.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraProposal {
+    /// Its place in the reply, for keeping or declining it.
+    pub index: u32,
+    /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
+    pub kind: String,
+    pub content: Option<String>,
+    /// For a guide line: `s1`..`s9`, never `s6`.
+    pub guide_section: Option<String>,
+    /// For a guide line: `sign`, `move`, `reason` or `note`.
+    pub guide_kind: Option<String>,
+    /// `pending`, `accepted` or `declined`.
+    pub status: String,
+    /// For a kept memory: `account` or `device`.
+    pub scope: Option<String>,
+}
+
+/// One event while Mira answers. Fields beyond `kind` are filled as the
+/// kind says.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraEvent {
+    pub kind: MiraEventKind,
+    pub text: String,
+    pub message_id: Option<String>,
+    pub tools: Vec<String>,
+    pub proposals: Vec<MiraProposal>,
+}
+
+/// One message in the conversation.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraMessage {
+    pub id: String,
+    /// `member` or `mira`.
+    pub role: String,
+    pub content: String,
+    pub created_at: String,
+    pub proposals: Vec<MiraProposal>,
+}
+
+/// A page of the conversation, oldest first.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraPage {
+    pub messages: Vec<MiraMessage>,
+    /// Earlier messages exist: ask with `before` = the first one's time.
+    pub has_more: bool,
+}
+
+fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
+    MiraProposal {
+        index: p.index,
+        kind: p.kind,
+        content: p.content,
+        guide_section: p.guide_section,
+        guide_kind: p.guide_kind,
+        status: p.status,
+        scope: p.scope,
+    }
+}
+
+fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
+    use dutiva_core::MiraEvent as E;
+    let mut out = MiraEvent {
+        kind: MiraEventKind::Restart,
+        text: String::new(),
+        message_id: None,
+        tools: Vec::new(),
+        proposals: Vec::new(),
+    };
+    match e {
+        E::Member { message_id } => {
+            out.kind = MiraEventKind::Member;
+            out.message_id = Some(message_id);
+        }
+        E::Delta { text } => {
+            out.kind = MiraEventKind::Delta;
+            out.text = text;
+        }
+        E::Busy { tools } => {
+            out.kind = MiraEventKind::Busy;
+            out.tools = tools;
+        }
+        E::Restart => {}
+        E::Replace { text } => {
+            out.kind = MiraEventKind::Replace;
+            out.text = text;
+        }
+        E::Done {
+            message_id,
+            proposals,
+        } => {
+            out.kind = MiraEventKind::Done;
+            out.message_id = Some(message_id);
+            out.proposals = proposals.into_iter().map(proposal).collect();
+        }
+    }
+    out
+}
+
+fn mira_page(p: dutiva_core::MiraPage) -> MiraPage {
+    MiraPage {
+        messages: p
+            .messages
+            .into_iter()
+            .map(|m| MiraMessage {
+                id: m.id,
+                role: m.role,
+                content: m.content,
+                created_at: m.created_at,
+                proposals: m.proposals.into_iter().map(proposal).collect(),
+            })
+            .collect(),
+        has_more: p.has_more,
+    }
+}
+
+/// Receives Mira's answer as it streams. Return false to stop reading.
+#[uniffi::export(with_foreign)]
+pub trait MiraListener: Send + Sync {
+    /// One event; false stops the stream.
+    fn on_event(&self, event: MiraEvent) -> bool;
+}
+
+/// One field-guide line.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GuideLine {
+    pub id: String,
+    /// `s1`..`s9`.
+    pub section: String,
+    /// `sign`, `move`, `reason`, `note` or `letter`.
+    pub kind: String,
+    pub body: String,
+    /// For a day-modes line (s4): `full`, `steady` or `low`.
+    pub mode: Option<String>,
+    /// `member`, or `mira_proposed` for a line taken from Mira.
+    pub source: String,
+    /// Not affirmed for 120 days: ask "Still true?".
+    pub still_true_due: bool,
+    pub pending_sync: bool,
+}
+
+/// The field guide: every live line in order, and the sections Mira may
+/// read (never `s6`).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Guide {
+    pub lines: Vec<GuideLine>,
+    pub shared: Vec<String>,
+}
+
+fn guide_view(g: dutiva_core::GuideView) -> Guide {
+    Guide {
+        lines: g
+            .lines
+            .into_iter()
+            .map(|l| GuideLine {
+                id: l.id,
+                section: l.section,
+                kind: l.kind,
+                body: l.body,
+                mode: l.mode,
+                source: l.source,
+                still_true_due: l.still_true_due,
+                pending_sync: l.pending_sync,
+            })
+            .collect(),
+        shared: g.shared,
+    }
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -594,6 +788,145 @@ impl DutivaCore {
         )?))
     }
 
+    // ── the field guide (Wellness) ───────────────────────────────────
+
+    /// The member's field guide.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn guide(&self) -> Result<Guide> {
+        Ok(guide_view(self.0.guide()?))
+    }
+
+    /// Adds a line in the member's words; returns its id. `kind` defaults
+    /// to the section's first, `mode` (s4 only) to steady.
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn add_guide_line(
+        &self,
+        section: String,
+        kind: Option<String>,
+        body: String,
+        mode: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .add_guide_line(&section, kind.as_deref(), &body, mode.as_deref())?)
+    }
+
+    /// Changes a line's words and kind; new words re-affirm it.
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn edit_guide_line(&self, id: String, body: String, kind: String) -> Result<()> {
+        Ok(self.0.edit_guide_line(&id, &body, &kind)?)
+    }
+
+    /// "Still true?" — yes.
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a line that is gone.
+    pub fn affirm_guide_line(&self, id: String) -> Result<()> {
+        Ok(self.0.affirm_guide_line(&id)?)
+    }
+
+    /// Removes a line (archived).
+    ///
+    /// # Errors
+    /// `InvalidGuide` for a line that is gone.
+    pub fn remove_guide_line(&self, id: String) -> Result<()> {
+        Ok(self.0.remove_guide_line(&id)?)
+    }
+
+    /// Lets Mira read a section, or stops her (never `s6`).
+    ///
+    /// # Errors
+    /// `InvalidGuide`.
+    pub fn set_guide_section_shared(&self, section: String, shared: bool) -> Result<()> {
+        Ok(self.0.set_guide_section_shared(&section, shared)?)
+    }
+
+    /// The day's mode, as the member picks it (`None` clears it).
+    ///
+    /// # Errors
+    /// `InvalidCheckin`.
+    pub fn set_day_mode(&self, day: String, mode: Option<String>) -> Result<Checkin> {
+        Ok(checkin(self.0.set_day_mode(&day, mode.as_deref())?))
+    }
+
+    /// Adds a line Mira proposed, in the member's final words; returns its id.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `InvalidGuide`, the online errors.
+    pub fn keep_mira_guide_line(
+        &self,
+        message_id: String,
+        index: u32,
+        body: String,
+    ) -> Result<String> {
+        Ok(self.0.keep_mira_guide_line(&message_id, index, &body)?)
+    }
+
+    // ── Mira (Wellness) ──────────────────────────────────────────────
+
+    /// The member's conversation with Mira (the newest, or a new one).
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
+    pub fn mira_thread(&self) -> Result<String> {
+        Ok(self.0.mira_thread()?)
+    }
+
+    /// A page of the conversation, oldest first.
+    ///
+    /// # Errors
+    /// As `mira_thread`.
+    pub fn mira_messages(&self, thread_id: String, before: Option<String>) -> Result<MiraPage> {
+        Ok(mira_page(
+            self.0.mira_messages(&thread_id, before.as_deref())?,
+        ))
+    }
+
+    /// Sends the member's message and streams Mira's answer to `listener`.
+    /// True when the reply is complete, false when the listener stopped it.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `Rejected` (`rate_limited`), `Server`, `Offline`,
+    /// `SignedOut`.
+    pub fn mira_send(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        listener: Arc<dyn MiraListener>,
+    ) -> Result<bool> {
+        Ok(self.0.mira_send(&thread_id, &message, &lang, &mut |e| {
+            listener.on_event(mira_event(e))
+        })?)
+    }
+
+    /// Keeps a memory Mira proposed; returns the memory's id.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when it is not a pending memory proposal.
+    pub fn keep_mira_proposal(
+        &self,
+        message_id: String,
+        index: u32,
+        device_only: bool,
+    ) -> Result<String> {
+        Ok(self.0.keep_mira_proposal(&message_id, index, device_only)?)
+    }
+
+    /// Declines a proposal.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when it is not pending.
+    pub fn decline_mira_proposal(&self, message_id: String, index: u32) -> Result<()> {
+        Ok(self.0.decline_mira_proposal(&message_id, index)?)
+    }
+
     /// Sends queued entries in order, then refreshes the device's copy.
     ///
     /// # Errors
@@ -607,6 +940,16 @@ impl DutivaCore {
             events: r.events,
         })
     }
+}
+
+/// The kinds of line a field-guide section takes, the default first.
+#[uniffi::export]
+#[must_use]
+pub fn guide_section_kinds(section: String) -> Vec<String> {
+    dutiva_core::guide::section_kinds(&section)
+        .iter()
+        .map(|k| (*k).to_owned())
+        .collect()
 }
 
 /// The core's version, for an "about" line.

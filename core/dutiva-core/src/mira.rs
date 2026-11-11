@@ -1,0 +1,617 @@
+//! Mira's conversation (Wellness): the member talks, Mira answers through
+//! Wellness's `mira-chat` edge function. The server holds the conversation
+//! (`portal_chat_threads`, `portal_chat_messages`), the model keys, the
+//! safety guard and the crisis routing; the device sends one message at a
+//! time and shows the reply as it streams.
+//!
+//! The rules live here, not in the apps:
+//! - a message is the member's words, trimmed, at most [`MAX_MESSAGE`]
+//!   characters; the language is `en` or `fr`; nothing else is sent (no
+//!   consent flag, no time zone: the server reads its own);
+//! - a reply that fails after the member's message was stored deletes that
+//!   message, so trying again never asks twice;
+//! - a reply the member stops is not deleted: the server keeps writing and
+//!   saves it, and the next load shows it;
+//! - a proposal Mira makes is only a proposal: a memory is written only when
+//!   the member keeps it, as `model_proposed` with the message as its
+//!   provenance, and the message records the answer.
+//!
+//! Online only: the conversation lives on the server.
+
+use serde::Deserialize;
+use serde_json::{Value, json};
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+
+/// The longest message the member can send (the web's composer limit).
+pub const MAX_MESSAGE: usize = 4000;
+/// Messages loaded per page, as the web does.
+pub(crate) const PAGE: u32 = 50;
+
+/// One message in the conversation.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MiraMessage {
+    /// The server's id.
+    pub id: String,
+    /// `member` or `mira`.
+    pub role: String,
+    /// The words, as stored (Mira's are the guarded, final text).
+    pub content: String,
+    /// RFC 3339.
+    pub created_at: String,
+    /// What Mira proposed in this reply, with the member's answer.
+    pub proposals: Vec<MiraProposal>,
+}
+
+/// Something Mira proposed. Only `memory` proposals can be kept natively
+/// for now; the others wait for their screens.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MiraProposal {
+    /// Its place in the reply's list, for keeping or declining it.
+    #[serde(skip)]
+    pub index: u32,
+    /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
+    pub kind: String,
+    /// The proposed words (a memory or a guide line).
+    #[serde(default)]
+    pub content: Option<String>,
+    /// For a guide line: the section (`s1`..`s9`, never `s6`).
+    #[serde(default, rename = "guideSection")]
+    pub guide_section: Option<String>,
+    /// For a guide line: its kind (`sign`, `move`, `reason`, `note`).
+    #[serde(default, rename = "guideKind")]
+    pub guide_kind: Option<String>,
+    /// `pending`, `accepted` or `declined`.
+    #[serde(default = "pending")]
+    pub status: String,
+    /// For a kept memory: `account` or `device`.
+    #[serde(default)]
+    pub scope: Option<String>,
+}
+
+fn pending() -> String {
+    "pending".into()
+}
+
+/// A page of the conversation, oldest first.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MiraPage {
+    /// The messages, oldest first.
+    pub messages: Vec<MiraMessage>,
+    /// Earlier messages exist: ask again with `before` = the first one's time.
+    pub has_more: bool,
+}
+
+/// What arrives while Mira answers, in order.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum MiraEvent {
+    /// The member's message is stored, with this id.
+    Member {
+        /// The stored member message.
+        message_id: String,
+    },
+    /// More of the reply: append it.
+    Delta {
+        /// The next piece of the reply.
+        text: String,
+    },
+    /// Mira is looking something up.
+    Busy {
+        /// Tool names, e.g. `web_search`.
+        tools: Vec<String>,
+    },
+    /// Throw away what streamed so far; the reply starts over.
+    Restart,
+    /// The reply is this text instead (the server's guard replaced it).
+    Replace {
+        /// The whole reply, as saved.
+        text: String,
+    },
+    /// The reply is complete and stored.
+    Done {
+        /// The stored reply.
+        message_id: String,
+        /// What Mira proposed in it.
+        proposals: Vec<MiraProposal>,
+    },
+}
+
+/// A stored row of `portal_chat_messages`, as read.
+#[derive(Debug, Clone, Deserialize)]
+pub struct ServerMiraMessage {
+    /// The row's id.
+    pub id: String,
+    /// `member` or `mira`.
+    pub role: String,
+    /// The words.
+    #[serde(default)]
+    pub content: Option<String>,
+    /// Proposals, tools used and the guard's notes.
+    #[serde(default)]
+    pub meta: Value,
+    /// RFC 3339.
+    pub created_at: String,
+}
+
+impl ServerMiraMessage {
+    fn view(self) -> MiraMessage {
+        MiraMessage {
+            proposals: proposals_of(&self.meta),
+            id: self.id,
+            role: self.role,
+            content: self.content.unwrap_or_default(),
+            created_at: self.created_at,
+        }
+    }
+}
+
+/// The proposals in a message's `meta`, numbered.
+fn proposals_of(meta: &Value) -> Vec<MiraProposal> {
+    meta.get("proposals")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .enumerate()
+                .filter_map(|(i, p)| {
+                    let mut p: MiraProposal = serde_json::from_value(p.clone()).ok()?;
+                    p.index = u32::try_from(i).ok()?;
+                    Some(p)
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+// ── the stream ───────────────────────────────────────────────────────────
+
+/// One parsed event, or the server's error code mid-stream.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum StreamItem {
+    /// An event for the screen.
+    Event(MiraEvent),
+    /// The server's error code; the turn failed.
+    Error(String),
+}
+
+/// Reads `mira-chat`'s Server-Sent Events: `data: <json>` lines, events
+/// separated by a blank line. Bytes may arrive split anywhere, even inside
+/// a character.
+#[derive(Default)]
+pub struct SseParser {
+    buf: Vec<u8>,
+}
+
+impl SseParser {
+    /// Feeds bytes; returns the complete events they finish.
+    pub fn push(&mut self, bytes: &[u8]) -> Vec<StreamItem> {
+        self.buf.extend_from_slice(bytes);
+        let mut out = Vec::new();
+        while let Some(end) = find(&self.buf, b"\n\n") {
+            let block: Vec<u8> = self.buf.drain(..end + 2).collect();
+            let text = String::from_utf8_lossy(&block);
+            for line in text.lines() {
+                if let Some(item) = line
+                    .strip_prefix("data:")
+                    .and_then(|data| parse_event(data.trim()))
+                {
+                    out.push(item);
+                }
+            }
+        }
+        out
+    }
+}
+
+fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
+    hay.windows(needle.len()).position(|w| w == needle)
+}
+
+fn parse_event(data: &str) -> Option<StreamItem> {
+    let v: Value = serde_json::from_str(data).ok()?;
+    let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
+    Some(match v["type"].as_str()? {
+        "member" => StreamItem::Event(MiraEvent::Member {
+            message_id: text("messageId"),
+        }),
+        "delta" => StreamItem::Event(MiraEvent::Delta { text: text("text") }),
+        "busy" => StreamItem::Event(MiraEvent::Busy {
+            tools: v["tools"]
+                .as_array()
+                .map(|t| {
+                    t.iter()
+                        .filter_map(|x| x.as_str().map(str::to_owned))
+                        .collect()
+                })
+                .unwrap_or_default(),
+        }),
+        "restart" => StreamItem::Event(MiraEvent::Restart),
+        "replace" => StreamItem::Event(MiraEvent::Replace { text: text("text") }),
+        "done" => StreamItem::Event(MiraEvent::Done {
+            message_id: text("messageId"),
+            proposals: proposals_of(&v),
+        }),
+        "error" => StreamItem::Error(
+            v["error"]
+                .as_str()
+                .filter(|c| !c.is_empty())
+                .unwrap_or("mira_failed")
+                .to_owned(),
+        ),
+        _ => return None,
+    })
+}
+
+/// How a send ended without an error.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum SendEnd {
+    /// The reply is complete and stored.
+    Done,
+    /// The member stopped reading; the server may still save the reply.
+    Stopped,
+}
+
+/// What a send told the core, for its rules.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SendReport {
+    /// The stored member message, once known.
+    pub member_id: Option<String>,
+}
+
+/// Runs one turn's stream to its end: feeds `read` into the parser and
+/// every event to `on_event` (which returns false to stop). A stream that
+/// ends without `done` is a failure.
+///
+/// # Errors
+/// [`CoreError::Server`] with the server's code (`mira_unavailable`,
+/// `mira_failed`), or [`CoreError::Offline`] for a broken connection.
+pub fn run_stream(
+    read: &mut dyn std::io::Read,
+    report: &mut SendReport,
+    on_event: &mut dyn FnMut(MiraEvent) -> bool,
+) -> Result<SendEnd> {
+    let mut parser = SseParser::default();
+    let mut chunk = [0u8; 4096];
+    loop {
+        let n = read.read(&mut chunk).map_err(|_| CoreError::Offline)?;
+        if n == 0 {
+            return Err(CoreError::Server("mira_failed".into()));
+        }
+        for item in parser.push(&chunk[..n]) {
+            match item {
+                StreamItem::Error(code) => return Err(CoreError::Server(code)),
+                StreamItem::Event(e) => {
+                    if let MiraEvent::Member { message_id } = &e {
+                        report.member_id = Some(message_id.clone());
+                    }
+                    let done = matches!(e, MiraEvent::Done { .. });
+                    if !on_event(e) {
+                        return Ok(SendEnd::Stopped);
+                    }
+                    if done {
+                        return Ok(SendEnd::Done);
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ── the rules ────────────────────────────────────────────────────────────
+
+fn check_message(message: &str) -> Result<String> {
+    let m = message.trim();
+    if m.is_empty() || m.chars().count() > MAX_MESSAGE {
+        return Err(CoreError::InvalidMessage);
+    }
+    Ok(m.to_owned())
+}
+
+fn check_lang(lang: &str) -> Result<&'static str> {
+    match lang {
+        "en" => Ok("en"),
+        "fr" => Ok("fr"),
+        _ => Err(CoreError::InvalidMessage),
+    }
+}
+
+impl Core {
+    fn wellness_only(&self) -> Result<()> {
+        if self.remote.domain() == "wellness" {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidMessage)
+        }
+    }
+
+    /// Runs `call` with a fresh access token, renewing it once if the
+    /// server says it expired.
+    fn online<T>(&self, call: impl Fn(&str) -> Result<T>) -> Result<T> {
+        let session = self.fresh_session()?;
+        match call(&session.access_token) {
+            Err(CoreError::SignedOut) => call(&self.renew(&session)?.access_token),
+            other => other,
+        }
+    }
+
+    /// The member's conversation with Mira: the newest one, or a new one.
+    ///
+    /// # Errors
+    /// [`CoreError::SignedOut`], [`CoreError::Offline`],
+    /// [`CoreError::Server`]; [`CoreError::InvalidMessage`] for a product
+    /// without Mira.
+    pub fn mira_thread(&self) -> Result<String> {
+        self.wellness_only()?;
+        self.online(|t| self.remote.mira_thread(t))
+    }
+
+    /// A page of the conversation, oldest first: the newest messages, or
+    /// those before `before` (a message's `created_at`).
+    ///
+    /// # Errors
+    /// As [`Core::mira_thread`].
+    pub fn mira_messages(&self, thread_id: &str, before: Option<&str>) -> Result<MiraPage> {
+        self.wellness_only()?;
+        let mut rows =
+            self.online(|t| self.remote.mira_messages(t, thread_id, PAGE + 1, before))?;
+        let has_more = rows.len() > PAGE as usize;
+        rows.truncate(PAGE as usize);
+        rows.reverse();
+        Ok(MiraPage {
+            messages: rows.into_iter().map(ServerMiraMessage::view).collect(),
+            has_more,
+        })
+    }
+
+    /// Sends the member's message and streams Mira's answer to `on_event`,
+    /// which returns false to stop reading. Returns true when the reply is
+    /// complete, false when the member stopped it (reload later: the
+    /// server still saves it).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for an empty or long message or an
+    /// unknown language; [`CoreError::Rejected`] (`rate_limited`,
+    /// `not_a_member`, `thread_not_found`); [`CoreError::Server`]
+    /// (`mira_not_configured`, `mira_unavailable`, `mira_failed`);
+    /// [`CoreError::Offline`]; [`CoreError::SignedOut`]. On any of these the
+    /// member's message, if it was stored, is deleted again.
+    pub fn mira_send(
+        &self,
+        thread_id: &str,
+        message: &str,
+        lang: &str,
+        on_event: &mut dyn FnMut(MiraEvent) -> bool,
+    ) -> Result<bool> {
+        self.wellness_only()?;
+        let message = check_message(message)?;
+        let lang = check_lang(lang)?;
+        let session = self.fresh_session()?;
+        let mut report = SendReport::default();
+        let mut sent = self.remote.mira_send(
+            &session.access_token,
+            thread_id,
+            &message,
+            lang,
+            &mut report,
+            on_event,
+        );
+        let mut token = session.access_token.clone();
+        if matches!(sent, Err(CoreError::SignedOut)) && report.member_id.is_none() {
+            token = self.renew(&session)?.access_token;
+            sent = self
+                .remote
+                .mira_send(&token, thread_id, &message, lang, &mut report, on_event);
+        }
+        match sent {
+            Ok(SendEnd::Done) => Ok(true),
+            Ok(SendEnd::Stopped) => Ok(false),
+            Err(e) => {
+                if let Some(id) = report.member_id.as_deref() {
+                    // Best effort: the failure is what the member needs to see.
+                    let _ = self.remote.mira_delete_message(&token, id);
+                }
+                Err(e)
+            }
+        }
+    }
+
+    /// Keeps a memory Mira proposed: written as hers (`model_proposed`),
+    /// confirmed by the member now, with the message as its provenance.
+    /// Kept on this device only, or synced and readable by Mira, as the
+    /// web's "Just this device" and "Yes" do. Returns the memory's id.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] when the message has no pending
+    /// memory proposal at `index`; [`CoreError::InvalidMemory`] for words
+    /// the memory record refuses; the online errors.
+    #[cfg(feature = "memory")]
+    pub fn keep_mira_proposal(
+        &self,
+        message_id: &str,
+        index: u32,
+        device_only: bool,
+    ) -> Result<String> {
+        self.wellness_only()?;
+        let (meta, proposal) = self.pending_proposal(message_id, index)?;
+        if proposal.kind != "memory" {
+            return Err(CoreError::InvalidMessage);
+        }
+        let text = proposal.content.unwrap_or_default();
+        let id = self.db().keep_proposed_memory(
+            self.remote.domain(),
+            &text,
+            device_only,
+            &json!([{ "table": "portal_chat_messages", "id": message_id }]),
+        )?;
+        let scope = if device_only { "device" } else { "account" };
+        self.answer_proposal(message_id, meta, index, "accepted", Some(scope))?;
+        Ok(id)
+    }
+
+    /// Adds a line Mira proposed to the field guide, in the member's final
+    /// words (they may edit hers first), as hers (`mira_proposed`). Never
+    /// in the hard-day card. Returns the line's id.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] when the message has no pending guide
+    /// line at `index`; [`CoreError::InvalidGuide`] for words or a section
+    /// the guide refuses; the online errors.
+    #[cfg(feature = "guide")]
+    pub fn keep_mira_guide_line(&self, message_id: &str, index: u32, body: &str) -> Result<String> {
+        self.wellness_only()?;
+        let (meta, proposal) = self.pending_proposal(message_id, index)?;
+        if proposal.kind != "guide_line" {
+            return Err(CoreError::InvalidMessage);
+        }
+        let section = proposal.guide_section.unwrap_or_default();
+        let id = self.add_mira_guide_line(&section, proposal.guide_kind.as_deref(), body)?;
+        self.answer_proposal(message_id, meta, index, "accepted", None)?;
+        Ok(id)
+    }
+
+    /// Declines a proposal: nothing is written, and the message records it.
+    ///
+    /// # Errors
+    /// As [`Core::keep_mira_proposal`].
+    pub fn decline_mira_proposal(&self, message_id: &str, index: u32) -> Result<()> {
+        self.wellness_only()?;
+        let (meta, _) = self.pending_proposal(message_id, index)?;
+        self.answer_proposal(message_id, meta, index, "declined", None)
+    }
+
+    fn pending_proposal(&self, message_id: &str, index: u32) -> Result<(Value, MiraProposal)> {
+        let meta = self.online(|t| self.remote.mira_message_meta(t, message_id))?;
+        let proposal = proposals_of(&meta)
+            .into_iter()
+            .find(|p| p.index == index && p.status == "pending")
+            .ok_or(CoreError::InvalidMessage)?;
+        Ok((meta, proposal))
+    }
+
+    fn answer_proposal(
+        &self,
+        message_id: &str,
+        mut meta: Value,
+        index: u32,
+        status: &str,
+        scope: Option<&str>,
+    ) -> Result<()> {
+        if let Some(p) = meta
+            .get_mut("proposals")
+            .and_then(|l| l.get_mut(index as usize))
+            .and_then(Value::as_object_mut)
+        {
+            p.insert("status".into(), json!(status));
+            if let Some(s) = scope {
+                p.insert("scope".into(), json!(s));
+            }
+        }
+        self.online(|t| self.remote.mira_set_meta(t, message_id, &meta))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn events(chunks: &[&[u8]]) -> Vec<StreamItem> {
+        let mut p = SseParser::default();
+        chunks.iter().flat_map(|c| p.push(c)).collect()
+    }
+
+    #[test]
+    fn events_parse_however_the_bytes_arrive() {
+        let stream = "data: {\"type\":\"member\",\"messageId\":\"m1\"}\n\n\
+                      data: {\"type\":\"delta\",\"text\":\"Bonjour, ça va\"}\n\n\
+                      data: {\"type\":\"busy\",\"tools\":[\"web_search\"]}\n\n\
+                      data: {\"type\":\"restart\"}\n\n\
+                      data: {\"type\":\"replace\",\"text\":\"Hi.\"}\n\n\
+                      : a comment line\n\n\
+                      data: {\"type\":\"done\",\"messageId\":\"r1\",\"proposals\":[{\"kind\":\"memory\",\"content\":\"Walks help\",\"status\":\"pending\"}]}\n\n";
+        let whole = events(&[stream.as_bytes()]);
+        // One byte at a time, splitting the "ç" in two.
+        let bytes: Vec<&[u8]> = stream.as_bytes().chunks(1).collect();
+        assert_eq!(events(&bytes), whole);
+        assert_eq!(whole.len(), 6);
+        assert_eq!(
+            whole[1],
+            StreamItem::Event(MiraEvent::Delta {
+                text: "Bonjour, ça va".into()
+            })
+        );
+        let StreamItem::Event(MiraEvent::Done {
+            message_id,
+            proposals,
+        }) = &whole[5]
+        else {
+            panic!("{:?}", whole[5]);
+        };
+        assert_eq!(message_id, "r1");
+        assert_eq!(proposals[0].content.as_deref(), Some("Walks help"));
+        assert_eq!(
+            (proposals[0].index, proposals[0].status.as_str()),
+            (0, "pending")
+        );
+    }
+
+    #[test]
+    fn a_stream_without_done_is_a_failure_and_an_error_carries_its_code() {
+        let mut report = SendReport::default();
+        let mut seen = Vec::new();
+        let mut read = "data: {\"type\":\"member\",\"messageId\":\"m1\"}\n\ndata: {\"type\":\"delta\",\"text\":\"Hel\"}\n\n".as_bytes();
+        let r = run_stream(&mut read, &mut report, &mut |e| {
+            seen.push(e);
+            true
+        });
+        assert!(matches!(r, Err(CoreError::Server(c)) if c == "mira_failed"));
+        assert_eq!(report.member_id.as_deref(), Some("m1"));
+        assert_eq!(seen.len(), 2);
+
+        let mut read = "data: {\"type\":\"error\",\"error\":\"mira_unavailable\"}\n\n".as_bytes();
+        let r = run_stream(&mut read, &mut SendReport::default(), &mut |_| true);
+        assert!(matches!(r, Err(CoreError::Server(c)) if c == "mira_unavailable"));
+    }
+
+    #[test]
+    fn the_member_can_stop_reading() {
+        let mut read = "data: {\"type\":\"delta\",\"text\":\"a\"}\n\ndata: {\"type\":\"delta\",\"text\":\"b\"}\n\n".as_bytes();
+        let mut n = 0;
+        let r = run_stream(&mut read, &mut SendReport::default(), &mut |_| {
+            n += 1;
+            false
+        });
+        assert_eq!(r.unwrap(), SendEnd::Stopped);
+        assert_eq!(n, 1);
+    }
+
+    #[test]
+    fn messages_are_the_members_words_within_the_limit() {
+        assert_eq!(check_message("  Hi there  ").unwrap(), "Hi there");
+        assert!(check_message("   ").is_err());
+        assert!(check_message(&"é".repeat(MAX_MESSAGE)).is_ok());
+        assert!(check_message(&"é".repeat(MAX_MESSAGE + 1)).is_err());
+        assert!(check_lang("fr").is_ok());
+        assert!(check_lang("de").is_err());
+    }
+
+    #[test]
+    fn proposals_keep_their_place_and_skip_what_does_not_parse() {
+        let meta = json!({ "proposals": [
+            { "kind": "memory", "content": "A", "status": "accepted", "scope": "device" },
+            "garbage",
+            { "kind": "guide_line", "content": "B", "guideSection": "s2" },
+        ]});
+        let p = proposals_of(&meta);
+        assert_eq!(p.len(), 2);
+        assert_eq!((p[0].index, p[0].scope.as_deref()), (0, Some("device")));
+        assert_eq!(
+            (
+                p[1].index,
+                p[1].status.as_str(),
+                p[1].guide_section.as_deref()
+            ),
+            (2, "pending", Some("s2"))
+        );
+        assert_eq!(proposals_of(&json!({})), vec![]);
+    }
+}

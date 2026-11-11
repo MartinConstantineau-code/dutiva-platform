@@ -17,6 +17,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). The only code that speaks HTTP. |
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
+| `guide.rs` | `guide` (with `sync`) | Wellness's field guide: the member's lines in nine sections, which sections Mira may read, the rules (kinds per section, day modes, the hard-day card), queued by revision. See [The field guide](#the-field-guide). |
+| `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 
 ## The `Core` API
@@ -55,8 +57,23 @@ Every app and both adapters hold one `Core` per product per device.
 | `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
-| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
+| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidMessage` | A message to Mira that cannot be sent (empty, over 4,000 characters, an unknown language), a proposal that is not pending, or a product without Mira. | The composer offers Send only for words; otherwise Mira's "isn't reachable" line. |
+| `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
+| `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
+| `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
+| `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
+| `add_guide_line(section, kind, body, mode)` | Adds a line; `kind` defaults to the section's first, `mode` (s4 only) to steady. Returns its id. | `InvalidGuide` |
+| `edit_guide_line(id, body, kind)` | Changes the words and kind; new words re-affirm the line. | `InvalidGuide` |
+| `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |
+| `remove_guide_line(id)` | Archives the line (never a hard delete). | `InvalidGuide` |
+| `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
+| `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
+| `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` pages back by time. | as `mira_thread` |
+| `mira_send(thread_id, message, lang, on_event)` | Sends the member's words and streams Mira's reply to `on_event` (false stops reading). True when complete, false when stopped. A failure after the member's message was stored deletes it again. | `InvalidMessage`, `Rejected`, `Server`, `Offline`, `SignedOut` |
+| `keep_mira_proposal(message_id, index, device_only)` | Keeps a memory Mira proposed: `model_proposed`, confirmed now, with the message as provenance; on this device only or with Mira. | `InvalidMessage`, `InvalidMemory` |
+| `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
+| `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
 | `save_checkin(day, mood, energy, note)` | Saves the day's check-in, replacing its mood, energy and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
@@ -205,6 +222,58 @@ in Wellness's project, one row per member per day.
   (queued or refused) keeps the member's words and takes only the
   server's day mode; any other day is replaced, and days the server no
   longer has are removed.
+
+## The field guide
+
+`guide.rs` keeps Wellness's field guide: the member's own notes on how
+they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
+`portal_guide_lines` and `portal_guide_sections`.
+
+- **Nine sections, fixed order,** each with its kinds of line
+  (`section_kinds`, the default first): s1 note and reason, s2 reason,
+  s3 and s5 sign and move, s4 move and note, s6 move, note and letter,
+  s7 to s9 note. Both bindings expose `guide_section_kinds`, so apps
+  offer only what the core accepts.
+- **A line** is the member's words, trimmed, at most 4,000 characters.
+  Only day-modes lines (s4) carry a mode, steady unless picked.
+- **The hard-day card (s6)** is the member's alone: it can never be
+  shared with Mira, and she never writes a line there.
+- **Removing archives** a line, as the web does. New words re-affirm it;
+  a line not affirmed for 120 days asks "Still true?".
+- **Nothing is ever complete, due or missed.** There is no progress.
+- **Sync:** lines and section switches are queued by revision, like
+  check-ins, and sent as upserts that write only the columns the app
+  edits, so a link or a pair set on the web stays. A refusal is kept.
+  The pull takes every live line and switch; what the device holds
+  stays.
+- **The day's mode** (`set_day_mode`, in `checkin.rs`) goes out on its
+  own queue (`mode_revision`): only `day` and `day_mode`, never the day's
+  words, as the web's `setDayMode`. A mode alone is a check-in. Clearing
+  it when nothing else was said is refused by the server's table; the
+  pull then brings back what the server holds.
+
+## Mira
+
+`mira.rs` reaches Mira through Wellness's `mira-chat` edge function, as
+the web does. The server holds the conversation
+(`portal_chat_threads`, `portal_chat_messages`), the model keys, the
+safety guard and the crisis routing; the core never decides any of it.
+
+- **A message** is the member's words, trimmed, at most 4,000
+  characters, in `en` or `fr`. Nothing else is sent: no consent flag,
+  no time zone (the server reads its own).
+- **The reply streams** as server-sent events (`data: <json>` lines):
+  `member`, `delta`, `busy`, `restart`, `replace`, `done`, or `error`.
+  `SseParser` reads them however the bytes arrive, even split inside a
+  character. A stream that ends without `done` is a failure.
+- **A failed turn takes the member's message back** (the server stored
+  it first), so trying again never asks twice. A stopped turn does not:
+  the server keeps writing and saves the reply.
+- **Proposals** are only proposals. A memory is written only when the
+  member keeps it (`model_proposed`, confirmed now, with the message as
+  provenance); a guide line only in the member's final words. The
+  message's `meta` records the answer.
+- **Online only,** and Wellness only: the preview and Invest have no Mira.
 
 ## The preview book
 

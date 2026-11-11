@@ -29,6 +29,9 @@ pub struct Supabase {
     base: String,
     anon_key: String,
     agent: ureq::Agent,
+    /// For Mira's streamed replies: the server allows a turn 100 s.
+    #[cfg(feature = "mira")]
+    stream_agent: ureq::Agent,
     domain: &'static str,
 }
 
@@ -58,6 +61,13 @@ impl Supabase {
             base: base_url.trim_end_matches('/').to_owned(),
             anon_key: anon_key.to_owned(),
             agent,
+            #[cfg(feature = "mira")]
+            stream_agent: ureq::Agent::config_builder()
+                .timeout_global(Some(Duration::from_secs(130)))
+                .http_status_as_error(false)
+                .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
+                .build()
+                .into(),
             domain,
         }
     }
@@ -97,7 +107,12 @@ impl Supabase {
 
     /// A member-authenticated write: POST or PATCH, with an optional
     /// `Prefer` header. Returns the status and the parsed body.
-    #[cfg(any(feature = "memory", feature = "checkin"))]
+    #[cfg(any(
+        feature = "memory",
+        feature = "checkin",
+        feature = "mira",
+        feature = "guide"
+    ))]
     fn write(
         &self,
         is_patch: bool,
@@ -416,6 +431,239 @@ impl Remote for Supabase {
         }
     }
 
+    // The field guide: `portal_guide_lines` (upsert by id) and
+    // `portal_guide_sections` (upsert on user_id, section); the day's mode
+    // on `portal_checkins`, alone.
+
+    #[cfg(feature = "guide")]
+    fn push_day_mode(&self, access_token: &str, day: &str, mode: Option<&str>) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_checkins?on_conflict=user_id,day",
+            access_token,
+            &json!({ "day": day, "day_mode": mode }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status(status, &body)
+    }
+
+    #[cfg(feature = "guide")]
+    fn push_guide_line(&self, access_token: &str, l: &crate::guide::GuideLinePush) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_guide_lines?on_conflict=id",
+            access_token,
+            &json!({
+                "id": l.id, "section": l.section, "kind": l.kind, "body": l.body,
+                "mode": l.mode, "sort_order": l.sort_order, "source": l.source,
+                "affirmed_at": l.affirmed_at, "created_at": l.created_at,
+                "updated_at": l.updated_at, "archived_at": l.archived_at,
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status(status, &body)
+    }
+
+    #[cfg(feature = "guide")]
+    fn push_guide_section(
+        &self,
+        access_token: &str,
+        section: &str,
+        mira_shared_at: Option<&str>,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_guide_sections?on_conflict=user_id,section",
+            access_token,
+            &json!({
+                "section": section,
+                "mira_shared_at": mira_shared_at,
+                "updated_at": OffsetDateTime::now_utc()
+                    .format(&time::format_description::well_known::Rfc3339)
+                    .unwrap_or_default(),
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status(status, &body)
+    }
+
+    #[cfg(feature = "guide")]
+    fn fetch_guide(
+        &self,
+        access_token: &str,
+    ) -> Result<(
+        Vec<crate::guide::ServerGuideLine>,
+        Vec<crate::guide::ServerGuideSection>,
+    )> {
+        let lines = self.get(
+            "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
+             affirmed_at,created_at,updated_at&archived_at=is.null&order=sort_order,created_at",
+            access_token,
+        )?;
+        let sections = self.get(
+            "/rest/v1/portal_guide_sections?select=section,mira_shared_at",
+            access_token,
+        )?;
+        Ok((lines, sections))
+    }
+
+    // Mira: Wellness's `portal_chat_threads` and `portal_chat_messages`
+    // (owner RLS), and the `mira-chat` edge function, as the web calls them.
+
+    #[cfg(feature = "mira")]
+    fn mira_thread(&self, access_token: &str) -> Result<String> {
+        #[derive(Deserialize)]
+        struct Id {
+            id: String,
+        }
+        let newest: Vec<Id> = self.get(
+            "/rest/v1/portal_chat_threads?select=id&order=updated_at.desc&limit=1",
+            access_token,
+        )?;
+        if let Some(t) = newest.into_iter().next() {
+            return Ok(t.id);
+        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_chat_threads?select=id",
+            access_token,
+            &json!({ "title": "conversation" }),
+            Some("return=representation"),
+        )?;
+        match status {
+            200..=299 => body
+                .get(0)
+                .and_then(|r| r["id"].as_str())
+                .map(str::to_owned)
+                .ok_or_else(|| CoreError::Server("bad_response".into())),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_messages(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+        limit: u32,
+        before: Option<&str>,
+    ) -> Result<Vec<crate::mira::ServerMiraMessage>> {
+        let mut path = format!(
+            "/rest/v1/portal_chat_messages?select=id,role,content,meta,created_at\
+             &thread_id=eq.{}&order=created_at.desc&limit={limit}",
+            query_value(thread_id)
+        );
+        if let Some(b) = before {
+            path.push_str("&created_at=lt.");
+            path.push_str(&query_value(b));
+        }
+        self.get(&path, access_token)
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_send(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+        message: &str,
+        lang: &str,
+        report: &mut crate::mira::SendReport,
+        on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
+    ) -> Result<crate::mira::SendEnd> {
+        let mut resp = self
+            .stream_agent
+            .post(format!("{}/functions/v1/mira-chat", self.base))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .header("Accept", "text/event-stream")
+            .send_json(json!({
+                "kind": "chat",
+                "lang": lang,
+                "threadId": thread_id,
+                "message": message,
+            }))
+            .map_err(|_| CoreError::Offline)?;
+        let status = resp.status().as_u16();
+        if let Some(id) = resp
+            .headers()
+            .get("x-mira-member-id")
+            .and_then(|v| v.to_str().ok())
+            .filter(|v| !v.is_empty())
+        {
+            report.member_id = Some(id.to_owned());
+        }
+        if !(200..=299).contains(&status) {
+            let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+            let code = body["error"].as_str().unwrap_or_default().to_owned();
+            return Err(match status {
+                401 => CoreError::SignedOut,
+                403 => CoreError::Rejected("not_a_member".into()),
+                404 => CoreError::Rejected("thread_not_found".into()),
+                429 => CoreError::Rejected("rate_limited".into()),
+                _ if !code.is_empty() => CoreError::Server(code),
+                s => CoreError::Server(format!("http_{s}")),
+            });
+        }
+        let mut read = resp.into_body().into_reader();
+        crate::mira::run_stream(&mut read, report, on_event)
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_delete_message(&self, access_token: &str, message_id: &str) -> Result<()> {
+        let mut resp = self
+            .agent
+            .delete(format!(
+                "{}/rest/v1/portal_chat_messages?id=eq.{}",
+                self.base,
+                query_value(message_id)
+            ))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .call()
+            .map_err(|_| CoreError::Offline)?;
+        let _ = resp.body_mut().read_to_string();
+        match resp.status().as_u16() {
+            200..=299 => Ok(()),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_message_meta(&self, access_token: &str, message_id: &str) -> Result<Value> {
+        let rows: Vec<Value> = self.get(
+            &format!(
+                "/rest/v1/portal_chat_messages?select=meta&id=eq.{}",
+                query_value(message_id)
+            ),
+            access_token,
+        )?;
+        rows.into_iter()
+            .next()
+            .map(|r| r["meta"].clone())
+            .ok_or(CoreError::InvalidMessage)
+    }
+
+    #[cfg(feature = "mira")]
+    fn mira_set_meta(&self, access_token: &str, message_id: &str, meta: &Value) -> Result<()> {
+        let (status, _) = self.write(
+            true,
+            &format!(
+                "/rest/v1/portal_chat_messages?id=eq.{}",
+                query_value(message_id)
+            ),
+            access_token,
+            &json!({ "meta": meta }),
+            Some("return=minimal"),
+        )?;
+        match status {
+            200..=299 => Ok(()),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
     #[cfg(feature = "checkin")]
     fn fetch_checkins(
         &self,
@@ -431,9 +679,53 @@ impl Remote for Supabase {
     }
 }
 
+/// A member write's answer: through, signed out, refused with a stable
+/// code, or a server failure worth retrying.
+#[cfg(feature = "guide")]
+fn write_status(status: u16, body: &Value) -> Result<()> {
+    match status {
+        200..=299 => Ok(()),
+        401 => Err(CoreError::SignedOut),
+        400..=499 => {
+            let code = error_code(body);
+            if RETRYABLE.contains(&code.as_str()) {
+                Err(CoreError::Server(code))
+            } else {
+                Err(CoreError::Rejected(code))
+            }
+        }
+        s => Err(CoreError::Server(format!("http_{s}"))),
+    }
+}
+
+/// A value placed in a `PostgREST` query string: ids and timestamps only,
+/// never member text. Percent-encodes everything but unreserved
+/// characters, so a `+` in a time zone offset survives.
+#[cfg(feature = "mira")]
+fn query_value(v: &str) -> String {
+    v.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn query_values_are_encoded() {
+        assert_eq!(
+            query_value("2026-11-11T09:00:00+00:00"),
+            "2026-11-11T09%3A00%3A00%2B00%3A00"
+        );
+        assert_eq!(query_value("a1b2-c3"), "a1b2-c3");
+    }
 
     #[test]
     fn error_codes_come_from_either_shape() {

@@ -320,6 +320,10 @@ impl Core {
         if !self.has_ledger() {
             self.sync_checkins(&mut session)?;
         }
+        #[cfg(feature = "guide")]
+        if !self.has_ledger() {
+            self.sync_guide(&mut session)?;
+        }
 
         #[cfg(feature = "memory")]
         self.push_memories(&mut session)?;
@@ -401,7 +405,7 @@ impl Core {
         }
     }
 
-    fn fresh_session(&self) -> Result<Session> {
+    pub(crate) fn fresh_session(&self) -> Result<Session> {
         let session = load_session(&self.db())?.ok_or(CoreError::SignedOut)?;
         if session.expires_at - REFRESH_MARGIN_S > OffsetDateTime::now_utc().unix_timestamp() {
             return Ok(session);
@@ -484,6 +488,20 @@ mod tests {
         /// Next `push_checkin` outcomes; `None` = behave normally.
         #[cfg(feature = "checkin")]
         checkin_script: Mutex<VecDeque<Option<CoreError>>>,
+        /// Mira's side: the stored messages (id, role, content, meta), and
+        /// what the next reply streams (raw SSE text) or how it fails.
+        #[cfg(feature = "mira")]
+        mira_rows: Mutex<Vec<(String, String, String, serde_json::Value)>>,
+        #[cfg(feature = "mira")]
+        mira_reply: Mutex<String>,
+        #[cfg(feature = "mira")]
+        mira_fail_before_stream: Mutex<Option<CoreError>>,
+        /// The server's guide (lines by id, archived ones kept) and which
+        /// sections Mira may read.
+        #[cfg(feature = "guide")]
+        guide_lines: Mutex<std::collections::BTreeMap<String, crate::guide::GuideLinePush>>,
+        #[cfg(feature = "guide")]
+        guide_shared: Mutex<std::collections::BTreeMap<String, Option<String>>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
     }
@@ -636,6 +654,201 @@ mod tests {
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
+        }
+
+        #[cfg(feature = "guide")]
+        fn push_day_mode(&self, _: &str, day: &str, mode: Option<&str>) -> Result<()> {
+            let at = self.0.tick();
+            let mut rows = self.0.checkins.lock().unwrap();
+            let row = rows
+                .entry(day.into())
+                .or_insert(crate::checkin::ServerCheckin {
+                    day: day.into(),
+                    mood: None,
+                    energy: None,
+                    note: None,
+                    day_mode: None,
+                    updated_at: at.clone(),
+                });
+            if mode.is_none() && row.mood.is_none() && row.energy.is_none() && row.note.is_none() {
+                return Err(CoreError::Rejected("check_violation".into()));
+            }
+            row.day_mode = mode.map(Into::into);
+            row.updated_at = at;
+            Ok(())
+        }
+
+        #[cfg(feature = "guide")]
+        fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<()> {
+            // The table's checks.
+            if line.section == "s6" && line.source == "mira_proposed" {
+                return Err(CoreError::Rejected("check_violation".into()));
+            }
+            self.0
+                .guide_lines
+                .lock()
+                .unwrap()
+                .insert(line.id.clone(), line.clone());
+            Ok(())
+        }
+
+        #[cfg(feature = "guide")]
+        fn push_guide_section(&self, _: &str, section: &str, at: Option<&str>) -> Result<()> {
+            if section == "s6" && at.is_some() {
+                return Err(CoreError::Rejected("check_violation".into()));
+            }
+            self.0
+                .guide_shared
+                .lock()
+                .unwrap()
+                .insert(section.into(), at.map(Into::into));
+            Ok(())
+        }
+
+        #[cfg(feature = "guide")]
+        fn fetch_guide(
+            &self,
+            _: &str,
+        ) -> Result<(
+            Vec<crate::guide::ServerGuideLine>,
+            Vec<crate::guide::ServerGuideSection>,
+        )> {
+            let lines = self
+                .0
+                .guide_lines
+                .lock()
+                .unwrap()
+                .values()
+                .filter(|l| l.archived_at.is_none())
+                .map(|l| crate::guide::ServerGuideLine {
+                    id: l.id.clone(),
+                    section: l.section.clone(),
+                    kind: l.kind.clone(),
+                    body: l.body.clone(),
+                    mode: l.mode.clone(),
+                    sort_order: l.sort_order,
+                    source: l.source.clone(),
+                    affirmed_at: l.affirmed_at.clone(),
+                    created_at: l.created_at.clone(),
+                    updated_at: l.updated_at.clone(),
+                })
+                .collect();
+            let sections = self
+                .0
+                .guide_shared
+                .lock()
+                .unwrap()
+                .iter()
+                .map(|(s, at)| crate::guide::ServerGuideSection {
+                    section: s.clone(),
+                    mira_shared_at: at.clone(),
+                })
+                .collect();
+            Ok((lines, sections))
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_thread(&self, _: &str) -> Result<String> {
+            Ok("t1".into())
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_messages(
+            &self,
+            _: &str,
+            _: &str,
+            limit: u32,
+            before: Option<&str>,
+        ) -> Result<Vec<crate::mira::ServerMiraMessage>> {
+            let rows = self.0.mira_rows.lock().unwrap();
+            Ok(rows
+                .iter()
+                .enumerate()
+                .rev()
+                .map(
+                    |(i, (id, role, content, meta))| crate::mira::ServerMiraMessage {
+                        id: id.clone(),
+                        role: role.clone(),
+                        content: Some(content.clone()),
+                        meta: meta.clone(),
+                        created_at: format!("2026-11-11T10:{i:02}:00Z"),
+                    },
+                )
+                .filter(|m| before.is_none_or(|b| m.created_at.as_str() < b))
+                .take(limit as usize)
+                .collect())
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_send(
+            &self,
+            _: &str,
+            _: &str,
+            message: &str,
+            _: &str,
+            report: &mut crate::mira::SendReport,
+            on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
+        ) -> Result<crate::mira::SendEnd> {
+            if let Some(e) = self.0.mira_fail_before_stream.lock().unwrap().take() {
+                return Err(e);
+            }
+            let member = format!("m{}", self.0.mira_rows.lock().unwrap().len());
+            self.0.mira_rows.lock().unwrap().push((
+                member.clone(),
+                "member".into(),
+                message.into(),
+                serde_json::json!({}),
+            ));
+            report.member_id = Some(member.clone());
+            let reply = self.0.mira_reply.lock().unwrap().clone();
+            let stream =
+                format!("data: {{\"type\":\"member\",\"messageId\":\"{member}\"}}\n\n{reply}");
+            let end = crate::mira::run_stream(&mut stream.as_bytes(), report, on_event);
+            if matches!(end, Ok(crate::mira::SendEnd::Done)) {
+                let meta = serde_json::json!({ "proposals": [
+                    { "kind": "memory", "content": "Walks help in the morning", "status": "pending" }
+                ]});
+                self.0.mira_rows.lock().unwrap().push((
+                    "r1".into(),
+                    "mira".into(),
+                    "Noted.".into(),
+                    meta,
+                ));
+            }
+            end
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_delete_message(&self, _: &str, id: &str) -> Result<()> {
+            self.0.mira_rows.lock().unwrap().retain(|r| r.0 != id);
+            Ok(())
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_message_meta(&self, _: &str, id: &str) -> Result<serde_json::Value> {
+            self.0
+                .mira_rows
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|r| r.0 == id)
+                .map(|r| r.3.clone())
+                .ok_or(CoreError::InvalidMessage)
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_set_meta(&self, _: &str, id: &str, meta: &serde_json::Value) -> Result<()> {
+            if let Some(r) = self
+                .0
+                .mira_rows
+                .lock()
+                .unwrap()
+                .iter_mut()
+                .find(|r| r.0 == id)
+            {
+                r.3 = meta.clone();
+            }
+            Ok(())
         }
 
         #[cfg(feature = "checkin")]
@@ -1335,5 +1548,303 @@ mod tests {
         assert!(phone.sync().is_err());
         assert!(fake.checkins.lock().unwrap().contains_key("2026-11-11"));
         assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+    }
+
+    #[cfg(feature = "mira")]
+    const REPLY: &str = "data: {\"type\":\"delta\",\"text\":\"Not\"}\n\ndata: {\"type\":\"delta\",\"text\":\"ed.\"}\n\ndata: {\"type\":\"done\",\"messageId\":\"r1\",\"proposals\":[]}\n\n";
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_reply_streams_and_the_conversation_keeps_it() {
+        let fake = Fake::new();
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let phone = wellness_device(&fake);
+        let thread = phone.mira_thread().unwrap();
+        let mut text = String::new();
+        let done = phone
+            .mira_send(&thread, "  Rough morning.  ", "en", &mut |e| {
+                if let crate::mira::MiraEvent::Delta { text: t } = e {
+                    text.push_str(&t);
+                }
+                true
+            })
+            .unwrap();
+        assert!(done);
+        assert_eq!(text, "Noted.");
+        let page = phone.mira_messages(&thread, None).unwrap();
+        assert!(!page.has_more);
+        let roles: Vec<_> = page.messages.iter().map(|m| m.role.as_str()).collect();
+        assert_eq!(roles, ["member", "mira"]);
+        assert_eq!(page.messages[0].content, "Rough morning.");
+        assert_eq!(page.messages[1].proposals.len(), 1);
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_failed_reply_takes_the_members_message_back_and_a_stopped_one_keeps_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        // The stream breaks off before `done`.
+        *fake.mira_reply.lock().unwrap() = "data: {\"type\":\"delta\",\"text\":\"Hm\"}\n\n".into();
+        let r = phone.mira_send("t1", "Hello", "fr", &mut |_| true);
+        assert!(matches!(r, Err(CoreError::Server(c)) if c == "mira_failed"));
+        assert!(fake.mira_rows.lock().unwrap().is_empty());
+
+        // Refused before any stream: nothing was stored, nothing to undo.
+        *fake.mira_fail_before_stream.lock().unwrap() =
+            Some(CoreError::Rejected("rate_limited".into()));
+        assert!(matches!(
+            phone.mira_send("t1", "Hello", "fr", &mut |_| true),
+            Err(CoreError::Rejected(c)) if c == "rate_limited"
+        ));
+
+        // Stopped: the server keeps going, so the message stays.
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let done = phone.mira_send("t1", "Hello", "fr", &mut |e| {
+            !matches!(e, crate::mira::MiraEvent::Delta { .. })
+        });
+        assert!(!done.unwrap());
+        assert_eq!(fake.mira_rows.lock().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_message_must_be_words_in_a_known_language_and_invest_has_no_mira() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for (m, lang) in [("   ", "en"), ("Hi", "de")] {
+            assert!(matches!(
+                phone.mira_send("t1", m, lang, &mut |_| true),
+                Err(CoreError::InvalidMessage)
+            ));
+        }
+        let (invest, _) = signed_in();
+        assert!(matches!(
+            invest.mira_thread(),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(all(feature = "mira", feature = "memory"))]
+    #[test]
+    fn a_kept_proposal_is_hers_confirmed_now_and_the_message_remembers_the_answer() {
+        let fake = Fake::new();
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let phone = wellness_device(&fake);
+        phone
+            .mira_send("t1", "Walks help", "en", &mut |_| true)
+            .unwrap();
+
+        let id = phone.keep_mira_proposal("r1", 0, false).unwrap();
+        let kept = phone.memory(&id).unwrap();
+        assert_eq!(kept.source, "model_proposed");
+        assert!(kept.confirmed && kept.assistant_may_read && !kept.device_only);
+        assert_eq!(kept.text, "Walks help in the morning");
+        let page = phone.mira_messages("t1", None).unwrap();
+        let p = &page.messages[1].proposals[0];
+        assert_eq!(
+            (p.status.as_str(), p.scope.as_deref()),
+            ("accepted", Some("account"))
+        );
+        // Answered once: it is no longer pending.
+        assert!(matches!(
+            phone.keep_mira_proposal("r1", 0, true),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            phone.decline_mira_proposal("r1", 0),
+            Err(CoreError::InvalidMessage)
+        ));
+        // The kept memory reaches the server with its provenance.
+        phone.sync().unwrap();
+        let server = fake.memory(&id).unwrap();
+        assert_eq!(server.source, "model_proposed");
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn the_guide_reaches_another_device_and_a_removal_follows() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let a = phone
+            .add_guide_line("s1", None, "  I think best out loud.  ", None)
+            .unwrap();
+        phone
+            .add_guide_line("s4", None, "Eat something, step outside once.", Some("low"))
+            .unwrap();
+        phone.set_guide_section_shared("s1", true).unwrap();
+        assert!(phone.guide().unwrap().lines.iter().all(|l| l.pending_sync));
+        phone.sync().unwrap();
+        assert!(phone.guide().unwrap().lines.iter().all(|l| !l.pending_sync));
+
+        laptop.sync().unwrap();
+        let g = laptop.guide().unwrap();
+        assert_eq!(g.lines.len(), 2);
+        assert_eq!(g.lines[0].body, "I think best out loud.");
+        assert_eq!(g.lines[0].kind, "note");
+        assert_eq!(
+            (g.lines[1].kind.as_str(), g.lines[1].mode.as_deref()),
+            ("move", Some("low"))
+        );
+        assert_eq!(g.shared, ["s1"]);
+
+        // Removed on the laptop: archived on the server, gone from the phone.
+        laptop.remove_guide_line(&a).unwrap();
+        laptop.sync().unwrap();
+        assert!(fake.guide_lines.lock().unwrap()[&a].archived_at.is_some());
+        phone.sync().unwrap();
+        assert_eq!(phone.guide().unwrap().lines.len(), 1);
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn the_guide_keeps_its_rules() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for (section, kind, body, mode) in [
+            ("s10", None, "x", None),
+            ("s2", Some("letter"), "x", None),
+            ("s1", None, "   ", None),
+            ("s1", None, "x", Some("low")),
+            ("s4", None, "x", Some("manic")),
+        ] {
+            assert!(
+                matches!(
+                    phone.add_guide_line(section, kind, body, mode),
+                    Err(CoreError::InvalidGuide)
+                ),
+                "{section} {kind:?} {mode:?}"
+            );
+        }
+        assert!(matches!(
+            phone.add_guide_line("s1", None, &"é".repeat(4001), None),
+            Err(CoreError::InvalidGuide)
+        ));
+        // A day-modes line is steady unless the member picks.
+        let id = phone
+            .add_guide_line("s4", None, "One errand, one call.", None)
+            .unwrap();
+        assert_eq!(
+            phone.guide().unwrap().lines[0].mode.as_deref(),
+            Some("steady")
+        );
+        // The hard-day card is never shared.
+        assert!(matches!(
+            phone.set_guide_section_shared("s6", true),
+            Err(CoreError::InvalidGuide)
+        ));
+        // Editing: the section's kinds only; a removed line is gone.
+        assert!(matches!(
+            phone.edit_guide_line(&id, "x", "letter"),
+            Err(CoreError::InvalidGuide)
+        ));
+        phone.edit_guide_line(&id, "One errand.", "note").unwrap();
+        phone.remove_guide_line(&id).unwrap();
+        assert!(matches!(
+            phone.affirm_guide_line(&id),
+            Err(CoreError::InvalidGuide)
+        ));
+        assert_eq!(phone.guide().unwrap().lines, vec![]);
+        let (invest, _) = signed_in();
+        assert!(matches!(
+            invest.add_guide_line("s1", None, "x", None),
+            Err(CoreError::InvalidGuide)
+        ));
+    }
+
+    #[cfg(feature = "guide")]
+    #[test]
+    fn the_days_mode_goes_out_alone_and_keeps_the_words() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .save_checkin("2026-11-11", Some(2), None, Some("Slow."))
+            .unwrap();
+        phone.sync().unwrap();
+        // Another device rewrites the words; this one only picks the mode.
+        fake.checkins
+            .lock()
+            .unwrap()
+            .get_mut("2026-11-11")
+            .unwrap()
+            .note = Some("Better.".into());
+        let c = phone.set_day_mode("2026-11-11", Some("low")).unwrap();
+        assert!(c.pending_sync);
+        phone.sync().unwrap();
+        let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
+        assert_eq!(
+            (server.note.as_deref(), server.day_mode.as_deref()),
+            (Some("Better."), Some("low"))
+        );
+        let here = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(
+            (here.note.as_deref(), here.day_mode.as_deref()),
+            (Some("Better."), Some("low"))
+        );
+        assert!(!here.pending_sync);
+
+        // A mode alone is a check-in; clearing it is refused by the table
+        // when nothing else was said, and the pull brings back the server's.
+        phone.set_day_mode("2026-11-12", Some("full")).unwrap();
+        phone.sync().unwrap();
+        phone.set_day_mode("2026-11-12", None).unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            phone
+                .checkin("2026-11-12")
+                .unwrap()
+                .unwrap()
+                .day_mode
+                .as_deref(),
+            Some("full")
+        );
+        assert!(matches!(
+            phone.set_day_mode("2026-11-12", Some("manic")),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(all(feature = "guide", feature = "mira"))]
+    #[test]
+    fn a_guide_line_from_mira_is_hers_in_the_members_words_and_never_on_the_hard_day_card() {
+        let fake = Fake::new();
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let phone = wellness_device(&fake);
+        phone
+            .mira_send("t1", "Mornings", "en", &mut |_| true)
+            .unwrap();
+        let line = serde_json::json!({ "proposals": [
+            { "kind": "guide_line", "content": "Mornings are slow", "guideSection": "s1", "guideKind": "note", "status": "pending" },
+            { "kind": "guide_line", "content": "On a hard day", "guideSection": "s6", "status": "pending" },
+        ]});
+        fake.mira_rows.lock().unwrap().last_mut().unwrap().3 = line;
+
+        let id = phone
+            .keep_mira_guide_line("r1", 0, "Mornings are slow, and that is fine.")
+            .unwrap();
+        let g = phone.guide().unwrap();
+        let kept = g.lines.iter().find(|l| l.id == id).unwrap();
+        assert_eq!(
+            (
+                kept.section.as_str(),
+                kept.source.as_str(),
+                kept.body.as_str()
+            ),
+            (
+                "s1",
+                "mira_proposed",
+                "Mornings are slow, and that is fine."
+            )
+        );
+        assert!(matches!(
+            phone.keep_mira_guide_line("r1", 1, "On a hard day"),
+            Err(CoreError::InvalidGuide)
+        ));
+        // Kept once: no longer pending.
+        assert!(matches!(
+            phone.keep_mira_guide_line("r1", 0, "Again"),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 }

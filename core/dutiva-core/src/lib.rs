@@ -15,6 +15,8 @@ pub mod money;
 
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub mod checkin;
+#[cfg(all(feature = "guide", feature = "sync"))]
+pub mod guide;
 #[cfg(feature = "store")]
 pub mod ledger;
 #[cfg(feature = "store")]
@@ -24,6 +26,8 @@ pub mod store;
 pub mod api;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub mod memory;
+#[cfg(feature = "mira")]
+pub mod mira;
 #[cfg(feature = "preview")]
 mod preview;
 #[cfg(feature = "sync")]
@@ -37,10 +41,14 @@ pub use error::{CoreError, Result};
 pub use api::{Core, SyncReport};
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub use checkin::CheckinView;
+#[cfg(all(feature = "guide", feature = "sync"))]
+pub use guide::{GuideLine, GuideView};
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub use memory::{MemoryView, NewMemory};
+#[cfg(feature = "mira")]
+pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

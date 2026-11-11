@@ -7,8 +7,13 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin`, `memory`, `of`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `checkin`, `guide_view`, `memory`, `mira_event`, `mira_page`, `of`, `proposal`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+
+/// The kinds of line a field-guide section takes, the default first: the
+/// core's rule, so the app offers only what the core accepts.
+List<String> guideSectionKinds({required String section}) =>
+    RustLib.instance.api.crateApiCoreGuideSectionKinds(section: section);
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -16,6 +21,18 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Account>> accounts();
+
+  /// Adds a line in the member's words; returns its id. `kind` defaults
+  /// to the section's first, `mode` (s4 only) to steady.
+  Future<String> addGuideLine({
+    required String section,
+    String? kind,
+    required String body,
+    String? mode,
+  });
+
+  /// "Still true?" — yes.
+  Future<void> affirmGuideLine({required String id});
 
   Future<void> answerMemoryReview({
     required String id,
@@ -36,7 +53,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<void> declineMemory({required String id});
 
+  /// Declines a proposal.
+  Future<void> declineMiraProposal({
+    required String messageId,
+    required int index,
+  });
+
   Future<void> dismissRejected({required String opId});
+
+  /// Changes a line's words and kind; new words re-affirm it.
+  Future<void> editGuideLine({
+    required String id,
+    required String body,
+    required String kind,
+  });
 
   Future<void> editMemory({
     required String id,
@@ -48,6 +78,23 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<void> forgetMemory({required String id});
 
+  /// The member's field guide.
+  Future<Guide> guide();
+
+  /// Adds a line Mira proposed, in the member's final words; returns its id.
+  Future<String> keepMiraGuideLine({
+    required String messageId,
+    required int index,
+    required String body,
+  });
+
+  /// Keeps a memory Mira proposed; returns the memory's id.
+  Future<String> keepMiraProposal({
+    required String messageId,
+    required int index,
+    required bool deviceOnly,
+  });
+
   Future<String?> lastSyncAt();
 
   Future<List<Memory>> memories();
@@ -55,6 +102,21 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Memory>> memoriesDueForReview();
 
   Future<Memory> memory({required String id});
+
+  /// A page of the conversation, oldest first.
+  Future<MiraPage> miraMessages({required String threadId, String? before});
+
+  /// Sends the member's message; Mira's answer arrives on the stream.
+  /// Cancelling the stream stops reading (the server still saves the
+  /// reply). A failure arrives as the stream's error.
+  Stream<MiraEvent> miraSend({
+    required String threadId,
+    required String message,
+    required String lang,
+  });
+
+  /// The member's conversation with Mira (the newest, or a new one).
+  Future<String> miraThread();
 
   /// Opens (or creates) the encrypted database. `key` is 32 random bytes
   /// the app keeps in the platform's secure store.
@@ -101,6 +163,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<String> remember({required NewMemory new_});
 
+  /// Removes a line (archived).
+  Future<void> removeGuideLine({required String id});
+
   Future<void> requestCode({required String email});
 
   Future<void> revokeAllMemoryConsent();
@@ -111,6 +176,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
     int? mood,
     int? energy,
     String? note,
+  });
+
+  /// The day's mode, as the member picks it (`None` clears it).
+  Future<Checkin> setDayMode({required String day, String? mode});
+
+  /// Lets Mira read a section, or stops her (never `s6`).
+  Future<void> setGuideSectionShared({
+    required String section,
+    required bool shared,
   });
 
   Future<void> setMemoryConsent({required String id, required bool allow});
@@ -388,6 +462,14 @@ enum FailureKind {
   /// outside 1 to 5, or nothing said).
   invalidCheckin,
 
+  /// A message to Mira that cannot be sent (empty, too long, an unknown
+  /// language), or a proposal that is no longer pending.
+  invalidMessage,
+
+  /// A field-guide change that breaks its rules (a kind the section does
+  /// not take, blank words, sharing the hard-day card, a line that is gone).
+  invalidGuide,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -405,6 +487,84 @@ enum FailureKind {
 
   /// A local database failure.
   store,
+}
+
+/// The field guide: every live line in order, and the sections Mira may
+/// read (never `s6`).
+class Guide {
+  final List<GuideLine> lines;
+  final List<String> shared;
+
+  const Guide({required this.lines, required this.shared});
+
+  @override
+  int get hashCode => lines.hashCode ^ shared.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Guide &&
+          runtimeType == other.runtimeType &&
+          lines == other.lines &&
+          shared == other.shared;
+}
+
+/// One field-guide line.
+class GuideLine {
+  final String id;
+
+  /// `s1`..`s9`.
+  final String section;
+
+  /// `sign`, `move`, `reason`, `note` or `letter`.
+  final String kind;
+  final String body;
+
+  /// For a day-modes line (s4): `full`, `steady` or `low`.
+  final String? mode;
+
+  /// `member`, or `mira_proposed` for a line taken from Mira.
+  final String source;
+
+  /// Not affirmed for 120 days: ask "Still true?".
+  final bool stillTrueDue;
+  final bool pendingSync;
+
+  const GuideLine({
+    required this.id,
+    required this.section,
+    required this.kind,
+    required this.body,
+    this.mode,
+    required this.source,
+    required this.stillTrueDue,
+    required this.pendingSync,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      section.hashCode ^
+      kind.hashCode ^
+      body.hashCode ^
+      mode.hashCode ^
+      source.hashCode ^
+      stillTrueDue.hashCode ^
+      pendingSync.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GuideLine &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          section == other.section &&
+          kind == other.kind &&
+          body == other.body &&
+          mode == other.mode &&
+          source == other.source &&
+          stillTrueDue == other.stillTrueDue &&
+          pendingSync == other.pendingSync;
 }
 
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
@@ -479,6 +639,178 @@ class Memory {
           expiresAt == other.expiresAt &&
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync;
+}
+
+/// One event while Mira answers. Fields beyond `kind` are filled as the
+/// kind says.
+class MiraEvent {
+  final MiraEventKind kind;
+  final String text;
+  final String? messageId;
+  final List<String> tools;
+  final List<MiraProposal> proposals;
+
+  const MiraEvent({
+    required this.kind,
+    required this.text,
+    this.messageId,
+    required this.tools,
+    required this.proposals,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      text.hashCode ^
+      messageId.hashCode ^
+      tools.hashCode ^
+      proposals.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraEvent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text &&
+          messageId == other.messageId &&
+          tools == other.tools &&
+          proposals == other.proposals;
+}
+
+/// What kind of [`MiraEvent`]: a plain enum, so every language gets one.
+enum MiraEventKind {
+  /// The member's message is stored (`message_id`).
+  member,
+
+  /// More of the reply (`text`): append it.
+  delta,
+
+  /// Mira is looking something up (`tools`).
+  busy,
+
+  /// Throw away what streamed so far.
+  restart,
+
+  /// The reply is `text` instead.
+  replace,
+
+  /// The reply is complete and stored (`message_id`, `proposals`).
+  done,
+}
+
+/// One message in the conversation.
+class MiraMessage {
+  final String id;
+
+  /// `member` or `mira`.
+  final String role;
+  final String content;
+  final String createdAt;
+  final List<MiraProposal> proposals;
+
+  const MiraMessage({
+    required this.id,
+    required this.role,
+    required this.content,
+    required this.createdAt,
+    required this.proposals,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      role.hashCode ^
+      content.hashCode ^
+      createdAt.hashCode ^
+      proposals.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraMessage &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          role == other.role &&
+          content == other.content &&
+          createdAt == other.createdAt &&
+          proposals == other.proposals;
+}
+
+/// A page of the conversation, oldest first.
+class MiraPage {
+  final List<MiraMessage> messages;
+
+  /// Earlier messages exist: ask with `before` = the first one's time.
+  final bool hasMore;
+
+  const MiraPage({required this.messages, required this.hasMore});
+
+  @override
+  int get hashCode => messages.hashCode ^ hasMore.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraPage &&
+          runtimeType == other.runtimeType &&
+          messages == other.messages &&
+          hasMore == other.hasMore;
+}
+
+/// Something Mira proposed in a reply.
+class MiraProposal {
+  /// Its place in the reply, for keeping or declining it.
+  final int index;
+
+  /// `memory`, `guide_line`, `exercise`, `screening` or `path`.
+  final String kind;
+  final String? content;
+
+  /// For a guide line: `s1`..`s9`, never `s6`.
+  final String? guideSection;
+
+  /// For a guide line: `sign`, `move`, `reason` or `note`.
+  final String? guideKind;
+
+  /// `pending`, `accepted` or `declined`.
+  final String status;
+
+  /// For a kept memory: `account` or `device`.
+  final String? scope;
+
+  const MiraProposal({
+    required this.index,
+    required this.kind,
+    this.content,
+    this.guideSection,
+    this.guideKind,
+    required this.status,
+    this.scope,
+  });
+
+  @override
+  int get hashCode =>
+      index.hashCode ^
+      kind.hashCode ^
+      content.hashCode ^
+      guideSection.hashCode ^
+      guideKind.hashCode ^
+      status.hashCode ^
+      scope.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraProposal &&
+          runtimeType == other.runtimeType &&
+          index == other.index &&
+          kind == other.kind &&
+          content == other.content &&
+          guideSection == other.guideSection &&
+          guideKind == other.guideKind &&
+          status == other.status &&
+          scope == other.scope;
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.

@@ -18,7 +18,10 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.server => S.errServer,
   FailureKind.invalidMemory => S.errMemory,
   FailureKind.memoryNotFound => S.errMemoryGone,
-  // Check-ins are Wellness's; Invest never makes one.
-  FailureKind.invalidCheckin => investGenericError,
+  // Check-ins, Mira and the field guide are Wellness's; Invest never
+  // reaches them.
+  FailureKind.invalidCheckin ||
+  FailureKind.invalidMessage ||
+  FailureKind.invalidGuide => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };
