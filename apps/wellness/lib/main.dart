@@ -1,4 +1,8 @@
 import 'dart:async';
+
+import 'app_lock.dart';
+import 'background_sync.dart';
+
 import 'dart:math';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -41,17 +45,28 @@ Future<void> main() async {
   final store = SharedPreferencesAsync();
   String? theme;
   String? language;
+  String? lock;
+  String? background;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
+    lock = await store.getString(lockKey);
+    background = await store.getString(backgroundKey);
   } on Object catch (e) {
     debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
   }
   final prefs = Prefs.fromStored(
     theme: theme,
     language: language,
+    lock: lock == 'on',
+    background: background == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
+  try {
+    await initBackgroundSync();
+  } on Object catch (e) {
+    debugPrint('wellness: background sync unavailable: ${e.runtimeType}');
+  }
   runApp(WellnessApp(boot: _boot(), prefs: prefs));
 }
 
@@ -92,9 +107,18 @@ class _NotConfigured implements Exception {
 }
 
 class WellnessApp extends StatelessWidget {
-  const WellnessApp({super.key, required this.boot, required this.prefs, this.now});
+  const WellnessApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.now,
+    this.unlock = deviceUnlock,
+  });
   final Future<Vault> boot;
   final Prefs prefs;
+
+  /// How the app lock asks the device (a fake in tests).
+  final Unlocker unlock;
 
   /// The clock, for tests.
   final DateTime Function()? now;
@@ -132,7 +156,7 @@ class WellnessApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(vault: snap.data!, now: now);
+          return _Root(vault: snap.data!, now: now, unlock: unlock);
         },
       ),
     );
@@ -142,9 +166,10 @@ class WellnessApp extends StatelessWidget {
 /// Signed in → the shell; signed out → sign-in. Syncs when the app returns
 /// to the foreground.
 class _Root extends StatefulWidget {
-  const _Root({required this.vault, this.now});
+  const _Root({required this.vault, this.now, required this.unlock});
   final Vault vault;
   final DateTime Function()? now;
+  final Unlocker unlock;
 
   @override
   State<_Root> createState() => _RootState();
@@ -157,11 +182,19 @@ class _RootState extends State<_Root> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.vault.sync()));
+    // While the app is open it also syncs every 15 minutes; on start, after
+    // a change and on return it already does.
+    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.vault.sync()));
   }
+
+  /// How often an open app syncs on its own.
+  static const syncEvery = Duration(minutes: 15);
+  late final Timer _every;
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _every.cancel();
     super.dispose();
   }
 
@@ -169,9 +202,19 @@ class _RootState extends State<_Root> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.vault,
-      builder: (context, _) => widget.vault.signedIn
-          ? HomeShell(vault: widget.vault, now: widget.now)
-          : SignInScreen(vault: widget.vault),
+      builder: (context, _) {
+        final prefs = PrefsScope.of(context);
+        return AppLock(
+          enabled: prefs.lock && widget.vault.signedIn,
+          title: context.t(S.locked),
+          unlockLabel: context.t(S.unlock),
+          reason: context.t(S.unlockReason),
+          unlock: widget.unlock,
+          child: widget.vault.signedIn
+              ? HomeShell(vault: widget.vault, now: widget.now)
+              : SignInScreen(vault: widget.vault),
+        );
+      },
     );
   }
 }

@@ -3,6 +3,9 @@
 // nothing personal and must apply before the vault opens and after
 // sign-out.
 
+import 'background_sync.dart';
+import 'app_lock.dart';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -14,14 +17,30 @@ import 'strings.dart';
 
 const themeKey = 'wellness.theme';
 const languageKey = 'wellness.language';
+const lockKey = 'wellness.lock';
+const backgroundKey = 'wellness.background_sync';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
 class Prefs extends ChangeNotifier {
-  Prefs({this.themeMode = ThemeMode.system, this.language, required this.write});
+  Prefs({
+    this.themeMode = ThemeMode.system,
+    this.language,
+    this.lock = false,
+    this.background = false,
+    required this.write,
+  });
 
   /// From stored values; anything unknown falls back to the system.
-  factory Prefs.fromStored({String? theme, String? language, required PrefWriter write}) => Prefs(
+  factory Prefs.fromStored({
+    String? theme,
+    String? language,
+    bool lock = false,
+    bool background = false,
+    required PrefWriter write,
+  }) => Prefs(
+    lock: lock,
+    background: background,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -45,6 +64,25 @@ class Prefs extends ChangeNotifier {
     themeMode = mode;
     notifyListeners();
     await write(themeKey, mode == ThemeMode.system ? null : mode.name);
+  }
+
+  /// The app asks the device to unlock it (Face ID, fingerprint, passcode).
+  bool lock;
+
+  /// The system syncs about once an hour while the app is closed (Android).
+  bool background;
+
+  Future<void> setBackground(bool on) async {
+    background = on;
+    notifyListeners();
+    await setBackgroundSync(on);
+    await write(backgroundKey, on ? 'on' : null);
+  }
+
+  Future<void> setLock(bool on) async {
+    lock = on;
+    notifyListeners();
+    await write(lockKey, on ? 'on' : null);
   }
 
   Future<void> setLanguage(String? code) async {
@@ -179,4 +217,62 @@ String coreVersionOrEmpty() {
   } on Object {
     return '';
   }
+}
+
+/// The app lock's switch: shown only where the device can lock the app.
+class LockSwitch extends StatefulWidget {
+  const LockSwitch({super.key, required this.prefs, this.supported = deviceLockSupported});
+  final Prefs prefs;
+  final LockSupport supported;
+
+  @override
+  State<LockSwitch> createState() => _LockSwitchState();
+}
+
+class _LockSwitchState extends State<LockSwitch> {
+  late final Future<bool> _supported = widget.supported();
+
+  @override
+  Widget build(BuildContext context) => FutureBuilder<bool>(
+    future: _supported,
+    builder: (context, snap) => snap.data != true
+        ? const SizedBox.shrink()
+        : ListenableBuilder(
+            listenable: widget.prefs,
+            builder: (context, _) => SwitchListTile.adaptive(
+              key: const ValueKey('lock-switch'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t(S.lockSwitch)),
+              subtitle: Text(context.t(S.lockHint)),
+              value: widget.prefs.lock,
+              onChanged: (on) async {
+                // Turning it on asks once, so a device that cannot open
+                // the lock never locks the member out.
+                if (on && !await deviceUnlock(context.t(S.unlockReason))) return;
+                await widget.prefs.setLock(on);
+              },
+            ),
+          ),
+  );
+}
+
+/// Sync while the app is closed: shown only where the system schedules it.
+class BackgroundSyncSwitch extends StatelessWidget {
+  const BackgroundSyncSwitch({super.key, required this.prefs});
+  final Prefs prefs;
+
+  @override
+  Widget build(BuildContext context) => !backgroundSyncSupported
+      ? const SizedBox.shrink()
+      : ListenableBuilder(
+          listenable: prefs,
+          builder: (context, _) => SwitchListTile.adaptive(
+            key: const ValueKey('background-sync'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t(S.backgroundSync)),
+            subtitle: Text(context.t(S.backgroundSyncHint)),
+            value: prefs.background,
+            onChanged: prefs.setBackground,
+          ),
+        );
 }

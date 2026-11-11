@@ -118,6 +118,10 @@ void checkParity() {
     ...coreMethods(read('core/dutiva-core/src/guide.rs')),
     ...coreMethods(read('core/dutiva-core/src/practice.rs')),
     ...coreMethods(read('core/dutiva-core/src/community.rs')),
+    ...coreMethods(read('core/dutiva-core/src/notes.rs')),
+    ...coreMethods(read('core/dutiva-core/src/media.rs')),
+    ...coreMethods(read('core/dutiva-core/src/library.rs')),
+    ...coreMethods(read('core/dutiva-core/src/live.rs')),
   ];
   if (methods.isEmpty) fail('tool/check_docs.dart', 'found no `impl Core` methods to check');
   final adapters = {

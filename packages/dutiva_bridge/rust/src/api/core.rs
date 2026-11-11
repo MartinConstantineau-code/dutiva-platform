@@ -43,6 +43,8 @@ pub enum FailureKind {
     /// A community post or report the rules refuse (empty or too long, an
     /// unknown report reason).
     InvalidPost,
+    /// A photo refused before it leaves the device; `code` is `type` or `size`.
+    InvalidPhoto,
     /// The database key did not open the file.
     StoreLocked,
     /// Sign in again; nothing on the device is lost.
@@ -88,6 +90,10 @@ impl From<CoreError> for Failure {
             CoreError::InvalidGuide => Self::of(FailureKind::InvalidGuide),
             CoreError::InvalidPractice => Self::of(FailureKind::InvalidPractice),
             CoreError::InvalidPost => Self::of(FailureKind::InvalidPost),
+            CoreError::InvalidPhoto(code) => Self {
+                kind: FailureKind::InvalidPhoto,
+                code,
+            },
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
             CoreError::SignedOut => Self::of(FailureKind::SignedOut),
             CoreError::Offline => Self::of(FailureKind::Offline),
@@ -518,6 +524,8 @@ pub struct CommunityPost {
     pub created_at: String,
     pub published_at: Option<String>,
     pub edited_at: Option<String>,
+    /// A photo with it (`photo_url` shows it).
+    pub media_path: Option<String>,
 }
 
 fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
@@ -536,6 +544,7 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         created_at: p.created_at,
         published_at: p.published_at,
         edited_at: p.edited_at,
+        media_path: p.media_path,
     }
 }
 
@@ -553,6 +562,200 @@ pub struct PostOutcome {
     pub post_id: Option<String>,
     pub reason: Option<String>,
     pub crisis: bool,
+}
+
+/// A request to write (incoming pending, or the member's own refused or
+/// expired one).
+#[derive(Debug, Clone)]
+pub struct NoteRequest {
+    pub id: String,
+    pub sender_handle: String,
+    pub body: String,
+    pub status: String,
+    pub created_at: String,
+    pub media_path: Option<String>,
+}
+
+/// A conversation in the inbox.
+#[derive(Debug, Clone)]
+pub struct NoteThread {
+    pub id: String,
+    pub other_handle: String,
+    pub last_at: Option<String>,
+    pub last_from_them: bool,
+}
+
+/// Someone the member blocked; `key` is what unblocking takes.
+#[derive(Debug, Clone)]
+pub struct BlockedMember {
+    pub key: String,
+    pub handle: Option<String>,
+}
+
+/// The notes inbox.
+#[derive(Debug, Clone)]
+pub struct NotesInbox {
+    pub incoming: Vec<NoteRequest>,
+    pub sent: Vec<NoteRequest>,
+    pub threads: Vec<NoteThread>,
+    pub blocked: Vec<BlockedMember>,
+}
+
+/// One note in a thread.
+#[derive(Debug, Clone)]
+pub struct NoteMessage {
+    pub id: String,
+    pub handle_text: String,
+    pub body: String,
+    pub status: String,
+    pub status_reason: Option<String>,
+    pub mine: bool,
+    pub created_at: String,
+    pub media_path: Option<String>,
+}
+
+/// A thread opened.
+#[derive(Debug, Clone)]
+pub struct NoteThreadView {
+    pub other_handle: String,
+    pub blocked: bool,
+    pub messages: Vec<NoteMessage>,
+    pub has_more: bool,
+}
+
+/// What the server said about a request to write.
+#[derive(Debug, Clone)]
+pub struct NoteRequestOutcome {
+    pub status: String,
+    pub reason: Option<String>,
+    pub crisis: bool,
+}
+
+/// One read on the library's shelf.
+#[derive(Debug, Clone)]
+pub struct LibraryRead {
+    pub slug: String,
+    pub title: String,
+    pub body: String,
+    pub source_label: Option<String>,
+    pub source_url: Option<String>,
+    pub theme: Option<String>,
+    pub exercise_slug: Option<String>,
+    /// Reading time (200 words a minute, at least one).
+    pub minutes: u32,
+}
+
+fn note_request(r: dutiva_core::notes::NoteRequest) -> NoteRequest {
+    NoteRequest {
+        id: r.id,
+        sender_handle: r.sender_handle,
+        body: r.body,
+        status: r.status,
+        created_at: r.created_at,
+        media_path: r.media_path,
+    }
+}
+
+/// A source a Knowledge Centre topic is written from.
+#[derive(Debug, Clone)]
+pub struct KnowledgeSource {
+    pub title: String,
+    pub author: Option<String>,
+    pub publisher: Option<String>,
+    pub url: Option<String>,
+    pub lang: Option<String>,
+    pub used_for_en: String,
+    pub used_for_fr: String,
+    pub published_en: Option<String>,
+    pub published_fr: Option<String>,
+    pub jurisdiction_en: Option<String>,
+    pub jurisdiction_fr: Option<String>,
+    pub limits_en: Option<String>,
+    pub limits_fr: Option<String>,
+}
+
+/// A Knowledge Centre topic.
+#[derive(Debug, Clone)]
+pub struct KnowledgeTopic {
+    pub slug: String,
+    pub area: String,
+    pub title_en: String,
+    pub title_fr: String,
+    pub summary_en: String,
+    pub summary_fr: String,
+    pub body_en: String,
+    pub body_fr: String,
+    pub sureness_en: String,
+    pub sureness_fr: String,
+    pub differences_en: Option<String>,
+    pub differences_fr: Option<String>,
+    pub read_slug: Option<String>,
+    pub draft: bool,
+    pub sources: Vec<KnowledgeSource>,
+}
+
+fn knowledge_topic(t: dutiva_core::library::KnowledgeTopic) -> KnowledgeTopic {
+    let split = |b: Option<dutiva_core::practice::Bilingual>| match b {
+        Some(b) => (Some(b.en), Some(b.fr)),
+        None => (None, None),
+    };
+    let (differences_en, differences_fr) = split(t.differences);
+    KnowledgeTopic {
+        slug: t.slug,
+        area: t.area,
+        title_en: t.title.en,
+        title_fr: t.title.fr,
+        summary_en: t.summary.en,
+        summary_fr: t.summary.fr,
+        body_en: t.body.en,
+        body_fr: t.body.fr,
+        sureness_en: t.sureness.en,
+        sureness_fr: t.sureness.fr,
+        differences_en,
+        differences_fr,
+        read_slug: t.read_slug,
+        draft: t.draft,
+        sources: t
+            .sources
+            .into_iter()
+            .map(|s| {
+                let (published_en, published_fr) = split(s.published);
+                let (jurisdiction_en, jurisdiction_fr) = split(s.jurisdiction);
+                let (limits_en, limits_fr) = split(s.limits);
+                KnowledgeSource {
+                    title: s.title,
+                    author: s.author,
+                    publisher: s.publisher,
+                    url: s.url,
+                    lang: s.lang,
+                    used_for_en: s.used_for.en,
+                    used_for_fr: s.used_for.fr,
+                    published_en,
+                    published_fr,
+                    jurisdiction_en,
+                    jurisdiction_fr,
+                    limits_en,
+                    limits_fr,
+                }
+            })
+            .collect(),
+    }
+}
+
+/// What a live watch reports.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum LiveEvent {
+    Live,
+    Changed,
+    Ended,
+}
+
+fn live_event(e: dutiva_core::live::LiveEvent) -> LiveEvent {
+    match e {
+        dutiva_core::live::LiveEvent::Live => LiveEvent::Live,
+        dutiva_core::live::LiveEvent::Changed => LiveEvent::Changed,
+        dutiva_core::live::LiveEvent::Ended => LiveEvent::Ended,
+    }
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -1054,14 +1257,61 @@ impl DutivaCore {
         space_id: String,
         parent_id: Option<String>,
         body: String,
+        media_path: Option<String>,
     ) -> Result<PostOutcome, Failure> {
-        let o = self.0.post(&space_id, parent_id.as_deref(), &body)?;
+        let o = self.0.post(
+            &space_id,
+            parent_id.as_deref(),
+            &body,
+            media_path.as_deref(),
+        )?;
         Ok(PostOutcome {
             status: o.status,
             post_id: o.post_id,
             reason: o.reason,
             crisis: o.crisis,
         })
+    }
+
+    /// Published posts in a room containing the words (two characters or more).
+    pub fn search_room(
+        &self,
+        space_id: String,
+        query: String,
+    ) -> Result<Vec<CommunityPost>, Failure> {
+        Ok(self
+            .0
+            .search_room(&space_id, &query)?
+            .into_iter()
+            .map(community_post)
+            .collect())
+    }
+
+    /// Shares a check-in's note to the public square; the server decides it.
+    pub fn share_to_square(&self, note: String) -> Result<PostOutcome, Failure> {
+        let o = self.0.share_to_square(&note)?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Changes the words of the member's own post; the server decides again.
+    pub fn edit_post(&self, post_id: String, body: String) -> Result<PostOutcome, Failure> {
+        let o = self.0.edit_post(&post_id, &body)?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Asks a person to look again (`post`, `note` or `request`).
+    pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<(), Failure> {
+        Ok(self.0.appeal(&kind, &id, note.as_deref())?)
     }
 
     /// Deletes one of the member's own posts.
@@ -1077,6 +1327,164 @@ impl DutivaCore {
         note: Option<String>,
     ) -> Result<(), Failure> {
         Ok(self.0.report_post(&post_id, &reason, note.as_deref())?)
+    }
+
+    // ── private notes, photos, the library (Wellness) ─────────────────
+
+    /// The notes inbox.
+    pub fn notes(&self) -> Result<NotesInbox, Failure> {
+        let n = self.0.notes()?;
+        Ok(NotesInbox {
+            incoming: n.incoming.into_iter().map(note_request).collect(),
+            sent: n.sent.into_iter().map(note_request).collect(),
+            threads: n
+                .threads
+                .into_iter()
+                .map(|t| NoteThread {
+                    id: t.id,
+                    other_handle: t.other_handle,
+                    last_at: t.last_at,
+                    last_from_them: t.last_from_them,
+                })
+                .collect(),
+            blocked: n
+                .blocked
+                .into_iter()
+                .map(|b| BlockedMember {
+                    key: b.key,
+                    handle: b.handle,
+                })
+                .collect(),
+        })
+    }
+
+    /// A thread's notes, oldest first; older with `before`.
+    pub fn note_thread(
+        &self,
+        thread_id: String,
+        before: Option<String>,
+    ) -> Result<NoteThreadView, Failure> {
+        let v = self.0.note_thread(&thread_id, before.as_deref())?;
+        Ok(NoteThreadView {
+            other_handle: v.other_handle,
+            blocked: v.blocked,
+            has_more: v.has_more,
+            messages: v
+                .messages
+                .into_iter()
+                .map(|m| NoteMessage {
+                    id: m.id,
+                    handle_text: m.handle_text,
+                    body: m.body,
+                    status: m.status,
+                    status_reason: m.status_reason,
+                    mine: m.mine,
+                    created_at: m.created_at,
+                    media_path: m.media_path,
+                })
+                .collect(),
+        })
+    }
+
+    /// Asks to write to a post's author.
+    pub fn request_note(
+        &self,
+        post_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<NoteRequestOutcome, Failure> {
+        let o = self
+            .0
+            .request_note(&post_id, &body, media_path.as_deref())?;
+        Ok(NoteRequestOutcome {
+            status: o.status,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Accepts a request (the new thread's id) or lets it go.
+    pub fn respond_note(
+        &self,
+        request_id: String,
+        accept: bool,
+    ) -> Result<Option<String>, Failure> {
+        Ok(self.0.respond_note(&request_id, accept)?)
+    }
+
+    /// Sends a note; the server decides it.
+    pub fn send_note(
+        &self,
+        thread_id: String,
+        body: String,
+        media_path: Option<String>,
+    ) -> Result<PostOutcome, Failure> {
+        let o = self.0.send_note(&thread_id, &body, media_path.as_deref())?;
+        Ok(PostOutcome {
+            status: o.status,
+            post_id: o.post_id,
+            reason: o.reason,
+            crisis: o.crisis,
+        })
+    }
+
+    /// Blocks the other member in a thread.
+    pub fn block_in_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.block_in_thread(&thread_id)?)
+    }
+
+    /// Unblocks someone, by the inbox's key.
+    pub fn unblock(&self, key: String) -> Result<(), Failure> {
+        Ok(self.0.unblock(&key)?)
+    }
+
+    /// Reports a note.
+    pub fn report_note(
+        &self,
+        message_id: String,
+        reason: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.report_note(&message_id, &reason, note.as_deref())?)
+    }
+
+    /// Uploads a photo the member picked (re-encoded, no metadata); its path.
+    pub fn upload_photo(&self, bytes: Vec<u8>) -> Result<String, Failure> {
+        Ok(self.0.upload_photo(&bytes)?)
+    }
+
+    /// A link to show a photo, good for an hour.
+    pub fn photo_url(&self, path: String) -> Result<String, Failure> {
+        Ok(self.0.photo_url(&path)?)
+    }
+
+    /// The Knowledge Centre's topics (members see published ones only).
+    pub fn knowledge_topics(&self) -> Result<Vec<KnowledgeTopic>, Failure> {
+        Ok(self
+            .0
+            .knowledge_topics()?
+            .into_iter()
+            .map(knowledge_topic)
+            .collect())
+    }
+
+    /// The library's reads in `lang`.
+    pub fn library_reads(&self, lang: String) -> Result<Vec<LibraryRead>, Failure> {
+        Ok(self
+            .0
+            .library_reads(&lang)?
+            .into_iter()
+            .map(|x| LibraryRead {
+                minutes: dutiva_core::library::read_minutes(&x.body),
+                slug: x.slug,
+                title: x.title,
+                body: x.body,
+                source_label: x.source_label,
+                source_url: x.source_url,
+                theme: x.theme,
+                exercise_slug: x.exercise_slug,
+            })
+            .collect())
     }
 
     // ── the field guide (Wellness) ───────────────────────────────────
@@ -1171,6 +1579,23 @@ impl DutivaCore {
         self.0.mira_send(&thread_id, &message, &lang, &mut |e| {
             sink.add(mira_event(e)).is_ok()
         })?;
+        Ok(())
+    }
+
+    /// Watches `topic` (`space`/`note_thread` with an id, `member`
+    /// without): `live` when joined and with each heartbeat, `changed`
+    /// when the screen should fetch again, `ended` last. The watch runs on
+    /// its own thread; cancelling the stream stops it within a heartbeat.
+    pub fn live_watch(
+        &self,
+        topic: String,
+        id: Option<String>,
+        sink: StreamSink<LiveEvent>,
+    ) -> Result<(), Failure> {
+        let watch = self.0.live_watch(&topic, id.as_deref())?;
+        std::thread::spawn(move || {
+            watch.run(&mut |e| sink.add(live_event(e)).is_ok());
+        });
         Ok(())
     }
 

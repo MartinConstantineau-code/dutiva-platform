@@ -69,6 +69,27 @@ import Testing
         #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
+    @Test func liveUpdatesEditsAndTheKnowledgeCentreAreWellnesss() throws {
+        final class Ignore: LiveListener, @unchecked Sendable {
+            func onEvent(event: LiveEvent) -> Bool { false }
+        }
+        let wellness = try DutivaCore.wellnessPreview()
+        #expect(throws: DutivaError.SignedOut) {
+            try wellness.liveWatch(topic: "space", id: "s1", listener: Ignore())
+        }
+        #expect(throws: DutivaError.InvalidPost) {
+            try wellness.liveWatch(topic: "space", id: "s1;x", listener: Ignore())
+        }
+        #expect(throws: DutivaError.InvalidPost) { try wellness.editPost(postId: "c1", body: "   ") }
+        #expect(throws: DutivaError.InvalidPost) { try wellness.appeal(kind: "thing", id: "c1", note: nil) }
+        #expect(throws: DutivaError.SignedOut) { try wellness.knowledgeTopics() }
+        let invest = try DutivaCore.preview()
+        #expect(throws: DutivaError.InvalidPost) {
+            try invest.liveWatch(topic: "member", id: nil, listener: Ignore())
+        }
+        #expect(throws: DutivaError.InvalidPractice) { try invest.knowledgeTopics() }
+    }
+
     @Test func theFieldGuideKeepsItsRules() throws {
         let core = try DutivaCore.wellnessPreview()
         let id = try core.addGuideLine(section: "s4", kind: nil, body: " One errand. ", mode: nil)
@@ -87,7 +108,7 @@ import Testing
         let core = try DutivaCore.wellnessPreview()
         #expect(throws: DutivaError.SignedOut) { try core.exercises() }
         #expect(throws: DutivaError.SignedOut) { try core.spaces() }
-        #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ") }
+        #expect(throws: DutivaError.InvalidPost) { try core.post(spaceId: "s1", parentId: nil, body: "   ", mediaPath: nil) }
         #expect(throws: DutivaError.InvalidPractice) { try DutivaCore.preview().paths() }
     }
 

@@ -8,6 +8,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'guide_screen.dart';
+import 'library_screen.dart';
 import 'memories_screen.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -89,8 +90,25 @@ class YouScreen extends StatelessWidget {
                         ).push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault))),
                       ),
                     ),
+                    const SizedBox(height: WellnessSpace.md),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: const ValueKey('you-library'),
+                        minTileHeight: 72,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.library, color: t.accentStrong),
+                        title: Text(context.t(WellnessLibrary.title)),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => LibraryScreen(vault: vault)),
+                        ),
+                      ),
+                    ),
                     const SizedBox(height: WellnessSpace.xl),
                     PreferenceControls(prefs: prefs),
+                    if (!vault.preview) LockSwitch(prefs: prefs),
+                    if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
                     if (!vault.preview) ...[
                       const SizedBox(height: WellnessSpace.xl),
                       Text(context.t(S.account), style: TextStyle(color: t.text2)),

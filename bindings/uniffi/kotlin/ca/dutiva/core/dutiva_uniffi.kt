@@ -650,8 +650,30 @@ internal open class UniffiForeignFutureResultVoid(
 internal interface UniffiForeignFutureCompleteVoid : com.sun.jna.Callback {
     fun callback(`callbackData`: Long,`result`: UniffiForeignFutureResultVoid.UniffiByValue,)
 }
+internal interface UniffiCallbackInterfaceLiveListenerMethod0 : com.sun.jna.Callback {
+    fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
+}
 internal interface UniffiCallbackInterfaceMiraListenerMethod0 : com.sun.jna.Callback {
     fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,)
+}
+@Structure.FieldOrder("uniffiFree", "uniffiClone", "onEvent")
+internal open class UniffiVTableCallbackInterfaceLiveListener(
+    @JvmField internal var `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+    @JvmField internal var `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+    @JvmField internal var `onEvent`: UniffiCallbackInterfaceLiveListenerMethod0? = null,
+) : Structure() {
+    class UniffiByValue(
+        `uniffiFree`: UniffiCallbackInterfaceFree? = null,
+        `uniffiClone`: UniffiCallbackInterfaceClone? = null,
+        `onEvent`: UniffiCallbackInterfaceLiveListenerMethod0? = null,
+    ): UniffiVTableCallbackInterfaceLiveListener(`uniffiFree`,`uniffiClone`,`onEvent`,), Structure.ByValue
+
+   internal fun uniffiSetValue(other: UniffiVTableCallbackInterfaceLiveListener) {
+        `uniffiFree` = other.`uniffiFree`
+        `uniffiClone` = other.`uniffiClone`
+        `onEvent` = other.`onEvent`
+    }
+
 }
 @Structure.FieldOrder("uniffiFree", "uniffiClone", "onEvent")
 internal open class UniffiVTableCallbackInterfaceMiraListener(
@@ -709,7 +731,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_appeal(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(
     ): Int
@@ -735,6 +761,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_post(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_entries(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises(
@@ -753,9 +781,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_leave_path(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_library_reads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(
     ): Int
@@ -771,7 +805,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_post(
     ): Int
@@ -783,13 +823,23 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_report_post(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(
     ): Int
@@ -802,6 +852,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
@@ -819,7 +871,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(
     ): Int
@@ -847,6 +905,7 @@ internal object UniffiLib {
 
     init {
         Native.register(UniffiLib::class.java, findLibraryName(componentName = "dutiva_uniffi"))
+        uniffiCallbackInterfaceLiveListener.register(this)
         uniffiCallbackInterfaceMiraListener.register(this)
         
     }
@@ -872,8 +931,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_appeal(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_assistant_context(`ptr`: Long,`limit`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -898,6 +961,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_memory(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_post(`ptr`: Long,`postId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_entries(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_exercises(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -916,9 +981,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_topics(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_leave_path(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_library_reads(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(`ptr`: Long,`topic`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -934,9 +1005,15 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_paths(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(`ptr`: Long,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -946,13 +1023,23 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_report_note(`ptr`: Long,`messageId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_report_post(`ptr`: Long,`postId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_code(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_request_note(`ptr`: Long,`postId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_respond_note(`ptr`: Long,`requestId`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(`ptr`: Long,`day`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -966,6 +1053,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(`ptr`: Long,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -982,8 +1071,20 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_threads(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_clone_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_init_callback_vtable_livelistener(`vtable`: UniffiVTableCallbackInterfaceLiveListener,
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_livelistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_clone_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1133,7 +1234,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() and 0xFFFF) != 25129) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_appeal() and 0xFFFF) != 19395) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() and 0xFFFF) != 43152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() and 0xFFFF) != 21410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() and 0xFFFF) != 32629) {
@@ -1172,6 +1279,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() and 0xFFFF) != 53858) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_post() and 0xFFFF) != 20139) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_entries() and 0xFFFF) != 20055) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1199,10 +1309,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal() and 0xFFFF) != 12503) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics() and 0xFFFF) != 6010) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() and 0xFFFF) != 44701) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_leave_path() and 0xFFFF) != 35011) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_library_reads() and 0xFFFF) != 29861) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() and 0xFFFF) != 41526) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() and 0xFFFF) != 41041) {
@@ -1226,10 +1345,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread() and 0xFFFF) != 7852) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() and 0xFFFF) != 12234) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() and 0xFFFF) != 13149) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_paths() and 0xFFFF) != 19773) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 40773) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url() and 0xFFFF) != 64682) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 45658) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() and 0xFFFF) != 59576) {
@@ -1244,16 +1372,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() and 0xFFFF) != 64125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note() and 0xFFFF) != 30046) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_report_post() and 0xFFFF) != 6775) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() and 0xFFFF) != 8844) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note() and 0xFFFF) != 30974) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note() and 0xFFFF) != 27244) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 4669) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() and 0xFFFF) != 35767) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() and 0xFFFF) != 52527) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() and 0xFFFF) != 9741) {
@@ -1272,6 +1415,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() and 0xFFFF) != 3970) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() and 0xFFFF) != 32708) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
@@ -1298,7 +1444,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() and 0xFFFF) != 53248) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() and 0xFFFF) != 57738) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo() and 0xFFFF) != 27443) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() and 0xFFFF) != 62943) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() and 0xFFFF) != 27740) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() and 0xFFFF) != 11342) {
@@ -1789,12 +1944,28 @@ public interface DutivaCoreInterface {
     fun `answerMemoryReview`(`id`: kotlin.String, `stillTrue`: kotlin.Boolean)
     
     /**
+     * Asks a person to look again (`post`, `note` or `request`).
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
+     */
+    fun `appeal`(`kind`: kotlin.String, `id`: kotlin.String, `note`: kotlin.String?)
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
      * A store failure.
      */
     fun `assistantContext`(`limit`: kotlin.UInt): List<Memory>
+    
+    /**
+     * Blocks the other member in a thread.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `blockInThread`(`threadId`: kotlin.String)
     
     /**
      * Takes back an entry that has never left the device.
@@ -1893,6 +2064,14 @@ public interface DutivaCoreInterface {
     fun `editMemory`(`id`: kotlin.String, `text`: kotlin.String, `kind`: kotlin.String)
     
     /**
+     * Changes the words of the member's own post; the server decides again.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_editable`), the online errors.
+     */
+    fun `editPost`(`postId`: kotlin.String, `body`: kotlin.String): PostOutcome
+    
+    /**
      * One account's ledger, newest first.
      *
      * # Errors
@@ -1965,6 +2144,14 @@ public interface DutivaCoreInterface {
     fun `keepMiraProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `deviceOnly`: kotlin.Boolean): kotlin.String
     
     /**
+     * The Knowledge Centre's topics (members see published ones only).
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    fun `knowledgeTopics`(): List<KnowledgeTopic>
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -1979,6 +2166,23 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `leavePath`(`enrollmentId`: kotlin.String)
+    
+    /**
+     * The library's reads in `lang`.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    fun `libraryReads`(`lang`: kotlin.String): List<LibraryRead>
+    
+    /**
+     * Watches `topic` (`space`/`note_thread` with an id, `member`
+     * without) on a thread of its own, reporting to `listener`.
+     *
+     * # Errors
+     * `InvalidPost`, `SignedOut`, `Offline`.
+     */
+    fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
     
     /**
      * Live memories, newest first, drafts included.
@@ -2039,6 +2243,22 @@ public interface DutivaCoreInterface {
     fun `miraThread`(): kotlin.String
     
     /**
+     * A thread's notes, oldest first; older with `before`.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    fun `noteThread`(`threadId`: kotlin.String, `before`: kotlin.String?): NoteThreadView
+    
+    /**
+     * The notes inbox.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `notes`(): NotesInbox
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -2047,12 +2267,20 @@ public interface DutivaCoreInterface {
     fun `paths`(): Paths
     
     /**
+     * A link to show a photo, good for an hour.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `photoUrl`(`path`: kotlin.String): kotlin.String
+    
+    /**
      * Posts or replies; the server decides what happens to it.
      *
      * # Errors
      * `InvalidPost`, `Rejected`, the online errors.
      */
-    fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String): PostOutcome
+    fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
      * The device's recent check-ins, newest day first.
@@ -2088,6 +2316,14 @@ public interface DutivaCoreInterface {
     fun `removeGuideLine`(`id`: kotlin.String)
     
     /**
+     * Reports a note.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    fun `reportNote`(`messageId`: kotlin.String, `reason`: kotlin.String, `note`: kotlin.String?)
+    
+    /**
      * Reports a post.
      *
      * # Errors
@@ -2102,6 +2338,22 @@ public interface DutivaCoreInterface {
      * `Offline`, `Rejected`.
      */
     fun `requestCode`(`email`: kotlin.String)
+    
+    /**
+     * Asks to write to a post's author.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`), the online errors.
+     */
+    fun `requestNote`(`postId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): NoteRequestOutcome
+    
+    /**
+     * Accepts a request (the new thread's id) or lets it go.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `respondNote`(`requestId`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String?
     
     /**
      * Withdraws the assistant's access to every memory.
@@ -2119,6 +2371,22 @@ public interface DutivaCoreInterface {
      * or a product without check-ins.
      */
     fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin
+    
+    /**
+     * Published posts in a room containing the words (two characters or more).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `searchRoom`(`spaceId`: kotlin.String, `query`: kotlin.String): List<CommunityPost>
+    
+    /**
+     * Sends a note; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+    fun `sendNote`(`threadId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
      * The day's mode, as the member picks it (`None` clears it).
@@ -2167,6 +2435,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `setSpaceJoined`(`spaceId`: kotlin.String, `joined`: kotlin.Boolean)
+    
+    /**
+     * Shares a check-in's note to the public square; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    fun `shareToSquare`(`note`: kotlin.String): PostOutcome
     
     /**
      * Signs out and erases this device's copy, unsynced entries included.
@@ -2231,6 +2507,22 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost>
+    
+    /**
+     * Unblocks someone, by the inbox's key.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `unblock`(`key`: kotlin.String)
+    
+    /**
+     * Uploads a photo the member picked (re-encoded, no metadata); its path.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`), the online errors.
+     */
+    fun `uploadPhoto`(`bytes`: kotlin.ByteArray): kotlin.String
     
     /**
      * Signs in with the emailed code.
@@ -2436,6 +2728,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Asks a person to look again (`post`, `note` or `request`).
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `appeal`(`kind`: kotlin.String, `id`: kotlin.String, `note`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_appeal(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
@@ -2453,6 +2767,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Blocks the other member in a thread.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `blockInThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
     
 
     
@@ -2703,6 +3037,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Changes the words of the member's own post; the server decides again.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_editable`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `editPost`(`postId`: kotlin.String, `body`: kotlin.String): PostOutcome {
+            return FfiConverterTypePostOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_edit_post(
+        it,
+        
+        FfiConverterString.lower(`postId`),
+        FfiConverterString.lower(`body`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * One account's ledger, newest first.
      *
      * # Errors
@@ -2896,6 +3252,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The Knowledge Centre's topics (members see published ones only).
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `knowledgeTopics`(): List<KnowledgeTopic> {
+            return FfiConverterSequenceTypeKnowledgeTopic.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_topics(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -2929,6 +3305,50 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`enrollmentId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The library's reads in `lang`.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `libraryReads`(`lang`: kotlin.String): List<LibraryRead> {
+            return FfiConverterSequenceTypeLibraryRead.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_library_reads(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Watches `topic` (`space`/`note_thread` with an id, `member`
+     * without) on a thread of its own, reporting to `listener`.
+     *
+     * # Errors
+     * `InvalidPost`, `SignedOut`, `Offline`.
+     */
+    @Throws(DutivaException::class)override fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(
+        it,
+        
+        FfiConverterString.lower(`topic`),
+        FfiConverterOptionalString.lower(`id`),
+        FfiConverterTypeLiveListener.lower(`listener`),_status)
 }
     }
     
@@ -3086,6 +3506,48 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A thread's notes, oldest first; older with `before`.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `noteThread`(`threadId`: kotlin.String, `before`: kotlin.String?): NoteThreadView {
+            return FfiConverterTypeNoteThreadView.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterOptionalString.lower(`before`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The notes inbox.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `notes`(): NotesInbox {
+            return FfiConverterTypeNotesInbox.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_notes(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -3106,12 +3568,33 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A link to show a photo, good for an hour.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `photoUrl`(`path`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(
+        it,
+        
+        FfiConverterString.lower(`path`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Posts or replies; the server decides what happens to it.
      *
      * # Errors
      * `InvalidPost`, `Rejected`, the online errors.
      */
-    @Throws(DutivaException::class)override fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String): PostOutcome {
+    @Throws(DutivaException::class)override fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome {
             return FfiConverterTypePostOutcome.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -3120,7 +3603,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`spaceId`),
         FfiConverterOptionalString.lower(`parentId`),
-        FfiConverterString.lower(`body`),_status)
+        FfiConverterString.lower(`body`),
+        FfiConverterOptionalString.lower(`mediaPath`),_status)
 }
     }
     )
@@ -3215,6 +3699,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Reports a note.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `reportNote`(`messageId`: kotlin.String, `reason`: kotlin.String, `note`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_report_note(
+        it,
+        
+        FfiConverterString.lower(`messageId`),
+        FfiConverterString.lower(`reason`),
+        FfiConverterOptionalString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Reports a post.
      *
      * # Errors
@@ -3257,6 +3763,51 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Asks to write to a post's author.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `requestNote`(`postId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): NoteRequestOutcome {
+            return FfiConverterTypeNoteRequestOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_request_note(
+        it,
+        
+        FfiConverterString.lower(`postId`),
+        FfiConverterString.lower(`body`),
+        FfiConverterOptionalString.lower(`mediaPath`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Accepts a request (the new thread's id) or lets it go.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `respondNote`(`requestId`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_respond_note(
+        it,
+        
+        FfiConverterString.lower(`requestId`),
+        FfiConverterBoolean.lower(`accept`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -3293,6 +3844,51 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalUByte.lower(`mood`),
         FfiConverterOptionalUByte.lower(`energy`),
         FfiConverterOptionalString.lower(`note`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Published posts in a room containing the words (two characters or more).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `searchRoom`(`spaceId`: kotlin.String, `query`: kotlin.String): List<CommunityPost> {
+            return FfiConverterSequenceTypeCommunityPost.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(
+        it,
+        
+        FfiConverterString.lower(`spaceId`),
+        FfiConverterString.lower(`query`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends a note; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `sendNote`(`threadId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome {
+            return FfiConverterTypePostOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`body`),
+        FfiConverterOptionalString.lower(`mediaPath`),_status)
 }
     }
     )
@@ -3426,6 +4022,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Shares a check-in's note to the public square; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `shareToSquare`(`note`: kotlin.String): PostOutcome {
+            return FfiConverterTypePostOutcome.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(
+        it,
+        
+        FfiConverterString.lower(`note`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -3595,6 +4212,47 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Unblocks someone, by the inbox's key.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `unblock`(`key`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(
+        it,
+        
+        FfiConverterString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Uploads a photo the member picked (re-encoded, no metadata); its path.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `uploadPhoto`(`bytes`: kotlin.ByteArray): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(
+        it,
+        
+        FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Signs in with the emailed code.
      *
      * # Errors
@@ -3730,6 +4388,332 @@ public object FfiConverterTypeDutivaCore: FfiConverter<DutivaCore, Long> {
     override fun allocationSize(value: DutivaCore) = 8UL
 
     override fun write(value: DutivaCore, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * Receives a live watch's events, on the watch's own thread. Return false
+ * to stop; `Ended` comes last either way.
+ */
+public interface LiveListener {
+    
+    /**
+     * One event; false stops the watch.
+     */
+    fun `onEvent`(`event`: LiveEvent): kotlin.Boolean
+    
+    companion object
+}
+
+/**
+ * Receives a live watch's events, on the watch's own thread. Return false
+ * to stop; `Ended` comes last either way.
+ */
+open class LiveListenerImpl: Disposable, AutoCloseable, LiveListener
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_livelistener(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_livelistener(handle, status)
+        }
+    }
+
+    
+    /**
+     * One event; false stops the watch.
+     */override fun `onEvent`(`event`: LiveEvent): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_livelistener_on_event(
+        it,
+        
+        FfiConverterTypeLiveEvent.lower(`event`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+
+// Put the implementation in an object so we don't pollute the top-level namespace
+internal object uniffiCallbackInterfaceLiveListener {
+    internal object `onEvent`: UniffiCallbackInterfaceLiveListenerMethod0 {
+        override fun callback(`uniffiHandle`: Long,`event`: RustBuffer.ByValue,`uniffiOutReturn`: ByteByReference,uniffiCallStatus: UniffiRustCallStatus,) {
+            val uniffiObj = FfiConverterTypeLiveListener.handleMap.get(uniffiHandle)
+            val makeCall = { ->
+                uniffiObj.`onEvent`(
+                    FfiConverterTypeLiveEvent.lift(`event`),
+                )
+            }
+            val writeReturn = { value: kotlin.Boolean -> uniffiOutReturn.setValue(FfiConverterBoolean.lower(value)) }
+            uniffiTraitInterfaceCall(uniffiCallStatus, makeCall, writeReturn)
+        }
+    }
+
+    internal object uniffiFree: UniffiCallbackInterfaceFree {
+        override fun callback(handle: Long) {
+            FfiConverterTypeLiveListener.handleMap.remove(handle)
+        }
+    }
+
+    internal object uniffiClone: UniffiCallbackInterfaceClone {
+        override fun callback(handle: Long): Long {
+            return FfiConverterTypeLiveListener.handleMap.clone(handle)
+        }
+    }
+
+    internal var vtable = UniffiVTableCallbackInterfaceLiveListener.UniffiByValue(
+        uniffiFree,
+        uniffiClone,
+        `onEvent`,
+    )
+
+    // Registers the foreign callback with the Rust side.
+    // This method is generated for each callback interface.
+    internal fun register(lib: UniffiLib) {
+        lib.uniffi_dutiva_uniffi_fn_init_callback_vtable_livelistener(vtable)
+    }
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLiveListener: FfiConverter<LiveListener, Long> {
+    internal val handleMap = UniffiHandleMap<LiveListener>()
+
+    override fun lower(value: LiveListener): Long {
+        if (value is LiveListenerImpl) {
+             // Rust-implemented object.  Clone the handle and return it
+            return value.uniffiCloneHandle()
+         } else {
+            // Kotlin object, generate a new vtable handle and return that.
+            return handleMap.insert(value)
+         }
+    }
+
+    override fun lift(value: Long): LiveListener {
+        if ((value and 1.toLong()) == 0.toLong()) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return LiveListenerImpl(UniffiWithHandle, value)
+        } else {
+            // Kotlin-generated handle, get the object from the handle map
+            return handleMap.remove(value)
+        }
+    }
+
+    override fun read(buf: ByteBuffer): LiveListener {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: LiveListener) = 8UL
+
+    override fun write(value: LiveListener, buf: ByteBuffer) {
         buf.putLong(lower(value))
     }
 }
@@ -4134,6 +5118,47 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
 
 
 /**
+ * Someone the member blocked; `key` is what unblocking takes.
+ */
+data class BlockedMember (
+    var `key`: kotlin.String
+    , 
+    var `handle`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBlockedMember: FfiConverterRustBuffer<BlockedMember> {
+    override fun read(buf: ByteBuffer): BlockedMember {
+        return BlockedMember(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BlockedMember) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterOptionalString.allocationSize(value.`handle`)
+    )
+
+    override fun write(value: BlockedMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterOptionalString.write(value.`handle`, buf)
+    }
+}
+
+
+
+/**
  * Cash in one currency across every account. Currencies never mix.
  */
 data class CashTotal (
@@ -4362,6 +5387,11 @@ data class CommunityPost (
     var `publishedAt`: kotlin.String?
     , 
     var `editedAt`: kotlin.String?
+    , 
+    /**
+     * A photo with it (`photo_url` shows it).
+     */
+    var `mediaPath`: kotlin.String?
     
 ){
     
@@ -4392,6 +5422,7 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -4409,7 +5440,8 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterBoolean.allocationSize(value.`mine`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
             FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
-            FfiConverterOptionalString.allocationSize(value.`editedAt`)
+            FfiConverterOptionalString.allocationSize(value.`editedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaPath`)
     )
 
     override fun write(value: CommunityPost, buf: ByteBuffer) {
@@ -4427,6 +5459,7 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterOptionalString.write(value.`publishedAt`, buf)
             FfiConverterOptionalString.write(value.`editedAt`, buf)
+            FfiConverterOptionalString.write(value.`mediaPath`, buf)
     }
 }
 
@@ -5018,6 +6051,282 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
 
 
 /**
+ * A source a Knowledge Centre topic is written from.
+ */
+data class KnowledgeSource (
+    var `title`: kotlin.String
+    , 
+    var `author`: kotlin.String?
+    , 
+    var `publisher`: kotlin.String?
+    , 
+    var `url`: kotlin.String?
+    , 
+    var `lang`: kotlin.String?
+    , 
+    var `usedForEn`: kotlin.String
+    , 
+    var `usedForFr`: kotlin.String
+    , 
+    var `publishedEn`: kotlin.String?
+    , 
+    var `publishedFr`: kotlin.String?
+    , 
+    var `jurisdictionEn`: kotlin.String?
+    , 
+    var `jurisdictionFr`: kotlin.String?
+    , 
+    var `limitsEn`: kotlin.String?
+    , 
+    var `limitsFr`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeKnowledgeSource: FfiConverterRustBuffer<KnowledgeSource> {
+    override fun read(buf: ByteBuffer): KnowledgeSource {
+        return KnowledgeSource(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: KnowledgeSource) = (
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`author`) +
+            FfiConverterOptionalString.allocationSize(value.`publisher`) +
+            FfiConverterOptionalString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`lang`) +
+            FfiConverterString.allocationSize(value.`usedForEn`) +
+            FfiConverterString.allocationSize(value.`usedForFr`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedEn`) +
+            FfiConverterOptionalString.allocationSize(value.`publishedFr`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdictionEn`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdictionFr`) +
+            FfiConverterOptionalString.allocationSize(value.`limitsEn`) +
+            FfiConverterOptionalString.allocationSize(value.`limitsFr`)
+    )
+
+    override fun write(value: KnowledgeSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`author`, buf)
+            FfiConverterOptionalString.write(value.`publisher`, buf)
+            FfiConverterOptionalString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`lang`, buf)
+            FfiConverterString.write(value.`usedForEn`, buf)
+            FfiConverterString.write(value.`usedForFr`, buf)
+            FfiConverterOptionalString.write(value.`publishedEn`, buf)
+            FfiConverterOptionalString.write(value.`publishedFr`, buf)
+            FfiConverterOptionalString.write(value.`jurisdictionEn`, buf)
+            FfiConverterOptionalString.write(value.`jurisdictionFr`, buf)
+            FfiConverterOptionalString.write(value.`limitsEn`, buf)
+            FfiConverterOptionalString.write(value.`limitsFr`, buf)
+    }
+}
+
+
+
+/**
+ * A Knowledge Centre topic.
+ */
+data class KnowledgeTopic (
+    var `slug`: kotlin.String
+    , 
+    var `area`: kotlin.String
+    , 
+    var `titleEn`: kotlin.String
+    , 
+    var `titleFr`: kotlin.String
+    , 
+    var `summaryEn`: kotlin.String
+    , 
+    var `summaryFr`: kotlin.String
+    , 
+    var `bodyEn`: kotlin.String
+    , 
+    var `bodyFr`: kotlin.String
+    , 
+    var `surenessEn`: kotlin.String
+    , 
+    var `surenessFr`: kotlin.String
+    , 
+    var `differencesEn`: kotlin.String?
+    , 
+    var `differencesFr`: kotlin.String?
+    , 
+    var `readSlug`: kotlin.String?
+    , 
+    var `draft`: kotlin.Boolean
+    , 
+    var `sources`: List<KnowledgeSource>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeKnowledgeTopic: FfiConverterRustBuffer<KnowledgeTopic> {
+    override fun read(buf: ByteBuffer): KnowledgeTopic {
+        return KnowledgeTopic(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeKnowledgeSource.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: KnowledgeTopic) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`area`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterString.allocationSize(value.`summaryEn`) +
+            FfiConverterString.allocationSize(value.`summaryFr`) +
+            FfiConverterString.allocationSize(value.`bodyEn`) +
+            FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`surenessEn`) +
+            FfiConverterString.allocationSize(value.`surenessFr`) +
+            FfiConverterOptionalString.allocationSize(value.`differencesEn`) +
+            FfiConverterOptionalString.allocationSize(value.`differencesFr`) +
+            FfiConverterOptionalString.allocationSize(value.`readSlug`) +
+            FfiConverterBoolean.allocationSize(value.`draft`) +
+            FfiConverterSequenceTypeKnowledgeSource.allocationSize(value.`sources`)
+    )
+
+    override fun write(value: KnowledgeTopic, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`area`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterString.write(value.`summaryEn`, buf)
+            FfiConverterString.write(value.`summaryFr`, buf)
+            FfiConverterString.write(value.`bodyEn`, buf)
+            FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`surenessEn`, buf)
+            FfiConverterString.write(value.`surenessFr`, buf)
+            FfiConverterOptionalString.write(value.`differencesEn`, buf)
+            FfiConverterOptionalString.write(value.`differencesFr`, buf)
+            FfiConverterOptionalString.write(value.`readSlug`, buf)
+            FfiConverterBoolean.write(value.`draft`, buf)
+            FfiConverterSequenceTypeKnowledgeSource.write(value.`sources`, buf)
+    }
+}
+
+
+
+/**
+ * One read on the library's shelf.
+ */
+data class LibraryRead (
+    var `slug`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    , 
+    var `sourceLabel`: kotlin.String?
+    , 
+    var `sourceUrl`: kotlin.String?
+    , 
+    var `theme`: kotlin.String?
+    , 
+    var `exerciseSlug`: kotlin.String?
+    , 
+    /**
+     * Reading time (200 words a minute, at least one).
+     */
+    var `minutes`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLibraryRead: FfiConverterRustBuffer<LibraryRead> {
+    override fun read(buf: ByteBuffer): LibraryRead {
+        return LibraryRead(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LibraryRead) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceLabel`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`theme`) +
+            FfiConverterOptionalString.allocationSize(value.`exerciseSlug`) +
+            FfiConverterUInt.allocationSize(value.`minutes`)
+    )
+
+    override fun write(value: LibraryRead, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterOptionalString.write(value.`sourceLabel`, buf)
+            FfiConverterOptionalString.write(value.`sourceUrl`, buf)
+            FfiConverterOptionalString.write(value.`theme`, buf)
+            FfiConverterOptionalString.write(value.`exerciseSlug`, buf)
+            FfiConverterUInt.write(value.`minutes`, buf)
+    }
+}
+
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 data class Memory (
@@ -5462,6 +6771,338 @@ public object FfiConverterTypeNewMemory: FfiConverterRustBuffer<NewMemory> {
 
 
 /**
+ * One note in a thread.
+ */
+data class NoteMessage (
+    var `id`: kotlin.String
+    , 
+    var `handleText`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    , 
+    var `status`: kotlin.String
+    , 
+    var `statusReason`: kotlin.String?
+    , 
+    var `mine`: kotlin.Boolean
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    var `mediaPath`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteMessage: FfiConverterRustBuffer<NoteMessage> {
+    override fun read(buf: ByteBuffer): NoteMessage {
+        return NoteMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteMessage) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`handleText`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`statusReason`) +
+            FfiConverterBoolean.allocationSize(value.`mine`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaPath`)
+    )
+
+    override fun write(value: NoteMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`handleText`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`statusReason`, buf)
+            FfiConverterBoolean.write(value.`mine`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`mediaPath`, buf)
+    }
+}
+
+
+
+/**
+ * A request to write (incoming pending, or the member's own refused or
+ * expired one).
+ */
+data class NoteRequest (
+    var `id`: kotlin.String
+    , 
+    var `senderHandle`: kotlin.String
+    , 
+    var `body`: kotlin.String
+    , 
+    var `status`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    var `mediaPath`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteRequest: FfiConverterRustBuffer<NoteRequest> {
+    override fun read(buf: ByteBuffer): NoteRequest {
+        return NoteRequest(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteRequest) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`senderHandle`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`mediaPath`)
+    )
+
+    override fun write(value: NoteRequest, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`senderHandle`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`mediaPath`, buf)
+    }
+}
+
+
+
+/**
+ * What the server said about a request to write.
+ */
+data class NoteRequestOutcome (
+    var `status`: kotlin.String
+    , 
+    var `reason`: kotlin.String?
+    , 
+    var `crisis`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteRequestOutcome: FfiConverterRustBuffer<NoteRequestOutcome> {
+    override fun read(buf: ByteBuffer): NoteRequestOutcome {
+        return NoteRequestOutcome(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteRequestOutcome) = (
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterBoolean.allocationSize(value.`crisis`)
+    )
+
+    override fun write(value: NoteRequestOutcome, buf: ByteBuffer) {
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterBoolean.write(value.`crisis`, buf)
+    }
+}
+
+
+
+/**
+ * A conversation in the inbox.
+ */
+data class NoteThread (
+    var `id`: kotlin.String
+    , 
+    var `otherHandle`: kotlin.String
+    , 
+    var `lastAt`: kotlin.String?
+    , 
+    var `lastFromThem`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteThread: FfiConverterRustBuffer<NoteThread> {
+    override fun read(buf: ByteBuffer): NoteThread {
+        return NoteThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`otherHandle`) +
+            FfiConverterOptionalString.allocationSize(value.`lastAt`) +
+            FfiConverterBoolean.allocationSize(value.`lastFromThem`)
+    )
+
+    override fun write(value: NoteThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`otherHandle`, buf)
+            FfiConverterOptionalString.write(value.`lastAt`, buf)
+            FfiConverterBoolean.write(value.`lastFromThem`, buf)
+    }
+}
+
+
+
+/**
+ * A thread opened.
+ */
+data class NoteThreadView (
+    var `otherHandle`: kotlin.String
+    , 
+    var `blocked`: kotlin.Boolean
+    , 
+    var `messages`: List<NoteMessage>
+    , 
+    var `hasMore`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteThreadView: FfiConverterRustBuffer<NoteThreadView> {
+    override fun read(buf: ByteBuffer): NoteThreadView {
+        return NoteThreadView(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeNoteMessage.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteThreadView) = (
+            FfiConverterString.allocationSize(value.`otherHandle`) +
+            FfiConverterBoolean.allocationSize(value.`blocked`) +
+            FfiConverterSequenceTypeNoteMessage.allocationSize(value.`messages`) +
+            FfiConverterBoolean.allocationSize(value.`hasMore`)
+    )
+
+    override fun write(value: NoteThreadView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`otherHandle`, buf)
+            FfiConverterBoolean.write(value.`blocked`, buf)
+            FfiConverterSequenceTypeNoteMessage.write(value.`messages`, buf)
+            FfiConverterBoolean.write(value.`hasMore`, buf)
+    }
+}
+
+
+
+/**
+ * The notes inbox.
+ */
+data class NotesInbox (
+    var `incoming`: List<NoteRequest>
+    , 
+    var `sent`: List<NoteRequest>
+    , 
+    var `threads`: List<NoteThread>
+    , 
+    var `blocked`: List<BlockedMember>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNotesInbox: FfiConverterRustBuffer<NotesInbox> {
+    override fun read(buf: ByteBuffer): NotesInbox {
+        return NotesInbox(
+            FfiConverterSequenceTypeNoteRequest.read(buf),
+            FfiConverterSequenceTypeNoteRequest.read(buf),
+            FfiConverterSequenceTypeNoteThread.read(buf),
+            FfiConverterSequenceTypeBlockedMember.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NotesInbox) = (
+            FfiConverterSequenceTypeNoteRequest.allocationSize(value.`incoming`) +
+            FfiConverterSequenceTypeNoteRequest.allocationSize(value.`sent`) +
+            FfiConverterSequenceTypeNoteThread.allocationSize(value.`threads`) +
+            FfiConverterSequenceTypeBlockedMember.allocationSize(value.`blocked`)
+    )
+
+    override fun write(value: NotesInbox, buf: ByteBuffer) {
+            FfiConverterSequenceTypeNoteRequest.write(value.`incoming`, buf)
+            FfiConverterSequenceTypeNoteRequest.write(value.`sent`, buf)
+            FfiConverterSequenceTypeNoteThread.write(value.`threads`, buf)
+            FfiConverterSequenceTypeBlockedMember.write(value.`blocked`, buf)
+    }
+}
+
+
+
+/**
  * The member on a path (`active` or `finished`).
  */
 data class PathEnrollment (
@@ -5872,6 +7513,17 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A photo refused before it leaves the device (`type` or `size`).
+     */
+    class InvalidPhoto(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -5961,16 +7613,19 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             9 -> DutivaException.InvalidGuide()
             10 -> DutivaException.InvalidPractice()
             11 -> DutivaException.InvalidPost()
-            12 -> DutivaException.StoreLocked()
-            13 -> DutivaException.SignedOut()
-            14 -> DutivaException.Offline()
-            15 -> DutivaException.Rejected(
+            12 -> DutivaException.InvalidPhoto(
                 FfiConverterString.read(buf),
                 )
-            16 -> DutivaException.Server(
+            13 -> DutivaException.StoreLocked()
+            14 -> DutivaException.SignedOut()
+            15 -> DutivaException.Offline()
+            16 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            17 -> DutivaException.Store(
+            17 -> DutivaException.Server(
+                FfiConverterString.read(buf),
+                )
+            18 -> DutivaException.Store(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -6022,6 +7677,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             is DutivaException.InvalidPost -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
+            )
+            is DutivaException.InvalidPhoto -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
             )
             is DutivaException.StoreLocked -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
@@ -6099,30 +7759,35 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 buf.putInt(11)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidPhoto -> {
                 buf.putInt(12)
-                Unit
-            }
-            is DutivaException.SignedOut -> {
-                buf.putInt(13)
-                Unit
-            }
-            is DutivaException.Offline -> {
-                buf.putInt(14)
-                Unit
-            }
-            is DutivaException.Rejected -> {
-                buf.putInt(15)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.StoreLocked -> {
+                buf.putInt(13)
+                Unit
+            }
+            is DutivaException.SignedOut -> {
+                buf.putInt(14)
+                Unit
+            }
+            is DutivaException.Offline -> {
+                buf.putInt(15)
+                Unit
+            }
+            is DutivaException.Rejected -> {
                 buf.putInt(16)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(17)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.Store -> {
+                buf.putInt(18)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -6130,6 +7795,44 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
     }
 
 }
+
+
+
+/**
+ * What a live watch reports.
+ */
+
+enum class LiveEvent {
+    
+    LIVE,
+    CHANGED,
+    ENDED;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLiveEvent: FfiConverterRustBuffer<LiveEvent> {
+    override fun read(buf: ByteBuffer) = try {
+        LiveEvent.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: LiveEvent) = 4UL
+
+    override fun write(value: LiveEvent, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
 
 
 
@@ -6404,6 +8107,34 @@ public object FfiConverterSequenceTypeAccount: FfiConverterRustBuffer<List<Accou
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeBlockedMember: FfiConverterRustBuffer<List<BlockedMember>> {
+    override fun read(buf: ByteBuffer): List<BlockedMember> {
+        val len = buf.getInt()
+        return List<BlockedMember>(len) {
+            FfiConverterTypeBlockedMember.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BlockedMember>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBlockedMember.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BlockedMember>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBlockedMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<CashTotal>> {
     override fun read(buf: ByteBuffer): List<CashTotal> {
         val len = buf.getInt()
@@ -6656,6 +8387,90 @@ public object FfiConverterSequenceTypeGuideLine: FfiConverterRustBuffer<List<Gui
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeKnowledgeSource: FfiConverterRustBuffer<List<KnowledgeSource>> {
+    override fun read(buf: ByteBuffer): List<KnowledgeSource> {
+        val len = buf.getInt()
+        return List<KnowledgeSource>(len) {
+            FfiConverterTypeKnowledgeSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<KnowledgeSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeKnowledgeSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<KnowledgeSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeKnowledgeSource.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeKnowledgeTopic: FfiConverterRustBuffer<List<KnowledgeTopic>> {
+    override fun read(buf: ByteBuffer): List<KnowledgeTopic> {
+        val len = buf.getInt()
+        return List<KnowledgeTopic>(len) {
+            FfiConverterTypeKnowledgeTopic.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<KnowledgeTopic>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeKnowledgeTopic.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<KnowledgeTopic>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeKnowledgeTopic.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeLibraryRead: FfiConverterRustBuffer<List<LibraryRead>> {
+    override fun read(buf: ByteBuffer): List<LibraryRead> {
+        val len = buf.getInt()
+        return List<LibraryRead>(len) {
+            FfiConverterTypeLibraryRead.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<LibraryRead>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeLibraryRead.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<LibraryRead>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeLibraryRead.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeMemory: FfiConverterRustBuffer<List<Memory>> {
     override fun read(buf: ByteBuffer): List<Memory> {
         val len = buf.getInt()
@@ -6730,6 +8545,90 @@ public object FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMiraProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeNoteMessage: FfiConverterRustBuffer<List<NoteMessage>> {
+    override fun read(buf: ByteBuffer): List<NoteMessage> {
+        val len = buf.getInt()
+        return List<NoteMessage>(len) {
+            FfiConverterTypeNoteMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NoteMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNoteMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NoteMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNoteMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeNoteRequest: FfiConverterRustBuffer<List<NoteRequest>> {
+    override fun read(buf: ByteBuffer): List<NoteRequest> {
+        val len = buf.getInt()
+        return List<NoteRequest>(len) {
+            FfiConverterTypeNoteRequest.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NoteRequest>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNoteRequest.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NoteRequest>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNoteRequest.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer<List<NoteThread>> {
+    override fun read(buf: ByteBuffer): List<NoteThread> {
+        val len = buf.getInt()
+        return List<NoteThread>(len) {
+            FfiConverterTypeNoteThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NoteThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNoteThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NoteThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNoteThread.write(it, buf)
         }
     }
 }

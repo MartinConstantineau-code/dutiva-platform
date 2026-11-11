@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -39,6 +39,12 @@ practice = ["sync"]
 # The community (Wellness): rooms, posts and handles through
 # `community-submit`. Online only.
 community = ["sync"]
+# Photos in the community: re-encoded to JPEG on the device (no metadata
+# leaves it), uploaded to the private bucket. Pulls in `image`.
+photo = ["community", "dep:image"]
+# Live updates (Wellness): the server's Realtime channel says when a room
+# or a conversation changed, over a WebSocket (tungstenite, rustls).
+live = ["community", "dep:tungstenite"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 
@@ -55,6 +61,9 @@ rusqlite = { version = "0.41.1", features = ["sqlcipher"], optional = true }
 libsqlite3-sys = { version = "0.39.1", features = ["bundled_bindings"], optional = true }
 dutiva-sqlcipher = { path = "../dutiva-sqlcipher", optional = true }
 ureq = { version = "3.5.1", features = ["json"], optional = true }
+# Realtime's WebSocket; rustls with the ring provider ureq already uses.
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"], optional = true }
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
 
 [lints]
 workspace = true

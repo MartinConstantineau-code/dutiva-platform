@@ -12,7 +12,9 @@
 // own, as the web's setDayMode does.
 //
 // After a heavy day the thanks offers "Take a slow minute": the breathing
-// pause. Not here yet: sharing to the public square.
+// pause. A member with a community handle may also share the note to the
+// public square: off every time, never remembered, the server deciding it
+// like any post (a crisis hold is met with the support card).
 
 import 'dart:async';
 
@@ -24,6 +26,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'community_screen.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
 
@@ -55,12 +58,60 @@ class _CheckinCardState extends State<CheckinCard> {
   /// The vault's check-in the card last showed.
   Checkin? _shown;
 
+  /// The member's active community handle, if any: sharing is offered then.
+  String? _handle;
+
+  /// Share this note to the public square (off each time, never kept).
+  bool _share = false;
+
+  /// What the server said about the shared copy.
+  Msg? _shareSaid;
+  bool _shareCrisis = false;
+
   @override
   void initState() {
     super.initState();
     _fill(widget.vault.today);
     widget.vault.addListener(_vaultChanged);
     _note.addListener(_noteChanged);
+    _loadHandle();
+  }
+
+  Future<void> _loadHandle() async {
+    final vault = widget.vault;
+    if (vault.preview || !vault.signedIn) return;
+    try {
+      final me = await vault.core.communityMe();
+      final ok = me.handleStatus == 'active' && !me.suspended && me.mutedUntil == null;
+      if (mounted) setState(() => _handle = ok ? me.handle : null);
+    } on Failure {
+      // No community today: the card simply offers no sharing.
+    }
+  }
+
+  Future<void> _shareNote(String note) async {
+    Msg said;
+    var crisis = false;
+    try {
+      final o = await widget.vault.core.shareToSquare(note);
+      crisis = o.crisis;
+      said = switch (o.status) {
+        'published' => WellnessCommunity.sharePublished,
+        'rejected' => Msg(
+          WellnessCommunity.shareRejected.en.replaceAll('{reason}', o.reason ?? ''),
+          WellnessCommunity.shareRejected.fr.replaceAll('{reason}', o.reason ?? ''),
+        ),
+        _ => WellnessCommunity.shareHeld,
+      };
+    } on Failure {
+      said = WellnessCommunity.shareError;
+    }
+    if (mounted) {
+      setState(() {
+        _shareSaid = crisis ? null : said;
+        _shareCrisis = crisis;
+      });
+    }
   }
 
   @override
@@ -98,6 +149,7 @@ class _CheckinCardState extends State<CheckinCard> {
   void _changed() => setState(() {
     _edited = true;
     _ack = _Ack.none;
+    _shareSaid = null;
   });
 
   bool get _hasContent => _mood != null || _energy != null || _note.text.trim().isNotEmpty;
@@ -105,9 +157,13 @@ class _CheckinCardState extends State<CheckinCard> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final mood = _mood;
+    final share = _share && _note.text.trim().isNotEmpty ? _note.text : null;
     try {
       await widget.vault.saveCheckin(mood: _mood, energy: _energy, note: _note.text);
       Feel.commit();
+      // Never remembered: the next save starts unshared.
+      _share = false;
+      if (share != null) await _shareNote(share);
       if (!mounted) return;
       setState(() {
         _fill(widget.vault.today);
@@ -216,6 +272,21 @@ class _CheckinCardState extends State<CheckinCard> {
                 ),
               ],
             ),
+            if (_handle case final h?)
+              SwitchListTile.adaptive(
+                key: const ValueKey('share-to-square'),
+                contentPadding: EdgeInsets.zero,
+                dense: true,
+                title: Text(context.t(WellnessCommunity.shareToggle)),
+                subtitle: Text(context.tf(WellnessCommunity.shareAs, {'handle': h})),
+                value: _share && _note.text.trim().isNotEmpty,
+                onChanged: _note.text.trim().isEmpty
+                    ? null
+                    : (on) {
+                        Feel.selection();
+                        setState(() => _share = on);
+                      },
+              ),
             const SizedBox(height: WellnessSpace.lg),
             Wrap(
               spacing: WellnessSpace.lg,
@@ -236,6 +307,23 @@ class _CheckinCardState extends State<CheckinCard> {
             ),
             if (_ack == _Ack.saved) ...[
               _Acknowledgment(mood: _savedMood),
+              if (_shareSaid case final said?)
+                Padding(
+                  padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                  child: Text(
+                    context.t(said),
+                    key: const ValueKey('share-said'),
+                    style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+                  ),
+                ),
+              if (_shareCrisis)
+                Padding(
+                  padding: const EdgeInsets.only(top: WellnessSpace.md),
+                  child: SupportCard(
+                    onMira: () => widget.vault.mira.open(),
+                    onDismiss: () => setState(() => _shareCrisis = false),
+                  ),
+                ),
               if ((_savedMood ?? 3) <= 2)
                 Align(
                   alignment: AlignmentDirectional.centerStart,

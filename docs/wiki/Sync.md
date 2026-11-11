@@ -200,7 +200,12 @@ part of the sync: they are online only, held by the server
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.
-- **Background sync.** The app syncs on start, after recording, when it
-  returns to the foreground, and on request. There is no background
-  scheduler.
+- **Background sync on iOS, and a check on a device.** The apps sync on
+  start, after a change, when they return to the foreground, every 15
+  minutes while open, and on request. On Android the member may turn on
+  "Sync while the app is closed" (You): WorkManager runs a sync about once
+  an hour on a network, opening the same encrypted database with the key
+  the app already made (it never makes one) and closing it again
+  (`lib/background_sync.dart`, off by default). It has not run on a device
+  yet. iOS needs its BGTaskScheduler wiring, built and checked on a Mac.
 - **Watch sync through the paired phone** ([Wear OS](Wear-OS.md)).

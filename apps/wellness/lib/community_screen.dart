@@ -6,8 +6,15 @@
 // 9-8-8 and Mira, never a refusal. Members never see names, records or
 // counts of one another.
 //
-// Not native yet: private notes, photos, search, live updates, editing,
-// appeals, the pulse on Today, sharing a check-in to the square.
+// A room refreshes every 45 seconds while it is open (the web's fallback
+// to live updates) and offers search once it has eight threads.
+//
+// Private notes open from the Notes button; posts and notes may carry a
+// photo, reviewed by a person before anyone else sees it.
+//
+// Not native yet: editing, appeals, the pulse on Today.
+
+import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -15,10 +22,14 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
+import 'live.dart';
 import 'failures.dart';
+import 'notes_screen.dart';
+import 'photo.dart';
 import 'vault.dart';
 
 String _name(BuildContext context, CommunitySpace s) => context.isFrench ? s.nameFr : s.nameEn;
@@ -136,6 +147,19 @@ class _CommunityScreenState extends State<CommunityScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         title: Text(context.t(WellnessCommunity.brand)),
+        actions: [
+          if (me?.handleStatus == 'active')
+            TextButton.icon(
+              key: const ValueKey('open-notes'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => NotesScreen(core: core, onMira: () => widget.vault.mira.open()),
+                ),
+              ),
+              icon: const Icon(LucideIcons.mail, size: 16),
+              label: Text(context.t(WellnessCommunity.notes)),
+            ),
+        ],
       ),
       body: SafeArea(top: false, child: body),
     );
@@ -327,11 +351,52 @@ class RoomScreen extends StatefulWidget {
 class _RoomScreenState extends State<RoomScreen> {
   List<CommunityPost>? _threads;
   bool _hasOlder = false;
+  late final LiveRefresh _live;
+  final _search = TextEditingController();
+  Timer? _debounce;
+  List<CommunityPost>? _found;
 
   @override
   void initState() {
     super.initState();
     _load();
+    // New posts arrive live; without the channel, every 45 s.
+    _live = LiveRefresh(
+      core: widget.core,
+      topic: 'space',
+      id: widget.space.id,
+      onChange: () {
+        if (mounted) _load();
+      },
+      visible: () => mounted && TickerMode.valuesOf(context).enabled,
+    );
+    _search.addListener(_searchChanged);
+  }
+
+  @override
+  void dispose() {
+    _live.dispose();
+    _debounce?.cancel();
+    _search.dispose();
+    super.dispose();
+  }
+
+  /// The web's search: 300 ms after typing stops, two characters or more.
+  void _searchChanged() {
+    _debounce?.cancel();
+    final q = _search.text.trim();
+    if (q.length < 2) {
+      setState(() => _found = null);
+      return;
+    }
+    _debounce = Timer(const Duration(milliseconds: 300), () async {
+      try {
+        final found = await widget.core.searchRoom(widget.space.id, q);
+        if (mounted && _search.text.trim() == q) setState(() => _found = found);
+      } on Failure {
+        if (mounted) setState(() => _found = const []);
+      }
+    });
   }
 
   Future<void> _load() async {
@@ -401,6 +466,56 @@ class _RoomScreenState extends State<RoomScreen> {
                       onPosted: _load,
                       onMira: widget.onMira,
                     ),
+                    if (threads.length >= 8 || _search.text.isNotEmpty) ...[
+                      const SizedBox(height: WellnessSpace.md),
+                      TextField(
+                        key: const ValueKey('room-search'),
+                        controller: _search,
+                        decoration: InputDecoration(
+                          hintText: context.t(WellnessCommunity.search),
+                          prefixIcon: const Icon(LucideIcons.search, size: 18),
+                          suffixIcon: _search.text.isEmpty
+                              ? null
+                              : IconButton(
+                                  tooltip: context.t(WellnessCommunity.clearSearch),
+                                  icon: const Icon(LucideIcons.x, size: 18),
+                                  onPressed: _search.clear,
+                                ),
+                        ),
+                      ),
+                      if (_found case final found?) ...[
+                        if (found.isEmpty)
+                          Padding(
+                            padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                            child: Text(
+                              context.t(WellnessCommunity.searchNone),
+                              style: TextStyle(color: t.text2),
+                            ),
+                          ),
+                        for (final f in found)
+                          ListTile(
+                            key: ValueKey('found-${f.id}'),
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(f.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                            subtitle: Text(
+                              f.parentId == null
+                                  ? f.handleText
+                                  : '${f.handleText} · ${context.t(WellnessCommunity.searchReply)}',
+                            ),
+                            onTap: () => Navigator.of(context).push(
+                              MaterialPageRoute<void>(
+                                builder: (_) => ThreadScreen(
+                                  core: widget.core,
+                                  postId: f.parentId ?? f.id,
+                                  roomName: _name(context, s),
+                                  me: widget.me,
+                                  onMira: widget.onMira,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ],
                     const SizedBox(height: WellnessSpace.md),
                     if (threads.isEmpty)
                       Text(
@@ -411,6 +526,8 @@ class _RoomScreenState extends State<RoomScreen> {
                       PostCard(
                         core: widget.core,
                         post: p,
+                        me: widget.me,
+                        onMira: widget.onMira,
                         onOpen: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(
                             builder: (_) => ThreadScreen(
@@ -486,7 +603,13 @@ class _ThreadScreenState extends State<ThreadScreen> {
             : ListView(
                 padding: const EdgeInsets.all(WellnessSpace.lg),
                 children: [
-                  PostCard(core: widget.core, post: th.first, onChange: _load),
+                  PostCard(
+                    core: widget.core,
+                    post: th.first,
+                    me: widget.me,
+                    onMira: widget.onMira,
+                    onChange: _load,
+                  ),
                   const SizedBox(height: WellnessSpace.sm),
                   if (th.replies.isEmpty)
                     Text(
@@ -496,7 +619,13 @@ class _ThreadScreenState extends State<ThreadScreen> {
                   for (final r in th.replies)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: WellnessSpace.xl),
-                      child: PostCard(core: widget.core, post: r, onChange: _load),
+                      child: PostCard(
+                        core: widget.core,
+                        post: r,
+                        me: widget.me,
+                        onMira: widget.onMira,
+                        onChange: _load,
+                      ),
                     ),
                   const SizedBox(height: WellnessSpace.md),
                   Composer(
@@ -519,6 +648,8 @@ class _ThreadScreenState extends State<ThreadScreen> {
 /// author's status when it is not published, and its actions.
 class PostCard extends StatefulWidget {
   const PostCard({
+    this.me,
+    this.onMira,
     super.key,
     required this.core,
     required this.post,
@@ -530,12 +661,38 @@ class PostCard extends StatefulWidget {
   final VoidCallback? onOpen;
   final Future<void> Function() onChange;
 
+  /// The member, to offer "Private note" (established members only).
+  final CommunityMe? me;
+  final VoidCallback? onMira;
+
   @override
   State<PostCard> createState() => _PostCardState();
 }
 
 class _PostCardState extends State<PostCard> {
   bool _reported = false;
+  bool _appealed = false;
+
+  Future<void> _edit() async {
+    final changed = await showModalBottomSheet<bool>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => _EditSheet(core: widget.core, post: widget.post),
+    );
+    if (changed == true) await widget.onChange();
+  }
+
+  Future<void> _appeal() async {
+    try {
+      await widget.core.appeal('post', widget.post.id);
+      Feel.commit();
+      if (mounted) setState(() => _appealed = true);
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
+  }
 
   Future<void> _report() async {
     final reason = await showModalBottomSheet<(String, String)>(
@@ -544,7 +701,7 @@ class _PostCardState extends State<PostCard> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (c) => _ReportSheet(),
+      builder: (c) => const ReportSheet(),
     );
     if (reason == null) return;
     try {
@@ -604,7 +761,8 @@ class _PostCardState extends State<PostCard> {
                 ],
               ),
               const SizedBox(height: WellnessSpace.sm),
-              Text(p.body, style: TextStyle(color: t.text, height: 1.55)),
+              if (p.body.isNotEmpty) Text(p.body, style: TextStyle(color: t.text, height: 1.55)),
+              if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
               if (p.mine && p.status != 'published')
                 Container(
                   key: ValueKey('status-${p.id}'),
@@ -624,6 +782,24 @@ class _PostCardState extends State<PostCard> {
                     style: TextStyle(color: t.text, fontSize: WellnessTypeScale.bodySmall),
                   ),
                 ),
+              if (p.mine && WellnessCommunity.appealable.contains(p.status))
+                Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _appealed
+                      ? Padding(
+                          padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                          child: Text(
+                            context.t(WellnessCommunity.appealSent),
+                            key: ValueKey('appealed-${p.id}'),
+                            style: TextStyle(color: t.text2, fontWeight: FontWeight.w600),
+                          ),
+                        )
+                      : TextButton(
+                          key: ValueKey('appeal-${p.id}'),
+                          onPressed: _appeal,
+                          child: Text(context.t(WellnessCommunity.appealCta)),
+                        ),
+                ),
               Wrap(
                 spacing: WellnessSpace.xs,
                 children: [
@@ -631,6 +807,12 @@ class _PostCardState extends State<PostCard> {
                     TextButton(
                       onPressed: widget.onOpen,
                       child: Text(context.t(WellnessCommunity.reply)),
+                    ),
+                  if (p.mine && !p.isBot && !p.isPrompt)
+                    TextButton(
+                      key: ValueKey('edit-${p.id}'),
+                      onPressed: _edit,
+                      child: Text(context.t(WellnessCommunity.postEdit)),
                     ),
                   if (p.mine)
                     TextButton(
@@ -640,7 +822,17 @@ class _PostCardState extends State<PostCard> {
                       },
                       child: Text(context.t(WellnessCommunity.delete)),
                     )
-                  else if (p.status == 'published')
+                  else if (p.status == 'published' &&
+                      widget.me?.tier == 'established' &&
+                      !p.isBot &&
+                      !p.isPrompt)
+                    TextButton(
+                      key: ValueKey('note-${p.id}'),
+                      onPressed: () =>
+                          requestNoteSheet(context, widget.core, p, widget.onMira ?? () {}),
+                      child: Text(context.t(WellnessCommunity.noteCta)),
+                    ),
+                  if (!p.mine && p.status == 'published')
                     TextButton(
                       onPressed: _reported ? null : _report,
                       child: Text(
@@ -659,12 +851,127 @@ class _PostCardState extends State<PostCard> {
   }
 }
 
-class _ReportSheet extends StatefulWidget {
+/// Changing the words of the member's own post: the server decides again.
+class _EditSheet extends StatefulWidget {
+  const _EditSheet({required this.core, required this.post});
+  final CorePort core;
+  final CommunityPost post;
+
   @override
-  State<_ReportSheet> createState() => _ReportSheetState();
+  State<_EditSheet> createState() => _EditSheetState();
 }
 
-class _ReportSheetState extends State<_ReportSheet> {
+class _EditSheetState extends State<_EditSheet> {
+  static const _max = 1200;
+  late final _body = TextEditingController(text: widget.post.body);
+  bool _busy = false;
+  String? _problem;
+
+  @override
+  void initState() {
+    super.initState();
+    _body.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final o = await widget.core.editPost(widget.post.id, _body.text);
+      if (!mounted) return;
+      if (o.status == 'rejected') {
+        setState(() => _problem = o.reason ?? context.t(WellnessCommunity.status['rejected']!));
+        return;
+      }
+      Feel.commit();
+      Navigator.of(context).pop(true);
+    } on Failure catch (f) {
+      final msg = switch (f.code) {
+        'not_editable' => WellnessCommunity.errNotEditable,
+        'rate_limited' => WellnessCommunity.rateLimited,
+        'muted' => WellnessCommunity.muted,
+        'suspended' => WellnessCommunity.suspended,
+        _ => WellnessCommunity.errGeneric,
+      };
+      if (mounted) setState(() => _problem = context.t(msg));
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final left = _max - _body.text.characters.length;
+    final changed = _body.text.trim() != widget.post.body.trim();
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        WellnessSpace.lg,
+        0,
+        WellnessSpace.lg,
+        MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            key: const ValueKey('edit-body'),
+            controller: _body,
+            autofocus: true,
+            minLines: 2,
+            maxLines: 8,
+            maxLength: _max + 40,
+            buildCounter: (_, {required currentLength, required isFocused, required maxLength}) =>
+                null,
+          ),
+          const SizedBox(height: WellnessSpace.xs),
+          Text(
+            left <= 200
+                ? context.tf(WellnessCommunity.charsLeft, {'n': '$left'})
+                : context.t(WellnessCommunity.gentle),
+            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+          ),
+          if (_problem case final p?)
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.sm),
+              child: Text(
+                p,
+                key: const ValueKey('edit-problem'),
+                style: TextStyle(color: t.clay),
+              ),
+            ),
+          const SizedBox(height: WellnessSpace.sm),
+          FilledButton(
+            key: const ValueKey('edit-save'),
+            onPressed: changed && _body.text.trim().isNotEmpty && left >= 0 && !_busy
+                ? _save
+                : null,
+            child: Text(context.t(WellnessCommon.save)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Why the member reports a post or a note.
+class ReportSheet extends StatefulWidget {
+  const ReportSheet({super.key});
+
+  @override
+  State<ReportSheet> createState() => _ReportSheetState();
+}
+
+class _ReportSheetState extends State<ReportSheet> {
   String _reason = 'other';
   final _note = TextEditingController();
 
@@ -749,6 +1056,9 @@ class _ComposerState extends State<Composer> {
   bool _support = false;
   String? _problem;
 
+  /// The uploaded photo's path, until the post goes.
+  String? _photo;
+
   @override
   void initState() {
     super.initState();
@@ -767,7 +1077,12 @@ class _ComposerState extends State<Composer> {
       _problem = null;
     });
     try {
-      final o = await widget.core.post(widget.spaceId, _body.text, parentId: widget.parentId);
+      final o = await widget.core.post(
+        widget.spaceId,
+        _body.text,
+        parentId: widget.parentId,
+        mediaPath: _photo,
+      );
       if (o.crisis) {
         setState(() => _support = true);
         return;
@@ -778,6 +1093,7 @@ class _ComposerState extends State<Composer> {
       }
       Feel.commit();
       _body.clear();
+      _photo = null;
       await widget.onPosted();
     } on Failure catch (f) {
       final msg = switch (f.code) {
@@ -813,7 +1129,7 @@ class _ComposerState extends State<Composer> {
       );
     }
     final left = _max - _body.text.characters.length;
-    final canPost = _body.text.trim().isNotEmpty && left >= 0 && !_busy;
+    final canPost = (_body.text.trim().isNotEmpty || _photo != null) && left >= 0 && !_busy;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -844,16 +1160,60 @@ class _ComposerState extends State<Composer> {
             ),
           ),
         const SizedBox(height: WellnessSpace.sm),
-        Align(
-          alignment: AlignmentDirectional.centerEnd,
-          child: FilledButton(
-            onPressed: canPost ? _send : null,
-            child: Text(context.t(WellnessCommunity.post)),
+        if (_photo != null)
+          Padding(
+            padding: const EdgeInsets.only(top: WellnessSpace.xs),
+            child: Text(
+              context.t(WellnessCommunity.photoReview),
+              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+            ),
           ),
+        Row(
+          children: [
+            TextButton.icon(
+              key: const ValueKey('attach-photo'),
+              onPressed: _busy
+                  ? null
+                  : () async {
+                      if (_photo != null) return setState(() => _photo = null);
+                      final (path, problem) = await pickPhoto(widget.core);
+                      if (!mounted) return;
+                      setState(() {
+                        _photo = path ?? _photo;
+                        _problem = problem == null ? _problem : context.t(problem);
+                      });
+                    },
+              icon: Icon(_photo == null ? LucideIcons.imagePlus : LucideIcons.x, size: 16),
+              label: Text(
+                context.t(
+                  _photo == null ? WellnessCommunity.photoAttach : WellnessCommunity.photoRemove,
+                ),
+              ),
+            ),
+            const Spacer(),
+            FilledButton(
+              onPressed: canPost ? _send : null,
+              child: Text(context.t(WellnessCommunity.post)),
+            ),
+          ],
         ),
       ],
     );
   }
+}
+
+/// Opens the phone's dialer with 9-8-8 filled in. It never places the call:
+/// the member does.
+class Call988Button extends StatelessWidget {
+  const Call988Button({super.key});
+
+  @override
+  Widget build(BuildContext context) => FilledButton.icon(
+    key: const ValueKey('call-988'),
+    onPressed: () => launchUrl(Uri(scheme: 'tel', path: '988')),
+    icon: const Icon(LucideIcons.phone, size: 16),
+    label: Text(context.t(WellnessCommunity.call988)),
+  );
 }
 
 /// When the server holds a post for crisis: support, not a refusal. Calm,
@@ -888,6 +1248,7 @@ class SupportCard extends StatelessWidget {
               spacing: WellnessSpace.sm,
               runSpacing: WellnessSpace.sm,
               children: [
+                const Call988Button(),
                 FilledButton(
                   onPressed: onMira,
                   child: Text(context.t(WellnessCommunity.supportMira)),

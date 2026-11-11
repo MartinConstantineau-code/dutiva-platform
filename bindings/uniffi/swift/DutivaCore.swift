@@ -631,12 +631,28 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func answerMemoryReview(id: String, stillTrue: Bool) throws 
     
     /**
+     * Asks a person to look again (`post`, `note` or `request`).
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
+     */
+    func appeal(kind: String, id: String, note: String?) throws 
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
      * A store failure.
      */
     func assistantContext(limit: UInt32) throws  -> [Memory]
+    
+    /**
+     * Blocks the other member in a thread.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func blockInThread(threadId: String) throws 
     
     /**
      * Takes back an entry that has never left the device.
@@ -735,6 +751,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func editMemory(id: String, text: String, kind: String) throws 
     
     /**
+     * Changes the words of the member's own post; the server decides again.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_editable`), the online errors.
+     */
+    func editPost(postId: String, body: String) throws  -> PostOutcome
+    
+    /**
      * One account's ledger, newest first.
      *
      * # Errors
@@ -807,6 +831,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func keepMiraProposal(messageId: String, index: UInt32, deviceOnly: Bool) throws  -> String
     
     /**
+     * The Knowledge Centre's topics (members see published ones only).
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    func knowledgeTopics() throws  -> [KnowledgeTopic]
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -821,6 +853,23 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func leavePath(enrollmentId: String) throws 
+    
+    /**
+     * The library's reads in `lang`.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    func libraryReads(lang: String) throws  -> [LibraryRead]
+    
+    /**
+     * Watches `topic` (`space`/`note_thread` with an id, `member`
+     * without) on a thread of its own, reporting to `listener`.
+     *
+     * # Errors
+     * `InvalidPost`, `SignedOut`, `Offline`.
+     */
+    func liveWatch(topic: String, id: String?, listener: LiveListener) throws 
     
     /**
      * Live memories, newest first, drafts included.
@@ -881,6 +930,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func miraThread() throws  -> String
     
     /**
+     * A thread's notes, oldest first; older with `before`.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    func noteThread(threadId: String, before: String?) throws  -> NoteThreadView
+    
+    /**
+     * The notes inbox.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func notes() throws  -> NotesInbox
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -889,12 +954,20 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func paths() throws  -> Paths
     
     /**
+     * A link to show a photo, good for an hour.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func photoUrl(path: String) throws  -> String
+    
+    /**
      * Posts or replies; the server decides what happens to it.
      *
      * # Errors
      * `InvalidPost`, `Rejected`, the online errors.
      */
-    func post(spaceId: String, parentId: String?, body: String) throws  -> PostOutcome
+    func post(spaceId: String, parentId: String?, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
      * The device's recent check-ins, newest day first.
@@ -930,6 +1003,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func removeGuideLine(id: String) throws 
     
     /**
+     * Reports a note.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    func reportNote(messageId: String, reason: String, note: String?) throws 
+    
+    /**
      * Reports a post.
      *
      * # Errors
@@ -944,6 +1025,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Offline`, `Rejected`.
      */
     func requestCode(email: String) throws 
+    
+    /**
+     * Asks to write to a post's author.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`), the online errors.
+     */
+    func requestNote(postId: String, body: String, mediaPath: String?) throws  -> NoteRequestOutcome
+    
+    /**
+     * Accepts a request (the new thread's id) or lets it go.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func respondNote(requestId: String, accept: Bool) throws  -> String?
     
     /**
      * Withdraws the assistant's access to every memory.
@@ -961,6 +1058,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * or a product without check-ins.
      */
     func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?) throws  -> Checkin
+    
+    /**
+     * Published posts in a room containing the words (two characters or more).
+     *
+     * # Errors
+     * The online errors.
+     */
+    func searchRoom(spaceId: String, query: String) throws  -> [CommunityPost]
+    
+    /**
+     * Sends a note; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+    func sendNote(threadId: String, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
      * The day's mode, as the member picks it (`None` clears it).
@@ -1009,6 +1122,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func setSpaceJoined(spaceId: String, joined: Bool) throws 
+    
+    /**
+     * Shares a check-in's note to the public square; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+    func shareToSquare(note: String) throws  -> PostOutcome
     
     /**
      * Signs out and erases this device's copy, unsynced entries included.
@@ -1073,6 +1194,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func threads(spaceId: String, before: String?) throws  -> [CommunityPost]
+    
+    /**
+     * Unblocks someone, by the inbox's key.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func unblock(key: String) throws 
+    
+    /**
+     * Uploads a photo the member picked (re-encoded, no metadata); its path.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`), the online errors.
+     */
+    func uploadPhoto(bytes: Data) throws  -> String
     
     /**
      * Signs in with the emailed code.
@@ -1275,6 +1412,23 @@ open func answerMemoryReview(id: String, stillTrue: Bool)throws   {try rustCallW
 }
     
     /**
+     * Asks a person to look again (`post`, `note` or `request`).
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
+     */
+open func appeal(kind: String, id: String, note: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_appeal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * What the assistant may read, newest first.
      *
      * # Errors
@@ -1288,6 +1442,21 @@ open func assistantContext(limit: UInt32)throws  -> [Memory]  {
         FfiConverterUInt32.lower(limit),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Blocks the other member in a thread.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func blockInThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -1477,6 +1646,23 @@ open func editMemory(id: String, text: String, kind: String)throws   {try rustCa
 }
     
     /**
+     * Changes the words of the member's own post; the server decides again.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`not_editable`), the online errors.
+     */
+open func editPost(postId: String, body: String)throws  -> PostOutcome  {
+    return try  FfiConverterTypePostOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_edit_post(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * One account's ledger, newest first.
      *
      * # Errors
@@ -1625,6 +1811,21 @@ open func keepMiraProposal(messageId: String, index: UInt32, deviceOnly: Bool)th
 }
     
     /**
+     * The Knowledge Centre's topics (members see published ones only).
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+open func knowledgeTopics()throws  -> [KnowledgeTopic]  {
+    return try  FfiConverterSequenceTypeKnowledgeTopic.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_topics(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * RFC 3339 time of the last complete sync.
      *
      * # Errors
@@ -1650,6 +1851,40 @@ open func leavePath(enrollmentId: String)throws   {try rustCallWithError(FfiConv
     uniffi_dutiva_uniffi_fn_method_dutivacore_leave_path(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(enrollmentId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The library's reads in `lang`.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+open func libraryReads(lang: String)throws  -> [LibraryRead]  {
+    return try  FfiConverterSequenceTypeLibraryRead.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_library_reads(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Watches `topic` (`space`/`note_thread` with an id, `member`
+     * without) on a thread of its own, reporting to `listener`.
+     *
+     * # Errors
+     * `InvalidPost`, `SignedOut`, `Offline`.
+     */
+open func liveWatch(topic: String, id: String?, listener: LiveListener)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(topic),
+        FfiConverterOptionString.lower(id),
+        FfiConverterTypeLiveListener_lower(listener),uniffiCallStatus
     )
 }
 }
@@ -1770,6 +2005,38 @@ open func miraThread()throws  -> String  {
 }
     
     /**
+     * A thread's notes, oldest first; older with `before`.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+open func noteThread(threadId: String, before: String?)throws  -> NoteThreadView  {
+    return try  FfiConverterTypeNoteThreadView_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterOptionString.lower(before),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The notes inbox.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func notes()throws  -> NotesInbox  {
+    return try  FfiConverterTypeNotesInbox_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_notes(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The paths and the member's place on them.
      *
      * # Errors
@@ -1785,19 +2052,36 @@ open func paths()throws  -> Paths  {
 }
     
     /**
+     * A link to show a photo, good for an hour.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func photoUrl(path: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(path),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Posts or replies; the server decides what happens to it.
      *
      * # Errors
      * `InvalidPost`, `Rejected`, the online errors.
      */
-open func post(spaceId: String, parentId: String?, body: String)throws  -> PostOutcome  {
+open func post(spaceId: String, parentId: String?, body: String, mediaPath: String?)throws  -> PostOutcome  {
     return try  FfiConverterTypePostOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_post(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(spaceId),
         FfiConverterOptionString.lower(parentId),
-        FfiConverterString.lower(body),uniffiCallStatus
+        FfiConverterString.lower(body),
+        FfiConverterOptionString.lower(mediaPath),uniffiCallStatus
     )
 })
 }
@@ -1869,6 +2153,23 @@ open func removeGuideLine(id: String)throws   {try rustCallWithError(FfiConverte
 }
     
     /**
+     * Reports a note.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+open func reportNote(messageId: String, reason: String, note: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_report_note(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterString.lower(reason),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Reports a post.
      *
      * # Errors
@@ -1901,6 +2202,41 @@ open func requestCode(email: String)throws   {try rustCallWithError(FfiConverter
 }
     
     /**
+     * Asks to write to a post's author.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`), the online errors.
+     */
+open func requestNote(postId: String, body: String, mediaPath: String?)throws  -> NoteRequestOutcome  {
+    return try  FfiConverterTypeNoteRequestOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_request_note(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(postId),
+        FfiConverterString.lower(body),
+        FfiConverterOptionString.lower(mediaPath),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Accepts a request (the new thread's id) or lets it go.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func respondNote(requestId: String, accept: Bool)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_respond_note(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(requestId),
+        FfiConverterBool.lower(accept),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -1930,6 +2266,41 @@ open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?)t
         FfiConverterOptionUInt8.lower(mood),
         FfiConverterOptionUInt8.lower(energy),
         FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Published posts in a room containing the words (two characters or more).
+     *
+     * # Errors
+     * The online errors.
+     */
+open func searchRoom(spaceId: String, query: String)throws  -> [CommunityPost]  {
+    return try  FfiConverterSequenceTypeCommunityPost.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(spaceId),
+        FfiConverterString.lower(query),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends a note; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, `Rejected`, the online errors.
+     */
+open func sendNote(threadId: String, body: String, mediaPath: String?)throws  -> PostOutcome  {
+    return try  FfiConverterTypePostOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(body),
+        FfiConverterOptionString.lower(mediaPath),uniffiCallStatus
     )
 })
 }
@@ -2031,6 +2402,22 @@ open func setSpaceJoined(spaceId: String, joined: Bool)throws   {try rustCallWit
         FfiConverterBool.lower(joined),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Shares a check-in's note to the public square; the server decides it.
+     *
+     * # Errors
+     * `InvalidPost`, the online errors.
+     */
+open func shareToSquare(note: String)throws  -> PostOutcome  {
+    return try  FfiConverterTypePostOutcome_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(note),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -2159,6 +2546,37 @@ open func threads(spaceId: String, before: String?)throws  -> [CommunityPost]  {
 }
     
     /**
+     * Unblocks someone, by the inbox's key.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func unblock(key: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Uploads a photo the member picked (re-encoded, no metadata); its path.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`), the online errors.
+     */
+open func uploadPhoto(bytes: Data)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Signs in with the emailed code.
      *
      * # Errors
@@ -2217,6 +2635,219 @@ public func FfiConverterTypeDutivaCore_lift(_ handle: UInt64) throws -> DutivaCo
 #endif
 public func FfiConverterTypeDutivaCore_lower(_ value: DutivaCore) -> UInt64 {
     return FfiConverterTypeDutivaCore.lower(value)
+}
+
+
+
+
+
+
+/**
+ * Receives a live watch's events, on the watch's own thread. Return false
+ * to stop; `Ended` comes last either way.
+ */
+public protocol LiveListener: AnyObject, Sendable {
+    
+    /**
+     * One event; false stops the watch.
+     */
+    func onEvent(event: LiveEvent)  -> Bool
+    
+}
+/**
+ * Receives a live watch's events, on the watch's own thread. Return false
+ * to stop; `Ended` comes last either way.
+ */
+open class LiveListenerImpl: LiveListener, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_livelistener(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_livelistener(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * One event; false stops the watch.
+     */
+open func onEvent(event: LiveEvent) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_livelistener_on_event(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeLiveEvent_lower(event),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+
+// Put the implementation in a struct so we don't pollute the top-level namespace
+fileprivate struct UniffiCallbackInterfaceLiveListener {
+
+    // Create the VTable using a series of closures.
+    // Swift automatically converts these into C callback functions.
+    //
+    // Store the vtable directly.
+    static let vtable: UniffiVTableCallbackInterfaceLiveListener = UniffiVTableCallbackInterfaceLiveListener(
+        uniffiFree: { (uniffiHandle: UInt64) -> () in
+            do {
+                try FfiConverterTypeLiveListener.handleMap.remove(handle: uniffiHandle)
+            } catch {
+                print("Uniffi callback interface LiveListener: handle missing in uniffiFree")
+            }
+        },
+        uniffiClone: { (uniffiHandle: UInt64) -> UInt64 in
+            do {
+                return try FfiConverterTypeLiveListener.handleMap.clone(handle: uniffiHandle)
+            } catch {
+                fatalError("Uniffi callback interface LiveListener: handle missing in uniffiClone")
+            }
+        },
+        onEvent: { (
+            uniffiHandle: UInt64,
+            event: RustBuffer,
+            uniffiOutReturn: UnsafeMutablePointer<Int8>,
+            uniffiCallStatus: UnsafeMutablePointer<RustCallStatus>
+        ) in
+            let makeCall = {
+                () throws -> Bool in
+                guard let uniffiObj = try? FfiConverterTypeLiveListener.handleMap.get(handle: uniffiHandle) else {
+                    throw UniffiInternalError.unexpectedStaleHandle
+                }
+                return uniffiObj.onEvent(
+                     event: try FfiConverterTypeLiveEvent_lift(event)
+                )
+            }
+
+            
+            let writeReturn = { uniffiOutReturn.pointee = FfiConverterBool.lower($0) }
+            uniffiTraitInterfaceCall(
+                callStatus: uniffiCallStatus,
+                makeCall: makeCall,
+                writeReturn: writeReturn
+            )
+        }
+    )
+
+    // Rust stores this pointer for future callback invocations, so it must live
+    // for the process lifetime (not just for the init function call).
+    //
+    // `nonisolated(unsafe)` is needed under Swift 6 strict concurrency.
+    // This is safe because the pointee is initialized once during static init
+    // and never mutated by either side of the FFI.  Its fields are C function pointers.
+    nonisolated(unsafe) static let vtablePtr: UnsafePointer<UniffiVTableCallbackInterfaceLiveListener> = {
+        let ptr = UnsafeMutablePointer<UniffiVTableCallbackInterfaceLiveListener>.allocate(capacity: 1)
+        ptr.initialize(to: vtable)
+        return UnsafePointer(ptr)
+    }()
+}
+
+private func uniffiCallbackInitLiveListener() {
+    uniffi_dutiva_uniffi_fn_init_callback_vtable_livelistener(UniffiCallbackInterfaceLiveListener.vtablePtr)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLiveListener: FfiConverter {
+    fileprivate static let handleMap = UniffiHandleMap<LiveListener>()
+
+    typealias FfiType = UInt64
+    typealias SwiftType = LiveListener
+
+    public static func lift(_ handle: UInt64) throws -> LiveListener {
+        if ((handle & 1) == 0) {
+            // Rust-generated handle, construct a new class that uses the handle to implement the
+            // interface
+            return LiveListenerImpl(unsafeFromHandle: handle)
+        } else {
+            // Swift-generated handle, get the object from the handle map
+            return try handleMap.remove(handle: handle)
+        }
+    }
+
+    public static func lower(_ value: LiveListener) -> UInt64 {
+         if let rustImpl = value as? LiveListenerImpl {
+             // Rust-implemented object.  Clone the handle and return it
+            return rustImpl.uniffiCloneHandle()
+         } else {
+            // Swift object, generate a new vtable handle and return that.
+            return handleMap.insert(obj: value)
+         }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LiveListener {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: LiveListener, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLiveListener_lift(_ handle: UInt64) throws -> LiveListener {
+    return try FfiConverterTypeLiveListener.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLiveListener_lower(_ value: LiveListener) -> UInt64 {
+    return FfiConverterTypeLiveListener.lower(value)
 }
 
 
@@ -2524,6 +3155,63 @@ public func FfiConverterTypeAccount_lower(_ value: Account) -> RustBuffer {
 
 
 /**
+ * Someone the member blocked; `key` is what unblocking takes.
+ */
+public struct BlockedMember: Equatable, Hashable {
+    public var key: String
+    public var handle: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(key: String, handle: String?) {
+        self.key = key
+        self.handle = handle
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension BlockedMember: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeBlockedMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> BlockedMember {
+        return
+            try BlockedMember(
+                key: FfiConverterString.read(from: &buf), 
+                handle: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: BlockedMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterOptionString.write(value.handle, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBlockedMember_lift(_ buf: RustBuffer) throws -> BlockedMember {
+    return try FfiConverterTypeBlockedMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeBlockedMember_lower(_ value: BlockedMember) -> RustBuffer {
+    return FfiConverterTypeBlockedMember.lower(value)
+}
+
+
+/**
  * Cash in one currency across every account. Currencies never mix.
  */
 public struct CashTotal: Equatable, Hashable {
@@ -2787,10 +3475,17 @@ public struct CommunityPost: Equatable, Hashable {
     public var createdAt: String
     public var publishedAt: String?
     public var editedAt: String?
+    /**
+     * A photo with it (`photo_url` shows it).
+     */
+    public var mediaPath: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, spaceId: String, parentId: String?, handleText: String, body: String, status: String, statusReason: String?, isBot: Bool, isPrompt: Bool, pinned: Bool, mine: Bool, createdAt: String, publishedAt: String?, editedAt: String?) {
+    public init(id: String, spaceId: String, parentId: String?, handleText: String, body: String, status: String, statusReason: String?, isBot: Bool, isPrompt: Bool, pinned: Bool, mine: Bool, createdAt: String, publishedAt: String?, editedAt: String?, 
+        /**
+         * A photo with it (`photo_url` shows it).
+         */mediaPath: String?) {
         self.id = id
         self.spaceId = spaceId
         self.parentId = parentId
@@ -2805,6 +3500,7 @@ public struct CommunityPost: Equatable, Hashable {
         self.createdAt = createdAt
         self.publishedAt = publishedAt
         self.editedAt = editedAt
+        self.mediaPath = mediaPath
     }
 
     
@@ -2836,7 +3532,8 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
                 mine: FfiConverterBool.read(from: &buf), 
                 createdAt: FfiConverterString.read(from: &buf), 
                 publishedAt: FfiConverterOptionString.read(from: &buf), 
-                editedAt: FfiConverterOptionString.read(from: &buf)
+                editedAt: FfiConverterOptionString.read(from: &buf), 
+                mediaPath: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -2855,6 +3552,7 @@ public struct FfiConverterTypeCommunityPost: FfiConverterRustBuffer {
         FfiConverterString.write(value.createdAt, into: &buf)
         FfiConverterOptionString.write(value.publishedAt, into: &buf)
         FfiConverterOptionString.write(value.editedAt, into: &buf)
+        FfiConverterOptionString.write(value.mediaPath, into: &buf)
     }
 }
 
@@ -3597,6 +4295,303 @@ public func FfiConverterTypeGuideLine_lower(_ value: GuideLine) -> RustBuffer {
 
 
 /**
+ * A source a Knowledge Centre topic is written from.
+ */
+public struct KnowledgeSource: Equatable, Hashable {
+    public var title: String
+    public var author: String?
+    public var publisher: String?
+    public var url: String?
+    public var lang: String?
+    public var usedForEn: String
+    public var usedForFr: String
+    public var publishedEn: String?
+    public var publishedFr: String?
+    public var jurisdictionEn: String?
+    public var jurisdictionFr: String?
+    public var limitsEn: String?
+    public var limitsFr: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(title: String, author: String?, publisher: String?, url: String?, lang: String?, usedForEn: String, usedForFr: String, publishedEn: String?, publishedFr: String?, jurisdictionEn: String?, jurisdictionFr: String?, limitsEn: String?, limitsFr: String?) {
+        self.title = title
+        self.author = author
+        self.publisher = publisher
+        self.url = url
+        self.lang = lang
+        self.usedForEn = usedForEn
+        self.usedForFr = usedForFr
+        self.publishedEn = publishedEn
+        self.publishedFr = publishedFr
+        self.jurisdictionEn = jurisdictionEn
+        self.jurisdictionFr = jurisdictionFr
+        self.limitsEn = limitsEn
+        self.limitsFr = limitsFr
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension KnowledgeSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeKnowledgeSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> KnowledgeSource {
+        return
+            try KnowledgeSource(
+                title: FfiConverterString.read(from: &buf), 
+                author: FfiConverterOptionString.read(from: &buf), 
+                publisher: FfiConverterOptionString.read(from: &buf), 
+                url: FfiConverterOptionString.read(from: &buf), 
+                lang: FfiConverterOptionString.read(from: &buf), 
+                usedForEn: FfiConverterString.read(from: &buf), 
+                usedForFr: FfiConverterString.read(from: &buf), 
+                publishedEn: FfiConverterOptionString.read(from: &buf), 
+                publishedFr: FfiConverterOptionString.read(from: &buf), 
+                jurisdictionEn: FfiConverterOptionString.read(from: &buf), 
+                jurisdictionFr: FfiConverterOptionString.read(from: &buf), 
+                limitsEn: FfiConverterOptionString.read(from: &buf), 
+                limitsFr: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: KnowledgeSource, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.author, into: &buf)
+        FfiConverterOptionString.write(value.publisher, into: &buf)
+        FfiConverterOptionString.write(value.url, into: &buf)
+        FfiConverterOptionString.write(value.lang, into: &buf)
+        FfiConverterString.write(value.usedForEn, into: &buf)
+        FfiConverterString.write(value.usedForFr, into: &buf)
+        FfiConverterOptionString.write(value.publishedEn, into: &buf)
+        FfiConverterOptionString.write(value.publishedFr, into: &buf)
+        FfiConverterOptionString.write(value.jurisdictionEn, into: &buf)
+        FfiConverterOptionString.write(value.jurisdictionFr, into: &buf)
+        FfiConverterOptionString.write(value.limitsEn, into: &buf)
+        FfiConverterOptionString.write(value.limitsFr, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKnowledgeSource_lift(_ buf: RustBuffer) throws -> KnowledgeSource {
+    return try FfiConverterTypeKnowledgeSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKnowledgeSource_lower(_ value: KnowledgeSource) -> RustBuffer {
+    return FfiConverterTypeKnowledgeSource.lower(value)
+}
+
+
+/**
+ * A Knowledge Centre topic.
+ */
+public struct KnowledgeTopic: Equatable, Hashable {
+    public var slug: String
+    public var area: String
+    public var titleEn: String
+    public var titleFr: String
+    public var summaryEn: String
+    public var summaryFr: String
+    public var bodyEn: String
+    public var bodyFr: String
+    public var surenessEn: String
+    public var surenessFr: String
+    public var differencesEn: String?
+    public var differencesFr: String?
+    public var readSlug: String?
+    public var draft: Bool
+    public var sources: [KnowledgeSource]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(slug: String, area: String, titleEn: String, titleFr: String, summaryEn: String, summaryFr: String, bodyEn: String, bodyFr: String, surenessEn: String, surenessFr: String, differencesEn: String?, differencesFr: String?, readSlug: String?, draft: Bool, sources: [KnowledgeSource]) {
+        self.slug = slug
+        self.area = area
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.summaryEn = summaryEn
+        self.summaryFr = summaryFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.surenessEn = surenessEn
+        self.surenessFr = surenessFr
+        self.differencesEn = differencesEn
+        self.differencesFr = differencesFr
+        self.readSlug = readSlug
+        self.draft = draft
+        self.sources = sources
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension KnowledgeTopic: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeKnowledgeTopic: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> KnowledgeTopic {
+        return
+            try KnowledgeTopic(
+                slug: FfiConverterString.read(from: &buf), 
+                area: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                summaryEn: FfiConverterString.read(from: &buf), 
+                summaryFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf), 
+                surenessEn: FfiConverterString.read(from: &buf), 
+                surenessFr: FfiConverterString.read(from: &buf), 
+                differencesEn: FfiConverterOptionString.read(from: &buf), 
+                differencesFr: FfiConverterOptionString.read(from: &buf), 
+                readSlug: FfiConverterOptionString.read(from: &buf), 
+                draft: FfiConverterBool.read(from: &buf), 
+                sources: FfiConverterSequenceTypeKnowledgeSource.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: KnowledgeTopic, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.area, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.summaryEn, into: &buf)
+        FfiConverterString.write(value.summaryFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.surenessEn, into: &buf)
+        FfiConverterString.write(value.surenessFr, into: &buf)
+        FfiConverterOptionString.write(value.differencesEn, into: &buf)
+        FfiConverterOptionString.write(value.differencesFr, into: &buf)
+        FfiConverterOptionString.write(value.readSlug, into: &buf)
+        FfiConverterBool.write(value.draft, into: &buf)
+        FfiConverterSequenceTypeKnowledgeSource.write(value.sources, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKnowledgeTopic_lift(_ buf: RustBuffer) throws -> KnowledgeTopic {
+    return try FfiConverterTypeKnowledgeTopic.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeKnowledgeTopic_lower(_ value: KnowledgeTopic) -> RustBuffer {
+    return FfiConverterTypeKnowledgeTopic.lower(value)
+}
+
+
+/**
+ * One read on the library's shelf.
+ */
+public struct LibraryRead: Equatable, Hashable {
+    public var slug: String
+    public var title: String
+    public var body: String
+    public var sourceLabel: String?
+    public var sourceUrl: String?
+    public var theme: String?
+    public var exerciseSlug: String?
+    /**
+     * Reading time (200 words a minute, at least one).
+     */
+    public var minutes: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(slug: String, title: String, body: String, sourceLabel: String?, sourceUrl: String?, theme: String?, exerciseSlug: String?, 
+        /**
+         * Reading time (200 words a minute, at least one).
+         */minutes: UInt32) {
+        self.slug = slug
+        self.title = title
+        self.body = body
+        self.sourceLabel = sourceLabel
+        self.sourceUrl = sourceUrl
+        self.theme = theme
+        self.exerciseSlug = exerciseSlug
+        self.minutes = minutes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LibraryRead: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLibraryRead: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LibraryRead {
+        return
+            try LibraryRead(
+                slug: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                sourceLabel: FfiConverterOptionString.read(from: &buf), 
+                sourceUrl: FfiConverterOptionString.read(from: &buf), 
+                theme: FfiConverterOptionString.read(from: &buf), 
+                exerciseSlug: FfiConverterOptionString.read(from: &buf), 
+                minutes: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LibraryRead, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterOptionString.write(value.sourceLabel, into: &buf)
+        FfiConverterOptionString.write(value.sourceUrl, into: &buf)
+        FfiConverterOptionString.write(value.theme, into: &buf)
+        FfiConverterOptionString.write(value.exerciseSlug, into: &buf)
+        FfiConverterUInt32.write(value.minutes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryRead_lift(_ buf: RustBuffer) throws -> LibraryRead {
+    return try FfiConverterTypeLibraryRead.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLibraryRead_lower(_ value: LibraryRead) -> RustBuffer {
+    return FfiConverterTypeLibraryRead.lower(value)
+}
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 public struct Memory: Equatable, Hashable {
@@ -4148,6 +5143,417 @@ public func FfiConverterTypeNewMemory_lower(_ value: NewMemory) -> RustBuffer {
 
 
 /**
+ * One note in a thread.
+ */
+public struct NoteMessage: Equatable, Hashable {
+    public var id: String
+    public var handleText: String
+    public var body: String
+    public var status: String
+    public var statusReason: String?
+    public var mine: Bool
+    public var createdAt: String
+    public var mediaPath: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, handleText: String, body: String, status: String, statusReason: String?, mine: Bool, createdAt: String, mediaPath: String?) {
+        self.id = id
+        self.handleText = handleText
+        self.body = body
+        self.status = status
+        self.statusReason = statusReason
+        self.mine = mine
+        self.createdAt = createdAt
+        self.mediaPath = mediaPath
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoteMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoteMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoteMessage {
+        return
+            try NoteMessage(
+                id: FfiConverterString.read(from: &buf), 
+                handleText: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                statusReason: FfiConverterOptionString.read(from: &buf), 
+                mine: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                mediaPath: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoteMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.handleText, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.statusReason, into: &buf)
+        FfiConverterBool.write(value.mine, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.mediaPath, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteMessage_lift(_ buf: RustBuffer) throws -> NoteMessage {
+    return try FfiConverterTypeNoteMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteMessage_lower(_ value: NoteMessage) -> RustBuffer {
+    return FfiConverterTypeNoteMessage.lower(value)
+}
+
+
+/**
+ * A request to write (incoming pending, or the member's own refused or
+ * expired one).
+ */
+public struct NoteRequest: Equatable, Hashable {
+    public var id: String
+    public var senderHandle: String
+    public var body: String
+    public var status: String
+    public var createdAt: String
+    public var mediaPath: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, senderHandle: String, body: String, status: String, createdAt: String, mediaPath: String?) {
+        self.id = id
+        self.senderHandle = senderHandle
+        self.body = body
+        self.status = status
+        self.createdAt = createdAt
+        self.mediaPath = mediaPath
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoteRequest: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoteRequest: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoteRequest {
+        return
+            try NoteRequest(
+                id: FfiConverterString.read(from: &buf), 
+                senderHandle: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                mediaPath: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoteRequest, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.senderHandle, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterOptionString.write(value.mediaPath, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteRequest_lift(_ buf: RustBuffer) throws -> NoteRequest {
+    return try FfiConverterTypeNoteRequest.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteRequest_lower(_ value: NoteRequest) -> RustBuffer {
+    return FfiConverterTypeNoteRequest.lower(value)
+}
+
+
+/**
+ * What the server said about a request to write.
+ */
+public struct NoteRequestOutcome: Equatable, Hashable {
+    public var status: String
+    public var reason: String?
+    public var crisis: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(status: String, reason: String?, crisis: Bool) {
+        self.status = status
+        self.reason = reason
+        self.crisis = crisis
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoteRequestOutcome: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoteRequestOutcome: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoteRequestOutcome {
+        return
+            try NoteRequestOutcome(
+                status: FfiConverterString.read(from: &buf), 
+                reason: FfiConverterOptionString.read(from: &buf), 
+                crisis: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoteRequestOutcome, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.reason, into: &buf)
+        FfiConverterBool.write(value.crisis, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteRequestOutcome_lift(_ buf: RustBuffer) throws -> NoteRequestOutcome {
+    return try FfiConverterTypeNoteRequestOutcome.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteRequestOutcome_lower(_ value: NoteRequestOutcome) -> RustBuffer {
+    return FfiConverterTypeNoteRequestOutcome.lower(value)
+}
+
+
+/**
+ * A conversation in the inbox.
+ */
+public struct NoteThread: Equatable, Hashable {
+    public var id: String
+    public var otherHandle: String
+    public var lastAt: String?
+    public var lastFromThem: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, otherHandle: String, lastAt: String?, lastFromThem: Bool) {
+        self.id = id
+        self.otherHandle = otherHandle
+        self.lastAt = lastAt
+        self.lastFromThem = lastFromThem
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoteThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoteThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoteThread {
+        return
+            try NoteThread(
+                id: FfiConverterString.read(from: &buf), 
+                otherHandle: FfiConverterString.read(from: &buf), 
+                lastAt: FfiConverterOptionString.read(from: &buf), 
+                lastFromThem: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoteThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.otherHandle, into: &buf)
+        FfiConverterOptionString.write(value.lastAt, into: &buf)
+        FfiConverterBool.write(value.lastFromThem, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteThread_lift(_ buf: RustBuffer) throws -> NoteThread {
+    return try FfiConverterTypeNoteThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteThread_lower(_ value: NoteThread) -> RustBuffer {
+    return FfiConverterTypeNoteThread.lower(value)
+}
+
+
+/**
+ * A thread opened.
+ */
+public struct NoteThreadView: Equatable, Hashable {
+    public var otherHandle: String
+    public var blocked: Bool
+    public var messages: [NoteMessage]
+    public var hasMore: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(otherHandle: String, blocked: Bool, messages: [NoteMessage], hasMore: Bool) {
+        self.otherHandle = otherHandle
+        self.blocked = blocked
+        self.messages = messages
+        self.hasMore = hasMore
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NoteThreadView: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNoteThreadView: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NoteThreadView {
+        return
+            try NoteThreadView(
+                otherHandle: FfiConverterString.read(from: &buf), 
+                blocked: FfiConverterBool.read(from: &buf), 
+                messages: FfiConverterSequenceTypeNoteMessage.read(from: &buf), 
+                hasMore: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NoteThreadView, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.otherHandle, into: &buf)
+        FfiConverterBool.write(value.blocked, into: &buf)
+        FfiConverterSequenceTypeNoteMessage.write(value.messages, into: &buf)
+        FfiConverterBool.write(value.hasMore, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteThreadView_lift(_ buf: RustBuffer) throws -> NoteThreadView {
+    return try FfiConverterTypeNoteThreadView.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNoteThreadView_lower(_ value: NoteThreadView) -> RustBuffer {
+    return FfiConverterTypeNoteThreadView.lower(value)
+}
+
+
+/**
+ * The notes inbox.
+ */
+public struct NotesInbox: Equatable, Hashable {
+    public var incoming: [NoteRequest]
+    public var sent: [NoteRequest]
+    public var threads: [NoteThread]
+    public var blocked: [BlockedMember]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(incoming: [NoteRequest], sent: [NoteRequest], threads: [NoteThread], blocked: [BlockedMember]) {
+        self.incoming = incoming
+        self.sent = sent
+        self.threads = threads
+        self.blocked = blocked
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension NotesInbox: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeNotesInbox: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> NotesInbox {
+        return
+            try NotesInbox(
+                incoming: FfiConverterSequenceTypeNoteRequest.read(from: &buf), 
+                sent: FfiConverterSequenceTypeNoteRequest.read(from: &buf), 
+                threads: FfiConverterSequenceTypeNoteThread.read(from: &buf), 
+                blocked: FfiConverterSequenceTypeBlockedMember.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: NotesInbox, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeNoteRequest.write(value.incoming, into: &buf)
+        FfiConverterSequenceTypeNoteRequest.write(value.sent, into: &buf)
+        FfiConverterSequenceTypeNoteThread.write(value.threads, into: &buf)
+        FfiConverterSequenceTypeBlockedMember.write(value.blocked, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNotesInbox_lift(_ buf: RustBuffer) throws -> NotesInbox {
+    return try FfiConverterTypeNotesInbox.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeNotesInbox_lower(_ value: NotesInbox) -> RustBuffer {
+    return FfiConverterTypeNotesInbox.lower(value)
+}
+
+
+/**
  * The member on a path (`active` or `finished`).
  */
 public struct PathEnrollment: Equatable, Hashable {
@@ -4605,6 +6011,11 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case InvalidPost
     /**
+     * A photo refused before it leaves the device (`type` or `size`).
+     */
+    case InvalidPhoto(code: String
+    )
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -4671,16 +6082,19 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 9: return .InvalidGuide
         case 10: return .InvalidPractice
         case 11: return .InvalidPost
-        case 12: return .StoreLocked
-        case 13: return .SignedOut
-        case 14: return .Offline
-        case 15: return .Rejected(
+        case 12: return .InvalidPhoto(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 16: return .Server(
+        case 13: return .StoreLocked
+        case 14: return .SignedOut
+        case 15: return .Offline
+        case 16: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 17: return .Store(
+        case 17: return .Server(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 18: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -4739,30 +6153,35 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(11))
         
         
-        case .StoreLocked:
+        case let .InvalidPhoto(code):
             writeInt(&buf, Int32(12))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(13))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(14))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(15))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(13))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(15))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(17))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .Store(code):
+            writeInt(&buf, Int32(18))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -4783,6 +6202,82 @@ public func FfiConverterTypeDutivaError_lift(_ buf: RustBuffer) throws -> Dutiva
 public func FfiConverterTypeDutivaError_lower(_ value: DutivaError) -> RustBuffer {
     return FfiConverterTypeDutivaError.lower(value)
 }
+
+
+/**
+ * What a live watch reports.
+ */
+
+public enum LiveEvent: Equatable, Hashable {
+    
+    case live
+    case changed
+    case ended
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension LiveEvent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLiveEvent: FfiConverterRustBuffer {
+    typealias SwiftType = LiveEvent
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LiveEvent {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .live
+        
+        case 2: return .changed
+        
+        case 3: return .ended
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: LiveEvent, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .live:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .changed:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .ended:
+            writeInt(&buf, Int32(3))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLiveEvent_lift(_ buf: RustBuffer) throws -> LiveEvent {
+    return try FfiConverterTypeLiveEvent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLiveEvent_lower(_ value: LiveEvent) -> RustBuffer {
+    return FfiConverterTypeLiveEvent.lower(value)
+}
+
 
 
 /**
@@ -5074,6 +6569,31 @@ fileprivate struct FfiConverterSequenceTypeAccount: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeBlockedMember: FfiConverterRustBuffer {
+    typealias SwiftType = [BlockedMember]
+
+    public static func write(_ value: [BlockedMember], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeBlockedMember.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [BlockedMember] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [BlockedMember]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeBlockedMember.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer {
     typealias SwiftType = [CashTotal]
 
@@ -5299,6 +6819,81 @@ fileprivate struct FfiConverterSequenceTypeGuideLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeKnowledgeSource: FfiConverterRustBuffer {
+    typealias SwiftType = [KnowledgeSource]
+
+    public static func write(_ value: [KnowledgeSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeKnowledgeSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [KnowledgeSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [KnowledgeSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeKnowledgeSource.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeKnowledgeTopic: FfiConverterRustBuffer {
+    typealias SwiftType = [KnowledgeTopic]
+
+    public static func write(_ value: [KnowledgeTopic], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeKnowledgeTopic.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [KnowledgeTopic] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [KnowledgeTopic]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeKnowledgeTopic.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeLibraryRead: FfiConverterRustBuffer {
+    typealias SwiftType = [LibraryRead]
+
+    public static func write(_ value: [LibraryRead], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLibraryRead.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LibraryRead] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LibraryRead]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLibraryRead.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
     typealias SwiftType = [Memory]
 
@@ -5366,6 +6961,81 @@ fileprivate struct FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer 
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMiraProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeNoteMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [NoteMessage]
+
+    public static func write(_ value: [NoteMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNoteMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NoteMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NoteMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNoteMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeNoteRequest: FfiConverterRustBuffer {
+    typealias SwiftType = [NoteRequest]
+
+    public static func write(_ value: [NoteRequest], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNoteRequest.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NoteRequest] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NoteRequest]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNoteRequest.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer {
+    typealias SwiftType = [NoteThread]
+
+    public static func write(_ value: [NoteThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeNoteThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [NoteThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [NoteThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeNoteThread.read(from: &buf))
         }
         return seq
     }
@@ -5475,7 +7145,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() != 25129) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_appeal() != 19395) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_assistant_context() != 43152) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread() != 21410) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() != 32629) {
@@ -5514,6 +7190,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() != 53858) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_post() != 20139) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_entries() != 20055) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -5541,10 +7220,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal() != 12503) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics() != 6010) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_last_sync_at() != 44701) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_leave_path() != 35011) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_library_reads() != 29861) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() != 41526) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() != 41041) {
@@ -5568,10 +7256,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread() != 7852) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() != 12234) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() != 13149) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_paths() != 19773) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 40773) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url() != 64682) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 45658) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() != 59576) {
@@ -5586,16 +7283,31 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() != 64125) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note() != 30046) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_report_post() != 6775) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code() != 8844) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_request_note() != 30974) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note() != 27244) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 4669) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() != 35767) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() != 52527) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() != 9741) {
@@ -5614,6 +7326,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() != 32708) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
@@ -5640,7 +7355,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() != 53248) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() != 57738) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo() != 27443) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() != 62943) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() != 11342) {
@@ -5659,6 +7383,7 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
 
+    uniffiCallbackInitLiveListener()
     uniffiCallbackInitMiraListener()
     return InitializationResult.ok
 }()

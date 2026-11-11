@@ -221,6 +221,13 @@ in the encrypted book. They hold nothing personal, and they must apply
 before the book opens and after sign-out. Values the app does not
 understand fall back to the system's.
 
+## The app lock
+
+In You, where the device supports it, the same lock as Wellness's
+(`app_lock.dart`, Face ID, fingerprint or passcode through `local_auth`):
+asked on launch and whenever the app returns from the background. The
+app also syncs every 15 minutes while open.
+
 ## Failures into words
 
 `failureMessage` maps each `FailureKind` to one sentence:

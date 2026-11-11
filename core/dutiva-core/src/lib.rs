@@ -26,10 +26,18 @@ pub mod store;
 pub mod api;
 #[cfg(feature = "community")]
 pub mod community;
+#[cfg(feature = "practice")]
+pub mod library;
+#[cfg(feature = "live")]
+pub mod live;
+#[cfg(feature = "photo")]
+pub mod media;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub mod memory;
 #[cfg(feature = "mira")]
 pub mod mira;
+#[cfg(feature = "community")]
+pub mod notes;
 #[cfg(feature = "practice")]
 pub mod practice;
 #[cfg(feature = "preview")]

@@ -27,6 +27,8 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | Wellness: live updates (`live.rs`: the Realtime channel for a room, a conversation and the member's notes, the 45 s poll kept while it is down), editing a post and appeals (posts, notes, note requests), reporting a note, the library's pick for the time of day and the Knowledge Centre (areas, topics with how sure they are, where sources differ, their sources). Both apps: an opt-in sync while closed on Android (WorkManager, hourly, on a network), unverified on a device. 107 core tests, Kotlin 12 and Swift 12, 56 Wellness app tests. |
+| 2026-11-11 | Wellness: room search, a room refreshing every 45 s while open, the 9-8-8 dial button on the support card, sharing a check-in to the square (opt-in each time), private notes (`notes.rs`: inbox, requests, threads, blocks, reports), photos (`media.rs`: re-encoded on the device, uploaded to the private bucket, reviewed first), and the library (`library.rs`: themes, reads with their sources, paired exercises, the pause row). Both apps: the app lock (Face ID, fingerprint or passcode, `local_auth`) and a sync every 15 minutes while open. 99 core tests; 50 Wellness and 36 Invest app tests. |
 | 2026-11-11 | Wellness: Mira's greeting on Today, the pauses (breathe, ground, soften; never stored), guided practices and paths (`practice.rs`: runs and their reflections, one path at a time, finished when the last step is checked), and the community (`community.rs`: rooms, threads and replies under handles, every post through `community-submit` with the server's verdict, a crisis hold met with support, reports). A Community tab. 93 core tests, Kotlin and Swift 11 each, 40 Wellness app tests. |
 | 2026-11-11 | Mira's conversation and the field guide, in Wellness. Mira: `mira.rs` (the `mira-chat` stream read as server-sent events, a failed turn taken back, proposals kept only on the member's word), a Mira tab, "Tell Mira instead" and "Build my guide with Mira". The field guide: `guide.rs` and store migration 4 (nine sections, the core's kinds per section, the hard-day card never shared or written by Mira, archive on remove, "Still true?" at 120 days), the day's mode on the check-in on its own queue, the hard-day card on Today, Mira's guide lines. 84 core tests, Kotlin and Swift 10 each, 31 Wellness app tests. |
 | 2026-11-11 | Wellness's check-in on Today: `checkin.rs` in the core (one per day, the web's rules, saves queued by revision, a PostgREST upsert on `portal_checkins` and the 14 newest days pulled; store migration 3), `save_checkin`, `checkin` and `recent_checkins` in both bindings, and the web's card in its words (`WellnessToday`); a sync sends check-ins before memories. 66 core tests, Kotlin and Swift 8 each, 20 Wellness app tests. |
@@ -44,9 +46,9 @@ section records the measurements. This page says where each one stands.
 
 1. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
    Wellness have them; Dutiva Web needs its repository checked out here.
-2. **The Wellness app's next pieces:** the community's private notes,
-   photos, search and live updates; the library; the 9-8-8 dial button;
-   sharing a check-in to the square, in the web's words.
+2. **Wellness on a device:** live updates against Wellness's Realtime,
+   the app lock, and the Android sync while closed, each checked on a
+   phone or emulator; iOS's BGTaskScheduler wiring with a Mac.
 
 ## Waiting on something
 
@@ -65,9 +67,11 @@ section records the measurements. This page says where each one stands.
 
 - **Sync covers the cash ledger only.** The general row-level
   replication in ADR-0001 is not built ([Sync](Sync.md#not-built-yet)).
-- **No background sync.** The app syncs on start, after recording, on
-  returning to the foreground, and on request.
-- **No app lock** (Face ID, fingerprint) yet.
+- **Background sync is Android-only and unverified.** The apps sync on
+  start, after a change, on returning to the foreground, every 15 minutes
+  while open, and on request; on Android the member may also turn on an
+  hourly sync while closed, not yet run on a device. iOS has none yet
+  ([Sync](Sync.md#not-built-yet)).
 - **Native-only French is self-authored** and needs review before
   release; ported strings carry the web's authored French
   ([Internationalization](Internationalization.md)).

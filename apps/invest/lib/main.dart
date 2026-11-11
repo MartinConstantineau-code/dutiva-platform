@@ -1,4 +1,8 @@
 import 'dart:async';
+
+import 'app_lock.dart';
+import 'background_sync.dart';
+
 import 'dart:math';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -42,17 +46,28 @@ Future<void> main() async {
   final store = SharedPreferencesAsync();
   String? theme;
   String? language;
+  String? lock;
+  String? background;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
+    lock = await store.getString(lockKey);
+    background = await store.getString(backgroundKey);
   } on Object catch (e) {
     debugPrint('invest: preferences unavailable: ${e.runtimeType}');
   }
   final prefs = Prefs.fromStored(
     theme: theme,
     language: language,
+    lock: lock == 'on',
+    background: background == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
+  try {
+    await initBackgroundSync();
+  } on Object catch (e) {
+    debugPrint('invest: background sync unavailable: ${e.runtimeType}');
+  }
   runApp(InvestApp(boot: _boot(), prefs: prefs));
 }
 
@@ -93,7 +108,10 @@ class _NotConfigured implements Exception {
 }
 
 class InvestApp extends StatelessWidget {
-  const InvestApp({super.key, required this.boot, required this.prefs});
+  const InvestApp({super.key, required this.boot, required this.prefs, this.unlock = deviceUnlock});
+
+  /// How the app lock asks the device (a fake in tests).
+  final Unlocker unlock;
   final Future<Book> boot;
   final Prefs prefs;
 
@@ -131,7 +149,7 @@ class InvestApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(book: snap.data!);
+          return _Root(book: snap.data!, unlock: unlock);
         },
       ),
     );
@@ -141,7 +159,8 @@ class InvestApp extends StatelessWidget {
 /// Signed in → ledger; signed out → sign-in. Syncs when the app returns
 /// to the foreground.
 class _Root extends StatefulWidget {
-  const _Root({required this.book});
+  const _Root({required this.book, required this.unlock});
+  final Unlocker unlock;
   final Book book;
 
   @override
@@ -155,11 +174,19 @@ class _RootState extends State<_Root> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.book.sync()));
+    // While the app is open it also syncs every 15 minutes; on start, after
+    // a change and on return it already does.
+    _every = Timer.periodic(syncEvery, (_) => unawaited(widget.book.sync()));
   }
+
+  /// How often an open app syncs on its own.
+  static const syncEvery = Duration(minutes: 15);
+  late final Timer _every;
 
   @override
   void dispose() {
     _lifecycle.dispose();
+    _every.cancel();
     super.dispose();
   }
 
@@ -167,8 +194,19 @@ class _RootState extends State<_Root> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.book,
-      builder: (context, _) =>
-          widget.book.signedIn ? HomeShell(book: widget.book) : SignInScreen(book: widget.book),
+      builder: (context, _) {
+        final prefs = PrefsScope.of(context);
+        return AppLock(
+          enabled: prefs.lock && widget.book.signedIn,
+          title: context.t(S.locked),
+          unlockLabel: context.t(S.unlock),
+          reason: context.t(S.unlockReason),
+          unlock: widget.unlock,
+          child: widget.book.signedIn
+              ? HomeShell(book: widget.book)
+              : SignInScreen(book: widget.book),
+        );
+      },
     );
   }
 }

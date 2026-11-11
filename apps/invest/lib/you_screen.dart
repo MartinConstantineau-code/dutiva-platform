@@ -75,6 +75,8 @@ class YouScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: Space.xl),
                     PreferenceControls(prefs: prefs),
+                    if (!book.preview) LockSwitch(prefs: prefs),
+                    if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
                     if (!book.preview) ...[
                       const SizedBox(height: Space.xl),
                       Text(context.t(S.account), style: TextStyle(color: t.text2)),

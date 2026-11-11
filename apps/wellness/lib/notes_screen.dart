@@ -1,0 +1,624 @@
+// Private notes (the web's NotesInbox and NoteThread): one-to-one, between
+// handles, screened like everything else. Requests wait for the member's
+// answer; a decline stays private (the sender never sees "declined", only
+// their own refused or expired requests). A conversation can be blocked;
+// blocked people can be let back. A note held for crisis is met with the
+// support card.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/material.dart';
+
+import 'adaptive.dart';
+import 'community_screen.dart';
+import 'core_port.dart';
+import 'failures.dart';
+import 'live.dart';
+import 'photo.dart';
+
+class NotesScreen extends StatefulWidget {
+  const NotesScreen({super.key, required this.core, required this.onMira});
+  final CorePort core;
+  final VoidCallback onMira;
+
+  @override
+  State<NotesScreen> createState() => _NotesScreenState();
+}
+
+class _NotesScreenState extends State<NotesScreen> {
+  final _appealed = <String>{};
+  NotesInbox? _inbox;
+  Failure? _failure;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+    // Requests and notes arrive live; without the channel, every 45 s.
+    _live = LiveRefresh(
+      core: widget.core,
+      topic: 'member',
+      onChange: () {
+        if (mounted) _load();
+      },
+    );
+  }
+
+  late final LiveRefresh _live;
+
+  @override
+  void dispose() {
+    _live.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final inbox = await widget.core.notes();
+      if (mounted) setState(() => _inbox = inbox);
+    } on Failure catch (f) {
+      if (mounted) setState(() => _failure = f);
+    }
+  }
+
+  Future<void> _open(String threadId) => Navigator.of(context).push(
+    MaterialPageRoute<void>(
+      builder: (_) =>
+          NoteThreadScreen(core: widget.core, threadId: threadId, onMira: widget.onMira),
+    ),
+  );
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final inbox = _inbox;
+    Widget heading(Msg m) => Padding(
+      padding: const EdgeInsets.only(top: WellnessSpace.lg, bottom: WellnessSpace.xs),
+      child: Text(context.t(m), style: Theme.of(context).textTheme.titleMedium),
+    );
+    return Scaffold(
+      appBar: AppBar(title: Text(context.t(WellnessCommunity.notesTitle))),
+      body: SafeArea(
+        child: _failure != null
+            ? Center(child: Text(context.t(failureMessage(_failure!))))
+            : inbox == null
+            ? const Center(child: CircularProgressIndicator.adaptive())
+            : RefreshIndicator.adaptive(
+                onRefresh: _load,
+                child: ListView(
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  children: [
+                    Text(
+                      context.t(WellnessCommunity.notesSubtitle),
+                      style: TextStyle(color: t.text2, height: 1.5),
+                    ),
+                    if (inbox.incoming.isNotEmpty) ...[
+                      heading(WellnessCommunity.noteRequests),
+                      for (final r in inbox.incoming)
+                        Card(
+                          key: ValueKey('request-${r.id}'),
+                          child: Padding(
+                            padding: const EdgeInsets.all(WellnessSpace.lg),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.tf(WellnessCommunity.noteRequestLine, {
+                                    'handle': r.senderHandle,
+                                  }),
+                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                ),
+                                const SizedBox(height: WellnessSpace.xs),
+                                Text(r.body),
+                                if (r.mediaPath case final p?)
+                                  CommunityPhoto(core: widget.core, path: p),
+                                Wrap(
+                                  spacing: WellnessSpace.sm,
+                                  children: [
+                                    FilledButton(
+                                      onPressed: () async {
+                                        Feel.commit();
+                                        final thread = await widget.core.respondNote(r.id, true);
+                                        await _load();
+                                        if (thread != null) await _open(thread);
+                                      },
+                                      child: Text(context.t(WellnessCommunity.noteAccept)),
+                                    ),
+                                    TextButton(
+                                      onPressed: () async {
+                                        await widget.core.respondNote(r.id, false);
+                                        await _load();
+                                      },
+                                      child: Text(context.t(WellnessCommunity.noteIgnore)),
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                    if (inbox.sent.isNotEmpty) ...[
+                      heading(WellnessCommunity.noteSentTitle),
+                      for (final r in inbox.sent)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(context.t(WellnessCommunity.noteSentRow)),
+                          subtitle: Text(
+                            context.t(
+                              WellnessCommunity.status[r.status] ??
+                                  WellnessCommunity.status['rejected']!,
+                            ),
+                          ),
+                          trailing: !WellnessCommunity.appealable.contains(r.status)
+                              ? null
+                              : _appealed.contains(r.id)
+                              ? Text(
+                                  context.t(WellnessCommunity.appealSent),
+                                  style: TextStyle(color: t.text3),
+                                )
+                              : TextButton(
+                                  key: ValueKey('appeal-request-${r.id}'),
+                                  onPressed: () async {
+                                    try {
+                                      await widget.core.appeal('request', r.id);
+                                      Feel.commit();
+                                      setState(() => _appealed.add(r.id));
+                                    } on Failure catch (f) {
+                                      if (context.mounted) showFailure(context, f);
+                                    }
+                                  },
+                                  child: Text(context.t(WellnessCommunity.appealCta)),
+                                ),
+                        ),
+                    ],
+                    heading(WellnessCommunity.noteThreads),
+                    if (inbox.threads.isEmpty)
+                      Text(
+                        context.t(WellnessCommunity.noteThreadsEmpty),
+                        style: TextStyle(color: t.text2, height: 1.5),
+                      ),
+                    for (final th in inbox.threads)
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          key: ValueKey('thread-${th.id}'),
+                          title: Text(th.otherHandle),
+                          trailing: th.lastFromThem
+                              ? Text(
+                                  context.t(WellnessCommunity.noteNew),
+                                  style: TextStyle(color: t.accentStrong),
+                                )
+                              : null,
+                          onTap: () async {
+                            await _open(th.id);
+                            await _load();
+                          },
+                        ),
+                      ),
+                    if (inbox.blocked.isNotEmpty) ...[
+                      heading(WellnessCommunity.noteBlockedTitle),
+                      for (final b in inbox.blocked)
+                        ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          title: Text(b.handle ?? context.t(WellnessCommunity.noteBlockedAnon)),
+                          trailing: TextButton(
+                            onPressed: () async {
+                              await widget.core.unblock(b.key);
+                              await _load();
+                            },
+                            child: Text(context.t(WellnessCommunity.noteUnblock)),
+                          ),
+                        ),
+                    ],
+                  ],
+                ),
+              ),
+      ),
+    );
+  }
+}
+
+class NoteThreadScreen extends StatefulWidget {
+  const NoteThreadScreen({
+    super.key,
+    required this.core,
+    required this.threadId,
+    required this.onMira,
+  });
+  final CorePort core;
+  final String threadId;
+  final VoidCallback onMira;
+
+  @override
+  State<NoteThreadScreen> createState() => _NoteThreadScreenState();
+}
+
+class _NoteThreadScreenState extends State<NoteThreadScreen> {
+  NoteThreadView? _view;
+  final _reported = <String>{};
+  final _appealed = <String>{};
+
+  Future<void> _report(String messageId) async {
+    final reason = await showModalBottomSheet<(String, String)>(
+      context: context,
+      useRootNavigator: true,
+      isScrollControlled: true,
+      showDragHandle: true,
+      builder: (c) => const ReportSheet(),
+    );
+    if (reason == null) return;
+    try {
+      await widget.core.reportNote(messageId, reason.$1, reason.$2);
+    } on Failure {
+      // Reported or not, the web shows it as reported.
+    }
+    if (mounted) setState(() => _reported.add(messageId));
+  }
+
+  Future<void> _appeal(String messageId) async {
+    try {
+      await widget.core.appeal('note', messageId);
+      Feel.commit();
+      if (mounted) setState(() => _appealed.add(messageId));
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
+  }
+
+  final _body = TextEditingController();
+  String? _photo;
+  Msg? _problem;
+  bool _support = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _body.addListener(() => setState(() {}));
+    _load();
+    _live = LiveRefresh(
+      core: widget.core,
+      topic: 'note_thread',
+      id: widget.threadId,
+      onChange: () {
+        if (mounted) _load();
+      },
+    );
+  }
+
+  late final LiveRefresh _live;
+
+  @override
+  void dispose() {
+    _live.dispose();
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    try {
+      final v = await widget.core.noteThread(widget.threadId);
+      if (mounted) setState(() => _view = v);
+    } on Failure {
+      if (mounted) setState(() => _problem = WellnessCommunity.noteErrUnavailable);
+    }
+  }
+
+  Future<void> _send() async {
+    setState(() {
+      _busy = true;
+      _problem = null;
+    });
+    try {
+      final o = await widget.core.sendNote(widget.threadId, _body.text, mediaPath: _photo);
+      if (o.crisis) {
+        setState(() => _support = true);
+      } else if (o.status == 'rejected') {
+        setState(() => _problem = Msg(o.reason ?? '', o.reason ?? ''));
+      } else {
+        Feel.commit();
+        _body.clear();
+        _photo = null;
+      }
+      await _load();
+    } on Failure catch (f) {
+      setState(
+        () => _problem = switch (f.code) {
+          'rate_limited' => WellnessCommunity.rateLimited,
+          'muted' => WellnessCommunity.muted,
+          'suspended' => WellnessCommunity.suspended,
+          'unavailable' => WellnessCommunity.noteErrUnavailable,
+          _ => WellnessCommunity.errGeneric,
+        },
+      );
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final v = _view;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          v == null ? '' : context.tf(WellnessCommunity.noteWith, {'handle': v.otherHandle}),
+        ),
+        actions: [
+          if (v != null && !v.blocked)
+            TextButton(
+              onPressed: () async {
+                final yes = await confirm(
+                  context,
+                  title: context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle}),
+                  body: context.t(WellnessCommunity.noteBlockedDone),
+                  confirmLabel: context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle}),
+                  cancelLabel: context.t(WellnessCommon.cancel),
+                  destructive: true,
+                );
+                if (!yes) return;
+                await widget.core.blockInThread(widget.threadId);
+                await _load();
+              },
+              child: Text(context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle})),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: v == null
+            ? Center(
+                child: _problem == null
+                    ? const CircularProgressIndicator.adaptive()
+                    : Text(context.t(_problem!)),
+              )
+            : Column(
+                children: [
+                  Expanded(
+                    child: ListView(
+                      padding: const EdgeInsets.all(WellnessSpace.lg),
+                      children: [
+                        Text(
+                          context.t(WellnessCommunity.noteThreadNote),
+                          style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                        ),
+                        for (final m in v.messages)
+                          Align(
+                            alignment: m.mine
+                                ? AlignmentDirectional.centerEnd
+                                : AlignmentDirectional.centerStart,
+                            child: Container(
+                              key: ValueKey('note-${m.id}'),
+                              margin: const EdgeInsets.only(top: WellnessSpace.sm),
+                              padding: const EdgeInsets.all(WellnessSpace.md),
+                              decoration: BoxDecoration(
+                                color: m.mine ? t.accentSoft : t.surface,
+                                borderRadius: BorderRadius.circular(WellnessRadii.panel),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    m.status == 'published'
+                                        ? m.body
+                                        : context.t(
+                                            m.mine
+                                                ? WellnessCommunity.noteHiddenOwn
+                                                : WellnessCommunity.noteHidden,
+                                          ),
+                                  ),
+                                  if (m.mediaPath case final p? when m.status == 'published')
+                                    CommunityPhoto(core: widget.core, path: p),
+                                  if (m.mine && WellnessCommunity.appealable.contains(m.status))
+                                    _appealed.contains(m.id)
+                                        ? Text(
+                                            context.t(WellnessCommunity.appealSent),
+                                            style: TextStyle(
+                                              color: t.text3,
+                                              fontSize: WellnessTypeScale.label,
+                                            ),
+                                          )
+                                        : TextButton(
+                                            key: ValueKey('appeal-note-${m.id}'),
+                                            onPressed: () => _appeal(m.id),
+                                            child: Text(context.t(WellnessCommunity.appealCta)),
+                                          ),
+                                  if (!m.mine && m.status == 'published')
+                                    _reported.contains(m.id)
+                                        ? Text(
+                                            context.t(WellnessCommunity.reportAlready),
+                                            style: TextStyle(
+                                              color: t.text3,
+                                              fontSize: WellnessTypeScale.label,
+                                            ),
+                                          )
+                                        : TextButton(
+                                            key: ValueKey('report-note-${m.id}'),
+                                            onPressed: () => _report(m.id),
+                                            child: Text(context.t(WellnessCommunity.report)),
+                                          ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        if (_support)
+                          Padding(
+                            padding: const EdgeInsets.only(top: WellnessSpace.md),
+                            child: SupportCard(
+                              onMira: widget.onMira,
+                              onDismiss: () => setState(() => _support = false),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  if (!v.blocked)
+                    Padding(
+                      padding: const EdgeInsets.all(WellnessSpace.md),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (_problem case final p?)
+                            Text(context.t(p), style: TextStyle(color: t.clay)),
+                          if (_photo != null)
+                            Text(
+                              context.t(WellnessCommunity.photoReview),
+                              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                            ),
+                          Row(
+                            children: [
+                              IconButton(
+                                tooltip: context.t(
+                                  _photo == null
+                                      ? WellnessCommunity.photoAttach
+                                      : WellnessCommunity.photoRemove,
+                                ),
+                                icon: Icon(
+                                  _photo == null ? Icons.add_photo_alternate : Icons.close,
+                                ),
+                                onPressed: () async {
+                                  if (_photo != null) return setState(() => _photo = null);
+                                  final (path, problem) = await pickPhoto(widget.core);
+                                  setState(() {
+                                    _photo = path ?? _photo;
+                                    _problem = problem;
+                                  });
+                                },
+                              ),
+                              Expanded(
+                                child: TextField(
+                                  key: const ValueKey('note-composer'),
+                                  controller: _body,
+                                  minLines: 1,
+                                  maxLines: 5,
+                                  decoration: InputDecoration(
+                                    hintText: context.t(WellnessCommunity.noteMessage),
+                                  ),
+                                ),
+                              ),
+                              IconButton.filled(
+                                tooltip: context.t(WellnessCommunity.noteSend),
+                                onPressed:
+                                    !_busy && (_body.text.trim().isNotEmpty || _photo != null)
+                                    ? _send
+                                    : null,
+                                icon: const Icon(Icons.arrow_upward),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+      ),
+    );
+  }
+}
+
+/// Asking to write to a post's author: why you're reaching out.
+Future<void> requestNoteSheet(
+  BuildContext context,
+  CorePort core,
+  CommunityPost post,
+  VoidCallback onMira,
+) => showModalBottomSheet<void>(
+  context: context,
+  useRootNavigator: true,
+  isScrollControlled: true,
+  showDragHandle: true,
+  builder: (c) => _RequestSheet(core: core, post: post, onMira: onMira),
+);
+
+class _RequestSheet extends StatefulWidget {
+  const _RequestSheet({required this.core, required this.post, required this.onMira});
+  final CorePort core;
+  final CommunityPost post;
+  final VoidCallback onMira;
+
+  @override
+  State<_RequestSheet> createState() => _RequestSheetState();
+}
+
+class _RequestSheetState extends State<_RequestSheet> {
+  final _body = TextEditingController();
+  Msg? _said;
+  bool _support = false;
+
+  @override
+  void dispose() {
+    _body.dispose();
+    super.dispose();
+  }
+
+  Future<void> _send() async {
+    try {
+      final o = await widget.core.requestNote(widget.post.id, _body.text);
+      setState(() {
+        _support = o.crisis;
+        _said = o.crisis
+            ? null
+            : switch (o.status) {
+                'pending' => WellnessCommunity.noteSentPending,
+                'held' => WellnessCommunity.noteSentHeld,
+                'thread_exists' => WellnessCommunity.noteErrThread,
+                _ => Msg(o.reason ?? '', o.reason ?? ''),
+              };
+      });
+    } on Failure catch (f) {
+      setState(
+        () => _said = switch (f.code) {
+          'tier_gate' => WellnessCommunity.noteErrTier,
+          'request_pending' => WellnessCommunity.noteErrPending,
+          'rate_limited' => WellnessCommunity.rateLimited,
+          _ => WellnessCommunity.noteErrUnavailable,
+        },
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Padding(
+      padding: EdgeInsets.fromLTRB(
+        WellnessSpace.lg,
+        0,
+        WellnessSpace.lg,
+        MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            context.tf(WellnessCommunity.noteTo, {'handle': widget.post.handleText}),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          Text(context.t(WellnessCommunity.noteRequestHint), style: TextStyle(color: t.text2)),
+          if (_support)
+            SupportCard(onMira: widget.onMira, onDismiss: () => Navigator.of(context).pop())
+          else if (_said case final s?)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
+              child: Text(context.t(s), key: const ValueKey('note-request-said')),
+            )
+          else ...[
+            TextField(
+              key: const ValueKey('note-request-field'),
+              controller: _body,
+              minLines: 2,
+              maxLines: 6,
+              decoration: InputDecoration(hintText: context.t(WellnessCommunity.notePlaceholder)),
+            ),
+            const SizedBox(height: WellnessSpace.sm),
+            FilledButton(onPressed: _send, child: Text(context.t(WellnessCommunity.noteSend))),
+          ],
+        ],
+      ),
+    );
+  }
+}

@@ -178,3 +178,144 @@ abstract final class WellnessPaths {
   static const leave = Msg('Leave this path', 'Quitter ce parcours'); // paths_leave
   static const proposal = Msg('A path', 'Un parcours'); // mira_prop_path
 }
+
+/// The library: short things that help, practices to do and reads to sit
+/// with (portal.ts, library_*). The reads themselves come from the server,
+/// already hedged and attributed.
+abstract final class WellnessLibrary {
+  static const title = Msg('Library', 'Bibliothèque'); // library_t
+  static const intro = Msg(
+    'Short things that help — practices to do and reads to sit with. Take what you need and leave the rest. Mira may offer the same ones when they fit.',
+    'De petites choses qui aident — des pratiques à faire et des lectures à méditer. Prenez ce qu’il vous faut, laissez le reste. Mira peut aussi vous les proposer au bon moment.',
+  ); // library_d
+  static const pauseFirst = Msg(
+    'Need a moment first?',
+    'Besoin d’un moment d’abord ?',
+  ); // library_pause_t
+  static const readMinutes = Msg('{n} min read', '{n} min de lecture'); // library_read_min
+  static const shortRead = Msg('A short read', 'Une courte lecture'); // library_short_read
+  static const aboutMinutes = Msg('about {n} min', 'environ {n} min'); // library_minutes
+  static const talkMira = Msg(
+    'Talk this over with Mira',
+    'En parler avec Mira',
+  ); // library_talk_mira
+  static const talkSeed = Msg(
+    'I just read “{title}” in the library and I’d like to think it through.',
+    'Je viens de lire « {title} » dans la bibliothèque et j’aimerais y réfléchir.',
+  ); // library_talk_seed
+  static const tryExercise = Msg('Try the exercise', 'Essayer l’exercice'); // library_try
+  static const exercises = Msg('Exercises', 'Exercices'); // library_exercises_t
+  static const reads = Msg('Reads', 'Lectures'); // library_reads_t
+  static const search = Msg(
+    'Search the library…',
+    'Rechercher dans la bibliothèque…',
+  ); // library_search_ph
+  static const emptySearch = Msg(
+    'Nothing on the shelf matches — try a different word.',
+    'Rien sur les rayons ne correspond — essayez un autre mot.',
+  ); // library_empty_search
+  static const needTitle = Msg(
+    'What would help right now?',
+    'Qu’est-ce qui aiderait maintenant ?',
+  ); // library_need_t
+  static const allThemes = Msg('All themes', 'Tous les thèmes'); // library_all_themes
+  static const chooseHint = Msg(
+    'Choose what would help, or search, and its practices and reads open here.',
+    'Choisissez ce qui vous aiderait, ou cherchez, et les pratiques et lectures s’ouvrent ici.',
+  ); // library_choose_hint
+  static const footnote = Msg(
+    'Everything on this shelf is general self-help information — not therapy, diagnosis or treatment. If you’re not safe right now, call or text 9‑8‑8.',
+    'Tout ce qui se trouve ici est de l’information générale d’entraide — pas une thérapie, un diagnostic ni un traitement. Si vous n’êtes pas en sécurité maintenant, appelez ou textez le 9‑8‑8.',
+  ); // library_footnote
+
+  /// Themes in the web's order (library_theme_*).
+  static const themes = {
+    'worry': Msg('Worry & thinking', 'Soucis et pensées'),
+    'sleep': Msg('Sleep & rest', 'Sommeil et repos'),
+    'motivation': Msg('Mood & motivation', 'Humeur et motivation'),
+    'emotions': Msg('Emotions & writing', 'Émotions et écriture'),
+    'habits': Msg('Habits & change', 'Habitudes et changement'),
+    'connection': Msg('Connection', 'Lien aux autres'),
+    'other': Msg('A few more', 'Quelques autres'),
+  };
+
+  /// What each theme answers (library_need_*).
+  static const needs = {
+    'worry': Msg('My mind won’t settle', 'Mon esprit ne se pose pas'),
+    'sleep': Msg('I can’t wind down', 'Je n’arrive pas à décrocher'),
+    'motivation': Msg('I can’t get going', 'Je n’arrive pas à démarrer'),
+    'emotions': Msg('I’m feeling a lot', 'Je ressens beaucoup de choses'),
+    'habits': Msg('I want to change something', 'J’aimerais changer quelque chose'),
+    'connection': Msg('It’s about other people', 'Ça touche mes relations'),
+    'other': Msg('Just looking around', 'Juste regarder'),
+  };
+}
+
+/// The library's pick for the time of day, keyed like `DayPhase`.
+abstract final class WellnessLibraryPick {
+  static const headings = {
+    'morning': Msg('For this morning', 'Pour ce matin'),
+    'afternoon': Msg('For this afternoon', 'Pour cet après-midi'),
+    'evening': Msg('For this evening', 'Pour ce soir'),
+    'night': Msg('For tonight', 'Pour cette nuit'),
+  }; // library_pick_*
+
+  /// The exercise kinds that suit each part of the day, in order.
+  static const kinds = {
+    'morning': ['behavioral', 'reflective'],
+    'afternoon': ['grounding', 'cognitive'],
+    'evening': ['reflective', 'sleep'],
+    'night': ['sleep', 'grounding'],
+  }; // PICK_BY_PHASE
+}
+
+/// The Knowledge Centre (portal.ts, knowledge_*) [FR self-authored].
+abstract final class WellnessKnowledge {
+  static const title = Msg('Knowledge Centre', 'Centre de savoir'); // knowledge_t
+  static const intro = Msg(
+    'For when you want to understand something, not just get through today. Each topic is written in plain words from named sources, and says how sure it is.',
+    'Pour les moments où vous voulez comprendre quelque chose, pas seulement passer la journée. Chaque sujet est écrit simplement à partir de sources nommées et dit à quel point il est sûr.',
+  ); // knowledge_d
+  static const card = Msg(
+    'For when you want to understand something, not just get through today.',
+    'Pour les moments où vous voulez comprendre quelque chose, pas seulement passer la journée.',
+  ); // knowledge_card_d
+  static const searchTitle = Msg(
+    'In the Knowledge Centre',
+    'Dans le Centre de savoir',
+  ); // knowledge_search_t
+  static const areas = {
+    'mind_mood': Msg('Mind and mood', 'Esprit et humeur'),
+    'body_sleep': Msg('Body and sleep', 'Corps et sommeil'),
+    'life_stages': Msg('Life stages', 'Étapes de la vie'),
+    'relationships': Msg('Relationships', 'Relations'),
+    'rights_care': Msg('Your rights and care', 'Vos droits et les soins'),
+    'reading_research': Msg('Reading research', 'Lire la recherche'),
+  }; // knowledge_area_*
+  static const sureness = Msg(
+    'How sure is this?',
+    'À quel point est-ce sûr?',
+  ); // knowledge_sureness
+  static const differences = Msg(
+    'Where sources differ or stop short',
+    'Où les sources divergent ou s’arrêtent',
+  ); // knowledge_differences
+  static const sources = Msg('Sources', 'Sources'); // knowledge_sources
+  static const usedFor = Msg('Used for:', 'Utilisée pour :'); // knowledge_used_for
+  static const limits = Msg('Keep in mind:', 'À garder en tête :'); // knowledge_limits
+  static const sourceEnOnly = Msg('In English', 'En anglais'); // knowledge_source_en_only
+  static const relatedRead = Msg('A related read', 'Une lecture liée'); // knowledge_related_read
+  static const draft = Msg('Draft', 'Ébauche'); // knowledge_draft
+  static const draftNote = Msg(
+    'Waiting for review. Only staff can see this.',
+    'En attente de révision. Seul le personnel peut voir ceci.',
+  ); // knowledge_draft_note
+  static const empty = Msg(
+    'Nothing is here yet. Topics appear once a person has reviewed them.',
+    'Il n’y a encore rien ici. Les sujets paraissent une fois révisés par une personne.',
+  ); // knowledge_empty
+  static const error = Msg(
+    'We couldn’t load the topics. Try again in a moment.',
+    'Impossible de charger les sujets. Réessayez dans un instant.',
+  ); // knowledge_error
+}

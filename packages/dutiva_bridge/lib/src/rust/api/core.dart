@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `exercise`, `guide_view`, `memory`, `mira_event`, `mira_page`, `of`, `paths_view`, `proposal`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -34,12 +34,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
 
-  Future<void> answerMemoryReview({
-    required String id,
-    required bool stillTrue,
-  });
+  Future<void> answerMemoryReview({required String id, required bool stillTrue});
+
+  /// Asks a person to look again (`post`, `note` or `request`).
+  Future<void> appeal({required String kind, required String id, String? note});
 
   Future<List<Memory>> assistantContext({required int limit});
+
+  /// Blocks the other member in a thread.
+  Future<void> blockInThread({required String threadId});
 
   /// Takes back an entry that has never left the device.
   Future<void> cancelPending({required String opId});
@@ -60,10 +63,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> declineMemory({required String id});
 
   /// Declines a proposal.
-  Future<void> declineMiraProposal({
-    required String messageId,
-    required int index,
-  });
+  Future<void> declineMiraProposal({required String messageId, required int index});
 
   /// Deletes one of the member's own posts.
   Future<void> deletePost({required String postId});
@@ -71,17 +71,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> dismissRejected({required String opId});
 
   /// Changes a line's words and kind; new words re-affirm it.
-  Future<void> editGuideLine({
-    required String id,
-    required String body,
-    required String kind,
-  });
+  Future<void> editGuideLine({required String id, required String body, required String kind});
 
-  Future<void> editMemory({
-    required String id,
-    required String text,
-    required String kind,
-  });
+  Future<void> editMemory({required String id, required String text, required String kind});
+
+  /// Changes the words of the member's own post; the server decides again.
+  Future<PostOutcome> editPost({required String postId, required String body});
 
   Future<List<Entry>> entries({required String accountId});
 
@@ -101,10 +96,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Guide> guide();
 
   /// Starts an exercise Mira suggested, on the member's yes.
-  Future<ExerciseRun> keepMiraExercise({
-    required String messageId,
-    required int index,
-  });
+  Future<ExerciseRun> keepMiraExercise({required String messageId, required int index});
 
   /// Adds a line Mira proposed, in the member's final words; returns its id.
   Future<String> keepMiraGuideLine({
@@ -123,10 +115,22 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required bool deviceOnly,
   });
 
+  /// The Knowledge Centre's topics (members see published ones only).
+  Future<List<KnowledgeTopic>> knowledgeTopics();
+
   Future<String?> lastSyncAt();
 
   /// Leaves the active path.
   Future<void> leavePath({required String enrollmentId});
+
+  /// The library's reads in `lang`.
+  Future<List<LibraryRead>> libraryReads({required String lang});
+
+  /// Watches `topic` (`space`/`note_thread` with an id, `member`
+  /// without): `live` when joined and with each heartbeat, `changed`
+  /// when the screen should fetch again, `ended` last. The watch runs on
+  /// its own thread; cancelling the stream stops it within a heartbeat.
+  Stream<LiveEvent> liveWatch({required String topic, String? id});
 
   Future<List<Memory>> memories();
 
@@ -151,6 +155,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The member's conversation with Mira (the newest, or a new one).
   Future<String> miraThread();
+
+  /// A thread's notes, oldest first; older with `before`.
+  Future<NoteThreadView> noteThread({required String threadId, String? before});
+
+  /// The notes inbox.
+  Future<NotesInbox> notes();
 
   /// Opens (or creates) the encrypted database. `key` is 32 random bytes
   /// the app keeps in the platform's secure store.
@@ -183,17 +193,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The paths and the member's place on them.
   Future<Paths> paths();
 
+  /// A link to show a photo, good for an hour.
+  Future<String> photoUrl({required String path});
+
   /// Posts or replies; the server decides what happens to it.
   Future<PostOutcome> post({
     required String spaceId,
     String? parentId,
     required String body,
+    String? mediaPath,
   });
 
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
-  static Future<DutivaCore> preview() =>
-      RustLib.instance.api.crateApiCoreDutivaCorePreview();
+  static Future<DutivaCore> preview() => RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
   /// The device's recent check-ins, newest day first.
   Future<List<Checkin>> recentCheckins();
@@ -210,41 +223,45 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
 
+  /// Reports a note.
+  Future<void> reportNote({required String messageId, required String reason, String? note});
+
   /// Reports a post.
-  Future<void> reportPost({
-    required String postId,
-    required String reason,
-    String? note,
-  });
+  Future<void> reportPost({required String postId, required String reason, String? note});
 
   Future<void> requestCode({required String email});
+
+  /// Asks to write to a post's author.
+  Future<NoteRequestOutcome> requestNote({
+    required String postId,
+    required String body,
+    String? mediaPath,
+  });
+
+  /// Accepts a request (the new thread's id) or lets it go.
+  Future<String?> respondNote({required String requestId, required bool accept});
 
   Future<void> revokeAllMemoryConsent();
 
   /// Saves `day`'s check-in, replacing its mood, energy and note.
-  Future<Checkin> saveCheckin({
-    required String day,
-    int? mood,
-    int? energy,
-    String? note,
-  });
+  Future<Checkin> saveCheckin({required String day, int? mood, int? energy, String? note});
+
+  /// Published posts in a room containing the words (two characters or more).
+  Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
+
+  /// Sends a note; the server decides it.
+  Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
 
   /// The day's mode, as the member picks it (`None` clears it).
   Future<Checkin> setDayMode({required String day, String? mode});
 
   /// Lets Mira read a section, or stops her (never `s6`).
-  Future<void> setGuideSectionShared({
-    required String section,
-    required bool shared,
-  });
+  Future<void> setGuideSectionShared({required String section, required bool shared});
 
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
-  Future<String> setMemoryDeviceOnly({
-    required String id,
-    required bool deviceOnly,
-  });
+  Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
 
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
@@ -256,6 +273,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Joins or leaves a room.
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
 
+  /// Shares a check-in's note to the public square; the server decides it.
+  Future<PostOutcome> shareToSquare({required String note});
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
@@ -264,10 +284,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<CommunitySpace>> spaces();
 
   /// Starts a run of an exercise; returns its id.
-  Future<String> startExercise({
-    required String exerciseId,
-    required bool proposedByMira,
-  });
+  Future<String> startExercise({required String exerciseId, required bool proposedByMira});
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
@@ -278,10 +295,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<CommunityThread> thread({required String postId});
 
   /// A room's threads, 30 at a time.
-  Future<List<CommunityPost>> threads({
-    required String spaceId,
-    String? before,
-  });
+  Future<List<CommunityPost>> threads({required String spaceId, String? before});
+
+  /// Unblocks someone, by the inbox's key.
+  Future<void> unblock({required String key});
+
+  /// Uploads a photo the member picked (re-encoded, no metadata); its path.
+  Future<String> uploadPhoto({required List<int> bytes});
 
   Future<void> verifyCode({required String email, required String code});
 
@@ -337,6 +357,25 @@ class Account {
           syncedBalance == other.syncedBalance &&
           projectedBalance == other.projectedBalance &&
           pendingCount == other.pendingCount;
+}
+
+/// Someone the member blocked; `key` is what unblocking takes.
+class BlockedMember {
+  final String key;
+  final String? handle;
+
+  const BlockedMember({required this.key, this.handle});
+
+  @override
+  int get hashCode => key.hashCode ^ handle.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BlockedMember &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          handle == other.handle;
 }
 
 /// Deposit or withdrawal.
@@ -495,6 +534,9 @@ class CommunityPost {
   final String? publishedAt;
   final String? editedAt;
 
+  /// A photo with it (`photo_url` shows it).
+  final String? mediaPath;
+
   const CommunityPost({
     required this.id,
     required this.spaceId,
@@ -510,6 +552,7 @@ class CommunityPost {
     required this.createdAt,
     this.publishedAt,
     this.editedAt,
+    this.mediaPath,
   });
 
   @override
@@ -527,7 +570,8 @@ class CommunityPost {
       mine.hashCode ^
       createdAt.hashCode ^
       publishedAt.hashCode ^
-      editedAt.hashCode;
+      editedAt.hashCode ^
+      mediaPath.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -547,7 +591,8 @@ class CommunityPost {
           mine == other.mine &&
           createdAt == other.createdAt &&
           publishedAt == other.publishedAt &&
-          editedAt == other.editedAt;
+          editedAt == other.editedAt &&
+          mediaPath == other.mediaPath;
 }
 
 /// A room.
@@ -850,6 +895,9 @@ enum FailureKind {
   /// unknown report reason).
   invalidPost,
 
+  /// A photo refused before it leaves the device; `code` is `type` or `size`.
+  invalidPhoto,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -995,6 +1043,203 @@ class GuideLine {
           pendingSync == other.pendingSync;
 }
 
+/// A source a Knowledge Centre topic is written from.
+class KnowledgeSource {
+  final String title;
+  final String? author;
+  final String? publisher;
+  final String? url;
+  final String? lang;
+  final String usedForEn;
+  final String usedForFr;
+  final String? publishedEn;
+  final String? publishedFr;
+  final String? jurisdictionEn;
+  final String? jurisdictionFr;
+  final String? limitsEn;
+  final String? limitsFr;
+
+  const KnowledgeSource({
+    required this.title,
+    this.author,
+    this.publisher,
+    this.url,
+    this.lang,
+    required this.usedForEn,
+    required this.usedForFr,
+    this.publishedEn,
+    this.publishedFr,
+    this.jurisdictionEn,
+    this.jurisdictionFr,
+    this.limitsEn,
+    this.limitsFr,
+  });
+
+  @override
+  int get hashCode =>
+      title.hashCode ^
+      author.hashCode ^
+      publisher.hashCode ^
+      url.hashCode ^
+      lang.hashCode ^
+      usedForEn.hashCode ^
+      usedForFr.hashCode ^
+      publishedEn.hashCode ^
+      publishedFr.hashCode ^
+      jurisdictionEn.hashCode ^
+      jurisdictionFr.hashCode ^
+      limitsEn.hashCode ^
+      limitsFr.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeSource &&
+          runtimeType == other.runtimeType &&
+          title == other.title &&
+          author == other.author &&
+          publisher == other.publisher &&
+          url == other.url &&
+          lang == other.lang &&
+          usedForEn == other.usedForEn &&
+          usedForFr == other.usedForFr &&
+          publishedEn == other.publishedEn &&
+          publishedFr == other.publishedFr &&
+          jurisdictionEn == other.jurisdictionEn &&
+          jurisdictionFr == other.jurisdictionFr &&
+          limitsEn == other.limitsEn &&
+          limitsFr == other.limitsFr;
+}
+
+/// A Knowledge Centre topic.
+class KnowledgeTopic {
+  final String slug;
+  final String area;
+  final String titleEn;
+  final String titleFr;
+  final String summaryEn;
+  final String summaryFr;
+  final String bodyEn;
+  final String bodyFr;
+  final String surenessEn;
+  final String surenessFr;
+  final String? differencesEn;
+  final String? differencesFr;
+  final String? readSlug;
+  final bool draft;
+  final List<KnowledgeSource> sources;
+
+  const KnowledgeTopic({
+    required this.slug,
+    required this.area,
+    required this.titleEn,
+    required this.titleFr,
+    required this.summaryEn,
+    required this.summaryFr,
+    required this.bodyEn,
+    required this.bodyFr,
+    required this.surenessEn,
+    required this.surenessFr,
+    this.differencesEn,
+    this.differencesFr,
+    this.readSlug,
+    required this.draft,
+    required this.sources,
+  });
+
+  @override
+  int get hashCode =>
+      slug.hashCode ^
+      area.hashCode ^
+      titleEn.hashCode ^
+      titleFr.hashCode ^
+      summaryEn.hashCode ^
+      summaryFr.hashCode ^
+      bodyEn.hashCode ^
+      bodyFr.hashCode ^
+      surenessEn.hashCode ^
+      surenessFr.hashCode ^
+      differencesEn.hashCode ^
+      differencesFr.hashCode ^
+      readSlug.hashCode ^
+      draft.hashCode ^
+      sources.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is KnowledgeTopic &&
+          runtimeType == other.runtimeType &&
+          slug == other.slug &&
+          area == other.area &&
+          titleEn == other.titleEn &&
+          titleFr == other.titleFr &&
+          summaryEn == other.summaryEn &&
+          summaryFr == other.summaryFr &&
+          bodyEn == other.bodyEn &&
+          bodyFr == other.bodyFr &&
+          surenessEn == other.surenessEn &&
+          surenessFr == other.surenessFr &&
+          differencesEn == other.differencesEn &&
+          differencesFr == other.differencesFr &&
+          readSlug == other.readSlug &&
+          draft == other.draft &&
+          sources == other.sources;
+}
+
+/// One read on the library's shelf.
+class LibraryRead {
+  final String slug;
+  final String title;
+  final String body;
+  final String? sourceLabel;
+  final String? sourceUrl;
+  final String? theme;
+  final String? exerciseSlug;
+
+  /// Reading time (200 words a minute, at least one).
+  final int minutes;
+
+  const LibraryRead({
+    required this.slug,
+    required this.title,
+    required this.body,
+    this.sourceLabel,
+    this.sourceUrl,
+    this.theme,
+    this.exerciseSlug,
+    required this.minutes,
+  });
+
+  @override
+  int get hashCode =>
+      slug.hashCode ^
+      title.hashCode ^
+      body.hashCode ^
+      sourceLabel.hashCode ^
+      sourceUrl.hashCode ^
+      theme.hashCode ^
+      exerciseSlug.hashCode ^
+      minutes.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LibraryRead &&
+          runtimeType == other.runtimeType &&
+          slug == other.slug &&
+          title == other.title &&
+          body == other.body &&
+          sourceLabel == other.sourceLabel &&
+          sourceUrl == other.sourceUrl &&
+          theme == other.theme &&
+          exerciseSlug == other.exerciseSlug &&
+          minutes == other.minutes;
+}
+
+/// What a live watch reports.
+enum LiveEvent { live, changed, ended }
+
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
 class Memory {
   final String id;
@@ -1088,11 +1333,7 @@ class MiraEvent {
 
   @override
   int get hashCode =>
-      kind.hashCode ^
-      text.hashCode ^
-      messageId.hashCode ^
-      tools.hashCode ^
-      proposals.hashCode;
+      kind.hashCode ^ text.hashCode ^ messageId.hashCode ^ tools.hashCode ^ proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1147,11 +1388,7 @@ class MiraMessage {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      role.hashCode ^
-      content.hashCode ^
-      createdAt.hashCode ^
-      proposals.hashCode;
+      id.hashCode ^ role.hashCode ^ content.hashCode ^ createdAt.hashCode ^ proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1307,6 +1544,201 @@ class NewMemory {
           imported == other.imported;
 }
 
+/// One note in a thread.
+class NoteMessage {
+  final String id;
+  final String handleText;
+  final String body;
+  final String status;
+  final String? statusReason;
+  final bool mine;
+  final String createdAt;
+  final String? mediaPath;
+
+  const NoteMessage({
+    required this.id,
+    required this.handleText,
+    required this.body,
+    required this.status,
+    this.statusReason,
+    required this.mine,
+    required this.createdAt,
+    this.mediaPath,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      handleText.hashCode ^
+      body.hashCode ^
+      status.hashCode ^
+      statusReason.hashCode ^
+      mine.hashCode ^
+      createdAt.hashCode ^
+      mediaPath.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteMessage &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          handleText == other.handleText &&
+          body == other.body &&
+          status == other.status &&
+          statusReason == other.statusReason &&
+          mine == other.mine &&
+          createdAt == other.createdAt &&
+          mediaPath == other.mediaPath;
+}
+
+/// A request to write (incoming pending, or the member's own refused or
+/// expired one).
+class NoteRequest {
+  final String id;
+  final String senderHandle;
+  final String body;
+  final String status;
+  final String createdAt;
+  final String? mediaPath;
+
+  const NoteRequest({
+    required this.id,
+    required this.senderHandle,
+    required this.body,
+    required this.status,
+    required this.createdAt,
+    this.mediaPath,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      senderHandle.hashCode ^
+      body.hashCode ^
+      status.hashCode ^
+      createdAt.hashCode ^
+      mediaPath.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteRequest &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          senderHandle == other.senderHandle &&
+          body == other.body &&
+          status == other.status &&
+          createdAt == other.createdAt &&
+          mediaPath == other.mediaPath;
+}
+
+/// What the server said about a request to write.
+class NoteRequestOutcome {
+  final String status;
+  final String? reason;
+  final bool crisis;
+
+  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
+
+  @override
+  int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteRequestOutcome &&
+          runtimeType == other.runtimeType &&
+          status == other.status &&
+          reason == other.reason &&
+          crisis == other.crisis;
+}
+
+/// A conversation in the inbox.
+class NoteThread {
+  final String id;
+  final String otherHandle;
+  final String? lastAt;
+  final bool lastFromThem;
+
+  const NoteThread({
+    required this.id,
+    required this.otherHandle,
+    this.lastAt,
+    required this.lastFromThem,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          otherHandle == other.otherHandle &&
+          lastAt == other.lastAt &&
+          lastFromThem == other.lastFromThem;
+}
+
+/// A thread opened.
+class NoteThreadView {
+  final String otherHandle;
+  final bool blocked;
+  final List<NoteMessage> messages;
+  final bool hasMore;
+
+  const NoteThreadView({
+    required this.otherHandle,
+    required this.blocked,
+    required this.messages,
+    required this.hasMore,
+  });
+
+  @override
+  int get hashCode =>
+      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteThreadView &&
+          runtimeType == other.runtimeType &&
+          otherHandle == other.otherHandle &&
+          blocked == other.blocked &&
+          messages == other.messages &&
+          hasMore == other.hasMore;
+}
+
+/// The notes inbox.
+class NotesInbox {
+  final List<NoteRequest> incoming;
+  final List<NoteRequest> sent;
+  final List<NoteThread> threads;
+  final List<BlockedMember> blocked;
+
+  const NotesInbox({
+    required this.incoming,
+    required this.sent,
+    required this.threads,
+    required this.blocked,
+  });
+
+  @override
+  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NotesInbox &&
+          runtimeType == other.runtimeType &&
+          incoming == other.incoming &&
+          sent == other.sent &&
+          threads == other.threads &&
+          blocked == other.blocked;
+}
+
 /// The member on a path (`active` or `finished`).
 class PathEnrollment {
   final String id;
@@ -1325,11 +1757,7 @@ class PathEnrollment {
 
   @override
   int get hashCode =>
-      id.hashCode ^
-      pathId.hashCode ^
-      status.hashCode ^
-      donePositions.hashCode ^
-      startedAt.hashCode;
+      id.hashCode ^ pathId.hashCode ^ status.hashCode ^ donePositions.hashCode ^ startedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1409,16 +1837,10 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({
-    required this.status,
-    this.postId,
-    this.reason,
-    required this.crisis,
-  });
+  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
 
   @override
-  int get hashCode =>
-      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1446,8 +1868,7 @@ class SyncResult {
   });
 
   @override
-  int get hashCode =>
-      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>

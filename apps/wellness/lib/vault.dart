@@ -15,6 +15,9 @@ class Vault extends ChangeNotifier {
   final CorePort _core;
   final DateTime Function() _now;
 
+  /// The clock (a fixed one in tests).
+  DateTime get now => _now();
+
   /// Mira's conversation: online, held by the server. A guide line she
   /// proposes is added through the vault, so the guide shows it at once.
   late final mira = MiraConversation(_core, preview: preview, addGuideLine: keepMiraGuideLine);

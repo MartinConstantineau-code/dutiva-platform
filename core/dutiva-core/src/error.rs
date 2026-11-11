@@ -50,6 +50,10 @@ pub enum CoreError {
     /// post that is not there, or a product without a community.
     #[error("invalid_post")]
     InvalidPost,
+    /// A photo refused before it leaves the device: `type` (not a JPEG,
+    /// PNG or WebP) or `size` (over 5 MiB).
+    #[error("invalid_photo: {0}")]
+    InvalidPhoto(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

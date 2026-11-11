@@ -16,9 +16,15 @@ final files = {
   'community': msgPairsIn(File('lib/src/wellness/community.dart').readAsStringSync()),
 };
 
-/// The two standing notices name what the product is not ("not ...
+/// The standing notices name what the product is not ("not ...
 /// treatment", "not a therapist"); the copy rule's words are allowed there.
-final notices = {WellnessCommon.disclaimer.en, WellnessCommon.miraDisclaimer.en};
+final notices = {
+  WellnessCommon.disclaimer.en,
+  WellnessCommon.miraDisclaimer.en,
+  // The library's footnote names what the shelf is not ("not therapy,
+  // diagnosis or treatment"), as the disclaimer does.
+  WellnessLibrary.footnote.en,
+};
 
 void main() {
   test('the catalogue keeps every ported entry', () {
@@ -27,8 +33,11 @@ void main() {
     expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
     expect(files['mira'], hasLength(24)); // portal.ts, Mira's conversation
     expect(files['guide'], hasLength(97)); // guide.ts (starters included) and footer_care
-    expect(files['practice'], hasLength(58)); // portal.ts: arrival, pauses, exercises, paths
-    expect(files['community'], hasLength(75)); // community.ts
+    expect(
+      files['practice'],
+      hasLength(114),
+    ); // portal.ts: arrival, pauses, exercises, paths, library, knowledge
+    expect(files['community'], hasLength(132)); // community.ts
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {

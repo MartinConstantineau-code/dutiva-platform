@@ -4,6 +4,8 @@
 // flutter_rust_bridge; tests use an in-memory fake, so every screen can be
 // checked in both languages and themes without the native library.
 
+import 'dart:typed_data';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 abstract interface class CorePort {
@@ -55,9 +57,28 @@ abstract interface class CorePort {
   Future<List<CommunityPost>> threads(String spaceId, {String? before});
   Future<CommunityThread> thread(String postId);
   Future<void> createHandle(String handle);
-  Future<PostOutcome> post(String spaceId, String body, {String? parentId});
+  Future<PostOutcome> post(String spaceId, String body, {String? parentId, String? mediaPath});
+
+  // Private notes, photos, the library.
+  Future<NotesInbox> notes();
+  Future<NoteThreadView> noteThread(String threadId, {String? before});
+  Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath});
+  Future<String?> respondNote(String requestId, bool accept);
+  Future<PostOutcome> sendNote(String threadId, String body, {String? mediaPath});
+  Future<void> blockInThread(String threadId);
+  Future<void> unblock(String key);
+  Future<String> uploadPhoto(Uint8List bytes);
+  Future<String> photoUrl(String path);
+  Future<List<LibraryRead>> libraryReads(String lang);
+  Future<List<KnowledgeTopic>> knowledgeTopics();
+  Stream<LiveEvent> liveWatch(String topic, {String? id});
   Future<void> deletePost(String postId);
+  Future<List<CommunityPost>> searchRoom(String spaceId, String query);
+  Future<PostOutcome> shareToSquare(String note);
   Future<void> reportPost(String postId, String reason, String? note);
+  Future<PostOutcome> editPost(String postId, String body);
+  Future<void> appeal(String kind, String id, {String? note});
+  Future<void> reportNote(String messageId, String reason, String? note);
 
   // Mira's conversation (online only; the server keeps it).
   Future<String> miraThread();
@@ -171,13 +192,55 @@ class RustCore implements CorePort {
   @override
   Future<void> createHandle(String handle) => _core.createHandle(handle: handle);
   @override
-  Future<PostOutcome> post(String spaceId, String body, {String? parentId}) =>
-      _core.post(spaceId: spaceId, parentId: parentId, body: body);
+  Future<PostOutcome> post(String spaceId, String body, {String? parentId, String? mediaPath}) =>
+      _core.post(spaceId: spaceId, parentId: parentId, body: body, mediaPath: mediaPath);
+  @override
+  Future<NotesInbox> notes() => _core.notes();
+  @override
+  Future<NoteThreadView> noteThread(String threadId, {String? before}) =>
+      _core.noteThread(threadId: threadId, before: before);
+  @override
+  Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) =>
+      _core.requestNote(postId: postId, body: body, mediaPath: mediaPath);
+  @override
+  Future<String?> respondNote(String requestId, bool accept) =>
+      _core.respondNote(requestId: requestId, accept: accept);
+  @override
+  Future<PostOutcome> sendNote(String threadId, String body, {String? mediaPath}) =>
+      _core.sendNote(threadId: threadId, body: body, mediaPath: mediaPath);
+  @override
+  Future<void> blockInThread(String threadId) => _core.blockInThread(threadId: threadId);
+  @override
+  Future<void> unblock(String key) => _core.unblock(key: key);
+  @override
+  Future<String> uploadPhoto(Uint8List bytes) => _core.uploadPhoto(bytes: bytes);
+  @override
+  Future<String> photoUrl(String path) => _core.photoUrl(path: path);
+  @override
+  Future<List<LibraryRead>> libraryReads(String lang) => _core.libraryReads(lang: lang);
+  @override
+  Future<List<KnowledgeTopic>> knowledgeTopics() => _core.knowledgeTopics();
+  @override
+  Stream<LiveEvent> liveWatch(String topic, {String? id}) => _core.liveWatch(topic: topic, id: id);
   @override
   Future<void> deletePost(String postId) => _core.deletePost(postId: postId);
   @override
+  Future<List<CommunityPost>> searchRoom(String spaceId, String query) =>
+      _core.searchRoom(spaceId: spaceId, query: query);
+  @override
+  Future<PostOutcome> shareToSquare(String note) => _core.shareToSquare(note: note);
+  @override
   Future<void> reportPost(String postId, String reason, String? note) =>
       _core.reportPost(postId: postId, reason: reason, note: note);
+  @override
+  Future<PostOutcome> editPost(String postId, String body) =>
+      _core.editPost(postId: postId, body: body);
+  @override
+  Future<void> appeal(String kind, String id, {String? note}) =>
+      _core.appeal(kind: kind, id: id, note: note);
+  @override
+  Future<void> reportNote(String messageId, String reason, String? note) =>
+      _core.reportNote(messageId: messageId, reason: reason, note: note);
 
   @override
   Future<String> miraThread() => _core.miraThread();

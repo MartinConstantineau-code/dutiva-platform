@@ -840,6 +840,11 @@ mod tests {
         }
 
         #[cfg(feature = "community")]
+        fn fetch_spaces(&self, _: &str) -> Result<Vec<crate::community::Space>> {
+            Ok(Vec::new())
+        }
+
+        #[cfg(feature = "community")]
         fn community_submit(&self, _: &str, body: &serde_json::Value) -> Result<serde_json::Value> {
             self.0.submitted.lock().unwrap().push(body.clone());
             self.0
@@ -2048,7 +2053,9 @@ mod tests {
     fn the_server_decides_a_post_and_a_crisis_hold_comes_back_as_one() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        let o = phone.post("s1", None, "  A small win today.  ").unwrap();
+        let o = phone
+            .post("s1", None, "  A small win today.  ", None)
+            .unwrap();
         assert_eq!(o.status, "published");
         assert_eq!(
             fake.submitted.lock().unwrap()[0]["body"],
@@ -2058,17 +2065,17 @@ mod tests {
             serde_json::json!({ "status": "held", "postId": "c2", "crisis": true }),
         ));
         let o = phone
-            .post("s1", Some("c1"), "I can't do this anymore")
+            .post("s1", Some("c1"), "I can't do this anymore", None)
             .unwrap();
         assert!(o.crisis);
         assert_eq!(fake.submitted.lock().unwrap()[1]["parentId"], "c1");
         *fake.submit_answer.lock().unwrap() = Some(Err(CoreError::Rejected("rate_limited".into())));
         assert!(
-            matches!(phone.post("s1", None, "Again"), Err(CoreError::Rejected(c)) if c == "rate_limited")
+            matches!(phone.post("s1", None, "Again", None), Err(CoreError::Rejected(c)) if c == "rate_limited")
         );
         for bad in ["   ", &"x".repeat(1201)] {
             assert!(matches!(
-                phone.post("s1", None, bad),
+                phone.post("s1", None, bad, None),
                 Err(CoreError::InvalidPost)
             ));
         }
@@ -2083,7 +2090,68 @@ mod tests {
         ));
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.post("s1", None, "Hi"),
+            invest.post("s1", None, "Hi", None),
+            Err(CoreError::InvalidPost)
+        ));
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn sharing_a_note_goes_to_the_square_as_a_share_and_a_short_search_finds_nothing() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        // The fake has no rooms: there is no square to share to.
+        assert!(matches!(
+            phone.share_to_square("A good day."),
+            Err(CoreError::InvalidPost)
+        ));
+        assert_eq!(phone.search_room("s1", " a ").unwrap(), vec![]);
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn an_edit_is_decided_again_and_an_appeal_names_its_subject() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let o = phone.edit_post("c1", "  Better words.  ").unwrap();
+        assert_eq!(o.status, "published");
+        let sent = fake.submitted.lock().unwrap()[0].clone();
+        assert_eq!(
+            (sent["action"].as_str(), sent["body"].as_str()),
+            (Some("edit_post"), Some("Better words."))
+        );
+        phone
+            .appeal("note", "m9", Some(" Please look again. "))
+            .unwrap();
+        let sent = fake.submitted.lock().unwrap()[1].clone();
+        assert_eq!(sent["noteMessageId"], "m9");
+        assert_eq!(sent["note"], "Please look again.");
+        assert!(matches!(
+            phone.appeal("thing", "x", None),
+            Err(CoreError::InvalidPost)
+        ));
+        assert!(matches!(
+            phone.edit_post("c1", "  "),
+            Err(CoreError::InvalidPost)
+        ));
+    }
+
+    #[cfg(feature = "live")]
+    #[test]
+    fn a_live_watch_needs_wellness_a_session_and_a_channel() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        // The fake server has no live channel.
+        assert!(matches!(
+            phone.live_watch("space", Some("s1")),
+            Err(CoreError::Offline)
+        ));
+        assert!(matches!(
+            phone.live_watch("space", Some("s1;drop")),
+            Err(CoreError::InvalidPost)
+        ));
+        assert!(matches!(
+            phone.live_watch("member", Some("u2")),
             Err(CoreError::InvalidPost)
         ));
     }

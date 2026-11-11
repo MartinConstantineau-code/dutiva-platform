@@ -94,6 +94,24 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `live updates, edits and the Knowledge Centre are Wellness's, for a signed-in member`() {
+        val listener = object : LiveListener {
+            override fun onEvent(event: LiveEvent): Boolean = false
+        }
+        DutivaCore.wellnessPreview().use { core ->
+            assertFailsWith<DutivaException.SignedOut> { core.liveWatch("space", "s1", listener) }
+            assertFailsWith<DutivaException.InvalidPost> { core.liveWatch("space", "s1;x", listener) }
+            assertFailsWith<DutivaException.InvalidPost> { core.editPost("c1", "   ") }
+            assertFailsWith<DutivaException.InvalidPost> { core.appeal("thing", "c1", null) }
+            assertFailsWith<DutivaException.SignedOut> { core.knowledgeTopics() }
+        }
+        DutivaCore.preview().use { core ->
+            assertFailsWith<DutivaException.InvalidPost> { core.liveWatch("member", null, listener) }
+            assertFailsWith<DutivaException.InvalidPractice> { core.knowledgeTopics() }
+        }
+    }
+
+    @Test
     fun `the field guide keeps its rules`() {
         DutivaCore.wellnessPreview().use { core ->
             val id = core.addGuideLine("s4", null, " One errand. ", null)
@@ -112,7 +130,7 @@ class CoreFromKotlinTest {
         DutivaCore.wellnessPreview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.exercises() }
             assertFailsWith<DutivaException.SignedOut> { core.spaces() }
-            assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ") }
+            assertFailsWith<DutivaException.InvalidPost> { core.post("s1", null, "   ", null) }
         }
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.InvalidPractice> { core.paths() }

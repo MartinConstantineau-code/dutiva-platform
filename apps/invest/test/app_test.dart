@@ -491,4 +491,28 @@ void main() {
       expect((q.themeMode, q.locale?.languageCode), (ThemeMode.dark, 'fr'));
     });
   });
+
+  testWidgets('the app lock covers the portfolio until the device unlocks it', (tester) async {
+    tester.view.physicalSize = phone;
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final prefs = Prefs(
+      themeMode: ThemeMode.light,
+      language: 'en',
+      lock: true,
+      write: (_, _) async {},
+    );
+    final book = Book(FakeCore());
+    await book.load();
+    var answer = false;
+    await tester.pumpWidget(
+      InvestApp(boot: Future.value(book), prefs: prefs, unlock: (_) async => answer),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('app-locked')), findsOneWidget);
+    answer = true;
+    await tester.tap(find.text(S.unlock.en));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('app-locked')), findsNothing);
+  });
 }

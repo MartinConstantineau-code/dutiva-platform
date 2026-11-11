@@ -176,6 +176,9 @@ pub struct Post {
     /// The member's own post (set by the core; the author id never leaves it).
     #[serde(skip)]
     pub mine: bool,
+    /// A photo with it (held for a person to look at first).
+    #[serde(default)]
+    pub media_path: Option<String>,
 }
 
 /// Marks the member's own posts and forgets every author id.
@@ -184,6 +187,29 @@ fn mark_mine(posts: &mut [Post], me: &str) {
         p.mine = p.author_id.as_deref() == Some(me);
         p.author_id = None;
     }
+}
+
+/// An id or a time placed in a `PostgREST` path: everything but unreserved
+/// characters percent-encoded.
+#[must_use]
+pub fn path_value(v: &str) -> String {
+    v.bytes()
+        .map(|b| match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'.' | b'_' | b'~' => {
+                (b as char).to_string()
+            }
+            _ => format!("%{b:02X}"),
+        })
+        .collect()
+}
+
+/// A search term as a `LIKE` pattern's middle: its own `\`, `%` and `_`
+/// escaped, so the member's words match as written.
+#[must_use]
+pub fn like_escape(term: &str) -> String {
+    term.replace('\\', "\\\\")
+        .replace('%', "\\%")
+        .replace('_', "\\_")
 }
 
 /// What the server decided about a post.
@@ -214,6 +240,11 @@ impl PostOutcome {
 }
 
 impl Core {
+    /// Wellness only; for the notes module too.
+    pub(crate) fn community_ready(&self) -> Result<()> {
+        self.community_product()
+    }
+
     fn community_product(&self) -> Result<()> {
         if self.remote.domain() == "wellness" {
             Ok(())
@@ -313,25 +344,129 @@ impl Core {
         .map(|_| ())
     }
 
-    /// Posts in a room, or replies in a thread. The server decides what
-    /// happens to it.
+    /// Posts in a room, or replies in a thread, with a photo when given
+    /// (from `upload_photo`). The server decides what happens to it.
     ///
     /// # Errors
     /// [`CoreError::InvalidPost`] for an empty or long post;
     /// [`CoreError::Rejected`] (`rate_limited`, `muted`, `suspended`,
     /// `not_joined`, `no_handle`, `bad_parent`); the online errors.
-    pub fn post(&self, space_id: &str, parent_id: Option<&str>, body: &str) -> Result<PostOutcome> {
+    pub fn post(
+        &self,
+        space_id: &str,
+        parent_id: Option<&str>,
+        body: &str,
+        media_path: Option<&str>,
+    ) -> Result<PostOutcome> {
         self.community_product()?;
         let b = body.trim();
-        if b.is_empty() || b.chars().count() > MAX_POST {
+        // A photo may stand without words; words never pass the limit.
+        if (b.is_empty() && media_path.is_none()) || b.chars().count() > MAX_POST {
             return Err(CoreError::InvalidPost);
         }
         let mut req = json!({ "action": "post", "spaceId": space_id, "body": b });
         if let Some(p) = parent_id {
             req["parentId"] = json!(p);
         }
+        if let Some(m) = media_path {
+            req["mediaPath"] = json!(m);
+        }
         let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
         Ok(PostOutcome::from_server(&v))
+    }
+
+    /// Published posts in a room whose words contain `query` (at least two
+    /// characters; fewer finds nothing), newest first, 30 at most. As on
+    /// the web, the term travels in the request's query string: the server
+    /// has no search function to post it to. It is never stored.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn search_room(&self, space_id: &str, query: &str) -> Result<Vec<Post>> {
+        self.community_product()?;
+        let q = query.trim();
+        if q.chars().count() < 2 {
+            return Ok(Vec::new());
+        }
+        let me = self.member_id()?;
+        let pattern = like_escape(q);
+        let mut posts = self.online_call(|t| self.remote.search_posts(t, space_id, &pattern))?;
+        mark_mine(&mut posts, &me);
+        Ok(posts)
+    }
+
+    /// Shares a check-in's note to the public square, under the member's
+    /// handle, as the web's "Also share to the public square" does. Opt-in
+    /// each time, never remembered; the server decides it like any post,
+    /// and nothing links it back to the check-in.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] for an empty or long note, or no public
+    /// square; the online errors.
+    pub fn share_to_square(&self, note: &str) -> Result<PostOutcome> {
+        self.community_product()?;
+        let b = note.trim();
+        if b.is_empty() || b.chars().count() > MAX_POST {
+            return Err(CoreError::InvalidPost);
+        }
+        let square = self
+            .spaces()?
+            .into_iter()
+            .find(|s| s.is_public)
+            .ok_or(CoreError::InvalidPost)?;
+        let req = json!({
+            "action": "post", "spaceId": square.id, "body": b, "source": "record_share",
+        });
+        let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
+        Ok(PostOutcome::from_server(&v))
+    }
+
+    /// Changes the words of one of the member's own posts. The server
+    /// screens them again and decides, as for a new post; a post waiting
+    /// for a person, or removed, cannot be edited (`not_editable`).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] for empty or long words;
+    /// [`CoreError::Rejected`] (`not_editable`, `not_found`); the online
+    /// errors.
+    pub fn edit_post(&self, post_id: &str, body: &str) -> Result<PostOutcome> {
+        self.community_product()?;
+        let b = body.trim();
+        if b.is_empty() || b.chars().count() > MAX_POST {
+            return Err(CoreError::InvalidPost);
+        }
+        let req = json!({ "action": "edit_post", "postId": post_id, "body": b });
+        let v = self.online_call(|t| self.remote.community_submit(t, &req))?;
+        Ok(PostOutcome::from_server(&v))
+    }
+
+    /// Asks a person to look again at something of the member's that was
+    /// refused, removed, hidden or expired: a `post`, a `note` (message) or
+    /// a `request` (to write), with an optional line of why.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPost`] for an unknown kind or a long line;
+    /// [`CoreError::Rejected`] (`not_appealable`, `bad_subject`); the
+    /// online errors.
+    pub fn appeal(&self, kind: &str, id: &str, note: Option<&str>) -> Result<()> {
+        self.community_product()?;
+        let key = match kind {
+            "post" => "postId",
+            "note" => "noteMessageId",
+            "request" => "noteRequestId",
+            _ => return Err(CoreError::InvalidPost),
+        };
+        let note = note.map(str::trim).filter(|n| !n.is_empty());
+        if note.is_some_and(|n| n.chars().count() > MAX_NOTE) {
+            return Err(CoreError::InvalidPost);
+        }
+        let mut req = json!({ "action": "appeal" });
+        req[key] = json!(id);
+        if let Some(n) = note {
+            req["note"] = json!(n);
+        }
+        self.online_call(|t| self.remote.community_submit(t, &req))
+            .map(|_| ())
     }
 
     /// Deletes one of the member's own posts.
@@ -362,6 +497,12 @@ impl Core {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_search_term_matches_as_written() {
+        assert_eq!(like_escape("50% off_sale"), "50\\% off\\_sale");
+        assert_eq!(like_escape("a\\b"), "a\\\\b");
+    }
 
     #[test]
     fn handles_follow_the_communitys_rules() {

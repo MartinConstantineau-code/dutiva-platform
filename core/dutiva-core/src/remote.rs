@@ -286,6 +286,99 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Published posts in a room whose words contain `pattern` (an
+    /// escaped `LIKE` middle), newest first.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn search_posts(
+        &self,
+        access_token: &str,
+        space_id: &str,
+        pattern: &str,
+    ) -> Result<Vec<crate::community::Post>> {
+        let _ = (access_token, space_id, pattern);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Calls one of the member's `PostgREST` functions; its JSON answer.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "practice")]
+    fn rpc(
+        &self,
+        access_token: &str,
+        name: &str,
+        args: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let _ = (access_token, name, args);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The Realtime socket's address (`wss://…/realtime/v1/websocket?…`),
+    /// where the server has one.
+    #[cfg(feature = "live")]
+    fn realtime_url(&self) -> Option<String> {
+        None
+    }
+
+    /// Rows the member may read: a `PostgREST` path, the JSON array back.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
+        let _ = (access_token, path);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Inserts one of the member's own rows (owner RLS), nothing returned.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn insert_member_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        row: &serde_json::Value,
+    ) -> Result<()> {
+        let _ = (access_token, table, row);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Removes the member's block on someone.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn unblock(&self, access_token: &str, blocked_id: &str) -> Result<()> {
+        let _ = (access_token, blocked_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Uploads a re-encoded photo to the private bucket at `path`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "photo")]
+    fn upload_photo(&self, access_token: &str, path: &str, jpeg: &[u8]) -> Result<()> {
+        let _ = (access_token, path, jpeg);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A signed link to a photo, good for `seconds`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "photo")]
+    fn sign_photo(&self, access_token: &str, path: &str, seconds: u32) -> Result<String> {
+        let _ = (access_token, path, seconds);
+        Err(crate::CoreError::Offline)
+    }
+
     /// One post, if the member may see it.
     ///
     /// # Errors

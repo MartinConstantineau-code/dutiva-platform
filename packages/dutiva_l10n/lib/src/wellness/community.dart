@@ -100,11 +100,184 @@ abstract final class WellnessCommunity {
   static const why = Msg('Why:', 'Pourquoi :'); // status_reason_label
   static const you = Msg('You', 'Vous'); // you_chip
   static const edited = Msg('edited', 'modifié'); // edited_chip
+  static const postEdit = Msg('Edit', 'Modifier'); // post_edit
+  static const errNotEditable = Msg(
+    'This one is waiting for a person to look at it, so it can’t be edited right now. If it was removed, you can appeal instead.',
+    'Celle-ci attend qu’une personne la regarde, donc elle ne peut pas être modifiée pour l’instant. Si elle a été retirée, vous pouvez plutôt la contester.',
+  ); // err_not_editable [FR self-authored]
+  static const appealCta = Msg(
+    'Appeal — a person looks',
+    'Contester — une personne regarde',
+  ); // appeal_cta
+  static const appealSent = Msg(
+    'Appeal sent — the founder reviews it.',
+    'Contestation envoyée — le fondateur la révise.',
+  ); // appeal_sent
+  static const reportAlready = Msg('Already reported', 'Déjà signalé'); // report_already
+
+  /// The statuses a person can be asked to look at again.
+  static const appealable = {'rejected', 'removed', 'hidden', 'expired'};
   static const dutiva = Msg('Dutiva', 'Dutiva'); // prompt_chip
   static const bot = Msg('bot', 'bot'); // bot_badge
   static const pinned = Msg('Pinned', 'Épinglé'); // post_pinned
   static const delete = Msg('Delete', 'Supprimer'); // post_delete
   static const reply = Msg('Reply', 'Répondre'); // post_reply
+
+  // Searching a room.
+  static const search = Msg('Search this room', 'Chercher dans cette salle'); // comm_search_ph
+  static const searchNone = Msg(
+    'Nothing here matches that yet.',
+    'Rien ne correspond pour l’instant.',
+  ); // comm_search_none
+  static const searchReply = Msg('reply', 'réponse'); // comm_search_reply
+  static const clearSearch = Msg('Clear search', 'Effacer la recherche'); // library_clear
+
+  // Sharing a check-in's note to the public square (the check-in card).
+  static const shareToggle = Msg(
+    'Also share to the public square',
+    'Partager aussi sur la place publique',
+  ); // share_toggle
+  static const shareAs = Msg('as {handle}', 'sous {handle}'); // share_as
+  static const sharePublished = Msg(
+    'Shared — it appears under your handle.',
+    'Partagé — visible sous votre pseudo.',
+  ); // share_published
+  static const shareHeld = Msg(
+    'Saved here. The public copy is under review.',
+    'Enregistré ici. La version publique est en révision.',
+  ); // share_held
+  static const shareRejected = Msg(
+    'Saved here. The public copy wasn’t posted — {reason}',
+    'Enregistré ici. La version publique n’a pas été publiée — {reason}',
+  ); // share_rejected
+  static const shareError = Msg(
+    'Saved here. The public copy didn’t go through — you can retry from the square.',
+    'Enregistré ici. La version publique n’a pas abouti — réessayez depuis la place publique.',
+  ); // share_error
+
+  // Private notes.
+  static const notes = Msg('Notes', 'Notes'); // notes_nav
+  static const notesTitle = Msg('Private notes', 'Notes privées'); // notes_title
+  static const notesSubtitle = Msg(
+    'One-to-one, between handles. Private between the two of you, and checked for safety like everything here.',
+    'En tête-à-tête, entre pseudos. Privées entre vous deux, et vérifiées pour la sécurité comme tout le reste ici.',
+  ); // notes_subtitle
+  static const noteRequests = Msg('Requests', 'Demandes'); // note_requests_t
+  static const noteThreads = Msg('Conversations', 'Conversations'); // note_threads_t
+  static const noteThreadsEmpty = Msg(
+    'No conversations yet. When someone’s words stay with you, you can ask to write to them from their post.',
+    'Pas encore de conversation. Quand les mots de quelqu’un vous restent, vous pouvez lui demander d’écrire depuis sa publication.',
+  ); // note_threads_empty
+  static const noteRequestLine = Msg(
+    '{handle} would like to write to you',
+    '{handle} aimerait vous écrire',
+  ); // note_request_line
+  static const noteAccept = Msg('Accept', 'Accepter'); // note_accept
+  static const noteIgnore = Msg('Not now', 'Pas maintenant'); // note_ignore
+  static const noteCta = Msg('Private note', 'Note privée'); // note_cta
+  static const noteTo = Msg('Write to {handle}', 'Écrire à {handle}'); // note_to
+  static const noteRequestHint = Msg(
+    'They see it only if they accept — declining stays private.',
+    'La personne ne la voit que si elle accepte — un refus reste privé.',
+  ); // note_request_hint
+  static const notePlaceholder = Msg(
+    'Say why you’re reaching out…',
+    'Dites pourquoi vous écrivez…',
+  ); // note_ph
+  static const noteSend = Msg('Send', 'Envoyer'); // note_send
+  static const noteSentPending = Msg(
+    'Sent — they’ll see it if they accept.',
+    'Envoyée — la personne la verra si elle accepte.',
+  ); // note_sent_pending
+  static const noteSentHeld = Msg(
+    'Sent — it’s under review first.',
+    'Envoyée — en révision d’abord.',
+  ); // note_sent_held
+  static const noteErrTier = Msg(
+    'Private notes open once you’ve been here a little while.',
+    'Les notes privées s’ouvrent après un petit temps de présence.',
+  ); // note_err_tier
+  static const noteErrPending = Msg(
+    'A note is already on its way between you two.',
+    'Une note est déjà en route entre vous deux.',
+  ); // note_err_pending
+  static const noteErrThread = Msg(
+    'A conversation is already open — check your notes.',
+    'Une conversation est déjà ouverte — voyez vos notes.',
+  ); // note_err_thread
+  static const noteErrUnavailable = Msg(
+    'This conversation isn’t available.',
+    'Cette conversation n’est pas disponible.',
+  ); // note_err_unavailable
+  static const noteWith = Msg('with {handle}', 'avec {handle}'); // note_with
+  static const noteThreadNote = Msg(
+    'Just the two of you — screened like everything else.',
+    'Juste vous deux — filtré comme tout le reste.',
+  ); // note_thread_note
+  static const noteBlock = Msg('Block {handle}', 'Bloquer {handle}'); // note_block
+  static const noteBlockedDone = Msg(
+    'Blocked — they can’t reach you again.',
+    'Bloqué — cette personne ne peut plus vous écrire.',
+  ); // note_blocked_done
+  static const noteHidden = Msg(
+    'This note is no longer visible.',
+    'Cette note n’est plus visible.',
+  ); // note_hidden
+  static const noteHiddenOwn = Msg(
+    'This note was removed by review.',
+    'Cette note a été retirée lors de la révision.',
+  ); // note_hidden_own
+  static const noteMessage = Msg(
+    'Write something kind or true…',
+    'Écrivez quelque chose de gentil ou de vrai…',
+  ); // note_msg_ph
+  static const noteNew = Msg('New', 'Nouveau'); // note_new
+  static const noteBlockedTitle = Msg('Blocked', 'Personnes bloquées'); // note_blocked_t
+  static const noteUnblock = Msg('Unblock', 'Débloquer'); // note_unblock
+  static const noteBlockedAnon = Msg(
+    'Someone you blocked',
+    'Une personne que vous avez bloquée',
+  ); // note_blocked_anon
+  static const noteSentTitle = Msg('Sent requests', 'Demandes envoyées'); // note_sent_t
+  static const noteSentRow = Msg(
+    'Your private note request',
+    'Votre demande de note privée',
+  ); // note_sent_row
+  static const earlierNotes = Msg(
+    'Show earlier messages',
+    'Afficher les messages précédents',
+  ); // comm_earlier_notes
+
+  // Photos.
+  static const photoAttach = Msg('Add a photo', 'Ajouter une photo'); // media_attach
+  static const photoAlt = Msg(
+    'Photo shared in the community',
+    'Photo partagée dans la communauté',
+  ); // media_alt
+  static const photoRemove = Msg('Remove photo', 'Retirer la photo'); // media_remove
+  static const photoReview = Msg(
+    'A person reviews every photo before anyone else sees it.',
+    'Une personne examine chaque photo avant que quiconque la voie.',
+  ); // media_review_note
+  static const photoErrType = Msg(
+    'Photos can be JPEG, PNG or WebP.',
+    'Les photos peuvent être JPEG, PNG ou WebP.',
+  ); // media_err_type
+  static const photoErrSize = Msg(
+    'That photo is over 5 MB — try a smaller one.',
+    'Cette photo dépasse 5 Mo — essayez-en une plus petite.',
+  ); // media_err_size
+  static const photoErrUpload = Msg(
+    'The photo didn’t upload — please try again.',
+    'La photo n’a pas été envoyée — veuillez réessayer.',
+  ); // media_err_upload
+
+  /// The support card's call button (the web shows the number; this opens
+  /// the dialer with it, never calling by itself).
+  static const call988 = Msg(
+    'Call or text 9‑8‑8',
+    'Appeler ou texter le 9‑8‑8',
+  ); // mira_screen_call
 
   // Reporting.
   static const report = Msg('Report', 'Signaler'); // report_cta

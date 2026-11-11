@@ -20,6 +20,10 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `guide.rs` | `guide` (with `sync`) | Wellness's field guide: the member's lines in nine sections, which sections Mira may read, the rules (kinds per section, day modes, the hard-day card), queued by revision. See [The field guide](#the-field-guide). |
 | `practice.rs` | `practice` | Guided exercises and paths from the server's catalogues: runs started and finished, one active path at a time, a path finished when its last step is checked. Online only. See [Practices](#practices). |
 | `community.rs` | `community` | The community: rooms, threads and replies under handles, every post through `community-submit` (the server decides it), reports. Online only. See [The community](#the-community). |
+| `notes.rs` | `community` | Private notes: the inbox (incoming requests, the member's own refused or expired ones, conversations, blocks), a thread, asking to write from a post, answering, sending, blocking, reporting. Member ids stay in the core. See [The community](#the-community). |
+| `media.rs` | `photo` | Photos in the community: re-encoded to JPEG on the device (no metadata leaves it), uploaded to the private bucket, shown through hour-long signed links. Pulls in `image`. |
+| `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
+| `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite`. See [The community](#the-community). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 
@@ -63,6 +67,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
 | `InvalidPractice` | An exercise or path change the rules refuse: a second active path, a step the path does not have, a path that is not active, or a product without them. | Generic message; the card shows what the server holds. |
 | `InvalidPost` | A post or report the rules refuse before sending: empty or over 1,200 characters, an unknown report reason, a long note, a post that is gone, or a product without a community. | The composer offers Post only for words within the limit. |
+| `InvalidPhoto(code)` | A photo refused before it leaves the device: `type` (not JPEG, PNG or WebP) or `size` (over 5 MiB). | Says so under the composer, in the web's words. |
 | `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
@@ -88,7 +93,24 @@ Every app and both adapters hold one `Core` per product per device.
 | `threads(space_id, before)` | A room's threads, pinned first then newest, 30 at a time; each marked `mine` or not, with no author id. | the online errors |
 | `thread(post_id)` | A thread's first post and its replies, oldest first. | `InvalidPost` |
 | `create_handle(handle)` | Chooses the handle (checked here first, decided by the server). | `Rejected` (`handle_invalid:<reason>`, `handle_taken`) |
-| `post(space_id, parent_id, body)` | Posts or replies through `community-submit`; returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
+| `post(space_id, parent_id, body, media_path)` | Posts or replies through `community-submit`, with a photo from `upload_photo` when given (a photo may stand without words); returns what the server decided (`published`, `held`, `rejected` with its reason, and `crisis`). | `InvalidPost`, `Rejected` (`rate_limited`, `muted`, `suspended`…) |
+| `search_room(space_id, query)` | Published posts in a room containing the words (two characters or more), newest first, 30 at most. | the online errors |
+| `share_to_square(note)` | Shares a check-in's note to the public square (`source: record_share`); the server decides it like any post. | `InvalidPost` |
+| `notes()` | The notes inbox: incoming pending requests, the member's own refused or expired ones, conversations newest first, blocks. | the online errors |
+| `note_thread(thread_id, before)` | A thread's notes, 150 at a time, oldest first, with the other handle and whether they are blocked. | `InvalidPost` |
+| `request_note(post_id, body, media_path)` | Asks to write to a post's author (found by the core, never by the app). | `InvalidPost`, `Rejected` (`tier_gate`, `request_pending`, `unavailable`) |
+| `respond_note(request_id, accept)` | Accepts (the new thread's id) or lets a request go, quietly. | the online errors |
+| `send_note(thread_id, body, media_path)` | Sends a note; the server decides it. | `InvalidPost`, `Rejected` |
+| `block_in_thread(thread_id)` | Blocks the other member in a thread. | the online errors |
+| `unblock(key)` | Unblocks someone, by the inbox's opaque key. | the online errors |
+| `report_note(message_id, reason, note)` | Reports a note. | `InvalidPost` |
+| `upload_photo(bytes)` | Re-encodes a picked photo to JPEG (no metadata) and uploads it to `member/<id>/<new id>.jpg`; its path. | `InvalidPhoto` (`type`, `size`) |
+| `photo_url(path)` | A signed link to a photo, good for an hour. | the online errors |
+| `library_reads(lang)` | The library's reads in `en` or `fr`, by title. | `InvalidPractice` |
+| `knowledge_topics()` | The Knowledge Centre's topics in the server's order (members see published ones; staff also see drafts, marked `draft`). | `InvalidPractice` |
+| `edit_post(post_id, body)` | Changes the words of the member's own post; the server screens and decides again, as for a new post. | `InvalidPost`, `Rejected` (`not_editable`) |
+| `appeal(kind, id, note)` | Asks a person to look again at the member's refused, removed, hidden or expired `post`, `note` or `request`, with an optional line (at most 280). | `InvalidPost`, `Rejected` (`not_appealable`) |
+| `live_watch(topic, id)` | A live watch on `space` or `note_thread` (by id) or `member` (no id), ready to run: `LiveWatch::run(on_event)` connects, reports `Live`, `Changed` and finally `Ended`, and blocks until it ends, so each adapter runs it on its own thread. | `InvalidPost` (topic or id), `SignedOut`, `Offline` |
 | `delete_post(post_id)` | Deletes one of the member's own posts. | the online errors |
 | `report_post(post_id, reason, note)` | Reports a post (`harm`, `abuse`, `privacy`, `spam`, `other`; a note of at most 280). | `InvalidPost` |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
@@ -313,6 +335,29 @@ edge function, as the web does.
   (`mira`, `dutiva`, `911`…), an email or a phone number. Checked here
   first; the server has the last word (`handle_taken`).
 - **Posts** are 1 to 1,200 characters; report notes at most 280.
+- **Search** sends the member's words in the request's query string, as
+  the web does: the server has no search function. It is the one place
+  member words go in a URL, and they are never stored.
+- **Private notes** (`notes.rs`): only an established member may ask;
+  a declined request stays quiet; who to write to is found from the post
+  and who to block from the thread, so no member id reaches the app (an
+  unblock key is the one opaque exception).
+- **Photos** (`media.rs`): picked JPEG, PNG or WebP up to 5 MiB, always
+  re-encoded before upload, so no location or device data leaves the
+  device; the server holds every photo for a person first.
+- **Edits and appeals:** an edit goes through `community-submit` like a
+  new post and is decided again; a post waiting for a person, or removed,
+  cannot be edited (`not_editable`). An appeal names its subject (a post,
+  a note or a note request) and reaches the founder's review queue.
+- **Live updates** (`live.rs`): three topics, as the web has them
+  (`space:<id>` on `community_posts`, `note-thread:<id>` on
+  `community_note_messages`, `member:<id>` on both note tables). An id is
+  a plain identifier, never a filter; a malformed one is refused before
+  the session is asked. The channel is private, joined with the member's
+  token and kept alive every 25 s. A refusal, a close or a lost
+  connection ends the watch; it never retries on its own, and the apps
+  keep a 45 s poll while it is down. Checked against a local socket
+  server in the tests; not yet against Wellness's Realtime.
 - **Identity:** the member appears only by their handle. The core marks
   their own posts (`mine`) and drops every author id before a post
   leaves it. Nothing from the community reaches Mira.

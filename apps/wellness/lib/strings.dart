@@ -11,6 +11,7 @@ export 'package:dutiva_l10n/wellness.dart'
         WellnessCommunity,
         WellnessExercise,
         WellnessGuide,
+        WellnessLibrary,
         WellnessMemoryText,
         WellnessMira,
         WellnessPaths,
@@ -20,6 +21,29 @@ export 'package:dutiva_l10n/wellness.dart'
 /// Native-only strings. Every French line here is [FR self-authored]; it
 /// needs review before release, as the web's does.
 abstract final class S {
+  // Sync while the app is closed [FR self-authored].
+  static const backgroundSync = Msg(
+    'Sync while the app is closed',
+    'Synchroniser quand l’app est fermée',
+  );
+  static const backgroundSyncHint = Msg(
+    'About once an hour, on a network. Your changes go out, and the latest comes in.',
+    'Environ une fois par heure, avec une connexion. Vos changements partent, et les nouveautés arrivent.',
+  );
+
+  // The app lock [FR self-authored].
+  static const lockSwitch = Msg(
+    'Lock with Face ID, fingerprint or passcode',
+    'Verrouiller avec Face ID, l’empreinte ou le code',
+  );
+  static const lockHint = Msg(
+    'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
+    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+  );
+  static const locked = Msg('Dutiva Wellness is locked', 'Dutiva Mieux-être est verrouillée');
+  static const unlock = Msg('Unlock', 'Déverrouiller');
+  static const unlockReason = Msg('Unlock Dutiva Wellness', 'Déverrouiller Dutiva Mieux-être');
+
   static const errOffline = Msg(
     'You’re offline. What you changed stays on this device and goes out when you’re back.',
     'Vous êtes hors ligne. Vos changements restent sur cet appareil et partiront à votre retour.',

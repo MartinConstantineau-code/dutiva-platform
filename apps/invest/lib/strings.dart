@@ -14,6 +14,29 @@
 import 'package:dutiva_l10n/invest.dart';
 
 abstract final class S {
+  // Sync while the app is closed [FR self-authored].
+  static const backgroundSync = Msg(
+    'Sync while the app is closed',
+    'Synchroniser quand l’app est fermée',
+  );
+  static const backgroundSyncHint = Msg(
+    'About once an hour, on a network. Your changes go out, and the latest comes in.',
+    'Environ une fois par heure, avec une connexion. Vos changements partent, et les nouveautés arrivent.',
+  );
+
+  // The app lock [FR self-authored].
+  static const lockSwitch = Msg(
+    'Lock with Face ID, fingerprint or passcode',
+    'Verrouiller avec Face ID, l’empreinte ou le code',
+  );
+  static const lockHint = Msg(
+    'Asked when the app opens and when you come back to it. Your device checks it; the app never sees it.',
+    'Demandé à l’ouverture et à votre retour dans l’app. Votre appareil le vérifie; l’app ne le voit jamais.',
+  );
+  static const locked = Msg('Dutiva Invest is locked', 'Dutiva Invest est verrouillée');
+  static const unlock = Msg('Unlock', 'Déverrouiller');
+  static const unlockReason = Msg('Unlock Dutiva Invest', 'Déverrouiller Dutiva Invest');
+
   static const appName = InvestCommon.appName;
 
   // The two destinations, in the web's words.

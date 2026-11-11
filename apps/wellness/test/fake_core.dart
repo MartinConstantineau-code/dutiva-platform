@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:typed_data';
 
 // An in-memory stand-in for the Rust core, with the memory rules the
@@ -545,7 +546,12 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<PostOutcome> post(String spaceId, String body, {String? parentId}) async {
+  Future<PostOutcome> post(
+    String spaceId,
+    String body, {
+    String? parentId,
+    String? mediaPath,
+  }) async {
     submitted.add(body.trim());
     final o = nextOutcome;
     if (o.status == 'published' && !o.crisis) {
@@ -559,4 +565,125 @@ class FakeCore implements CorePort {
   @override
   Future<void> reportPost(String postId, String reason, String? note) async =>
       reports.add((postId, reason));
+
+  final List<(String, String)> appeals = [];
+  final List<(String, String)> noteReports = [];
+  final List<(String, String)> edits = [];
+  Failure? editFailure;
+
+  @override
+  Future<PostOutcome> editPost(String postId, String body) async {
+    if (editFailure case final f?) throw f;
+    edits.add((postId, body.trim()));
+    final i = posts.indexWhere((p) => p.id == postId);
+    if (i >= 0) {
+      final p = posts[i];
+      posts[i] = postOf(p.id, body.trim(), parent: p.parentId, mine: p.mine);
+    }
+    return const PostOutcome(status: 'published', crisis: false);
+  }
+
+  @override
+  Future<void> appeal(String kind, String id, {String? note}) async => appeals.add((kind, id));
+  @override
+  Future<void> reportNote(String messageId, String reason, String? note) async =>
+      noteReports.add((messageId, reason));
+
+  final List<String> shared = [];
+  PostOutcome shareOutcome = const PostOutcome(status: 'published', crisis: false);
+
+  @override
+  Future<List<CommunityPost>> searchRoom(String spaceId, String query) async =>
+      query.trim().length < 2
+      ? const []
+      : posts.where((p) => p.body.toLowerCase().contains(query.trim().toLowerCase())).toList();
+
+  @override
+  Future<PostOutcome> shareToSquare(String note) async {
+    shared.add(note.trim());
+    return shareOutcome;
+  }
+
+  // ── notes, photos, library ─────────────────────────────────────────
+  NotesInbox inbox = NotesInbox(
+    incoming: const [],
+    sent: const [],
+    threads: const [],
+    blocked: const [],
+  );
+  final List<NoteMessage> noteLog = [];
+  final List<String> requested = [];
+  final List<String> uploads = [];
+  final List<(String, bool)> responses = [];
+  bool blocked = false;
+  List<LibraryRead> reads = const [];
+
+  @override
+  Future<NotesInbox> notes() async => inbox;
+  @override
+  Future<NoteThreadView> noteThread(String threadId, {String? before}) async => NoteThreadView(
+    otherHandle: 'sam',
+    blocked: blocked,
+    messages: List.of(noteLog),
+    hasMore: false,
+  );
+  @override
+  Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) async {
+    if (me.tier != 'established') {
+      throw const Failure(kind: FailureKind.rejected, code: 'tier_gate');
+    }
+    requested.add(body.trim());
+    return const NoteRequestOutcome(status: 'pending', crisis: false);
+  }
+
+  @override
+  Future<String?> respondNote(String requestId, bool accept) async {
+    responses.add((requestId, accept));
+    return accept ? 't1' : null;
+  }
+
+  @override
+  Future<PostOutcome> sendNote(String threadId, String body, {String? mediaPath}) async {
+    noteLog.add(
+      NoteMessage(
+        id: 'n${noteLog.length}',
+        handleText: 'quiet river',
+        body: body.trim(),
+        status: 'published',
+        mine: true,
+        createdAt: '2026-11-10T09:00:00Z',
+        mediaPath: mediaPath,
+      ),
+    );
+    return const PostOutcome(status: 'published', crisis: false);
+  }
+
+  @override
+  Future<void> blockInThread(String threadId) async => blocked = true;
+  @override
+  Future<void> unblock(String key) async => blocked = false;
+  @override
+  Future<String> uploadPhoto(Uint8List bytes) async {
+    final path = 'member/u1/p${uploads.length}.jpg';
+    uploads.add(path);
+    return path;
+  }
+
+  @override
+  Future<String> photoUrl(String path) async => 'https://example.invalid/$path';
+  @override
+  Future<List<LibraryRead>> libraryReads(String lang) async => reads;
+
+  List<KnowledgeTopic> topics = const [];
+  @override
+  Future<List<KnowledgeTopic>> knowledgeTopics() async => topics;
+
+  /// Live channels the screens opened, by `topic:id`; tests push events.
+  final Map<String, StreamController<LiveEvent>> live = {};
+  @override
+  Stream<LiveEvent> liveWatch(String topic, {String? id}) {
+    final c = StreamController<LiveEvent>();
+    live['$topic:${id ?? ''}'] = c;
+    return c.stream;
+  }
 }

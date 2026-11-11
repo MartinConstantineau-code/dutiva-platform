@@ -223,6 +223,20 @@ impl Remote for Supabase {
         self.domain
     }
 
+    #[cfg(feature = "live")]
+    fn realtime_url(&self) -> Option<String> {
+        let ws = if let Some(rest) = self.base.strip_prefix("https://") {
+            format!("wss://{rest}")
+        } else {
+            format!("ws://{}", self.base.strip_prefix("http://")?)
+        };
+        Some(format!(
+            "{}/realtime/v1/websocket?apikey={}&vsn=1.0.0",
+            ws.trim_end_matches('/'),
+            self.anon_key
+        ))
+    }
+
     fn request_code(&self, email: &str) -> Result<()> {
         let (status, body) = self.post(
             "/auth/v1/otp",
@@ -703,6 +717,110 @@ impl Remote for Supabase {
             access_token,
         )?;
         Ok(rows.into_iter().next())
+    }
+
+    #[cfg(feature = "practice")]
+    fn rpc(&self, access_token: &str, name: &str, args: &Value) -> Result<Value> {
+        let (status, body) = self.write(
+            false,
+            &format!("/rest/v1/rpc/{name}"),
+            access_token,
+            args,
+            None,
+        )?;
+        write_status_any(status, &body)?;
+        Ok(body)
+    }
+
+    #[cfg(feature = "community")]
+    fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
+        self.get(path, access_token)
+    }
+
+    #[cfg(feature = "community")]
+    fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            &format!("/rest/v1/{table}"),
+            access_token,
+            row,
+            Some("return=minimal"),
+        )?;
+        // Already there (blocked or reported twice) is done.
+        if status == 409 {
+            return Ok(());
+        }
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "community")]
+    fn unblock(&self, access_token: &str, blocked_id: &str) -> Result<()> {
+        self.delete_where(
+            access_token,
+            &format!(
+                "/rest/v1/community_note_blocks?blocked_id=eq.{}",
+                query_value(blocked_id)
+            ),
+        )
+    }
+
+    #[cfg(feature = "photo")]
+    fn upload_photo(&self, access_token: &str, path: &str, jpeg: &[u8]) -> Result<()> {
+        let mut resp = self
+            .agent
+            .post(format!(
+                "{}/storage/v1/object/community-media/{path}",
+                self.base
+            ))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .header("Content-Type", "image/jpeg")
+            .send(jpeg)
+            .map_err(|_| CoreError::Offline)?;
+        let _ = resp.body_mut().read_to_string();
+        match resp.status().as_u16() {
+            200..=299 => Ok(()),
+            401 | 403 => Err(CoreError::SignedOut),
+            413 => Err(CoreError::InvalidPhoto("size".into())),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "photo")]
+    fn sign_photo(&self, access_token: &str, path: &str, seconds: u32) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            &format!("/storage/v1/object/sign/community-media/{path}"),
+            access_token,
+            &json!({ "expiresIn": seconds }),
+            None,
+        )?;
+        write_status_any(status, &body)?;
+        body["signedURL"]
+            .as_str()
+            .map(|u| format!("{}/storage/v1{u}", self.base))
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
+    }
+
+    #[cfg(feature = "community")]
+    fn search_posts(
+        &self,
+        access_token: &str,
+        space_id: &str,
+        pattern: &str,
+    ) -> Result<Vec<crate::community::Post>> {
+        // The web's searchRoom: the term in the query string (the one place
+        // member words go in a URL; the server has no search function).
+        self.get(
+            &format!(
+                "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at\
+                 &space_id=eq.{}&status=eq.published&body=ilike.*{}*&order=created_at.desc&limit=30",
+                query_value(space_id),
+                query_value(pattern)
+            ),
+            access_token,
+        )
     }
 
     #[cfg(feature = "community")]

@@ -2,6 +2,7 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
 
 import 'strings.dart';
 
@@ -19,6 +20,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidMessage => WellnessMira.error,
   FailureKind.invalidGuide => WellnessGuide.loadingError,
   FailureKind.invalidPractice || FailureKind.invalidPost => WellnessCommunity.errGeneric,
+  FailureKind.invalidPhoto => WellnessCommunity.photoErrType,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||
@@ -26,3 +28,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.alreadySent ||
   FailureKind.rejected => WellnessCommon.loadFailed,
 };
+
+/// Says what went wrong in a snack bar.
+void showFailure(BuildContext context, Failure f) =>
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.t(failureMessage(f)))));

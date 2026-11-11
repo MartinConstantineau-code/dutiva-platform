@@ -136,9 +136,58 @@ The web's `/community`, in its words (`WellnessCommunity`):
   9-8-8 and "Talk to Mira about it", never a refusal.
 - The report sheet opens above the tab bar (on the root navigator) so it
   is never covered.
-- Not native yet: private notes, photos, search, live updates, editing,
-  appeals, the hide-bots switch, the pulse on Today, and sharing a
-  check-in to the square.
+- **Search** once a room has eight threads (300 ms after typing stops,
+  two characters or more).
+- **Live updates:** an open room, the notes inbox and a conversation
+  watch the server's Realtime channel (`live_watch`) and fetch again when
+  it says something changed. While the channel is down, refused or lost,
+  they poll every 45 seconds (a room only while its tab shows) and try the
+  channel again. Not yet run against Wellness's Realtime.
+- **Editing and appeals:** the member's own post has Edit (a sheet; the
+  server decides again, and a post waiting for a person says it cannot be
+  edited now). A refused, removed, hidden or expired post, note or note
+  request has "Appeal — a person looks", once. Someone else's note can be
+  reported, from the conversation.
+- **Private notes** from the Notes button: requests to answer, the
+  member's own refused or expired ones, conversations, blocks; asking to
+  write from a post (established members only); a note held for crisis
+  meets the support card.
+- **Photos** on posts and notes: picked from the gallery, re-encoded by
+  the core, reviewed by a person before anyone else sees them.
+- **The support card** dials 9-8-8 (it opens the dialer; the member
+  calls).
+- **Sharing a check-in** to the public square, from the check-in card:
+  off every time, never remembered, only with an active handle.
+- Not native yet: the hide-bots switch, the pulse on Today.
+
+## The library
+
+From You: the pause row, search, "What would help right now?" with one
+card per theme that has something (the web's order), then that theme's
+exercises and reads. A read opens in place as plain text with its source,
+"Talk this over with Mira" and its paired exercise. The footnote says
+what the shelf is not, with 9-8-8.
+
+Arriving also shows one exercise for the time of day ("For this
+morning"…: the web's kinds per phase, rotating daily among equals) and,
+when there are topics, the way into the **Knowledge Centre**. A search
+also lists matching topics. The Knowledge Centre groups topics by area
+in the web's order; a topic shows its paragraphs, "Talk this over with
+Mira", its related read (opened in the library), "How sure is this?",
+where sources differ or stop short, and its sources with what each was
+used for and what to keep in mind. A draft says it waits for review
+(only staff see one). Not native yet: the whole shelf at once, the
+Knowledge Centre's review desk (staff).
+
+## The app lock
+
+In You, where the device supports it: "Lock with Face ID, fingerprint or
+passcode". Turning it on asks once; then the app asks on launch and
+whenever it returns from the background, before anything shows. The
+device checks it (`local_auth`); the app never sees it. Android's main
+activity is a `FlutterFragmentActivity` with `USE_BIOMETRIC`; iOS
+carries `NSFaceIDUsageDescription`. The same `app_lock.dart` is in the
+Invest app.
 
 ## The field guide
 
@@ -186,7 +235,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 40 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 56 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;
@@ -217,6 +266,13 @@ unapplied draft does not hold them back.
 - The community: a handle under the rules (taken, then chosen); a post
   published, one refused with its reason, a crisis hold met with the
   support card and Mira; a report.
+- Community: a busy room searched; a note request, a conversation and a
+  block; no private-note button for a new member; the 9-8-8 dial button;
+  a check-in shared to the square once, then off again; no sharing
+  without a handle.
+- The library: a theme chosen, a read opened with its source, talked
+  over with Mira.
+- The app lock: locked until the device says yes; off, never asked.
 - What Mira knows: every part listed; keeping a proposal, "Not anymore",
   Forget; Teach Mira, where "on this device only" turns off Mira's
   reading, and a typed memory is readable by default.
