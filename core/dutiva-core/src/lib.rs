@@ -13,6 +13,8 @@
 mod error;
 pub mod money;
 
+#[cfg(all(feature = "checkin", feature = "sync"))]
+pub mod checkin;
 #[cfg(feature = "store")]
 pub mod ledger;
 #[cfg(feature = "store")]
@@ -33,6 +35,8 @@ pub use error::{CoreError, Result};
 
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
+#[cfg(all(feature = "checkin", feature = "sync"))]
+pub use checkin::CheckinView;
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
 #[cfg(all(feature = "memory", feature = "sync"))]

@@ -69,7 +69,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => 1635621961;
+  int get rustContentHash => 1585293477;
 
   static const kDefaultExternalLibraryLoaderConfig =
       ExternalLibraryLoaderConfig(
@@ -103,6 +103,11 @@ abstract class RustLibApi extends BaseApi {
 
   Future<List<CashTotal>> crateApiCoreDutivaCoreCashTotals({
     required DutivaCore that,
+  });
+
+  Future<Checkin?> crateApiCoreDutivaCoreCheckin({
+    required DutivaCore that,
+    required String day,
   });
 
   Future<void> crateApiCoreDutivaCoreConfirmMemory({
@@ -168,6 +173,10 @@ abstract class RustLibApi extends BaseApi {
 
   Future<DutivaCore> crateApiCoreDutivaCorePreview();
 
+  Future<List<Checkin>> crateApiCoreDutivaCoreRecentCheckins({
+    required DutivaCore that,
+  });
+
   Future<String> crateApiCoreDutivaCoreRecordCash({
     required DutivaCore that,
     required String accountId,
@@ -188,6 +197,14 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiCoreDutivaCoreRevokeAllMemoryConsent({
     required DutivaCore that,
+  });
+
+  Future<Checkin> crateApiCoreDutivaCoreSaveCheckin({
+    required DutivaCore that,
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
   });
 
   Future<void> crateApiCoreDutivaCoreSetMemoryConsent({
@@ -425,6 +442,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Checkin?> crateApiCoreDutivaCoreCheckin({
+    required DutivaCore that,
+    required String day,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(day, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 6,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_checkin,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreCheckinConstMeta,
+        argValues: [that, day],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreCheckinConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_checkin",
+        argNames: ["that", "day"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreConfirmMemory({
     required DutivaCore that,
     required String id,
@@ -441,7 +496,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 6,
+            funcId: 7,
             port: port_,
           );
         },
@@ -479,7 +534,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 7,
+            funcId: 8,
             port: port_,
           );
         },
@@ -517,7 +572,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 8,
+            funcId: 9,
             port: port_,
           );
         },
@@ -559,7 +614,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 9,
+            funcId: 10,
             port: port_,
           );
         },
@@ -597,7 +652,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 10,
+            funcId: 11,
             port: port_,
           );
         },
@@ -635,7 +690,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 11,
+            funcId: 12,
             port: port_,
           );
         },
@@ -669,7 +724,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 12,
+            funcId: 13,
             port: port_,
           );
         },
@@ -705,7 +760,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 13,
+            funcId: 14,
             port: port_,
           );
         },
@@ -738,7 +793,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 14,
+            funcId: 15,
             port: port_,
           );
         },
@@ -776,7 +831,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 15,
+            funcId: 16,
             port: port_,
           );
         },
@@ -815,7 +870,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 16,
+            funcId: 17,
             port: port_,
           );
         },
@@ -854,7 +909,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 17,
+            funcId: 18,
             port: port_,
           );
         },
@@ -885,7 +940,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 18,
+            funcId: 19,
             port: port_,
           );
         },
@@ -903,6 +958,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiCoreDutivaCorePreviewConstMeta =>
       const TaskConstMeta(debugName: "DutivaCore_preview", argNames: []);
+
+  @override
+  Future<List<Checkin>> crateApiCoreDutivaCoreRecentCheckins({
+    required DutivaCore that,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 20,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_list_checkin,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreRecentCheckinsConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreRecentCheckinsConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_recent_checkins",
+        argNames: ["that"],
+      );
 
   @override
   Future<String> crateApiCoreDutivaCoreRecordCash({
@@ -927,7 +1018,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 19,
+            funcId: 21,
             port: port_,
           );
         },
@@ -965,7 +1056,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 20,
+            funcId: 22,
             port: port_,
           );
         },
@@ -1003,7 +1094,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 21,
+            funcId: 23,
             port: port_,
           );
         },
@@ -1039,7 +1130,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 22,
+            funcId: 24,
             port: port_,
           );
         },
@@ -1061,6 +1152,50 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       );
 
   @override
+  Future<Checkin> crateApiCoreDutivaCoreSaveCheckin({
+    required DutivaCore that,
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+            that,
+            serializer,
+          );
+          sse_encode_String(day, serializer);
+          sse_encode_opt_box_autoadd_u_8(mood, serializer);
+          sse_encode_opt_box_autoadd_u_8(energy, serializer);
+          sse_encode_opt_String(note, serializer);
+          pdeCallFfi(
+            generalizedFrbRustBinding,
+            serializer,
+            funcId: 25,
+            port: port_,
+          );
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_checkin,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreDutivaCoreSaveCheckinConstMeta,
+        argValues: [that, day, mood, energy, note],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreDutivaCoreSaveCheckinConstMeta =>
+      const TaskConstMeta(
+        debugName: "DutivaCore_save_checkin",
+        argNames: ["that", "day", "mood", "energy", "note"],
+      );
+
+  @override
   Future<void> crateApiCoreDutivaCoreSetMemoryConsent({
     required DutivaCore that,
     required String id,
@@ -1079,7 +1214,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 23,
+            funcId: 26,
             port: port_,
           );
         },
@@ -1119,7 +1254,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 24,
+            funcId: 27,
             port: port_,
           );
         },
@@ -1153,7 +1288,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 25,
+            funcId: 28,
             port: port_,
           );
         },
@@ -1186,7 +1321,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 26,
+            funcId: 29,
             port: port_,
           );
         },
@@ -1220,7 +1355,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 27,
+            funcId: 30,
             port: port_,
           );
         },
@@ -1257,7 +1392,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 28,
+            funcId: 31,
             port: port_,
           );
         },
@@ -1287,7 +1422,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 29,
+            funcId: 32,
             port: port_,
           );
         },
@@ -1315,7 +1450,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 30)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 33)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_String,
@@ -1340,7 +1475,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           pdeCallFfi(
             generalizedFrbRustBinding,
             serializer,
-            funcId: 31,
+            funcId: 34,
             port: port_,
           );
         },
@@ -1423,9 +1558,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Checkin dco_decode_box_autoadd_checkin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_checkin(raw);
+  }
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_new_memory(raw);
+  }
+
+  @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as int;
   }
 
   @protected
@@ -1446,6 +1593,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       projected: dco_decode_String(arr[2]),
       pendingCount: dco_decode_u_32(arr[3]),
       accounts: dco_decode_u_32(arr[4]),
+    );
+  }
+
+  @protected
+  Checkin dco_decode_checkin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 7)
+      throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    return Checkin(
+      day: dco_decode_String(arr[0]),
+      mood: dco_decode_opt_box_autoadd_u_8(arr[1]),
+      energy: dco_decode_opt_box_autoadd_u_8(arr[2]),
+      note: dco_decode_opt_String(arr[3]),
+      dayMode: dco_decode_opt_String(arr[4]),
+      pendingSync: dco_decode_bool(arr[5]),
+      refused: dco_decode_opt_String(arr[6]),
     );
   }
 
@@ -1503,6 +1667,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   List<CashTotal> dco_decode_list_cash_total(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_cash_total).toList();
+  }
+
+  @protected
+  List<Checkin> dco_decode_list_checkin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_checkin).toList();
   }
 
   @protected
@@ -1575,6 +1745,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   String? dco_decode_opt_String(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_String(raw);
+  }
+
+  @protected
+  Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_checkin(raw);
+  }
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_u_8(raw);
   }
 
   @protected
@@ -1686,9 +1868,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_checkin(deserializer));
+  }
+
+  @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_new_memory(deserializer));
+  }
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_u_8(deserializer));
   }
 
   @protected
@@ -1712,6 +1906,27 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       projected: var_projected,
       pendingCount: var_pendingCount,
       accounts: var_accounts,
+    );
+  }
+
+  @protected
+  Checkin sse_decode_checkin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_day = sse_decode_String(deserializer);
+    var var_mood = sse_decode_opt_box_autoadd_u_8(deserializer);
+    var var_energy = sse_decode_opt_box_autoadd_u_8(deserializer);
+    var var_note = sse_decode_opt_String(deserializer);
+    var var_dayMode = sse_decode_opt_String(deserializer);
+    var var_pendingSync = sse_decode_bool(deserializer);
+    var var_refused = sse_decode_opt_String(deserializer);
+    return Checkin(
+      day: var_day,
+      mood: var_mood,
+      energy: var_energy,
+      note: var_note,
+      dayMode: var_dayMode,
+      pendingSync: var_pendingSync,
+      refused: var_refused,
     );
   }
 
@@ -1783,6 +1998,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var ans_ = <CashTotal>[];
     for (var idx_ = 0; idx_ < len_; ++idx_) {
       ans_.add(sse_decode_cash_total(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
+  List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <Checkin>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_checkin(deserializer));
     }
     return ans_;
   }
@@ -1895,6 +2122,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_checkin(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_u_8(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_pushed = sse_decode_u_32(deserializer);
@@ -1996,12 +2245,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_checkin(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_new_memory(
     NewMemory self,
     SseSerializer serializer,
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_memory(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_8(self, serializer);
   }
 
   @protected
@@ -2018,6 +2279,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.projected, serializer);
     sse_encode_u_32(self.pendingCount, serializer);
     sse_encode_u_32(self.accounts, serializer);
+  }
+
+  @protected
+  void sse_encode_checkin(Checkin self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.day, serializer);
+    sse_encode_opt_box_autoadd_u_8(self.mood, serializer);
+    sse_encode_opt_box_autoadd_u_8(self.energy, serializer);
+    sse_encode_opt_String(self.note, serializer);
+    sse_encode_opt_String(self.dayMode, serializer);
+    sse_encode_bool(self.pendingSync, serializer);
+    sse_encode_opt_String(self.refused, serializer);
   }
 
   @protected
@@ -2072,6 +2345,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_i_32(self.length, serializer);
     for (final item in self) {
       sse_encode_cash_total(item, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_checkin(item, serializer);
     }
   }
 
@@ -2158,6 +2440,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_checkin(
+    Checkin? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_checkin(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_u_8(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self.pushed, serializer);
@@ -2233,6 +2538,10 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<List<CashTotal>> cashTotals() =>
       RustLib.instance.api.crateApiCoreDutivaCoreCashTotals(that: this);
 
+  /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
+  Future<Checkin?> checkin({required String day}) =>
+      RustLib.instance.api.crateApiCoreDutivaCoreCheckin(that: this, day: day);
+
   Future<void> confirmMemory({required String id}) => RustLib.instance.api
       .crateApiCoreDutivaCoreConfirmMemory(that: this, id: id);
 
@@ -2273,6 +2582,10 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<Memory> memory({required String id}) =>
       RustLib.instance.api.crateApiCoreDutivaCoreMemory(that: this, id: id);
 
+  /// The device's recent check-ins, newest day first.
+  Future<List<Checkin>> recentCheckins() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreRecentCheckins(that: this);
+
   Future<String> recordCash({
     required String accountId,
     required CashMove kind,
@@ -2294,6 +2607,20 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
 
   Future<void> revokeAllMemoryConsent() => RustLib.instance.api
       .crateApiCoreDutivaCoreRevokeAllMemoryConsent(that: this);
+
+  /// Saves `day`'s check-in, replacing its mood, energy and note.
+  Future<Checkin> saveCheckin({
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreSaveCheckin(
+    that: this,
+    day: day,
+    mood: mood,
+    energy: energy,
+    note: note,
+  );
 
   Future<void> setMemoryConsent({required String id, required bool allow}) =>
       RustLib.instance.api.crateApiCoreDutivaCoreSetMemoryConsent(

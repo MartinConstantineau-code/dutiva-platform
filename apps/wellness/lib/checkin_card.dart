@@ -1,0 +1,336 @@
+// The day's check-in on Today, as the web's TodayEntryCard has it: how the
+// member is arriving (mood and energy as words, never numbers), one
+// reflective prompt, and a note Mira may read. Every piece is skippable;
+// Save needs only one. The card stays editable all day: saving again
+// updates the day. The core holds the rules (one per day, the scales, what
+// counts as something said); the card collects and shows.
+//
+// Not here yet, because their screens are not native yet: the day's mode
+// (the field guide), sharing to the public square, "Tell Mira instead" and
+// the slow minute after a heavy day.
+
+import 'dart:async';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'adaptive.dart';
+import 'vault.dart';
+
+enum _Ack { none, saved, failed }
+
+class CheckinCard extends StatefulWidget {
+  const CheckinCard({super.key, required this.vault, required this.now});
+  final Vault vault;
+
+  /// The clock: the day's prompt turns over at local midnight.
+  final DateTime Function() now;
+
+  @override
+  State<CheckinCard> createState() => _CheckinCardState();
+}
+
+class _CheckinCardState extends State<CheckinCard> {
+  int? _mood;
+  int? _energy;
+  final _note = TextEditingController();
+  late int _prompt = dailyIndex(WellnessToday.prompts.length, widget.now());
+  bool _saving = false;
+  _Ack _ack = _Ack.none;
+  int? _savedMood;
+
+  /// The member changed something since the card last showed the vault's.
+  bool _edited = false;
+
+  /// The vault's check-in the card last showed.
+  Checkin? _shown;
+
+  @override
+  void initState() {
+    super.initState();
+    _fill(widget.vault.today);
+    widget.vault.addListener(_vaultChanged);
+    _note.addListener(_noteChanged);
+  }
+
+  @override
+  void dispose() {
+    widget.vault.removeListener(_vaultChanged);
+    _note.dispose();
+    super.dispose();
+  }
+
+  void _fill(Checkin? c) {
+    _shown = c;
+    _mood = c?.mood;
+    _energy = c?.energy;
+    _note.text = c?.note ?? '';
+    _edited = false;
+  }
+
+  /// A sync may bring the day from another device; it replaces what the
+  /// card shows only while the member has not started changing it.
+  void _vaultChanged() {
+    final next = widget.vault.today;
+    if (_edited || next == _shown || !mounted) return;
+    setState(() => _fill(next));
+  }
+
+  void _noteChanged() {
+    if (_note.text == (_shown?.note ?? '')) {
+      setState(() {}); // Save's state follows the text.
+      return;
+    }
+    _changed();
+  }
+
+  /// Any edit takes the last acknowledgment away, as on the web.
+  void _changed() => setState(() {
+    _edited = true;
+    _ack = _Ack.none;
+  });
+
+  bool get _hasContent => _mood != null || _energy != null || _note.text.trim().isNotEmpty;
+
+  Future<void> _save() async {
+    setState(() => _saving = true);
+    final mood = _mood;
+    try {
+      await widget.vault.saveCheckin(mood: _mood, energy: _energy, note: _note.text);
+      Feel.commit();
+      if (!mounted) return;
+      setState(() {
+        _fill(widget.vault.today);
+        _ack = _Ack.saved;
+        _savedMood = mood;
+      });
+    } on Failure {
+      if (mounted) setState(() => _ack = _Ack.failed);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final refused = widget.vault.today?.refused != null && !_edited;
+    final label = _saving
+        ? WellnessToday.saving
+        : widget.vault.today == null
+        ? WellnessToday.save
+        : WellnessToday.update;
+    return Card(
+      key: const ValueKey('checkin'),
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              header: true,
+              child: Text(context.t(WellnessToday.title), style: text.headlineSmall),
+            ),
+            const SizedBox(height: WellnessSpace.xs + 2),
+            Text(
+              context.t(WellnessToday.hint),
+              style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.6),
+            ),
+            const SizedBox(height: WellnessSpace.xl),
+            _FeelingRow(
+              label: WellnessToday.moodLabel,
+              words: WellnessToday.moodWords,
+              value: _mood,
+              onPick: (v) {
+                setState(() => _mood = v);
+                _changed();
+              },
+            ),
+            const SizedBox(height: WellnessSpace.lg + 4),
+            _FeelingRow(
+              label: WellnessToday.energyLabel,
+              words: WellnessToday.energyWords,
+              value: _energy,
+              onPick: (v) {
+                setState(() => _energy = v);
+                _changed();
+              },
+            ),
+            const SizedBox(height: WellnessSpace.xl),
+            Divider(color: t.border.withValues(alpha: 0.5), height: 1),
+            const SizedBox(height: WellnessSpace.xl),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Expanded(
+                  child: Text(
+                    context.t(WellnessToday.prompts[_prompt]),
+                    style: text.titleMedium?.copyWith(height: 1.45),
+                  ),
+                ),
+                IconButton(
+                  tooltip: context.t(WellnessToday.anotherQuestion),
+                  onPressed: () {
+                    Feel.selection();
+                    setState(() => _prompt = (_prompt + 1) % WellnessToday.prompts.length);
+                  },
+                  icon: Icon(LucideIcons.refreshCw, size: 16, color: t.text3),
+                ),
+              ],
+            ),
+            const SizedBox(height: WellnessSpace.md),
+            TextField(
+              key: const ValueKey('checkin-note'),
+              controller: _note,
+              minLines: 3,
+              maxLines: null,
+              keyboardType: TextInputType.multiline,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: context.t(WellnessToday.placeholder)),
+            ),
+            const SizedBox(height: WellnessSpace.sm),
+            Row(
+              children: [
+                Icon(LucideIcons.sparkles, size: 12, color: t.text3),
+                const SizedBox(width: WellnessSpace.xs + 2),
+                Flexible(
+                  child: Text(
+                    context.t(WellnessToday.miraHint),
+                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: WellnessSpace.lg),
+            FilledButton(
+              onPressed: _hasContent && !_saving ? _save : null,
+              child: Text(context.t(label)),
+            ),
+            if (_ack == _Ack.saved)
+              _Acknowledgment(mood: _savedMood)
+            else if (_ack == _Ack.failed || refused)
+              Padding(
+                padding: const EdgeInsets.only(top: WellnessSpace.md),
+                child: Semantics(
+                  liveRegion: true,
+                  child: Text(
+                    context.t(WellnessToday.saveFailed),
+                    style: TextStyle(color: t.text2, height: 1.55),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Five words for one scale. Tapping the chosen word again clears it.
+class _FeelingRow extends StatelessWidget {
+  const _FeelingRow({
+    required this.label,
+    required this.words,
+    required this.value,
+    required this.onPick,
+  });
+  final Msg label;
+  final List<Msg> words;
+  final int? value;
+  final void Function(int?) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          context.t(label),
+          style: TextStyle(
+            color: t.text3,
+            fontSize: WellnessTypeScale.label,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+        const SizedBox(height: WellnessSpace.sm + 2),
+        Wrap(
+          spacing: WellnessSpace.sm,
+          runSpacing: WellnessSpace.sm,
+          children: [
+            for (final (i, word) in words.indexed)
+              Semantics(
+                label: context.tf(WellnessToday.scaleAria, {
+                  'label': context.t(label),
+                  'value': '${i + 1}',
+                }),
+                excludeSemantics: false,
+                child: ChoiceChip(
+                  label: Text(context.t(word)),
+                  selected: value == i + 1,
+                  showCheckmark: false,
+                  onSelected: (on) {
+                    Feel.selection();
+                    onPick(on ? i + 1 : null);
+                  },
+                ),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+}
+
+/// The web's thanks after a save: softer after a heavy day, noticing after
+/// a bright one.
+class _Acknowledgment extends StatelessWidget {
+  const _Acknowledgment({required this.mood});
+  final int? mood;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final m = mood;
+    final words = m != null && m <= 2
+        ? WellnessToday.savedAckHeavy
+        : m != null && m >= 4
+        ? WellnessToday.savedAckBright
+        : WellnessToday.savedAck;
+    return Padding(
+      padding: const EdgeInsets.only(top: WellnessSpace.lg),
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          key: const ValueKey('checkin-ack'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: WellnessSpace.lg,
+            vertical: WellnessSpace.md,
+          ),
+          decoration: BoxDecoration(
+            color: t.accentSoft.withValues(alpha: 0.6),
+            borderRadius: BorderRadius.circular(WellnessRadii.panel),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(LucideIcons.heart, size: 15, color: t.accentStrong),
+              ),
+              const SizedBox(width: WellnessSpace.sm + 2),
+              Expanded(
+                child: Text(context.t(words), style: TextStyle(color: t.text, height: 1.6)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

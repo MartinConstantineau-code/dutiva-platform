@@ -4,7 +4,7 @@
 
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 
-export 'package:dutiva_l10n/wellness.dart' show WellnessCommon, WellnessMemoryText;
+export 'package:dutiva_l10n/wellness.dart' show WellnessCommon, WellnessMemoryText, WellnessToday;
 
 /// Native-only strings. Every French line here is [FR self-authored]; it
 /// needs review before release, as the web's does.

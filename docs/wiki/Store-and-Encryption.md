@@ -57,7 +57,7 @@ value wrapped by a key from the Android Keystore; the on-device check
 of 2026-11-10 confirmed the database has no readable SQLite header and
 the key is never stored raw ([Roadmap](Roadmap.md)).
 
-## Schema (version 2)
+## Schema (version 3)
 
 Two kinds of rows live here and never mix:
 
@@ -74,6 +74,7 @@ Two kinds of rows live here and never mix:
 | `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor. |
 | `memories` | The memory record's fields, plus `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`). Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
 | `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts` | Memory changes not yet confirmed by the server, in order. |
+| `checkins` | `day`, `mood`, `energy`, `note`, `day_mode`, `updated_at`, `revision`, `sent`, `error` | Migration 3 (`src/migrations/0003_checkin.sql`). Wellness's recent check-ins, one per day, with the scales and modes as `CHECK`s. `revision > sent` is a save waiting to go out; `error` is the server's refusal. See [Core](Core.md#check-ins). |
 
 All tables are `STRICT`. Each connection runs `journal_mode = WAL`,
 `foreign_keys = ON` and `secure_delete = ON`, so deleted rows are
@@ -81,9 +82,9 @@ overwritten on disk.
 
 ## Migrations
 
-`MIGRATIONS` is an ordered list of SQL batches (migration 2 is
+`MIGRATIONS` is an ordered list of SQL batches (migrations 2 and 3 are
 `include_str!`'d from `src/migrations/0002_memory.sql`, with its
-constraint check `check_0002.py` beside it); `PRAGMA user_version`
+constraint check `check_0002.py` beside it, and `0003_checkin.sql`); `PRAGMA user_version`
 records how many have run. Opening a database runs the missing ones in
 one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather

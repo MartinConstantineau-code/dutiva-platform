@@ -149,9 +149,33 @@ memory changes after refreshing the cash ledger
   reads the real code from its message. **This path is untested
   against a real project** until that schema is applied.
 
+## Check-ins
+
+For Wellness, `Core::sync` sends the queued check-ins and pulls the
+recent days before it touches the memory queue
+([Core](Core.md#check-ins)): `portal_checkins` is live on Wellness's
+project while the memory tables are still drafts, so a memory failure
+must not hold a check-in back.
+
+- **Push:** one PostgREST upsert per day on `portal_checkins`
+  (`on_conflict=user_id,day`, `Prefer: resolution=merge-duplicates`),
+  with `day`, `mood`, `energy` and `note`; `user_id` defaults to the
+  caller on the server. A merge writes only the columns sent, so the
+  day's mode stays as the member picked it. One row per day makes a
+  resend safe. The queue stops at the first day that cannot be
+  delivered; a refusal is kept and the queue moves on.
+- **Mira's index:** after a save the core asks `portal-embed` to index
+  the row, as the web does, so Mira can find the note (an empty note
+  withdraws it). Best effort: the check-in is saved either way.
+- **Pull:** the 14 newest days, in one read.
+- **Against a real project:** `portal_checkins` is in Wellness's applied
+  migrations, unlike the memory drafts, but the native path has not run
+  against it yet.
+
 ## Not built yet
 
-- **Generic replication.** The sync covers the cash ledger and memories.
+- **Generic replication.** The sync covers the cash ledger, memories
+  and Wellness's check-ins.
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.

@@ -133,8 +133,8 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 | Binding | Check | Where |
 |---|---|---|
 | Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md); 16 more in `apps/wellness/test`, [Wellness app](Wellness-App.md) |
-| Kotlin | 7 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault | `apps/invest-wear/core-check` |
-| Swift | 7 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
+| Kotlin | 8 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in included) | `apps/invest-wear/core-check` |
+| Swift | 8 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
 
 The Kotlin and Swift checks cover the same ground: every local rule on
 the preview book, typed errors, French amounts and exact decimals, an

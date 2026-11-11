@@ -8,6 +8,12 @@ class FakeCore implements CorePort {
   String? email = 'm@example.ca';
   int syncs = 0;
 
+  /// Check-ins by day, as the core keeps them.
+  final Map<String, Checkin> checkins = {};
+
+  /// Thrown by [saveCheckin] while set.
+  Failure? saveFailure;
+
   /// Thrown by [sync] while set.
   Failure? syncFailure;
 
@@ -139,5 +145,27 @@ class FakeCore implements CorePort {
       return;
     }
     memoryList[i] = _kept(memoryList[i], read: memoryList[i].assistantMayRead);
+  }
+
+  @override
+  Future<Checkin?> checkin(String day) async => checkins[day];
+
+  /// The core's rules: the scales, something said, the note trimmed.
+  @override
+  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) async {
+    if (saveFailure != null) throw saveFailure!;
+    final n = note?.trim();
+    final text = n == null || n.isEmpty ? null : n;
+    bool bad(int? v) => v != null && (v < 1 || v > 5);
+    if (bad(mood) || bad(energy) || (mood == null && energy == null && text == null)) {
+      throw const Failure(kind: FailureKind.invalidCheckin, code: '');
+    }
+    return checkins[day] = Checkin(
+      day: day,
+      mood: mood,
+      energy: energy,
+      note: text,
+      pendingSync: true,
+    );
   }
 }

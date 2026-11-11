@@ -15,6 +15,7 @@ export 'src/msg.dart';
 
 part 'src/wellness/common.dart';
 part 'src/wellness/memories.dart';
+part 'src/wellness/today.dart';
 part 'src/wellness/vocabulary.dart';
 
 /// The sentence for a failed sign-in step, from the GoTrue `error_code` the

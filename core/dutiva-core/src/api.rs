@@ -38,7 +38,7 @@ pub struct SyncReport {
 /// The Dutiva core for one product on one device.
 pub struct Core {
     store: Mutex<Store>,
-    remote: Box<dyn Remote>,
+    pub(crate) remote: Box<dyn Remote>,
     /// The op a sync is sending right now. Set and cleared only while the
     /// store lock is held, so a cancel never races the network call.
     sending: Mutex<Option<String>>,
@@ -312,6 +312,15 @@ impl Core {
             }
         }
 
+        // Check-ins before memories: the two queues are independent, and
+        // `portal_checkins` is live on Wellness's project while the memory
+        // tables are still drafts, so a memory failure must not hold a
+        // check-in back.
+        #[cfg(feature = "checkin")]
+        if !self.has_ledger() {
+            self.sync_checkins(&mut session)?;
+        }
+
         #[cfg(feature = "memory")]
         self.push_memories(&mut session)?;
 
@@ -400,7 +409,7 @@ impl Core {
         self.renew(&session)
     }
 
-    fn renew(&self, session: &Session) -> Result<Session> {
+    pub(crate) fn renew(&self, session: &Session) -> Result<Session> {
         match self.remote.refresh(&session.refresh_token) {
             Ok(next) => {
                 save_session(&self.db(), Some(&next))?;
@@ -469,6 +478,12 @@ mod tests {
         lose_next_memory_response: Mutex<bool>,
         /// Wellness's project: no cash ledger.
         wellness: Mutex<bool>,
+        /// The server's `portal_checkins`, by day.
+        #[cfg(feature = "checkin")]
+        checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
+        /// Next `push_checkin` outcomes; `None` = behave normally.
+        #[cfg(feature = "checkin")]
+        checkin_script: Mutex<VecDeque<Option<CoreError>>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
     }
@@ -621,6 +636,56 @@ mod tests {
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
+        }
+
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, token: &str, c: &crate::checkin::CheckinPush) -> Result<()> {
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            if let Some(Some(e)) = self.0.checkin_script.lock().unwrap().pop_front() {
+                return Err(e);
+            }
+            let at = self.0.tick();
+            let mut rows = self.0.checkins.lock().unwrap();
+            let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
+            // The table's check: something must be logged.
+            if c.mood.is_none() && c.energy.is_none() && c.note.is_none() && mode.is_none() {
+                return Err(CoreError::Rejected("check_violation".into()));
+            }
+            rows.insert(
+                c.day.clone(),
+                crate::checkin::ServerCheckin {
+                    day: c.day.clone(),
+                    mood: c.mood,
+                    energy: c.energy,
+                    note: c.note.clone(),
+                    day_mode: mode,
+                    updated_at: at,
+                },
+            );
+            Ok(())
+        }
+
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(
+            &self,
+            token: &str,
+            limit: u32,
+        ) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            if token != *self.0.token.lock().unwrap() {
+                return Err(CoreError::SignedOut);
+            }
+            Ok(self
+                .0
+                .checkins
+                .lock()
+                .unwrap()
+                .values()
+                .rev()
+                .take(limit as usize)
+                .cloned()
+                .collect())
         }
 
         #[cfg(feature = "memory")]
@@ -1104,5 +1169,171 @@ mod tests {
         ));
         assert!(core.signed_in_email().unwrap().is_none());
         assert!(matches!(core.sync(), Err(CoreError::SignedOut)));
+    }
+
+    #[cfg(feature = "checkin")]
+    fn wellness_device(fake: &Arc<Fake>) -> Core {
+        *fake.wellness.lock().unwrap() = true;
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_checkin_reaches_another_device_and_a_resave_replaces_it() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let c = phone
+            .save_checkin("2026-11-11", Some(2), Some(3), Some("  A slow start.  "))
+            .unwrap();
+        assert_eq!(c.note.as_deref(), Some("A slow start."));
+        assert!(c.pending_sync);
+        phone.sync().unwrap();
+        assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+
+        laptop.sync().unwrap();
+        let seen = laptop.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(
+            (seen.mood, seen.energy, seen.note.as_deref()),
+            (Some(2), Some(3), Some("A slow start."))
+        );
+        // Saving replaces all three, as the web's Save does: energy cleared.
+        laptop
+            .save_checkin("2026-11-11", Some(4), None, Some("Better now."))
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        let after = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!((after.mood, after.energy), (Some(4), None));
+        assert_eq!(phone.recent_checkins().unwrap().len(), 1);
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_checkin_waits_offline_and_keeps_the_mode_the_member_picked() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        fake.checkins.lock().unwrap().insert(
+            "2026-11-11".into(),
+            crate::checkin::ServerCheckin {
+                day: "2026-11-11".into(),
+                mood: None,
+                energy: None,
+                note: None,
+                day_mode: Some("low".into()),
+                updated_at: "2026-11-11T08:00:00Z".into(),
+            },
+        );
+        fake.checkin_script
+            .lock()
+            .unwrap()
+            .push_back(Some(CoreError::Offline));
+        phone
+            .save_checkin("2026-11-11", Some(1), None, None)
+            .unwrap();
+        assert!(matches!(phone.sync(), Err(CoreError::Offline)));
+        assert!(phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+        phone.sync().unwrap();
+        let server = fake.checkins.lock().unwrap()["2026-11-11"].clone();
+        assert_eq!(
+            (server.mood, server.day_mode.as_deref()),
+            (Some(1), Some("low"))
+        );
+        let here = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(here.day_mode.as_deref(), Some("low"));
+        // With a mode for the day, a save with nothing else is allowed.
+        phone
+            .save_checkin("2026-11-11", None, None, Some("  "))
+            .unwrap();
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_refused_checkin_is_kept_and_does_not_block_the_sync() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        fake.checkin_script
+            .lock()
+            .unwrap()
+            .push_back(Some(CoreError::Rejected("check_violation".into())));
+        phone
+            .save_checkin("2026-11-11", Some(3), None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(c.refused.as_deref(), Some("check_violation"));
+        // Saving again retries.
+        phone
+            .save_checkin("2026-11-11", Some(3), None, None)
+            .unwrap();
+        phone.sync().unwrap();
+        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!((c.refused, c.pending_sync), (None, false));
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn a_checkin_must_say_something_within_its_scales() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for (day, mood, energy, note) in [
+            ("2026-11-11", None, None, None),
+            ("2026-11-11", None, None, Some("   ")),
+            ("2026-11-11", Some(0), None, None),
+            ("2026-11-11", None, Some(6), None),
+            ("11/11/2026", Some(3), None, None),
+        ] {
+            assert!(
+                matches!(
+                    phone.save_checkin(day, mood, energy, note),
+                    Err(CoreError::InvalidCheckin)
+                ),
+                "{day} {mood:?} {energy:?} {note:?}"
+            );
+        }
+        assert!(phone.checkin("2026-11-11").unwrap().is_none());
+        // Invest has no check-ins.
+        let (invest, _) = signed_in();
+        assert!(matches!(
+            invest.save_checkin("2026-11-11", Some(3), None, None),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn signing_out_forgets_the_checkins() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .save_checkin("2026-11-11", Some(3), None, None)
+            .unwrap();
+        phone.sign_out().unwrap();
+        assert_eq!(phone.recent_checkins().unwrap(), vec![]);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "memory"))]
+    #[test]
+    fn a_memory_failure_does_not_hold_a_checkin_back() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .remember(&crate::NewMemory {
+                text: "Mornings are easier after a walk".into(),
+                kind: "fact".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        phone
+            .save_checkin("2026-11-11", Some(3), None, None)
+            .unwrap();
+        // The memory tables are not there yet: their calls fail.
+        *fake.lose_next_memory_response.lock().unwrap() = true;
+        assert!(phone.sync().is_err());
+        assert!(fake.checkins.lock().unwrap().contains_key("2026-11-11"));
+        assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
     }
 }

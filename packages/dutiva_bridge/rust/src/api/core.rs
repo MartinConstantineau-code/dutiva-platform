@@ -26,6 +26,9 @@ pub enum FailureKind {
     InvalidMemory,
     /// The memory is not on this device, or it was deleted.
     MemoryNotFound,
+    /// A check-in that breaks its rules (a bad day, a mood or energy
+    /// outside 1 to 5, or nothing said).
+    InvalidCheckin,
     /// The database key did not open the file.
     StoreLocked,
     /// Sign in again; nothing on the device is lost.
@@ -66,6 +69,7 @@ impl From<CoreError> for Failure {
             CoreError::AlreadySent => Self::of(FailureKind::AlreadySent),
             CoreError::InvalidMemory => Self::of(FailureKind::InvalidMemory),
             CoreError::MemoryNotFound => Self::of(FailureKind::MemoryNotFound),
+            CoreError::InvalidCheckin => Self::of(FailureKind::InvalidCheckin),
             CoreError::StoreLocked => Self::of(FailureKind::StoreLocked),
             CoreError::SignedOut => Self::of(FailureKind::SignedOut),
             CoreError::Offline => Self::of(FailureKind::Offline),
@@ -133,6 +137,36 @@ pub struct Entry {
     pub error: Option<String>,
     /// Pending and never sent: the app may offer to cancel it.
     pub cancellable: bool,
+}
+
+/// One day's check-in (Wellness): how the member is arriving, in their
+/// own words. Mood and energy are 1 to 5; the app shows words, never the
+/// number.
+#[derive(Debug, Clone)]
+pub struct Checkin {
+    /// `YYYY-MM-DD`, the member's own calendar day.
+    pub day: String,
+    pub mood: Option<u8>,
+    pub energy: Option<u8>,
+    pub note: Option<String>,
+    /// `full`, `steady` or `low`, when the member picked one.
+    pub day_mode: Option<String>,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+    /// The server refused this version, with its code; saving again retries.
+    pub refused: Option<String>,
+}
+
+fn checkin(c: dutiva_core::CheckinView) -> Checkin {
+    Checkin {
+        day: c.day,
+        mood: c.mood,
+        energy: c.energy,
+        note: c.note,
+        day_mode: c.day_mode,
+        pending_sync: c.pending_sync,
+        refused: c.refused,
+    }
 }
 
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
@@ -421,6 +455,34 @@ impl DutivaCore {
             .into_iter()
             .map(memory)
             .collect())
+    }
+
+    // ── check-ins (Wellness) ─────────────────────────────────────────
+
+    /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
+    pub fn checkin(&self, day: String) -> Result<Option<Checkin>, Failure> {
+        Ok(self.0.checkin(&day)?.map(checkin))
+    }
+
+    /// The device's recent check-ins, newest day first.
+    pub fn recent_checkins(&self) -> Result<Vec<Checkin>, Failure> {
+        Ok(self.0.recent_checkins()?.into_iter().map(checkin).collect())
+    }
+
+    /// Saves `day`'s check-in, replacing its mood, energy and note.
+    pub fn save_checkin(
+        &self,
+        day: String,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        note: Option<String>,
+    ) -> Result<Checkin, Failure> {
+        Ok(checkin(self.0.save_checkin(
+            &day,
+            mood,
+            energy,
+            note.as_deref(),
+        )?))
     }
 
     pub fn sync(&self) -> Result<SyncResult, Failure> {

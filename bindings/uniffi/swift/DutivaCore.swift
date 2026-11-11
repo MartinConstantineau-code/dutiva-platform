@@ -465,6 +465,22 @@ fileprivate final class UniffiHandleMap<T>: @unchecked Sendable {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterUInt8: FfiConverterPrimitive {
+    typealias FfiType = UInt8
+    typealias SwiftType = UInt8
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> UInt8 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: UInt8, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
     typealias FfiType = UInt32
     typealias SwiftType = UInt32
@@ -616,6 +632,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cashTotals() throws  -> [CashTotal]
     
     /**
+     * The check-in for `day` (`YYYY-MM-DD`), if there is one.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    func checkin(day: String) throws  -> Checkin?
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -696,6 +720,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func memory(id: String) throws  -> Memory
     
     /**
+     * The device's recent check-ins, newest day first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func recentCheckins() throws  -> [Checkin]
+    
+    /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
      *
@@ -727,6 +759,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func revokeAllMemoryConsent() throws 
+    
+    /**
+     * Saves `day`'s check-in, replacing its mood, energy and note.
+     *
+     * # Errors
+     * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
+     * or a product without check-ins.
+     */
+    func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?) throws  -> Checkin
     
     /**
      * Lets the assistant read a memory, or stops it.
@@ -980,6 +1021,22 @@ open func cashTotals()throws  -> [CashTotal]  {
 }
     
     /**
+     * The check-in for `day` (`YYYY-MM-DD`), if there is one.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+open func checkin(day: String)throws  -> Checkin?  {
+    return try  FfiConverterOptionTypeCheckin.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -1134,6 +1191,21 @@ open func memory(id: String)throws  -> Memory  {
 }
     
     /**
+     * The device's recent check-ins, newest day first.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func recentCheckins()throws  -> [Checkin]  {
+    return try  FfiConverterSequenceTypeCheckin.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
      *
@@ -1196,6 +1268,26 @@ open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTy
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Saves `day`'s check-in, replacing its mood, energy and note.
+     *
+     * # Errors
+     * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
+     * or a product without check-ins.
+     */
+open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?)throws  -> Checkin  {
+    return try  FfiConverterTypeCheckin_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),
+        FfiConverterOptionUInt8.lower(mood),
+        FfiConverterOptionUInt8.lower(energy),
+        FfiConverterOptionString.lower(note),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -1495,6 +1587,109 @@ public func FfiConverterTypeCashTotal_lift(_ buf: RustBuffer) throws -> CashTota
 #endif
 public func FfiConverterTypeCashTotal_lower(_ value: CashTotal) -> RustBuffer {
     return FfiConverterTypeCashTotal.lower(value)
+}
+
+
+/**
+ * One day's check-in (Wellness): how the member is arriving, in their
+ * own words. Mood and energy are 1 to 5; the app shows words, never the
+ * number.
+ */
+public struct Checkin: Equatable, Hashable {
+    /**
+     * `YYYY-MM-DD`, the member's own calendar day.
+     */
+    public var day: String
+    public var mood: UInt8?
+    public var energy: UInt8?
+    public var note: String?
+    /**
+     * `full`, `steady` or `low`, when the member picked one.
+     */
+    public var dayMode: String?
+    /**
+     * Saved here; the server does not have this version yet.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server refused this version, with its code; saving again retries.
+     */
+    public var refused: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `YYYY-MM-DD`, the member's own calendar day.
+         */day: String, mood: UInt8?, energy: UInt8?, note: String?, 
+        /**
+         * `full`, `steady` or `low`, when the member picked one.
+         */dayMode: String?, 
+        /**
+         * Saved here; the server does not have this version yet.
+         */pendingSync: Bool, 
+        /**
+         * The server refused this version, with its code; saving again retries.
+         */refused: String?) {
+        self.day = day
+        self.mood = mood
+        self.energy = energy
+        self.note = note
+        self.dayMode = dayMode
+        self.pendingSync = pendingSync
+        self.refused = refused
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Checkin: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Checkin {
+        return
+            try Checkin(
+                day: FfiConverterString.read(from: &buf), 
+                mood: FfiConverterOptionUInt8.read(from: &buf), 
+                energy: FfiConverterOptionUInt8.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf), 
+                dayMode: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                refused: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Checkin, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.day, into: &buf)
+        FfiConverterOptionUInt8.write(value.mood, into: &buf)
+        FfiConverterOptionUInt8.write(value.energy, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterOptionString.write(value.dayMode, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.refused, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCheckin_lift(_ buf: RustBuffer) throws -> Checkin {
+    return try FfiConverterTypeCheckin.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCheckin_lower(_ value: Checkin) -> RustBuffer {
+    return FfiConverterTypeCheckin.lower(value)
 }
 
 
@@ -1989,6 +2184,10 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case MemoryNotFound
     /**
+     * A check-in that breaks its rules.
+     */
+    case InvalidCheckin
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -2050,16 +2249,17 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 4: return .AlreadySent
         case 5: return .InvalidMemory
         case 6: return .MemoryNotFound
-        case 7: return .StoreLocked
-        case 8: return .SignedOut
-        case 9: return .Offline
-        case 10: return .Rejected(
+        case 7: return .InvalidCheckin
+        case 8: return .StoreLocked
+        case 9: return .SignedOut
+        case 10: return .Offline
+        case 11: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 11: return .Server(
+        case 12: return .Server(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 12: return .Store(
+        case 13: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -2098,30 +2298,34 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             writeInt(&buf, Int32(6))
         
         
-        case .StoreLocked:
+        case .InvalidCheckin:
             writeInt(&buf, Int32(7))
         
         
-        case .SignedOut:
+        case .StoreLocked:
             writeInt(&buf, Int32(8))
         
         
-        case .Offline:
+        case .SignedOut:
             writeInt(&buf, Int32(9))
         
         
-        case let .Rejected(code):
+        case .Offline:
             writeInt(&buf, Int32(10))
-            FfiConverterString.write(code, into: &buf)
-            
         
-        case let .Server(code):
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(11))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(12))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .Store(code):
+            writeInt(&buf, Int32(13))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -2146,6 +2350,30 @@ public func FfiConverterTypeDutivaError_lower(_ value: DutivaError) -> RustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionUInt8: FfiConverterRustBuffer {
+    typealias SwiftType = UInt8?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterUInt8.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterUInt8.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
     typealias SwiftType = String?
 
@@ -2162,6 +2390,30 @@ fileprivate struct FfiConverterOptionString: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterString.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeCheckin: FfiConverterRustBuffer {
+    typealias SwiftType = Checkin?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeCheckin.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeCheckin.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -2212,6 +2464,31 @@ fileprivate struct FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCashTotal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeCheckin: FfiConverterRustBuffer {
+    typealias SwiftType = [Checkin]
+
+    public static func write(_ value: [Checkin], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeCheckin.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Checkin] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Checkin]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeCheckin.read(from: &buf))
         }
         return seq
     }
@@ -2310,6 +2587,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals() != 20476) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() != 61882) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() != 19473) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2340,6 +2620,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() != 59576) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash() != 16464) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -2350,6 +2633,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 4669) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {

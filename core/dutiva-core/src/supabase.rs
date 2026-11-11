@@ -1,6 +1,7 @@
 //! [`Remote`] over Supabase: `GoTrue` for auth, `PostgREST` for reads (RLS
 //! scopes every row to the caller), and the `invest-bot` edge function for
-//! writes, exactly as the web app does.
+//! writes, exactly as the web app does. Wellness's check-ins are a
+//! `PostgREST` upsert on `portal_checkins`, as the web's Save is.
 //!
 //! Numerics are read as text (`::text` casts) so no amount ever passes
 //! through a floating-point JSON number. No member data goes in a URL.
@@ -96,7 +97,7 @@ impl Supabase {
 
     /// A member-authenticated write: POST or PATCH, with an optional
     /// `Prefer` header. Returns the status and the parsed body.
-    #[cfg(feature = "memory")]
+    #[cfg(any(feature = "memory", feature = "checkin"))]
     fn write(
         &self,
         is_patch: bool,
@@ -362,6 +363,71 @@ impl Remote for Supabase {
             401 | 403 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
+    }
+
+    // Check-ins: Wellness's `portal_checkins`, unique on (user_id, day);
+    // `user_id` defaults to the caller. A merge upsert writes only the
+    // columns sent, so the day's mode stays as the member picked it.
+
+    #[cfg(feature = "checkin")]
+    fn push_checkin(
+        &self,
+        access_token: &str,
+        checkin: &crate::checkin::CheckinPush,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_checkins?on_conflict=user_id,day&select=id",
+            access_token,
+            &json!({
+                "day": checkin.day,
+                "mood": checkin.mood,
+                "energy": checkin.energy,
+                "note": checkin.note,
+            }),
+            Some("resolution=merge-duplicates,return=representation"),
+        )?;
+        match status {
+            200..=299 => {
+                // As the web does after a save: index the note so Mira can
+                // find it (an empty note withdraws it). Best effort: the
+                // check-in is saved either way.
+                if let Some(id) = body.get(0).and_then(|r| r["id"].as_str()) {
+                    let _ = self.write(
+                        false,
+                        "/functions/v1/portal-embed",
+                        access_token,
+                        &json!({ "action": "index", "source_table": "portal_checkins", "source_id": id }),
+                        None,
+                    );
+                }
+                Ok(())
+            }
+            401 => Err(CoreError::SignedOut),
+            400..=499 => {
+                let code = error_code(&body);
+                if RETRYABLE.contains(&code.as_str()) {
+                    Err(CoreError::Server(code))
+                } else {
+                    Err(CoreError::Rejected(code))
+                }
+            }
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "checkin")]
+    fn fetch_checkins(
+        &self,
+        access_token: &str,
+        limit: u32,
+    ) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        self.get(
+            &format!(
+                "/rest/v1/portal_checkins?select=day,mood,energy,note,day_mode,updated_at&order=day.desc&limit={limit}"
+            ),
+            access_token,
+        )
     }
 }
 

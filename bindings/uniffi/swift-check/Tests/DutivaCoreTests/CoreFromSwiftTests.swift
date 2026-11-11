@@ -35,6 +35,27 @@ import Testing
         #expect(throws: DutivaError.SignedOut) { try core.sync() }
     }
 
+    @Test func aCheckinLandsOnTheDeviceWithItsRules() throws {
+        let core = try DutivaCore.wellnessPreview()
+        let saved = try core.saveCheckin(day: "2026-11-11", mood: 2, energy: nil, note: "  A slow start.  ")
+        #expect(saved.mood == 2)
+        #expect(saved.energy == nil)
+        #expect(saved.note == "A slow start.")
+        #expect(saved.pendingSync)
+        #expect(try core.checkin(day: "2026-11-11")?.mood == 2)
+        #expect(try core.recentCheckins().count == 1)
+        #expect(throws: DutivaError.InvalidCheckin) {
+            try core.saveCheckin(day: "2026-11-11", mood: 6, energy: nil, note: nil)
+        }
+        #expect(throws: DutivaError.InvalidCheckin) {
+            try core.saveCheckin(day: "2026-11-11", mood: nil, energy: nil, note: " ")
+        }
+        // Invest has no check-ins.
+        #expect(throws: DutivaError.InvalidCheckin) {
+            try DutivaCore.preview().saveCheckin(day: "2026-11-11", mood: 3, energy: nil, note: nil)
+        }
+    }
+
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
         let core = try DutivaCore.preview()
         #expect(throws: DutivaError.Overdraft) {

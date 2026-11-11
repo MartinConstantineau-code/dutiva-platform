@@ -53,13 +53,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool dco_decode_bool(dynamic raw);
 
   @protected
+  Checkin dco_decode_box_autoadd_checkin(dynamic raw);
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_8(dynamic raw);
 
   @protected
   CashMove dco_decode_cash_move(dynamic raw);
 
   @protected
   CashTotal dco_decode_cash_total(dynamic raw);
+
+  @protected
+  Checkin dco_decode_checkin(dynamic raw);
 
   @protected
   Entry dco_decode_entry(dynamic raw);
@@ -78,6 +87,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CashTotal> dco_decode_list_cash_total(dynamic raw);
+
+  @protected
+  List<Checkin> dco_decode_list_checkin(dynamic raw);
 
   @protected
   List<Entry> dco_decode_list_entry(dynamic raw);
@@ -99,6 +111,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? dco_decode_opt_String(dynamic raw);
+
+  @protected
+  Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
@@ -143,13 +161,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   bool sse_decode_bool(SseDeserializer deserializer);
 
   @protected
+  Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
+
+  @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
   CashMove sse_decode_cash_move(SseDeserializer deserializer);
 
   @protected
   CashTotal sse_decode_cash_total(SseDeserializer deserializer);
+
+  @protected
+  Checkin sse_decode_checkin(SseDeserializer deserializer);
 
   @protected
   Entry sse_decode_entry(SseDeserializer deserializer);
@@ -168,6 +195,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CashTotal> sse_decode_list_cash_total(SseDeserializer deserializer);
+
+  @protected
+  List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
 
   @protected
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
@@ -189,6 +219,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   String? sse_decode_opt_String(SseDeserializer deserializer);
+
+  @protected
+  Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -236,16 +272,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_bool(bool self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_new_memory(
     NewMemory self,
     SseSerializer serializer,
   );
 
   @protected
+  void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
+
+  @protected
   void sse_encode_cash_move(CashMove self, SseSerializer serializer);
 
   @protected
   void sse_encode_cash_total(CashTotal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkin(Checkin self, SseSerializer serializer);
 
   @protected
   void sse_encode_entry(Entry self, SseSerializer serializer);
@@ -267,6 +312,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<CashTotal> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
@@ -291,6 +339,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_String(String? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_checkin(
+    Checkin? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);

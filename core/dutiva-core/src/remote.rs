@@ -98,4 +98,25 @@ pub trait Remote: Send + Sync {
         since_id: Option<&str>,
         limit: u32,
     ) -> Result<Vec<crate::memory::ServerMemory>>;
+
+    /// Saves one day's check-in (Wellness), replacing its mood, energy and
+    /// note and keeping its day mode. One row per member per day, so a
+    /// resend is safe.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkin")]
+    fn push_checkin(&self, access_token: &str, checkin: &crate::checkin::CheckinPush)
+    -> Result<()>;
+
+    /// The caller's latest check-ins, newest day first, at most `limit`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkin")]
+    fn fetch_checkins(
+        &self,
+        access_token: &str,
+        limit: u32,
+    ) -> Result<Vec<crate::checkin::ServerCheckin>>;
 }

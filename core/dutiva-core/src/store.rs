@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 2;
+const SCHEMA_VERSION: i64 = 3;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -61,6 +61,8 @@ const MIGRATIONS: &[&str] = &[
     ",
     // 2 — memories and their outbox (docs/specs/memory-record.md)
     include_str!("migrations/0002_memory.sql"),
+    // 3 — the daily check-in (checkin.rs)
+    include_str!("migrations/0003_checkin.sql"),
 ];
 
 /// An open, unlocked database.
@@ -164,7 +166,7 @@ impl Store {
     pub fn wipe(&self) -> Result<()> {
         self.conn.execute_batch(
             "DELETE FROM accounts; DELETE FROM cash_events; DELETE FROM outbox; DELETE FROM meta;
-             DELETE FROM memories; DELETE FROM memory_outbox;",
+             DELETE FROM memories; DELETE FROM memory_outbox; DELETE FROM checkins;",
         )?;
         Ok(())
     }

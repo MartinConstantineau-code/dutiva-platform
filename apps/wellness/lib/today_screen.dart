@@ -1,7 +1,7 @@
 // Today: the member's space, organized around the day. It meets them where
-// the day is and asks for nothing ("nothing here has to be done"). The
-// check-in and Mira's conversation come with their own screens; until
-// then Today shows only what is real: the welcome and what Mira keeps.
+// the day is and asks for nothing ("nothing here has to be done"): the
+// welcome, the day's check-in (every part skippable), and what Mira keeps.
+// Mira's conversation comes with its own screen.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'atmosphere.dart';
+import 'checkin_card.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
@@ -59,6 +60,8 @@ class TodayScreen extends StatelessWidget {
                     SyncChip(failure: f),
                   ],
                   const SizedBox(height: WellnessSpace.xl),
+                  CheckinCard(vault: vault, now: now ?? DateTime.now),
+                  const SizedBox(height: WellnessSpace.lg),
                   Card(
                     clipBehavior: Clip.antiAlias,
                     child: InkWell(

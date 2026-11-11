@@ -81,6 +81,7 @@ web key beside it.
 |---|---|---|
 | `WellnessCommon` (41) | `landing.ts` (`brand_name`, `disclaimer`), `portal.ts` | The brand, the standing disclaimer, Mira's 9-8-8 notice, invite-only sign-in, the shell, loading and failure, You's basics |
 | `WellnessMemoryText` (20) | `portal.ts` | Mira's "Remember this" proposal, her drawer's memories, You's "What Mira knows" |
+| `WellnessToday` (32), `dailyIndex` | `portal.ts` at commit `c04af9f`; `src/lib/dayPhase.ts` | The check-in on Today: its title and hint, mood and energy as five words each (the French agrees with "humeur" and "énergie"), the seven daily prompts and "Another question", the note's placeholder and Mira hint, Save, Update, the three thanks and the failed save; `dailyIndex` picks the day's prompt as the web does |
 | `wellnessBannedTerms`, `wellnessBannedIn(text)` | `supabase/functions/_shared/guide.ts`, `BANNED_TERMS` | The copy rule's words (clinical, surveillance and scorekeeping framing), in both languages |
 | `wellnessSignInError(code, verifying:)` | (native) | A GoTrue `error_code` as one of the web's sign-in sentences |
 

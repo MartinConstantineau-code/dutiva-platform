@@ -687,6 +687,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(
@@ -707,6 +709,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(
@@ -714,6 +718,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
     ): Int
@@ -777,6 +783,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -797,6 +805,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(`ptr`: Long,`accountId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -805,6 +815,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -956,6 +968,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals() and 0xFFFF) != 20476) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() and 0xFFFF) != 19473) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -986,6 +1001,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() and 0xFFFF) != 59576) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash() and 0xFFFF) != 16464) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -996,6 +1014,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 4669) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
@@ -1183,6 +1204,33 @@ private class JavaLangRefCleanable(
     val cleanable: java.lang.ref.Cleaner.Cleanable
 ) : UniffiCleaner.Cleanable {
     override fun clean() = cleanable.clean()
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterUByte: FfiConverter<UByte, Byte> {
+    override fun lift(value: Byte): UByte {
+        return value.toUByte()
+    }
+
+    fun lift(value: Int): UByte {
+        return value.toUByte()
+    }
+
+    override fun read(buf: ByteBuffer): UByte {
+        return lift(buf.get())
+    }
+
+    override fun lower(value: UByte): Byte {
+        return value.toByte()
+    }
+
+    override fun allocationSize(value: UByte) = 1UL
+
+    override fun write(value: UByte, buf: ByteBuffer) {
+        buf.put(value.toByte())
+    }
 }
 
 /**
@@ -1450,6 +1498,14 @@ public interface DutivaCoreInterface {
     fun `cashTotals`(): List<CashTotal>
     
     /**
+     * The check-in for `day` (`YYYY-MM-DD`), if there is one.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    fun `checkin`(`day`: kotlin.String): Checkin?
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -1530,6 +1586,14 @@ public interface DutivaCoreInterface {
     fun `memory`(`id`: kotlin.String): Memory
     
     /**
+     * The device's recent check-ins, newest day first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `recentCheckins`(): List<Checkin>
+    
+    /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
      *
@@ -1561,6 +1625,15 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `revokeAllMemoryConsent`()
+    
+    /**
+     * Saves `day`'s check-in, replacing its mood, energy and note.
+     *
+     * # Errors
+     * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
+     * or a product without check-ins.
+     */
+    fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin
     
     /**
      * Lets the assistant read a memory, or stops it.
@@ -1822,6 +1895,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The check-in for `day` (`YYYY-MM-DD`), if there is one.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    @Throws(DutivaException::class)override fun `checkin`(`day`: kotlin.String): Checkin? {
+            return FfiConverterOptionalTypeCheckin.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(
+        it,
+        
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -2026,6 +2120,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The device's recent check-ins, newest day first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `recentCheckins`(): List<Checkin> {
+            return FfiConverterSequenceTypeCheckin.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Records a deposit or withdrawal on the device; pending until the
      * next sync. Returns the entry's id.
      *
@@ -2107,6 +2221,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Saves `day`'s check-in, replacing its mood, energy and note.
+     *
+     * # Errors
+     * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
+     * or a product without check-ins.
+     */
+    @Throws(DutivaException::class)override fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin {
+            return FfiConverterTypeCheckin.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(
+        it,
+        
+        FfiConverterString.lower(`day`),
+        FfiConverterOptionalUByte.lower(`mood`),
+        FfiConverterOptionalUByte.lower(`energy`),
+        FfiConverterOptionalString.lower(`note`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -2478,6 +2617,86 @@ public object FfiConverterTypeCashTotal: FfiConverterRustBuffer<CashTotal> {
             FfiConverterString.write(value.`projected`, buf)
             FfiConverterUInt.write(value.`pendingCount`, buf)
             FfiConverterUInt.write(value.`accounts`, buf)
+    }
+}
+
+
+
+/**
+ * One day's check-in (Wellness): how the member is arriving, in their
+ * own words. Mood and energy are 1 to 5; the app shows words, never the
+ * number.
+ */
+data class Checkin (
+    /**
+     * `YYYY-MM-DD`, the member's own calendar day.
+     */
+    var `day`: kotlin.String
+    , 
+    var `mood`: kotlin.UByte?
+    , 
+    var `energy`: kotlin.UByte?
+    , 
+    var `note`: kotlin.String?
+    , 
+    /**
+     * `full`, `steady` or `low`, when the member picked one.
+     */
+    var `dayMode`: kotlin.String?
+    , 
+    /**
+     * Saved here; the server does not have this version yet.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server refused this version, with its code; saving again retries.
+     */
+    var `refused`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
+    override fun read(buf: ByteBuffer): Checkin {
+        return Checkin(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Checkin) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterOptionalUByte.allocationSize(value.`mood`) +
+            FfiConverterOptionalUByte.allocationSize(value.`energy`) +
+            FfiConverterOptionalString.allocationSize(value.`note`) +
+            FfiConverterOptionalString.allocationSize(value.`dayMode`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`refused`)
+    )
+
+    override fun write(value: Checkin, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterOptionalUByte.write(value.`mood`, buf)
+            FfiConverterOptionalUByte.write(value.`energy`, buf)
+            FfiConverterOptionalString.write(value.`note`, buf)
+            FfiConverterOptionalString.write(value.`dayMode`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`refused`, buf)
     }
 }
 
@@ -2914,6 +3133,15 @@ sealed class DutivaException: kotlin.Exception() {
     }
     
     /**
+     * A check-in that breaks its rules.
+     */
+    class InvalidCheckin(
+        ) : DutivaException() {
+        override val message
+            get() = ""
+    }
+    
+    /**
      * The key did not open the database.
      */
     class StoreLocked(
@@ -2998,16 +3226,17 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             4 -> DutivaException.AlreadySent()
             5 -> DutivaException.InvalidMemory()
             6 -> DutivaException.MemoryNotFound()
-            7 -> DutivaException.StoreLocked()
-            8 -> DutivaException.SignedOut()
-            9 -> DutivaException.Offline()
-            10 -> DutivaException.Rejected(
+            7 -> DutivaException.InvalidCheckin()
+            8 -> DutivaException.StoreLocked()
+            9 -> DutivaException.SignedOut()
+            10 -> DutivaException.Offline()
+            11 -> DutivaException.Rejected(
                 FfiConverterString.read(buf),
                 )
-            11 -> DutivaException.Server(
+            12 -> DutivaException.Server(
                 FfiConverterString.read(buf),
                 )
-            12 -> DutivaException.Store(
+            13 -> DutivaException.Store(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -3037,6 +3266,10 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 4UL
             )
             is DutivaException.MemoryNotFound -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+            )
+            is DutivaException.InvalidCheckin -> (
                 // Add the size for the Int that specifies the variant plus the size needed for all fields
                 4UL
             )
@@ -3096,36 +3329,72 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 buf.putInt(6)
                 Unit
             }
-            is DutivaException.StoreLocked -> {
+            is DutivaException.InvalidCheckin -> {
                 buf.putInt(7)
                 Unit
             }
-            is DutivaException.SignedOut -> {
+            is DutivaException.StoreLocked -> {
                 buf.putInt(8)
                 Unit
             }
-            is DutivaException.Offline -> {
+            is DutivaException.SignedOut -> {
                 buf.putInt(9)
                 Unit
             }
-            is DutivaException.Rejected -> {
+            is DutivaException.Offline -> {
                 buf.putInt(10)
-                FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Server -> {
+            is DutivaException.Rejected -> {
                 buf.putInt(11)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
-            is DutivaException.Store -> {
+            is DutivaException.Server -> {
                 buf.putInt(12)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.Store -> {
+                buf.putInt(13)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
         }.let { /* this makes the `when` an expression, which ensures it is exhaustive */ }
     }
 
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
+    override fun read(buf: ByteBuffer): kotlin.UByte? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUByte.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UByte?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUByte.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UByte?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUByte.write(value, buf)
+        }
+    }
 }
 
 
@@ -3156,6 +3425,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeCheckin: FfiConverterRustBuffer<Checkin?> {
+    override fun read(buf: ByteBuffer): Checkin? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCheckin.read(buf)
+    }
+
+    override fun allocationSize(value: Checkin?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCheckin.allocationSize(value)
+        }
+    }
+
+    override fun write(value: Checkin?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCheckin.write(value, buf)
         }
     }
 }
@@ -3212,6 +3513,34 @@ public object FfiConverterSequenceTypeCashTotal: FfiConverterRustBuffer<List<Cas
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCashTotal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCheckin: FfiConverterRustBuffer<List<Checkin>> {
+    override fun read(buf: ByteBuffer): List<Checkin> {
+        val len = buf.getInt()
+        return List<Checkin>(len) {
+            FfiConverterTypeCheckin.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Checkin>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCheckin.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Checkin>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCheckin.write(it, buf)
         }
     }
 }

@@ -9,9 +9,10 @@ import 'package:flutter/foundation.dart';
 import 'core_port.dart';
 
 class Vault extends ChangeNotifier {
-  Vault(this._core, {this.preview = false});
+  Vault(this._core, {this.preview = false, DateTime Function()? now}) : _now = now ?? DateTime.now;
 
   final CorePort _core;
+  final DateTime Function() _now;
 
   /// The core's preview vault: sample memories, no sign-in, never syncs.
   final bool preview;
@@ -37,6 +38,17 @@ class Vault extends ChangeNotifier {
   List<Memory> get kept {
     final waiting = {for (final m in _due) m.id};
     return memories.where((m) => m.confirmed && !waiting.contains(m.id)).toList();
+  }
+
+  /// Today's check-in, if the member made one.
+  Checkin? today;
+
+  /// Today as the device's local calendar reads it (`YYYY-MM-DD`), as the
+  /// web decides the day.
+  String get todayKey {
+    final d = _now();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year.toString().padLeft(4, '0')}-${two(d.month)}-${two(d.day)}';
   }
 
   /// What waits on the member: proposals and review questions.
@@ -76,6 +88,10 @@ class Vault extends ChangeNotifier {
   Future<void> answerReview(String id, bool stillTrue) =>
       _change(() => _core.answerMemoryReview(id, stillTrue));
 
+  /// Saves today's check-in, replacing its mood, energy and note.
+  Future<Checkin> saveCheckin({int? mood, int? energy, String? note}) =>
+      _change(() => _core.saveCheckin(todayKey, mood: mood, energy: energy, note: note));
+
   Future<T> _change<T>(Future<T> Function() call) async {
     try {
       return await call();
@@ -108,6 +124,7 @@ class Vault extends ChangeNotifier {
     lastSyncAt = await _core.lastSyncAt();
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
+    today = await _core.checkin(todayKey);
     notifyListeners();
   }
 }

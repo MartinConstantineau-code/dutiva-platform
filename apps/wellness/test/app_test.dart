@@ -1,4 +1,5 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/settings.dart';
@@ -29,15 +30,25 @@ Future<(Vault, Prefs)> pumpApp(
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final prefs = Prefs(themeMode: theme, language: language, write: (_, _) async {});
-  final vault = Vault(core ?? FakeCore(), preview: preview);
+  final vault = Vault(core ?? FakeCore(), preview: preview, now: now);
   await vault.load();
   await tester.pumpWidget(WellnessApp(boot: Future.value(vault), prefs: prefs, now: now));
   await tester.pumpAndSettle();
   return (vault, prefs);
 }
 
+/// Scrolls Today's list until [finder] is built and on screen: the
+/// check-in comes first, so what follows starts below the fold on a phone.
+Future<void> scrollTo(WidgetTester tester, Finder finder) async {
+  if (finder.hitTestable().evaluate().isNotEmpty) return;
+  await tester.scrollUntilVisible(finder, 200, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
 Future<void> openMemories(WidgetTester tester) async {
-  await tester.tap(find.text(WellnessMemoryText.whatMiraRemembers.en).first);
+  final card = find.text(WellnessMemoryText.whatMiraRemembers.en);
+  await scrollTo(tester, card);
+  await tester.tap(card.first);
   await tester.pumpAndSettle();
 }
 
@@ -84,7 +95,9 @@ void main() {
       expect(find.text(WellnessCommon.morning.en), findsOneWidget);
       expect(find.text(WellnessCommon.todaySubtitle.en), findsOneWidget);
       // A draft and a review question wait: said softly, never as a score.
+      await scrollTo(tester, find.text('2 waiting for you'));
       expect(find.text('2 waiting for you'), findsOneWidget);
+      await scrollTo(tester, find.text(WellnessCommon.disclaimer.en));
       expect(find.text(WellnessCommon.disclaimer.en), findsOneWidget);
     });
 
@@ -99,6 +112,7 @@ void main() {
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(WellnessTokens.of(context), WellnessTokens.dark);
       expect(find.text(WellnessCommon.today.fr), findsOneWidget);
+      await scrollTo(tester, find.text(WellnessCommon.disclaimer.fr));
       expect(find.text(WellnessCommon.disclaimer.fr), findsOneWidget);
     });
 
@@ -123,6 +137,98 @@ void main() {
       await tester.tap(find.text(WellnessCommon.you.en));
       await tester.pumpAndSettle();
       expect(find.text(WellnessCommon.signOut.en), findsNothing);
+    });
+  });
+
+  group('the check-in', () {
+    Future<void> tap(WidgetTester tester, Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    Finder saveButton(String label) => find.widgetWithText(FilledButton, label);
+
+    testWidgets('words, not numbers; Save waits for something said', (tester) async {
+      final core = FakeCore();
+      final (vault, _) = await pumpApp(tester, core: core);
+      expect(find.text(WellnessToday.title.en), findsOneWidget);
+      for (final w in [...WellnessToday.moodWords, ...WellnessToday.energyWords]) {
+        expect(find.text(w.en), findsOneWidget);
+      }
+      expect(find.text('3'), findsNothing);
+      // The web's daily prompt for 10 November 2026.
+      final prompt = dailyIndex(7, morning());
+      expect(find.text(WellnessToday.prompts[prompt].en), findsOneWidget);
+      expect(find.text(WellnessToday.miraHint.en), findsOneWidget);
+      expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
+
+      // Picking a word, then picking it again, clears it.
+      await tap(tester, find.text('Okay'));
+      expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNotNull);
+      await tap(tester, find.text('Okay'));
+      expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
+
+      // Another question moves to the next prompt.
+      await tap(tester, find.byTooltip(WellnessToday.anotherQuestion.en));
+      expect(find.text(WellnessToday.prompts[(prompt + 1) % 7].en), findsOneWidget);
+      expect(vault.today, isNull);
+    });
+
+    testWidgets('a heavy day is thanked gently, and the day can be updated', (tester) async {
+      final core = FakeCore();
+      final (vault, _) = await pumpApp(tester, core: core);
+      final syncs = core.syncs;
+      await tap(tester, find.text('Heavy'));
+      await tap(tester, find.text('Tired'));
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), '  A long night.  ');
+      await tap(tester, saveButton(WellnessToday.save.en));
+
+      expect(find.text(WellnessToday.savedAckHeavy.en), findsOneWidget);
+      final saved = core.checkins['2026-11-10']!;
+      expect((saved.mood, saved.energy, saved.note), (1, 2, 'A long night.'));
+      expect(vault.today?.mood, 1);
+      expect(core.syncs, greaterThan(syncs));
+
+      // Saved once, the button updates the day; an edit takes the thanks away.
+      expect(saveButton(WellnessToday.update.en), findsOneWidget);
+      await tap(tester, find.text('Bright'));
+      expect(find.byKey(const ValueKey('checkin-ack')), findsNothing);
+      await tap(tester, saveButton(WellnessToday.update.en));
+      expect(find.text(WellnessToday.savedAckBright.en), findsOneWidget);
+      expect(core.checkins['2026-11-10']!.mood, 5);
+    });
+
+    testWidgets('today’s check-in comes back filled in, in French and dark', (tester) async {
+      final core = FakeCore();
+      core.checkins['2026-11-10'] = const Checkin(
+        day: '2026-11-10',
+        mood: 3,
+        energy: 4,
+        note: 'Une marche ce matin.',
+        pendingSync: false,
+      );
+      await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+      expect(find.text(WellnessToday.title.fr), findsOneWidget);
+      expect(find.text('Une marche ce matin.'), findsOneWidget);
+      expect(saveButton(WellnessToday.update.fr), findsOneWidget);
+      final chosen = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Correcte'));
+      expect(chosen.selected, isTrue);
+      await tap(tester, saveButton(WellnessToday.update.fr));
+      expect(find.text(WellnessToday.savedAck.fr), findsOneWidget);
+    });
+
+    testWidgets('a failed save says so and keeps the words', (tester) async {
+      final core = FakeCore()
+        ..saveFailure = const Failure(kind: FailureKind.store, code: 'disk_full');
+      await pumpApp(tester, core: core, size: laptop);
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'Still here.');
+      await tester.pumpAndSettle();
+      await tap(tester, saveButton(WellnessToday.save.en));
+      expect(find.text(WellnessToday.saveFailed.en), findsOneWidget);
+      expect(find.text('Still here.'), findsOneWidget);
+      expect(core.checkins, isEmpty);
     });
   });
 
@@ -248,6 +354,8 @@ void main() {
     expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    expect(find.text(WellnessCommon.morning.en), findsOneWidget);
+    // Back on Today, where the member left it (scrolled to the card).
+    expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsNothing);
+    expect(find.text(WellnessMemoryText.whatMiraRemembers.en), findsOneWidget);
   });
 }

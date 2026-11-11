@@ -14,6 +14,8 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.server => S.errServer,
   FailureKind.invalidMemory => S.errMemory,
   FailureKind.memoryNotFound => S.errMemoryGone,
+  // The card only offers Save once something is said.
+  FailureKind.invalidCheckin => WellnessToday.saveFailed,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

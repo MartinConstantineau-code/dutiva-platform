@@ -17,6 +17,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). The only code that speaks HTTP. |
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
+| `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 
 ## The `Core` API
 
@@ -40,7 +41,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `cancel_pending(op_id)` | Takes back an entry that has never left the device. | `AlreadySent` |
 | `dismiss_rejected(op_id)` | Clears a refused entry after the member has seen why. | `Store` |
 | `last_sync_at()` | RFC 3339 time of the last complete sync. | `Store` |
-| `sync()` | Sends the cash queue, then the memory queue, in order; then refreshes the cash ledger and pulls memory changes. Returns a `SyncReport { pushed, rejected, accounts, events }` (cash counts). | `SignedOut`, `Offline`, `Server` |
+| `sync()` | Sends the cash queue, then the memory queue, in order; then refreshes the cash ledger and pulls memory changes. For Wellness, it sends queued check-ins and pulls the recent days first, before the memory queue, so a memory failure never holds a check-in back. Returns a `SyncReport { pushed, rejected, accounts, events }` (cash counts). | `SignedOut`, `Offline`, `Server` |
 | `memories()` | Live memories, newest first, drafts included, lapsed ones left out. | `Store` |
 | `memory(id)` | One live memory. | `MemoryNotFound` |
 | `remember(new)` | Writes a memory the member typed, or carried in (`imported`); returns its id. Confirmed by being written. | `InvalidMemory` |
@@ -54,6 +55,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
+| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
+| `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
+| `save_checkin(day, mood, energy, note)` | Saves the day's check-in, replacing its mood, energy and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -123,6 +127,7 @@ a secret, a token or row content.
 | `AccountNotFound` | The account is not on this device. | Generic message. |
 | `InvalidMemory` | A memory breaks the record's rules: blank or over 4,000 characters, an unknown kind, half a subject, a bad date, or a change its state does not allow (consent on a draft or a device-only memory). | Says so where it was typed. |
 | `MemoryNotFound` | The memory is not on this device, or it was deleted. | Refreshes the list. |
+| `InvalidCheckin` | A check-in breaks its rules: a malformed day, a mood or energy outside 1 to 5, nothing said at all, or a product without check-ins (Invest). | The card offers Save only once something is said; otherwise "That didn't save". |
 | `StoreLocked` | The key does not open the file, or it is not a Dutiva database. | Startup error. |
 | `Store(code)` | Any other local database failure. | Startup or generic error. |
 | `SignedOut` | No session, or it could not be renewed. | Back to sign-in; nothing is lost. |
@@ -173,6 +178,33 @@ The rules the core enforces, on top of the table's constraints:
   the device, since no server will.
 
 Sync follows the spec's section 6 ([Sync](Sync.md#memories)).
+
+## Check-ins
+
+`checkin.rs` keeps Wellness's daily check-in: how the member is
+arriving, in their own words. The server's table is `portal_checkins`
+in Wellness's project, one row per member per day.
+
+- **The day is the member's own**, as the device's local calendar reads
+  it (`YYYY-MM-DD`). The web decides the day the same way. The app
+  passes it; the core checks it is a real date.
+- **What a check-in holds:** mood and energy, each 1 to 5 and optional
+  (the app shows words, never the number), and a note, trimmed, where
+  an empty note is no note. Something must be said: a mood, an energy,
+  a note, or a day mode already picked for the day.
+- **Saving replaces** mood, energy and note, as the web's Save does, so
+  clearing a scale clears it on the server too. The day's mode (picked
+  in the field guide, not native yet) is never touched.
+- **Queued by revision.** Each save bumps the day's `revision`; the sync
+  sends the latest and records the revision the server confirmed. A
+  save made while one is in flight stays queued, so the member's last
+  words always reach the server.
+- **A refusal** keeps the day on the device with the server's code
+  (`refused`) and stops resending it; saving again retries.
+- **The pull** takes the server's 14 newest days. A day the device holds
+  (queued or refused) keeps the member's words and takes only the
+  server's day mode; any other day is replaced, and days the server no
+  longer has are removed.
 
 ## The preview book
 

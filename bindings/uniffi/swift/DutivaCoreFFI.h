@@ -300,6 +300,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(uint64_t ptr, Rust
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CHECKIN
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(uint64_t ptr, RustBuffer day, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CONFIRM_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CONFIRM_MEMORY
 void uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
@@ -350,6 +355,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(uin
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECENT_CHECKINS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECENT_CHECKINS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECORD_CASH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECORD_CASH
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(uint64_t ptr, RustBuffer account_id, RustBuffer kind, RustBuffer amount, RustBuffer note, RustCallStatus *_Nonnull out_status
@@ -368,6 +378,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_request_code(uint64_t ptr, RustBu
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 void uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVE_CHECKIN
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(uint64_t ptr, RustBuffer day, RustBuffer mood, RustBuffer energy, RustBuffer note, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
@@ -702,6 +717,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CHECKIN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CONFIRM_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(void
@@ -762,6 +783,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECENT_CHECKINS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECENT_CHECKINS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_CASH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_CASH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(void
@@ -783,6 +810,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_request_code(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REVOKE_ALL_MEMORY_CONSENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKIN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SAVE_CHECKIN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(void
     
 );
 #endif

@@ -9,6 +9,7 @@ import 'invest_test.dart' show msgPairsIn, placeholders;
 final files = {
   'common': msgPairsIn(File('lib/src/wellness/common.dart').readAsStringSync()),
   'memories': msgPairsIn(File('lib/src/wellness/memories.dart').readAsStringSync()),
+  'today': msgPairsIn(File('lib/src/wellness/today.dart').readAsStringSync()),
 };
 
 /// The two standing notices name what the product is not ("not ...
@@ -19,6 +20,21 @@ void main() {
   test('the catalogue keeps every ported entry', () {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
+    expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
+  });
+
+  test('the check-in has five words a scale and seven prompts, as the web', () {
+    expect(WellnessToday.moodWords, hasLength(5));
+    expect(WellnessToday.energyWords, hasLength(5));
+    expect(WellnessToday.prompts, hasLength(7));
+  });
+
+  test('the day’s prompt is the web’s dailyIndex, turning over at local midnight', () {
+    // 10 November 2026 is day 20,767 since 1970-01-01: 20,767 mod 7 is 5.
+    expect(dailyIndex(7, DateTime(2026, 11, 10, 0, 1)), 5);
+    expect(dailyIndex(7, DateTime(2026, 11, 10, 23, 59)), 5);
+    expect(dailyIndex(7, DateTime(2026, 11, 11, 0, 1)), 6);
+    expect(dailyIndex(0, DateTime(2026, 11, 10)), 0);
   });
 
   test('every pair has both languages and the same placeholders', () {

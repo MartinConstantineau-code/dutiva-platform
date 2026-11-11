@@ -52,6 +52,14 @@ impl Remote for Offline {
     ) -> Result<Vec<crate::memory::ServerMemory>> {
         Err(CoreError::Offline)
     }
+    #[cfg(feature = "checkin")]
+    fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+        Err(CoreError::Offline)
+    }
+    #[cfg(feature = "checkin")]
+    fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+        Err(CoreError::Offline)
+    }
 }
 
 impl Core {

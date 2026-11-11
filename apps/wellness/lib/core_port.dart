@@ -1,4 +1,5 @@
-// What the app needs from the core: sign-in, sync and the memory vault.
+// What the app needs from the core: sign-in, sync, the memory vault and
+// the day's check-in.
 // Wellness has no ledger. The real one is the Rust core over
 // flutter_rust_bridge; tests use an in-memory fake, so every screen can be
 // checked in both languages and themes without the native library.
@@ -21,6 +22,10 @@ abstract interface class CorePort {
   Future<void> declineMemory(String id);
   Future<void> forgetMemory(String id);
   Future<void> answerMemoryReview(String id, bool stillTrue);
+
+  // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
+  Future<Checkin?> checkin(String day);
+  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note});
 }
 
 /// The Rust core.
@@ -57,4 +62,10 @@ class RustCore implements CorePort {
   @override
   Future<void> answerMemoryReview(String id, bool stillTrue) =>
       _core.answerMemoryReview(id: id, stillTrue: stillTrue);
+
+  @override
+  Future<Checkin?> checkin(String day) => _core.checkin(day: day);
+  @override
+  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) =>
+      _core.saveCheckin(day: day, mood: mood, energy: energy, note: note);
 }

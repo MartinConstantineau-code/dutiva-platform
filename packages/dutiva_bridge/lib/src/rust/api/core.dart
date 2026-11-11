@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `memory`, `of`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `checkin`, `memory`, `of`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -28,6 +28,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> cancelPending({required String opId});
 
   Future<List<CashTotal>> cashTotals();
+
+  /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
+  Future<Checkin?> checkin({required String day});
 
   Future<void> confirmMemory({required String id});
 
@@ -86,6 +89,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   static Future<DutivaCore> preview() =>
       RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
+  /// The device's recent check-ins, newest day first.
+  Future<List<Checkin>> recentCheckins();
+
   Future<String> recordCash({
     required String accountId,
     required CashMove kind,
@@ -98,6 +104,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> requestCode({required String email});
 
   Future<void> revokeAllMemoryConsent();
+
+  /// Saves `day`'s check-in, replacing its mood, energy and note.
+  Future<Checkin> saveCheckin({
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+  });
 
   Future<void> setMemoryConsent({required String id, required bool allow});
 
@@ -214,6 +228,59 @@ class CashTotal {
           accounts == other.accounts;
 }
 
+/// One day's check-in (Wellness): how the member is arriving, in their
+/// own words. Mood and energy are 1 to 5; the app shows words, never the
+/// number.
+class Checkin {
+  /// `YYYY-MM-DD`, the member's own calendar day.
+  final String day;
+  final int? mood;
+  final int? energy;
+  final String? note;
+
+  /// `full`, `steady` or `low`, when the member picked one.
+  final String? dayMode;
+
+  /// Saved here; the server does not have this version yet.
+  final bool pendingSync;
+
+  /// The server refused this version, with its code; saving again retries.
+  final String? refused;
+
+  const Checkin({
+    required this.day,
+    this.mood,
+    this.energy,
+    this.note,
+    this.dayMode,
+    required this.pendingSync,
+    this.refused,
+  });
+
+  @override
+  int get hashCode =>
+      day.hashCode ^
+      mood.hashCode ^
+      energy.hashCode ^
+      note.hashCode ^
+      dayMode.hashCode ^
+      pendingSync.hashCode ^
+      refused.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Checkin &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          mood == other.mood &&
+          energy == other.energy &&
+          note == other.note &&
+          dayMode == other.dayMode &&
+          pendingSync == other.pendingSync &&
+          refused == other.refused;
+}
+
 /// One ledger line.
 class Entry {
   final String id;
@@ -316,6 +383,10 @@ enum FailureKind {
 
   /// The memory is not on this device, or it was deleted.
   memoryNotFound,
+
+  /// A check-in that breaks its rules (a bad day, a mood or energy
+  /// outside 1 to 5, or nothing said).
+  invalidCheckin,
 
   /// The database key did not open the file.
   storeLocked,

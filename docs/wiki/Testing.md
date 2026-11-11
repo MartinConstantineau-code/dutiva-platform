@@ -8,14 +8,14 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 54 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 66 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 35 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
-| Wellness app | 16 Flutter tests (`apps/wellness/test`) | Its own `FakeCore`: sign-in and memories, no ledger |
+| Wellness app | 20 Flutter tests (`apps/wellness/test`) | Its own `FakeCore`: sign-in, memories and the check-in, no ledger |
 | `dutiva_design` | 21 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`) | Both products' generated tokens, and Invest's theme |
-| `dutiva_l10n` | 23 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/format_test.dart`) | Both ported catalogues, Invest's native ledger strings, and the formatters |
-| Kotlin bindings | 7 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
-| Swift bindings | 7 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
+| `dutiva_l10n` | 25 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/format_test.dart`) | Both ported catalogues (Wellness's check-in and `dailyIndex` included), Invest's native ledger strings, and the formatters |
+| Kotlin bindings | 8 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
+| Swift bindings | 8 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
 | Swift tokens | 6 Swift Testing tests (`swift-check`, `DesignTokenTests`) | Both products' generated Swift tokens against their JSON |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |

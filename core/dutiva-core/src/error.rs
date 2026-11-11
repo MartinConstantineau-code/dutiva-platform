@@ -25,6 +25,10 @@ pub enum CoreError {
     /// The memory is not on this device, or it was deleted.
     #[error("memory_not_found")]
     MemoryNotFound,
+    /// A check-in that breaks its rules: a malformed day, a mood or energy
+    /// outside 1 to 5, nothing said at all, or a product without check-ins.
+    #[error("invalid_checkin")]
+    InvalidCheckin,
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

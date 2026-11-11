@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory"]
+default = ["store", "sync", "memory", "checkin"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -24,6 +24,9 @@ preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
 # (docs/specs/memory-record.md). Syncs through `sync`.
 memory = ["store"]
+# The daily check-in (Wellness): mood, energy and a note, one per day.
+# Syncs through `sync`.
+checkin = ["store"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 

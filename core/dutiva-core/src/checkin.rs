@@ -1,0 +1,450 @@
+//! The daily check-in: how the member is arriving today, in their own words.
+//! Wellness only; the server's table is `portal_checkins` (one row per
+//! member per day, Wellness repo `supabase/migrations`).
+//!
+//! The rules live here, not in the apps:
+//! - one check-in per calendar day, the member's own day as the device
+//!   reads it (the web app does the same);
+//! - mood and energy are 1 to 5, each optional; the note is trimmed and an
+//!   empty one is no note; something must be said;
+//! - saving replaces mood, energy and note, as the web's Save does, and
+//!   keeps the day's mode (picked elsewhere);
+//! - the device keeps the last [`KEPT`] days. A save is queued by revision
+//!   and sent by [`crate::Core::sync`]; a save made while one is sending
+//!   stays queued, so the latest words always reach the server.
+
+use rusqlite::{OptionalExtension, params};
+use serde::Deserialize;
+use time::format_description::well_known::Rfc3339;
+use time::{Date, OffsetDateTime};
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::store::Store;
+
+/// Check-ins the device keeps (about two weeks, what Mira reads on the web).
+pub(crate) const KEPT: u32 = 14;
+
+/// The modes a day can be, picked by the member (never inferred).
+const DAY_MODES: [&str; 3] = ["full", "steady", "low"];
+
+/// One day's check-in as a screen shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckinView {
+    /// `YYYY-MM-DD`, the member's own calendar day.
+    pub day: String,
+    /// 1 (heavy) to 5 (bright); the app shows words, never the number.
+    pub mood: Option<u8>,
+    /// 1 (drained) to 5 (full).
+    pub energy: Option<u8>,
+    /// In the member's words; Mira may read it (the web says so where it
+    /// is written).
+    pub note: Option<String>,
+    /// `full`, `steady` or `low`, when the member picked one.
+    pub day_mode: Option<String>,
+    /// Saved here; the server does not have this version yet.
+    pub pending_sync: bool,
+    /// The server refused this version, with its code. Saving again retries.
+    pub refused: Option<String>,
+}
+
+/// What the server receives for one day.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct CheckinPush {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// 1 to 5, or none.
+    pub mood: Option<u8>,
+    /// 1 to 5, or none.
+    pub energy: Option<u8>,
+    /// Trimmed; none when empty.
+    pub note: Option<String>,
+}
+
+/// One row of the server's `portal_checkins`, as read.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerCheckin {
+    /// `YYYY-MM-DD`.
+    pub day: String,
+    /// 1 to 5, or none.
+    pub mood: Option<u8>,
+    /// 1 to 5, or none.
+    pub energy: Option<u8>,
+    /// The member's note.
+    pub note: Option<String>,
+    /// `full`, `steady` or `low`.
+    pub day_mode: Option<String>,
+    /// When the server last changed the row.
+    pub updated_at: String,
+}
+
+/// A queued save: the day and the revision being sent.
+struct Queued {
+    revision: i64,
+    push: CheckinPush,
+}
+
+/// `YYYY-MM-DD`, and a real date.
+fn valid_day(day: &str) -> bool {
+    let b = day.as_bytes();
+    if b.len() != 10 || b[4] != b'-' || b[7] != b'-' {
+        return false;
+    }
+    let num = |r: std::ops::Range<usize>| {
+        day.get(r)
+            .filter(|s| s.bytes().all(|c| c.is_ascii_digit()))
+            .and_then(|s| s.parse::<u16>().ok())
+    };
+    let (Some(y), Some(m), Some(d)) = (num(0..4), num(5..7), num(8..10)) else {
+        return false;
+    };
+    let (Ok(m), Ok(d)) = (u8::try_from(m), u8::try_from(d)) else {
+        return false;
+    };
+    let y = i32::from(y);
+    time::Month::try_from(m).is_ok_and(|m| Date::from_calendar_date(y, m, d).is_ok())
+}
+
+fn valid_scale(v: Option<u8>) -> bool {
+    v.is_none_or(|n| (1..=5).contains(&n))
+}
+
+fn now() -> String {
+    OffsetDateTime::now_utc()
+        .format(&Rfc3339)
+        .unwrap_or_default()
+}
+
+impl Store {
+    fn checkin(&self, day: &str) -> Result<Option<CheckinView>> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT day, mood, energy, note, day_mode, revision > sent AND error IS NULL, error
+                 FROM checkins WHERE day = ?1",
+                [day],
+                |r| {
+                    Ok(CheckinView {
+                        day: r.get(0)?,
+                        mood: r.get(1)?,
+                        energy: r.get(2)?,
+                        note: r.get(3)?,
+                        day_mode: r.get(4)?,
+                        pending_sync: r.get(5)?,
+                        refused: r.get(6)?,
+                    })
+                },
+            )
+            .optional()?)
+    }
+
+    fn recent_checkins(&self) -> Result<Vec<CheckinView>> {
+        let days: Vec<String> = self
+            .conn
+            .prepare("SELECT day FROM checkins ORDER BY day DESC LIMIT ?1")?
+            .query_map([KEPT], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        days.iter()
+            .filter_map(|d| self.checkin(d).transpose())
+            .collect()
+    }
+
+    fn save_checkin(&self, push: &CheckinPush) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO checkins (day, mood, energy, note, updated_at, revision)
+             VALUES (?1, ?2, ?3, ?4, ?5, 1)
+             ON CONFLICT (day) DO UPDATE SET
+               mood = excluded.mood, energy = excluded.energy, note = excluded.note,
+               updated_at = excluded.updated_at, revision = revision + 1, error = NULL",
+            params![push.day, push.mood, push.energy, push.note, now()],
+        )?;
+        Ok(())
+    }
+
+    fn queued_checkins(&self) -> Result<Vec<Queued>> {
+        self.conn
+            .prepare(
+                "SELECT revision, day, mood, energy, note FROM checkins
+                 WHERE revision > sent AND error IS NULL ORDER BY day",
+            )?
+            .query_map([], |r| {
+                Ok(Queued {
+                    revision: r.get(0)?,
+                    push: CheckinPush {
+                        day: r.get(1)?,
+                        mood: r.get(2)?,
+                        energy: r.get(3)?,
+                        note: r.get(4)?,
+                    },
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()
+            .map_err(Into::into)
+    }
+
+    /// The server has `revision` (or refused it, with `error`). A later
+    /// save stays queued.
+    fn checkin_sent(&self, day: &str, revision: i64, error: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE checkins SET sent = max(sent, ?2),
+               error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
+             WHERE day = ?1",
+            params![day, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// The server's latest check-ins replace the device's, except a day
+    /// the device holds: a save the server does not have yet, or one it
+    /// refused (kept, with the refusal, until the member saves again).
+    /// Days the server no longer holds go, unless the device holds them.
+    fn apply_checkins(&self, rows: &[ServerCheckin]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM checkins WHERE revision <= sent AND error IS NULL",
+            [],
+        )?;
+        for row in rows.iter().filter(|r| valid_day(&r.day)) {
+            let mode = row.day_mode.as_deref().filter(|m| DAY_MODES.contains(m));
+            tx.execute(
+                "INSERT INTO checkins (day, mood, energy, note, day_mode, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                 ON CONFLICT (day) DO UPDATE SET day_mode = excluded.day_mode",
+                params![
+                    row.day,
+                    row.mood.filter(|n| (1..=5).contains(n)),
+                    row.energy.filter(|n| (1..=5).contains(n)),
+                    row.note,
+                    mode,
+                    row.updated_at,
+                ],
+            )?;
+        }
+        // Keep the newest days only.
+        tx.execute(
+            "DELETE FROM checkins WHERE day NOT IN
+               (SELECT day FROM checkins ORDER BY day DESC LIMIT ?1)
+             AND revision <= sent AND error IS NULL",
+            [KEPT],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+impl Core {
+    /// The check-in for `day` (`YYYY-MM-DD`), if the member made one.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a malformed day; any store failure.
+    pub fn checkin(&self, day: &str) -> Result<Option<CheckinView>> {
+        if !valid_day(day) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        self.db().checkin(day)
+    }
+
+    /// The device's recent check-ins, newest day first.
+    ///
+    /// # Errors
+    /// Any store failure.
+    pub fn recent_checkins(&self) -> Result<Vec<CheckinView>> {
+        self.db().recent_checkins()
+    }
+
+    /// Saves the check-in for `day`, replacing its mood, energy and note.
+    /// It lands on the device at once and syncs with the next
+    /// [`Core::sync`].
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a malformed day, a mood or energy
+    /// outside 1 to 5, or nothing said at all (no mood, energy, note or
+    /// day mode); any store failure.
+    pub fn save_checkin(
+        &self,
+        day: &str,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        note: Option<&str>,
+    ) -> Result<CheckinView> {
+        if self.remote.domain() != "wellness"
+            || !valid_day(day)
+            || !valid_scale(mood)
+            || !valid_scale(energy)
+        {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let note = note.map(str::trim).filter(|n| !n.is_empty());
+        let db = self.db();
+        let has_mode = db.checkin(day)?.is_some_and(|c| c.day_mode.is_some());
+        if mood.is_none() && energy.is_none() && note.is_none() && !has_mode {
+            return Err(CoreError::InvalidCheckin);
+        }
+        db.save_checkin(&CheckinPush {
+            day: day.to_owned(),
+            mood,
+            energy,
+            note: note.map(str::to_owned),
+        })?;
+        db.checkin(day)?
+            .ok_or_else(|| CoreError::Store("checkin_missing".into()))
+    }
+
+    /// Sends queued saves, then refreshes the device's recent days. Stops
+    /// at the first save that cannot be delivered, as the other queues do.
+    pub(crate) fn sync_checkins(&self, session: &mut crate::remote::Session) -> Result<()> {
+        let queued = self.db().queued_checkins()?;
+        for q in queued {
+            let sent = match self.remote.push_checkin(&session.access_token, &q.push) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.push_checkin(&session.access_token, &q.push)
+                }
+                other => other,
+            };
+            match sent {
+                Ok(()) => self.db().checkin_sent(&q.push.day, q.revision, None)?,
+                Err(CoreError::Rejected(code)) => {
+                    self.db()
+                        .checkin_sent(&q.push.day, q.revision, Some(&code))?;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        let fetch = |token: &str| self.remote.fetch_checkins(token, KEPT);
+        let rows = match fetch(&session.access_token) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                fetch(&session.access_token)
+            }
+            other => other,
+        }?;
+        self.db().apply_checkins(&rows)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn store() -> Store {
+        Store::open_in_memory(&[3; 32]).unwrap()
+    }
+
+    fn push(day: &str, mood: Option<u8>, note: Option<&str>) -> CheckinPush {
+        CheckinPush {
+            day: day.into(),
+            mood,
+            energy: None,
+            note: note.map(Into::into),
+        }
+    }
+
+    fn server(day: &str, mood: Option<u8>, mode: Option<&str>) -> ServerCheckin {
+        ServerCheckin {
+            day: day.into(),
+            mood,
+            energy: Some(3),
+            note: None,
+            day_mode: mode.map(Into::into),
+            updated_at: "2026-11-10T12:00:00Z".into(),
+        }
+    }
+
+    #[test]
+    fn days_are_calendar_dates() {
+        assert!(valid_day("2026-11-11"));
+        assert!(valid_day("2028-02-29"));
+        for bad in [
+            "2026-02-30",
+            "2026-1-1",
+            "11/11/2026",
+            "",
+            "2026-11-11T00:00",
+        ] {
+            assert!(!valid_day(bad), "{bad}");
+        }
+    }
+
+    #[test]
+    fn a_save_during_a_send_stays_queued() {
+        let db = store();
+        db.save_checkin(&push("2026-11-11", Some(2), None)).unwrap();
+        let sending = db.queued_checkins().unwrap().remove(0);
+        // The member changes their mind while the first version is out.
+        db.save_checkin(&push("2026-11-11", Some(4), None)).unwrap();
+        db.checkin_sent("2026-11-11", sending.revision, None)
+            .unwrap();
+        let queued = db.queued_checkins().unwrap();
+        assert_eq!(queued.len(), 1);
+        assert_eq!(queued[0].push.mood, Some(4));
+        assert!(db.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+    }
+
+    #[test]
+    fn a_refusal_is_kept_with_its_code_and_a_new_save_retries() {
+        let db = store();
+        db.save_checkin(&push("2026-11-11", Some(2), None)).unwrap();
+        db.checkin_sent("2026-11-11", 1, Some("check_violation"))
+            .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(c.refused.as_deref(), Some("check_violation"));
+        assert!(!c.pending_sync);
+        assert!(db.queued_checkins().unwrap().is_empty());
+        db.save_checkin(&push("2026-11-11", Some(3), None)).unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!((c.refused, c.pending_sync), (None, true));
+    }
+
+    #[test]
+    fn the_server_replaces_synced_days_but_never_a_queued_one() {
+        let db = store();
+        db.save_checkin(&push("2026-11-10", Some(1), None)).unwrap();
+        db.checkin_sent("2026-11-10", 1, None).unwrap();
+        db.save_checkin(&push("2026-11-11", Some(5), Some("mine")))
+            .unwrap();
+        db.apply_checkins(&[
+            server("2026-11-11", Some(2), Some("low")),
+            server("2026-11-10", Some(4), None),
+        ])
+        .unwrap();
+        // The synced day takes the server's words.
+        assert_eq!(db.checkin("2026-11-10").unwrap().unwrap().mood, Some(4));
+        // The queued day keeps the member's, and takes the day's mode.
+        let today = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(
+            (today.mood, today.note.as_deref(), today.day_mode.as_deref()),
+            (Some(5), Some("mine"), Some("low"))
+        );
+        assert!(today.pending_sync);
+    }
+
+    #[test]
+    fn days_the_server_dropped_go_and_the_device_keeps_two_weeks() {
+        let db = store();
+        db.apply_checkins(&[server("2026-10-01", Some(3), None)])
+            .unwrap();
+        db.apply_checkins(&[]).unwrap();
+        assert!(db.checkin("2026-10-01").unwrap().is_none());
+
+        let rows: Vec<_> = (1..=20)
+            .map(|d| server(&format!("2026-10-{d:02}"), Some(3), None))
+            .collect();
+        db.apply_checkins(&rows).unwrap();
+        let kept = db.recent_checkins().unwrap();
+        assert_eq!(kept.len(), KEPT as usize);
+        assert_eq!(kept[0].day, "2026-10-20");
+    }
+
+    #[test]
+    fn rows_outside_the_rules_are_not_trusted() {
+        let db = store();
+        let mut row = server("2026-11-11", Some(9), Some("manic"));
+        row.energy = Some(0);
+        db.apply_checkins(&[row, server("not-a-day", Some(3), None)])
+            .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!((c.mood, c.energy, c.day_mode), (None, None, None));
+        assert_eq!(db.recent_checkins().unwrap().len(), 1);
+    }
+}

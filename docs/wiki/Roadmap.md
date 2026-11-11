@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | Wellness's check-in on Today: `checkin.rs` in the core (one per day, the web's rules, saves queued by revision, a PostgREST upsert on `portal_checkins` and the 14 newest days pulled; store migration 3), `save_checkin`, `checkin` and `recent_checkins` in both bindings, and the web's card in its words (`WellnessToday`); a sync sends check-ins before memories. 66 core tests, Kotlin and Swift 8 each, 20 Wellness app tests. |
 | 2026-11-11 | Item 4 is done: `tool/gen_tokens.dart` also writes Swift tokens for both products (plain Swift, SwiftUI colours where SwiftUI exists), with 6 Swift Testing tests against the JSON in `swift-check`, run on Linux with Swift 6.4.2. |
 | 2026-11-11 | Native string resources (item 4): `tool/gen_strings.dart` writes Android `strings.xml` and an Apple String Catalog from `dutiva_l10n`. The Wear app's strings now come from the catalogue (`InvestLedger`, shared with the phone app); the account count is a plural on both. |
 | 2026-11-10 | `apps/wellness`, the second app: its own store identity, account and encrypted vault (`Core::open_wellness`, a sync with no cash ledger, `open_wellness_preview`, in both bindings), `wellnessTheme`, invite-only sign-in, Today with the time-of-day welcome and ambient light, What Mira knows (proposals, "Still true?", kept, Forget, Teach Mira) and You. 16 app tests; 54 core; Kotlin and Swift 7 each. |
@@ -41,8 +42,9 @@ section records the measurements. This page says where each one stands.
 
 1. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
    Wellness have them; Dutiva Web needs its repository checked out here.
-2. **The Wellness app's next screens:** the check-in on Today, then Mira's
-   conversation (which needs the core's AI work), in the web's words.
+2. **The Wellness app's next screens:** Mira's conversation (which needs
+   the core's AI work), then the field guide (and with it the day's mode
+   on the check-in), in the web's words.
 
 ## Waiting on something
 
