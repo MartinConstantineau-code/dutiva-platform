@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | ADR-0002's rules in Dutiva Web's `AGENTS.md` (the HR repo), as in Invest's and Wellness's, with Dutiva Web's two of its own: it never receives a carried item, and Wellness is never joined with it; the sunset `/wellness` portal stays unrouted. |
 | 2026-11-11 | Fonts: Newsreader (OFL) bundled in `dutiva_design` for Wellness's titles, one variable file with its weight and optical size set from the style, its licence on the app's licence page. Text and money stay in the platform's own font (the founder's decision): Inter and JetBrains Mono are the web's only. 22 design tests. |
 | 2026-11-11 | Wellness: live updates (`live.rs`: the Realtime channel for a room, a conversation and the member's notes, the 45 s poll kept while it is down), editing a post and appeals (posts, notes, note requests), reporting a note, the library's pick for the time of day and the Knowledge Centre (areas, topics with how sure they are, where sources differ, their sources). Both apps: an opt-in sync while closed on Android (WorkManager, hourly, on a network), unverified on a device. 107 core tests, Kotlin 12 and Swift 12, 56 Wellness app tests. |
 | 2026-11-11 | Wellness: room search, a room refreshing every 45 s while open, the 9-8-8 dial button on the support card, sharing a check-in to the square (opt-in each time), private notes (`notes.rs`: inbox, requests, threads, blocks, reports), photos (`media.rs`: re-encoded on the device, uploaded to the private bucket, reviewed first), and the library (`library.rs`: themes, reads with their sources, paired exercises, the pause row). Both apps: the app lock (Face ID, fingerprint or passcode, `local_auth`) and a sync every 15 minutes while open. 99 core tests; 50 Wellness and 36 Invest app tests. |
@@ -45,9 +46,7 @@ section records the measurements. This page says where each one stands.
 
 ## Next, needing nothing outside this repo
 
-1. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
-   Wellness have them; Dutiva Web needs its repository checked out here.
-2. **Wellness on a device:** live updates against Wellness's Realtime,
+1. **Wellness on a device:** live updates against Wellness's Realtime,
    the app lock, and the Android sync while closed, each checked on a
    phone or emulator; iOS's BGTaskScheduler wiring with a Mac.
 
