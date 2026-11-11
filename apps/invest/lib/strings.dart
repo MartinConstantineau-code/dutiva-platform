@@ -155,10 +155,6 @@ abstract final class S {
   };
 
   // Memories, native only [FR self-authored].
-  static const sourceImported = Msg(
-    'Carried in from another app',
-    'Apporté d’une autre application',
-  );
   static const stillTrueTitle = Msg('Still true?', 'Toujours vrai ?');
   static const stillTrue = Msg('Still true', 'Toujours vrai');
   static const noLonger = Msg('Not anymore', 'Plus maintenant');

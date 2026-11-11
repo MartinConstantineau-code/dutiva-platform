@@ -1253,6 +1253,20 @@ mod tests {
         assert_eq!(m.source, "imported");
         assert!(m.confirmed && !m.assistant_may_read);
         assert_eq!(s.assistant_context(15).unwrap(), Vec::<MemoryView>::new());
+        // What the server receives: a copy, not a link (ADR-0002 rules).
+        let ops = s.pending_memory_ops().unwrap();
+        let [
+            PendingMemoryOp {
+                op: MemoryOp::Create { fields, .. },
+                ..
+            },
+        ] = ops.as_slice()
+        else {
+            panic!("expected one create, got {ops:?}");
+        };
+        assert_eq!(fields["source"], "imported");
+        assert_eq!(fields["provenance"], json!([]));
+        assert_eq!(fields["assistant_consent_at"], Value::Null);
     }
 
     #[test]

@@ -172,7 +172,8 @@ memory record ([Core](Core.md#memory)).
 - **Waiting for your OK:** Tally's drafts, with **Accept** (kept, and
   Tally may read it) and **Dismiss** (deleted).
 - **The kept memories:** each shows its kind, its source ("Added by
-  you", "From Tally", or carried in), its subject (a symbol) and badges:
+  you" or "From Tally"; a copy carried in from another app reads "Added
+  by you", per ADR-0002), its subject (a symbol) and badges:
   - "On this device only";
   - an eye-off icon when Tally can't read it;
   - a clock while a change waits to sync.

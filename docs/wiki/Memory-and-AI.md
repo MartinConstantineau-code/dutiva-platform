@@ -86,7 +86,9 @@ It also sets out:
    It lets a memory cross only as a copy the member carries through the
    system share sheet: one item, shown in full, and kept by the member
    in the other app. The copy arrives with no back-link and no assistant
-   consent. Dutiva Web (the HR product) never receives one.
+   consent, and once kept it looks like any memory the member kept (no
+   origin line). Only a confirmed memory can be sent, never a draft.
+   Dutiva Web (the HR product) never receives one.
 3. **Visible, editable, deletable.** The member can list every memory,
    see where it came from, correct it and delete it. Delete means gone
    on every device and on the server: tombstoned, then purged.

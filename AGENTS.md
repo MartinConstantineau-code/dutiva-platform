@@ -75,8 +75,12 @@ apps. Invest is the first product. Backends live in the product repos.
 - Memory crosses only as a member-carried copy through the OS share
   sheet, one item, shown in full and kept by the member in the receiving
   app: `source = 'imported'`, `provenance = []`, no assistant consent.
-  Dutiva Web (the HR product) never receives one, and Wellness is never
-  joined with it.
+- Only a confirmed memory can be sent; an unconfirmed draft has no share
+  action. Once kept, a carried copy looks like any other memory: no
+  origin line or badge.
+- Dutiva Web (the HR product) never receives a carried item, and
+  Wellness is never joined with it.
+- Each product's erasure deletes only that product's account and data.
 
 ## Product non-negotiables (carried from the product repos)
 

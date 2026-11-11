@@ -24,6 +24,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | Item 4 for Invest: the design tokens in one JSON source generating Dart and Kotlin, with the brand's contrast floor tested; Invest's shared catalogue (common, statuses, error codes, vocabulary) and money rules ported into `dutiva_l10n`. The app now shows CA$ amounts, the standing disclaimer, the web's sign-in copy, "portfolio" for "book", near-square corners and the fixed status colours. |
 | 2026-11-10 | The Invest web app takes the native shapes (D37): the four radius tokens in its `tokens.css`, and every button, field, panel and sheet moved onto them. |
 | 2026-11-10 | Quick fixes: four error messages reworded out of retired words (web and native, now caught by both vocabulary tests); a failed sync shows as a chip; Invest web's phone lists no longer overflow in French; the Invest checkout keeps LF so `npm run check` passes on Windows. 34 app tests. |
+| 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 
 ## In progress
 
@@ -34,8 +35,8 @@ section records the measurements. This page says where each one stands.
 ## Next, needing nothing outside this repo
 
 1. **The memory spec's open questions** ([Memory and AI](Memory-and-AI.md)).
-2. **ADR-0002's open questions** (three), and its rules copied into the
-   Invest, Wellness and Dutiva Web repos' `AGENTS.md`.
+2. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
+   Wellness have them; Dutiva Web needs its repository checked out here.
 3. **The rest of item 4:** Wellness's tokens and catalogue (when
    `apps/wellness` starts), native string resources generated from the
    catalogue, and Swift token output with the first Swift client.

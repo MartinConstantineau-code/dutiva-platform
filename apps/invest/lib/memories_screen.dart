@@ -18,10 +18,11 @@ import 'strings.dart';
 /// A kind in the holder's language; an unknown one reads as itself.
 Msg kindLabel(String kind) => S.memoryKinds[kind] ?? S.otherMemoryKinds[kind] ?? Msg(kind, kind);
 
-/// Who wrote a memory.
+/// Who wrote a memory. A copy the member carried in from another app reads
+/// like any memory they kept: no origin line (ADR-0002, answered
+/// question 1).
 Msg sourceLabel(String source) => switch (source) {
   'model_proposed' => S.sourceTally,
-  'imported' => S.sourceImported,
   _ => S.sourceManual,
 };
 

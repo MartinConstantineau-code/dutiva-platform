@@ -250,24 +250,31 @@ audited as such.
   across products (no shared device id, advertising id or email hash).
 - No shared keychain access group, app group or shared container
   between Dutiva apps.
+- Only a confirmed memory can be sent; an unconfirmed draft has no share
+  action.
 - A carried memory is created only by the receiving app's own
   confirmation screen. It is `source = 'imported'`, `provenance = []`,
   `assistant_consent_at = null`, in the receiving domain.
-- Dutiva Web never registers as a receiver for carried items.
+- No screen marks a kept memory as carried: no origin line or badge.
+- Dutiva Web never registers as a receiver for carried items, and never
+  will (answered question 3).
 - Each product's erasure deletes only that product's account and data.
 
 ## Action items
 
-1. [ ] Copy the rules above into `AGENTS.md` in each product repo
-       (Invest, Wellness, Dutiva Web). This repo's has them (2026-11-10).
+1. [ ] Copy the rules above into `AGENTS.md` in each product repo. Done
+       for this repo, Invest and Wellness (2026-11-10); Dutiva Web to
+       follow.
 2. [ ] When both native apps exist: the share action (a memory, as plain
        text) and the receive screen, in `dutiva_l10n`'s words in both
        languages, with widget tests that the receive screen shows the
        full text and keeps nothing until confirmed.
 3. [x] Allow the carried copy in the memory record spec (invariant 8,
        2026-11-10).
-4. [ ] Test the carried copy in the core's memory engine, when it is
-       built.
+4. [x] Test the carried copy in the core's memory engine: confirmed,
+       no assistant consent, out of the assistant's context, and sent to
+       the server as `imported` with an empty provenance
+       (`a_carried_copy_arrives_with_no_assistant_consent`, 2026-11-10).
 5. [ ] Each product's privacy notice: say plainly that accounts are
        separate per product and that nothing moves between them unless
        the member sends it.
@@ -277,12 +284,21 @@ audited as such.
 7. [ ] Wellness cutover: retire the legacy portal inside Dutiva Web
        (`dutiva.ca/wellness`), after which decision 4 holds everywhere.
 
-## Open questions
+## Answered questions
 
-1. Should a carried memory say where it came from, as text the member can
-   see ("Copied from another Dutiva app")? It would carry no identifier,
-   only a sentence in the receiving vault.
-2. Should Wellness offer carrying at all for items Mira proposed, or
-   only for what the member typed?
-3. Is there any case for Dutiva Web receiving a carried item (for
-   example, an employee's own note to HR), given decision 4?
+Decided 2026-11-10 by the founder.
+
+1. **Does a carried memory say where it came from?** No. Once kept, it
+   looks like any other memory the member kept: no "copied from" line,
+   no badge, nothing stored to mark it. `source = 'imported'` stays in
+   the record for the engine's rules, but no screen turns it into an
+   origin. (The share sheet also takes text from any app, so the
+   receiver could not truthfully name a source anyway.)
+2. **Which memories can be sent?** Only confirmed ones, in every product:
+   what the member wrote, and what an assistant (Mira, Tally) proposed
+   once the member confirmed it. A draft the member has not confirmed
+   cannot be sent.
+3. **Can Dutiva Web ever receive a carried item?** Never. Decision 4
+   stays absolute: an employee who wants to tell HR something writes it
+   in Dutiva Web itself, so nothing from Wellness travels toward an
+   employer, even by the member's own hand.

@@ -4,6 +4,7 @@ import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/ledger_screen.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/main.dart';
+import 'package:dutiva_invest/memories_screen.dart';
 import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/you_screen.dart';
 import 'package:dutiva_invest/strings.dart';
@@ -267,6 +268,12 @@ void main() {
       expect(find.text('Keeps three months of expenses in cash'), findsOneWidget);
       expect(find.text(S.sourceTally.en), findsWidgets);
       expect(find.text('VDY'), findsOneWidget);
+    });
+
+    test('a carried copy reads like a memory the member kept (ADR-0002)', () {
+      expect(sourceLabel('imported'), S.sourceManual);
+      expect(sourceLabel('member_entered'), S.sourceManual);
+      expect(sourceLabel('model_proposed'), S.sourceTally);
     });
 
     testWidgets('accepting a draft keeps it, and Tally may read it', (tester) async {
