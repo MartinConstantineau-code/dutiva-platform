@@ -67,6 +67,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// Wellness's core: its own account and memory vault, no cash ledger
+  /// (ADR-0002). Give it a database file and key of its own.
+  static Future<DutivaCore> openWellness({
+    required String dbPath,
+    required List<int> key,
+    required String supabaseUrl,
+    required String anonKey,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreOpenWellness(
+    dbPath: dbPath,
+    key: key,
+    supabaseUrl: supabaseUrl,
+    anonKey: anonKey,
+  );
+
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
   static Future<DutivaCore> preview() =>
@@ -100,6 +114,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<SyncResult> sync_();
 
   Future<void> verifyCode({required String email, required String code});
+
+  /// Wellness's seeded, always-offline preview vault: sample memories in
+  /// every state, no ledger, nobody signed in.
+  static Future<DutivaCore> wellnessPreview() =>
+      RustLib.instance.api.crateApiCoreDutivaCoreWellnessPreview();
 }
 
 /// One account on the ledger screen.

@@ -16,6 +16,8 @@ either adapter ([Testing](Testing.md)).
 |---|---|---|
 | `open_supabase` | `DutivaCore.open(dbPath:, key:, supabaseUrl:, anonKey:)` | `DutivaCore.open(dbPath, key, supabaseUrl, anonKey)`; the key is `ByteArray` in Kotlin, `Data` in Swift |
 | `open_preview` | `DutivaCore.preview()` | `DutivaCore.preview()` |
+| `open_wellness` | `DutivaCore.openWellness(dbPath:, key:, supabaseUrl:, anonKey:)` | `DutivaCore.openWellness(dbPath, key, supabaseUrl, anonKey)` |
+| `open_wellness_preview` | `DutivaCore.wellnessPreview()` | `DutivaCore.wellnessPreview()` |
 | `request_code` | `requestCode(email:)` | `requestCode(email)` |
 | `verify_code` | `verifyCode(email:, code:)` | `verifyCode(email, code)` |
 | `signed_in_email` | `signedInEmail()` | `signedInEmail()` |
@@ -130,9 +132,9 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 
 | Binding | Check | Where |
 |---|---|---|
-| Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md) |
-| Kotlin | 6 JUnit 5 tests on the JVM against the real core and the preview book | `apps/invest-wear/core-check` |
-| Swift | 6 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` |
+| Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md); 16 more in `apps/wellness/test`, [Wellness app](Wellness-App.md) |
+| Kotlin | 7 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault | `apps/invest-wear/core-check` |
+| Swift | 7 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` |
 
 The Kotlin and Swift checks cover the same ground: every local rule on
 the preview book, typed errors, French amounts and exact decimals, an

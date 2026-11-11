@@ -32,8 +32,8 @@ pub struct Session {
 /// retrying later.
 pub trait Remote: Send + Sync {
     /// Which product's vault this backend holds: `invest` or `wellness`.
-    /// Every memory written through it carries this domain. The Supabase
-    /// backend in this crate is Invest's.
+    /// Every memory written through it carries this domain, and only
+    /// Invest's has a cash ledger.
     fn domain(&self) -> &'static str {
         "invest"
     }

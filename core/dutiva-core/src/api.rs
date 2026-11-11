@@ -91,6 +91,32 @@ impl Core {
         )
     }
 
+    /// [`Core::open`] against Wellness's Supabase project: its own account
+    /// and its own memory vault, no cash ledger (ADR-0002). Use a database
+    /// file and key of its own, never Invest's.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "sync")]
+    pub fn open_wellness(
+        db_path: &Path,
+        key: &[u8; 32],
+        url: &str,
+        anon_key: &str,
+    ) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::wellness(url, anon_key)),
+        )
+    }
+
+    /// Whether this product keeps a cash ledger (Invest does; Wellness does
+    /// not, so its sync never asks for one).
+    fn has_ledger(&self) -> bool {
+        self.remote.domain() == "invest"
+    }
+
     #[cfg(test)]
     fn in_memory(remote: Box<dyn Remote>) -> Self {
         Self::with_store(Store::open_in_memory(&[9; 32]).unwrap(), remote)
@@ -289,18 +315,20 @@ impl Core {
         #[cfg(feature = "memory")]
         self.push_memories(&mut session)?;
 
-        let accounts = self.remote.fetch_accounts(&session.access_token)?;
-        let events = self
-            .remote
-            .fetch_cash_events(&session.access_token, EVENTS_KEPT)?;
-        self.db().replace_server_rows(&accounts, &events)?;
+        if self.has_ledger() {
+            let accounts = self.remote.fetch_accounts(&session.access_token)?;
+            let events = self
+                .remote
+                .fetch_cash_events(&session.access_token, EVENTS_KEPT)?;
+            self.db().replace_server_rows(&accounts, &events)?;
+            report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
+            report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
+        }
 
         #[cfg(feature = "memory")]
         self.pull_memories(&mut session)?;
 
         self.db().meta_set(LAST_SYNC_KEY, Some(&now_rfc3339()))?;
-        report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
-        report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
         Ok(report)
     }
 
@@ -439,6 +467,10 @@ mod tests {
         clock: Mutex<u32>,
         /// Apply the next memory op but report Offline.
         lose_next_memory_response: Mutex<bool>,
+        /// Wellness's project: no cash ledger.
+        wellness: Mutex<bool>,
+        /// Calls for the cash ledger (accounts or events).
+        ledger_reads: Mutex<u32>,
     }
 
     impl Fake {
@@ -496,6 +528,13 @@ mod tests {
     struct Shared(Arc<Fake>);
 
     impl Remote for Shared {
+        fn domain(&self) -> &'static str {
+            if *self.0.wellness.lock().unwrap() {
+                "wellness"
+            } else {
+                "invest"
+            }
+        }
         fn request_code(&self, _: &str) -> Result<()> {
             Ok(())
         }
@@ -570,6 +609,7 @@ mod tests {
             Ok(())
         }
         fn fetch_accounts(&self, _: &str) -> Result<Vec<ServerAccount>> {
+            *self.0.ledger_reads.lock().unwrap() += 1;
             Ok(vec![ServerAccount {
                 id: "a1".into(),
                 name: "TFSA".into(),
@@ -700,6 +740,33 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         (core, fake)
+    }
+
+    #[test]
+    fn a_wellness_sync_never_asks_for_a_cash_ledger() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        #[cfg(feature = "memory")]
+        let id = core
+            .remember(&crate::NewMemory {
+                text: "Mornings are easier after a walk".into(),
+                kind: "fact".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        let report = core.sync().unwrap();
+        assert_eq!(*fake.ledger_reads.lock().unwrap(), 0);
+        assert_eq!((report.accounts, report.events), (0, 0));
+        assert_eq!(core.accounts().unwrap().len(), 0);
+        assert!(core.last_sync_at().unwrap().is_some());
+        #[cfg(feature = "memory")]
+        assert_eq!(
+            fake.memory(&id).unwrap().text.as_deref(),
+            Some("Mornings are easier after a walk")
+        );
     }
 
     #[test]

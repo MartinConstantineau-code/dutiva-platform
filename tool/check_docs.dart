@@ -124,7 +124,11 @@ void checkParity() {
   final coreDoc = read('docs/wiki/Core.md');
   // The adapters name the constructors after what they open; `Core::open`
   // takes a Rust trait object, so it has no binding.
-  const adapterName = {'open_supabase': 'open', 'open_preview': 'preview'};
+  const adapterName = {
+    'open_supabase': 'open',
+    'open_preview': 'preview',
+    'open_wellness_preview': 'wellness_preview',
+  };
   for (final name in methods) {
     if (!coreDoc.contains('`$name(') && !coreDoc.contains('`$name`')) {
       fail('docs/wiki/Core.md', '`Core::$name` is not in the API table');

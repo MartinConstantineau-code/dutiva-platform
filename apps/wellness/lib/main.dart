@@ -1,0 +1,245 @@
+import 'dart:async';
+import 'dart:math';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import 'atmosphere.dart';
+import 'core_port.dart';
+import 'failures.dart';
+import 'home_shell.dart';
+import 'settings.dart';
+import 'sign_in.dart';
+import 'strings.dart';
+import 'vault.dart';
+
+/// Wellness's own Supabase project, from the build, never from source:
+/// `flutter run --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…`.
+/// Never Invest's or Dutiva Web's (ADR-0002).
+const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
+
+/// Its own key, under its own name: the products share no keychain entry.
+const _keyName = 'dutiva.wellness.db_key.v1';
+
+/// `--dart-define=DUTIVA_PREVIEW=true` opens the core's Wellness preview:
+/// sample memories in memory, no server, nothing synced. The build says
+/// so on screen.
+const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
+  await RustLib.init();
+  final store = SharedPreferencesAsync();
+  String? theme;
+  String? language;
+  try {
+    theme = await store.getString(themeKey);
+    language = await store.getString(languageKey);
+  } on Object catch (e) {
+    debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
+  }
+  final prefs = Prefs.fromStored(
+    theme: theme,
+    language: language,
+    write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
+  );
+  runApp(WellnessApp(boot: _boot(), prefs: prefs));
+}
+
+/// Opens the encrypted vault. The 32-byte key is made once per install and
+/// lives only in the platform's secure store; losing it means a fresh
+/// sync, never lost account data.
+Future<Vault> _boot() async {
+  if (_preview) {
+    final vault = Vault(RustCore(await DutivaCore.wellnessPreview()), preview: true);
+    await vault.load();
+    return vault;
+  }
+  if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
+  const storage = FlutterSecureStorage();
+  var hex = await storage.read(key: _keyName);
+  if (hex == null || hex.length != 64) {
+    final rng = Random.secure();
+    hex = List.generate(32, (_) => rng.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+    await storage.write(key: _keyName, value: hex);
+  }
+  final key = Uint8List.fromList(
+    List.generate(32, (i) => int.parse(hex!.substring(i * 2, i * 2 + 2), radix: 16)),
+  );
+  final dir = await getApplicationSupportDirectory();
+  final core = await DutivaCore.openWellness(
+    dbPath: '${dir.path}/wellness.db',
+    key: key,
+    supabaseUrl: _supabaseUrl,
+    anonKey: _anonKey,
+  );
+  final vault = Vault(RustCore(core));
+  await vault.load();
+  return vault;
+}
+
+class _NotConfigured implements Exception {
+  const _NotConfigured();
+}
+
+class WellnessApp extends StatelessWidget {
+  const WellnessApp({super.key, required this.boot, required this.prefs, this.now});
+  final Future<Vault> boot;
+  final Prefs prefs;
+
+  /// The clock, for tests.
+  final DateTime Function()? now;
+
+  @override
+  Widget build(BuildContext context) {
+    return PrefsScope(
+      prefs: prefs,
+      child: ListenableBuilder(listenable: prefs, builder: (context, _) => _app()),
+    );
+  }
+
+  Widget _app() {
+    return MaterialApp(
+      onGenerateTitle: (c) => c.t(WellnessCommon.appName),
+      debugShowCheckedModeBanner: false,
+      theme: wellnessTheme(WellnessTokens.light, Brightness.light),
+      darkTheme: wellnessTheme(WellnessTokens.dark, Brightness.dark),
+      themeMode: prefs.themeMode,
+      locale: prefs.locale,
+      supportedLocales: supportedLocales,
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
+      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
+        value: systemBarsFor(Theme.of(context).brightness),
+        child: child!,
+      ),
+      localeResolutionCallback: (locale, supported) =>
+          locale?.languageCode == 'fr' ? supported.last : supported.first,
+      home: FutureBuilder<Vault>(
+        future: boot,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            // The failure's type and message only: never keys or memories.
+            debugPrint('wellness: startup failed: ${snap.error.runtimeType}: ${snap.error}');
+            return _BootError(error: snap.error!);
+          }
+          if (!snap.hasData) return const _Opening();
+          return _Root(vault: snap.data!, now: now);
+        },
+      ),
+    );
+  }
+}
+
+/// Signed in → the shell; signed out → sign-in. Syncs when the app returns
+/// to the foreground.
+class _Root extends StatefulWidget {
+  const _Root({required this.vault, this.now});
+  final Vault vault;
+  final DateTime Function()? now;
+
+  @override
+  State<_Root> createState() => _RootState();
+}
+
+class _RootState extends State<_Root> {
+  late final AppLifecycleListener _lifecycle;
+
+  @override
+  void initState() {
+    super.initState();
+    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.vault.sync()));
+  }
+
+  @override
+  void dispose() {
+    _lifecycle.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: widget.vault,
+      builder: (context, _) => widget.vault.signedIn
+          ? HomeShell(vault: widget.vault, now: widget.now)
+          : SignInScreen(vault: widget.vault),
+    );
+  }
+}
+
+/// The web's "Opening your space…", shown only if opening takes a while
+/// (the key store waiting for the device to unlock).
+class _Opening extends StatefulWidget {
+  const _Opening();
+
+  @override
+  State<_Opening> createState() => _OpeningState();
+}
+
+class _OpeningState extends State<_Opening> {
+  bool _slow = false;
+  late final Timer _timer = Timer(const Duration(seconds: 2), () => setState(() => _slow = true));
+
+  @override
+  void initState() {
+    super.initState();
+    _timer;
+  }
+
+  @override
+  void dispose() {
+    _timer.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Atmosphere(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: _slow
+              ? Padding(
+                  padding: const EdgeInsets.all(WellnessSpace.xl),
+                  child: Text(context.t(WellnessCommon.opening), textAlign: TextAlign.center),
+                )
+              : const SizedBox.shrink(),
+        ),
+      ),
+    );
+  }
+}
+
+class _BootError extends StatelessWidget {
+  const _BootError({required this.error});
+  final Object error;
+
+  @override
+  Widget build(BuildContext context) {
+    final msg = switch (error) {
+      _NotConfigured() => S.errConfig,
+      Failure f => failureMessage(f),
+      _ => S.errStore,
+    };
+    return Atmosphere(
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(WellnessSpace.xl),
+            child: Text(context.t(msg), textAlign: TextAlign.center),
+          ),
+        ),
+      ),
+    );
+  }
+}

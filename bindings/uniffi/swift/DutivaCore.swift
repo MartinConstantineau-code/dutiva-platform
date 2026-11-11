@@ -852,6 +852,25 @@ public static func `open`(dbPath: String, key: Data, supabaseUrl: String, anonKe
 }
     
     /**
+     * Wellness's core: its own account and memory vault, no cash ledger
+     * (ADR-0002). Give it a database file and key of its own.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+public static func openWellness(dbPath: String, key: Data, supabaseUrl: String, anonKey: String)throws  -> DutivaCore  {
+    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(
+        FfiConverterString.lower(dbPath),
+        FfiConverterData.lower(key),
+        FfiConverterString.lower(supabaseUrl),
+        FfiConverterString.lower(anonKey),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The seeded, always-offline preview book (two CAD accounts). For
      * SwiftUI and Compose previews, demos and binding checks.
      *
@@ -862,6 +881,21 @@ public static func preview()throws  -> DutivaCore  {
     return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Wellness's seeded, always-offline preview vault: sample memories in
+     * every state, no ledger, nobody signed in.
+     *
+     * # Errors
+     * A store failure.
+     */
+public static func wellnessPreview()throws  -> DutivaCore  {
+    return try  FfiConverterTypeDutivaCore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(uniffiCallStatus
     )
 })
 }
@@ -2339,7 +2373,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() != 27677) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() != 47124) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview() != 873) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview() != 27555) {
         return InitializationResult.apiChecksumMismatch
     }
 

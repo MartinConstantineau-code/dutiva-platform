@@ -1,0 +1,23 @@
+// One sentence per failure, in the member's language.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+
+import 'strings.dart';
+
+/// What went wrong, as the member reads it. A refusal during sign-in reads
+/// through `wellnessSignInError` instead, which knows the step.
+Msg failureMessage(Failure f) => switch (f.kind) {
+  FailureKind.offline => S.errOffline,
+  FailureKind.signedOut => S.errSignedOut,
+  FailureKind.storeLocked || FailureKind.store => S.errStore,
+  FailureKind.server => S.errServer,
+  FailureKind.invalidMemory => S.errMemory,
+  FailureKind.memoryNotFound => S.errMemoryGone,
+  // Ledger failures cannot happen here: Wellness has no ledger.
+  FailureKind.invalidAmount ||
+  FailureKind.overdraft ||
+  FailureKind.accountNotFound ||
+  FailureKind.alreadySent ||
+  FailureKind.rejected => WellnessCommon.loadFailed,
+};

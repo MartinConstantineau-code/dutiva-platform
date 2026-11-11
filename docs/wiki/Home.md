@@ -2,7 +2,7 @@
 
 The native Dutiva platform: one Rust core, and thin clients over it for
 phones, laptops, watches and, later, headsets. Dutiva Invest is the first
-product built on it; Dutiva Wellness follows.
+product built on it; Dutiva Wellness is the second.
 
 This wiki documents **how the platform is actually built**, as of the
 code in this repository. Read it alongside:
@@ -33,6 +33,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Sync](Sync.md) | The outbox, ordering, idempotency, cancelling, sessions, the error contract |
 | [Bindings](Bindings.md) | flutter_rust_bridge and UniFFI: the two surfaces, type mapping, regeneration |
 | [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, screens, preview mode, settings |
+| [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |

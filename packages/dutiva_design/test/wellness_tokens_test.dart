@@ -78,6 +78,35 @@ void main() {
     expect(wellnessReadingColumn, 720);
   });
 
+  testWidgets('the Wellness theme is round, sage-led, and shows problems in clay', (tester) async {
+    late BuildContext context;
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: wellnessTheme(WellnessTokens.light, Brightness.light),
+        home: Builder(
+          builder: (c) {
+            context = c;
+            return const SizedBox();
+          },
+        ),
+      ),
+    );
+    final theme = Theme.of(context);
+    const t = WellnessTokens.light;
+    expect(WellnessTokens.of(context), t);
+    expect(theme.scaffoldBackgroundColor, t.bg);
+    expect(theme.colorScheme.primary, t.accent);
+    expect(theme.colorScheme.error, t.clay, reason: 'errors are clay, never red');
+    final card = theme.cardTheme.shape! as RoundedRectangleBorder;
+    expect(card.borderRadius, BorderRadius.circular(WellnessRadii.panel));
+    final dialog = theme.dialogTheme.shape! as RoundedRectangleBorder;
+    expect(dialog.borderRadius, BorderRadius.circular(WellnessRadii.sheet));
+    expect(theme.filledButtonTheme.style!.shape!.resolve({}), const StadiumBorder());
+    expect(theme.textTheme.headlineLarge!.fontFamily, WellnessFonts.display);
+    expect(theme.textTheme.headlineLarge!.fontFamilyFallback, contains('serif'));
+    expect(theme.textTheme.bodyMedium!.fontSize, WellnessTypeScale.body);
+  });
+
   testWidgets('the tokens ride the theme as an extension', (tester) async {
     late BuildContext context;
     await tester.pumpWidget(

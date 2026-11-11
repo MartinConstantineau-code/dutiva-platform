@@ -1,0 +1,60 @@
+// The app's words. Shared ones come from Wellness's ported catalogue
+// (package:dutiva_l10n/wellness.dart); the few the web never needed are
+// written here, in the web's voice: calm, plain, nothing to complete.
+
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+
+export 'package:dutiva_l10n/wellness.dart' show WellnessCommon, WellnessMemoryText;
+
+/// Native-only strings. Every French line here is [FR self-authored]; it
+/// needs review before release, as the web's does.
+abstract final class S {
+  static const errOffline = Msg(
+    'You’re offline. What you changed stays on this device and goes out when you’re back.',
+    'Vous êtes hors ligne. Vos changements restent sur cet appareil et partiront à votre retour.',
+  );
+  static const errSignedOut = Msg(
+    'Your session ended. Sign in again; nothing on this device is lost.',
+    'Votre session a pris fin. Reconnectez-vous; rien n’est perdu sur cet appareil.',
+  );
+  static const errServer = Msg(
+    'Our side didn’t answer properly. Your changes are kept; try again in a moment.',
+    'Notre serveur n’a pas bien répondu. Vos changements sont gardés; réessayez dans un moment.',
+  );
+  static const errStore = Msg(
+    'This device’s copy couldn’t be opened. Sign in again to bring it back from your account.',
+    'La copie de cet appareil n’a pas pu s’ouvrir. Reconnectez-vous pour la récupérer de votre compte.',
+  );
+  static const errConfig = Msg(
+    'This build isn’t connected to a server.',
+    'Cette version n’est reliée à aucun serveur.',
+  );
+  static const errMemory = Msg(
+    'That can’t be saved as written: keep it under 4,000 characters.',
+    'Impossible de l’enregistrer ainsi : restez sous 4 000 caractères.',
+  );
+  static const errMemoryGone = Msg(
+    'That memory is already gone.',
+    'Ce souvenir n’est déjà plus là.',
+  );
+
+  static const preview = Msg(
+    'A preview: sample memories, kept on this device only. Nothing is sent.',
+    'Un aperçu : des souvenirs d’exemple, sur cet appareil seulement. Rien n’est envoyé.',
+  );
+  static const waiting = Msg('{n} waiting for you', '{n} en attente de vous');
+  static const miraSuggested = Msg('Mira suggested', 'Mira a proposé');
+  static const notAnymore = Msg('Not anymore', 'Plus maintenant');
+  static const miraMayRead = Msg('Mira may read this', 'Mira peut le lire');
+  static const miraCantRead = Msg('Mira doesn’t read this', 'Mira ne le lit pas');
+  static const forgotten = Msg('Forgotten', 'Oublié');
+  static const english = Msg('English', 'English');
+  static const french = Msg('Français', 'Français');
+  static const account = Msg('Account', 'Compte');
+  static const signedInAs = Msg('Signed in as {email}', 'Connecté·e en tant que {email}');
+  static const signOutBody = Msg(
+    'This device forgets what it holds for you, including changes not yet sent. Your account keeps what already went out.',
+    'Cet appareil oublie ce qu’il garde pour vous, y compris les changements pas encore envoyés. Votre compte garde ce qui est déjà parti.',
+  );
+  static const coreVersion = Msg('Core {version}', 'Noyau {version}');
+}

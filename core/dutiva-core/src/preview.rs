@@ -12,10 +12,14 @@ use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 use crate::remote::{Remote, Session};
 use crate::store::Store;
 
-/// A backend with no network: every call is [`CoreError::Offline`].
-struct Offline;
+/// A backend with no network, for one product: every call is
+/// [`CoreError::Offline`].
+struct Offline(&'static str);
 
 impl Remote for Offline {
+    fn domain(&self) -> &'static str {
+        self.0
+    }
     fn request_code(&self, _: &str) -> Result<()> {
         Err(CoreError::Offline)
     }
@@ -105,7 +109,78 @@ impl Core {
                 ),
             ],
         )?;
-        Ok(Self::with_store(store, Box::new(Offline)))
+        Ok(Self::with_store(store, Box::new(Offline("invest"))))
+    }
+
+    /// Wellness's preview vault: no ledger, nobody signed in, no network,
+    /// and a few sample memories that show every state the Memories list
+    /// has: kept (one only on this device, one Mira may not read), a plan
+    /// with its review date, one waiting for "still true?", and a draft
+    /// Mira proposed.
+    ///
+    /// # Errors
+    /// Any store failure.
+    #[cfg(feature = "memory")]
+    pub fn open_wellness_preview() -> Result<Self> {
+        use crate::NewMemory;
+        use crate::memory::ServerMemory;
+
+        let mut store = Store::open_in_memory(&[0x5b; 32])?;
+        let typed = |text: &str, kind: &str| NewMemory {
+            text: text.into(),
+            kind: kind.into(),
+            assistant_may_read: true,
+            ..NewMemory::default()
+        };
+        store.remember(
+            "wellness",
+            &typed("Mornings go better after a short walk.", "fact"),
+        )?;
+        store.remember(
+            "wellness",
+            &typed("Off screens by 22:00 on weeknights.", "plan"),
+        )?;
+        store.remember(
+            "wellness",
+            &NewMemory {
+                device_only: true,
+                ..typed("I sleep better with the window open.", "fact")
+            },
+        )?;
+        store.remember(
+            "wellness",
+            &NewMemory {
+                assistant_may_read: false,
+                ..typed("Work feels heavier on Mondays.", "fact")
+            },
+        )?;
+        store.remember(
+            "wellness",
+            &NewMemory {
+                review_at: Some("2026-10-01T00:00:00Z".into()),
+                ..typed("Sunday calls with my sister help me reset.", "preference")
+            },
+        )?;
+        store.apply_memory_changes(
+            "wellness",
+            &[ServerMemory {
+                id: "preview-draft".into(),
+                kind: Some("fact".into()),
+                subject_kind: None,
+                subject_ref: None,
+                text: Some("Evenings with friends leave you rested.".into()),
+                source: "model_proposed".into(),
+                provenance: serde_json::json!([]),
+                assistant_consent_at: None,
+                confirmed_at: None,
+                review_at: None,
+                expires_at: None,
+                created_at: "2026-11-09T20:00:00Z".into(),
+                updated_at: "2026-11-09T20:00:00Z".into(),
+                deleted_at: None,
+            }],
+        )?;
+        Ok(Self::with_store(store, Box::new(Offline("wellness"))))
     }
 }
 
@@ -137,5 +212,27 @@ mod tests {
             core.request_code("m@example.ca"),
             Err(CoreError::Offline)
         ));
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn the_wellness_preview_has_memories_and_no_ledger() {
+        let core = Core::open_wellness_preview().unwrap();
+        assert_eq!(core.accounts().unwrap().len(), 0);
+        assert_eq!(core.cash_totals().unwrap().len(), 0);
+        let all = core.memories().unwrap();
+        assert_eq!(all.len(), 6);
+        assert_eq!(all.iter().filter(|m| !m.confirmed).count(), 1);
+        assert_eq!(all.iter().filter(|m| m.device_only).count(), 1);
+        assert_eq!(core.memories_due_for_review().unwrap().len(), 1);
+        // The plan got its 90-day review; Mira reads only what she may.
+        assert!(
+            all.iter()
+                .any(|m| m.kind == "plan" && m.review_at.is_some())
+        );
+        assert_eq!(core.assistant_context(40).unwrap().len(), 2);
+        // A memory written here carries Wellness's domain, and stays offline.
+        core.confirm_memory("preview-draft").unwrap();
+        assert!(matches!(core.sync(), Err(CoreError::SignedOut)));
     }
 }

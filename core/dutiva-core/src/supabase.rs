@@ -22,18 +22,31 @@ const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,bal
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 
-/// A Supabase project.
+/// A Supabase project: Invest's, or Wellness's (one account per product,
+/// ADR-0002).
 pub struct Supabase {
     base: String,
     anon_key: String,
     agent: ureq::Agent,
+    domain: &'static str,
 }
 
 impl Supabase {
-    /// `base_url` is the project URL (`https://<ref>.supabase.co`);
-    /// `anon_key` is the public anon key the web app also ships.
+    /// Invest's project. `base_url` is the project URL
+    /// (`https://<ref>.supabase.co`); `anon_key` is the public anon key the
+    /// web app also ships.
     #[must_use]
     pub fn new(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "invest")
+    }
+
+    /// Wellness's project: auth and memories, no cash ledger.
+    #[must_use]
+    pub fn wellness(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "wellness")
+    }
+
+    fn for_domain(base_url: &str, anon_key: &str, domain: &'static str) -> Self {
         let agent = ureq::Agent::config_builder()
             .timeout_global(Some(Duration::from_secs(20)))
             .http_status_as_error(false)
@@ -44,6 +57,7 @@ impl Supabase {
             base: base_url.trim_end_matches('/').to_owned(),
             anon_key: anon_key.to_owned(),
             agent,
+            domain,
         }
     }
 
@@ -169,6 +183,10 @@ fn memory_prefix(domain: &str) -> &'static str {
 }
 
 impl Remote for Supabase {
+    fn domain(&self) -> &'static str {
+        self.domain
+    }
+
     fn request_code(&self, email: &str) -> Result<()> {
         let (status, body) = self.post(
             "/auth/v1/otp",
@@ -375,6 +393,8 @@ mod tests {
     fn each_product_has_its_own_memory_tables() {
         assert_eq!(memory_prefix("invest"), "invest");
         assert_eq!(memory_prefix("wellness"), "portal");
+        assert_eq!(Supabase::new("https://x", "k").domain(), "invest");
+        assert_eq!(Supabase::wellness("https://x", "k").domain(), "wellness");
     }
 
     #[test]

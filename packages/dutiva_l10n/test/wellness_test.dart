@@ -17,8 +17,8 @@ final notices = {WellnessCommon.disclaimer.en, WellnessCommon.miraDisclaimer.en}
 
 void main() {
   test('the catalogue keeps every ported entry', () {
-    expect(files['common'], hasLength(41));
-    expect(files['memories'], hasLength(20));
+    expect(files['common'], hasLength(46));
+    expect(files['memories'], hasLength(21));
   });
 
   test('every pair has both languages and the same placeholders', () {

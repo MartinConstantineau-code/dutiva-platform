@@ -729,7 +729,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview(
     ): Int
     external fun ffi_dutiva_uniffi_uniffi_contract_version(
     ): Int
@@ -757,7 +761,11 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(`dbPath`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`supabaseUrl`: RustBuffer.ByValue,`anonKey`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1011,7 +1019,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness() and 0xFFFF) != 47124) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview() and 0xFFFF) != 873) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview() and 0xFFFF) != 27555) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -2250,6 +2264,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
         
     /**
+     * Wellness's core: its own account and memory vault, no cash ledger
+     * (ADR-0002). Give it a database file and key of its own.
+     *
+     * # Errors
+     * `StoreLocked` for a wrong or malformed key.
+     */
+    @Throws(DutivaException::class) fun `openWellness`(`dbPath`: kotlin.String, `key`: kotlin.ByteArray, `supabaseUrl`: kotlin.String, `anonKey`: kotlin.String): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(
+    
+        
+        FfiConverterString.lower(`dbPath`),
+        FfiConverterByteArray.lower(`key`),
+        FfiConverterString.lower(`supabaseUrl`),
+        FfiConverterString.lower(`anonKey`),_status)
+}
+    )
+    }
+    
+
+        
+    /**
      * The seeded, always-offline preview book (two CAD accounts). For
      * SwiftUI and Compose previews, demos and binding checks.
      *
@@ -2260,6 +2297,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             return FfiConverterTypeDutivaCore.lift(
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(
+    
+        _status)
+}
+    )
+    }
+    
+
+        
+    /**
+     * Wellness's seeded, always-offline preview vault: sample memories in
+     * every state, no ledger, nobody signed in.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class) fun `wellnessPreview`(): DutivaCore {
+            return FfiConverterTypeDutivaCore.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(
     
         _status)
 }

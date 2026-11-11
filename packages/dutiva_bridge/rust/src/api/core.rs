@@ -227,6 +227,30 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    /// Wellness's core: its own account and memory vault, no cash ledger
+    /// (ADR-0002). Give it a database file and key of its own.
+    pub fn open_wellness(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<DutivaCore, Failure> {
+        let key: [u8; 32] = key
+            .try_into()
+            .map_err(|_| Failure::of(FailureKind::StoreLocked))?;
+        dutiva_core::Core::open_wellness(Path::new(&db_path), &key, &supabase_url, &anon_key)
+            .map(DutivaCore)
+            .map_err(Into::into)
+    }
+
+    /// Wellness's seeded, always-offline preview vault: sample memories in
+    /// every state, no ledger, nobody signed in.
+    pub fn wellness_preview() -> Result<DutivaCore, Failure> {
+        dutiva_core::Core::open_wellness_preview()
+            .map(DutivaCore)
+            .map_err(Into::into)
+    }
+
     pub fn request_code(&self, email: String) -> Result<(), Failure> {
         Ok(self.0.request_code(&email)?)
     }

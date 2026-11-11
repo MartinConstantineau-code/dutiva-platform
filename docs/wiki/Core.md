@@ -14,8 +14,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `ledger.rs` | `store` | Accounts, entries, recording, totals, cancelling, and the outbox queries the sync uses. |
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
 | `remote.rs` | `sync` | The `Remote` trait (what the core needs from a backend) and `Session`. |
-| `supabase.rs` | `sync` | `Remote` over Supabase. The only code that speaks HTTP. |
-| `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book. |
+| `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). The only code that speaks HTTP. |
+| `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |
 
 ## The `Core` API
@@ -27,6 +27,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `open(db_path, key, remote)` | Opens or creates the encrypted database and binds a backend. | `StoreLocked`, `Store` |
 | `open_supabase(db_path, key, url, anon_key)` | `open` against a Supabase project. | as `open` |
 | `open_preview()` | The preview book (feature `preview`). | `Store` |
+| `open_wellness(db_path, key, url, anon_key)` | `open` against Wellness's project: its own account and memory vault, no cash ledger (ADR-0002). A Wellness sync never asks for accounts or ledger rows. | as `open` |
+| `open_wellness_preview()` | Wellness's preview vault: six sample memories in every state (kept, device-only, not readable by Mira, a plan with its review, one due for review, a Mira draft), no ledger, offline (features `preview` and `memory`). | `Store` |
 | `request_code(email)` | Emails a one-time sign-in code. Invite-only. | `Offline`, `Rejected` |
 | `verify_code(email, code)` | Signs in. A different person signing in on this device starts from an empty database. | `Rejected`, `Offline` |
 | `signed_in_email()` | The signed-in email, if any. Works offline. | `Store` |

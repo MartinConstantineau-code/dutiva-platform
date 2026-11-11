@@ -12,11 +12,11 @@ packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_b
 packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter and
                              Kotlin; the two designed themes
 packages/dutiva_l10n/        Every user-facing string as an en/fr pair; money and date
-                             formats; Invest's ported catalogue (invest.dart)
+                             formats; Invest's and Wellness's ported catalogues (invest.dart, wellness.dart)
 apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook OS, Linux)
 apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
                              and the Kotlin bindings run on the JVM (:core-check)
-apps/wellness/               Dutiva Wellness — later
+apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
 bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
                              Android XR): src/ (Rust), kotlin/ and swift/ (generated),
                              swift-check/ (the Swift bindings run under Swift Testing),
@@ -91,7 +91,7 @@ cargo test -p dutiva-core --all-features               # core tests (all feature
 cargo clippy --workspace --all-features --all-targets -- -D warnings
 flutter pub get                                        # resolve the Dart workspace
 flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
-cd apps/invest && flutter test                         # app tests
+cd apps/invest && flutter test                         # app tests (and apps/wellness)
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server

@@ -1,7 +1,8 @@
 // Ported from the Wellness web app (Wellness repo, commit 995b633),
 // src/i18n/messages/portal.ts: Mira's proposals, her tools drawer and You's
-// "What Mira knows" (the web key is beside each entry). The web marks this
-// French [FR self-authored]; it needs review before release.
+// "What Mira knows"; and guide.ts: "Still true?" (the web key is beside
+// each entry). The web marks this French [FR self-authored]; it needs
+// review before release.
 
 part of '../../wellness.dart';
 
@@ -60,4 +61,7 @@ abstract final class WellnessMemoryText {
   static const sourceMember = Msg('you told her', 'vous le lui avez dit'); // you_mem_source_member
   static const sourceMira = Msg('suggested by Mira', 'proposé par Mira'); // you_mem_source_mira
   static const onThisDevice = Msg('on this device', 'sur cet appareil'); // you_mem_device
+
+  // From the field guide (guide.ts): the review question.
+  static const stillTrue = Msg('Still true?', 'Toujours vrai?'); // guide_still_true
 }

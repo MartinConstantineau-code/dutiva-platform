@@ -1,0 +1,368 @@
+// What Mira knows: everything she keeps, in the member's hands. "Nothing
+// hidden — forget any of it." Three parts, as the memory spec has them:
+// what waits on the member (Mira's proposals, "Still true?"), what is
+// kept, and teaching her something new.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'adaptive.dart';
+import 'failures.dart';
+import 'strings.dart';
+import 'vault.dart';
+
+class MemoriesScreen extends StatelessWidget {
+  const MemoriesScreen({super.key, required this.vault});
+  final Vault vault;
+
+  /// Runs a change; a failure becomes a sentence in a notice.
+  static Future<void> act(BuildContext context, Future<void> Function() change) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final say = context.t;
+    try {
+      await change();
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(say(failureMessage(f)))));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: vault,
+      builder: (context, _) {
+        final t = WellnessTokens.of(context);
+        final text = Theme.of(context).textTheme;
+        final kept = vault.kept;
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(title: Text(context.t(WellnessMemoryText.whatMiraKnows))),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: () => showTeach(context, vault),
+            icon: const Icon(LucideIcons.plus),
+            label: Text(context.t(WellnessMemoryText.teach)),
+          ),
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(
+                    WellnessSpace.lg,
+                    WellnessSpace.sm,
+                    WellnessSpace.lg,
+                    96,
+                  ),
+                  children: [
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.sm),
+                      child: Text(
+                        context.t(WellnessMemoryText.whatMiraRemembersHint),
+                        style: text.bodyLarge?.copyWith(color: t.text2),
+                      ),
+                    ),
+                    if (vault.due.isNotEmpty) ...[
+                      _Label(WellnessMemoryText.stillTrue),
+                      for (final m in vault.due)
+                        _Asking(
+                          memory: m,
+                          yes: WellnessMemoryText.yes,
+                          no: S.notAnymore,
+                          onYes: () => act(context, () => vault.answerReview(m.id, true)),
+                          onNo: () => act(context, () => vault.answerReview(m.id, false)),
+                        ),
+                    ],
+                    if (vault.drafts.isNotEmpty) ...[
+                      _Label(S.miraSuggested),
+                      for (final m in vault.drafts)
+                        _Asking(
+                          memory: m,
+                          yes: WellnessMemoryText.proposeRemember,
+                          no: WellnessMemoryText.noThanks,
+                          onYes: () => act(context, () => vault.confirm(m.id)),
+                          onNo: () => act(context, () => vault.decline(m.id)),
+                        ),
+                    ],
+                    _Label(WellnessMemoryText.whatMiraRemembers),
+                    if (kept.isEmpty)
+                      Padding(
+                        padding: const EdgeInsets.all(WellnessSpace.sm),
+                        child: Text(
+                          context.t(WellnessMemoryText.noneYet),
+                          style: TextStyle(color: t.text3),
+                        ),
+                      )
+                    else
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: Column(
+                          children: [
+                            for (final (i, m) in kept.indexed) ...[
+                              if (i > 0) Divider(height: 1, color: t.border),
+                              _Kept(memory: m, vault: vault),
+                            ],
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _Label extends StatelessWidget {
+  const _Label(this.msg);
+  final Msg msg;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        WellnessSpace.sm,
+        WellnessSpace.xl,
+        WellnessSpace.sm,
+        WellnessSpace.sm,
+      ),
+      child: Text(
+        context.t(msg).toUpperCase(),
+        style: TextStyle(
+          color: t.text3,
+          fontSize: WellnessTypeScale.label,
+          fontWeight: FontWeight.w700,
+          letterSpacing: 1.2,
+        ),
+      ),
+    );
+  }
+}
+
+/// A memory with a question on it: a proposal, or "Still true?".
+class _Asking extends StatelessWidget {
+  const _Asking({
+    required this.memory,
+    required this.yes,
+    required this.no,
+    required this.onYes,
+    required this.onNo,
+  });
+  final Memory memory;
+  final Msg yes;
+  final Msg no;
+  final VoidCallback onYes;
+  final VoidCallback onNo;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(bottom: WellnessSpace.md),
+      child: Card(
+        color: t.accentSoft,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WellnessRadii.panel)),
+        child: Padding(
+          padding: const EdgeInsets.all(WellnessSpace.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(memory.text, style: Theme.of(context).textTheme.bodyLarge),
+              const SizedBox(height: WellnessSpace.md),
+              Wrap(
+                spacing: WellnessSpace.sm,
+                runSpacing: WellnessSpace.sm,
+                children: [
+                  FilledButton(
+                    onPressed: () {
+                      Feel.commit();
+                      onYes();
+                    },
+                    child: Text(context.t(yes)),
+                  ),
+                  OutlinedButton(onPressed: onNo, child: Text(context.t(no))),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// A kept memory: its words, who said it, where it lives, and Forget.
+class _Kept extends StatelessWidget {
+  const _Kept({required this.memory, required this.vault});
+  final Memory memory;
+  final Vault vault;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final notes = [
+      context.t(
+        memory.source == 'model_proposed'
+            ? WellnessMemoryText.sourceMira
+            : WellnessMemoryText.sourceMember,
+      ),
+      if (memory.deviceOnly) context.t(WellnessMemoryText.onThisDevice),
+      if (!memory.assistantMayRead && !memory.deviceOnly) context.t(S.miraCantRead),
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(
+        WellnessSpace.lg,
+        WellnessSpace.md,
+        WellnessSpace.sm,
+        WellnessSpace.md,
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(memory.text, style: Theme.of(context).textTheme.bodyLarge),
+                const SizedBox(height: WellnessSpace.xs),
+                Text(
+                  notes.join(' · '),
+                  style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
+                ),
+              ],
+            ),
+          ),
+          TextButton(
+            onPressed: () async {
+              Feel.commit();
+              final messenger = ScaffoldMessenger.of(context);
+              final said = context.t(S.forgotten);
+              await MemoriesScreen.act(context, () => vault.forget(memory.id));
+              messenger.showSnackBar(SnackBar(content: Text(said), persist: false));
+            },
+            child: Text(context.t(WellnessMemoryText.forget)),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "Teach Mira": a new memory in the member's own words. It may stay on
+/// this device only; otherwise Mira may read it unless the member says no
+/// (the memory spec's answered question 2).
+Future<void> showTeach(BuildContext context, Vault vault) {
+  return showModalBottomSheet(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (_) => _TeachSheet(vault: vault),
+  );
+}
+
+class _TeachSheet extends StatefulWidget {
+  const _TeachSheet({required this.vault});
+  final Vault vault;
+
+  @override
+  State<_TeachSheet> createState() => _TeachSheetState();
+}
+
+class _TeachSheetState extends State<_TeachSheet> {
+  final _text = TextEditingController();
+  bool _deviceOnly = false;
+  bool _mayRead = true;
+  bool _busy = false;
+
+  @override
+  void dispose() {
+    _text.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    if (_text.text.trim().isEmpty) return;
+    setState(() => _busy = true);
+    final nav = Navigator.of(context);
+    final messenger = ScaffoldMessenger.of(context);
+    final say = context.t;
+    try {
+      await widget.vault.remember(
+        NewMemory(
+          text: _text.text.trim(),
+          kind: 'fact',
+          deviceOnly: _deviceOnly,
+          assistantMayRead: _mayRead && !_deviceOnly,
+          imported: false,
+        ),
+      );
+      Feel.commit();
+      nav.pop();
+      messenger.showSnackBar(SnackBar(content: Text(say(WellnessCommon.saved)), persist: false));
+    } on Failure catch (f) {
+      messenger.showSnackBar(SnackBar(content: Text(say(failureMessage(f)))));
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final inset = MediaQuery.viewInsetsOf(context).bottom;
+    return SafeArea(
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(
+          WellnessSpace.xl,
+          0,
+          WellnessSpace.xl,
+          WellnessSpace.xl + inset,
+        ),
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                context.t(WellnessMemoryText.teach),
+                style: Theme.of(context).textTheme.titleLarge,
+              ),
+              const SizedBox(height: WellnessSpace.lg),
+              TextField(
+                controller: _text,
+                autofocus: true,
+                minLines: 2,
+                maxLines: 6,
+                maxLength: 4000,
+                textCapitalization: TextCapitalization.sentences,
+                decoration: InputDecoration(hintText: context.t(WellnessMemoryText.teachHint)),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _deviceOnly,
+                onChanged: (v) => setState(() => _deviceOnly = v),
+                title: Text(context.t(WellnessMemoryText.teachDeviceOnly)),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                value: _mayRead && !_deviceOnly,
+                onChanged: _deviceOnly ? null : (v) => setState(() => _mayRead = v),
+                title: Text(context.t(S.miraMayRead)),
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              FilledButton(
+                onPressed: _busy ? null : _save,
+                child: Text(context.t(WellnessCommon.save)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

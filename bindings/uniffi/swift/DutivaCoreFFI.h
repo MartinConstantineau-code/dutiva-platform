@@ -258,9 +258,20 @@ void uniffi_dutiva_uniffi_fn_free_dutivacore(uint64_t handle, RustCallStatus *_N
 uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_open(RustBuffer db_path, RustBuffer key, RustBuffer supabase_url, RustBuffer anon_key, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
+uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_open_wellness(RustBuffer db_path, RustBuffer key, RustBuffer supabase_url, RustBuffer anon_key, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_PREVIEW
 uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_preview(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
+uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(RustCallStatus *_Nonnull out_status
     
 );
 #endif
@@ -817,9 +828,21 @@ uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_OPEN_WELLNESS
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open_wellness(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_PREVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview(void
     
 );
 #endif

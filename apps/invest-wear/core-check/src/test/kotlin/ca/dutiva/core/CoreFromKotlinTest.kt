@@ -41,6 +41,18 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the Wellness preview vault has memories and no ledger`() {
+        DutivaCore.wellnessPreview().use { core ->
+            assertTrue(core.accounts().isEmpty())
+            val all = core.memories()
+            assertEquals(6, all.size)
+            assertEquals(1, all.count { !it.confirmed })
+            assertEquals(1, core.memoriesDueForReview().size)
+            assertFailsWith<DutivaException.SignedOut> { core.sync() }
+        }
+    }
+
+    @Test
     fun `refusals arrive as typed Kotlin exceptions`() {
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.Overdraft> {

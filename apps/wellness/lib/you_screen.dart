@@ -1,0 +1,114 @@
+// You: the member's own corner, as on the web: what Mira knows, theme and
+// language, the account.
+
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'adaptive.dart';
+import 'memories_screen.dart';
+import 'settings.dart';
+import 'strings.dart';
+import 'vault.dart';
+
+class YouScreen extends StatelessWidget {
+  const YouScreen({super.key, required this.vault});
+  final Vault vault;
+
+  Future<void> _signOut(BuildContext context) async {
+    final ok = await confirm(
+      context,
+      title: context.t(WellnessCommon.signOut),
+      body: context.t(S.signOutBody),
+      confirmLabel: context.t(WellnessCommon.signOut),
+      cancelLabel: context.t(WellnessCommon.cancel),
+      destructive: true,
+    );
+    if (ok) {
+      Feel.warning();
+      await vault.signOut();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = PrefsScope.of(context);
+    final version = coreVersionOrEmpty();
+    return ListenableBuilder(
+      listenable: vault,
+      builder: (context, _) {
+        final t = WellnessTokens.of(context);
+        return Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(title: Text(context.t(WellnessCommon.you))),
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+                child: ListView(
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  children: [
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        minTileHeight: 72,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.leaf, color: t.accentStrong),
+                        title: Text(context.t(WellnessMemoryText.whatMiraKnows)),
+                        subtitle: vault.waiting == 0
+                            ? null
+                            : Text(
+                                context.tf(S.waiting, {'n': '${vault.waiting}'}),
+                                style: TextStyle(color: t.accentStrong),
+                              ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: WellnessSpace.xl),
+                    PreferenceControls(prefs: prefs),
+                    if (!vault.preview) ...[
+                      const SizedBox(height: WellnessSpace.xl),
+                      Text(context.t(S.account), style: TextStyle(color: t.text2)),
+                      const SizedBox(height: WellnessSpace.sm),
+                      if (vault.email != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                          child: Text(context.tf(S.signedInAs, {'email': vault.email!})),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => _signOut(context),
+                        style: OutlinedButton.styleFrom(foregroundColor: t.clay),
+                        icon: const Icon(LucideIcons.logOut, size: 18),
+                        label: Text(context.t(WellnessCommon.signOut)),
+                      ),
+                    ],
+                    const SizedBox(height: WellnessSpace.xl),
+                    if (version.isNotEmpty)
+                      Text(
+                        context.tf(S.coreVersion, {'version': version}),
+                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                      ),
+                    const SizedBox(height: WellnessSpace.sm),
+                    Text(
+                      context.t(WellnessCommon.disclaimer),
+                      style: TextStyle(
+                        color: t.text3,
+                        fontSize: WellnessTypeScale.label,
+                        height: 1.6,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}

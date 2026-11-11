@@ -91,7 +91,7 @@ decimals never rounded through a double.
 
 ## The binding checks
 
-`:core-check` (`CoreFromKotlinTest.kt`, 6 tests) runs the real core from
+`:core-check` (`CoreFromKotlinTest.kt`, 7 tests) runs the real core from
 Kotlin on the JVM. The test JVM gets `jna.library.path` from
 `DUTIVA_LIB_DIR` and `--enable-native-access=ALL-UNNAMED`, which Java 25
 wants for JNA.

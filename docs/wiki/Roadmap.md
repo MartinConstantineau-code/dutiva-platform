@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-10 | `apps/wellness`, the second app: its own store identity, account and encrypted vault (`Core::open_wellness`, a sync with no cash ledger, `open_wellness_preview`, in both bindings), `wellnessTheme`, invite-only sign-in, Today with the time-of-day welcome and ambient light, What Mira knows (proposals, "Still true?", kept, Forget, Teach Mira) and You. 16 app tests; 54 core; Kotlin and Swift 7 each. |
 
 ## In progress
 
@@ -38,9 +39,8 @@ section records the measurements. This page says where each one stands.
 
 1. **ADR-0002's rules in Dutiva Web's `AGENTS.md`.** Invest and
    Wellness have them; Dutiva Web needs its repository checked out here.
-2. **`apps/wellness`:** the Wellness theme builder over its tokens (with
-   the time-of-day atmospheres), sign-in, and the shell, in the ported
-   words.
+2. **The Wellness app's next screens:** the check-in on Today, then Mira's
+   conversation (which needs the core's AI work), in the web's words.
 3. **The rest of item 4:** native string resources generated from the
    catalogue, and Swift token output with the first Swift client.
 
@@ -70,4 +70,5 @@ section records the measurements. This page says where each one stands.
 - **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
   OFL) need their `.ttf` files in `dutiva_design`; until then the
   platform's fonts stand in.
-- **`apps/wellness` does not exist yet.** Wellness follows Invest.
+- **The Wellness app's sync is unverified:** its memory calls are written
+  against the `portal_memory_items` draft, not applied yet.

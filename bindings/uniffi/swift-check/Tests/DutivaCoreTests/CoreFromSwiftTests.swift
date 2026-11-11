@@ -25,6 +25,16 @@ import Testing
         #expect(throws: DutivaError.AlreadySent) { try core.cancelPending(opId: op) }
     }
 
+    @Test func theWellnessPreviewVaultHasMemoriesAndNoLedger() throws {
+        let core = try DutivaCore.wellnessPreview()
+        #expect(try core.accounts().isEmpty)
+        let all = try core.memories()
+        #expect(all.count == 6)
+        #expect(all.filter { !$0.confirmed }.count == 1)
+        #expect(try core.memoriesDueForReview().count == 1)
+        #expect(throws: DutivaError.SignedOut) { try core.sync() }
+    }
+
     @Test func refusalsArriveAsTypedSwiftErrors() throws {
         let core = try DutivaCore.preview()
         #expect(throws: DutivaError.Overdraft) {

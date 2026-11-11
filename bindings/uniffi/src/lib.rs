@@ -227,6 +227,34 @@ impl DutivaCore {
         Ok(Arc::new(Self(dutiva_core::Core::open_preview()?)))
     }
 
+    /// Wellness's core: its own account and memory vault, no cash ledger
+    /// (ADR-0002). Give it a database file and key of its own.
+    ///
+    /// # Errors
+    /// `StoreLocked` for a wrong or malformed key.
+    #[uniffi::constructor]
+    pub fn open_wellness(
+        db_path: String,
+        key: Vec<u8>,
+        supabase_url: String,
+        anon_key: String,
+    ) -> Result<Arc<Self>> {
+        let key: [u8; 32] = key.try_into().map_err(|_| DutivaError::StoreLocked)?;
+        let core =
+            dutiva_core::Core::open_wellness(Path::new(&db_path), &key, &supabase_url, &anon_key)?;
+        Ok(Arc::new(Self(core)))
+    }
+
+    /// Wellness's seeded, always-offline preview vault: sample memories in
+    /// every state, no ledger, nobody signed in.
+    ///
+    /// # Errors
+    /// A store failure.
+    #[uniffi::constructor]
+    pub fn wellness_preview() -> Result<Arc<Self>> {
+        Ok(Arc::new(Self(dutiva_core::Core::open_wellness_preview()?)))
+    }
+
     /// Emails a sign-in code (invite-only).
     ///
     /// # Errors

@@ -80,6 +80,14 @@ abstract final class WellnessCommon {
 
   // The shell.
   static const today = Msg('Today', 'Aujourd’hui'); // nav_today, home_title
+  static const you = Msg('You', 'Vous'); // portal_nav_you, you_title
+
+  /// The welcome meets the member where the day is (the web's dayPhase:
+  /// morning 5-12, afternoon 12-17, evening 17-22, night otherwise).
+  static const morning = Msg('Good morning', 'Bonjour'); // today_phase_morning
+  static const afternoon = Msg('Good afternoon', 'Bon après-midi'); // today_phase_afternoon
+  static const evening = Msg('Good evening', 'Bonsoir'); // today_phase_evening
+  static const night = Msg('A quiet hour', 'Une heure tranquille'); // today_phase_night
   static const mira = Msg('Mira', 'Mira'); // portal_nav_mira
   static const community = Msg('Community', 'Communauté'); // portal_nav_community
   static const talkWithMira = Msg('Talk with Mira', 'Parler avec Mira'); // nav_talk_mira
