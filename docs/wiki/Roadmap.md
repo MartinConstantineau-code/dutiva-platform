@@ -23,6 +23,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | Item 3: [the memory record spec](../specs/memory-record.md), with draft schemas for Invest and Wellness (table, invariants, RLS, consent functions, the context view, backfill and mirror triggers) and the device's store. The device draft is checked with SQLite; the Postgres drafts are not run. |
 | 2026-11-10 | Item 4 for Invest: the design tokens in one JSON source generating Dart and Kotlin, with the brand's contrast floor tested; Invest's shared catalogue (common, statuses, error codes, vocabulary) and money rules ported into `dutiva_l10n`. The app now shows CA$ amounts, the standing disclaimer, the web's sign-in copy, "portfolio" for "book", near-square corners and the fixed status colours. |
 | 2026-11-10 | The Invest web app takes the native shapes (D37): the four radius tokens in its `tokens.css`, and every button, field, panel and sheet moved onto them. |
+| 2026-11-10 | Quick fixes: four error messages reworded out of retired words (web and native, now caught by both vocabulary tests); a failed sync shows as a chip; Invest web's phone lists no longer overflow in French; the Invest checkout keeps LF so `npm run check` passes on Windows. 34 app tests. |
 
 ## In progress
 
@@ -65,10 +66,4 @@ section records the measurements. This page says where each one stands.
 - **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
   OFL) need their `.ttf` files in `dutiva_design`; until then the
   platform's fonts stand in.
-- **Sync banners are banners.** Invest's brand reserves full-width
-  banners for blocking states; a degraded sync should read as a warn
-  chip.
-- **Four web error messages use retired words** (`thesis_not_found`,
-  `strategy_not_found`, `undo_incomplete`, `thesis_eval_failed`): fix
-  them in the Invest web catalogue, then here.
 - **`apps/wellness` does not exist yet.** Wellness follows Invest.

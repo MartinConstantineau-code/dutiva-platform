@@ -126,9 +126,10 @@ The account list shows:
 
 - **A status line:** "Synced just now", "Synced N min ago", or a time;
   "Not synced yet" before the first sync. A sync failure replaces it with
-  a banner: a quiet one for offline, a warning-coloured one for anything
-  else. The preview build shows a fixed banner instead: sample accounts,
-  on this device only, nothing syncs.
+  a pill-shaped chip, not a banner (the brand keeps banners for blocking
+  states): outlined and quiet for offline, warning-tinted for anything
+  else, gone after the next good sync. The preview build shows a fixed
+  banner instead: sample accounts, on this device only, nothing syncs.
 - **Cash per currency** across accounts, shown only with two or more
   accounts, with the projected total when entries are pending.
 - **Each account** with its balance.

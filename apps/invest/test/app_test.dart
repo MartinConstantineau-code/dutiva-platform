@@ -1,4 +1,5 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/ledger_screen.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -98,6 +99,26 @@ void main() {
       expect(find.text(fr('1250.00')), findsOneWidget);
       expect(find.text('2 comptes · ${fr('1300.00')} après 1 en attente'), findsOneWidget);
     });
+  });
+
+  group('sync status', () {
+    for (final kind in [FailureKind.offline, FailureKind.server]) {
+      testWidgets('a failed sync ($kind) is a chip, not a full-width banner', (tester) async {
+        final core = FakeCore()..syncFailure = Failure(kind: kind, code: '');
+        final (book, _, _) = await pumpApp(tester, core: core);
+        await book.sync();
+        await tester.pumpAndSettle();
+        final chip = find.byKey(const ValueKey('sync-chip'));
+        expect(chip, findsOneWidget);
+        final box = (tester.widget<Container>(chip).decoration! as BoxDecoration);
+        expect(box.borderRadius, BorderRadius.circular(Radii.pill));
+
+        core.syncFailure = null;
+        await book.sync();
+        await tester.pumpAndSettle();
+        expect(chip, findsNothing);
+      });
+    }
   });
 
   group('ledger', () {

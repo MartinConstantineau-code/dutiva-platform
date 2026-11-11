@@ -128,27 +128,40 @@ class _SyncStatus extends StatelessWidget {
     }
     final failure = book.syncFailure;
     if (failure != null) {
+      // A degraded sync is a chip, not a banner: Invest's brand keeps
+      // full-width banners for states that block the member.
       final offline = failure.kind == FailureKind.offline;
-      return Container(
-        margin: const EdgeInsets.only(bottom: Space.md),
-        padding: const EdgeInsets.all(Space.md),
-        decoration: BoxDecoration(
-          color: t.raised,
-          borderRadius: BorderRadius.circular(Radii.panel),
-          border: Border.all(color: offline ? t.line : t.warn),
-        ),
-        child: Row(
-          children: [
-            Icon(
-              offline ? LucideIcons.cloudOff : LucideIcons.circleAlert,
-              size: 18,
-              color: offline ? t.text2 : t.warn,
+      final tone = offline ? t.text2 : t.warn;
+      return Padding(
+        padding: const EdgeInsets.only(bottom: Space.md),
+        child: Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: Container(
+            key: const ValueKey('sync-chip'),
+            padding: const EdgeInsets.symmetric(horizontal: Space.md, vertical: Space.xs + 2),
+            decoration: BoxDecoration(
+              color: offline ? null : t.warn.withValues(alpha: 0.11),
+              borderRadius: BorderRadius.circular(Radii.pill),
+              border: Border.all(color: offline ? t.lineStrong : tone),
             ),
-            const SizedBox(width: Space.sm),
-            Expanded(
-              child: Text(context.t(failureMessage(failure)), style: TextStyle(color: t.text2)),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(
+                  offline ? LucideIcons.cloudOff : LucideIcons.circleAlert,
+                  size: 14,
+                  color: tone,
+                ),
+                const SizedBox(width: Space.sm),
+                Flexible(
+                  child: Text(
+                    context.t(failureMessage(failure)),
+                    style: TextStyle(color: tone, fontSize: TypeScale.bodySmall),
+                  ),
+                ),
+              ],
             ),
-          ],
+          ),
         ),
       );
     }

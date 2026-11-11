@@ -39,17 +39,6 @@ List<(String, String)> msgPairsIn(String source) {
 Set<String> placeholders(String s) =>
     RegExp(r'\{(\w+)\}').allMatches(s).map((m) => m.group(1)!).toSet();
 
-/// Strings the web catalogue (commit d5d0d4e) ships with a retired word. The
-/// web app's own vocabulary test misses them because `CODES` is not
-/// exported. Fix them in the web catalogue first, then here, and remove
-/// them from this list; a new one fails the test.
-const knownWebViolations = {
-  'errors.thesis_not_found',
-  'errors.strategy_not_found',
-  'errors.undo_incomplete',
-  'errors.thesis_eval_failed',
-};
-
 void main() {
   test('every pair has both languages and the same placeholders', () {
     for (final MapEntry(key: where, value: m) in allPairs().entries) {
@@ -59,14 +48,14 @@ void main() {
     }
   });
 
-  test('no pair shows a retired word, except the known web ones', () {
+  test('no pair shows a retired word', () {
     final hits = <String>{};
     for (final MapEntry(key: where, value: m) in allPairs().entries) {
       if (bannedIn(m.en, french: false).isNotEmpty || bannedIn(m.fr, french: true).isNotEmpty) {
         hits.add(where);
       }
     }
-    expect(hits, knownWebViolations);
+    expect(hits, <String>{});
   });
 
   test('every string in the common catalogue passes the same checks', () {

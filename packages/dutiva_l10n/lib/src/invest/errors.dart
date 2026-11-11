@@ -176,8 +176,8 @@ const investErrors = <String, Msg>{
   'missing_symbol': Msg('Enter a symbol.', 'Entrez un symbole.'),
   'missing_text': Msg('Enter some text first.', 'Entrez d\'abord du texte.'),
   'empty_message': Msg('Write a message first.', 'Écrivez d\'abord un message.'),
-  'thesis_not_found': Msg('That thesis no longer exists.', 'Cette thèse n\'existe plus.'),
-  'strategy_not_found': Msg('That strategy no longer exists.', 'Cette stratégie n\'existe plus.'),
+  'thesis_not_found': Msg('That check-up no longer exists.', 'Ce suivi n\'existe plus.'),
+  'strategy_not_found': Msg('That alert no longer exists.', 'Cette alerte n\'existe plus.'),
   'rule_not_found': Msg('That rule no longer exists.', 'Cette règle n\'existe plus.'),
   'suggestion_not_found': Msg(
     'That suggestion no longer exists.',
@@ -225,7 +225,7 @@ const investErrors = <String, Msg>{
   'already_undone': Msg('That was already undone.', 'Cette action a déjà été annulée.'),
   'not_undoable': Msg('That can\'t be undone anymore.', 'Cette action ne peut plus être annulée.'),
   'undo_incomplete': Msg(
-    'The undo only partly completed — check the book.',
+    'The undo only partly completed — check your portfolio.',
     'L\'annulation n\'a abouti qu\'en partie — vérifiez le portefeuille.',
   ),
   'too_many_symbols': Msg(
@@ -233,8 +233,8 @@ const investErrors = <String, Msg>{
     'Trop de symboles pour un essai — limitez-vous à 64.',
   ),
   'thesis_eval_failed': Msg(
-    'The thesis couldn\'t be re-evaluated — the next sweep will retry.',
-    'La thèse n\'a pas pu être réévaluée — le prochain balayage réessaiera.',
+    'The check-up couldn\'t be run again — the next daily check will retry.',
+    'Le suivi n\'a pas pu être vérifié de nouveau — la prochaine vérification quotidienne réessaiera.',
   ),
   'draft_failed': Msg(
     'Tally couldn\'t produce a draft — try again.',

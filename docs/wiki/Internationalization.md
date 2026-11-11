@@ -64,11 +64,11 @@ Screen-specific catalogues (check-ups, Tally, trades) move over with
 their screens. Change a ported string in the web catalogue and here
 together.
 
-**Known web catalogue issue.** Four ported error messages use retired
-words: `thesis_not_found`, `strategy_not_found`, `undo_incomplete` and
-`thesis_eval_failed`. The web's own vocabulary test misses them because
-its error table is not exported. The native test lists them explicitly,
-so a fifth fails it; fix them in the web catalogue first, then here.
+Both vocabulary tests cover the error messages: the web exports its
+error and warning tables (`ERROR_MESSAGES`, `WARNING_MESSAGES`) for its
+test, and the native test fails on any retired word. The codes keep
+their internal names (`thesis_not_found`); only the text a member reads
+follows the vocabulary.
 
 ## Locale resolution
 

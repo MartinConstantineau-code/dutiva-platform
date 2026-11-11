@@ -90,7 +90,13 @@ class FakeCore implements CorePort {
   @override
   Future<String?> lastSyncAt() async => null;
   @override
-  Future<void> sync() async => syncs++;
+  Future<void> sync() async {
+    syncs++;
+    if (syncFailure != null) throw syncFailure!;
+  }
+
+  /// Thrown by [sync] while set.
+  Failure? syncFailure;
 
   // Memories: one from Tally, one typed by the holder, one draft Tally
   // proposed, and one due for "still true?".
