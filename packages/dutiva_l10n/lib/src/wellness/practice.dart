@@ -46,6 +46,10 @@ abstract final class WellnessPause {
       'Laisser le corps se détendre, un endroit à la fois.',
     ),
   }; // pause_*_d
+  static const row = Msg(
+    'A pause, whenever you need one',
+    'Une pause, quand vous en avez besoin',
+  ); // today_pause_t
   static const breatheIn = Msg('Breathe in', 'Inspirez'); // breathe_in
   static const breatheOut = Msg('Breathe out, slowly', 'Expirez, lentement'); // breathe_out
   static const breatheCount = Msg(
@@ -184,6 +188,11 @@ abstract final class WellnessPaths {
 /// already hedged and attributed.
 abstract final class WellnessLibrary {
   static const title = Msg('Library', 'Bibliothèque'); // library_t
+  static const fromLibrary = Msg('From the library', 'De la bibliothèque'); // library_from
+  static const wholeShelf = Msg(
+    'Or see the whole shelf.',
+    'Ou voir toute l’étagère.',
+  ); // library_whole_shelf [FR self-authored]
   static const intro = Msg(
     'Short things that help — practices to do and reads to sit with. Take what you need and leave the rest. Mira may offer the same ones when they fit.',
     'De petites choses qui aident — des pratiques à faire et des lectures à méditer. Prenez ce qu’il vous faut, laissez le reste. Mira peut aussi vous les proposer au bon moment.',

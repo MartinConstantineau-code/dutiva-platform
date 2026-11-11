@@ -90,6 +90,9 @@ class Vault extends ChangeNotifier {
   /// The kinds a section takes, from the core (the default first).
   List<String> sectionKinds(String section) => _core.guideSectionKinds(section);
 
+  /// The core's gentle checks on a line being written.
+  GentleChecks gentleChecks(String body, String kind) => _core.guideGentleChecks(body, kind);
+
   /// Today as the device's local calendar reads it (`YYYY-MM-DD`), as the
   /// web decides the day.
   String get todayKey {

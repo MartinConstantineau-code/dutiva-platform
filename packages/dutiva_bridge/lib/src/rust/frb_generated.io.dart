@@ -21,7 +21,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     required super.portManager,
   });
 
-  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DutivaCorePtr => wire
+  CrossPlatformFinalizerArg
+  get rust_arc_decrement_strong_count_DutivaCorePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCorePtr;
 
   @protected
@@ -40,7 +41,8 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  DutivaCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     dynamic raw,
   );
 
@@ -66,6 +68,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
 
   @protected
+  CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
@@ -85,6 +90,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommunityPost dco_decode_community_post(dynamic raw);
+
+  @protected
+  CommunityPulse dco_decode_community_pulse(dynamic raw);
+
+  @protected
+  CommunityRoomPulse dco_decode_community_room_pulse(dynamic raw);
 
   @protected
   CommunitySpace dco_decode_community_space(dynamic raw);
@@ -109,6 +120,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FailureKind dco_decode_failure_kind(dynamic raw);
+
+  @protected
+  GentleChecks dco_decode_gentle_checks(dynamic raw);
 
   @protected
   GrowthPath dco_decode_growth_path(dynamic raw);
@@ -153,6 +167,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommunityPost> dco_decode_list_community_post(dynamic raw);
 
   @protected
+  List<CommunityRoomPulse> dco_decode_list_community_room_pulse(dynamic raw);
+
+  @protected
   List<CommunitySpace> dco_decode_list_community_space(dynamic raw);
 
   @protected
@@ -183,10 +200,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Memory> dco_decode_list_memory(dynamic raw);
 
   @protected
+  List<MiraFeedback> dco_decode_list_mira_feedback(dynamic raw);
+
+  @protected
   List<MiraMessage> dco_decode_list_mira_message(dynamic raw);
 
   @protected
   List<MiraProposal> dco_decode_list_mira_proposal(dynamic raw);
+
+  @protected
+  List<MiraThreadSummary> dco_decode_list_mira_thread_summary(dynamic raw);
 
   @protected
   List<NoteMessage> dco_decode_list_note_message(dynamic raw);
@@ -225,6 +248,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraEventKind dco_decode_mira_event_kind(dynamic raw);
 
   @protected
+  MiraFeedback dco_decode_mira_feedback(dynamic raw);
+
+  @protected
   MiraMessage dco_decode_mira_message(dynamic raw);
 
   @protected
@@ -232,6 +258,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraProposal dco_decode_mira_proposal(dynamic raw);
+
+  @protected
+  MiraThreadSummary dco_decode_mira_thread_summary(dynamic raw);
 
   @protected
   NewMemory dco_decode_new_memory(dynamic raw);
@@ -259,6 +288,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
+
+  @protected
+  CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
@@ -306,15 +338,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  DutivaCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  DutivaCore
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     SseDeserializer deserializer,
   );
 
   @protected
-  RustStreamSink<LiveEvent> sse_decode_StreamSink_live_event_Sse(SseDeserializer deserializer);
+  RustStreamSink<LiveEvent> sse_decode_StreamSink_live_event_Sse(
+    SseDeserializer deserializer,
+  );
 
   @protected
-  RustStreamSink<MiraEvent> sse_decode_StreamSink_mira_event_Sse(SseDeserializer deserializer);
+  RustStreamSink<MiraEvent> sse_decode_StreamSink_mira_event_Sse(
+    SseDeserializer deserializer,
+  );
 
   @protected
   String sse_decode_String(SseDeserializer deserializer);
@@ -330,6 +367,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
+
+  @protected
+  CommunitySpace sse_decode_box_autoadd_community_space(
+    SseDeserializer deserializer,
+  );
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
@@ -351,6 +393,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommunityPost sse_decode_community_post(SseDeserializer deserializer);
+
+  @protected
+  CommunityPulse sse_decode_community_pulse(SseDeserializer deserializer);
+
+  @protected
+  CommunityRoomPulse sse_decode_community_room_pulse(
+    SseDeserializer deserializer,
+  );
 
   @protected
   CommunitySpace sse_decode_community_space(SseDeserializer deserializer);
@@ -375,6 +425,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   FailureKind sse_decode_failure_kind(SseDeserializer deserializer);
+
+  @protected
+  GentleChecks sse_decode_gentle_checks(SseDeserializer deserializer);
 
   @protected
   GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
@@ -404,7 +457,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
 
   @protected
-  List<BlockedMember> sse_decode_list_blocked_member(SseDeserializer deserializer);
+  List<BlockedMember> sse_decode_list_blocked_member(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<bool> sse_decode_list_bool(SseDeserializer deserializer);
@@ -416,10 +471,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
 
   @protected
-  List<CommunityPost> sse_decode_list_community_post(SseDeserializer deserializer);
+  List<CommunityPost> sse_decode_list_community_post(
+    SseDeserializer deserializer,
+  );
 
   @protected
-  List<CommunitySpace> sse_decode_list_community_space(SseDeserializer deserializer);
+  List<CommunityRoomPulse> sse_decode_list_community_room_pulse(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<CommunitySpace> sse_decode_list_community_space(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
@@ -428,7 +492,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Exercise> sse_decode_list_exercise(SseDeserializer deserializer);
 
   @protected
-  List<ExerciseAnswer> sse_decode_list_exercise_answer(SseDeserializer deserializer);
+  List<ExerciseAnswer> sse_decode_list_exercise_answer(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<GrowthPath> sse_decode_list_growth_path(SseDeserializer deserializer);
@@ -437,10 +503,14 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<GuideLine> sse_decode_list_guide_line(SseDeserializer deserializer);
 
   @protected
-  List<KnowledgeSource> sse_decode_list_knowledge_source(SseDeserializer deserializer);
+  List<KnowledgeSource> sse_decode_list_knowledge_source(
+    SseDeserializer deserializer,
+  );
 
   @protected
-  List<KnowledgeTopic> sse_decode_list_knowledge_topic(SseDeserializer deserializer);
+  List<KnowledgeTopic> sse_decode_list_knowledge_topic(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<LibraryRead> sse_decode_list_library_read(SseDeserializer deserializer);
@@ -449,10 +519,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
 
   @protected
+  List<MiraFeedback> sse_decode_list_mira_feedback(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<MiraMessage> sse_decode_list_mira_message(SseDeserializer deserializer);
 
   @protected
-  List<MiraProposal> sse_decode_list_mira_proposal(SseDeserializer deserializer);
+  List<MiraProposal> sse_decode_list_mira_proposal(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<MiraThreadSummary> sse_decode_list_mira_thread_summary(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<NoteMessage> sse_decode_list_note_message(SseDeserializer deserializer);
@@ -464,7 +546,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
 
   @protected
-  List<PathEnrollment> sse_decode_list_path_enrollment(SseDeserializer deserializer);
+  List<PathEnrollment> sse_decode_list_path_enrollment(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<PathStep> sse_decode_list_path_step(SseDeserializer deserializer);
@@ -491,6 +575,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraEventKind sse_decode_mira_event_kind(SseDeserializer deserializer);
 
   @protected
+  MiraFeedback sse_decode_mira_feedback(SseDeserializer deserializer);
+
+  @protected
   MiraMessage sse_decode_mira_message(SseDeserializer deserializer);
 
   @protected
@@ -498,6 +585,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraProposal sse_decode_mira_proposal(SseDeserializer deserializer);
+
+  @protected
+  MiraThreadSummary sse_decode_mira_thread_summary(
+    SseDeserializer deserializer,
+  );
 
   @protected
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
@@ -509,7 +601,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NoteRequest sse_decode_note_request(SseDeserializer deserializer);
 
   @protected
-  NoteRequestOutcome sse_decode_note_request_outcome(SseDeserializer deserializer);
+  NoteRequestOutcome sse_decode_note_request_outcome(
+    SseDeserializer deserializer,
+  );
 
   @protected
   NoteThread sse_decode_note_thread(SseDeserializer deserializer);
@@ -525,6 +619,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
+
+  @protected
+  CommunitySpace? sse_decode_opt_box_autoadd_community_space(
+    SseDeserializer deserializer,
+  );
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
@@ -557,7 +656,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BigInt sse_decode_usize(SseDeserializer deserializer);
 
   @protected
-  void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer);
+  void sse_encode_AnyhowException(
+    AnyhowException self,
+    SseSerializer serializer,
+  );
 
   @protected
   void
@@ -567,13 +669,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
-  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   );
 
   @protected
-  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+  void
+  sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
     SseSerializer serializer,
   );
@@ -606,7 +710,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
 
   @protected
-  void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
+  void sse_encode_box_autoadd_community_space(
+    CommunitySpace self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_box_autoadd_new_memory(
+    NewMemory self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
@@ -627,10 +740,28 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_community_post(CommunityPost self, SseSerializer serializer);
 
   @protected
-  void sse_encode_community_space(CommunitySpace self, SseSerializer serializer);
+  void sse_encode_community_pulse(
+    CommunityPulse self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_community_thread(CommunityThread self, SseSerializer serializer);
+  void sse_encode_community_room_pulse(
+    CommunityRoomPulse self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_community_space(
+    CommunitySpace self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_community_thread(
+    CommunityThread self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_entry(Entry self, SseSerializer serializer);
@@ -639,7 +770,10 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_exercise(Exercise self, SseSerializer serializer);
 
   @protected
-  void sse_encode_exercise_answer(ExerciseAnswer self, SseSerializer serializer);
+  void sse_encode_exercise_answer(
+    ExerciseAnswer self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_exercise_run(ExerciseRun self, SseSerializer serializer);
@@ -649,6 +783,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_failure_kind(FailureKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_gentle_checks(GentleChecks self, SseSerializer serializer);
 
   @protected
   void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
@@ -663,10 +800,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
-  void sse_encode_knowledge_source(KnowledgeSource self, SseSerializer serializer);
+  void sse_encode_knowledge_source(
+    KnowledgeSource self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_knowledge_topic(KnowledgeTopic self, SseSerializer serializer);
+  void sse_encode_knowledge_topic(
+    KnowledgeTopic self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_library_read(LibraryRead self, SseSerializer serializer);
@@ -678,22 +821,40 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_blocked_member(List<BlockedMember> self, SseSerializer serializer);
+  void sse_encode_list_blocked_member(
+    List<BlockedMember> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_cash_total(List<CashTotal> self, SseSerializer serializer);
+  void sse_encode_list_cash_total(
+    List<CashTotal> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_community_post(List<CommunityPost> self, SseSerializer serializer);
+  void sse_encode_list_community_post(
+    List<CommunityPost> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_community_space(List<CommunitySpace> self, SseSerializer serializer);
+  void sse_encode_list_community_room_pulse(
+    List<CommunityRoomPulse> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_community_space(
+    List<CommunitySpace> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
@@ -702,55 +863,109 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_exercise(List<Exercise> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_exercise_answer(List<ExerciseAnswer> self, SseSerializer serializer);
+  void sse_encode_list_exercise_answer(
+    List<ExerciseAnswer> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_growth_path(List<GrowthPath> self, SseSerializer serializer);
+  void sse_encode_list_growth_path(
+    List<GrowthPath> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_guide_line(List<GuideLine> self, SseSerializer serializer);
+  void sse_encode_list_guide_line(
+    List<GuideLine> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_knowledge_source(List<KnowledgeSource> self, SseSerializer serializer);
+  void sse_encode_list_knowledge_source(
+    List<KnowledgeSource> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_knowledge_topic(List<KnowledgeTopic> self, SseSerializer serializer);
+  void sse_encode_list_knowledge_topic(
+    List<KnowledgeTopic> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_library_read(List<LibraryRead> self, SseSerializer serializer);
+  void sse_encode_list_library_read(
+    List<LibraryRead> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_memory(List<Memory> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_mira_message(List<MiraMessage> self, SseSerializer serializer);
+  void sse_encode_list_mira_feedback(
+    List<MiraFeedback> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_mira_proposal(List<MiraProposal> self, SseSerializer serializer);
+  void sse_encode_list_mira_message(
+    List<MiraMessage> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_note_message(List<NoteMessage> self, SseSerializer serializer);
+  void sse_encode_list_mira_proposal(
+    List<MiraProposal> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_note_request(List<NoteRequest> self, SseSerializer serializer);
+  void sse_encode_list_mira_thread_summary(
+    List<MiraThreadSummary> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_note_thread(List<NoteThread> self, SseSerializer serializer);
+  void sse_encode_list_note_message(
+    List<NoteMessage> self,
+    SseSerializer serializer,
+  );
 
   @protected
-  void sse_encode_list_path_enrollment(List<PathEnrollment> self, SseSerializer serializer);
+  void sse_encode_list_note_request(
+    List<NoteRequest> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_note_thread(
+    List<NoteThread> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_path_enrollment(
+    List<PathEnrollment> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_path_step(List<PathStep> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_32_strict(Uint32List self, SseSerializer serializer);
+  void sse_encode_list_prim_u_32_strict(
+    Uint32List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_prim_u_8_loose(List<int> self, SseSerializer serializer);
 
   @protected
-  void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer);
+  void sse_encode_list_prim_u_8_strict(
+    Uint8List self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
@@ -765,6 +980,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_mira_event_kind(MiraEventKind self, SseSerializer serializer);
 
   @protected
+  void sse_encode_mira_feedback(MiraFeedback self, SseSerializer serializer);
+
+  @protected
   void sse_encode_mira_message(MiraMessage self, SseSerializer serializer);
 
   @protected
@@ -772,6 +990,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_mira_proposal(MiraProposal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_thread_summary(
+    MiraThreadSummary self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
@@ -783,13 +1007,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_note_request(NoteRequest self, SseSerializer serializer);
 
   @protected
-  void sse_encode_note_request_outcome(NoteRequestOutcome self, SseSerializer serializer);
+  void sse_encode_note_request_outcome(
+    NoteRequestOutcome self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_note_thread(NoteThread self, SseSerializer serializer);
 
   @protected
-  void sse_encode_note_thread_view(NoteThreadView self, SseSerializer serializer);
+  void sse_encode_note_thread_view(
+    NoteThreadView self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_notes_inbox(NotesInbox self, SseSerializer serializer);
@@ -798,13 +1028,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_opt_box_autoadd_checkin(Checkin? self, SseSerializer serializer);
+  void sse_encode_opt_box_autoadd_checkin(
+    Checkin? self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_opt_box_autoadd_community_space(
+    CommunitySpace? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
-  void sse_encode_path_enrollment(PathEnrollment self, SseSerializer serializer);
+  void sse_encode_path_enrollment(
+    PathEnrollment self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_path_step(PathStep self, SseSerializer serializer);
@@ -838,10 +1080,12 @@ class RustLibWire implements BaseWire {
       RustLibWire(lib.ffiDynamicLibrary);
 
   /// Holds the symbol lookup function.
-  final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName) _lookup;
+  final ffi.Pointer<T> Function<T extends ffi.NativeType>(String symbolName)
+  _lookup;
 
   /// The symbols are looked up in [dynamicLibrary].
-  RustLibWire(ffi.DynamicLibrary dynamicLibrary) : _lookup = dynamicLibrary.lookup;
+  RustLibWire(ffi.DynamicLibrary dynamicLibrary)
+    : _lookup = dynamicLibrary.lookup;
 
   void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(

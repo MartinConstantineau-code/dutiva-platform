@@ -317,6 +317,42 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Changes fields on the member's rows matching a `PostgREST` path.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "community")]
+    fn patch_rows(&self, access_token: &str, path: &str, fields: &serde_json::Value) -> Result<()> {
+        let _ = (access_token, path, fields);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Deletes the member's rows matching a `PostgREST` path.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
+        let _ = (access_token, path);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Inserts or, on `on_conflict`, replaces one of the member's rows.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn upsert_member_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        on_conflict: &str,
+        row: &serde_json::Value,
+    ) -> Result<()> {
+        let _ = (access_token, table, on_conflict, row);
+        Err(crate::CoreError::Offline)
+    }
+
     /// The Realtime socket's address (`wss://…/realtime/v1/websocket?…`),
     /// where the server has one.
     #[cfg(feature = "live")]
@@ -328,7 +364,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);
         Err(crate::CoreError::Offline)
@@ -338,7 +374,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn insert_member_row(
         &self,
         access_token: &str,

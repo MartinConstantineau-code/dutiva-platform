@@ -534,11 +534,28 @@ pub struct CommunityPost {
     pub is_prompt: bool,
     pub pinned: bool,
     pub mine: bool,
+    /// The member may edit it (the core's rule).
+    pub editable: bool,
     pub created_at: String,
     pub published_at: Option<String>,
     pub edited_at: Option<String>,
     /// A photo with it (`photo_url` shows it).
     pub media_path: Option<String>,
+}
+
+fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
+    CommunitySpace {
+        id: s.id,
+        slug: s.slug,
+        kind: s.kind,
+        name_en: s.name_en,
+        name_fr: s.name_fr,
+        desc_en: s.desc_en,
+        desc_fr: s.desc_fr,
+        prompt_en: s.prompt_en,
+        prompt_fr: s.prompt_fr,
+        is_public: s.is_public,
+    }
 }
 
 fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
@@ -554,6 +571,7 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         is_prompt: p.is_prompt,
         pinned: p.pinned,
         mine: p.mine,
+        editable: p.editable,
         created_at: p.created_at,
         published_at: p.published_at,
         edited_at: p.edited_at,
@@ -753,6 +771,44 @@ fn knowledge_topic(t: dutiva_core::library::KnowledgeTopic) -> KnowledgeTopic {
             })
             .collect(),
     }
+}
+
+/// One joined room's newest post, for the pulse.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityRoomPulse {
+    pub space: CommunitySpace,
+    pub post: CommunityPost,
+}
+
+/// The community on Today.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CommunityPulse {
+    pub square: Option<CommunitySpace>,
+    pub posts: Vec<CommunityPost>,
+    pub week_count: u32,
+    pub rooms: Vec<CommunityRoomPulse>,
+}
+
+/// One of the member's conversations with Mira, for the list.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraThreadSummary {
+    pub id: String,
+    /// Its own title, when it has one.
+    pub title: Option<String>,
+    /// Its newest message as one plain line.
+    pub preview: Option<String>,
+    /// `member` or `mira`.
+    pub preview_role: Option<String>,
+    pub has_photo: bool,
+    pub last_at: String,
+}
+
+/// The member's answer on one of Mira's replies.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraFeedback {
+    pub message_id: String,
+    /// `helpful` or `unhelpful`.
+    pub signal: String,
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -1331,23 +1387,7 @@ impl DutivaCore {
     /// # Errors
     /// The online errors.
     pub fn spaces(&self) -> Result<Vec<CommunitySpace>> {
-        Ok(self
-            .0
-            .spaces()?
-            .into_iter()
-            .map(|s| CommunitySpace {
-                id: s.id,
-                slug: s.slug,
-                kind: s.kind,
-                name_en: s.name_en,
-                name_fr: s.name_fr,
-                desc_en: s.desc_en,
-                desc_fr: s.desc_fr,
-                prompt_en: s.prompt_en,
-                prompt_fr: s.prompt_fr,
-                is_public: s.is_public,
-            })
-            .collect())
+        Ok(self.0.spaces()?.into_iter().map(community_space).collect())
     }
 
     /// Joins or leaves a room.
@@ -1463,6 +1503,44 @@ impl DutivaCore {
     /// `InvalidPost`, `Rejected` (`not_appealable`), the online errors.
     pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<()> {
         Ok(self.0.appeal(&kind, &id, note.as_deref())?)
+    }
+
+    /// The community on Today: the square's newest posts by people, this
+    /// week's count, and up to two joined rooms' newest.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn community_pulse(&self) -> Result<CommunityPulse> {
+        let p = self.0.community_pulse()?;
+        Ok(CommunityPulse {
+            square: p.square.map(community_space),
+            posts: p.posts.into_iter().map(community_post).collect(),
+            week_count: p.week_count,
+            rooms: p
+                .rooms
+                .into_iter()
+                .map(|r| CommunityRoomPulse {
+                    space: community_space(r.space),
+                    post: community_post(r.post),
+                })
+                .collect(),
+        })
+    }
+
+    /// Whether the house bot's posts are hidden ("Bot replies" off).
+    ///
+    /// # Errors
+    /// `Store`.
+    pub fn hide_bots(&self) -> Result<bool> {
+        Ok(self.0.hide_bots()?)
+    }
+
+    /// Hides or shows the house bot's posts (the device keeps it at once).
+    ///
+    /// # Errors
+    /// `Store`, the online errors.
+    pub fn set_hide_bots(&self, hidden: bool) -> Result<()> {
+        Ok(self.0.set_hide_bots(hidden)?)
     }
 
     /// Deletes one of the member's own posts.
@@ -1799,6 +1877,71 @@ impl DutivaCore {
         Ok(())
     }
 
+    /// The member's conversations, most recently active first.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
+        Ok(self
+            .0
+            .mira_threads()?
+            .into_iter()
+            .map(|t| MiraThreadSummary {
+                id: t.id,
+                title: t.title,
+                preview: t.preview,
+                preview_role: t.preview_role,
+                has_photo: t.has_photo,
+                last_at: t.last_at,
+            })
+            .collect())
+    }
+
+    /// A new conversation (the newest is reused while empty); its id.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_new_thread(&self) -> Result<String> {
+        Ok(self.0.mira_new_thread()?)
+    }
+
+    /// Deletes a conversation and its messages.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn delete_mira_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.delete_mira_thread(&thread_id)?)
+    }
+
+    /// Takes back the member's message and what followed; its words.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_take_back(&self, thread_id: String, message_id: String) -> Result<String> {
+        Ok(self.0.mira_take_back(&thread_id, &message_id)?)
+    }
+
+    /// `helpful` or `unhelpful` on one of Mira's replies.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_feedback(&self, message_id: String, signal: String) -> Result<()> {
+        Ok(self.0.mira_feedback(&message_id, &signal)?)
+    }
+
+    /// The member's answers on these replies.
+    ///
+    /// # Errors
+    /// `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+    pub fn mira_feedback_for(&self, message_ids: Vec<String>) -> Result<Vec<MiraFeedback>> {
+        Ok(self
+            .0
+            .mira_feedback_for(&message_ids)?
+            .into_iter()
+            .map(|(message_id, signal)| MiraFeedback { message_id, signal })
+            .collect())
+    }
+
     /// Sends the member's message and streams Mira's answer to `listener`.
     /// True when the reply is complete, false when the listener stopped it.
     ///
@@ -1868,4 +2011,27 @@ pub fn guide_section_kinds(section: String) -> Vec<String> {
 #[must_use]
 pub fn core_version() -> String {
     dutiva_core::version().to_owned()
+}
+
+/// Gentle checks on a guide line being written: offers only.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct GentleChecks {
+    /// More than 20 words in a line that is not a note or a letter.
+    pub too_long: bool,
+    /// The line put more kindly, if it has grading words.
+    pub kinder: Option<String>,
+    /// It names a diagnosis or a medicine.
+    pub names_label: bool,
+}
+
+/// The gentle checks for a guide line of `kind` being written.
+#[uniffi::export]
+#[must_use]
+pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
+    let g = dutiva_core::guide::gentle_checks(&body, &kind);
+    GentleChecks {
+        too_long: g.too_long,
+        kinder: g.kinder,
+        names_label: g.names_label,
+    }
 }

@@ -1,6 +1,7 @@
 // Today: the member's space, organized around the day. It meets them where
 // the day is and asks for nothing ("nothing here has to be done"): the
-// welcome, the day's check-in (every part skippable), and what Mira keeps.
+// welcome, the day's check-in (every part skippable), a pause, paths and
+// a read, the community's pulse, and what Mira keeps.
 // Mira's conversation comes with its own screen.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -17,6 +18,7 @@ import 'hard_day_screen.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
+import 'today_more.dart';
 import 'vault.dart';
 
 class TodayScreen extends StatelessWidget {
@@ -83,9 +85,14 @@ class TodayScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  const SizedBox(height: WellnessSpace.xl),
+                  PauseTiles(vault: vault),
                   if (!vault.preview) ...[
                     const SizedBox(height: WellnessSpace.lg),
                     PathsCard(vault: vault, now: now ?? DateTime.now),
+                    LibraryFromCard(vault: vault),
+                    const SizedBox(height: WellnessSpace.lg),
+                    PulseCard(vault: vault),
                   ],
                   const SizedBox(height: WellnessSpace.lg),
                   Card(

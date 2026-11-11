@@ -721,6 +721,8 @@ internal object IntegrityCheckingUniffiLib {
     internal fun ensureInitialized() = Unit
     external fun uniffi_dutiva_uniffi_checksum_func_core_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
@@ -745,6 +747,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_pulse(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_create_handle(
@@ -752,6 +756,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_post(
     ): Int
@@ -772,6 +778,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_guide(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise(
     ): Int
@@ -797,13 +805,23 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback_for(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_take_back(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
     ): Int
@@ -844,6 +862,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
     ): Int
@@ -945,6 +965,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_pulse(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_create_handle(`ptr`: Long,`handle`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -952,6 +974,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_mira_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_post(`ptr`: Long,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -973,6 +997,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_guide(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_guide_line(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -997,13 +1023,23 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback(`ptr`: Long,`messageId`: RustBuffer.ByValue,`signal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback_for(`ptr`: Long,`messageIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_greeting(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_new_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_take_back(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1044,6 +1080,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(`ptr`: Long,`day`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_section_shared(`ptr`: Long,`section`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1094,6 +1132,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_miralistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_section_kinds(`section`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1219,6 +1259,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_core_version() and 0xFFFF) != 15204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks() and 0xFFFF) != 25727) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() and 0xFFFF) != 65079) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1255,6 +1298,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() and 0xFFFF) != 55954) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_community_pulse() and 0xFFFF) != 52870) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_confirm_memory() and 0xFFFF) != 19473) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1265,6 +1311,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() and 0xFFFF) != 8255) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread() and 0xFFFF) != 18816) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_post() and 0xFFFF) != 12545) {
@@ -1295,6 +1344,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_guide() and 0xFFFF) != 31744) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() and 0xFFFF) != 25278) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise() and 0xFFFF) != 47096) {
@@ -1333,16 +1385,31 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback() and 0xFFFF) != 15991) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback_for() and 0xFFFF) != 17254) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting() and 0xFFFF) != 57538) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages() and 0xFFFF) != 30330) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread() and 0xFFFF) != 25326) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send() and 0xFFFF) != 51655) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_take_back() and 0xFFFF) != 21768) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread() and 0xFFFF) != 7852) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads() and 0xFFFF) != 19242) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() and 0xFFFF) != 12234) {
@@ -1403,6 +1470,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared() and 0xFFFF) != 35137) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() and 0xFFFF) != 8412) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
@@ -2000,6 +2070,15 @@ public interface DutivaCoreInterface {
     fun `communityMe`(): CommunityMe
     
     /**
+     * The community on Today: the square's newest posts by people, this
+     * week's count, and up to two joined rooms' newest.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `communityPulse`(): CommunityPulse
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -2030,6 +2109,14 @@ public interface DutivaCoreInterface {
      * `InvalidMessage` when it is not pending.
      */
     fun `declineMiraProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt)
+    
+    /**
+     * Deletes a conversation and its messages.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `deleteMiraThread`(`threadId`: kotlin.String)
     
     /**
      * Deletes one of the member's own posts.
@@ -2110,6 +2197,14 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `guide`(): Guide
+    
+    /**
+     * Whether the house bot's posts are hidden ("Bot replies" off).
+     *
+     * # Errors
+     * `Store`.
+     */
+    fun `hideBots`(): kotlin.Boolean
     
     /**
      * Starts an exercise Mira suggested, on the member's yes.
@@ -2209,6 +2304,22 @@ public interface DutivaCoreInterface {
     fun `memory`(`id`: kotlin.String): Memory
     
     /**
+     * `helpful` or `unhelpful` on one of Mira's replies.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `miraFeedback`(`messageId`: kotlin.String, `signal`: kotlin.String)
+    
+    /**
+     * The member's answers on these replies.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `miraFeedbackFor`(`messageIds`: List<kotlin.String>): List<MiraFeedback>
+    
+    /**
      * Mira's greeting for the member arriving, or `None`.
      *
      * # Errors
@@ -2225,6 +2336,14 @@ public interface DutivaCoreInterface {
     fun `miraMessages`(`threadId`: kotlin.String, `before`: kotlin.String?): MiraPage
     
     /**
+     * A new conversation (the newest is reused while empty); its id.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `miraNewThread`(): kotlin.String
+    
+    /**
      * Sends the member's message and streams Mira's answer to `listener`.
      * True when the reply is complete, false when the listener stopped it.
      *
@@ -2235,12 +2354,28 @@ public interface DutivaCoreInterface {
     fun `miraSend`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `listener`: MiraListener): kotlin.Boolean
     
     /**
+     * Takes back the member's message and what followed; its words.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `miraTakeBack`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.String
+    
+    /**
      * The member's conversation with Mira (the newest, or a new one).
      *
      * # Errors
      * `SignedOut`, `Offline`, `Server`; `InvalidMessage` without Mira.
      */
     fun `miraThread`(): kotlin.String
+    
+    /**
+     * The member's conversations, most recently active first.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    fun `miraThreads`(): List<MiraThreadSummary>
     
     /**
      * A thread's notes, oldest first; older with `before`.
@@ -2403,6 +2538,14 @@ public interface DutivaCoreInterface {
      * `InvalidGuide`.
      */
     fun `setGuideSectionShared`(`section`: kotlin.String, `shared`: kotlin.Boolean)
+    
+    /**
+     * Hides or shows the house bot's posts (the device keeps it at once).
+     *
+     * # Errors
+     * `Store`, the online errors.
+     */
+    fun `setHideBots`(`hidden`: kotlin.Boolean)
     
     /**
      * Lets the assistant read a memory, or stops it.
@@ -2872,6 +3015,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The community on Today: the square's newest posts by people, this
+     * week's count, and up to two joined rooms' newest.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `communityPulse`(): CommunityPulse {
+            return FfiConverterTypeCommunityPulse.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_community_pulse(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Confirms a draft the model proposed, with consent.
      *
      * # Errors
@@ -2946,6 +3110,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes a conversation and its messages.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `deleteMiraThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
 }
     }
     
@@ -3152,6 +3336,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_guide(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the house bot's posts are hidden ("Bot replies" off).
+     *
+     * # Errors
+     * `Store`.
+     */
+    @Throws(DutivaException::class)override fun `hideBots`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(
         it,
         _status)
 }
@@ -3417,6 +3621,48 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * `helpful` or `unhelpful` on one of Mira's replies.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `miraFeedback`(`messageId`: kotlin.String, `signal`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback(
+        it,
+        
+        FfiConverterString.lower(`messageId`),
+        FfiConverterString.lower(`signal`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The member's answers on these replies.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `miraFeedbackFor`(`messageIds`: List<kotlin.String>): List<MiraFeedback> {
+            return FfiConverterSequenceTypeMiraFeedback.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback_for(
+        it,
+        
+        FfiConverterSequenceString.lower(`messageIds`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Mira's greeting for the member arriving, or `None`.
      *
      * # Errors
@@ -3460,6 +3706,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A new conversation (the newest is reused while empty); its id.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `miraNewThread`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_new_thread(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Sends the member's message and streams Mira's answer to `listener`.
      * True when the reply is complete, false when the listener stopped it.
      *
@@ -3486,6 +3752,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Takes back the member's message and what followed; its words.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `miraTakeBack`(`threadId`: kotlin.String, `messageId`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_take_back(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The member's conversation with Mira (the newest, or a new one).
      *
      * # Errors
@@ -3496,6 +3784,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's conversations, most recently active first.
+     *
+     * # Errors
+     * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
+     */
+    @Throws(DutivaException::class)override fun `miraThreads`(): List<MiraThreadSummary> {
+            return FfiConverterSequenceTypeMiraThreadSummary.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(
         it,
         _status)
 }
@@ -3933,6 +4241,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`section`),
         FfiConverterBoolean.lower(`shared`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Hides or shows the house bot's posts (the device keeps it at once).
+     *
+     * # Errors
+     * `Store`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `setHideBots`(`hidden`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(
+        it,
+        
+        FfiConverterBoolean.lower(`hidden`),_status)
 }
     }
     
@@ -5382,6 +5710,11 @@ data class CommunityPost (
     , 
     var `mine`: kotlin.Boolean
     , 
+    /**
+     * The member may edit it (the core's rule).
+     */
+    var `editable`: kotlin.Boolean
+    , 
     var `createdAt`: kotlin.String
     , 
     var `publishedAt`: kotlin.String?
@@ -5419,6 +5752,7 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -5438,6 +5772,7 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterBoolean.allocationSize(value.`isPrompt`) +
             FfiConverterBoolean.allocationSize(value.`pinned`) +
             FfiConverterBoolean.allocationSize(value.`mine`) +
+            FfiConverterBoolean.allocationSize(value.`editable`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
             FfiConverterOptionalString.allocationSize(value.`publishedAt`) +
             FfiConverterOptionalString.allocationSize(value.`editedAt`) +
@@ -5456,10 +5791,103 @@ public object FfiConverterTypeCommunityPost: FfiConverterRustBuffer<CommunityPos
             FfiConverterBoolean.write(value.`isPrompt`, buf)
             FfiConverterBoolean.write(value.`pinned`, buf)
             FfiConverterBoolean.write(value.`mine`, buf)
+            FfiConverterBoolean.write(value.`editable`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterOptionalString.write(value.`publishedAt`, buf)
             FfiConverterOptionalString.write(value.`editedAt`, buf)
             FfiConverterOptionalString.write(value.`mediaPath`, buf)
+    }
+}
+
+
+
+/**
+ * The community on Today.
+ */
+data class CommunityPulse (
+    var `square`: CommunitySpace?
+    , 
+    var `posts`: List<CommunityPost>
+    , 
+    var `weekCount`: kotlin.UInt
+    , 
+    var `rooms`: List<CommunityRoomPulse>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCommunityPulse: FfiConverterRustBuffer<CommunityPulse> {
+    override fun read(buf: ByteBuffer): CommunityPulse {
+        return CommunityPulse(
+            FfiConverterOptionalTypeCommunitySpace.read(buf),
+            FfiConverterSequenceTypeCommunityPost.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeCommunityRoomPulse.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CommunityPulse) = (
+            FfiConverterOptionalTypeCommunitySpace.allocationSize(value.`square`) +
+            FfiConverterSequenceTypeCommunityPost.allocationSize(value.`posts`) +
+            FfiConverterUInt.allocationSize(value.`weekCount`) +
+            FfiConverterSequenceTypeCommunityRoomPulse.allocationSize(value.`rooms`)
+    )
+
+    override fun write(value: CommunityPulse, buf: ByteBuffer) {
+            FfiConverterOptionalTypeCommunitySpace.write(value.`square`, buf)
+            FfiConverterSequenceTypeCommunityPost.write(value.`posts`, buf)
+            FfiConverterUInt.write(value.`weekCount`, buf)
+            FfiConverterSequenceTypeCommunityRoomPulse.write(value.`rooms`, buf)
+    }
+}
+
+
+
+/**
+ * One joined room's newest post, for the pulse.
+ */
+data class CommunityRoomPulse (
+    var `space`: CommunitySpace
+    , 
+    var `post`: CommunityPost
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCommunityRoomPulse: FfiConverterRustBuffer<CommunityRoomPulse> {
+    override fun read(buf: ByteBuffer): CommunityRoomPulse {
+        return CommunityRoomPulse(
+            FfiConverterTypeCommunitySpace.read(buf),
+            FfiConverterTypeCommunityPost.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CommunityRoomPulse) = (
+            FfiConverterTypeCommunitySpace.allocationSize(value.`space`) +
+            FfiConverterTypeCommunityPost.allocationSize(value.`post`)
+    )
+
+    override fun write(value: CommunityRoomPulse, buf: ByteBuffer) {
+            FfiConverterTypeCommunitySpace.write(value.`space`, buf)
+            FfiConverterTypeCommunityPost.write(value.`post`, buf)
     }
 }
 
@@ -5846,6 +6274,61 @@ public object FfiConverterTypeExerciseRun: FfiConverterRustBuffer<ExerciseRun> {
     override fun write(value: ExerciseRun, buf: ByteBuffer) {
             FfiConverterString.write(value.`runId`, buf)
             FfiConverterTypeExercise.write(value.`exercise`, buf)
+    }
+}
+
+
+
+/**
+ * Gentle checks on a guide line being written: offers only.
+ */
+data class GentleChecks (
+    /**
+     * More than 20 words in a line that is not a note or a letter.
+     */
+    var `tooLong`: kotlin.Boolean
+    , 
+    /**
+     * The line put more kindly, if it has grading words.
+     */
+    var `kinder`: kotlin.String?
+    , 
+    /**
+     * It names a diagnosis or a medicine.
+     */
+    var `namesLabel`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGentleChecks: FfiConverterRustBuffer<GentleChecks> {
+    override fun read(buf: ByteBuffer): GentleChecks {
+        return GentleChecks(
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GentleChecks) = (
+            FfiConverterBoolean.allocationSize(value.`tooLong`) +
+            FfiConverterOptionalString.allocationSize(value.`kinder`) +
+            FfiConverterBoolean.allocationSize(value.`namesLabel`)
+    )
+
+    override fun write(value: GentleChecks, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`tooLong`, buf)
+            FfiConverterOptionalString.write(value.`kinder`, buf)
+            FfiConverterBoolean.write(value.`namesLabel`, buf)
     }
 }
 
@@ -6489,6 +6972,50 @@ public object FfiConverterTypeMiraEvent: FfiConverterRustBuffer<MiraEvent> {
 
 
 /**
+ * The member's answer on one of Mira's replies.
+ */
+data class MiraFeedback (
+    var `messageId`: kotlin.String
+    , 
+    /**
+     * `helpful` or `unhelpful`.
+     */
+    var `signal`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMiraFeedback: FfiConverterRustBuffer<MiraFeedback> {
+    override fun read(buf: ByteBuffer): MiraFeedback {
+        return MiraFeedback(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MiraFeedback) = (
+            FfiConverterString.allocationSize(value.`messageId`) +
+            FfiConverterString.allocationSize(value.`signal`)
+    )
+
+    override fun write(value: MiraFeedback, buf: ByteBuffer) {
+            FfiConverterString.write(value.`messageId`, buf)
+            FfiConverterString.write(value.`signal`, buf)
+    }
+}
+
+
+
+/**
  * One message in the conversation.
  */
 data class MiraMessage (
@@ -6686,6 +7213,76 @@ public object FfiConverterTypeMiraProposal: FfiConverterRustBuffer<MiraProposal>
             FfiConverterOptionalString.write(value.`pathSlug`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`scope`, buf)
+    }
+}
+
+
+
+/**
+ * One of the member's conversations with Mira, for the list.
+ */
+data class MiraThreadSummary (
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its own title, when it has one.
+     */
+    var `title`: kotlin.String?
+    , 
+    /**
+     * Its newest message as one plain line.
+     */
+    var `preview`: kotlin.String?
+    , 
+    /**
+     * `member` or `mira`.
+     */
+    var `previewRole`: kotlin.String?
+    , 
+    var `hasPhoto`: kotlin.Boolean
+    , 
+    var `lastAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMiraThreadSummary: FfiConverterRustBuffer<MiraThreadSummary> {
+    override fun read(buf: ByteBuffer): MiraThreadSummary {
+        return MiraThreadSummary(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MiraThreadSummary) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`preview`) +
+            FfiConverterOptionalString.allocationSize(value.`previewRole`) +
+            FfiConverterBoolean.allocationSize(value.`hasPhoto`) +
+            FfiConverterString.allocationSize(value.`lastAt`)
+    )
+
+    override fun write(value: MiraThreadSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`preview`, buf)
+            FfiConverterOptionalString.write(value.`previewRole`, buf)
+            FfiConverterBoolean.write(value.`hasPhoto`, buf)
+            FfiConverterString.write(value.`lastAt`, buf)
     }
 }
 
@@ -7995,6 +8592,38 @@ public object FfiConverterOptionalTypeCheckin: FfiConverterRustBuffer<Checkin?> 
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeCommunitySpace: FfiConverterRustBuffer<CommunitySpace?> {
+    override fun read(buf: ByteBuffer): CommunitySpace? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeCommunitySpace.read(buf)
+    }
+
+    override fun allocationSize(value: CommunitySpace?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeCommunitySpace.allocationSize(value)
+        }
+    }
+
+    override fun write(value: CommunitySpace?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeCommunitySpace.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
     override fun read(buf: ByteBuffer): List<kotlin.UInt> {
         val len = buf.getInt()
@@ -8209,6 +8838,34 @@ public object FfiConverterSequenceTypeCommunityPost: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCommunityPost.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCommunityRoomPulse: FfiConverterRustBuffer<List<CommunityRoomPulse>> {
+    override fun read(buf: ByteBuffer): List<CommunityRoomPulse> {
+        val len = buf.getInt()
+        return List<CommunityRoomPulse>(len) {
+            FfiConverterTypeCommunityRoomPulse.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CommunityRoomPulse>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCommunityRoomPulse.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CommunityRoomPulse>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCommunityRoomPulse.write(it, buf)
         }
     }
 }
@@ -8499,6 +9156,34 @@ public object FfiConverterSequenceTypeMemory: FfiConverterRustBuffer<List<Memory
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeMiraFeedback: FfiConverterRustBuffer<List<MiraFeedback>> {
+    override fun read(buf: ByteBuffer): List<MiraFeedback> {
+        val len = buf.getInt()
+        return List<MiraFeedback>(len) {
+            FfiConverterTypeMiraFeedback.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MiraFeedback>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMiraFeedback.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MiraFeedback>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMiraFeedback.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeMiraMessage: FfiConverterRustBuffer<List<MiraMessage>> {
     override fun read(buf: ByteBuffer): List<MiraMessage> {
         val len = buf.getInt()
@@ -8545,6 +9230,34 @@ public object FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMiraProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMiraThreadSummary: FfiConverterRustBuffer<List<MiraThreadSummary>> {
+    override fun read(buf: ByteBuffer): List<MiraThreadSummary> {
+        val len = buf.getInt()
+        return List<MiraThreadSummary>(len) {
+            FfiConverterTypeMiraThreadSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MiraThreadSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMiraThreadSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MiraThreadSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMiraThreadSummary.write(it, buf)
         }
     }
 }
@@ -8696,6 +9409,21 @@ public object FfiConverterSequenceTypePathStep: FfiConverterRustBuffer<List<Path
     UniffiLib.uniffi_dutiva_uniffi_fn_func_core_version(
     
         _status)
+}
+    )
+    }
+    
+
+        /**
+         * The gentle checks for a guide line of `kind` being written.
+         */ fun `guideGentleChecks`(`body`: kotlin.String, `kind`: kotlin.String): GentleChecks {
+            return FfiConverterTypeGentleChecks.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(
+    
+        
+        FfiConverterString.lower(`body`),
+        FfiConverterString.lower(`kind`),_status)
 }
     )
     }

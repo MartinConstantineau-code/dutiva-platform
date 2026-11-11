@@ -305,11 +305,112 @@ void main() {
       expect(draft(tester), WellnessMira.tellSeed.en);
     });
 
+    testWidgets('her conversations: a new one keeps the old, and one can be deleted', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..miraThreadList.add(
+          const MiraThreadSummary(
+            id: 't0',
+            title: 'Sleep',
+            preview: 'We talked about evenings',
+            previewRole: 'mira',
+            hasPhoto: false,
+            lastAt: '2026-11-01T09:00:00Z',
+          ),
+        );
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('mira-threads')));
+      await tester.pumpAndSettle();
+      expect(find.text('Sleep'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mira-delete-t0')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mira-delete-confirm-t0')));
+      await tester.pumpAndSettle();
+      expect(core.deletedThreads, ['t0']);
+      expect(find.text(WellnessMira.noThreads.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mira-new-thread')));
+      await tester.pumpAndSettle();
+      expect(core.newThreads, 1);
+      expect(find.text(WellnessMira.empty.en), findsOneWidget);
+    });
+
+    testWidgets('her reply takes a thumb; the newest message can be edited and resent', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(composer(), 'Rough morning.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mira-helpful-r0')));
+      await tester.pumpAndSettle();
+      expect(core.miraVotes, {'r0': 'helpful'});
+      await tester.tap(find.byKey(const ValueKey('mira-edit-m0')));
+      await tester.pumpAndSettle();
+      expect(draft(tester), 'Rough morning.');
+      expect(core.miraLog, isEmpty);
+      expect(find.text('Noted. Walks help you.'), findsNothing);
+    });
+
     testWidgets('the preview has no Mira to reach', (tester) async {
       await pumpApp(tester, core: FakeCore()..email = null, preview: true);
       await openMira(tester);
       expect(find.text(WellnessMira.error.en), findsOneWidget);
       expect(find.text(WellnessMira.tellInstead.en), findsNothing);
+    });
+  });
+
+  group('Today below the check-in', () {
+    testWidgets('three pauses, a read from the library, and the community pulse', (tester) async {
+      final core = FakeCore()
+        ..me = const CommunityMe(
+          handle: 'quiet river',
+          handleStatus: 'active',
+          tier: 'new',
+          suspended: false,
+          joined: [],
+        )
+        ..reads = const [
+          LibraryRead(slug: 'sleep-hygiene', title: 'Winding down', body: 'Evenings.', minutes: 1),
+        ]
+        ..pulse = CommunityPulse(
+          square: FakeCore.square,
+          posts: [FakeCore.postOf('c0', 'A long walk helped.')],
+          weekCount: 3,
+          rooms: const [],
+        );
+      await pumpApp(tester, core: core);
+      for (final id in ['breathe', 'ground', 'soften']) {
+        await scrollTo(tester, find.byKey(ValueKey('pause-tile-$id')));
+      }
+      await scrollTo(tester, find.byKey(const ValueKey('from-library')));
+      expect(find.text('Winding down'), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('pulse')));
+      expect(find.text('3 moments in the square this week.'), findsOneWidget);
+      expect(find.text('You appear here as quiet river.'), findsOneWidget);
+      expect(find.text('A long walk helped.'), findsOneWidget);
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('pause-tile-ground')),
+        -200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('pause-tile-ground')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('ground')), findsOneWidget);
+      expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
+    });
+
+    testWidgets('without a square or in the preview, no pulse', (tester) async {
+      await pumpApp(tester);
+      expect(find.byKey(const ValueKey('pulse')), findsNothing);
+      await pumpApp(tester, core: FakeCore()..email = null, preview: true);
+      expect(find.byKey(const ValueKey('from-library')), findsNothing);
+      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-soften')));
     });
   });
 
@@ -338,6 +439,24 @@ void main() {
       await tester.tap(f);
       await tester.pumpAndSettle();
     }
+
+    testWidgets('gentle checks offer a kinder line and never block adding it', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      final field = find.byKey(const ValueKey('guide-add-s1'));
+      await tester.enterText(field, 'I should rest more, and take my meds');
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('gentle-fg4')), findsOneWidget);
+      expect(find.byKey(const ValueKey('gentle-fg7')), findsOneWidget);
+      // "Keep as is" takes an offer away for this draft.
+      await tester.ensureVisible(find.byKey(const ValueKey('gentle-fg7')));
+      await tester.pumpAndSettle();
+      await tester.tapOnText(find.textRange.ofSubstring(WellnessGuide.dismiss.en).last);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('gentle-fg7')), findsNothing);
+      expect(find.byKey(const ValueKey('gentle-fg4')), findsOneWidget);
+    });
 
     testWidgets('nine sections, nothing to complete; a line goes where it was written', (
       tester,
@@ -665,6 +784,26 @@ void main() {
       expect(find.text(WellnessMira.presence.en), findsOneWidget);
     });
 
+    testWidgets('Bot replies can be turned off, and the choice is the core’s', (tester) async {
+      final core = FakeCore()
+        ..me = const CommunityMe(
+          handle: 'quiet river',
+          handleStatus: 'active',
+          tier: 'new',
+          suspended: false,
+          joined: [],
+        );
+      await pumpApp(tester, core: core);
+      await openCommunity(tester);
+      final bots = find.byKey(const ValueKey('bots-switch'));
+      await tester.scrollUntilVisible(bots, 200, scrollable: find.byType(Scrollable).first);
+      expect(tester.widget<SwitchListTile>(bots).value, isTrue);
+      await tester.tap(bots);
+      await tester.pumpAndSettle();
+      expect(core.botsHidden, isTrue);
+      expect(tester.widget<SwitchListTile>(bots).value, isFalse);
+    });
+
     testWidgets('reporting someone else’s post', (tester) async {
       final core = FakeCore()
         ..me = const CommunityMe(
@@ -959,7 +1098,10 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('you-library')));
       await tester.pumpAndSettle();
-      expect(find.text(WellnessLibrary.chooseHint.en), findsOneWidget);
+      expect(
+        find.textContaining(WellnessLibrary.chooseHint.en, findRichText: true),
+        findsOneWidget,
+      );
       await tester.tap(find.byKey(const ValueKey('theme-sleep')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('lib-exercise-wind-down')), findsOneWidget);
@@ -979,6 +1121,32 @@ void main() {
       await tester.pumpAndSettle();
       final composer = tester.widget<TextField>(find.byKey(const ValueKey('mira-composer')));
       expect(composer.controller!.text, contains('Winding down'));
+    });
+
+    testWidgets('the whole shelf opens every theme at once', (tester) async {
+      final core = FakeCore()
+        ..reads = const [
+          LibraryRead(
+            slug: 'sleep-hygiene',
+            title: 'Winding down',
+            body: 'Evenings.',
+            theme: 'sleep',
+            minutes: 1,
+          ),
+        ];
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await tester.pumpAndSettle();
+      expect(find.text('Winding down'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('whole-shelf')));
+      await tester.pumpAndSettle();
+      final shelf = find
+          .descendant(of: find.byType(LibraryScreen), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(find.text('Winding down'), 200, scrollable: shelf);
+      expect(find.text('Winding down'), findsOneWidget);
     });
 
     testWidgets('the library offers one exercise for the time of day', (tester) async {

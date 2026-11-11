@@ -85,6 +85,22 @@ abstract final class WellnessMira {
     'Let me tell you about today: ',
     'Laissez-moi vous raconter ma journée : ',
   ); // mira_tell_seed
+
+  // Her conversations, edits and feedback.
+  static const threads = Msg('Conversations', 'Conversations'); // mira_threads
+  static const newThread = Msg('New conversation', 'Nouvelle conversation'); // mira_new_thread
+  static const threadGeneric = Msg('Conversation', 'Conversation'); // mira_thread_generic
+  static const noThreads = Msg('No conversations yet.', 'Pas encore de conversations.'); // mira_no_threads
+  static const threadCurrent = Msg('open', 'ouverte'); // mira_thread_current
+  static const threadEmpty = Msg('No messages yet', 'Aucun message'); // mira_thread_empty
+  static const threadPhoto = Msg('Photo', 'Photo'); // mira_thread_photo
+  static const delete = Msg('Delete', 'Supprimer'); // mira_delete
+  static const deleteConfirm = Msg('Delete?', 'Supprimer ?'); // mira_delete_confirm
+  static const edit = Msg('Edit and resend', 'Modifier et renvoyer'); // mira_edit
+  static const helpful = Msg('Helpful', 'Utile'); // mira_helpful
+  static const unhelpful = Msg('Not helpful', 'Pas utile'); // mira_unhelpful
+  static const dayToday = Msg('Today', 'Aujourd’hui'); // mira_day_today
+  static const dayYesterday = Msg('Yesterday', 'Hier'); // mira_day_yesterday
 }
 
 /// The web's busy line for the tools Mira is using (busyLabel.ts).

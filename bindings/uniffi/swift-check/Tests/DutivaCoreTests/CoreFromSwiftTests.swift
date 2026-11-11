@@ -90,6 +90,18 @@ import Testing
         #expect(throws: DutivaError.InvalidPractice) { try invest.knowledgeTopics() }
     }
 
+    @Test func gentleChecksThePulseAndMirasConversationsComeFromTheCore() throws {
+        let g = guideGentleChecks(body: "I should rest, and I take my meds", kind: "move")
+        #expect(g.kinder == "I’d like to rest, and I take my meds")
+        #expect(g.namesLabel)
+        let wellness = try DutivaCore.wellnessPreview()
+        #expect(throws: DutivaError.SignedOut) { try wellness.communityPulse() }
+        #expect(throws: DutivaError.SignedOut) { try wellness.miraThreads() }
+        #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
+        #expect(try wellness.hideBots() == false)
+        #expect(throws: DutivaError.InvalidPost) { try DutivaCore.preview().communityPulse() }
+    }
+
     @Test func theFieldGuideKeepsItsRules() throws {
         let core = try DutivaCore.wellnessPreview()
         let id = try core.addGuideLine(section: "s4", kind: nil, body: " One errand. ", mode: nil)

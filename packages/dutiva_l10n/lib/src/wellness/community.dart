@@ -117,6 +117,44 @@ abstract final class WellnessCommunity {
 
   /// The statuses a person can be asked to look at again.
   static const appealable = {'rejected', 'removed', 'hidden', 'expired'};
+
+  // Bot replies.
+  static const botsToggle = Msg('Bot replies', 'Réponses des robots'); // bots_toggle
+  static const botsToggleNote = Msg(
+    'Hazelbrook is our hosted helper — always marked.',
+    'Hazelbrook est notre assistant hébergé — toujours identifié.',
+  ); // bots_toggle_note
+
+  // The pulse on Today.
+  static const pulseEyebrow = Msg('From the community', 'De la communauté'); // pulse_eyebrow
+  static const pulseVisit = Msg('Open the square', 'Ouvrir la place'); // pulse_visit
+  static const pulseKnownAs = Msg(
+    'You appear here as {handle}.',
+    'Vous y apparaissez sous « {handle} ».',
+  ); // pulse_known_as
+  static const pulseHandlePending = Msg(
+    'Your handle is under review — reading already works.',
+    'Votre pseudo est en révision — la lecture fonctionne déjà.',
+  ); // pulse_handle_pending
+  static const pulseInviteRead = Msg(
+    'Read freely — a handle lets you write.',
+    'Lisez librement — un pseudo vous permet d’écrire.',
+  ); // pulse_invite_read
+  static const pulseWays = Msg('Ways to be here', 'Des façons d’être ici'); // pulse_ways
+  static const pulseMira = Msg('Talk with Mira', 'Parler avec Mira'); // pulse_mira
+  static const pulseWeekOne = Msg(
+    'One moment in the square this week.',
+    'Un moment sur la place cette semaine.',
+  ); // pulse_week_one
+  static const pulseWeekMany = Msg(
+    '{n} moments in the square this week.',
+    '{n} moments sur la place cette semaine.',
+  ); // pulse_week_many
+  static const pulseRestricted = Msg(
+    'Posting is a little narrower for you right now — it widens again with time.',
+    'La publication est un peu plus restreinte pour vous en ce moment — elle s’élargit de nouveau avec le temps.',
+  ); // pulse_restricted
+  static const pulseRooms = Msg('From your rooms', 'Depuis vos salles'); // pulse_rooms
   static const dutiva = Msg('Dutiva', 'Dutiva'); // prompt_chip
   static const bot = Msg('bot', 'bot'); // bot_badge
   static const pinned = Msg('Pinned', 'Épinglé'); // post_pinned

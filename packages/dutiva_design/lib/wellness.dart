@@ -154,7 +154,9 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
     cardTheme: CardThemeData(
       color: t.surface,
       elevation: 0,
-      margin: EdgeInsets.zero,
+      // Stacked cards keep a breath between them; a screen that lays cards
+      // out itself sets its own margin.
+      margin: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(WellnessRadii.panel),
         side: BorderSide(color: t.border),

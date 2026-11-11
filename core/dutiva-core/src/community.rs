@@ -130,6 +130,47 @@ pub struct Space {
     pub position: i64,
 }
 
+/// One joined room's newest post by a person, for the pulse.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RoomPulse {
+    /// The room.
+    pub space: Space,
+    /// Its newest published post by a person.
+    pub post: Post,
+}
+
+/// The community on Today: the public square's newest posts by people,
+/// how many were published there this week, and the newest post in up to
+/// two rooms the member joined.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Pulse {
+    /// The public square, if there is one.
+    pub square: Option<Space>,
+    /// Its newest published top-level posts, people only, at most five.
+    pub posts: Vec<Post>,
+    /// Posts published in the square over the last seven days (counted up
+    /// to [`PULSE_WEEK_CAP`]).
+    pub week_count: u32,
+    /// Up to two joined rooms, each with its newest post by a person.
+    pub rooms: Vec<RoomPulse>,
+}
+
+/// Where the member's "Bot replies" choice is kept on the device.
+const HIDE_BOTS_KEY: &str = "community_hide_bots";
+
+/// Drops the house bot's posts when the member hid them.
+fn without_bots(posts: &mut Vec<Post>, hide: bool) {
+    if hide {
+        posts.retain(|p| !p.is_bot);
+    }
+}
+
+/// The week's count stops here: a pulse, not a statistic.
+pub const PULSE_WEEK_CAP: u32 = 500;
+
+const PULSE_COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
+     is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path";
+
 /// A post or a reply, as the member may see it.
 // The flags are the post's own fields, each shown on its own.
 #[allow(clippy::struct_excessive_bools)]
@@ -176,6 +217,11 @@ pub struct Post {
     /// The member's own post (set by the core; the author id never leaves it).
     #[serde(skip)]
     pub mine: bool,
+    /// The member may change its words: their own post, published, not
+    /// posted or expired (one waiting for a person, hidden or removed
+    /// cannot be edited; set by the core).
+    #[serde(skip)]
+    pub editable: bool,
     /// A photo with it (held for a person to look at first).
     #[serde(default)]
     pub media_path: Option<String>,
@@ -185,6 +231,7 @@ pub struct Post {
 fn mark_mine(posts: &mut [Post], me: &str) {
     for p in posts {
         p.mine = p.author_id.as_deref() == Some(me);
+        p.editable = p.mine && matches!(p.status.as_str(), "published" | "rejected" | "expired");
         p.author_id = None;
     }
 }
@@ -264,7 +311,50 @@ impl Core {
     pub fn community_me(&self) -> Result<CommunityMe> {
         self.community_product()?;
         let me = self.member_id()?;
-        self.online_call(|t| self.remote.fetch_community_me(t, &me))
+        let got = self.online_call(|t| self.remote.fetch_community_me(t, &me))?;
+        // The "Bot replies" choice follows the account; a failed read keeps
+        // the device's copy.
+        if let Ok(v) = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/portal_members?select=community_hide_bots&user_id=eq.{}",
+                    path_value(&me)
+                ),
+            )
+        }) && let Some(on) = v[0]["community_hide_bots"].as_bool()
+        {
+            self.db().meta_set(HIDE_BOTS_KEY, on.then_some("on"))?;
+        }
+        Ok(got)
+    }
+
+    /// Whether the house bot's posts are hidden ("Bot replies" off). Kept on
+    /// the device; [`Core::community_me`] brings in the account's choice.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`].
+    pub fn hide_bots(&self) -> Result<bool> {
+        Ok(self.db().meta_get(HIDE_BOTS_KEY)?.is_some())
+    }
+
+    /// Hides the house bot's posts, or shows them again: at once on the
+    /// device, then on the account.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`]; the online errors (the device keeps the
+    /// choice).
+    pub fn set_hide_bots(&self, hide: bool) -> Result<()> {
+        self.community_product()?;
+        self.db().meta_set(HIDE_BOTS_KEY, hide.then_some("on"))?;
+        let me = self.member_id()?;
+        self.online_call(|t| {
+            self.remote.patch_rows(
+                t,
+                &format!("/rest/v1/portal_members?user_id=eq.{}", path_value(&me)),
+                &json!({ "community_hide_bots": hide }),
+            )
+        })
     }
 
     /// The rooms, in order.
@@ -300,6 +390,7 @@ impl Core {
                 .fetch_posts(t, space_id, None, before, THREAD_PAGE)
         })?;
         mark_mine(&mut posts, &me);
+        without_bots(&mut posts, self.hide_bots()?);
         Ok(posts)
     }
 
@@ -322,6 +413,7 @@ impl Core {
         let mut first = [first];
         mark_mine(&mut first, &me);
         mark_mine(&mut replies, &me);
+        without_bots(&mut replies, self.hide_bots()?);
         let [first] = first;
         Ok((first, replies))
     }
@@ -392,6 +484,7 @@ impl Core {
         let pattern = like_escape(q);
         let mut posts = self.online_call(|t| self.remote.search_posts(t, space_id, &pattern))?;
         mark_mine(&mut posts, &me);
+        without_bots(&mut posts, self.hide_bots()?);
         Ok(posts)
     }
 
@@ -467,6 +560,75 @@ impl Core {
         }
         self.online_call(|t| self.remote.community_submit(t, &req))
             .map(|_| ())
+    }
+
+    /// Newest published top-level posts in a room, people only (the house
+    /// bot's welcomes are not news).
+    fn newest_by_people(&self, space_id: &str, limit: u32, me: &str) -> Result<Vec<Post>> {
+        let v = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/community_posts?select={PULSE_COLS}&space_id=eq.{}\
+                     &parent_id=is.null&status=eq.published\
+                     &order=published_at.desc.nullslast&limit={limit}",
+                    path_value(space_id)
+                ),
+            )
+        })?;
+        let mut posts: Vec<Post> =
+            serde_json::from_value(v).map_err(|_| CoreError::Server("bad_response".into()))?;
+        posts.retain(|p| !p.is_bot);
+        mark_mine(&mut posts, me);
+        Ok(posts)
+    }
+
+    /// The community on Today ([`Pulse`]): what the web's pulse card shows.
+    /// Without a public square, an empty pulse.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn community_pulse(&self) -> Result<Pulse> {
+        self.community_product()?;
+        let me = self.member_id()?;
+        let spaces = self.spaces()?;
+        let Some(square) = spaces.iter().find(|s| s.is_public).cloned() else {
+            return Ok(Pulse::default());
+        };
+        let posts = self.newest_by_people(&square.id, 5, &me)?;
+        let since = (time::OffsetDateTime::now_utc() - time::Duration::days(7))
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+        let week = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/community_posts?select=id&space_id=eq.{}&status=eq.published\
+                     &published_at=gte.{}&limit={PULSE_WEEK_CAP}",
+                    path_value(&square.id),
+                    path_value(&since)
+                ),
+            )
+        })?;
+        let week_count =
+            u32::try_from(week.as_array().map_or(0, Vec::len)).unwrap_or(PULSE_WEEK_CAP);
+        let joined = self.community_me()?.joined;
+        let mut rooms = Vec::new();
+        for space in spaces
+            .into_iter()
+            .filter(|s| !s.is_public && joined.contains(&s.id))
+            .take(2)
+        {
+            if let Some(post) = self.newest_by_people(&space.id, 5, &me)?.into_iter().next() {
+                rooms.push(RoomPulse { space, post });
+            }
+        }
+        Ok(Pulse {
+            square: Some(square),
+            posts,
+            week_count,
+            rooms,
+        })
     }
 
     /// Deletes one of the member's own posts.

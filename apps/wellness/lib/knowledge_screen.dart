@@ -212,7 +212,10 @@ class KnowledgeTopicScreen extends StatelessWidget {
                 ),
               ),
             const SizedBox(height: WellnessSpace.sm),
-            Text(title, style: text.headlineSmall),
+            Text(
+              title,
+              style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
+            ),
             const SizedBox(height: WellnessSpace.sm),
             Text(fr ? x.summaryFr : x.summaryEn, style: TextStyle(color: t.text2, height: 1.6)),
             for (final para in (fr ? x.bodyFr : x.bodyEn).split(RegExp(r'\n\s*\n')))

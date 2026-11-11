@@ -33,6 +33,7 @@ abstract interface class CorePort {
   Future<Checkin> setDayMode(String day, String? mode);
   Future<Guide> guide();
   List<String> guideSectionKinds(String section);
+  GentleChecks guideGentleChecks(String body, String kind);
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode});
   Future<void> editGuideLine(String id, String body, String kind);
   Future<void> affirmGuideLine(String id);
@@ -52,6 +53,9 @@ abstract interface class CorePort {
   Future<ExerciseRun> keepMiraExercise(String messageId, int index);
   Future<String> keepMiraPath(String messageId, int index);
   Future<CommunityMe> communityMe();
+  Future<CommunityPulse> communityPulse();
+  Future<bool> hideBots();
+  Future<void> setHideBots(bool hide);
   Future<List<CommunitySpace>> spaces();
   Future<void> setSpaceJoined(String spaceId, bool joined);
   Future<List<CommunityPost>> threads(String spaceId, {String? before});
@@ -82,6 +86,12 @@ abstract interface class CorePort {
 
   // Mira's conversation (online only; the server keeps it).
   Future<String> miraThread();
+  Future<List<MiraThreadSummary>> miraThreads();
+  Future<String> miraNewThread();
+  Future<void> deleteMiraThread(String threadId);
+  Future<String> miraTakeBack(String threadId, String messageId);
+  Future<void> miraFeedback(String messageId, String signal);
+  Future<List<MiraFeedback>> miraFeedbackFor(List<String> messageIds);
   Future<MiraPage> miraMessages(String threadId, {String? before});
   Stream<MiraEvent> miraSend(String threadId, String message, String lang);
   Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly});
@@ -136,6 +146,8 @@ class RustCore implements CorePort {
   @override
   List<String> guideSectionKinds(String section) => _sectionKinds(section);
   @override
+  GentleChecks guideGentleChecks(String body, String kind) => _gentle(body, kind);
+  @override
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
       _core.addGuideLine(section: section, kind: kind, body: body, mode: mode);
   @override
@@ -179,6 +191,12 @@ class RustCore implements CorePort {
       _core.keepMiraPath(messageId: messageId, index: index);
   @override
   Future<CommunityMe> communityMe() => _core.communityMe();
+  @override
+  Future<CommunityPulse> communityPulse() => _core.communityPulse();
+  @override
+  Future<bool> hideBots() => _core.hideBots();
+  @override
+  Future<void> setHideBots(bool hide) => _core.setHideBots(hidden: hide);
   @override
   Future<List<CommunitySpace>> spaces() => _core.spaces();
   @override
@@ -245,6 +263,21 @@ class RustCore implements CorePort {
   @override
   Future<String> miraThread() => _core.miraThread();
   @override
+  Future<List<MiraThreadSummary>> miraThreads() => _core.miraThreads();
+  @override
+  Future<String> miraNewThread() => _core.miraNewThread();
+  @override
+  Future<void> deleteMiraThread(String threadId) => _core.deleteMiraThread(threadId: threadId);
+  @override
+  Future<String> miraTakeBack(String threadId, String messageId) =>
+      _core.miraTakeBack(threadId: threadId, messageId: messageId);
+  @override
+  Future<void> miraFeedback(String messageId, String signal) =>
+      _core.miraFeedback(messageId: messageId, signal: signal);
+  @override
+  Future<List<MiraFeedback>> miraFeedbackFor(List<String> messageIds) =>
+      _core.miraFeedbackFor(messageIds: messageIds);
+  @override
   Future<MiraPage> miraMessages(String threadId, {String? before}) =>
       _core.miraMessages(threadId: threadId, before: before);
   @override
@@ -261,3 +294,4 @@ class RustCore implements CorePort {
 /// The core's own table (a synchronous call), kept outside the class so the
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
+GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);

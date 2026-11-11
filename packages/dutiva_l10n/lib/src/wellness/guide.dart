@@ -369,6 +369,20 @@ abstract final class WellnessGuide {
       ),
     ),
   ];
+
+  // Gentle checks under a line being written: offers, never errors.
+  static const fg1 = Msg(
+    'This holds a few ideas. Split it into two lines, or keep it as a note?',
+    'Il y a plusieurs idées ici. Les séparer en deux lignes, ou garder une note?',
+  ); // guide_fg1
+  static const fg1Note = Msg('Keep as a note', 'Garder en note'); // guide_fg1_note
+  static const fg4 = Msg('A kinder way to say it:', 'Une façon plus douce de le dire :'); // guide_fg4
+  static const fg4Use = Msg('Use this', 'Utiliser celle-ci'); // guide_fg4_use
+  static const fg7 = Msg(
+    'This might belong in Your record, where it has its own sharing switch.',
+    'Ceci pourrait aller dans Votre dossier, qui a son propre réglage de partage.',
+  ); // guide_fg7
+  static const dismiss = Msg('Keep as is', 'Garder tel quel'); // guide_dismiss
 }
 
 /// The sections in the order the guide shows them.

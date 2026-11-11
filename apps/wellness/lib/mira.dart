@@ -31,6 +31,9 @@ class MiraConversation extends ChangeNotifier {
 
   String? threadId;
   List<MiraMessage> messages = const [];
+
+  /// The member's answers on Mira's replies, by message id.
+  Map<String, String> feedback = const {};
   bool hasMore = false;
   bool loadingEarlier = false;
   MiraStatus status = MiraStatus.idle;
@@ -84,10 +87,90 @@ class MiraConversation extends ChangeNotifier {
       final page = await _core.miraMessages(thread);
       messages = page.messages;
       hasMore = page.hasMore;
+      await _loadFeedback();
     } on Failure catch (f) {
       error = miraFailure(f);
     } finally {
       status = MiraStatus.idle;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _loadFeedback() async {
+    final ids = [
+      for (final m in messages)
+        if (m.role != 'member') m.id,
+    ];
+    try {
+      final got = await _core.miraFeedbackFor(ids);
+      feedback = {for (final f in got) f.messageId: f.signal};
+    } on Object {
+      // The thumbs start blank; the next load tries again.
+    }
+  }
+
+  /// The member's conversations, most recently active first.
+  Future<List<MiraThreadSummary>> threads() => _core.miraThreads();
+
+  /// Opens another conversation.
+  Future<void> switchTo(String id) async {
+    if (status == MiraStatus.sending || id == threadId) return;
+    threadId = id;
+    messages = const [];
+    hasMore = false;
+    feedback = const {};
+    await load();
+  }
+
+  /// Starts a new conversation (the old ones stay).
+  Future<void> newThread() async {
+    if (preview || status == MiraStatus.sending) return;
+    try {
+      await switchTo(await _core.miraNewThread());
+    } on Failure catch (f) {
+      error = miraFailure(f);
+      notifyListeners();
+    }
+  }
+
+  /// Deletes a conversation; deleting the open one opens the newest.
+  Future<void> deleteThread(String id) async {
+    await _core.deleteMiraThread(id);
+    if (id == threadId) {
+      threadId = null;
+      messages = const [];
+      await load();
+    }
+  }
+
+  /// The member's newest message, the one they can take back.
+  MiraMessage? get lastMine => messages.where((m) => m.role == 'member').lastOrNull;
+
+  /// Takes back the member's message and what followed, and puts its words
+  /// in the composer to change and send again.
+  Future<void> takeBack(MiraMessage m) async {
+    final thread = threadId;
+    if (thread == null || status != MiraStatus.idle) return;
+    try {
+      final words = await _core.miraTakeBack(thread, m.id);
+      draft.text = words;
+      draft.selection = TextSelection.collapsed(offset: words.length);
+      await load();
+    } on Failure catch (f) {
+      error = miraFailure(f);
+      notifyListeners();
+    }
+  }
+
+  /// Says whether one of her replies helped.
+  Future<void> rate(MiraMessage m, String signal) async {
+    final before = feedback;
+    feedback = {...feedback, m.id: signal};
+    notifyListeners();
+    try {
+      await _core.miraFeedback(m.id, signal);
+    } on Failure {
+      feedback = before;
       notifyListeners();
     }
   }

@@ -144,7 +144,7 @@ impl Supabase {
     }
 
     /// A member-authenticated DELETE.
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let mut resp = self
             .agent
@@ -221,6 +221,36 @@ fn memory_prefix(domain: &str) -> &'static str {
 impl Remote for Supabase {
     fn domain(&self) -> &'static str {
         self.domain
+    }
+
+    #[cfg(feature = "community")]
+    fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
+        let (status, body) =
+            self.write(true, path, access_token, fields, Some("return=minimal"))?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "mira")]
+    fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
+        self.delete_where(access_token, path)
+    }
+
+    #[cfg(feature = "mira")]
+    fn upsert_member_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        on_conflict: &str,
+        row: &Value,
+    ) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            &format!("/rest/v1/{table}?on_conflict={on_conflict}"),
+            access_token,
+            row,
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
     }
 
     #[cfg(feature = "live")]
@@ -681,7 +711,7 @@ impl Remote for Supabase {
         limit: u32,
     ) -> Result<Vec<crate::community::Post>> {
         const COLS: &str = "id,space_id,parent_id,handle_text,body,status,status_reason,is_bot,\
-             is_prompt,pinned,author_id,created_at,published_at,edited_at";
+             is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path";
         let mut path = match parent {
             None => format!(
                 "/rest/v1/community_posts?select={COLS}&space_id=eq.{}&parent_id=is.null\
@@ -710,7 +740,7 @@ impl Remote for Supabase {
         let rows: Vec<crate::community::Post> = self.get(
             &format!(
                 "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
-                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path\
                  &id=eq.{}",
                 query_value(post_id)
             ),
@@ -732,12 +762,12 @@ impl Remote for Supabase {
         Ok(body)
     }
 
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
     }
 
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
         let (status, body) = self.write(
             false,
@@ -814,7 +844,7 @@ impl Remote for Supabase {
         self.get(
             &format!(
                 "/rest/v1/community_posts?select=id,space_id,parent_id,handle_text,body,status,\
-                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at\
+                 status_reason,is_bot,is_prompt,pinned,author_id,created_at,published_at,edited_at,media_path\
                  &space_id=eq.{}&status=eq.published&body=ilike.*{}*&order=created_at.desc&limit=30",
                 query_value(space_id),
                 query_value(pattern)
@@ -1087,7 +1117,7 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
 }
 
 /// A member write's answer, for any feature.
-#[cfg(any(feature = "practice", feature = "community"))]
+#[cfg(any(feature = "practice", feature = "community", feature = "mira"))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {
         200..=299 => Ok(()),

@@ -16,6 +16,14 @@
 //!   the member keeps it, as `model_proposed` with the message as its
 //!   provenance, and the message records the answer.
 //!
+//! - conversations are kept: a new one never removes an old one, and an
+//!   empty newest conversation is reused instead of starting another;
+//! - taking back a message removes it and everything after it (her reply
+//!   and its proposals), so no answer is left to a vanished question; only
+//!   the member's own message can be taken back;
+//! - feedback on a reply is `helpful` or `unhelpful`, one per reply (a
+//!   second answer replaces the first).
+//!
 //! Online only: the conversation lives on the server.
 
 use serde::Deserialize;
@@ -28,6 +36,97 @@ use crate::error::{CoreError, Result};
 pub const MAX_MESSAGE: usize = 4000;
 /// Messages loaded per page, as the web does.
 pub(crate) const PAGE: u32 = 50;
+
+/// One conversation, for the list of them.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MiraThreadSummary {
+    /// The server's id.
+    pub id: String,
+    /// Its title, when it has one of its own (not the default).
+    pub title: Option<String>,
+    /// Its newest message as plain text, at most about 60 characters.
+    pub preview: Option<String>,
+    /// Who wrote that message (`member` or `mira`).
+    pub preview_role: Option<String>,
+    /// That message carried a photo.
+    pub has_photo: bool,
+    /// When it was last active (RFC 3339).
+    pub last_at: String,
+}
+
+/// A message's words as one plain line: markdown marks dropped, spaces
+/// folded, clipped at a word near `n` characters.
+#[must_use]
+pub fn preview_line(content: &str, n: usize) -> String {
+    let plain: String = content
+        .lines()
+        .map(|l| l.trim_start_matches(['#', '>', '-', '*', ' ']))
+        .collect::<Vec<_>>()
+        .join(" ")
+        .replace(['*', '_', '`'], "");
+    let flat = plain.split_whitespace().collect::<Vec<_>>().join(" ");
+    if flat.chars().count() <= n {
+        return flat;
+    }
+    let cut: String = flat.chars().take(n).collect();
+    let at = cut.rfind(' ').filter(|&i| i > n / 2).unwrap_or(cut.len());
+    format!("{}…", cut[..at].trim_end())
+}
+
+/// The list of conversations from the server's rows: newest message per
+/// conversation as its preview, sorted by last activity.
+fn summaries(threads: &Value, messages: &Value) -> Vec<MiraThreadSummary> {
+    let msgs = messages.as_array().map_or(&[][..], Vec::as_slice);
+    let mut out: Vec<MiraThreadSummary> = threads
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|t| {
+            let id = t["id"].as_str()?.to_owned();
+            let latest = msgs
+                .iter()
+                .filter(|m| m["thread_id"].as_str() == Some(&id))
+                .max_by(|a, b| {
+                    a["created_at"]
+                        .as_str()
+                        .unwrap_or("")
+                        .cmp(b["created_at"].as_str().unwrap_or(""))
+                });
+            let title = t["title"]
+                .as_str()
+                .map(str::trim)
+                .filter(|s| !s.is_empty() && *s != "conversation")
+                .map(str::to_owned);
+            Some(MiraThreadSummary {
+                title,
+                preview: latest
+                    .and_then(|m| m["content"].as_str())
+                    .map(|c| preview_line(c, 60))
+                    .filter(|p| !p.is_empty()),
+                preview_role: latest.and_then(|m| m["role"].as_str()).map(str::to_owned),
+                has_photo: latest
+                    .is_some_and(|m| m["meta"]["imageCount"].as_u64().unwrap_or(0) > 0),
+                last_at: latest
+                    .and_then(|m| m["created_at"].as_str())
+                    .or_else(|| t["created_at"].as_str())
+                    .unwrap_or_default()
+                    .to_owned(),
+                id,
+            })
+        })
+        .collect();
+    out.sort_by(|a, b| b.last_at.cmp(&a.last_at));
+    out
+}
+
+fn plain_id(id: &str) -> Result<&str> {
+    if !id.is_empty() && id.len() <= 64 && id.chars().all(|c| c.is_ascii_alphanumeric() || c == '-')
+    {
+        Ok(id)
+    } else {
+        Err(CoreError::InvalidMessage)
+    }
+}
 
 /// One message in the conversation.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -368,6 +467,188 @@ impl Core {
         self.online(|t| self.remote.mira_thread(t))
     }
 
+    /// The member's conversations, most recently active first, each with a
+    /// preview of its newest message.
+    ///
+    /// # Errors
+    /// As [`Core::mira_thread`].
+    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
+        self.wellness_only()?;
+        let threads = self.online(|t| {
+            self.remote.get_rows(
+                t,
+                "/rest/v1/portal_chat_threads?select=id,title,created_at&order=created_at.desc",
+            )
+        })?;
+        let ids: Vec<&str> = threads
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|t| t["id"].as_str())
+            .collect();
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let messages =
+            self.online(|t| {
+                self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/portal_chat_messages?select=thread_id,role,content,meta,created_at\
+                     &thread_id=in.({})&order=created_at.desc&limit=400",
+                    ids.iter().filter_map(|i| plain_id(i).ok()).collect::<Vec<_>>().join(",")
+                ),
+            )
+            })?;
+        Ok(summaries(&threads, &messages))
+    }
+
+    /// A new conversation, keeping the others; the newest is reused while it
+    /// is still empty. Its id.
+    ///
+    /// # Errors
+    /// As [`Core::mira_thread`].
+    pub fn mira_new_thread(&self) -> Result<String> {
+        self.wellness_only()?;
+        let newest = self.online(|t| {
+            self.remote.get_rows(
+                t,
+                "/rest/v1/portal_chat_threads?select=id&order=created_at.desc&limit=1",
+            )
+        })?;
+        if let Some(id) = newest[0]["id"].as_str() {
+            let any = self.online(|t| {
+                self.remote.get_rows(
+                    t,
+                    &format!(
+                        "/rest/v1/portal_chat_messages?select=id&thread_id=eq.{}&limit=1",
+                        plain_id(id)?
+                    ),
+                )
+            })?;
+            if any.as_array().is_some_and(Vec::is_empty) {
+                return Ok(id.to_owned());
+            }
+        }
+        self.online(|t| {
+            self.remote.insert_member_row(
+                t,
+                "portal_chat_threads",
+                &json!({ "title": "conversation" }),
+            )
+        })?;
+        self.mira_thread()
+    }
+
+    /// Deletes a conversation and all its messages.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a malformed id; as
+    /// [`Core::mira_thread`].
+    pub fn delete_mira_thread(&self, thread_id: &str) -> Result<()> {
+        self.wellness_only()?;
+        let id = plain_id(thread_id)?;
+        self.online(|t| {
+            self.remote
+                .delete_rows(t, &format!("/rest/v1/portal_chat_threads?id=eq.{id}"))
+        })
+    }
+
+    /// Takes back one of the member's messages to change it: removes it and
+    /// everything after it in the conversation. Returns its words, for the
+    /// composer.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a malformed id or a message that is
+    /// not the member's; as [`Core::mira_thread`].
+    pub fn mira_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
+        self.wellness_only()?;
+        let thread = plain_id(thread_id)?;
+        let id = plain_id(message_id)?;
+        let row = self.online(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/portal_chat_messages?select=role,content,created_at\
+                     &id=eq.{id}&thread_id=eq.{thread}"
+                ),
+            )
+        })?;
+        let m = &row[0];
+        if m["role"].as_str() != Some("member") {
+            return Err(CoreError::InvalidMessage);
+        }
+        let at = m["created_at"].as_str().ok_or(CoreError::InvalidMessage)?;
+        let words = m["content"].as_str().unwrap_or_default().to_owned();
+        self.online(|t| {
+            self.remote.delete_rows(
+                t,
+                &format!(
+                    "/rest/v1/portal_chat_messages?thread_id=eq.{thread}\
+                     &or=(created_at.gt.{},id.eq.{id})",
+                    at.replace('+', "%2B")
+                ),
+            )
+        })?;
+        Ok(words)
+    }
+
+    /// Says whether a reply helped: `helpful` or `unhelpful`; a second
+    /// answer replaces the first.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for another signal or a malformed id;
+    /// as [`Core::mira_thread`].
+    pub fn mira_feedback(&self, message_id: &str, signal: &str) -> Result<()> {
+        self.wellness_only()?;
+        let id = plain_id(message_id)?;
+        if !["helpful", "unhelpful"].contains(&signal) {
+            return Err(CoreError::InvalidMessage);
+        }
+        self.online(|t| {
+            self.remote.upsert_member_row(
+                t,
+                "portal_mira_feedback",
+                "message_id,user_id",
+                &json!({ "message_id": id, "signal": signal }),
+            )
+        })
+    }
+
+    /// The member's answers on these replies, as (message id, signal).
+    ///
+    /// # Errors
+    /// As [`Core::mira_thread`].
+    pub fn mira_feedback_for(&self, message_ids: &[String]) -> Result<Vec<(String, String)>> {
+        self.wellness_only()?;
+        let ids: Vec<&str> = message_ids
+            .iter()
+            .filter_map(|i| plain_id(i).ok())
+            .collect();
+        if ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let v = self.online(|t| {
+            self.remote.get_rows(
+                t,
+                &format!(
+                    "/rest/v1/portal_mira_feedback?select=message_id,signal&message_id=in.({})",
+                    ids.join(",")
+                ),
+            )
+        })?;
+        Ok(v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| {
+                Some((
+                    r["message_id"].as_str()?.to_owned(),
+                    r["signal"].as_str()?.to_owned(),
+                ))
+            })
+            .collect())
+    }
+
     /// A page of the conversation, oldest first: the newest messages, or
     /// those before `before` (a message's `created_at`).
     ///
@@ -590,6 +871,35 @@ impl Core {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn conversations_list_by_last_activity_with_a_plain_preview() {
+        let threads = json!([
+            { "id": "t1", "title": "conversation", "created_at": "2026-11-01T00:00:00Z" },
+            { "id": "t2", "title": "Sleep", "created_at": "2026-11-02T00:00:00Z" },
+        ]);
+        let messages = json!([
+            { "thread_id": "t1", "role": "mira", "content": "**Yes.** Let's look at it", "meta": {},
+              "created_at": "2026-11-10T00:00:00Z" },
+            { "thread_id": "t1", "role": "member", "content": "old", "created_at": "2026-11-09T00:00:00Z" },
+            { "thread_id": "t2", "role": "member", "content": "", "meta": { "imageCount": 1 },
+              "created_at": "2026-11-05T00:00:00Z" },
+        ]);
+        let s = summaries(&threads, &messages);
+        assert_eq!(s[0].id, "t1");
+        assert_eq!(s[0].title, None);
+        assert_eq!(s[0].preview.as_deref(), Some("Yes. Let's look at it"));
+        assert_eq!(s[0].preview_role.as_deref(), Some("mira"));
+        assert_eq!(s[1].title.as_deref(), Some("Sleep"));
+        assert!(s[1].has_photo && s[1].preview.is_none());
+    }
+
+    #[test]
+    fn a_preview_is_clipped_at_a_word() {
+        let p = preview_line(&"word ".repeat(30), 60);
+        assert!(p.ends_with('…') && p.chars().count() <= 61 && !p.contains("wor…"));
+        assert_eq!(preview_line("# Title\n- one", 60), "Title one");
+    }
 
     fn events(chunks: &[&[u8]]) -> Vec<StreamItem> {
         let mut p = SseParser::default();

@@ -112,6 +112,22 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `gentle checks, the pulse and Mira's conversations come from the core`() {
+        val g = guideGentleChecks("I should rest, and I take my meds", "move")
+        assertEquals("I’d like to rest, and I take my meds", g.kinder)
+        assertTrue(g.namesLabel)
+        DutivaCore.wellnessPreview().use { core ->
+            assertFailsWith<DutivaException.SignedOut> { core.communityPulse() }
+            assertFailsWith<DutivaException.SignedOut> { core.miraThreads() }
+            assertFailsWith<DutivaException.InvalidMessage> { core.miraFeedback("m1", "love") }
+            assertFalse(core.hideBots())
+        }
+        DutivaCore.preview().use { core ->
+            assertFailsWith<DutivaException.InvalidPost> { core.communityPulse() }
+        }
+    }
+
+    @Test
     fun `the field guide keeps its rules`() {
         DutivaCore.wellnessPreview().use { core ->
             val id = core.addGuideLine("s4", null, " One errand. ", null)

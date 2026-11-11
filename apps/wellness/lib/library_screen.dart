@@ -10,7 +10,8 @@
 // PICK_BY_PHASE, rotating daily among equals) and the way into the
 // Knowledge Centre; a search also finds its topics.
 //
-// Not native yet: the whole shelf at once, "From the library" on Today.
+// "Or see the whole shelf." opens every theme at once; "From the library"
+// on Today opens one read here.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -79,6 +80,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
   List<KnowledgeTopic> _topics = const [];
   String? _theme;
   String? _open;
+  bool _wholeShelf = false;
   final _search = TextEditingController();
   String? _lang;
 
@@ -167,7 +169,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
           return rank(a).compareTo(rank(b));
         });
-    final browsing = q.isEmpty && _theme == null;
+    final browsing = q.isEmpty && _theme == null && !_wholeShelf;
     final foundTopics = q.isEmpty
         ? const <KnowledgeTopic>[]
         : _topics
@@ -243,7 +245,30 @@ class _LibraryScreenState extends State<LibraryScreen> {
               ),
               const SizedBox(height: WellnessSpace.md),
               if (browsing)
-                Text(context.t(WellnessLibrary.chooseHint), style: TextStyle(color: t.text2))
+                Text.rich(
+                  TextSpan(
+                    children: [
+                      TextSpan(text: '${context.t(WellnessLibrary.chooseHint)} '),
+                      WidgetSpan(
+                        alignment: PlaceholderAlignment.baseline,
+                        baseline: TextBaseline.alphabetic,
+                        child: InkWell(
+                          key: const ValueKey('whole-shelf'),
+                          onTap: () => setState(() => _wholeShelf = true),
+                          child: Text(
+                            context.t(WellnessLibrary.wholeShelf),
+                            style: TextStyle(
+                              color: t.accentStrong,
+                              fontWeight: FontWeight.w600,
+                              decoration: TextDecoration.underline,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                  style: TextStyle(color: t.text2),
+                )
               else if (open.isEmpty && foundTopics.isEmpty)
                 Text(context.t(WellnessLibrary.emptySearch), style: TextStyle(color: t.text2)),
               if (picked case final e?) ...[

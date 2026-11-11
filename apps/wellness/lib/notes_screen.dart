@@ -143,35 +143,44 @@ class _NotesScreenState extends State<NotesScreen> {
                     if (inbox.sent.isNotEmpty) ...[
                       heading(WellnessCommunity.noteSentTitle),
                       for (final r in inbox.sent)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(context.t(WellnessCommunity.noteSentRow)),
-                          subtitle: Text(
-                            context.t(
-                              WellnessCommunity.status[r.status] ??
-                                  WellnessCommunity.status['rejected']!,
-                            ),
-                          ),
-                          trailing: !WellnessCommunity.appealable.contains(r.status)
-                              ? null
-                              : _appealed.contains(r.id)
-                              ? Text(
-                                  context.t(WellnessCommunity.appealSent),
-                                  style: TextStyle(color: t.text3),
-                                )
-                              : TextButton(
-                                  key: ValueKey('appeal-request-${r.id}'),
-                                  onPressed: () async {
-                                    try {
-                                      await widget.core.appeal('request', r.id);
-                                      Feel.commit();
-                                      setState(() => _appealed.add(r.id));
-                                    } on Failure catch (f) {
-                                      if (context.mounted) showFailure(context, f);
-                                    }
-                                  },
-                                  child: Text(context.t(WellnessCommunity.appealCta)),
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(context.t(WellnessCommunity.noteSentRow)),
+                              Text(
+                                context.t(
+                                  WellnessCommunity.status[r.status] ??
+                                      WellnessCommunity.status['rejected']!,
                                 ),
+                                style: TextStyle(color: t.text2),
+                              ),
+                              if (WellnessCommunity.appealable.contains(r.status))
+                                _appealed.contains(r.id)
+                                    ? Text(
+                                        context.t(WellnessCommunity.appealSent),
+                                        style: TextStyle(color: t.text3),
+                                      )
+                                    : Align(
+                                        alignment: AlignmentDirectional.centerStart,
+                                        child: TextButton(
+                                          key: ValueKey('appeal-request-${r.id}'),
+                                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                                          onPressed: () async {
+                                            try {
+                                              await widget.core.appeal('request', r.id);
+                                              Feel.commit();
+                                              setState(() => _appealed.add(r.id));
+                                            } on Failure catch (f) {
+                                              if (context.mounted) showFailure(context, f);
+                                            }
+                                          },
+                                          child: Text(context.t(WellnessCommunity.appealCta)),
+                                        ),
+                                      ),
+                            ],
+                          ),
                         ),
                     ],
                     heading(WellnessCommunity.noteThreads),

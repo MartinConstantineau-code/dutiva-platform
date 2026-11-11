@@ -88,6 +88,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `set_path_step(enrollment_id, position, done)` | Checks or unchecks a step of the active path; checking the last finishes it. | `InvalidPractice` |
 | `leave_path(enrollment_id)` | Leaves the active path. Nothing is lost or counted. | the online errors |
 | `community_me()` | The member's handle, standing (tier, muted, suspended) and joined rooms. | the online errors |
+| `community_pulse()` | Today's pulse: the public square's newest posts by people (five at most), posts published there this week (counted up to 500), and up to two joined rooms' newest post. Empty without a square. | the online errors |
+| `hide_bots()` | Whether the house bot's posts are hidden ("Bot replies" off); kept on the device, brought in by `community_me`. | `Store` |
+| `set_hide_bots(hidden)` | Hides or shows the house bot's posts: at once on the device, then on the account (`portal_members.community_hide_bots`). Room lists, threads and search leave them out while hidden. | `Store`, the online errors |
 | `spaces()` | The rooms, in order. | the online errors |
 | `set_space_joined(space_id, joined)` | Joins or leaves a room. | the online errors |
 | `threads(space_id, before)` | A room's threads, pinned first then newest, 30 at a time; each marked `mine` or not, with no author id. | the online errors |
@@ -114,6 +117,12 @@ Every app and both adapters hold one `Core` per product per device.
 | `delete_post(post_id)` | Deletes one of the member's own posts. | the online errors |
 | `report_post(post_id, reason, note)` | Reports a post (`harm`, `abuse`, `privacy`, `spam`, `other`; a note of at most 280). | `InvalidPost` |
 | `mira_thread()` | The member's newest conversation with Mira, or a new one. | `SignedOut`, `Offline`, `Server`, `InvalidMessage` |
+| `mira_threads()` | The member's conversations, most recently active first, each with its own title (if any) and its newest message as one plain line. | as `mira_thread` |
+| `mira_new_thread()` | A new conversation; the old ones stay, and an empty newest one is reused. | as `mira_thread` |
+| `delete_mira_thread(thread_id)` | Deletes a conversation and its messages. | `InvalidMessage`, as `mira_thread` |
+| `mira_take_back(thread_id, message_id)` | Takes back one of the member's messages and everything after it (her reply, its proposals); returns its words for the composer. | `InvalidMessage` (not the member's), as `mira_thread` |
+| `mira_feedback(message_id, signal)` | `helpful` or `unhelpful` on one of her replies; a second answer replaces the first. | `InvalidMessage`, as `mira_thread` |
+| `mira_feedback_for(message_ids)` | The member's answers on these replies. | as `mira_thread` |
 | `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` pages back by time. | as `mira_thread` |
 | `mira_send(thread_id, message, lang, on_event)` | Sends the member's words and streams Mira's reply to `on_event` (false stops reading). True when complete, false when stopped. A failure after the member's message was stored deletes it again. | `InvalidMessage`, `Rejected`, `Server`, `Offline`, `SignedOut` |
 | `keep_mira_proposal(message_id, index, device_only)` | Keeps a memory Mira proposed: `model_proposed`, confirmed now, with the message as provenance; on this device only or with Mira. | `InvalidMessage`, `InvalidMemory` |
@@ -316,6 +325,22 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   failure (`step_change`).
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
+
+## Gentle checks
+
+`guide::gentle_checks(body, kind)` (both bindings: `guide_gentle_checks`)
+runs the web's FG1, FG4 and FG7 on a field-guide line being written.
+They are offers: each can be dismissed, none blocks saving.
+
+- **FG1:** more than 20 words in a line that is not a note or a letter.
+- **FG4:** grading words ("should", "lazy", "je devrais"…) with one
+  kinder wording, the web's list in its order. The original is kept
+  unless the member takes the rewrite.
+- **FG7:** a diagnosis or a medicine named, which belongs in the
+  member's record with its own sharing switch.
+
+FG3 (a smaller version of a big move) and FG5 (linking a line to a
+practice) wait for small versions and links, which are not native yet.
 
 ## The community
 

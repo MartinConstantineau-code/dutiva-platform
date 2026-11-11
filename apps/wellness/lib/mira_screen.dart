@@ -4,9 +4,12 @@
 // starters that fill the composer. Her proposals to remember something
 // wait for the member's answer.
 //
-// Not native yet: other conversations, photos, voice, feedback, editing a
-// turn, and the proposals whose screens are not built (exercises,
-// screeners, paths).
+// Her conversations open from the app bar (a new one keeps the old); the
+// member's newest message can be taken back to edit and resend; her
+// replies take "Helpful" or "Not helpful".
+//
+// Not native yet: photos, voice, renaming a conversation, and the
+// screener proposal.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -63,6 +66,13 @@ class _MiraScreenState extends State<MiraScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           actions: [
+            if (!mira.preview)
+              IconButton(
+                key: const ValueKey('mira-threads'),
+                tooltip: context.t(WellnessMira.threads),
+                icon: const Icon(LucideIcons.messagesSquare),
+                onPressed: () => _showThreads(context),
+              ),
             if (widget.openPractices != null && !mira.preview)
               TextButton(
                 onPressed: widget.openPractices,
@@ -152,6 +162,19 @@ class _MiraScreenState extends State<MiraScreen> {
       ],
       for (final m in mira.messages) ...[
         _Bubble(mine: m.role == 'member', text: m.content),
+        if (m.role == 'member' &&
+            m.id == mira.lastMine?.id &&
+            mira.pendingText == null &&
+            mira.status == MiraStatus.idle)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: TextButton(
+              key: ValueKey('mira-edit-${m.id}'),
+              onPressed: () => mira.takeBack(m),
+              child: Text(context.t(WellnessMira.edit)),
+            ),
+          ),
+        if (m.role != 'member') _Thumbs(mira: mira, message: m),
         for (final p in m.proposals.where((p) => p.kind == 'memory'))
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
@@ -205,6 +228,179 @@ class _MiraScreenState extends State<MiraScreen> {
             ),
           )
           .toList(),
+    );
+  }
+
+  Future<void> _showThreads(BuildContext context) => showModalBottomSheet<void>(
+    context: context,
+    useRootNavigator: true,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (c) => _Threads(mira: mira),
+  );
+}
+
+/// "Helpful" and "Not helpful" under one of her replies; a second tap on
+/// the other replaces the answer.
+class _Thumbs extends StatelessWidget {
+  const _Thumbs({required this.mira, required this.message});
+  final MiraConversation mira;
+  final MiraMessage message;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final now = mira.feedback[message.id];
+    Widget thumb(String signal, IconData icon, Msg label) => IconButton(
+      key: ValueKey('mira-$signal-${message.id}'),
+      tooltip: context.t(label),
+      isSelected: now == signal,
+      visualDensity: VisualDensity.compact,
+      iconSize: 16,
+      color: now == signal ? t.accentStrong : t.text3,
+      icon: Icon(icon),
+      onPressed: () {
+        Feel.selection();
+        mira.rate(message, signal);
+      },
+    );
+    return Row(
+      children: [
+        thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
+        thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
+      ],
+    );
+  }
+}
+
+/// The member's conversations: open one, start one, delete one.
+class _Threads extends StatefulWidget {
+  const _Threads({required this.mira});
+  final MiraConversation mira;
+
+  @override
+  State<_Threads> createState() => _ThreadsState();
+}
+
+class _ThreadsState extends State<_Threads> {
+  List<MiraThreadSummary>? _list;
+  bool _failed = false;
+  String? _armed;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    try {
+      final list = await widget.mira.threads();
+      if (mounted) setState(() => _list = list);
+    } on Object {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  String _when(BuildContext context, String iso) {
+    final at = DateTime.tryParse(iso)?.toLocal();
+    if (at == null) return '';
+    final now = DateTime.now();
+    final days = DateTime(
+      now.year,
+      now.month,
+      now.day,
+    ).difference(DateTime(at.year, at.month, at.day)).inDays;
+    if (days == 0) return context.t(WellnessMira.dayToday);
+    if (days == 1) return context.t(WellnessMira.dayYesterday);
+    return MaterialLocalizations.of(context).formatMediumDate(at);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final list = _list;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            WellnessSpace.lg,
+            0,
+            WellnessSpace.lg,
+            WellnessSpace.lg,
+          ),
+          children: [
+            Text(context.t(WellnessMira.threads), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: WellnessSpace.md),
+            FilledButton.icon(
+              key: const ValueKey('mira-new-thread'),
+              icon: const Icon(LucideIcons.plus, size: 16),
+              label: Text(context.t(WellnessMira.newThread)),
+              onPressed: () async {
+                Feel.commit();
+                Navigator.of(context).pop();
+                await widget.mira.newThread();
+              },
+            ),
+            const SizedBox(height: WellnessSpace.md),
+            if (_failed)
+              Text(context.t(WellnessMira.error), style: TextStyle(color: t.clay))
+            else if (list == null)
+              const Center(child: CircularProgressIndicator.adaptive())
+            else if (list.isEmpty)
+              Text(context.t(WellnessMira.noThreads), style: TextStyle(color: t.text3))
+            else
+              for (final th in list)
+                ListTile(
+                  key: ValueKey('mira-thread-${th.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(
+                    [
+                      th.title ?? context.t(WellnessMira.threadGeneric),
+                      if (th.id == widget.mira.threadId) context.t(WellnessMira.threadCurrent),
+                    ].join(' · '),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  subtitle: Text(
+                    [
+                      _when(context, th.lastAt),
+                      th.preview ??
+                          context.t(
+                            th.hasPhoto ? WellnessMira.threadPhoto : WellnessMira.threadEmpty,
+                          ),
+                    ].where((s) => s.isNotEmpty).join(' — '),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                  onTap: () async {
+                    Navigator.of(context).pop();
+                    await widget.mira.switchTo(th.id);
+                  },
+                  trailing: _armed == th.id
+                      ? TextButton(
+                          key: ValueKey('mira-delete-confirm-${th.id}'),
+                          style: TextButton.styleFrom(foregroundColor: t.clay),
+                          onPressed: () async {
+                            Feel.commit();
+                            await widget.mira.deleteThread(th.id);
+                            setState(() => _armed = null);
+                            await _load();
+                          },
+                          child: Text(context.t(WellnessMira.deleteConfirm)),
+                        )
+                      : IconButton(
+                          key: ValueKey('mira-delete-${th.id}'),
+                          tooltip: context.t(WellnessMira.delete),
+                          icon: Icon(LucideIcons.trash2, size: 18, color: t.text3),
+                          onPressed: () => setState(() => _armed = th.id),
+                        ),
+                ),
+          ],
+        ),
+      ),
     );
   }
 }

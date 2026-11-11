@@ -72,14 +72,18 @@ Wellness commit `c04af9f`):
   after a bright one (4 or 5), plain otherwise; any edit takes it away.
   A failed save says so and keeps the words.
 - The day is the device's local date (`Vault.todayKey`), as on the web.
-- **Not yet checked on a device or emulator.** The x86_64 preview APK
-  builds (25.3 MB), but the Android 17 emulator did not boot on the
-  machine that wrote it (under 2.5 GB of memory free); the card is
-  covered by the widget tests only.
+- **Checked on the Android 17 emulator** (2026-11-11, an x86_64 release
+  build over the tests' fake core, so no server): Today with the
+  check-in, the pause tiles, paths and "From the library"; the community
+  home, a room, notes and a conversation; Mira and her conversations;
+  You, the library and the Knowledge Centre; dark mode in French. The
+  pulse, the app lock (the emulator had no screen lock) and anything
+  reaching Wellness's server were not seen on a device.
 
-Not native yet, because their screens are not: the day's mode (the field
-guide), sharing the note to the public square, "Tell Mira instead" and
-the slow minute offered after a heavy day.
+Also on the card: the day's mode once the field guide has one ("What
+kind of day is it?"), "Tell Mira instead", the slow minute offered after
+a heavy day (a breathing pause), the support card on a crisis hold, and
+sharing the note to the public square, off every time.
 
 ## Mira
 
@@ -103,8 +107,16 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - "Tell Mira instead" on the check-in, and "Build my guide with Mira" on
   a section, open her with the web's starting line in the composer.
   They never send.
-- Not native yet: other conversations, photos, voice, feedback, editing
-  a turn, and the greeting on Today.
+- Her greeting on Today is in [Arriving](#arriving-pauses-practices-and-paths).
+- **Her conversations** from the app bar: the list (most recently
+  active first, each with its title or "Conversation", when, and its
+  newest line), "New conversation" (the old ones stay; an empty newest
+  one is reused), and Delete, which asks "Delete?" first.
+- **Edit and resend** under the member's newest message: it and her
+  reply come back out, and the words return to the composer.
+- **Helpful / Not helpful** under each of her replies; a second tap on
+  the other replaces the answer, and they load with the conversation.
+- Not native yet: photos, voice, and renaming a conversation.
 
 ## Arriving, pauses, practices and paths
 
@@ -117,8 +129,14 @@ commit `c04af9f`), over the core's `mira_*` calls:
   else the web's daily pick) and the others on request.
 - **Mira's suggestions** of an exercise or a path start it only on the
   member's yes.
-- Not native yet: the 9-8-8 dial button, the pause tiles on Today and
-  the library.
+- The pauses open from Today ("Take a pause"), from the slow minute on
+  the check-in and from the library's pause row.
+- **Below the check-in on Today:** three pause tiles ("A pause,
+  whenever you need one"), then paths and "From the library" (one read a
+  day), then the community's pulse: the square's newest posts by people,
+  this week's count, the member's rooms, how they appear there, their
+  standing if posting is narrowed, and "Talk with Mira". The pulse and
+  the read stay quiet when out of reach, and are not in the preview.
 
 ## The community
 
@@ -158,7 +176,9 @@ The web's `/community`, in its words (`WellnessCommunity`):
   calls).
 - **Sharing a check-in** to the public square, from the check-in card:
   off every time, never remembered, only with an active handle.
-- Not native yet: the hide-bots switch, the pulse on Today.
+- **Bot replies:** a switch at the foot of the rooms, on by default; off
+  hides the house bot's posts in rooms, threads and search. The core
+  keeps the choice on the device and on the account.
 
 ## The library
 
@@ -176,8 +196,8 @@ in the web's order; a topic shows its paragraphs, "Talk this over with
 Mira", its related read (opened in the library), "How sure is this?",
 where sources differ or stop short, and its sources with what each was
 used for and what to keep in mind. A draft says it waits for review
-(only staff see one). Not native yet: the whole shelf at once, the
-Knowledge Centre's review desk (staff).
+(only staff see one). "Or see the whole shelf." opens every theme at
+once. Not native yet: the Knowledge Centre's review desk (staff).
 
 ## The app lock
 
@@ -207,9 +227,13 @@ from You:
   shows the member's own notes for the mode picked.
 - **The hard-day card:** a quiet link under the check-in once s6 has a
   line.
-- Not native yet: earlier versions, the gentle checks, links and sign
-  pairs, provider notes, small versions of habits, and markers (off on
-  the web too).
+- **Gentle checks** under a line being written (the core's FG1, FG4,
+  FG7): a long line can become a note, grading words get one kinder
+  wording to take, a diagnosis or medicine is pointed to the record.
+  Each has "Keep as is"; none blocks adding the line.
+- Not native yet: earlier versions, links and sign pairs, provider
+  notes, small versions of habits (and so FG3 and FG5), and markers (off
+  on the web too).
 
 ## Running it
 
@@ -235,7 +259,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 56 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 63 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

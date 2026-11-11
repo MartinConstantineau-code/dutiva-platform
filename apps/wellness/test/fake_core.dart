@@ -227,6 +227,43 @@ class FakeCore implements CorePort {
   @override
   Future<String> miraThread() async => 't1';
 
+  /// Other conversations, besides the open one ('t1').
+  final List<MiraThreadSummary> miraThreadList = [];
+  final Map<String, String> miraVotes = {};
+  final List<String> deletedThreads = [];
+  int newThreads = 0;
+
+  @override
+  Future<List<MiraThreadSummary>> miraThreads() async => List.of(miraThreadList);
+  @override
+  Future<String> miraNewThread() async {
+    newThreads++;
+    miraLog.clear();
+    return 't${newThreads + 1}';
+  }
+
+  @override
+  Future<void> deleteMiraThread(String threadId) async {
+    deletedThreads.add(threadId);
+    miraThreadList.removeWhere((t) => t.id == threadId);
+  }
+
+  @override
+  Future<String> miraTakeBack(String threadId, String messageId) async {
+    final i = miraLog.indexWhere((m) => m.id == messageId);
+    final words = miraLog[i].content;
+    miraLog.removeRange(i, miraLog.length);
+    return words;
+  }
+
+  @override
+  Future<void> miraFeedback(String messageId, String signal) async => miraVotes[messageId] = signal;
+  @override
+  Future<List<MiraFeedback>> miraFeedbackFor(List<String> messageIds) async => [
+    for (final id in messageIds)
+      if (miraVotes[id] case final s?) MiraFeedback(messageId: id, signal: s),
+  ];
+
   @override
   Future<MiraPage> miraMessages(String threadId, {String? before}) async =>
       MiraPage(messages: List.of(miraLog), hasMore: false);
@@ -326,6 +363,18 @@ class FakeCore implements CorePort {
 
   @override
   Future<Guide> guide() async => Guide(lines: List.of(guideLines), shared: guideShared.toList());
+
+  /// A stand-in for the core's gentle checks: the shape, not every word.
+  @override
+  GentleChecks guideGentleChecks(String body, String kind) {
+    if (body.trim().length < 3) return const GentleChecks(tooLong: false, namesLabel: false);
+    final kinder = body.contains('should') ? body.replaceAll('should', 'could') : null;
+    return GentleChecks(
+      tooLong: kind != 'note' && kind != 'letter' && body.trim().split(RegExp(r'\s+')).length > 20,
+      kinder: kinder,
+      namesLabel: RegExp(r'\bmeds\b|medication', caseSensitive: false).hasMatch(body),
+    );
+  }
 
   @override
   List<String> guideSectionKinds(String section) => _kinds[section] ?? const [];
@@ -444,6 +493,7 @@ class FakeCore implements CorePort {
     bool mine = false,
     String status = 'published',
   }) => CommunityPost(
+    editable: mine && const {'published', 'rejected', 'expired'}.contains(status),
     id: id,
     spaceId: 's1',
     parentId: parent,
@@ -519,6 +569,18 @@ class FakeCore implements CorePort {
 
   @override
   Future<CommunityMe> communityMe() async => me;
+
+  bool botsHidden = false;
+  @override
+  Future<bool> hideBots() async => botsHidden;
+  @override
+  Future<void> setHideBots(bool hide) async => botsHidden = hide;
+
+  /// What Today's pulse shows; none (no square) by default.
+  CommunityPulse? pulse;
+  @override
+  Future<CommunityPulse> communityPulse() async =>
+      pulse ?? const CommunityPulse(posts: [], weekCount: 0, rooms: []);
   @override
   Future<List<CommunitySpace>> spaces() async => const [square];
   @override

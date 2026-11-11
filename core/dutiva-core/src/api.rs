@@ -2155,4 +2155,48 @@ mod tests {
             Err(CoreError::InvalidPost)
         ));
     }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn without_a_square_the_pulse_is_empty() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let p = phone.community_pulse().unwrap();
+        assert!(p.square.is_none() && p.posts.is_empty() && p.rooms.is_empty());
+        assert_eq!(p.week_count, 0);
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn mira_feedback_and_take_back_check_their_words_first() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert!(matches!(
+            phone.mira_feedback("m1", "love"),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            phone.mira_take_back("t1", "m1&x"),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            phone.delete_mira_thread("t1;"),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert_eq!(phone.mira_feedback_for(&[]).unwrap(), Vec::new());
+    }
+
+    #[cfg(feature = "community")]
+    #[test]
+    fn hiding_bots_holds_on_the_device_even_offline() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert!(!phone.hide_bots().unwrap());
+        // The fake server has no portal_members: the account write fails, the
+        // device keeps the choice.
+        assert!(phone.set_hide_bots(true).is_err());
+        assert!(phone.hide_bots().unwrap());
+        let _ = phone.set_hide_bots(false);
+        assert!(!phone.hide_bots().unwrap());
+    }
 }

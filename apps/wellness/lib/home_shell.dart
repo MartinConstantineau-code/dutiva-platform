@@ -92,109 +92,117 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final vault = widget.vault;
-    return ListenableBuilder(
-      listenable: vault,
-      builder: (context, _) {
-        final t = WellnessTokens.of(context);
-        final pages = Atmosphere(
-          child: IndexedStack(
-            index: _tab,
-            children: [
-              _stack(0, TodayScreen(vault: vault, now: widget.now)),
-              _stack(
-                1,
-                MiraScreen(
-                  mira: vault.mira,
-                  openPractices: () => _stacks[1].currentState?.push(
-                    MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
-                  ),
-                  onExercise: (run) => _stacks[1].currentState?.push(
-                    MaterialPageRoute<void>(
-                      builder: (_) => ExerciseFlowScreen(
-                        vault: vault,
-                        exercise: run.exercise,
-                        runId: run.runId,
+    // Back on another tab's first screen returns to Today, as Android apps
+    // with a bottom bar do; Back on Today leaves the app.
+    return PopScope(
+      canPop: _tab == 0,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && _tab != 0) _select(0);
+      },
+      child: ListenableBuilder(
+        listenable: vault,
+        builder: (context, _) {
+          final t = WellnessTokens.of(context);
+          final pages = Atmosphere(
+            child: IndexedStack(
+              index: _tab,
+              children: [
+                _stack(0, TodayScreen(vault: vault, now: widget.now)),
+                _stack(
+                  1,
+                  MiraScreen(
+                    mira: vault.mira,
+                    openPractices: () => _stacks[1].currentState?.push(
+                      MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
+                    ),
+                    onExercise: (run) => _stacks[1].currentState?.push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => ExerciseFlowScreen(
+                          vault: vault,
+                          exercise: run.exercise,
+                          runId: run.runId,
+                        ),
                       ),
                     ),
                   ),
                 ),
-              ),
-              _stack(2, CommunityScreen(vault: vault)),
-              _stack(3, YouScreen(vault: vault)),
-            ],
-          ),
-        );
-        Widget youIcon(IconData icon) => Badge(
-          isLabelVisible: vault.waiting > 0,
-          backgroundColor: t.clay,
-          label: Text('${vault.waiting}'),
-          child: Icon(icon),
-        );
-        final labels = [
-          context.t(WellnessCommon.today),
-          context.t(WellnessCommon.mira),
-          context.t(WellnessCommunity.brand),
-          context.t(WellnessCommon.you),
-        ];
-        const todayIcon = Icon(LucideIcons.sunrise);
-        const miraIcon = Icon(LucideIcons.sparkles);
-        const communityIcon = Icon(LucideIcons.users);
-
-        if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
-          return Scaffold(
-            body: SafeArea(
-              right: false,
-              child: Row(
-                children: [
-                  NavigationRail(
-                    selectedIndex: _tab,
-                    onDestinationSelected: _select,
-                    labelType: NavigationRailLabelType.all,
-                    destinations: [
-                      NavigationRailDestination(icon: todayIcon, label: Text(labels[0])),
-                      NavigationRailDestination(icon: miraIcon, label: Text(labels[1])),
-                      NavigationRailDestination(icon: communityIcon, label: Text(labels[2])),
-                      NavigationRailDestination(
-                        icon: youIcon(LucideIcons.user),
-                        label: Text(labels[3]),
-                      ),
-                    ],
-                  ),
-                  VerticalDivider(width: 1, color: t.border),
-                  Expanded(child: pages),
-                ],
-              ),
+                _stack(2, CommunityScreen(vault: vault)),
+                _stack(3, YouScreen(vault: vault)),
+              ],
             ),
           );
-        }
+          Widget youIcon(IconData icon) => Badge(
+            isLabelVisible: vault.waiting > 0,
+            backgroundColor: t.clay,
+            label: Text('${vault.waiting}'),
+            child: Icon(icon),
+          );
+          final labels = [
+            context.t(WellnessCommon.today),
+            context.t(WellnessCommon.mira),
+            context.t(WellnessCommunity.brand),
+            context.t(WellnessCommon.you),
+          ];
+          const todayIcon = Icon(LucideIcons.sunrise);
+          const miraIcon = Icon(LucideIcons.sparkles);
+          const communityIcon = Icon(LucideIcons.users);
 
-        return Scaffold(
-          body: pages,
-          bottomNavigationBar: isCupertino(context)
-              ? CupertinoTabBar(
-                  currentIndex: _tab,
-                  onTap: _select,
-                  activeColor: t.accentStrong,
-                  backgroundColor: t.surface,
-                  items: [
-                    BottomNavigationBarItem(icon: todayIcon, label: labels[0]),
-                    BottomNavigationBarItem(icon: miraIcon, label: labels[1]),
-                    BottomNavigationBarItem(icon: communityIcon, label: labels[2]),
-                    BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[3]),
-                  ],
-                )
-              : NavigationBar(
-                  selectedIndex: _tab,
-                  onDestinationSelected: _select,
-                  destinations: [
-                    NavigationDestination(icon: todayIcon, label: labels[0]),
-                    NavigationDestination(icon: miraIcon, label: labels[1]),
-                    NavigationDestination(icon: communityIcon, label: labels[2]),
-                    NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[3]),
+          if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
+            return Scaffold(
+              body: SafeArea(
+                right: false,
+                child: Row(
+                  children: [
+                    NavigationRail(
+                      selectedIndex: _tab,
+                      onDestinationSelected: _select,
+                      labelType: NavigationRailLabelType.all,
+                      destinations: [
+                        NavigationRailDestination(icon: todayIcon, label: Text(labels[0])),
+                        NavigationRailDestination(icon: miraIcon, label: Text(labels[1])),
+                        NavigationRailDestination(icon: communityIcon, label: Text(labels[2])),
+                        NavigationRailDestination(
+                          icon: youIcon(LucideIcons.user),
+                          label: Text(labels[3]),
+                        ),
+                      ],
+                    ),
+                    VerticalDivider(width: 1, color: t.border),
+                    Expanded(child: pages),
                   ],
                 ),
-        );
-      },
+              ),
+            );
+          }
+
+          return Scaffold(
+            body: pages,
+            bottomNavigationBar: isCupertino(context)
+                ? CupertinoTabBar(
+                    currentIndex: _tab,
+                    onTap: _select,
+                    activeColor: t.accentStrong,
+                    backgroundColor: t.surface,
+                    items: [
+                      BottomNavigationBarItem(icon: todayIcon, label: labels[0]),
+                      BottomNavigationBarItem(icon: miraIcon, label: labels[1]),
+                      BottomNavigationBarItem(icon: communityIcon, label: labels[2]),
+                      BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[3]),
+                    ],
+                  )
+                : NavigationBar(
+                    selectedIndex: _tab,
+                    onDestinationSelected: _select,
+                    destinations: [
+                      NavigationDestination(icon: todayIcon, label: labels[0]),
+                      NavigationDestination(icon: miraIcon, label: labels[1]),
+                      NavigationDestination(icon: communityIcon, label: labels[2]),
+                      NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[3]),
+                    ],
+                  ),
+          );
+        },
+      ),
     );
   }
 }

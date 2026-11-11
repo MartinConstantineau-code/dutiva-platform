@@ -54,6 +54,174 @@ pub fn section_kinds(section: &str) -> &'static [&'static str] {
     }
 }
 
+/// Gentle checks on a line being written (the web's FG1, FG4 and FG7):
+/// offers only, each dismissible, none blocking a save.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct GentleChecks {
+    /// FG1: more than 20 words in a line that is not a note or a letter.
+    pub too_long: bool,
+    /// FG4: the line with its grading words put more kindly, if it has any.
+    pub kinder: Option<String>,
+    /// FG7: it names a diagnosis or a medicine, which belongs in the
+    /// member's record with its own sharing switch.
+    pub names_label: bool,
+}
+
+/// Grading words and their kinder wording, in order (`_shared/guide.ts`).
+const GRADING: &[(&str, &str)] = &[
+    ("I should", "I’d like to"),
+    ("should", "could"),
+    ("I failed to", "I didn’t manage to"),
+    ("failed", "didn’t manage"),
+    ("lazy", "low on energy"),
+    ("bad at", "still learning"),
+    ("je devrais", "j’aimerais"),
+    ("j’ai échoué à", "je n’ai pas réussi à"),
+    ("j'ai échoué à", "je n’ai pas réussi à"),
+    ("j’ai échoué", "je n’ai pas réussi"),
+    ("j'ai échoué", "je n’ai pas réussi"),
+    ("paresseux", "à court d’énergie"),
+    ("paresseuse", "à court d’énergie"),
+    ("nulle en", "en train d’apprendre"),
+    ("nul en", "en train d’apprendre"),
+];
+
+/// Words that name a diagnosis or a medicine; a trailing `*` takes any
+/// ending (`_shared/guide.ts`, `LABEL_RE`).
+const LABELS: &[&str] = &[
+    "diagnos*",
+    "depression",
+    "depressive",
+    "anxiety disorder",
+    "gad",
+    "panic disorder",
+    "adhd",
+    "add",
+    "bipolar",
+    "ptsd",
+    "ocd",
+    "schizophreni*",
+    "autis*",
+    "borderline",
+    "bpd",
+    "eating disorder",
+    "anorexi*",
+    "bulimi*",
+    "insomnia disorder",
+    "medication",
+    "meds",
+    "prescri*",
+    "sertraline",
+    "zoloft",
+    "prozac",
+    "fluoxetine",
+    "lexapro",
+    "escitalopram",
+    "citalopram",
+    "wellbutrin",
+    "bupropion",
+    "effexor",
+    "venlafaxine",
+    "lithium",
+    "adderall",
+    "ritalin",
+    "vyvanse",
+    "xanax",
+    "ativan",
+    "lorazepam",
+    "clonazepam",
+    "seroquel",
+    "quetiapine",
+    "abilify",
+    "trazodone",
+    "dépression",
+    "dépressi*",
+    "trouble anxieux",
+    "tdah",
+    "bipolaire",
+    "tspt",
+    "toc",
+    "schizophrén*",
+    "diagnostiqu*",
+    "médicament*",
+    "ordonnance",
+];
+
+fn word_char(c: char) -> bool {
+    c.is_alphanumeric() || c == '_'
+}
+
+/// Where `needle` occurs in `hay` as whole words, ignoring case.
+fn find_word(hay: &str, needle: &str, from: usize) -> Option<(usize, usize)> {
+    let lower = hay.to_lowercase();
+    let n = needle.to_lowercase();
+    // Lower-casing these scripts keeps byte offsets for the letters used.
+    if lower.len() != hay.len() {
+        return None;
+    }
+    let mut start = from;
+    while let Some(i) = lower[start..].find(&n) {
+        let at = start + i;
+        let end = at + n.len();
+        let before = lower[..at]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !word_char(c));
+        let after = lower[end..].chars().next().is_none_or(|c| !word_char(c));
+        if before && after {
+            return Some((at, end));
+        }
+        start = at + lower[at..].chars().next().map_or(1, char::len_utf8);
+    }
+    None
+}
+
+/// FG4: the line with each grading word replaced, or none when it has none.
+#[must_use]
+pub fn kinder_rewrite(body: &str) -> Option<String> {
+    let mut out = body.to_owned();
+    for (grading, kinder) in GRADING {
+        let mut from = 0;
+        while let Some((a, b)) = find_word(&out, grading, from) {
+            out.replace_range(a..b, kinder);
+            from = a + kinder.len();
+        }
+    }
+    (out != body).then_some(out)
+}
+
+/// FG7: the line names a diagnosis or a medicine.
+#[must_use]
+pub fn names_label(body: &str) -> bool {
+    let lower = body.to_lowercase();
+    let words: Vec<&str> = lower
+        .split(|c: char| !word_char(c))
+        .filter(|w| !w.is_empty())
+        .collect();
+    LABELS.iter().any(|label| {
+        if let Some(stem) = label.strip_suffix('*') {
+            words.iter().any(|w| w.starts_with(stem))
+        } else if label.contains(' ') {
+            find_word(&lower, label, 0).is_some()
+        } else {
+            words.contains(label)
+        }
+    })
+}
+
+/// The gentle checks for a line of `kind` being written.
+#[must_use]
+pub fn gentle_checks(body: &str, kind: &str) -> GentleChecks {
+    if body.trim().chars().count() < 3 {
+        return GentleChecks::default();
+    }
+    GentleChecks {
+        too_long: kind != "note" && kind != "letter" && body.split_whitespace().count() > 20,
+        kinder: kinder_rewrite(body),
+        names_label: names_label(body),
+    }
+}
+
 fn valid_mode(m: &str) -> bool {
     ["full", "steady", "low"].contains(&m)
 }
@@ -592,6 +760,26 @@ impl Core {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn gentle_checks_offer_a_kinder_line_and_name_what_belongs_elsewhere() {
+        assert_eq!(
+            kinder_rewrite("I should walk. I'm lazy.").as_deref(),
+            Some("I’d like to walk. I'm low on energy.")
+        );
+        assert_eq!(kinder_rewrite("Shoulder stretch"), None);
+        assert_eq!(
+            kinder_rewrite("Je devrais marcher").as_deref(),
+            Some("j’aimerais marcher")
+        );
+        assert!(names_label("Took my meds"));
+        assert!(names_label("Mon médicament du matin"));
+        assert!(!names_label("Address the letter"));
+        let long = "one ".repeat(21);
+        assert!(gentle_checks(&long, "move").too_long);
+        assert!(!gentle_checks(&long, "note").too_long);
+        assert_eq!(gentle_checks("ok", "move"), GentleChecks::default());
+    }
 
     fn store() -> Store {
         Store::open_in_memory(&[5; 32]).unwrap()

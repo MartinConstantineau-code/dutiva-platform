@@ -12,6 +12,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -91,6 +92,9 @@ class _SectionCardState extends State<_SectionCard> {
   String _mode = 'steady';
   bool? _startersOpen;
 
+  /// Gentle checks dismissed for this draft; a new draft brings them back.
+  final _dismissed = <String>{};
+
   String get section => widget.section;
   bool get hardDay => section == 's6';
 
@@ -116,6 +120,86 @@ class _SectionCardState extends State<_SectionCard> {
     );
     Feel.commit();
     _body.clear();
+    _dismissed.clear();
+  }
+
+  /// The core's gentle checks for the draft, each with what it offers and
+  /// "Keep as is". None blocks adding the line.
+  List<Widget> _gentle(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final g = widget.vault.gentleChecks(_body.text, _kind);
+    final offers = <(String, List<InlineSpan>)>[];
+    TextSpan action(Msg label, VoidCallback onTap) => TextSpan(
+      text: context.t(label),
+      style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+      recognizer: TapGestureRecognizer()..onTap = onTap,
+    );
+    if (g.tooLong && _kinds.contains('note') && !_dismissed.contains('fg1')) {
+      offers.add((
+        'fg1',
+        [
+          TextSpan(text: '${context.t(WellnessGuide.fg1)} '),
+          action(WellnessGuide.fg1Note, () => setState(() => _kind = 'note')),
+        ],
+      ));
+    }
+    if (g.kinder case final kinder? when !_dismissed.contains('fg4')) {
+      offers.add((
+        'fg4',
+        [
+          TextSpan(text: '${context.t(WellnessGuide.fg4)} '),
+          TextSpan(
+            text: '“$kinder” ',
+            style: TextStyle(color: t.text, fontStyle: FontStyle.italic),
+          ),
+          action(WellnessGuide.fg4Use, () {
+            _body.text = kinder;
+            _body.selection = TextSelection.collapsed(offset: kinder.length);
+          }),
+        ],
+      ));
+    }
+    if (g.namesLabel && !_dismissed.contains('fg7')) {
+      offers.add(('fg7', [TextSpan(text: context.t(WellnessGuide.fg7))]));
+    }
+    return [
+      for (final (id, spans) in offers)
+        Padding(
+          key: ValueKey('gentle-$id'),
+          padding: const EdgeInsets.only(top: WellnessSpace.xs),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(LucideIcons.feather, size: 12, color: t.accentStrong),
+              ),
+              const SizedBox(width: WellnessSpace.xs),
+              Expanded(
+                child: Text.rich(
+                  TextSpan(
+                    style: TextStyle(
+                      color: t.text3,
+                      fontSize: WellnessTypeScale.label,
+                      height: 1.55,
+                    ),
+                    children: [
+                      ...spans,
+                      const TextSpan(text: ' '),
+                      TextSpan(
+                        text: context.t(WellnessGuide.dismiss),
+                        style: TextStyle(decoration: TextDecoration.underline, color: t.text3),
+                        recognizer: TapGestureRecognizer()
+                          ..onTap = () => setState(() => _dismissed.add(id)),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+    ];
   }
 
   Msg get _placeholder {
@@ -230,6 +314,7 @@ class _SectionCardState extends State<_SectionCard> {
                 decoration: InputDecoration(hintText: context.t(_placeholder)),
               ),
             ),
+            ..._gentle(context),
             const SizedBox(height: WellnessSpace.sm),
             Wrap(
               spacing: WellnessSpace.sm,

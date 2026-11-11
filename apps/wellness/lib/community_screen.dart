@@ -138,6 +138,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
                 onChange: _load,
                 onMira: () => widget.vault.mira.open(),
               ),
+            const SizedBox(height: WellnessSpace.xl),
+            _BotsSwitch(core: core),
           ],
         ),
       );
@@ -162,6 +164,50 @@ class _CommunityScreenState extends State<CommunityScreen> {
         ],
       ),
       body: SafeArea(top: false, child: body),
+    );
+  }
+}
+
+/// "Bot replies": on by default; off hides the house bot's posts. The core
+/// keeps the choice and does the hiding.
+class _BotsSwitch extends StatefulWidget {
+  const _BotsSwitch({required this.core});
+  final CorePort core;
+
+  @override
+  State<_BotsSwitch> createState() => _BotsSwitchState();
+}
+
+class _BotsSwitchState extends State<_BotsSwitch> {
+  bool? _hidden;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.core.hideBots().then((h) {
+      if (mounted) setState(() => _hidden = h);
+    }, onError: (Object _) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final hidden = _hidden;
+    if (hidden == null) return const SizedBox.shrink();
+    return SwitchListTile.adaptive(
+      key: const ValueKey('bots-switch'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(context.t(WellnessCommunity.botsToggle)),
+      subtitle: Text(context.t(WellnessCommunity.botsToggleNote)),
+      value: !hidden,
+      onChanged: (show) async {
+        Feel.selection();
+        setState(() => _hidden = !show);
+        try {
+          await widget.core.setHideBots(!show);
+        } on Failure {
+          // The device keeps the choice; the account catches up later.
+        }
+      },
     );
   }
 }
@@ -808,7 +854,7 @@ class _PostCardState extends State<PostCard> {
                       onPressed: widget.onOpen,
                       child: Text(context.t(WellnessCommunity.reply)),
                     ),
-                  if (p.mine && !p.isBot && !p.isPrompt)
+                  if (p.editable)
                     TextButton(
                       key: ValueKey('edit-${p.id}'),
                       onPressed: _edit,

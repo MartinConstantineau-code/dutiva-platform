@@ -521,11 +521,28 @@ pub struct CommunityPost {
     pub is_prompt: bool,
     pub pinned: bool,
     pub mine: bool,
+    /// The member may edit it (the core's rule).
+    pub editable: bool,
     pub created_at: String,
     pub published_at: Option<String>,
     pub edited_at: Option<String>,
     /// A photo with it (`photo_url` shows it).
     pub media_path: Option<String>,
+}
+
+fn community_space(s: dutiva_core::community::Space) -> CommunitySpace {
+    CommunitySpace {
+        id: s.id,
+        slug: s.slug,
+        kind: s.kind,
+        name_en: s.name_en,
+        name_fr: s.name_fr,
+        desc_en: s.desc_en,
+        desc_fr: s.desc_fr,
+        prompt_en: s.prompt_en,
+        prompt_fr: s.prompt_fr,
+        is_public: s.is_public,
+    }
 }
 
 fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
@@ -541,6 +558,7 @@ fn community_post(p: dutiva_core::community::Post) -> CommunityPost {
         is_prompt: p.is_prompt,
         pinned: p.pinned,
         mine: p.mine,
+        editable: p.editable,
         created_at: p.created_at,
         published_at: p.published_at,
         edited_at: p.edited_at,
@@ -756,6 +774,44 @@ fn live_event(e: dutiva_core::live::LiveEvent) -> LiveEvent {
         dutiva_core::live::LiveEvent::Changed => LiveEvent::Changed,
         dutiva_core::live::LiveEvent::Ended => LiveEvent::Ended,
     }
+}
+
+/// One joined room's newest post, for the pulse.
+#[derive(Debug, Clone)]
+pub struct CommunityRoomPulse {
+    pub space: CommunitySpace,
+    pub post: CommunityPost,
+}
+
+/// The community on Today.
+#[derive(Debug, Clone)]
+pub struct CommunityPulse {
+    pub square: Option<CommunitySpace>,
+    pub posts: Vec<CommunityPost>,
+    pub week_count: u32,
+    pub rooms: Vec<CommunityRoomPulse>,
+}
+
+/// One of the member's conversations with Mira, for the list.
+#[derive(Debug, Clone)]
+pub struct MiraThreadSummary {
+    pub id: String,
+    /// Its own title, when it has one.
+    pub title: Option<String>,
+    /// Its newest message as one plain line.
+    pub preview: Option<String>,
+    /// `member` or `mira`.
+    pub preview_role: Option<String>,
+    pub has_photo: bool,
+    pub last_at: String,
+}
+
+/// The member's answer on one of Mira's replies.
+#[derive(Debug, Clone)]
+pub struct MiraFeedback {
+    pub message_id: String,
+    /// `helpful` or `unhelpful`.
+    pub signal: String,
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -1199,23 +1255,7 @@ impl DutivaCore {
 
     /// The rooms, in order.
     pub fn spaces(&self) -> Result<Vec<CommunitySpace>, Failure> {
-        Ok(self
-            .0
-            .spaces()?
-            .into_iter()
-            .map(|s| CommunitySpace {
-                id: s.id,
-                slug: s.slug,
-                kind: s.kind,
-                name_en: s.name_en,
-                name_fr: s.name_fr,
-                desc_en: s.desc_en,
-                desc_fr: s.desc_fr,
-                prompt_en: s.prompt_en,
-                prompt_fr: s.prompt_fr,
-                is_public: s.is_public,
-            })
-            .collect())
+        Ok(self.0.spaces()?.into_iter().map(community_space).collect())
     }
 
     /// Joins or leaves a room.
@@ -1312,6 +1352,35 @@ impl DutivaCore {
     /// Asks a person to look again (`post`, `note` or `request`).
     pub fn appeal(&self, kind: String, id: String, note: Option<String>) -> Result<(), Failure> {
         Ok(self.0.appeal(&kind, &id, note.as_deref())?)
+    }
+
+    /// The community on Today: the square's newest posts by people, this
+    /// week's count, and up to two joined rooms' newest.
+    pub fn community_pulse(&self) -> Result<CommunityPulse, Failure> {
+        let p = self.0.community_pulse()?;
+        Ok(CommunityPulse {
+            square: p.square.map(community_space),
+            posts: p.posts.into_iter().map(community_post).collect(),
+            week_count: p.week_count,
+            rooms: p
+                .rooms
+                .into_iter()
+                .map(|r| CommunityRoomPulse {
+                    space: community_space(r.space),
+                    post: community_post(r.post),
+                })
+                .collect(),
+        })
+    }
+
+    /// Whether the house bot's posts are hidden ("Bot replies" off).
+    pub fn hide_bots(&self) -> Result<bool, Failure> {
+        Ok(self.0.hide_bots()?)
+    }
+
+    /// Hides or shows the house bot's posts (the device keeps it at once).
+    pub fn set_hide_bots(&self, hidden: bool) -> Result<(), Failure> {
+        Ok(self.0.set_hide_bots(hidden)?)
     }
 
     /// Deletes one of the member's own posts.
@@ -1599,6 +1668,56 @@ impl DutivaCore {
         Ok(())
     }
 
+    /// The member's conversations, most recently active first.
+    pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>, Failure> {
+        Ok(self
+            .0
+            .mira_threads()?
+            .into_iter()
+            .map(|t| MiraThreadSummary {
+                id: t.id,
+                title: t.title,
+                preview: t.preview,
+                preview_role: t.preview_role,
+                has_photo: t.has_photo,
+                last_at: t.last_at,
+            })
+            .collect())
+    }
+
+    /// A new conversation (the newest is reused while empty); its id.
+    pub fn mira_new_thread(&self) -> Result<String, Failure> {
+        Ok(self.0.mira_new_thread()?)
+    }
+
+    /// Deletes a conversation and its messages.
+    pub fn delete_mira_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_mira_thread(&thread_id)?)
+    }
+
+    /// Takes back the member's message and what followed; its words.
+    pub fn mira_take_back(&self, thread_id: String, message_id: String) -> Result<String, Failure> {
+        Ok(self.0.mira_take_back(&thread_id, &message_id)?)
+    }
+
+    /// `helpful` or `unhelpful` on one of Mira's replies.
+    pub fn mira_feedback(&self, message_id: String, signal: String) -> Result<(), Failure> {
+        Ok(self.0.mira_feedback(&message_id, &signal)?)
+    }
+
+    /// The member's answers on these replies.
+    pub fn mira_feedback_for(
+        &self,
+        message_ids: Vec<String>,
+    ) -> Result<Vec<MiraFeedback>, Failure> {
+        Ok(self
+            .0
+            .mira_feedback_for(&message_ids)?
+            .into_iter()
+            .map(|(message_id, signal)| MiraFeedback { message_id, signal })
+            .collect())
+    }
+
     /// Keeps a memory Mira proposed; returns the memory's id.
     pub fn keep_mira_proposal(
         &self,
@@ -1646,4 +1765,27 @@ pub fn core_version() -> String {
 #[frb(init)]
 pub fn init_app() {
     flutter_rust_bridge::setup_default_user_utils();
+}
+
+/// Gentle checks on a guide line being written: offers only.
+#[derive(Debug, Clone)]
+pub struct GentleChecks {
+    /// More than 20 words in a line that is not a note or a letter.
+    pub too_long: bool,
+    /// The line put more kindly, if it has grading words.
+    pub kinder: Option<String>,
+    /// It names a diagnosis or a medicine.
+    pub names_label: bool,
+}
+
+/// The gentle checks for a guide line of `kind` being written.
+#[frb(sync)]
+#[must_use]
+pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
+    let g = dutiva_core::guide::gentle_checks(&body, &kind);
+    GentleChecks {
+        too_long: g.too_long,
+        kinder: g.kinder,
+        names_label: g.names_label,
+    }
 }

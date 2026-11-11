@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -17,6 +17,10 @@ List<String> guideSectionKinds({required String section}) =>
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
+
+/// The gentle checks for a guide line of `kind` being written.
+GentleChecks guideGentleChecks({required String body, required String kind}) =>
+    RustLib.instance.api.crateApiCoreGuideGentleChecks(body: body, kind: kind);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -34,7 +38,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
 
-  Future<void> answerMemoryReview({required String id, required bool stillTrue});
+  Future<void> answerMemoryReview({
+    required String id,
+    required bool stillTrue,
+  });
 
   /// Asks a person to look again (`post`, `note` or `request`).
   Future<void> appeal({required String kind, required String id, String? note});
@@ -55,6 +62,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The member's handle, standing and rooms.
   Future<CommunityMe> communityMe();
 
+  /// The community on Today: the square's newest posts by people, this
+  /// week's count, and up to two joined rooms' newest.
+  Future<CommunityPulse> communityPulse();
+
   Future<void> confirmMemory({required String id});
 
   /// Chooses the member's handle.
@@ -63,7 +74,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> declineMemory({required String id});
 
   /// Declines a proposal.
-  Future<void> declineMiraProposal({required String messageId, required int index});
+  Future<void> declineMiraProposal({
+    required String messageId,
+    required int index,
+  });
+
+  /// Deletes a conversation and its messages.
+  Future<void> deleteMiraThread({required String threadId});
 
   /// Deletes one of the member's own posts.
   Future<void> deletePost({required String postId});
@@ -71,9 +88,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> dismissRejected({required String opId});
 
   /// Changes a line's words and kind; new words re-affirm it.
-  Future<void> editGuideLine({required String id, required String body, required String kind});
+  Future<void> editGuideLine({
+    required String id,
+    required String body,
+    required String kind,
+  });
 
-  Future<void> editMemory({required String id, required String text, required String kind});
+  Future<void> editMemory({
+    required String id,
+    required String text,
+    required String kind,
+  });
 
   /// Changes the words of the member's own post; the server decides again.
   Future<PostOutcome> editPost({required String postId, required String body});
@@ -95,8 +120,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The member's field guide.
   Future<Guide> guide();
 
+  /// Whether the house bot's posts are hidden ("Bot replies" off).
+  Future<bool> hideBots();
+
   /// Starts an exercise Mira suggested, on the member's yes.
-  Future<ExerciseRun> keepMiraExercise({required String messageId, required int index});
+  Future<ExerciseRun> keepMiraExercise({
+    required String messageId,
+    required int index,
+  });
 
   /// Adds a line Mira proposed, in the member's final words; returns its id.
   Future<String> keepMiraGuideLine({
@@ -138,11 +169,25 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<Memory> memory({required String id});
 
+  /// `helpful` or `unhelpful` on one of Mira's replies.
+  Future<void> miraFeedback({
+    required String messageId,
+    required String signal,
+  });
+
+  /// The member's answers on these replies.
+  Future<List<MiraFeedback>> miraFeedbackFor({
+    required List<String> messageIds,
+  });
+
   /// Mira's greeting for the member arriving, or `None`.
   Future<String?> miraGreeting({required String lang});
 
   /// A page of the conversation, oldest first.
   Future<MiraPage> miraMessages({required String threadId, String? before});
+
+  /// A new conversation (the newest is reused while empty); its id.
+  Future<String> miraNewThread();
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -153,8 +198,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String lang,
   });
 
+  /// Takes back the member's message and what followed; its words.
+  Future<String> miraTakeBack({
+    required String threadId,
+    required String messageId,
+  });
+
   /// The member's conversation with Mira (the newest, or a new one).
   Future<String> miraThread();
+
+  /// The member's conversations, most recently active first.
+  Future<List<MiraThreadSummary>> miraThreads();
 
   /// A thread's notes, oldest first; older with `before`.
   Future<NoteThreadView> noteThread({required String threadId, String? before});
@@ -206,7 +260,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
-  static Future<DutivaCore> preview() => RustLib.instance.api.crateApiCoreDutivaCorePreview();
+  static Future<DutivaCore> preview() =>
+      RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
   /// The device's recent check-ins, newest day first.
   Future<List<Checkin>> recentCheckins();
@@ -224,10 +279,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> removeGuideLine({required String id});
 
   /// Reports a note.
-  Future<void> reportNote({required String messageId, required String reason, String? note});
+  Future<void> reportNote({
+    required String messageId,
+    required String reason,
+    String? note,
+  });
 
   /// Reports a post.
-  Future<void> reportPost({required String postId, required String reason, String? note});
+  Future<void> reportPost({
+    required String postId,
+    required String reason,
+    String? note,
+  });
 
   Future<void> requestCode({required String email});
 
@@ -239,29 +302,53 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Accepts a request (the new thread's id) or lets it go.
-  Future<String?> respondNote({required String requestId, required bool accept});
+  Future<String?> respondNote({
+    required String requestId,
+    required bool accept,
+  });
 
   Future<void> revokeAllMemoryConsent();
 
   /// Saves `day`'s check-in, replacing its mood, energy and note.
-  Future<Checkin> saveCheckin({required String day, int? mood, int? energy, String? note});
+  Future<Checkin> saveCheckin({
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+  });
 
   /// Published posts in a room containing the words (two characters or more).
-  Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
+  Future<List<CommunityPost>> searchRoom({
+    required String spaceId,
+    required String query,
+  });
 
   /// Sends a note; the server decides it.
-  Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
+  Future<PostOutcome> sendNote({
+    required String threadId,
+    required String body,
+    String? mediaPath,
+  });
 
   /// The day's mode, as the member picks it (`None` clears it).
   Future<Checkin> setDayMode({required String day, String? mode});
 
   /// Lets Mira read a section, or stops her (never `s6`).
-  Future<void> setGuideSectionShared({required String section, required bool shared});
+  Future<void> setGuideSectionShared({
+    required String section,
+    required bool shared,
+  });
+
+  /// Hides or shows the house bot's posts (the device keeps it at once).
+  Future<void> setHideBots({required bool hidden});
 
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
-  Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
+  Future<String> setMemoryDeviceOnly({
+    required String id,
+    required bool deviceOnly,
+  });
 
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
@@ -284,7 +371,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<CommunitySpace>> spaces();
 
   /// Starts a run of an exercise; returns its id.
-  Future<String> startExercise({required String exerciseId, required bool proposedByMira});
+  Future<String> startExercise({
+    required String exerciseId,
+    required bool proposedByMira,
+  });
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
@@ -295,7 +385,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<CommunityThread> thread({required String postId});
 
   /// A room's threads, 30 at a time.
-  Future<List<CommunityPost>> threads({required String spaceId, String? before});
+  Future<List<CommunityPost>> threads({
+    required String spaceId,
+    String? before,
+  });
 
   /// Unblocks someone, by the inbox's key.
   Future<void> unblock({required String key});
@@ -530,6 +623,9 @@ class CommunityPost {
   final bool isPrompt;
   final bool pinned;
   final bool mine;
+
+  /// The member may edit it (the core's rule).
+  final bool editable;
   final String createdAt;
   final String? publishedAt;
   final String? editedAt;
@@ -549,6 +645,7 @@ class CommunityPost {
     required this.isPrompt,
     required this.pinned,
     required this.mine,
+    required this.editable,
     required this.createdAt,
     this.publishedAt,
     this.editedAt,
@@ -568,6 +665,7 @@ class CommunityPost {
       isPrompt.hashCode ^
       pinned.hashCode ^
       mine.hashCode ^
+      editable.hashCode ^
       createdAt.hashCode ^
       publishedAt.hashCode ^
       editedAt.hashCode ^
@@ -589,10 +687,59 @@ class CommunityPost {
           isPrompt == other.isPrompt &&
           pinned == other.pinned &&
           mine == other.mine &&
+          editable == other.editable &&
           createdAt == other.createdAt &&
           publishedAt == other.publishedAt &&
           editedAt == other.editedAt &&
           mediaPath == other.mediaPath;
+}
+
+/// The community on Today.
+class CommunityPulse {
+  final CommunitySpace? square;
+  final List<CommunityPost> posts;
+  final int weekCount;
+  final List<CommunityRoomPulse> rooms;
+
+  const CommunityPulse({
+    this.square,
+    required this.posts,
+    required this.weekCount,
+    required this.rooms,
+  });
+
+  @override
+  int get hashCode =>
+      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunityPulse &&
+          runtimeType == other.runtimeType &&
+          square == other.square &&
+          posts == other.posts &&
+          weekCount == other.weekCount &&
+          rooms == other.rooms;
+}
+
+/// One joined room's newest post, for the pulse.
+class CommunityRoomPulse {
+  final CommunitySpace space;
+  final CommunityPost post;
+
+  const CommunityRoomPulse({required this.space, required this.post});
+
+  @override
+  int get hashCode => space.hashCode ^ post.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CommunityRoomPulse &&
+          runtimeType == other.runtimeType &&
+          space == other.space &&
+          post == other.post;
 }
 
 /// A room.
@@ -915,6 +1062,36 @@ enum FailureKind {
 
   /// A local database failure.
   store,
+}
+
+/// Gentle checks on a guide line being written: offers only.
+class GentleChecks {
+  /// More than 20 words in a line that is not a note or a letter.
+  final bool tooLong;
+
+  /// The line put more kindly, if it has grading words.
+  final String? kinder;
+
+  /// It names a diagnosis or a medicine.
+  final bool namesLabel;
+
+  const GentleChecks({
+    required this.tooLong,
+    this.kinder,
+    required this.namesLabel,
+  });
+
+  @override
+  int get hashCode => tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GentleChecks &&
+          runtimeType == other.runtimeType &&
+          tooLong == other.tooLong &&
+          kinder == other.kinder &&
+          namesLabel == other.namesLabel;
 }
 
 /// A path in the catalogue.
@@ -1333,7 +1510,11 @@ class MiraEvent {
 
   @override
   int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ messageId.hashCode ^ tools.hashCode ^ proposals.hashCode;
+      kind.hashCode ^
+      text.hashCode ^
+      messageId.hashCode ^
+      tools.hashCode ^
+      proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1368,6 +1549,27 @@ enum MiraEventKind {
   done,
 }
 
+/// The member's answer on one of Mira's replies.
+class MiraFeedback {
+  final String messageId;
+
+  /// `helpful` or `unhelpful`.
+  final String signal;
+
+  const MiraFeedback({required this.messageId, required this.signal});
+
+  @override
+  int get hashCode => messageId.hashCode ^ signal.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraFeedback &&
+          runtimeType == other.runtimeType &&
+          messageId == other.messageId &&
+          signal == other.signal;
+}
+
 /// One message in the conversation.
 class MiraMessage {
   final String id;
@@ -1388,7 +1590,11 @@ class MiraMessage {
 
   @override
   int get hashCode =>
-      id.hashCode ^ role.hashCode ^ content.hashCode ^ createdAt.hashCode ^ proposals.hashCode;
+      id.hashCode ^
+      role.hashCode ^
+      content.hashCode ^
+      createdAt.hashCode ^
+      proposals.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1488,6 +1694,52 @@ class MiraProposal {
           pathSlug == other.pathSlug &&
           status == other.status &&
           scope == other.scope;
+}
+
+/// One of the member's conversations with Mira, for the list.
+class MiraThreadSummary {
+  final String id;
+
+  /// Its own title, when it has one.
+  final String? title;
+
+  /// Its newest message as one plain line.
+  final String? preview;
+
+  /// `member` or `mira`.
+  final String? previewRole;
+  final bool hasPhoto;
+  final String lastAt;
+
+  const MiraThreadSummary({
+    required this.id,
+    this.title,
+    this.preview,
+    this.previewRole,
+    required this.hasPhoto,
+    required this.lastAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      preview.hashCode ^
+      previewRole.hashCode ^
+      hasPhoto.hashCode ^
+      lastAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraThreadSummary &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          preview == other.preview &&
+          previewRole == other.previewRole &&
+          hasPhoto == other.hasPhoto &&
+          lastAt == other.lastAt;
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.
@@ -1639,7 +1891,11 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
+  const NoteRequestOutcome({
+    required this.status,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -1669,7 +1925,11 @@ class NoteThread {
   });
 
   @override
-  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      otherHandle.hashCode ^
+      lastAt.hashCode ^
+      lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1698,7 +1958,10 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
+      otherHandle.hashCode ^
+      blocked.hashCode ^
+      messages.hashCode ^
+      hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1726,7 +1989,8 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode =>
+      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1757,7 +2021,11 @@ class PathEnrollment {
 
   @override
   int get hashCode =>
-      id.hashCode ^ pathId.hashCode ^ status.hashCode ^ donePositions.hashCode ^ startedAt.hashCode;
+      id.hashCode ^
+      pathId.hashCode ^
+      status.hashCode ^
+      donePositions.hashCode ^
+      startedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1837,10 +2105,16 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
+  const PostOutcome({
+    required this.status,
+    this.postId,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
-  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode =>
+      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1868,7 +2142,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>
