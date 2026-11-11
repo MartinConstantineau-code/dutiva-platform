@@ -61,9 +61,9 @@ section records the measurements. This page says where each one stands.
 - **Native-only French is self-authored** and needs review before
   release; ported strings carry the web's authored French
   ([Internationalization](Internationalization.md)).
-- **Invest's `BRAND.md` still says corners stay near-square.** The
-  native apps now round like the platforms do (the founder's decision,
-  2026-11-10); the web brand file should be updated to say so.
+- **The Invest web app still draws near-square corners.** `BRAND.md`
+  now gives every surface the rounded scale (D37, 2026-11-10); the
+  web's `tokens.css` and components have yet to follow.
 - **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
   OFL) need their `.ttf` files in `dutiva_design`; until then the
   platform's fonts stand in.

@@ -49,10 +49,10 @@ From Invest's `BRAND.md`, and enforced where a test can:
   never carries direction alone.
 - **Shapes are native:** rounded the way Android and iOS round. Buttons
   and chips are pills; fields 12 px; cards and floating buttons 16 px;
-  dialogs and sheets 28 px. This is the founder's decision for the native
-  apps (2026-11-10). It replaces the Invest web brand's near-square rule
-  (`BRAND.md`, "corners stay near-square"), which still governs the web
-  app until `BRAND.md` is updated to match.
+  dialogs and sheets 28 px. This is the founder's decision (2026-11-10),
+  for the native apps and the web alike. Invest's `BRAND.md` records it
+  as decision D37 in `EXPERIENCE.md`, with the same radius scale, and it
+  replaces the old near-square rule. The web's CSS has yet to follow.
 - **Motion is functional:** short, and the platform's own page
   transitions (predictive back on Android, Cupertino on iOS).
 - **Icons** come from `lucide_icons_flutter` only. No emoji anywhere.
