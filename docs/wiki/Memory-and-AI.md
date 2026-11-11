@@ -93,9 +93,22 @@ It also sets out:
    see where it came from, correct it and delete it. Delete means gone
    on every device and on the server: tombstoned, then purged.
 4. **Relevance is earned.** Items carry review dates; stale items drop
-   out of retrieval before they are deleted.
-5. **Consent stays a column on the row**, checked where context is
+   out of retrieval before they are deleted. Plans and goals are asked
+   about 90 days after confirmation; other kinds when the member sets a
+   date.
+5. **Typed memories are readable by default.** The form shows the switch,
+   so the member can keep one from the assistant before saving.
+6. **Wellness never files a pattern.** Mira points at patterns in
+   conversation; she does not store one as a fact about the member.
+7. **Consent stays a column on the row**, checked where context is
    assembled, so an assistant cannot read past it.
+
+The spec's six questions are answered (2026-11-10,
+[section 9](../specs/memory-record.md#9-answered-questions)): browser-only
+Wellness memories are offered one by one at cutover, typed memories
+default to readable, review dates go by kind, `philosophy` stays and
+Wellness keeps patterns out, drafts are server rows, and the tables keep
+product prefixes.
 
 `AGENTS.md` rule 4 already binds code to these: memory records carry
 provenance, scope, consent and expiry.
@@ -145,13 +158,6 @@ reasoning. Watches leave it out.
 
 ## Next steps
 
-- **Answer the spec's open questions:**
-  - Wellness's browser-only memories at cutover;
-  - default consent;
-  - review dates by kind;
-  - the kind list;
-  - drafts on the server;
-  - table names.
 - **Run the two Postgres drafts** against a scratch copy of each schema
   (spec section 10), then apply Invest's. The core's Supabase calls for
   memories are written against it and untested until then.

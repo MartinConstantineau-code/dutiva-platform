@@ -157,6 +157,17 @@ fn error_code(value: &Value) -> String {
         .to_owned()
 }
 
+/// The table and function prefix of a product's memory vault, following
+/// each repository's naming (memory spec, answered question 6):
+/// `invest_memory_items` in Invest, `portal_memory_items` in Wellness.
+#[cfg(feature = "memory")]
+fn memory_prefix(domain: &str) -> &'static str {
+    match domain {
+        "wellness" => "portal",
+        _ => "invest",
+    }
+}
+
 impl Remote for Supabase {
     fn request_code(&self, email: &str) -> Result<()> {
         let (status, body) = self.post(
@@ -240,32 +251,35 @@ impl Remote for Supabase {
         )
     }
 
-    // Memories: the table and functions of docs/specs/memory/invest.sql.
+    // Memories: the table and functions of docs/specs/memory/invest.sql
+    // (or wellness.sql, by the backend's domain).
 
     #[cfg(feature = "memory")]
     fn push_memory(&self, access_token: &str, op: &crate::memory::MemoryOp) -> Result<()> {
         use crate::memory::MemoryOp;
-        const TABLE: &str = "/rest/v1/invest_memory_items";
+        let prefix = memory_prefix(self.domain());
+        let table = format!("/rest/v1/{prefix}_memory_items");
+        let table = table.as_str();
         let (status, body) = match op {
             // The id is the device's: a resend after a lost response is a
             // duplicate the server ignores.
             MemoryOp::Create { fields, .. } => self.write(
                 false,
-                TABLE,
+                table,
                 access_token,
                 fields,
                 Some("resolution=ignore-duplicates,return=minimal"),
             )?,
             MemoryOp::Patch { id, fields } => self.write(
                 true,
-                &format!("{TABLE}?id=eq.{id}"),
+                &format!("{table}?id=eq.{id}"),
                 access_token,
                 fields,
                 Some("return=minimal"),
             )?,
             MemoryOp::Delete { id } => self.write(
                 true,
-                &format!("{TABLE}?id=eq.{id}"),
+                &format!("{table}?id=eq.{id}"),
                 access_token,
                 &json!({ "deleted_at": OffsetDateTime::now_utc()
                     .format(&time::format_description::well_known::Rfc3339)
@@ -274,14 +288,14 @@ impl Remote for Supabase {
             )?,
             MemoryOp::Confirm { id } => self.write(
                 false,
-                "/rest/v1/rpc/invest_memory_confirm",
+                &format!("/rest/v1/rpc/{prefix}_memory_confirm"),
                 access_token,
                 &json!({ "memory_id": id }),
                 None,
             )?,
             MemoryOp::Consent { id, allow } => self.write(
                 false,
-                "/rest/v1/rpc/invest_memory_set_consent",
+                &format!("/rest/v1/rpc/{prefix}_memory_set_consent"),
                 access_token,
                 &json!({ "memory_id": id, "allow": allow }),
                 None,
@@ -315,9 +329,10 @@ impl Remote for Supabase {
             args["since_at"] = json!(at);
             args["since_id"] = json!(id);
         }
+        let prefix = memory_prefix(self.domain());
         let (status, body) = self.write(
             false,
-            "/rest/v1/rpc/invest_memory_changes",
+            &format!("/rest/v1/rpc/{prefix}_memory_changes"),
             access_token,
             &args,
             None,
@@ -353,6 +368,13 @@ mod tests {
             error_code(&json!({ "code": "23505", "message": "dup" })),
             "23505"
         );
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn each_product_has_its_own_memory_tables() {
+        assert_eq!(memory_prefix("invest"), "invest");
+        assert_eq!(memory_prefix("wellness"), "portal");
     }
 
     #[test]

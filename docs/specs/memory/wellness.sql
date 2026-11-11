@@ -42,7 +42,10 @@ create table if not exists public.portal_memory_items (
     check (deleted_at is not null or confirmed_at is not null or source in ('model_proposed', 'imported')),
   -- 4: the assistant never reads a draft.
   constraint portal_memory_no_consent_on_draft check (confirmed_at is not null or assistant_consent_at is null),
-  constraint portal_memory_subject_pair check ((subject_kind is null) = (subject_ref is null))
+  constraint portal_memory_subject_pair check ((subject_kind is null) = (subject_ref is null)),
+  -- Mira points at patterns; she never files one as a memory (spec, answered
+  -- question 4). A member may still type one.
+  constraint portal_memory_no_model_pattern check (kind is distinct from 'pattern' or source <> 'model_proposed')
 );
 
 comment on table public.portal_memory_items is
@@ -96,6 +99,13 @@ begin
     -- 10: the server's clock, not the client's.
     new.updated_at := now();
     new.created_at := least(coalesce(new.created_at, now()), now());
+    -- Plans and goals go stale: asked about 90 days after confirmation
+    -- unless the member set a date (spec, answered question 3). Backfilled
+    -- rows (trusted) keep what they had.
+    if new.deleted_at is null and new.confirmed_at is not null and new.review_at is null
+       and new.kind in ('plan', 'goal') then
+      new.review_at := new.confirmed_at + interval '90 days';
+    end if;
   end if;
   if new.deleted_at is not null then
     new.text := null; new.kind := null; new.subject_kind := null; new.subject_ref := null;
@@ -149,7 +159,9 @@ as $$
 begin
   update public.portal_memory_items
      set confirmed_at = coalesce(confirmed_at, now()),
-         assistant_consent_at = coalesce(assistant_consent_at, now())
+         assistant_consent_at = coalesce(assistant_consent_at, now()),
+         review_at = coalesce(review_at,
+           case when confirmed_at is null and kind in ('plan', 'goal') then now() + interval '90 days' end)
    where id = memory_id and user_id = auth.uid() and deleted_at is null;
   if not found then raise exception 'memory_not_found' using errcode = 'P0001'; end if;
 end $$;
@@ -228,6 +240,8 @@ insert into public.portal_memory_items
    assistant_consent_at, confirmed_at, created_at, updated_at, deleted_at)
 select m.id, m.user_id, 'wellness',
        case when m.forgotten_at is not null then null
+            -- Mira never files a pattern (spec, answered question 4).
+            when m.kind = 'pattern' and m.source <> 'member' then 'fact'
             when m.kind in ('fact', 'preference', 'goal', 'plan', 'philosophy', 'pattern', 'event') then m.kind
             else 'fact' end,
        case when m.forgotten_at is null then left(btrim(m.content), 4000) end,
@@ -253,7 +267,8 @@ begin
       (id, user_id, domain, kind, text, source, provenance, scope,
        assistant_consent_at, confirmed_at, created_at, updated_at)
     values (new.id, new.user_id, 'wellness',
-            case when new.kind in ('fact', 'preference', 'goal', 'plan', 'philosophy', 'pattern', 'event')
+            case when new.kind = 'pattern' and new.source <> 'member' then 'fact'
+                 when new.kind in ('fact', 'preference', 'goal', 'plan', 'philosophy', 'pattern', 'event')
                  then new.kind else 'fact' end,
             left(btrim(new.content), 4000),
             case new.source when 'member' then 'member_entered' else 'model_proposed' end,

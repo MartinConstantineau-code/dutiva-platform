@@ -58,7 +58,7 @@ The same shape on both, and on the device.
 | `id` | uuid | Made by the client (UUID v4), so a memory can be created offline. Migrated rows keep their old id. |
 | `user_id` | uuid | The owner. Row-level security scopes every row to it. |
 | `domain` | text | `invest` or `wellness`: which vault. Fixed per project today; carried so ADR-0002 can reason about crossing. |
-| `kind` | text | `fact`, `preference`, `goal`, `plan`, `philosophy`, `pattern` or `event`. |
+| `kind` | text | `fact`, `preference`, `goal`, `plan`, `philosophy`, `pattern` or `event`. In Wellness, the model never proposes a `pattern` (section 9). |
 | `subject_kind`, `subject_ref` | text, text | What the memory is about, when it is about one thing: `symbol` and `AAPL`, `account` and an id, `goal` and an id. Both null for a general memory. |
 | `text` | text | The memory, 1 to 4,000 characters after trimming. Null only on a tombstone. |
 | `source` | text | Who wrote it: `member_entered`, `model_proposed` or `imported`. |
@@ -153,7 +153,9 @@ enforces the same in `dutiva-core`.
   types defaults to consented, as both products behave today; the
   member can withdraw it per memory, or for all at once ("revoke all").
   Confirming a draft sets consent in the same act.
-- **Review:** when `review_at` passes, the memory leaves the assistant's
+- **Review:** a `plan` or `goal` confirmed without a date gets one 90
+  days on; other kinds only when the member or the app sets one. When
+  `review_at` passes, the memory leaves the assistant's
   context until the member answers "still true?". Confirming moves
   `review_at` forward; correcting edits the text; "no" deletes it.
 - **Expiry:** when `expires_at` passes, a server job deletes the memory
@@ -300,8 +302,8 @@ runs only with the cutover, after review.
 The browser's `localStorage` memories cannot reach a native app. On
 cutover, the web app offers to move each device-only memory to the
 account (as `scope = 'synced'`, consent unset) or to keep it on that
-browser; the native app starts with an empty device store. This needs a
-product decision (section 9).
+browser; the native app starts with an empty device store (decided,
+section 9).
 
 ## 8. On the device (`dutiva-core`, feature `memory`)
 
@@ -328,33 +330,48 @@ surfaces:
 
 See [Core](../wiki/Core.md#memory) and [Sync](../wiki/Sync.md#memories).
 
-Choices the build made where section 9 is still open (each a small
-change if decided otherwise):
+What the build does for the answers in section 9:
 
 - A typed memory takes the member's consent choice
-  (`assistant_may_read`).
-- "Still true" asks again after 90 days.
-- Review dates are set only when the member or the app asks.
+  (`assistant_may_read`), on unless the member turns it off.
+- A `plan` or `goal` gets a review date 90 days after confirmation when
+  none was set; "still true" asks again after another 90 days.
 - Drafts are rows on the server.
+- The server calls use the product's prefix (`invest_` or `portal_`).
 
 Moving a synced memory to the device gives it a new id, so the server's
 tombstone of the old one can never remove the device copy.
 
-## 9. Open questions
+## 9. Answered questions
 
-1. **Wellness's device-only memories at cutover:** offer to move them to
-   the account, or leave them in the browser?
-2. **Default consent for typed memories:** keep today's behaviour
-   (consented), or ask once per memory?
-3. **Review dates:** set one by kind (a `plan` reviewed after 90 days, a
-   `fact` never), or only when the member or the model asks?
-4. **Kinds:** keep `philosophy` (Invest's word), or fold it into
-   `preference`? Should Wellness use `pattern` for what Mira points at,
-   or keep that out of memory altogether?
-5. **Drafts on the server:** store model drafts as rows (this spec), or
-   keep them in the chat message's `meta`, as both products do today?
-6. **Table names:** product prefixes (this spec), or one shared name
-   (`memory_items`) so the core needs no per-product configuration?
+Decided 2026-11-10 by the founder.
+
+1. **Wellness's browser-only memories at cutover:** the web app offers
+   them one by one. For each, the member moves it to the account
+   (`scope = 'synced'`, consent unset) or keeps it in that browser.
+   Nothing moves without the member's yes, and the native app starts
+   with an empty device store (section 7).
+2. **Default consent for a typed memory:** on, as both products behave
+   today, with the switch on the form so the member can turn it off
+   before saving. The core's `assistant_may_read` carries the choice.
+3. **Review dates:** by kind. A `plan` or `goal` confirmed without a
+   date is asked about 90 days after confirmation; every other kind
+   only when the member or the app sets a date. The core sets it in
+   `remember` and `confirm_memory`, the server drafts in the insert
+   trigger and the confirm function; backfilled rows keep what they had,
+   so nothing leaves the assistant's context at cutover.
+4. **Kinds:** `philosophy` stays (Invest's word, not a preference).
+   Wellness keeps what Mira points at out of memory: she never files a
+   `pattern`, which would turn "points at" into a remembered fact. The
+   Wellness draft refuses a model-proposed `pattern`
+   (`portal_memory_no_model_pattern`) and maps any such old row to
+   `fact`; a member may still type one.
+5. **Drafts on the server:** rows, as this spec describes, so a draft
+   can be reviewed on any device; unconfirmed drafts are deleted after 30
+   days.
+6. **Table names:** product prefixes, `invest_memory_items` and
+   `portal_memory_items`, with functions to match. The core picks the
+   prefix from its backend's domain (`memory_prefix` in `supabase.rs`).
 
 ## 10. Verification before anything is applied
 

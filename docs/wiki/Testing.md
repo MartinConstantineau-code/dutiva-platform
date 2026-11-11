@@ -8,7 +8,7 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 49 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 52 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 32 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | `dutiva_design` | 10 tests (`test/tokens_test.dart`) | The generated tokens and the theme |
@@ -59,6 +59,8 @@ The Rust tests are named for the rule they hold:
     removes the memory and its queue;
   - moving a memory to the device gives it a new id;
   - review and expiry take a memory out of context;
+  - plans and goals get a 90-day review, other kinds none;
+  - each product's memory calls use its own table prefix;
   - revoke-all, `memory_deleted`, and sign-out wiping memories.
 - **Memory sync, two devices on one fake server** (`api.rs`, 8):
   - a memory reaches every device, and a delete erases the server's text

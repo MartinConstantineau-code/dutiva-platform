@@ -161,6 +161,10 @@ The rules the core enforces, on top of the table's constraints:
 - **Device-only memories** never queue anything and never reach the
   assistant's context. Moving a synced memory to the device gives it a
   new id, so the server's tombstone of the old one cannot remove it.
+- **Review by kind:** a `plan` or `goal` written or confirmed without a
+  review date gets one 90 days on; other kinds keep none unless set.
+- **Server names:** the Supabase backend calls the product's own table and
+  functions, `invest_memory_*` or `portal_memory_*`, by its domain.
 - **Review and expiry:** a passed `review_at` takes a memory out of the
   assistant's context until the member answers "still true?". A passed
   `expires_at` hides it, and a lapsed device-only memory is deleted on

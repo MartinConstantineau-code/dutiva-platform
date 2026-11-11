@@ -95,6 +95,13 @@ begin
     -- 10: the server's clock, not the client's.
     new.updated_at := now();
     new.created_at := least(coalesce(new.created_at, now()), now());
+    -- Plans and goals go stale: asked about 90 days after confirmation
+    -- unless the member set a date (spec, answered question 3). Backfilled
+    -- rows (trusted) keep what they had.
+    if new.deleted_at is null and new.confirmed_at is not null and new.review_at is null
+       and new.kind in ('plan', 'goal') then
+      new.review_at := new.confirmed_at + interval '90 days';
+    end if;
   end if;
   if new.deleted_at is not null then
     new.text := null; new.kind := null; new.subject_kind := null; new.subject_ref := null;
@@ -148,7 +155,9 @@ as $$
 begin
   update public.invest_memory_items
      set confirmed_at = coalesce(confirmed_at, now()),
-         assistant_consent_at = coalesce(assistant_consent_at, now())
+         assistant_consent_at = coalesce(assistant_consent_at, now()),
+         review_at = coalesce(review_at,
+           case when confirmed_at is null and kind in ('plan', 'goal') then now() + interval '90 days' end)
    where id = memory_id and user_id = auth.uid() and deleted_at is null;
   if not found then raise exception 'memory_not_found' using errcode = 'P0001'; end if;
 end $$;

@@ -40,6 +40,15 @@ const MAX_TEXT: usize = 4000;
 const MAX_SUBJECT: usize = 64;
 /// A memory confirmed as still true is asked about again after this long.
 const REVIEW_AGAIN: Duration = Duration::days(90);
+/// Kinds that go stale: confirmed without a review date, they are asked
+/// about after [`REVIEW_AGAIN`] (spec, answered question 3).
+const REVIEWED_KINDS: &[&str] = &["plan", "goal"];
+
+/// The review date a confirmed memory gets when the member set none.
+fn default_review(kind: Option<&str>, confirmed: OffsetDateTime) -> Option<String> {
+    kind.filter(|k| REVIEWED_KINDS.contains(k))
+        .map(|_| stamp(confirmed + REVIEW_AGAIN))
+}
 /// Changes pulled per request.
 pub(crate) const PAGE: u32 = 500;
 
@@ -496,9 +505,11 @@ impl Store {
         let kind = check_kind(&new.kind)?;
         let (subject_kind, subject_ref) =
             check_subject(new.subject_kind.as_deref(), new.subject_ref.as_deref())?;
-        let review_at = check_time(new.review_at.as_deref())?;
         let expires_at = check_time(new.expires_at.as_deref())?;
-        let at = stamp(now());
+        let confirmed = now();
+        let review_at =
+            check_time(new.review_at.as_deref())?.or_else(|| default_review(Some(kind), confirmed));
+        let at = stamp(confirmed);
         let row = Row {
             id: Uuid::new_v4().to_string(),
             domain: domain.to_owned(),
@@ -596,10 +607,17 @@ impl Store {
         if row.confirmed_at.is_some() {
             return Ok(());
         }
-        let at = stamp(now());
+        let confirmed = now();
+        // The server's confirm function sets the same review date; its
+        // value replaces this one on the next pull.
+        let review_at = row
+            .review_at
+            .clone()
+            .or_else(|| default_review(row.kind.as_deref(), confirmed));
         self.conn.execute(
-            "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?2 WHERE id = ?1",
-            params![id, at],
+            "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?2, review_at = ?3 \
+             WHERE id = ?1",
+            params![id, stamp(confirmed), review_at],
         )?;
         if row.synced() {
             self.queue(&MemoryOp::Confirm { id: id.to_owned() })?;
@@ -1267,6 +1285,54 @@ mod tests {
         assert_eq!(fields["source"], "imported");
         assert_eq!(fields["provenance"], json!([]));
         assert_eq!(fields["assistant_consent_at"], Value::Null);
+    }
+
+    #[test]
+    fn plans_and_goals_are_reviewed_after_90_days_other_kinds_never() {
+        let s = store();
+        let in_days = |id: &str| {
+            let at = s.memory(id).unwrap().review_at?;
+            Some((parse_time(&at).unwrap() - now()).whole_days())
+        };
+        let with_kind = |kind: &str| NewMemory {
+            kind: kind.into(),
+            ..typed("A memory")
+        };
+        let plan = s.remember("invest", &with_kind("plan")).unwrap();
+        let goal = s.remember("invest", &with_kind("goal")).unwrap();
+        let fact = s.remember("invest", &with_kind("fact")).unwrap();
+        assert!(matches!(in_days(&plan), Some(89..=90)));
+        assert!(matches!(in_days(&goal), Some(89..=90)));
+        assert_eq!(in_days(&fact), None);
+        // A date the member set is kept.
+        let own = s
+            .remember(
+                "invest",
+                &NewMemory {
+                    review_at: Some("2027-01-01T00:00:00Z".into()),
+                    ..with_kind("plan")
+                },
+            )
+            .unwrap();
+        assert_eq!(
+            s.memory(&own).unwrap().review_at.as_deref(),
+            Some("2027-01-01T00:00:00Z")
+        );
+    }
+
+    #[test]
+    fn confirming_a_drafted_plan_sets_its_review() {
+        let mut s = store();
+        let plan = ServerMemory {
+            kind: Some("plan".into()),
+            ..server("p1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", &[plan, server("f1", "2026-11-10T00:00:02Z")])
+            .unwrap();
+        s.confirm_memory("p1").unwrap();
+        s.confirm_memory("f1").unwrap();
+        assert!(s.memory("p1").unwrap().review_at.is_some());
+        assert_eq!(s.memory("f1").unwrap().review_at, None);
     }
 
     #[test]
