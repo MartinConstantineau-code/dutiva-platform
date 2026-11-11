@@ -3,13 +3,14 @@
 //
 // Where the web app already says the same thing, S points at the ported
 // catalogue (package:dutiva_l10n/invest.dart), whose French is authored.
-// The rest is native-only: the sync queue, cancelling, the device's copy.
-// That French is [FR self-authored]: review before release.
+// What the watch says too points at InvestLedger, in the same package, so
+// tool/gen_strings.dart can write it out for native clients. The rest is
+// native-only: the sync queue, cancelling, the device's copy. That French,
+// InvestLedger's included, is [FR self-authored]: review before release.
 //
 // Words follow Invest's shared vocabulary (docs/EXPERIENCE.md, section 4):
 // "portfolio", never "book". test/strings_test.dart enforces it.
 
-import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 
 abstract final class S {
@@ -35,7 +36,7 @@ abstract final class S {
   static const otherEmail = InvestCommon.changeEmail;
 
   // Ledger [FR self-authored]
-  static const ledgerTitle = Msg('Cash', 'Encaisse');
+  static const ledgerTitle = InvestLedger.cash;
   static const ledgerFootnote = Msg(
     'This records cash you moved elsewhere. Dutiva does not move money.',
     'Ceci consigne l’argent que vous avez déplacé ailleurs. Dutiva ne déplace pas d’argent.',
@@ -46,22 +47,17 @@ abstract final class S {
   );
   static const pickAccount = Msg('Choose an account', 'Choisissez un compte');
   static const balance = Msg('Balance', 'Solde');
-  static const afterPending = Msg(
-    '{amount} after {count} pending',
-    '{amount} après {count} en attente',
-  );
+  static const afterPending = InvestLedger.afterPending;
   static const noEntries = Msg('No cash entries yet.', 'Aucun mouvement pour l’instant.');
   static const balanceAfter = Msg('Balance {amount}', 'Solde {amount}');
   static const totalCash = Msg('Cash across all accounts', 'Encaisse de tous les comptes');
-  static const totalAccounts = Msg('{count} accounts', '{count} comptes');
+  static const totalAccountsOne = InvestLedger.accountsOne;
+  static const totalAccounts = InvestLedger.accounts;
 
-  static const previewBanner = Msg(
-    'Preview: sample accounts on this device only. Nothing syncs.',
-    'Aperçu : comptes fictifs sur cet appareil seulement. Rien ne se synchronise.',
-  );
+  static const previewBanner = InvestLedger.preview;
 
   // Cancelling a pending entry [FR self-authored]
-  static const cancelEntry = Msg('Cancel entry', 'Annuler le mouvement');
+  static const cancelEntry = InvestLedger.cancelEntry;
   static const cancelEntryBody = Msg(
     'This entry has not left this device yet. Cancel it?',
     'Ce mouvement n’a pas encore quitté cet appareil. L’annuler?',
@@ -79,10 +75,7 @@ abstract final class S {
   // Language names stay in their own language.
   static const english = Msg('English', 'English');
   static const french = Msg('Français', 'Français');
-  static const coreVersion = Msg(
-    'Dutiva core {version}',
-    'Noyau Dutiva {version}',
-  ); // [FR self-authored]
+  static const coreVersion = InvestLedger.coreVersion;
 
   // Recording [FR self-authored, except the kinds and Cancel]
   static const record = Msg('Record cash', 'Inscrire un mouvement');
@@ -93,7 +86,7 @@ abstract final class S {
   static const note = Msg('Note (optional)', 'Note (facultative)');
   static const save = Msg('Record', 'Inscrire');
   static const cancel = InvestCommon.cancel;
-  static const pending = Msg('Waiting to sync', 'En attente de synchronisation');
+  static const pending = InvestLedger.waiting;
   static const rejected = Msg('Not recorded: {reason}', 'Non inscrit : {reason}');
   static const dismiss = Msg('Dismiss', 'Retirer');
 
@@ -191,14 +184,8 @@ abstract final class S {
     'Enter an amount above zero with at most two decimals.',
     'Entrez un montant supérieur à zéro, avec au plus deux décimales.',
   );
-  static const errOverdraft = Msg(
-    'That is more than the cash in this account, pending entries included.',
-    'C’est plus que l’encaisse du compte, mouvements en attente compris.',
-  );
-  static const errAlreadySent = Msg(
-    'This entry may already have reached the server, so it can’t be cancelled here. Once it syncs, record the opposite move to undo it.',
-    'Ce mouvement a peut-être déjà atteint le serveur; il ne peut donc pas être annulé ici. Une fois synchronisé, inscrivez le mouvement inverse pour l’annuler.',
-  );
+  static const errOverdraft = InvestLedger.errOverdraft;
+  static const errAlreadySent = InvestLedger.errAlreadySent;
   static const errAccount = Msg(
     'This account is no longer on this device.',
     'Ce compte n’est plus sur cet appareil.',

@@ -136,8 +136,49 @@ the glyph (Invest `BRAND.md`).
 The core accepts amounts typed either way: `"1 234,50"` and `"1,234.50"`
 are both 1234.50 ([Core](Core.md#money)).
 
+## Invest's native strings (`InvestLedger`)
+
+What the native Invest apps say about the cash ledger on the device (the
+web has no such screen): cash, account counts, pending entries, the
+preview note, quick deposit and withdrawal labels, cancelling, the core's
+version, and the failures the device reports itself. All of it is
+`[FR self-authored]`. The phone app's `S` points at these entries, and the
+watch reads the same ones through generated resources, so the two say the
+same thing. `accountsOne` and `accounts` are a plural pair, read with
+`plural()`.
+
 ## Native clients
 
-Android string resources (`res/values`, `res/values-fr`) carry the Wear
-client's strings. Generating them from the same catalogue, as the design
-tokens already are, is the next step for native clients.
+Kotlin and Swift clients read the same catalogue through generated
+resources. `tool/gen_strings.dart` imports the catalogue (the `Msg` class
+is plain Dart, `lib/src/msg.dart`, so the catalogues load outside Flutter)
+and writes one string set per native client:
+
+```bash
+dart run tool/gen_strings.dart           # after changing a string a native client uses
+dart run tool/gen_strings.dart --check   # fails if a generated file is stale
+```
+
+| Output | For |
+|---|---|
+| `packages/dutiva_l10n/native/android/<set>/values/strings.xml`, `values-fr/strings.xml` | Android and Wear OS: a resource directory the app adds to its source set |
+| `packages/dutiva_l10n/native/apple/<set>/Localizable.xcstrings` | watchOS and visionOS: a String Catalog with both languages |
+
+- **A set names its entries.** Each entry gives the resource name, the
+  catalogue `Msg` (checked by the Dart compiler) and its arguments in
+  order. A native client gets only the strings it uses, not the whole
+  catalogue.
+- **Placeholders become positional arguments:** `{amount}` as `%1$s`
+  (Android) or `%1$@` (Apple), a count as `%1$d` or `%1$lld`. The
+  generator fails if an entry's English or French uses a placeholder it
+  does not declare, or leaves one out.
+- **Plurals** (`Entry.plural`, a singular and an other form) become
+  Android `<plurals>` and an Apple plural variation with `one` and
+  `other`. Both platforms put French 0 and 1 in `one`, as `plural()` does.
+  French also has a `many` category (round millions, "1 000 000 de
+  comptes"); the catalogue has no such form, so `many` repeats `other`.
+- **Escaping:** Android's apostrophes, quotes, `@` and `?` are escaped;
+  a literal `%` is doubled in a string with arguments.
+- **Sets today:** `invest`, the Wear OS app's 16 strings. Wellness has no
+  native client yet, so no set. The String Catalog has no Swift client to
+  build it yet; it has not been opened in Xcode.

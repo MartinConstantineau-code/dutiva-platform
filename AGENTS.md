@@ -90,6 +90,11 @@ apps. Invest is the first product. Backends live in the product repos.
   ported string (`package:dutiva_l10n/invest.dart`); mark new French
   `[FR self-authored]`. Follow the product's vocabulary (Invest:
   "portfolio", never "book"); the tests enforce it.
+- **Native clients read the same catalogue.** A Kotlin or Swift client's
+  strings are generated from `dutiva_l10n` by `tool/gen_strings.dart`
+  (its string sets name the entries each client uses). Add the `Msg` to
+  the catalogue and the entry to the set; never hand-write `strings.xml`
+  or a String Catalog.
 - **Design tokens, not literals.** Colours, type, radii, spacing and
   motion come from `dutiva_design`, generated from
   `packages/dutiva_design/tokens/*.json` by `tool/gen_tokens.dart`. Edit
@@ -116,6 +121,7 @@ dart format --set-exit-if-changed lib test   # per app/package; width 100, set i
 flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root
 dart run tool/gen_tokens.dart --check
+dart run tool/gen_strings.dart --check
 ```
 
 ## Two binding surfaces

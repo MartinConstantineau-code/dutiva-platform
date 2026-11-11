@@ -216,7 +216,9 @@ class _Totals extends StatelessWidget {
             ),
             Text(
               [
-                context.tf(S.totalAccounts, {'count': '${total.accounts}'}),
+                context.tf(plural(total.accounts, S.totalAccountsOne, S.totalAccounts), {
+                  'count': '${total.accounts}',
+                }),
                 if (total.pendingCount > 0)
                   context.tf(S.afterPending, {
                     'amount': formatMoney(total.projected, total.currency, french: fr),

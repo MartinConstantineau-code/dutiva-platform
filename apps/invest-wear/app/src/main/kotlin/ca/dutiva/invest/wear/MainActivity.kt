@@ -8,6 +8,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -113,7 +114,11 @@ fun HomeScreen(state: BookState, onAccount: (String) -> Unit) {
                             total.pendingCount.toInt(),
                         )
                     } else {
-                        stringResource(R.string.accounts_count, total.accounts.toInt())
+                        pluralStringResource(
+                            R.plurals.accounts_count,
+                            total.accounts.toInt(),
+                            total.accounts.toInt(),
+                        )
                     }
                 Text(line, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
             }

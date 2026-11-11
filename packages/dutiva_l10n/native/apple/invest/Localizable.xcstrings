@@ -1,0 +1,324 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "accounts_count" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld account"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld accounts"
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld comptes"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld compte"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld comptes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "after_pending" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ after %2$lld pending"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ après %2$lld en attente"
+          }
+        }
+      }
+    },
+    "app_name" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dutiva Invest"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dutiva Invest"
+          }
+        }
+      }
+    },
+    "cancel_entry" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cancel entry"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Annuler le mouvement"
+          }
+        }
+      }
+    },
+    "cash" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cash"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Encaisse"
+          }
+        }
+      }
+    },
+    "core_version" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dutiva core %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Noyau Dutiva %1$@"
+          }
+        }
+      }
+    },
+    "deposit" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deposit"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dépôt"
+          }
+        }
+      }
+    },
+    "deposit_amount" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Deposit %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Déposer %1$@"
+          }
+        }
+      }
+    },
+    "err_already_sent" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "This entry may already have reached the server, so it can’t be cancelled here. Once it syncs, record the opposite move to undo it."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ce mouvement a peut-être déjà atteint le serveur; il ne peut donc pas être annulé ici. Une fois synchronisé, inscrivez le mouvement inverse pour l’annuler."
+          }
+        }
+      }
+    },
+    "err_other" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Something went wrong. Nothing was recorded."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Une erreur est survenue. Rien n’a été inscrit."
+          }
+        }
+      }
+    },
+    "err_overdraft" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "That is more than the cash in this account, pending entries included."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C’est plus que l’encaisse du compte, mouvements en attente compris."
+          }
+        }
+      }
+    },
+    "preview_note" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Preview: sample accounts on this device only. Nothing syncs."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aperçu : comptes fictifs sur cet appareil seulement. Rien ne se synchronise."
+          }
+        }
+      }
+    },
+    "recent" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Recent"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Récents"
+          }
+        }
+      }
+    },
+    "waiting" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Waiting to sync"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En attente de synchronisation"
+          }
+        }
+      }
+    },
+    "withdraw_amount" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdraw %1$@"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retirer %1$@"
+          }
+        }
+      }
+    },
+    "withdrawal" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Withdrawal"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Retrait"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

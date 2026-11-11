@@ -68,7 +68,7 @@ a few minutes.
 | `BookViewModel.kt` | One `DutivaCore.preview()` for the app's life, closed in `onCleared`. Every core call runs on `Dispatchers.IO`. Exposes `BookState` (totals, accounts, entries per account, an error string) as a `StateFlow`. |
 | `MainActivity.kt` | `SwipeDismissableNavHost` with two screens. |
 | `Money.kt` | Money formatting from the core's exact text, the same rules as `dutiva_l10n`: never a bare `$` (`CA$1,234.50`, `1 234,50 $ CA`). |
-| `res/values`, `res/values-fr` | Every string in English and French. |
+| (no `res/`) | Every string comes from `packages/dutiva_l10n/native/android/invest`, generated from the shared catalogue by `tool/gen_strings.dart` and added as a resource directory in `app/build.gradle.kts` ([Internationalization](Internationalization.md#native-clients)). |
 
 **Home** shows cash per currency (with the projected figure when entries
 are pending), each account as a card, a note that this is the preview
@@ -82,8 +82,9 @@ book, and the core's version.
   back;
 - the five most recent synced entries.
 
-`Overdraft` and `AlreadySent` get their own message; any other failure
-gets a generic one.
+`Overdraft` and `AlreadySent` get their own message, in the phone app's
+words; any other failure gets a generic one. The account count is a
+plural (`R.plurals.accounts_count`).
 
 `MoneyTest.kt` mirrors `dutiva_l10n`'s format tests: Canadian dollars in
 both languages never bare, US dollars and other currencies, and exact
@@ -120,5 +121,3 @@ Point `DUTIVA_LIB_DIR` at wherever Cargo put `libdutiva_uniffi`: when
 - **Sign-in and sync through the paired phone** (the Wear Data Layer),
   falling back to a direct sync, both on the same core protocol.
 - **Tiles and complications** for a glance at the balance.
-- **Strings** generated from the shared catalogue, as the tokens already
-  are ([Internationalization](Internationalization.md)).

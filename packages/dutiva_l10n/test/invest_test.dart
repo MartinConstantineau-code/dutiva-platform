@@ -1,6 +1,5 @@
 import 'dart:io';
 
-import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/invest.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -76,6 +75,28 @@ void main() {
       expect(bannedIn(en, french: false), isEmpty, reason: en);
       expect(bannedIn(fr, french: true), isEmpty, reason: fr);
     }
+  });
+
+  test('the native ledger strings pass the same checks', () {
+    final pairs = msgPairsIn(File('lib/src/invest/ledger.dart').readAsStringSync());
+    expect(pairs, hasLength(14));
+    for (final (en, fr) in pairs) {
+      expect(placeholders(fr), placeholders(en), reason: en);
+      expect(bannedIn(en, french: false), isEmpty, reason: en);
+      expect(bannedIn(fr, french: true), isEmpty, reason: fr);
+    }
+  });
+
+  test('a count reads in the singular where each language wants it', () {
+    String accounts(int n, {required bool french}) => plural(
+      n,
+      InvestLedger.accountsOne,
+      InvestLedger.accounts,
+    ).forLanguage(french ? 'fr' : 'en').replaceAll('{count}', '$n');
+    expect(accounts(1, french: false), '1 account');
+    expect(accounts(0, french: false), '0 accounts');
+    expect(accounts(0, french: true), '0 compte');
+    expect(accounts(2, french: true), '2 comptes');
   });
 
   test('the vocabulary catches the words it is meant to catch', () {

@@ -1,6 +1,6 @@
 // swift-tools-version: 6.2
 // The UniFFI-generated Swift, compiled and run against the core, the same
-// calls a watchOS or visionOS client makes. `./run.sh` stages the
+// calls a watchOS or visionOS client makes; and the generated design tokens. `./run.sh` stages the
 // generated sources and runs `swift test`; it works on Linux and macOS.
 
 import Foundation
@@ -25,5 +25,11 @@ let package = Package(
             ]
         ),
         .testTarget(name: "DutivaCoreTests", dependencies: ["DutivaCore"]),
+        // The generated design tokens (packages/dutiva_design/native/swift),
+        // one module per product, as each product's watch app compiles only
+        // its own. Plain Swift: no core, no SwiftUI needed.
+        .target(name: "DutivaDesign", path: "Sources/DutivaDesign"),
+        .target(name: "WellnessDesign", path: "Sources/WellnessDesign"),
+        .testTarget(name: "DesignTokenTests", dependencies: ["DutivaDesign", "WellnessDesign"]),
     ]
 )

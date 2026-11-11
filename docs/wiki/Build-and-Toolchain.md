@@ -51,6 +51,7 @@ cd packages/dutiva_design && flutter test
 cd packages/dutiva_l10n && flutter test
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
+dart run tool/gen_strings.dart --check
 
 # The Flutter app
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true             # no server needed
@@ -121,4 +122,5 @@ as the change that needs it:
 |---|---|---|
 | `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` |
 | `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
-| `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
+| `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/`, `native/swift/`, `native/wellness/swift/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
+| `packages/dutiva_l10n/native/android/invest/`, `native/apple/invest/Localizable.xcstrings` | `packages/dutiva_l10n/lib` (the entries named in `tool/gen_strings.dart`) | `dart run tool/gen_strings.dart` ([Internationalization](Internationalization.md#native-clients)) |

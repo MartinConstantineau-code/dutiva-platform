@@ -20,6 +20,8 @@ pubspec_overrides.yaml
 .swiftpm/
 /bindings/uniffi/swift-check/Sources/DutivaCore/
 /bindings/uniffi/swift-check/Sources/DutivaCoreFFI/include/DutivaCoreFFI.h
+/bindings/uniffi/swift-check/Sources/DutivaDesign/
+/bindings/uniffi/swift-check/Sources/WellnessDesign/
 
 # Secrets and local env — never committed
 .env

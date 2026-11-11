@@ -9,7 +9,9 @@
 /// the community, Mira's practices) move over with their screens.
 library;
 
-import 'dutiva_l10n.dart';
+import 'src/msg.dart';
+
+export 'src/msg.dart';
 
 part 'src/wellness/common.dart';
 part 'src/wellness/memories.dart';

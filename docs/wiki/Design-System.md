@@ -9,19 +9,35 @@ Each product's tokens live in one file in `packages/dutiva_design/tokens/`
 (ADR-0001, section 6). `tool/gen_tokens.dart` writes each client's
 constants from it:
 
-| Source | Flutter | Compose (Wear OS now, Android XR later) |
-|---|---|---|
-| `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` |
-| `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it |
+| Source | Flutter | Compose (Wear OS now, Android XR later) | Swift (watchOS, visionOS) |
+|---|---|---|---|
+| `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
+| `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
 
 ```bash
 dart run tool/gen_tokens.dart           # after editing a token file
 dart run tool/gen_tokens.dart --check   # fails if a generated file is stale
 ```
 
-Never edit a generated file. Swift output will be added when the first
-Swift client (watchOS, visionOS) exists, so it can be compiled where it
-is used.
+Never edit a generated file.
+
+**The Swift output** is plain Swift, so it compiles on Linux as well as
+on Apple platforms:
+
+- `DutivaColor` (`WellnessColor`) holds one colour as `0xAARRGGBB` in
+  sRGB, with `red`, `green`, `blue` and `alpha` as fractions. Where
+  SwiftUI exists, `.color` gives the SwiftUI `Color`.
+- `DutivaTokens.dark` and `.light` are `DutivaColors`, one property per
+  semantic name; Invest's has `status(_:)`, the same mapping as Dart and
+  Kotlin.
+- `DutivaTokens.Radius`, `Size`, `Space` and `Layout` hold points as
+  `Double`, `Font` the family names, and `Motion` each duration as a
+  Swift `Duration`.
+
+The Swift check (`bindings/uniffi/swift-check`, the `DesignTokenTests`
+suite) compares every colour in both themes and the scales against the
+JSON, on Linux with Swift 6.4.2. No Apple app uses the Swift output yet,
+and it has not been built with Xcode.
 
 The rest of this page is Invest's: its `docs/BRAND.md` is the spec and
 its `src/styles/tokens.css` the web implementation. The brand calls the

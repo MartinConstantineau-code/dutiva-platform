@@ -9,23 +9,25 @@ core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase clien
 core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for every target
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
-packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter and
-                             Kotlin; the two designed themes
+packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
+                             Kotlin and Swift; the two designed themes
 packages/dutiva_l10n/        Every user-facing string as an en/fr pair; money and date
-                             formats; Invest's and Wellness's ported catalogues (invest.dart, wellness.dart)
+                             formats; Invest's and Wellness's ported catalogues (invest.dart, wellness.dart);
+                             native/ (generated Android and Apple string resources)
 apps/invest/                 Dutiva Invest — Flutter (iOS, Android, Googlebook OS, Linux)
 apps/invest-wear/            Dutiva Invest for Wear OS — Kotlin + Compose over UniFFI (:app),
                              and the Kotlin bindings run on the JVM (:core-check)
 apps/wellness/               Dutiva Wellness — Flutter (iOS, Android, Googlebook OS, Linux): its own account and vault
 bindings/uniffi/             UniFFI adapter for native clients (watchOS, visionOS, Wear OS,
                              Android XR): src/ (Rust), kotlin/ and swift/ (generated),
-                             swift-check/ (the Swift bindings run under Swift Testing),
+                             swift-check/ (the Swift bindings and design tokens run under Swift Testing),
                              bindgen/ (the host-only generator)
 docs/adr/                    Architecture decision records
 docs/specs/                  Specs and their schema drafts (memory-record.md)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: check_docs.dart (wiki and parity drift guard),
-                             gen_tokens.dart (design tokens for every client)
+                             gen_tokens.dart (design tokens for every client),
+                             gen_strings.dart (en/fr string resources for native clients)
 ```
 
 Backends stay in the product repos (`dutiva-canada/invest`,
@@ -94,6 +96,7 @@ flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva
 cd apps/invest && flutter test                         # app tests (and apps/wellness)
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
+dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all   # after changing rust/src/api
 

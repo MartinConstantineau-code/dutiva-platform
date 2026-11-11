@@ -38,6 +38,8 @@ android {
             kotlin.directories += "../../../bindings/uniffi/kotlin"
             // The design tokens, generated from packages/dutiva_design/tokens.
             kotlin.directories += "../../../packages/dutiva_design/native/kotlin"
+            // The strings, generated from packages/dutiva_l10n by tool/gen_strings.dart.
+            res.directories += "../../../packages/dutiva_l10n/native/android/invest"
             jniLibs.directories += layout.buildDirectory.dir("rustJniLibs").get().asFile.path
         }
     }

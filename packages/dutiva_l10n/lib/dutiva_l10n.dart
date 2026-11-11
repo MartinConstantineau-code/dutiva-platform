@@ -10,31 +10,15 @@ library;
 
 import 'package:flutter/widgets.dart';
 
+import 'src/msg.dart';
+
 export 'src/format.dart';
+export 'src/msg.dart';
 
-/// One string in both languages.
-@immutable
-class Msg {
-  const Msg(this.en, this.fr);
-  final String en;
-  final String fr;
-
-  String of(Locale locale) => locale.languageCode == 'fr' ? fr : en;
-
-  @override
-  bool operator ==(Object other) => other is Msg && other.en == en && other.fr == fr;
-
-  @override
-  int get hashCode => Object.hash(en, fr);
-
-  @override
-  String toString() => 'Msg($en | $fr)';
+/// A [Msg] read in a Flutter locale.
+extension MsgLocale on Msg {
+  String of(Locale locale) => forLanguage(locale.languageCode);
 }
-
-/// Count-dependent copy: English is singular only at 1, French below 2
-/// ("0 règle", "1 règle", "2 règles"). Fill `{n}` with [Translate.tf].
-Msg plural(num n, Msg one, Msg other) =>
-    Msg(n == 1 ? one.en : other.en, n.abs() < 2 ? one.fr : other.fr);
 
 /// The languages every Dutiva app ships.
 const supportedLocales = [Locale('en', 'CA'), Locale('fr', 'CA')];

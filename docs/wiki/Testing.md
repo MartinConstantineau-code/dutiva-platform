@@ -13,12 +13,14 @@ languages that use them.
 | Invest app | 35 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | Wellness app | 16 Flutter tests (`apps/wellness/test`) | Its own `FakeCore`: sign-in and memories, no ledger |
 | `dutiva_design` | 21 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`) | Both products' generated tokens, and Invest's theme |
-| `dutiva_l10n` | 21 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/format_test.dart`) | Both ported catalogues and the formatters |
+| `dutiva_l10n` | 23 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/format_test.dart`) | Both ported catalogues, Invest's native ledger strings, and the formatters |
 | Kotlin bindings | 7 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
 | Swift bindings | 7 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |
+| Swift tokens | 6 Swift Testing tests (`swift-check`, `DesignTokenTests`) | Both products' generated Swift tokens against their JSON |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |
 | Generated tokens | `tool/gen_tokens.dart --check` | The token source and its outputs |
+| Generated strings | `tool/gen_strings.dart --check` | The catalogue and the native string resources; each entry's placeholders match its declared arguments in both languages |
 
 ## The core
 
@@ -207,4 +209,5 @@ dart format --set-exit-if-changed lib test   # per app or package; width 100
 flutter analyze && flutter test              # per app or package
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
+dart run tool/gen_strings.dart --check
 ```
