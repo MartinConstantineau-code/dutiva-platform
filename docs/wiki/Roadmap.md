@@ -22,6 +22,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | Item 8: [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md), accepted. One account per product, no server-side link between products, and memory crosses only as a member-carried copy through the share sheet; Wellness is never joined with Dutiva Web. Its binding rules are in this repo's `AGENTS.md`. |
 | 2026-11-10 | Item 3: [the memory record spec](../specs/memory-record.md), with draft schemas for Invest and Wellness (table, invariants, RLS, consent functions, the context view, backfill and mirror triggers) and the device's store. The device draft is checked with SQLite; the Postgres drafts are not run. |
 | 2026-11-10 | Item 4 for Invest: the design tokens in one JSON source generating Dart and Kotlin, with the brand's contrast floor tested; Invest's shared catalogue (common, statuses, error codes, vocabulary) and money rules ported into `dutiva_l10n`. The app now shows CA$ amounts, the standing disclaimer, the web's sign-in copy, "portfolio" for "book", near-square corners and the fixed status colours. |
+| 2026-11-10 | The Invest web app takes the native shapes (D37): the four radius tokens in its `tokens.css`, and every button, field, panel and sheet moved onto them. |
 
 ## In progress
 
@@ -61,9 +62,6 @@ section records the measurements. This page says where each one stands.
 - **Native-only French is self-authored** and needs review before
   release; ported strings carry the web's authored French
   ([Internationalization](Internationalization.md)).
-- **The Invest web app still draws near-square corners.** `BRAND.md`
-  now gives every surface the rounded scale (D37, 2026-11-10); the
-  web's `tokens.css` and components have yet to follow.
 - **The brand's fonts are not bundled.** Inter and JetBrains Mono (both
   OFL) need their `.ttf` files in `dutiva_design`; until then the
   platform's fonts stand in.

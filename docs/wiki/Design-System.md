@@ -52,7 +52,9 @@ From Invest's `BRAND.md`, and enforced where a test can:
   dialogs and sheets 28 px. This is the founder's decision (2026-11-10),
   for the native apps and the web alike. Invest's `BRAND.md` records it
   as decision D37 in `EXPERIENCE.md`, with the same radius scale, and it
-  replaces the old near-square rule. The web's CSS has yet to follow.
+  replaces the old near-square rule. The web follows it through the
+  same four tokens in its `tokens.css` (`rounded-field`, `-panel`,
+  `-sheet`, `-pill`).
 - **Motion is functional:** short, and the platform's own page
   transitions (predictive back on Android, Cupertino on iOS).
 - **Icons** come from `lucide_icons_flutter` only. No emoji anywhere.
