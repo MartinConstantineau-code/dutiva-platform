@@ -52,7 +52,7 @@
     "pill": 999
   },
   "font": {
-    "$comment": "Inter for chrome and prose, JetBrains Mono for every data value (both OFL). Until the font files are bundled, the platform's fonts stand in.",
+    "$comment": "The web's faces: Inter for chrome and prose, JetBrains Mono for data values. Native clients use the platform's own font instead, with tabular figures for money (decided 2026-11-11); these names are for the web.",
     "text": "Inter",
     "data": "JetBrains Mono"
   },

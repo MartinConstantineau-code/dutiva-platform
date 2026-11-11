@@ -1,5 +1,7 @@
 import 'package:dutiva_design/wellness.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'tokens_test.dart' show contrast;
@@ -102,7 +104,8 @@ void main() {
     final dialog = theme.dialogTheme.shape! as RoundedRectangleBorder;
     expect(dialog.borderRadius, BorderRadius.circular(WellnessRadii.sheet));
     expect(theme.filledButtonTheme.style!.shape!.resolve({}), const StadiumBorder());
-    expect(theme.textTheme.headlineLarge!.fontFamily, WellnessFonts.display);
+    expect(theme.textTheme.headlineLarge!.fontFamily, wellnessDisplayFamily);
+    expect(wellnessDisplayFamily, endsWith(WellnessFonts.display));
     expect(theme.textTheme.headlineLarge!.fontFamilyFallback, contains('serif'));
     expect(theme.textTheme.bodyMedium!.fontSize, WellnessTypeScale.body);
   });
@@ -121,5 +124,16 @@ void main() {
       ),
     );
     expect(WellnessTokens.of(context), WellnessTokens.light);
+  });
+
+  test('Newsreader and its licence travel in the package', () async {
+    TestWidgetsFlutterBinding.ensureInitialized();
+    final font = await rootBundle.load('packages/dutiva_design/fonts/Newsreader.ttf');
+    expect(font.lengthInBytes, greaterThan(100000));
+    await (FontLoader(wellnessDisplayFamily)..addFont(Future.value(font))).load();
+    registerWellnessFontLicenses();
+    final licences = await LicenseRegistry.licenses.toList();
+    final ofl = licences.where((l) => l.packages.contains('Newsreader')).single;
+    expect(ofl.paragraphs.map((p) => p.text).join(' '), contains('SIL Open Font License'));
   });
 }

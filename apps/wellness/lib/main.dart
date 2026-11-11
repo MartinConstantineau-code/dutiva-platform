@@ -40,6 +40,7 @@ const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  registerWellnessFontLicenses();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   await RustLib.init();
   final store = SharedPreferencesAsync();

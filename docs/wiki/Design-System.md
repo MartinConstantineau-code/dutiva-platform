@@ -94,7 +94,7 @@ first. The tokens set the look; the platform sets the behaviour.
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
 | Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
-| Type | The platform's own fonts | Done for now: Inter and JetBrains Mono are not bundled, so system fonts show |
+| Type | The platform's own fonts | Done: chrome, prose and money use the system font (money with tabular figures); Wellness's titles use the bundled Newsreader |
 
 ## Colour tokens
 
@@ -156,10 +156,11 @@ failure.
 | `TypeScale.heroSmall` | 28 | A secondary hero figure (cash across accounts) |
 | `TypeScale.hero` | 32 | The hero figure (an account's balance) |
 
-The brand names two faces: **Inter** (`Fonts.text`) for chrome and
-prose, and **JetBrains Mono** (`Fonts.data`) for data values. **Neither
-is bundled**, so the apps use the platform's own font, which is also the
-native choice ([Roadmap](Roadmap.md)). Data values go through
+The web uses two faces: **Inter** (`Fonts.text`) for chrome and prose,
+and **JetBrains Mono** (`Fonts.data`) for data values. The native apps
+use **the platform's own font** instead (SF Pro, Roboto), as AGENTS.md
+asks: the founder's decision, 2026-11-11. Neither face is bundled, and
+the token names stay for the web. Data values go through
 `dataStyle(size:, color:, weight:)`: the system font with tabular
 figures, so columns of money line up. It does not fall back to the
 system monospace, which on Android reads as typewriter text (seen on the
@@ -242,8 +243,14 @@ moss in dark. Its colour roles are its own, not Invest's:
 - **No status colours.** Soft counts only: nothing is scored or flagged.
 - **Rounder than Invest,** as the web already is: fields 16, cards 24,
   the largest surfaces 32, buttons and chips pills.
-- **Two faces:** Inter for chrome and prose, Newsreader for page and card
-  titles (`WellnessFonts.display`); neither bundled yet.
+- **Two faces:** the platform's own font for chrome and prose (the web
+  uses Inter, not bundled), and **Newsreader** for page and card titles,
+  bundled in `dutiva_design` (`fonts/Newsreader.ttf`, OFL, from
+  github.com/google/fonts). It is one variable file: `wellnessDisplay`
+  sets its weight (500) and its optical size from the type size, through
+  `wellnessDisplayFamily`; the platform's serif covers what it cannot
+  draw. `registerWellnessFontLicenses()` puts its licence on the app's
+  licence page.
 - **Type** runs from 12 (labels) through 15 (body) and 17 (reading) to
   20, 30 and 36 for card, section and page titles.
 - **Motion:** 150 ms for small changes; content settles in over 500 ms.

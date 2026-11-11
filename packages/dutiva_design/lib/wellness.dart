@@ -8,7 +8,9 @@
 library;
 
 import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
+import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 
 import 'dutiva_design.dart' show DutivaTokens, systemBarsFor;
 
@@ -16,20 +18,35 @@ export 'dutiva_design.dart' show systemBarsFor;
 
 part 'src/wellness_tokens.g.dart';
 
-/// Newsreader is not bundled yet; the platform's serif stands in for page
-/// and card titles, so they keep the web's bookish voice.
+/// Newsreader (OFL), bundled in this package as one variable file: page
+/// and card titles keep the web's bookish voice. Its weight and optical
+/// size are axes, set from the style.
+const wellnessDisplayFamily = 'packages/dutiva_design/${WellnessFonts.display}';
+
+/// Where the bundled face cannot draw a character, the platform's serif.
 const wellnessDisplayFallback = ['serif', 'Georgia', 'Noto Serif'];
 
 /// A title in the display face: page titles, card titles, the welcome.
 TextStyle wellnessDisplay({double size = WellnessTypeScale.title, Color? color}) => TextStyle(
-  fontFamily: WellnessFonts.display,
+  fontFamily: wellnessDisplayFamily,
   fontFamilyFallback: wellnessDisplayFallback,
   fontSize: size,
   fontWeight: FontWeight.w500,
+  fontVariations: [
+    const FontVariation('wght', 500),
+    FontVariation('opsz', size.clamp(6, 72).toDouble()),
+  ],
   letterSpacing: -0.2,
   height: 1.2,
   color: color,
 );
+
+/// Adds the bundled fonts' licence to the app's licence page (the OFL
+/// asks that it travel with the font). Call once, at start.
+void registerWellnessFontLicenses() => LicenseRegistry.addLicense(() async* {
+  final text = await rootBundle.loadString('packages/dutiva_design/fonts/Newsreader-OFL.txt');
+  yield LicenseEntryWithLineBreaks(const ['Newsreader'], text);
+});
 
 /// Builds Wellness's [ThemeData] from a token set: calm, warm and round.
 ///

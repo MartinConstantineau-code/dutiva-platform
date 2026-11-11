@@ -52,7 +52,7 @@
     "pill": 999
   },
   "font": {
-    "$comment": "Inter for chrome and prose, Newsreader for page and card titles (both OFL). Until the font files are bundled, the platform's fonts stand in.",
+    "$comment": "Newsreader (OFL) for page and card titles, bundled in dutiva_design. Chrome and prose use the platform's own font (decided 2026-11-11); Inter is the web's.",
     "text": "Inter",
     "display": "Newsreader"
   },
