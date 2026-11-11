@@ -19,6 +19,7 @@
 
 use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
+use serde_json::{Value, json};
 use time::format_description::well_known::Rfc3339;
 use time::{Duration, OffsetDateTime};
 use uuid::Uuid;
@@ -65,6 +66,53 @@ pub struct GentleChecks {
     /// FG7: it names a diagnosis or a medicine, which belongs in the
     /// member's record with its own sharing switch.
     pub names_label: bool,
+    /// FG3: a move that needs a good day to start (an hour, a workout, the
+    /// whole house); a low-battery version could help.
+    pub needs_full_day: bool,
+}
+
+/// FG3's big moves (`_shared/guide.ts`, `BIG_MOVE_RE`), whole words.
+const BIG_MOVES: &[&str] = &[
+    "an hour",
+    "hours",
+    "all day",
+    "the whole day",
+    "the whole house",
+    "gym",
+    "workout",
+    "deep clean",
+    "clean the house",
+    "clean the apartment",
+    "une heure",
+    "des heures",
+    "toute la journée",
+    "salle de sport",
+    "grand ménage",
+];
+
+/// FG3: a move that names a big effort: one of [`BIG_MOVES`], "run 5…",
+/// or two digits or more of minutes, kilometres or miles.
+#[must_use]
+pub fn needs_full_day(body: &str, kind: &str) -> bool {
+    if kind != "move" {
+        return false;
+    }
+    if BIG_MOVES.iter().any(|m| find_word(body, m, 0).is_some()) {
+        return true;
+    }
+    let lower = body.to_lowercase();
+    let words: Vec<&str> = lower.split_whitespace().collect();
+    words.windows(2).any(|w| {
+        let n = w[0].trim_matches(|c: char| !c.is_ascii_digit());
+        let digits = n.len() >= 2 && n.chars().all(|c| c.is_ascii_digit()) && w[0].starts_with(n);
+        let unit = w[1].trim_matches(|c: char| !c.is_alphanumeric());
+        (digits && ["min", "mins", "minute", "minutes", "km", "miles"].contains(&unit))
+            || (w[0] == "run" && w[1].starts_with(|c: char| c.is_ascii_digit()))
+    }) || words.iter().any(|w| {
+        // "30min", "10km"
+        let d: String = w.chars().take_while(char::is_ascii_digit).collect();
+        d.len() >= 2 && ["min", "mins", "km"].contains(&&w[d.len()..])
+    })
 }
 
 /// Grading words and their kinder wording, in order (`_shared/guide.ts`).
@@ -219,6 +267,7 @@ pub fn gentle_checks(body: &str, kind: &str) -> GentleChecks {
         too_long: kind != "note" && kind != "letter" && body.split_whitespace().count() > 20,
         kinder: kinder_rewrite(body),
         names_label: names_label(body),
+        needs_full_day: needs_full_day(body, kind),
     }
 }
 
@@ -268,7 +317,48 @@ pub struct GuideLine {
     pub link_ref: Option<String>,
     /// For a move in s5: the sign it answers (a live sign only).
     pub pair_id: Option<String>,
+    /// "In my provider notes" (s9, s5 and s8 lines only).
+    pub provider_include: bool,
 }
+
+/// Sections whose lines can go into the provider notes, in their order.
+pub const PROVIDER_SECTIONS: [&str; 3] = ["s9", "s5", "s8"];
+
+/// One earlier version of the guide.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct GuideVersion {
+    /// Its id.
+    pub id: String,
+    /// When it was kept (RFC 3339).
+    pub created_at: String,
+    /// `restore` for a version made by bringing one back; else none.
+    pub reason: Option<String>,
+    /// How many lines it holds.
+    pub line_count: u32,
+}
+
+/// What the provider notes are made of, for the last `days` days: the
+/// member's own words and counts, never an interpretation.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ProviderNote {
+    /// The window, in days, counting today.
+    pub days: u32,
+    /// Check-ins in the window.
+    pub checkins: u32,
+    /// Mood and energy averages in tenths (34 = 3.4), if any.
+    pub mood_avg_tenths: Option<u32>,
+    /// Energy average in tenths.
+    pub energy_avg_tenths: Option<u32>,
+    /// The guide lines ticked for the notes, verbatim, s9 then s5 then s8.
+    pub guide_lines: Vec<String>,
+    /// Check-in notes in the window, oldest first: (day, note).
+    pub notes: Vec<(String, String)>,
+    /// Each live habit with the days it was kept in the window.
+    pub habits: Vec<(String, u32)>,
+}
+
+/// A check-in as the provider notes read it: day, mood, energy, note.
+type NoteRow = (String, Option<u8>, Option<u8>, Option<String>);
 
 /// What a line can link to.
 pub const LINK_TYPES: [&str; 6] = ["habit", "practice", "exercise", "path", "read", "record"];
@@ -389,6 +479,8 @@ pub struct GuideLinePush {
     pub link_ref: Option<String>,
     /// The sign it answers, if any.
     pub pair_id: Option<String>,
+    /// In the provider notes.
+    pub provider_include: bool,
 }
 
 /// One row of the server's `portal_guide_lines`, as read.
@@ -423,6 +515,9 @@ pub struct ServerGuideLine {
     /// The sign it answers, if any.
     #[serde(default)]
     pub pair_id: Option<String>,
+    /// In the provider notes.
+    #[serde(default)]
+    pub provider_include: bool,
 }
 
 /// One row of the server's `portal_guide_sections`, as read.
@@ -457,7 +552,8 @@ impl Store {
             .join(" ");
         let mut stmt = self.conn.prepare(&format!(
             "SELECT id, section, kind, body, mode, source, affirmed_at < ?1,
-                    revision > sent AND error IS NULL, link_type, link_ref, pair_id
+                    revision > sent AND error IS NULL, link_type, link_ref, pair_id,
+                    provider_include
              FROM guide_lines WHERE archived_at IS NULL
              ORDER BY CASE section {order} END, sort_order, created_at, id"
         ))?;
@@ -475,6 +571,7 @@ impl Store {
                     link_type: r.get(8)?,
                     link_ref: r.get(9)?,
                     pair_id: r.get(10)?,
+                    provider_include: r.get(11)?,
                 })
             })?
             .collect::<std::result::Result<Vec<GuideLine>, _>>()?;
@@ -578,7 +675,7 @@ impl Store {
             .prepare(
                 "SELECT revision, id, section, kind, body, mode, sort_order, source,
                         affirmed_at, created_at, updated_at, archived_at,
-                        link_type, link_ref, pair_id
+                        link_type, link_ref, pair_id, provider_include
                  FROM guide_lines WHERE revision > sent AND error IS NULL
                  ORDER BY created_at, id",
             )?
@@ -600,6 +697,7 @@ impl Store {
                         link_type: r.get(12)?,
                         link_ref: r.get(13)?,
                         pair_id: r.get(14)?,
+                        provider_include: r.get(15)?,
                     },
                 })
             })?
@@ -642,6 +740,100 @@ impl Store {
         Ok(())
     }
 
+    /// The live lines as the server's rows, for a version.
+    fn snapshot(&self) -> Result<Value> {
+        let rows: Vec<Value> = self
+            .conn
+            .prepare(
+                "SELECT id, section, kind, body, mode, sort_order, source, affirmed_at,
+                        created_at, updated_at, link_type, link_ref, pair_id, provider_include
+                 FROM guide_lines WHERE archived_at IS NULL ORDER BY section, sort_order",
+            )?
+            .query_map([], |r| {
+                Ok(json!({
+                    "id": r.get::<_, String>(0)?, "section": r.get::<_, String>(1)?,
+                    "kind": r.get::<_, String>(2)?, "body": r.get::<_, String>(3)?,
+                    "mode": r.get::<_, Option<String>>(4)?, "sort_order": r.get::<_, i64>(5)?,
+                    "source": r.get::<_, String>(6)?, "affirmed_at": r.get::<_, String>(7)?,
+                    "created_at": r.get::<_, String>(8)?, "updated_at": r.get::<_, String>(9)?,
+                    "link_type": r.get::<_, Option<String>>(10)?,
+                    "link_ref": r.get::<_, Option<String>>(11)?,
+                    "pair_id": r.get::<_, Option<String>>(12)?,
+                    "provider_include": r.get::<_, bool>(13)?,
+                    "archived_at": null,
+                }))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        Ok(Value::Array(rows))
+    }
+
+    /// A version's lines come back (queued to send); the others archive.
+    fn restore(&self, rows: &[ServerGuideLine]) -> Result<()> {
+        let at = stamp(now());
+        let tx = self.conn.unchecked_transaction()?;
+        let keep: Vec<&str> = rows.iter().map(|r| r.id.as_str()).collect();
+        let live: Vec<String> = tx
+            .prepare("SELECT id FROM guide_lines WHERE archived_at IS NULL")?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<_, _>>()?;
+        for id in live.iter().filter(|id| !keep.contains(&id.as_str())) {
+            tx.execute(
+                "UPDATE guide_lines SET archived_at = ?2, updated_at = ?2,
+                   revision = revision + 1, error = NULL WHERE id = ?1",
+                params![id, at],
+            )?;
+        }
+        for l in rows {
+            let ok = SECTIONS.contains(&l.section.as_str())
+                && section_kinds(&l.section).contains(&l.kind.as_str())
+                && !l.body.trim().is_empty()
+                && ["member", "mira_proposed"].contains(&l.source.as_str())
+                && !(l.section == HARD_DAY && l.source == "mira_proposed");
+            if !ok {
+                continue;
+            }
+            let (lt, lr) = if valid_link(l.link_type.as_deref(), l.link_ref.as_deref()) {
+                (l.link_type.as_deref(), l.link_ref.as_deref())
+            } else {
+                (None, None)
+            };
+            tx.execute(
+                "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
+                   affirmed_at, created_at, updated_at, link_type, link_ref, pair_id,
+                   provider_include, revision)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, 1)
+                 ON CONFLICT (id) DO UPDATE SET section = excluded.section,
+                   kind = excluded.kind, body = excluded.body, mode = excluded.mode,
+                   sort_order = excluded.sort_order, link_type = excluded.link_type,
+                   link_ref = excluded.link_ref, pair_id = excluded.pair_id,
+                   provider_include = excluded.provider_include, archived_at = NULL,
+                   updated_at = ?10, revision = revision + 1, error = NULL",
+                params![
+                    l.id,
+                    l.section,
+                    l.kind,
+                    l.body,
+                    l.mode
+                        .as_deref()
+                        .filter(|m| valid_mode(m) && l.section == DAY_MODES),
+                    l.sort_order,
+                    l.source,
+                    l.affirmed_at,
+                    l.created_at,
+                    at,
+                    lt,
+                    lr,
+                    l.pair_id
+                        .as_deref()
+                        .filter(|_| l.section == PAIRS && l.kind == "move"),
+                    l.provider_include && PROVIDER_SECTIONS.contains(&l.section.as_str()),
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
     /// The server's guide replaces the device's, except what the device
     /// holds. A sent line the server no longer has is gone (archived
     /// elsewhere), and so is an archived line the server confirmed.
@@ -675,10 +867,12 @@ impl Store {
                 .pair_id
                 .as_deref()
                 .filter(|_| l.section == PAIRS && l.kind == "move");
+            let provider = l.provider_include && PROVIDER_SECTIONS.contains(&l.section.as_str());
             tx.execute(
                 "INSERT INTO guide_lines (id, section, kind, body, mode, sort_order, source,
-                   affirmed_at, created_at, updated_at, link_type, link_ref, pair_id)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)
+                   affirmed_at, created_at, updated_at, link_type, link_ref, pair_id,
+                   provider_include)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14)
                  ON CONFLICT (id) DO NOTHING",
                 params![
                     l.id,
@@ -693,7 +887,8 @@ impl Store {
                     l.updated_at,
                     link_type,
                     link_ref,
-                    pair
+                    pair,
+                    provider
                 ],
             )?;
         }
@@ -839,6 +1034,181 @@ impl Core {
         db.change_line(id, "pair_id = ?3", &[&sign_id])
     }
 
+    /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] for a line elsewhere, or gone.
+    pub fn set_guide_line_provider(&self, id: &str, include: bool) -> Result<()> {
+        self.guide_product()?;
+        let db = self.db();
+        let (section, _, _) = db.live_line(id)?;
+        if !PROVIDER_SECTIONS.contains(&section.as_str()) {
+            return Err(CoreError::InvalidGuide);
+        }
+        db.change_line(id, "provider_include = ?3", &[&include])
+    }
+
+    /// What the provider notes hold for the `days` days ending `today`
+    /// (1 to 365): check-ins and their averages, the member's notes
+    /// verbatim, each habit's days kept, and the guide lines they ticked.
+    /// Journal entries never go in (another consent).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] for a malformed day or window; any store
+    /// failure.
+    pub fn provider_note(&self, today: &str, days: u32) -> Result<ProviderNote> {
+        let end = time::Date::parse(
+            today,
+            time::macros::format_description!("[year]-[month]-[day]"),
+        )
+        .map_err(|_| CoreError::InvalidGuide)?;
+        if !(1..=365).contains(&days) {
+            return Err(CoreError::InvalidGuide);
+        }
+        let start = (end - Duration::days(i64::from(days) - 1)).to_string();
+        let db = self.db();
+        let rows: Vec<NoteRow> = db
+            .conn
+            .prepare(
+                "SELECT day, mood, energy, note FROM checkins
+                 WHERE day >= ?1 AND day <= ?2 ORDER BY day",
+            )?
+            .query_map(params![start, today], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        let habits: Vec<(String, u32)> = db
+            .conn
+            .prepare(
+                "SELECT h.name, (SELECT count(*) FROM habit_logs l WHERE l.habit_id = h.id
+                   AND l.done = 1 AND l.day >= ?1 AND l.day <= ?2)
+                 FROM habits h WHERE h.archived_at IS NULL ORDER BY h.sort_order, h.created_at",
+            )?
+            .query_map(params![start, today], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<_, _>>()?;
+        let mut guide_lines = Vec::new();
+        for section in PROVIDER_SECTIONS {
+            let lines: Vec<String> = db
+                .conn
+                .prepare(
+                    "SELECT body FROM guide_lines WHERE section = ?1 AND provider_include = 1
+                       AND archived_at IS NULL ORDER BY sort_order, created_at",
+                )?
+                .query_map([section], |r| r.get(0))?
+                .collect::<std::result::Result<_, _>>()?;
+            guide_lines.extend(lines);
+        }
+        drop(db);
+        let tenths = |v: Vec<u8>| -> Option<u32> {
+            if v.is_empty() {
+                return None;
+            }
+            let sum: u32 = v.iter().map(|&x| u32::from(x)).sum();
+            let n = u32::try_from(v.len()).unwrap_or(u32::MAX);
+            Some((sum * 20 + n) / (2 * n))
+        };
+        Ok(ProviderNote {
+            days,
+            checkins: u32::try_from(rows.len()).unwrap_or(u32::MAX),
+            mood_avg_tenths: tenths(rows.iter().filter_map(|r| r.1).collect()),
+            energy_avg_tenths: tenths(rows.iter().filter_map(|r| r.2).collect()),
+            guide_lines,
+            notes: rows
+                .iter()
+                .filter_map(|r| {
+                    r.3.clone()
+                        .filter(|n| !n.trim().is_empty())
+                        .map(|n| (r.0.clone(), n))
+                })
+                .collect(),
+            habits,
+        })
+    }
+
+    /// Keeps a version of the guide as it is now (the device's live lines),
+    /// on the server, as the web does once per editing session.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn save_guide_version(&self) -> Result<()> {
+        self.guide_product()?;
+        let snapshot = self.db().snapshot()?;
+        self.online_call(|t| {
+            self.remote.insert_member_row(
+                t,
+                "portal_guide_versions",
+                &json!({ "snapshot": snapshot, "reason": null }),
+            )
+        })
+    }
+
+    /// The guide's earlier versions, newest first (at most 50).
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn guide_versions(&self) -> Result<Vec<GuideVersion>> {
+        self.guide_product()?;
+        let v = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                "/rest/v1/portal_guide_versions?select=id,snapshot,reason,created_at\
+                 &order=created_at.desc&limit=50",
+            )
+        })?;
+        Ok(v.as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|r| {
+                Some(GuideVersion {
+                    id: r["id"].as_str()?.to_owned(),
+                    created_at: r["created_at"].as_str().unwrap_or_default().to_owned(),
+                    reason: r["reason"].as_str().map(str::to_owned),
+                    line_count: r["snapshot"]
+                        .as_array()
+                        .map_or(0, |a| u32::try_from(a.len()).unwrap_or(u32::MAX)),
+                })
+            })
+            .collect())
+    }
+
+    /// Brings an earlier version back: its lines return, the others are
+    /// archived, all on the device's queue; then the result is kept as a
+    /// new version (`restore`), so nothing is lost.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidGuide`] for a version that is not there; the
+    /// online errors.
+    pub fn restore_guide_version(&self, version_id: &str) -> Result<()> {
+        self.guide_product()?;
+        if version_id.is_empty()
+            || !version_id
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-')
+        {
+            return Err(CoreError::InvalidGuide);
+        }
+        let v = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                &format!("/rest/v1/portal_guide_versions?select=snapshot&id=eq.{version_id}"),
+            )
+        })?;
+        let rows: Vec<ServerGuideLine> = v[0]
+            .get("snapshot")
+            .cloned()
+            .and_then(|s| serde_json::from_value(s).ok())
+            .ok_or(CoreError::InvalidGuide)?;
+        self.db().restore(&rows)?;
+        let snapshot = self.db().snapshot()?;
+        self.online_call(|t| {
+            self.remote.insert_member_row(
+                t,
+                "portal_guide_versions",
+                &json!({ "snapshot": snapshot, "reason": "restore" }),
+            )
+        })
+    }
+
     /// Removes a line from the guide (archived, as the web does).
     ///
     /// # Errors
@@ -975,6 +1345,7 @@ mod tests {
             link_type: Some("practice".into()),
             link_ref: Some("breathe".into()),
             pair_id: None,
+            provider_include: false,
         };
         let mut paired = row("m", "s5", "move");
         paired.pair_id = Some("sg".into());
@@ -1008,6 +1379,9 @@ mod tests {
         assert!(gentle_checks(&long, "move").too_long);
         assert!(!gentle_checks(&long, "note").too_long);
         assert_eq!(gentle_checks("ok", "move"), GentleChecks::default());
+        assert!(needs_full_day("An hour at the gym", "move"));
+        assert!(needs_full_day("Walk 30 minutes", "move") && needs_full_day("Run 5k", "move"));
+        assert!(!needs_full_day("Walk 5 minutes", "move") && !needs_full_day("An hour", "note"));
     }
 
     fn store() -> Store {
@@ -1086,6 +1460,7 @@ mod tests {
             link_type: None,
             link_ref: None,
             pair_id: None,
+            provider_include: false,
         };
         db.apply_guide(
             &[

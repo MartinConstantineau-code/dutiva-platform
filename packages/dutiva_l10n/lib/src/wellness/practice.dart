@@ -328,3 +328,77 @@ abstract final class WellnessKnowledge {
     'Impossible de charger les sujets. Réessayez dans un instant.',
   ); // knowledge_error
 }
+
+/// The Knowledge Centre's review desk (portal.ts, knowledge_review_*),
+/// for staff [FR self-authored].
+abstract final class WellnessReview {
+  static const title = Msg('Review desk', 'Bureau de révision'); // knowledge_review_t
+  static const intro = Msg(
+    'Nothing goes live until someone approves it here. Read both languages and check the passages behind each draft.',
+    'Rien n’est mis en ligne sans une approbation ici. Lisez les deux langues et vérifiez les passages derrière chaque ébauche.',
+  ); // knowledge_review_d
+  static const forbidden = Msg('This page is for staff.', 'Cette page est réservée au personnel.'); // knowledge_review_forbidden
+  static const clear = Msg('Nothing is waiting for review.', 'Rien n’attend de révision.'); // knowledge_review_clear
+  static const sourcesTitle = Msg('Sources to approve', 'Sources à approuver'); // knowledge_review_sources_t
+  static const sourcesHint = Msg(
+    'Approving a source lets Mira use this note on her next message, and lets topics cite it.',
+    'Approuver une source permet à Mira d’utiliser cette note dès son prochain message, et aux sujets de la citer.',
+  ); // knowledge_review_sources_d
+  static const topicsTitle = Msg('Topics to publish', 'Sujets à publier'); // knowledge_review_topics_t
+  static const topicsHint = Msg(
+    'Publishing shows a topic to every member, in both languages, and lets Mira use and cite it.',
+    'Publier montre un sujet à tous les membres, dans les deux langues, et permet à Mira de l’utiliser et de le citer.',
+  ); // knowledge_review_topics_d
+  static const liveTitle = Msg('Live now', 'En ligne'); // knowledge_review_live_t
+  static const liveHint = Msg(
+    'Withdrawing takes effect at once and returns the item to draft.',
+    'Le retrait prend effet tout de suite et remet l’élément en ébauche.',
+  ); // knowledge_review_live_d
+  static const flags = Msg('Worth a look', 'À regarder'); // knowledge_review_flags
+  static const sentBack = Msg('Sent back:', 'Renvoyé :'); // knowledge_review_sent_back
+  static const evidence = Msg(
+    'Passages behind this draft',
+    'Passages derrière cette ébauche',
+  ); // knowledge_review_evidence
+  static const noEvidence = Msg(
+    'No passages recorded. Check this against the source.',
+    'Aucun passage enregistré. Vérifiez à partir de la source.',
+  ); // knowledge_review_no_evidence
+  static const line = Msg('Line {n}', 'Ligne {n}'); // knowledge_review_line
+  static const openSource = Msg('Open the source', 'Ouvrir la source'); // knowledge_review_open_source
+  static const noLicense = Msg('No licence listed', 'Aucune licence indiquée'); // knowledge_review_no_license
+  static const published = Msg('Date', 'Date'); // knowledge_review_published
+  static const place = Msg('Place', 'Lieu'); // knowledge_review_place
+  static const strengths = Msg('Strengths', 'Points forts'); // knowledge_review_strengths
+  static const limits = Msg('Limits', 'Limites'); // knowledge_review_limits
+  static const notFor = Msg('Not for', 'À ne pas utiliser pour'); // knowledge_review_not_for
+  static const summary = Msg('Summary', 'Résumé'); // knowledge_review_summary
+  static const body = Msg('Page', 'Page'); // knowledge_review_body
+  static const statusApproved = Msg('approved', 'approuvée'); // knowledge_review_status_approved
+  static const statusWaiting = Msg(
+    'waiting for approval',
+    'en attente d’approbation',
+  ); // knowledge_review_status_waiting
+  static const blocked = Msg(
+    'Approve these sources first: {sources}.',
+    'Approuvez d’abord ces sources : {sources}.',
+  ); // knowledge_review_blocked
+  static const confirmAppraisal = Msg(
+    'I read both languages, checked the passages and reviewed the licence.',
+    'J’ai lu les deux langues, vérifié les passages et examiné la licence.',
+  ); // knowledge_review_confirm_appraisal
+  static const confirmTopic = Msg(
+    'I read both languages, checked the passages and confirmed these licences allow this use.',
+    'J’ai lu les deux langues, vérifié les passages et confirmé que ces licences permettent cet usage.',
+  ); // knowledge_review_confirm_topic
+  static const approve = Msg('Approve', 'Approuver'); // knowledge_review_approve
+  static const publish = Msg('Publish', 'Publier'); // knowledge_review_publish
+  static const back = Msg('Send back', 'Renvoyer'); // knowledge_review_back
+  static const withdraw = Msg('Withdraw', 'Retirer'); // knowledge_review_withdraw
+  static const noteLabel = Msg('What needs to change?', 'Qu’est-ce qui doit changer?'); // knowledge_review_note_label
+  static const send = Msg('Send with note', 'Envoyer avec la note'); // knowledge_review_send
+  static const err = Msg(
+    'That didn’t save. Try again in a moment.',
+    'Ça n’a pas été enregistré. Réessayez dans un instant.',
+  ); // knowledge_review_err
+}

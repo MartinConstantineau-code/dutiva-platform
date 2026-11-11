@@ -144,7 +144,7 @@ impl Supabase {
     }
 
     /// A member-authenticated DELETE.
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "habits"))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
         let mut resp = self
             .agent
@@ -223,7 +223,7 @@ impl Remote for Supabase {
         self.domain
     }
 
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
         let (status, body) =
             self.write(true, path, access_token, fields, Some("return=minimal"))?;
@@ -523,10 +523,80 @@ impl Remote for Supabase {
                 "affirmed_at": l.affirmed_at, "created_at": l.created_at,
                 "updated_at": l.updated_at, "archived_at": l.archived_at,
                 "link_type": l.link_type, "link_ref": l.link_ref, "pair_id": l.pair_id,
+                "provider_include": l.provider_include,
             }),
             Some("resolution=merge-duplicates,return=minimal"),
         )?;
         write_status(status, &body)
+    }
+
+    #[cfg(feature = "habits")]
+    fn push_habit(&self, access_token: &str, h: &crate::habits::HabitPush) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_habits?on_conflict=id",
+            access_token,
+            &json!({
+                "id": h.id, "name": h.name, "small_version": h.small_version,
+                "sort_order": h.sort_order, "created_at": h.created_at,
+                "archived_at": h.archived_at,
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status(status, &body)
+    }
+
+    #[cfg(feature = "habits")]
+    fn push_habit_tick(
+        &self,
+        access_token: &str,
+        habit_id: &str,
+        day: &str,
+        done: bool,
+    ) -> Result<()> {
+        if done {
+            let (status, body) = self.write(
+                false,
+                "/rest/v1/portal_habit_logs?on_conflict=habit_id,day",
+                access_token,
+                &json!({ "habit_id": habit_id, "day": day }),
+                Some("resolution=ignore-duplicates,return=minimal"),
+            )?;
+            write_status(status, &body)
+        } else {
+            self.delete_where(
+                access_token,
+                &format!(
+                    "/rest/v1/portal_habit_logs?habit_id=eq.{}&day=eq.{}",
+                    query_value(habit_id),
+                    query_value(day)
+                ),
+            )
+        }
+    }
+
+    #[cfg(feature = "habits")]
+    fn fetch_habits(
+        &self,
+        access_token: &str,
+        since: &str,
+    ) -> Result<(
+        Vec<crate::habits::ServerHabit>,
+        Vec<crate::habits::ServerHabitLog>,
+    )> {
+        let habits = self.get(
+            "/rest/v1/portal_habits?select=id,name,small_version,sort_order,created_at\
+             &archived_at=is.null&order=sort_order,created_at",
+            access_token,
+        )?;
+        let ticks = self.get(
+            &format!(
+                "/rest/v1/portal_habit_logs?select=habit_id,day&day=gte.{}",
+                query_value(since)
+            ),
+            access_token,
+        )?;
+        Ok((habits, ticks))
     }
 
     #[cfg(feature = "guide")]
@@ -562,7 +632,7 @@ impl Remote for Supabase {
     )> {
         let lines = self.get(
             "/rest/v1/portal_guide_lines?select=id,section,kind,body,mode,sort_order,source,\
-             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id\
+             affirmed_at,created_at,updated_at,link_type,link_ref,pair_id,provider_include\
              &archived_at=is.null&order=sort_order,created_at",
             access_token,
         )?;
@@ -764,12 +834,12 @@ impl Remote for Supabase {
         Ok(body)
     }
 
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
     }
 
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
     fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
         let (status, body) = self.write(
             false,
@@ -982,27 +1052,33 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "mira")]
+    #[allow(clippy::too_many_arguments)] // the turn's parts, sent as one request
     fn mira_send(
         &self,
         access_token: &str,
         thread_id: &str,
         message: &str,
+        images: &[String],
         lang: &str,
         report: &mut crate::mira::SendReport,
         on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
     ) -> Result<crate::mira::SendEnd> {
+        let mut body = json!({
+            "kind": "chat",
+            "lang": lang,
+            "threadId": thread_id,
+            "message": message,
+        });
+        if !images.is_empty() {
+            body["images"] = json!(images);
+        }
         let mut resp = self
             .stream_agent
             .post(format!("{}/functions/v1/mira-chat", self.base))
             .header("apikey", &self.anon_key)
             .header("Authorization", &format!("Bearer {access_token}"))
             .header("Accept", "text/event-stream")
-            .send_json(json!({
-                "kind": "chat",
-                "lang": lang,
-                "threadId": thread_id,
-                "message": message,
-            }))
+            .send_json(body)
             .map_err(|_| CoreError::Offline)?;
         let status = resp.status().as_u16();
         if let Some(id) = resp

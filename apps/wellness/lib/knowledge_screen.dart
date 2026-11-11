@@ -15,6 +15,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'library_screen.dart';
+import 'review_desk.dart';
 import 'vault.dart';
 
 /// The web's area order; areas it does not know follow, as they come.
@@ -89,6 +90,7 @@ class KnowledgeCentreScreen extends StatefulWidget {
 class _KnowledgeCentreScreenState extends State<KnowledgeCentreScreen> {
   List<KnowledgeTopic>? _topics;
   bool _failed = false;
+  bool _staff = false;
 
   @override
   void initState() {
@@ -100,6 +102,10 @@ class _KnowledgeCentreScreenState extends State<KnowledgeCentreScreen> {
     try {
       final topics = await widget.vault.core.knowledgeTopics();
       if (mounted) setState(() => _topics = topics);
+      // Only decides whether to show the way to the desk; the server
+      // decides what the desk allows.
+      final staff = await widget.vault.core.knowledgeStaff().catchError((_) => false);
+      if (mounted) setState(() => _staff = staff);
     } on Object {
       if (mounted) setState(() => _failed = true);
     }
@@ -116,7 +122,19 @@ class _KnowledgeCentreScreenState extends State<KnowledgeCentreScreen> {
       ...{...?topics?.map((x) => x.area)}.where((a) => !areaOrder.contains(a)),
     ];
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(WellnessKnowledge.title))),
+      appBar: AppBar(
+        title: Text(context.t(WellnessKnowledge.title)),
+        actions: [
+          if (_staff)
+            TextButton(
+              key: const ValueKey('review-desk'),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(builder: (_) => ReviewDeskScreen(core: widget.vault.core)),
+              ),
+              child: Text(context.t(WellnessReview.title)),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(WellnessSpace.lg),

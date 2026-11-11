@@ -147,6 +147,182 @@ pub fn topics_from(v: &Value) -> Vec<KnowledgeTopic> {
         .collect()
 }
 
+/// A passage a draft rests on, for the review desk.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct Evidence {
+    /// The words quoted from the source.
+    pub quote: String,
+    /// Where in the source, if known.
+    pub line: Option<u32>,
+    /// What it supports.
+    pub supports: String,
+}
+
+/// A source's appraisal waiting for staff (or live).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ReviewAppraisal {
+    /// The source's key.
+    pub source_key: String,
+    /// Its title.
+    pub source_title: String,
+    /// A link to it.
+    pub source_url: Option<String>,
+    /// Its licence, if listed.
+    pub license: Option<String>,
+    /// What kind of source.
+    pub source_type: String,
+    /// When, where, strengths, limits and what not to use it for.
+    pub published: Bilingual,
+    /// Where it applies.
+    pub jurisdiction: Bilingual,
+    /// Its strengths.
+    pub strengths: Bilingual,
+    /// Its limits.
+    pub limits: Bilingual,
+    /// What it is not for.
+    pub not_for: Bilingual,
+    /// Approved and live.
+    pub approved: bool,
+    /// The passages behind it.
+    pub evidence: Vec<Evidence>,
+    /// What is worth a look.
+    pub flags: Vec<String>,
+    /// The last note it was sent back with.
+    pub review_note: Option<String>,
+}
+
+/// A source a topic cites, as the desk shows it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ReviewSource {
+    /// Its key.
+    pub key: String,
+    /// Its title.
+    pub title: String,
+    /// Its licence, if listed.
+    pub license: Option<String>,
+    /// Its appraisal is approved.
+    pub approved: bool,
+}
+
+/// A topic waiting to be published (or live).
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ReviewTopic {
+    /// Its slug.
+    pub slug: String,
+    /// Its area.
+    pub area: String,
+    /// Title, summary, body and sureness, both languages.
+    pub title: Bilingual,
+    /// In a line.
+    pub summary: Bilingual,
+    /// Its page.
+    pub body: Bilingual,
+    /// How sure it is.
+    pub sureness: Bilingual,
+    /// Where sources differ, if anywhere.
+    pub differences: Option<Bilingual>,
+    /// Published and live.
+    pub published: bool,
+    /// The passages behind it.
+    pub evidence: Vec<Evidence>,
+    /// What is worth a look.
+    pub flags: Vec<String>,
+    /// The last note it was sent back with.
+    pub review_note: Option<String>,
+    /// Its sources; it can be published only once each is approved.
+    pub sources: Vec<ReviewSource>,
+}
+
+/// The review desk: what waits for staff, and what is live.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct ReviewDesk {
+    /// Source appraisals.
+    pub appraisals: Vec<ReviewAppraisal>,
+    /// Topics.
+    pub topics: Vec<ReviewTopic>,
+}
+
+fn evidence(v: &Value) -> Vec<Evidence> {
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .map(|e| Evidence {
+            quote: text(&e["quote"]).unwrap_or_default(),
+            line: e["line"].as_u64().and_then(|n| u32::try_from(n).ok()),
+            supports: text(&e["supports"]).unwrap_or_default(),
+        })
+        .collect()
+}
+
+fn strings(v: &Value) -> Vec<String> {
+    v.as_array()
+        .into_iter()
+        .flatten()
+        .filter_map(|s| s.as_str().map(str::to_owned))
+        .collect()
+}
+
+/// The RPC's answer as a desk; rows it cannot read are skipped.
+#[must_use]
+pub fn desk_from(v: &Value) -> ReviewDesk {
+    ReviewDesk {
+        appraisals: v["appraisals"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|a| {
+                Some(ReviewAppraisal {
+                    source_key: text(&a["source_key"])?,
+                    source_title: text(&a["source_title"]).unwrap_or_default(),
+                    source_url: text(&a["source_url"]),
+                    license: text(&a["license"]),
+                    source_type: text(&a["source_type"]).unwrap_or_default(),
+                    published: bi(&a["published"]),
+                    jurisdiction: bi(&a["jurisdiction"]),
+                    strengths: bi(&a["strengths"]),
+                    limits: bi(&a["limits"]),
+                    not_for: bi(&a["not_for"]),
+                    approved: a["status"].as_str() == Some("approved"),
+                    evidence: evidence(&a["evidence"]),
+                    flags: strings(&a["flags"]),
+                    review_note: text(&a["review_note"]),
+                })
+            })
+            .collect(),
+        topics: v["topics"]
+            .as_array()
+            .into_iter()
+            .flatten()
+            .filter_map(|t| {
+                Some(ReviewTopic {
+                    slug: text(&t["slug"])?,
+                    area: text(&t["area"]).unwrap_or_else(|| "other".into()),
+                    title: bi(&t["title"]),
+                    summary: bi(&t["summary"]),
+                    body: bi(&t["body"]),
+                    sureness: bi(&t["sureness"]),
+                    differences: opt_bi(&t["differences"]),
+                    published: t["status"].as_str() == Some("published"),
+                    evidence: evidence(&t["evidence"]),
+                    flags: strings(&t["flags"]),
+                    review_note: text(&t["review_note"]),
+                    sources: t["sources"]
+                        .as_array()
+                        .into_iter()
+                        .flatten()
+                        .map(|s| ReviewSource {
+                            key: text(&s["key"]).unwrap_or_default(),
+                            title: text(&s["title"]).unwrap_or_default(),
+                            license: text(&s["license"]),
+                            approved: s["appraisal_status"].as_str() == Some("approved"),
+                        })
+                        .collect(),
+                })
+            })
+            .collect(),
+    }
+}
+
 /// The theme an exercise sits under: its paired read's, else its
 /// category's.
 #[must_use]
@@ -184,6 +360,74 @@ impl Core {
         }
         let v = self.online_call(|t| self.remote.rpc(t, "list_knowledge_topics", &json!({})))?;
         Ok(topics_from(&v))
+    }
+
+    /// Whether the member is staff, for the way to the review desk. The
+    /// server decides what the desk shows and allows.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn knowledge_staff(&self) -> Result<bool> {
+        if self.remote.domain() != "wellness" {
+            return Ok(false);
+        }
+        let me = self.fresh_session()?.user_id;
+        let v = self.online_call(|t| {
+            self.remote.get_rows(
+                t,
+                // The user id is the server's UUID: nothing to escape.
+                &format!("/rest/v1/portal_members?select=is_staff&user_id=eq.{me}"),
+            )
+        })?;
+        Ok(v[0]["is_staff"].as_bool().unwrap_or(false))
+    }
+
+    /// The review desk (staff only; the server refuses anyone else).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPractice`] for another product; the online
+    /// errors (a refusal for someone who is not staff).
+    pub fn knowledge_review(&self) -> Result<ReviewDesk> {
+        if self.remote.domain() != "wellness" {
+            return Err(CoreError::InvalidPractice);
+        }
+        let v = self.online_call(|t| self.remote.rpc(t, "list_knowledge_review", &json!({})))?;
+        Ok(desk_from(&v))
+    }
+
+    /// Decides one item on the desk: an `appraisal` (by source key) or a
+    /// `topic` (by slug) is approved, published, sent back with a note, or
+    /// withdrawn. The server checks staff and the rules (a topic waits for
+    /// its sources).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPractice`] for an unknown kind or action, a
+    /// send-back without a note, or a note over 500 characters; the online
+    /// errors.
+    pub fn review_knowledge_item(
+        &self,
+        kind: &str,
+        key: &str,
+        action: &str,
+        note: Option<&str>,
+    ) -> Result<()> {
+        let note = note.map(str::trim).filter(|n| !n.is_empty());
+        let ok = ["appraisal", "topic"].contains(&kind)
+            && ["approve", "publish", "send_back", "retire"].contains(&action)
+            && !key.trim().is_empty()
+            && note.is_none_or(|n| n.chars().count() <= 500)
+            && (action != "send_back" || note.is_some());
+        if !ok || self.remote.domain() != "wellness" {
+            return Err(CoreError::InvalidPractice);
+        }
+        self.online_call(|t| {
+            self.remote.rpc(
+                t,
+                "review_knowledge_item",
+                &json!({ "p_kind": kind, "p_key": key, "p_action": action, "p_note": note }),
+            )
+        })
+        .map(|_| ())
     }
 
     /// The shelf's reads in `lang` (`en` or `fr`).
@@ -230,6 +474,23 @@ mod tests {
         assert_eq!(t[0].differences, None);
         assert_eq!(t[0].sources[0].url.as_deref(), Some("https://camh.ca"));
         assert_eq!(t[0].sources[0].limits, None);
+    }
+
+    #[test]
+    fn the_desk_reads_drafts_live_items_and_what_a_topic_waits_for() {
+        let v = json!({
+            "appraisals": [{ "source_key": "camh", "source_title": "CAMH", "status": "draft",
+                             "published": { "en": "2023", "fr": "2023" },
+                             "evidence": [{ "quote": "Sleep…", "line": 12, "supports": "basics" }],
+                             "flags": ["old"] }],
+            "topics": [{ "slug": "sleep", "status": "published",
+                         "sources": [{ "key": "camh", "title": "CAMH", "appraisal_status": null }] }],
+        });
+        let d = desk_from(&v);
+        assert!(!d.appraisals[0].approved);
+        assert_eq!(d.appraisals[0].evidence[0].line, Some(12));
+        assert_eq!(d.appraisals[0].flags, ["old"]);
+        assert!(d.topics[0].published && !d.topics[0].sources[0].approved);
     }
 
     #[test]

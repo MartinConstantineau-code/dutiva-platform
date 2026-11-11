@@ -15,8 +15,12 @@ pub mod money;
 
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub mod checkin;
+#[cfg(all(feature = "habits", feature = "sync"))]
+pub mod days;
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub mod guide;
+#[cfg(all(feature = "habits", feature = "sync"))]
+pub mod habits;
 #[cfg(feature = "store")]
 pub mod ledger;
 #[cfg(feature = "store")]

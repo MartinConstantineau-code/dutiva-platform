@@ -18,6 +18,8 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'package:image_picker/image_picker.dart';
+
 import 'adaptive.dart';
 import 'mira.dart';
 
@@ -161,7 +163,13 @@ class _MiraScreenState extends State<MiraScreen> {
         ),
       ],
       for (final m in mira.messages) ...[
-        _Bubble(mine: m.role == 'member', text: m.content),
+        _Bubble(
+          mine: m.role == 'member',
+          text: [
+            if (m.content.isNotEmpty) m.content,
+            if (m.imageCount > 0) _photoLine(context, m.imageCount),
+          ].join('\n'),
+        ),
         if (m.role == 'member' &&
             m.id == mira.lastMine?.id &&
             mira.pendingText == null &&
@@ -183,7 +191,13 @@ class _MiraScreenState extends State<MiraScreen> {
           _StartProposal(mira: mira, message: m, proposal: p, onExercise: widget.onExercise),
       ],
       if (mira.pendingText case final pending?) ...[
-        _Bubble(mine: true, text: pending),
+        _Bubble(
+          mine: true,
+          text: [
+            if (pending.isNotEmpty) pending,
+            if (mira.pendingPhotos > 0) _photoLine(context, mira.pendingPhotos),
+          ].join('\n'),
+        ),
         if (mira.streamed.isNotEmpty) _Bubble(mine: false, text: mira.streamed),
         _Waiting(mira: mira),
       ],
@@ -302,6 +316,48 @@ class _ThreadsState extends State<_Threads> {
     }
   }
 
+  Future<void> _rename(MiraThreadSummary th) async {
+    final text = TextEditingController(text: th.title ?? '');
+    final save = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(WellnessMira.rename)),
+        content: Material(
+          type: MaterialType.transparency,
+          child: TextField(
+            key: const ValueKey('mira-rename-field'),
+            controller: text,
+            autofocus: true,
+            maxLength: 80,
+            decoration: InputDecoration(hintText: c.t(WellnessMira.threadGeneric)),
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(c.t(WellnessCommon.cancel)),
+          ),
+          FilledButton(
+            key: const ValueKey('mira-rename-save'),
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(c.t(WellnessCommon.save)),
+          ),
+        ],
+      ),
+    );
+    if (save == true) {
+      Feel.commit();
+      try {
+        await widget.mira.renameThread(th.id, text.text);
+        await _load();
+      } on Failure {
+        if (mounted) setState(() => _failed = true);
+      }
+    }
+    // After the dialog has finished closing.
+    Future<void>.delayed(const Duration(seconds: 1), text.dispose);
+  }
+
   String _when(BuildContext context, String iso) {
     final at = DateTime.tryParse(iso)?.toLocal();
     if (at == null) return '';
@@ -391,11 +447,22 @@ class _ThreadsState extends State<_Threads> {
                           },
                           child: Text(context.t(WellnessMira.deleteConfirm)),
                         )
-                      : IconButton(
-                          key: ValueKey('mira-delete-${th.id}'),
-                          tooltip: context.t(WellnessMira.delete),
-                          icon: Icon(LucideIcons.trash2, size: 18, color: t.text3),
-                          onPressed: () => setState(() => _armed = th.id),
+                      : Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            IconButton(
+                              key: ValueKey('mira-rename-${th.id}'),
+                              tooltip: context.t(WellnessMira.rename),
+                              icon: Icon(LucideIcons.pencil, size: 18, color: t.text3),
+                              onPressed: () => _rename(th),
+                            ),
+                            IconButton(
+                              key: ValueKey('mira-delete-${th.id}'),
+                              tooltip: context.t(WellnessMira.delete),
+                              icon: Icon(LucideIcons.trash2, size: 18, color: t.text3),
+                              onPressed: () => setState(() => _armed = th.id),
+                            ),
+                          ],
                         ),
                 ),
           ],
@@ -404,6 +471,9 @@ class _ThreadsState extends State<_Threads> {
     );
   }
 }
+
+String _photoLine(BuildContext context, int n) =>
+    n == 1 ? context.t(WellnessMira.photoOne) : context.tf(WellnessMira.photoMany, {'n': '$n'});
 
 class _Centered extends StatelessWidget {
   const _Centered({required this.child});
@@ -725,9 +795,51 @@ class _Composer extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
+          if (mira.photos.isNotEmpty)
+            Padding(
+              padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+              child: Wrap(
+                spacing: WellnessSpace.sm,
+                children: [
+                  for (final (i, p) in mira.photos.indexed)
+                    Stack(
+                      key: ValueKey('mira-photo-$i'),
+                      children: [
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(WellnessRadii.control),
+                          child: Image.memory(p, width: 56, height: 56, fit: BoxFit.cover),
+                        ),
+                        Positioned(
+                          right: 0,
+                          top: 0,
+                          child: IconButton.filledTonal(
+                            visualDensity: VisualDensity.compact,
+                            iconSize: 14,
+                            tooltip: context.t(WellnessMira.photoRemove),
+                            onPressed: () => mira.removePhoto(i),
+                            icon: const Icon(LucideIcons.x),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
+            ),
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
+              if (!mira.preview)
+                IconButton(
+                  key: const ValueKey('mira-attach'),
+                  tooltip: context.t(WellnessMira.attach),
+                  onPressed: mira.photos.length >= 3 || sending
+                      ? null
+                      : () async {
+                          final f = await ImagePicker().pickImage(source: ImageSource.gallery);
+                          if (f != null) mira.addPhoto(await f.readAsBytes());
+                        },
+                  icon: const Icon(LucideIcons.imagePlus),
+                ),
               Expanded(
                 child: TextField(
                   key: const ValueKey('mira-composer'),

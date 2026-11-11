@@ -27,6 +27,13 @@ abstract interface class CorePort {
 
   // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
   Future<Checkin?> checkin(String day);
+  Future<List<Habit>> habits(String day);
+  Future<Glance> glance(String today);
+  Future<List<DayCard>> yourDays(String today, int count);
+  Future<String> addHabit(String name);
+  Future<void> setHabitDone(String id, String day, bool done);
+  Future<void> setHabitSmallVersion(String id, String text);
+  Future<void> removeHabit(String id);
   Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note});
 
   // The day's mode (picked on Today) and the field guide.
@@ -37,6 +44,11 @@ abstract interface class CorePort {
   LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles);
   Future<void> setGuideLineLink(String id, String? linkType, String? linkRef);
   Future<void> pairGuideLine(String id, String? signId);
+  Future<void> setGuideLineProvider(String id, bool include);
+  Future<void> saveGuideVersion();
+  Future<List<GuideVersion>> guideVersions();
+  Future<void> restoreGuideVersion(String versionId);
+  Future<ProviderNote> providerNote(String today, int days);
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode});
   Future<void> editGuideLine(String id, String body, String kind);
   Future<void> affirmGuideLine(String id);
@@ -78,6 +90,9 @@ abstract interface class CorePort {
   Future<String> photoUrl(String path);
   Future<List<LibraryRead>> libraryReads(String lang);
   Future<List<KnowledgeTopic>> knowledgeTopics();
+  Future<bool> knowledgeStaff();
+  Future<ReviewDesk> knowledgeReview();
+  Future<void> reviewKnowledgeItem(String kind, String key, String action, {String? note});
   Stream<LiveEvent> liveWatch(String topic, {String? id});
   Future<void> deletePost(String postId);
   Future<List<CommunityPost>> searchRoom(String spaceId, String query);
@@ -97,6 +112,13 @@ abstract interface class CorePort {
   Future<List<MiraFeedback>> miraFeedbackFor(List<String> messageIds);
   Future<MiraPage> miraMessages(String threadId, {String? before});
   Stream<MiraEvent> miraSend(String threadId, String message, String lang);
+  Stream<MiraEvent> miraSendWithPhotos(
+    String threadId,
+    String message,
+    String lang,
+    List<Uint8List> photos,
+  );
+  Future<void> renameMiraThread(String threadId, String title);
   Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly});
   Future<void> declineMiraProposal(String messageId, int index);
 }
@@ -139,6 +161,23 @@ class RustCore implements CorePort {
   @override
   Future<Checkin?> checkin(String day) => _core.checkin(day: day);
   @override
+  Future<List<Habit>> habits(String day) => _core.habits(day: day);
+  @override
+  Future<Glance> glance(String today) => _core.glance(today: today);
+  @override
+  Future<List<DayCard>> yourDays(String today, int count) =>
+      _core.yourDays(today: today, count: count);
+  @override
+  Future<String> addHabit(String name) => _core.addHabit(name: name);
+  @override
+  Future<void> setHabitDone(String id, String day, bool done) =>
+      _core.setHabitDone(id: id, day: day, done: done);
+  @override
+  Future<void> setHabitSmallVersion(String id, String text) =>
+      _core.setHabitSmallVersion(id: id, text: text);
+  @override
+  Future<void> removeHabit(String id) => _core.removeHabit(id: id);
+  @override
   Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) =>
       _core.saveCheckin(day: day, mood: mood, energy: energy, note: note);
 
@@ -159,6 +198,19 @@ class RustCore implements CorePort {
   @override
   Future<void> pairGuideLine(String id, String? signId) =>
       _core.pairGuideLine(id: id, signId: signId);
+  @override
+  Future<void> setGuideLineProvider(String id, bool include) =>
+      _core.setGuideLineProvider(id: id, include: include);
+  @override
+  Future<void> saveGuideVersion() => _core.saveGuideVersion();
+  @override
+  Future<List<GuideVersion>> guideVersions() => _core.guideVersions();
+  @override
+  Future<void> restoreGuideVersion(String versionId) =>
+      _core.restoreGuideVersion(versionId: versionId);
+  @override
+  Future<ProviderNote> providerNote(String today, int days) =>
+      _core.providerNote(today: today, days: days);
   @override
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
       _core.addGuideLine(section: section, kind: kind, body: body, mode: mode);
@@ -251,6 +303,13 @@ class RustCore implements CorePort {
   @override
   Future<List<KnowledgeTopic>> knowledgeTopics() => _core.knowledgeTopics();
   @override
+  Future<bool> knowledgeStaff() => _core.knowledgeStaff();
+  @override
+  Future<ReviewDesk> knowledgeReview() => _core.knowledgeReview();
+  @override
+  Future<void> reviewKnowledgeItem(String kind, String key, String action, {String? note}) =>
+      _core.reviewKnowledgeItem(kind: kind, key: key, action: action, note: note);
+  @override
   Stream<LiveEvent> liveWatch(String topic, {String? id}) => _core.liveWatch(topic: topic, id: id);
   @override
   Future<void> deletePost(String postId) => _core.deletePost(postId: postId);
@@ -292,6 +351,16 @@ class RustCore implements CorePort {
   @override
   Future<MiraPage> miraMessages(String threadId, {String? before}) =>
       _core.miraMessages(threadId: threadId, before: before);
+  @override
+  Stream<MiraEvent> miraSendWithPhotos(
+    String threadId,
+    String message,
+    String lang,
+    List<Uint8List> photos,
+  ) => _core.miraSendWithPhotos(threadId: threadId, message: message, lang: lang, photos: photos);
+  @override
+  Future<void> renameMiraThread(String threadId, String title) =>
+      _core.renameMiraThread(threadId: threadId, title: title);
   @override
   Stream<MiraEvent> miraSend(String threadId, String message, String lang) =>
       _core.miraSend(threadId: threadId, message: message, lang: lang);

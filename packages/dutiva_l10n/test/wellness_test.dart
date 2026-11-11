@@ -26,16 +26,21 @@ final notices = {
   WellnessLibrary.footnote.en,
 };
 
+/// Staff-only copy on the review desk, the web's own words: "the passages
+/// behind each draft" means the source text, not a member falling behind.
+/// The copy rule is for what members read.
+final staffOnly = {WellnessReview.intro.en, WellnessReview.evidence.en};
+
 void main() {
   test('the catalogue keeps every ported entry', () {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
-    expect(files['today'], hasLength(32)); // portal.ts, the check-in on Today
-    expect(files['mira'], hasLength(38)); // portal.ts, Mira's conversation
-    expect(files['guide'], hasLength(114)); // guide.ts (starters included) and footer_care
+    expect(files['today'], hasLength(64)); // portal.ts, the check-in on Today
+    expect(files['mira'], hasLength(43)); // portal.ts, Mira's conversation
+    expect(files['guide'], hasLength(140)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],
-      hasLength(117),
+      hasLength(153),
     ); // portal.ts: arrival, pauses, exercises, paths, library, knowledge
     expect(files['community'], hasLength(145)); // community.ts
   });
@@ -89,7 +94,7 @@ void main() {
 
   test('no string uses a word the copy rule bans, in either language', () {
     for (final (en, fr) in files.values.expand((p) => p)) {
-      if (notices.contains(en)) continue;
+      if (notices.contains(en) || staffOnly.contains(en)) continue;
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);
     }

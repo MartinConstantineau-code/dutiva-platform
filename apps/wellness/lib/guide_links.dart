@@ -1,7 +1,7 @@
 // The field guide's links (the web's links.ts): a line can point at one
-// thing, a pause, an exercise, a path or a read, and open it in one tap.
-// Habits and record items are the web's; a line linked to one shows the
-// link but cannot open it here. The rules (which kinds, both parts or
+// thing, a pause, an exercise, a path, a read or a habit, and open it in
+// one tap. Record items are the web's; a line linked to one shows no link
+// here. The rules (which kinds, both parts or
 // neither, a pair only in s5) live in the core.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -11,6 +11,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 
 import 'adaptive.dart';
+import 'habits_card.dart';
 import 'library_screen.dart';
 import 'pause_screen.dart';
 import 'practices_screen.dart';
@@ -42,9 +43,17 @@ class GuideCatalog {
 }
 
 /// What a link reads as, or null when its target is not here.
-String? linkLabel(BuildContext context, GuideCatalog? cat, String type, String ref) {
+String? linkLabel(
+  BuildContext context,
+  GuideCatalog? cat,
+  String type,
+  String ref, {
+  Vault? vault,
+}) {
   final fr = context.isFrench;
   switch (type) {
+    case 'habit':
+      return vault?.habits.where((h) => h.id == ref).firstOrNull?.name;
     case 'practice':
       final t = WellnessPause.titles[ref];
       return t == null ? null : context.t(t);
@@ -69,6 +78,15 @@ Future<void> openLink(
   String ref,
 ) async {
   switch (type) {
+    case 'habit':
+      final h = vault.habits.where((h) => h.id == ref).firstOrNull;
+      if (h == null) return;
+      await showModalBottomSheet<void>(
+        context: context,
+        useRootNavigator: true,
+        showDragHandle: true,
+        builder: (c) => _HabitSheet(vault: vault, habit: h),
+      );
     case 'practice':
       await openPause(context, vault, practice: ref);
     case 'exercise':
@@ -96,6 +114,53 @@ Future<void> openLink(
           builder: (_) => LibraryScreen(vault: vault, openRead: ref),
         ),
       );
+  }
+}
+
+/// A linked habit: tick it for today, or give it a low-battery version.
+class _HabitSheet extends StatelessWidget {
+  const _HabitSheet({required this.vault, required this.habit});
+  final Vault vault;
+  final Habit habit;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(WellnessSpace.lg, 0, WellnessSpace.lg, WellnessSpace.lg),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(habit.name, style: wellnessDisplay(color: t.text)),
+            if (habit.smallVersion case final s?)
+              Text(
+                '${context.t(WellnessGuide.smallVersion)}: $s',
+                style: TextStyle(color: t.text2),
+              ),
+            const SizedBox(height: WellnessSpace.md),
+            FilledButton(
+              key: const ValueKey('habit-sheet-tick'),
+              onPressed: () async {
+                Feel.selection();
+                await vault.setHabitDone(habit.id, !habit.done);
+                if (context.mounted) Navigator.of(context).pop();
+              },
+              child: Text(
+                context.tf(habit.done ? WellnessToday.habitUnmark : WellnessToday.habitMarkDone, {
+                  'name': habit.name,
+                }),
+              ),
+            ),
+            TextButton(
+              onPressed: () => editHabitSmallVersion(context, vault, habit),
+              child: Text(context.t(WellnessGuide.smallVersion)),
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 
@@ -136,7 +201,12 @@ class _PathSheet extends StatelessWidget {
 
 /// The member picks what a line links to: (type, ref), ('', '') for no
 /// link, or null when they close the sheet.
-Future<(String, String)?> pickLink(BuildContext context, GuideCatalog? cat, {bool linked = false}) {
+Future<(String, String)?> pickLink(
+  BuildContext context,
+  GuideCatalog? cat, {
+  bool linked = false,
+  List<Habit> habits = const [],
+}) {
   final fr = context.isFrench;
   return showModalBottomSheet<(String, String)>(
     context: context,
@@ -173,6 +243,10 @@ Future<(String, String)?> pickLink(BuildContext context, GuideCatalog? cat, {boo
                 title: Text(c.t(WellnessGuide.linkNone)),
                 onTap: () => Navigator.of(c).pop(('', '')),
               ),
+            if (habits.isNotEmpty) ...[
+              heading(WellnessGuide.linkHabit),
+              for (final h in habits) option('habit', h.id, h.name),
+            ],
             heading(WellnessGuide.linkKinds['practice']!),
             for (final id in _practices) option('practice', id, c.t(WellnessPause.titles[id]!)),
             if (cat?.exercises.isNotEmpty ?? false) ...[

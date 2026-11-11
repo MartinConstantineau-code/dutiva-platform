@@ -731,6 +731,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(
@@ -779,7 +781,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_guide(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_guide_versions(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_habits(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(
     ): Int
@@ -790,6 +798,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_path(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_review(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_staff(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics(
     ): Int
@@ -819,6 +831,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send_with_photos(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_take_back(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread(
@@ -837,6 +851,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_post(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(
@@ -844,6 +860,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note(
     ): Int
@@ -855,9 +875,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_restore_guide_version(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_review_knowledge_item(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
     ): Int
@@ -867,7 +893,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_provider(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_done(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
     ): Int
@@ -902,6 +934,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(
     ): Int
@@ -953,6 +987,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_guide_line(`ptr`: Long,`section`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_habit(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1001,7 +1037,13 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_guide(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_guide_versions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_habits(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
@@ -1013,6 +1055,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_staff(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_topics(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_last_sync_at(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1041,6 +1087,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send_with_photos(`ptr`: Long,`threadId`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`photos`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_take_back(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1059,6 +1107,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_provider_note(`ptr`: Long,`today`: RustBuffer.ByValue,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(`ptr`: Long,`accountId`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`amount`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1066,6 +1116,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_rename_mira_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`title`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_report_note(`ptr`: Long,`messageId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1077,10 +1131,16 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_respond_note(`ptr`: Long,`requestId`: RustBuffer.ByValue,`accept`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_restore_guide_version(`ptr`: Long,`versionId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_review_knowledge_item(`ptr`: Long,`kind`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`action`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1089,7 +1149,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(`ptr`: Long,`id`: RustBuffer.ByValue,`linkType`: RustBuffer.ByValue,`linkRef`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_provider(`ptr`: Long,`id`: RustBuffer.ByValue,`include`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_section_shared(`ptr`: Long,`section`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_done(`ptr`: Long,`id`: RustBuffer.ByValue,`day`: RustBuffer.ByValue,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1125,6 +1191,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(`ptr`: Long,`today`: RustBuffer.ByValue,`count`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_clone_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
     external fun uniffi_dutiva_uniffi_fn_free_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1286,6 +1354,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line() and 0xFFFF) != 24052) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit() and 0xFFFF) != 29020) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() and 0xFFFF) != 39882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1358,7 +1429,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() and 0xFFFF) != 41118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_guide() and 0xFFFF) != 31744) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_guide_versions() and 0xFFFF) != 29315) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_habits() and 0xFFFF) != 57830) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() and 0xFFFF) != 25278) {
@@ -1374,6 +1454,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_proposal() and 0xFFFF) != 12503) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_review() and 0xFFFF) != 32250) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_staff() and 0xFFFF) != 26983) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_knowledge_topics() and 0xFFFF) != 6010) {
@@ -1418,6 +1504,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send() and 0xFFFF) != 51655) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send_with_photos() and 0xFFFF) != 21182) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_take_back() and 0xFFFF) != 21768) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1445,6 +1534,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 45658) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() and 0xFFFF) != 46151) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_recent_checkins() and 0xFFFF) != 59576) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1455,6 +1547,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() and 0xFFFF) != 64125) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit() and 0xFFFF) != 3219) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread() and 0xFFFF) != 10368) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_report_note() and 0xFFFF) != 30046) {
@@ -1472,10 +1570,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_respond_note() and 0xFFFF) != 27244) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_restore_guide_version() and 0xFFFF) != 35746) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_review_knowledge_item() and 0xFFFF) != 42710) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 4669) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() and 0xFFFF) != 35767) {
@@ -1490,7 +1597,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link() and 0xFFFF) != 491) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_provider() and 0xFFFF) != 53001) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_section_shared() and 0xFFFF) != 35137) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_done() and 0xFFFF) != 29653) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version() and 0xFFFF) != 57350) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() and 0xFFFF) != 8412) {
@@ -1542,6 +1658,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() and 0xFFFF) != 62943) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() and 0xFFFF) != 48834) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() and 0xFFFF) != 27740) {
@@ -2019,6 +2138,14 @@ public interface DutivaCoreInterface {
     fun `addGuideLine`(`section`: kotlin.String, `kind`: kotlin.String?, `body`: kotlin.String, `mode`: kotlin.String?): kotlin.String
     
     /**
+     * Adds a habit; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an empty or long name.
+     */
+    fun `addHabit`(`name`: kotlin.String): kotlin.String
+    
+    /**
      * "Still true?" — yes.
      *
      * # Errors
@@ -2212,12 +2339,36 @@ public interface DutivaCoreInterface {
     fun `forgetMemory`(`id`: kotlin.String)
     
     /**
+     * The glance for the seven days ending `today`.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    fun `glance`(`today`: kotlin.String): Glance
+    
+    /**
      * The member's field guide.
      *
      * # Errors
      * A store failure.
      */
     fun `guide`(): Guide
+    
+    /**
+     * The guide's earlier versions, newest first.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `guideVersions`(): List<GuideVersion>
+    
+    /**
+     * The member's habits, each ticked or not on `day`.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    fun `habits`(`day`: kotlin.String): List<Habit>
     
     /**
      * Whether the house bot's posts are hidden ("Bot replies" off).
@@ -2258,6 +2409,22 @@ public interface DutivaCoreInterface {
      * `InvalidMessage` when it is not a pending memory proposal.
      */
     fun `keepMiraProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt, `deviceOnly`: kotlin.Boolean): kotlin.String
+    
+    /**
+     * The review desk (staff only).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `knowledgeReview`(): ReviewDesk
+    
+    /**
+     * Whether the member is staff (the way to the review desk).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `knowledgeStaff`(): kotlin.Boolean
     
     /**
      * The Knowledge Centre's topics (members see published ones only).
@@ -2375,6 +2542,14 @@ public interface DutivaCoreInterface {
     fun `miraSend`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `listener`: MiraListener): kotlin.Boolean
     
     /**
+     * As `mira_send`, with one to three photos; the words may be empty.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`, `count`), otherwise as `mira_send`.
+     */
+    fun `miraSendWithPhotos`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `listener`: MiraListener): kotlin.Boolean
+    
+    /**
      * Takes back the member's message and what followed; its words.
      *
      * # Errors
@@ -2447,6 +2622,14 @@ public interface DutivaCoreInterface {
     fun `post`(`spaceId`: kotlin.String, `parentId`: kotlin.String?, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
+     * What the provider notes hold for the `days` days ending `today`.
+     *
+     * # Errors
+     * `InvalidGuide` for a malformed day or window.
+     */
+    fun `providerNote`(`today`: kotlin.String, `days`: kotlin.UInt): ProviderNote
+    
+    /**
      * The device's recent check-ins, newest day first.
      *
      * # Errors
@@ -2478,6 +2661,22 @@ public interface DutivaCoreInterface {
      * `InvalidGuide` for a line that is gone.
      */
     fun `removeGuideLine`(`id`: kotlin.String)
+    
+    /**
+     * Removes a habit (archived).
+     *
+     * # Errors
+     * `InvalidCheckin` for a habit that is gone.
+     */
+    fun `removeHabit`(`id`: kotlin.String)
+    
+    /**
+     * Gives a conversation the member's own title; empty resets it.
+     *
+     * # Errors
+     * `InvalidMessage` for a long title, as `mira_thread`.
+     */
+    fun `renameMiraThread`(`threadId`: kotlin.String, `title`: kotlin.String)
     
     /**
      * Reports a note.
@@ -2520,6 +2719,22 @@ public interface DutivaCoreInterface {
     fun `respondNote`(`requestId`: kotlin.String, `accept`: kotlin.Boolean): kotlin.String?
     
     /**
+     * Brings an earlier version back; the result is kept as a new one.
+     *
+     * # Errors
+     * `InvalidGuide`, the online errors.
+     */
+    fun `restoreGuideVersion`(`versionId`: kotlin.String)
+    
+    /**
+     * Decides one item: approve, publish, send back (with a note), retire.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    fun `reviewKnowledgeItem`(`kind`: kotlin.String, `key`: kotlin.String, `action`: kotlin.String, `note`: kotlin.String?)
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -2535,6 +2750,14 @@ public interface DutivaCoreInterface {
      * or a product without check-ins.
      */
     fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin
+    
+    /**
+     * Keeps a version of the guide as it is now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `saveGuideVersion`()
     
     /**
      * Published posts in a room containing the words (two characters or more).
@@ -2569,12 +2792,36 @@ public interface DutivaCoreInterface {
     fun `setGuideLineLink`(`id`: kotlin.String, `linkType`: kotlin.String?, `linkRef`: kotlin.String?)
     
     /**
+     * Puts a line in the provider notes, or takes it out (s9, s5, s8).
+     *
+     * # Errors
+     * `InvalidGuide` for a line elsewhere, or gone.
+     */
+    fun `setGuideLineProvider`(`id`: kotlin.String, `include`: kotlin.Boolean)
+    
+    /**
      * Lets Mira read a section, or stops her (never `s6`).
      *
      * # Errors
      * `InvalidGuide`.
      */
     fun `setGuideSectionShared`(`section`: kotlin.String, `shared`: kotlin.Boolean)
+    
+    /**
+     * Ticks a habit on `day`, or unticks it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or a habit that is gone.
+     */
+    fun `setHabitDone`(`id`: kotlin.String, `day`: kotlin.String, `done`: kotlin.Boolean)
+    
+    /**
+     * Sets a habit's low-battery version; empty clears it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a long version or a habit that is gone.
+     */
+    fun `setHabitSmallVersion`(`id`: kotlin.String, `text`: kotlin.String)
     
     /**
      * Hides or shows the house bot's posts (the device keeps it at once).
@@ -2711,6 +2958,14 @@ public interface DutivaCoreInterface {
      * `Rejected` for a wrong or expired code.
      */
     fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+    
+    /**
+     * The days before `today` with a check-in or a habit kept, newest first.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    fun `yourDays`(`today`: kotlin.String, `count`: kotlin.UInt): List<DayCard>
     
     companion object
 }
@@ -2859,6 +3114,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`kind`),
         FfiConverterString.lower(`body`),
         FfiConverterOptionalString.lower(`mode`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds a habit; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an empty or long name.
+     */
+    @Throws(DutivaException::class)override fun `addHabit`(`name`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_add_habit(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
 }
     }
     )
@@ -3363,6 +3639,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The glance for the seven days ending `today`.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    @Throws(DutivaException::class)override fun `glance`(`today`: kotlin.String): Glance {
+            return FfiConverterTypeGlance.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_glance(
+        it,
+        
+        FfiConverterString.lower(`today`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The member's field guide.
      *
      * # Errors
@@ -3375,6 +3672,47 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_guide(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The guide's earlier versions, newest first.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `guideVersions`(): List<GuideVersion> {
+            return FfiConverterSequenceTypeGuideVersion.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_guide_versions(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's habits, each ticked or not on `day`.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    @Throws(DutivaException::class)override fun `habits`(`day`: kotlin.String): List<Habit> {
+            return FfiConverterSequenceTypeHabit.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_habits(
+        it,
+        
+        FfiConverterString.lower(`day`),_status)
 }
     }
     )
@@ -3485,6 +3823,46 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),
         FfiConverterBoolean.lower(`deviceOnly`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The review desk (staff only).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `knowledgeReview`(): ReviewDesk {
+            return FfiConverterTypeReviewDesk.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_review(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether the member is staff (the way to the review desk).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `knowledgeStaff`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_knowledge_staff(
+        it,
+        _status)
 }
     }
     )
@@ -3789,6 +4167,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * As `mira_send`, with one to three photos; the words may be empty.
+     *
+     * # Errors
+     * `InvalidPhoto` (`type`, `size`, `count`), otherwise as `mira_send`.
+     */
+    @Throws(DutivaException::class)override fun `miraSendWithPhotos`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `listener`: MiraListener): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send_with_photos(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`message`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceByteArray.lower(`photos`),
+        FfiConverterTypeMiraListener.lower(`listener`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Takes back the member's message and what followed; its words.
      *
      * # Errors
@@ -3979,6 +4382,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * What the provider notes hold for the `days` days ending `today`.
+     *
+     * # Errors
+     * `InvalidGuide` for a malformed day or window.
+     */
+    @Throws(DutivaException::class)override fun `providerNote`(`today`: kotlin.String, `days`: kotlin.UInt): ProviderNote {
+            return FfiConverterTypeProviderNote.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_provider_note(
+        it,
+        
+        FfiConverterString.lower(`today`),
+        FfiConverterUInt.lower(`days`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The device's recent check-ins, newest day first.
      *
      * # Errors
@@ -4058,6 +4483,47 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Removes a habit (archived).
+     *
+     * # Errors
+     * `InvalidCheckin` for a habit that is gone.
+     */
+    @Throws(DutivaException::class)override fun `removeHabit`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Gives a conversation the member's own title; empty resets it.
+     *
+     * # Errors
+     * `InvalidMessage` for a long title, as `mira_thread`.
+     */
+    @Throws(DutivaException::class)override fun `renameMiraThread`(`threadId`: kotlin.String, `title`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_rename_mira_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`title`),_status)
 }
     }
     
@@ -4174,6 +4640,49 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Brings an earlier version back; the result is kept as a new one.
+     *
+     * # Errors
+     * `InvalidGuide`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `restoreGuideVersion`(`versionId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_restore_guide_version(
+        it,
+        
+        FfiConverterString.lower(`versionId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Decides one item: approve, publish, send back (with a note), retire.
+     *
+     * # Errors
+     * `InvalidPractice`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `reviewKnowledgeItem`(`kind`: kotlin.String, `key`: kotlin.String, `action`: kotlin.String, `note`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_review_knowledge_item(
+        it,
+        
+        FfiConverterString.lower(`kind`),
+        FfiConverterString.lower(`key`),
+        FfiConverterString.lower(`action`),
+        FfiConverterOptionalString.lower(`note`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Withdraws the assistant's access to every memory.
      *
      * # Errors
@@ -4214,6 +4723,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Keeps a version of the guide as it is now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveGuideVersion`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(
+        it,
+        _status)
+}
+    }
+    
     
 
     
@@ -4307,6 +4835,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Puts a line in the provider notes, or takes it out (s9, s5, s8).
+     *
+     * # Errors
+     * `InvalidGuide` for a line elsewhere, or gone.
+     */
+    @Throws(DutivaException::class)override fun `setGuideLineProvider`(`id`: kotlin.String, `include`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_provider(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterBoolean.lower(`include`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Lets Mira read a section, or stops her (never `s6`).
      *
      * # Errors
@@ -4321,6 +4870,49 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`section`),
         FfiConverterBoolean.lower(`shared`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Ticks a habit on `day`, or unticks it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or a habit that is gone.
+     */
+    @Throws(DutivaException::class)override fun `setHabitDone`(`id`: kotlin.String, `day`: kotlin.String, `done`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_done(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`day`),
+        FfiConverterBoolean.lower(`done`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sets a habit's low-battery version; empty clears it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a long version or a habit that is gone.
+     */
+    @Throws(DutivaException::class)override fun `setHabitSmallVersion`(`id`: kotlin.String, `text`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`text`),_status)
 }
     }
     
@@ -4678,6 +5270,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * The days before `today` with a check-in or a habit kept, newest first.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day.
+     */
+    @Throws(DutivaException::class)override fun `yourDays`(`today`: kotlin.String, `count`: kotlin.UInt): List<DayCard> {
+            return FfiConverterSequenceTypeDayCard.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(
+        it,
+        
+        FfiConverterString.lower(`today`),
+        FfiConverterUInt.lower(`count`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -5526,6 +6140,47 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
 
 
 /**
+ * One text in both languages.
+ */
+data class BiText (
+    var `en`: kotlin.String
+    , 
+    var `fr`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBiText: FfiConverterRustBuffer<BiText> {
+    override fun read(buf: ByteBuffer): BiText {
+        return BiText(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BiText) = (
+            FfiConverterString.allocationSize(value.`en`) +
+            FfiConverterString.allocationSize(value.`fr`)
+    )
+
+    override fun write(value: BiText, buf: ByteBuffer) {
+            FfiConverterString.write(value.`en`, buf)
+            FfiConverterString.write(value.`fr`, buf)
+    }
+}
+
+
+
+/**
  * Someone the member blocked; `key` is what unblocking takes.
  */
 data class BlockedMember (
@@ -6096,6 +6751,67 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
 
 
 /**
+ * One past day, for "Your days".
+ */
+data class DayCard (
+    var `day`: kotlin.String
+    , 
+    var `mood`: kotlin.UByte?
+    , 
+    var `energy`: kotlin.UByte?
+    , 
+    var `note`: kotlin.String?
+    , 
+    var `dayMode`: kotlin.String?
+    , 
+    var `kept`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeDayCard: FfiConverterRustBuffer<DayCard> {
+    override fun read(buf: ByteBuffer): DayCard {
+        return DayCard(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: DayCard) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterOptionalUByte.allocationSize(value.`mood`) +
+            FfiConverterOptionalUByte.allocationSize(value.`energy`) +
+            FfiConverterOptionalString.allocationSize(value.`note`) +
+            FfiConverterOptionalString.allocationSize(value.`dayMode`) +
+            FfiConverterSequenceString.allocationSize(value.`kept`)
+    )
+
+    override fun write(value: DayCard, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterOptionalUByte.write(value.`mood`, buf)
+            FfiConverterOptionalUByte.write(value.`energy`, buf)
+            FfiConverterOptionalString.write(value.`note`, buf)
+            FfiConverterOptionalString.write(value.`dayMode`, buf)
+            FfiConverterSequenceString.write(value.`kept`, buf)
+    }
+}
+
+
+
+/**
  * One ledger line, newest first.
  */
 data class Entry (
@@ -6377,6 +7093,11 @@ data class GentleChecks (
      * It names a diagnosis or a medicine.
      */
     var `namesLabel`: kotlin.Boolean
+    , 
+    /**
+     * A move that needs a good day to start.
+     */
+    var `needsFullDay`: kotlin.Boolean
     
 ){
     
@@ -6396,19 +7117,142 @@ public object FfiConverterTypeGentleChecks: FfiConverterRustBuffer<GentleChecks>
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
     override fun allocationSize(value: GentleChecks) = (
             FfiConverterBoolean.allocationSize(value.`tooLong`) +
             FfiConverterOptionalString.allocationSize(value.`kinder`) +
-            FfiConverterBoolean.allocationSize(value.`namesLabel`)
+            FfiConverterBoolean.allocationSize(value.`namesLabel`) +
+            FfiConverterBoolean.allocationSize(value.`needsFullDay`)
     )
 
     override fun write(value: GentleChecks, buf: ByteBuffer) {
             FfiConverterBoolean.write(value.`tooLong`, buf)
             FfiConverterOptionalString.write(value.`kinder`, buf)
             FfiConverterBoolean.write(value.`namesLabel`, buf)
+            FfiConverterBoolean.write(value.`needsFullDay`, buf)
+    }
+}
+
+
+
+/**
+ * The last seven days, counting today: only what was done.
+ */
+data class Glance (
+    var `week`: List<GlanceDay>
+    , 
+    var `checkins`: kotlin.UInt
+    , 
+    /**
+     * Tenths: 34 is 3.4.
+     */
+    var `moodAvgTenths`: kotlin.UInt?
+    , 
+    var `energyAvgTenths`: kotlin.UInt?
+    , 
+    var `habitKeeps`: List<HabitKeep>
+    , 
+    var `keeps`: kotlin.UInt
+    , 
+    var `empty`: kotlin.Boolean
+    , 
+    var `lowDays`: kotlin.UInt
+    , 
+    var `lowKept`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGlance: FfiConverterRustBuffer<Glance> {
+    override fun read(buf: ByteBuffer): Glance {
+        return Glance(
+            FfiConverterSequenceTypeGlanceDay.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceTypeHabitKeep.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Glance) = (
+            FfiConverterSequenceTypeGlanceDay.allocationSize(value.`week`) +
+            FfiConverterUInt.allocationSize(value.`checkins`) +
+            FfiConverterOptionalUInt.allocationSize(value.`moodAvgTenths`) +
+            FfiConverterOptionalUInt.allocationSize(value.`energyAvgTenths`) +
+            FfiConverterSequenceTypeHabitKeep.allocationSize(value.`habitKeeps`) +
+            FfiConverterUInt.allocationSize(value.`keeps`) +
+            FfiConverterBoolean.allocationSize(value.`empty`) +
+            FfiConverterUInt.allocationSize(value.`lowDays`) +
+            FfiConverterUInt.allocationSize(value.`lowKept`)
+    )
+
+    override fun write(value: Glance, buf: ByteBuffer) {
+            FfiConverterSequenceTypeGlanceDay.write(value.`week`, buf)
+            FfiConverterUInt.write(value.`checkins`, buf)
+            FfiConverterOptionalUInt.write(value.`moodAvgTenths`, buf)
+            FfiConverterOptionalUInt.write(value.`energyAvgTenths`, buf)
+            FfiConverterSequenceTypeHabitKeep.write(value.`habitKeeps`, buf)
+            FfiConverterUInt.write(value.`keeps`, buf)
+            FfiConverterBoolean.write(value.`empty`, buf)
+            FfiConverterUInt.write(value.`lowDays`, buf)
+            FfiConverterUInt.write(value.`lowKept`, buf)
+    }
+}
+
+
+
+/**
+ * One day of the glance's week.
+ */
+data class GlanceDay (
+    var `day`: kotlin.String
+    , 
+    var `mood`: kotlin.UByte?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGlanceDay: FfiConverterRustBuffer<GlanceDay> {
+    override fun read(buf: ByteBuffer): GlanceDay {
+        return GlanceDay(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUByte.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GlanceDay) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterOptionalUByte.allocationSize(value.`mood`)
+    )
+
+    override fun write(value: GlanceDay, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterOptionalUByte.write(value.`mood`, buf)
     }
 }
 
@@ -6574,6 +7418,11 @@ data class GuideLine (
      * For a move in s5: the sign it answers.
      */
     var `pairId`: kotlin.String?
+    , 
+    /**
+     * In the provider notes (s9, s5, s8 lines).
+     */
+    var `providerInclude`: kotlin.Boolean
     
 ){
     
@@ -6601,6 +7450,7 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -6615,7 +7465,8 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
             FfiConverterOptionalString.allocationSize(value.`linkType`) +
             FfiConverterOptionalString.allocationSize(value.`linkRef`) +
-            FfiConverterOptionalString.allocationSize(value.`pairId`)
+            FfiConverterOptionalString.allocationSize(value.`pairId`) +
+            FfiConverterBoolean.allocationSize(value.`providerInclude`)
     )
 
     override fun write(value: GuideLine, buf: ByteBuffer) {
@@ -6630,6 +7481,164 @@ public object FfiConverterTypeGuideLine: FfiConverterRustBuffer<GuideLine> {
             FfiConverterOptionalString.write(value.`linkType`, buf)
             FfiConverterOptionalString.write(value.`linkRef`, buf)
             FfiConverterOptionalString.write(value.`pairId`, buf)
+            FfiConverterBoolean.write(value.`providerInclude`, buf)
+    }
+}
+
+
+
+/**
+ * One earlier version of the field guide.
+ */
+data class GuideVersion (
+    var `id`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    , 
+    /**
+     * `restore` for one made by bringing another back.
+     */
+    var `reason`: kotlin.String?
+    , 
+    var `lineCount`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeGuideVersion: FfiConverterRustBuffer<GuideVersion> {
+    override fun read(buf: ByteBuffer): GuideVersion {
+        return GuideVersion(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: GuideVersion) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`createdAt`) +
+            FfiConverterOptionalString.allocationSize(value.`reason`) +
+            FfiConverterUInt.allocationSize(value.`lineCount`)
+    )
+
+    override fun write(value: GuideVersion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+            FfiConverterOptionalString.write(value.`reason`, buf)
+            FfiConverterUInt.write(value.`lineCount`, buf)
+    }
+}
+
+
+
+/**
+ * One habit on a day (Wellness).
+ */
+data class Habit (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its low-battery version, if any.
+     */
+    var `smallVersion`: kotlin.String?
+    , 
+    /**
+     * Ticked on the day asked for.
+     */
+    var `done`: kotlin.Boolean
+    , 
+    var `pendingSync`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHabit: FfiConverterRustBuffer<Habit> {
+    override fun read(buf: ByteBuffer): Habit {
+        return Habit(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Habit) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`smallVersion`) +
+            FfiConverterBoolean.allocationSize(value.`done`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`)
+    )
+
+    override fun write(value: Habit, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`smallVersion`, buf)
+            FfiConverterBoolean.write(value.`done`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+    }
+}
+
+
+
+/**
+ * A habit kept in the glance's window, with how many days.
+ */
+data class HabitKeep (
+    var `name`: kotlin.String
+    , 
+    var `days`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
+    override fun read(buf: ByteBuffer): HabitKeep {
+        return HabitKeep(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HabitKeep) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterUInt.allocationSize(value.`days`)
+    )
+
+    override fun write(value: HabitKeep, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterUInt.write(value.`days`, buf)
     }
 }
 
@@ -7182,6 +8191,11 @@ data class MiraMessage (
     var `createdAt`: kotlin.String
     , 
     var `proposals`: List<MiraProposal>
+    , 
+    /**
+     * Photos the member's message carried (never the photos).
+     */
+    var `imageCount`: kotlin.UInt
     
 ){
     
@@ -7203,6 +8217,7 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterSequenceTypeMiraProposal.read(buf),
+            FfiConverterUInt.read(buf),
         )
     }
 
@@ -7211,7 +8226,8 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.allocationSize(value.`role`) +
             FfiConverterString.allocationSize(value.`content`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
-            FfiConverterSequenceTypeMiraProposal.allocationSize(value.`proposals`)
+            FfiConverterSequenceTypeMiraProposal.allocationSize(value.`proposals`) +
+            FfiConverterUInt.allocationSize(value.`imageCount`)
     )
 
     override fun write(value: MiraMessage, buf: ByteBuffer) {
@@ -7220,6 +8236,7 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.write(value.`content`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterSequenceTypeMiraProposal.write(value.`proposals`, buf)
+            FfiConverterUInt.write(value.`imageCount`, buf)
     }
 }
 
@@ -7513,6 +8530,47 @@ public object FfiConverterTypeNewMemory: FfiConverterRustBuffer<NewMemory> {
             FfiConverterOptionalString.write(value.`reviewAt`, buf)
             FfiConverterOptionalString.write(value.`expiresAt`, buf)
             FfiConverterBoolean.write(value.`imported`, buf)
+    }
+}
+
+
+
+/**
+ * A check-in note in the provider notes.
+ */
+data class NoteLine (
+    var `day`: kotlin.String
+    , 
+    var `note`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeNoteLine: FfiConverterRustBuffer<NoteLine> {
+    override fun read(buf: ByteBuffer): NoteLine {
+        return NoteLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: NoteLine) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterString.allocationSize(value.`note`)
+    )
+
+    override fun write(value: NoteLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterString.write(value.`note`, buf)
     }
 }
 
@@ -8054,6 +9112,402 @@ public object FfiConverterTypePostOutcome: FfiConverterRustBuffer<PostOutcome> {
             FfiConverterOptionalString.write(value.`postId`, buf)
             FfiConverterOptionalString.write(value.`reason`, buf)
             FfiConverterBoolean.write(value.`crisis`, buf)
+    }
+}
+
+
+
+/**
+ * What the provider notes hold: the member's words and counts.
+ */
+data class ProviderNote (
+    var `days`: kotlin.UInt
+    , 
+    var `checkins`: kotlin.UInt
+    , 
+    var `moodAvgTenths`: kotlin.UInt?
+    , 
+    var `energyAvgTenths`: kotlin.UInt?
+    , 
+    var `guideLines`: List<kotlin.String>
+    , 
+    var `notes`: List<NoteLine>
+    , 
+    var `habits`: List<HabitKeep>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeProviderNote: FfiConverterRustBuffer<ProviderNote> {
+    override fun read(buf: ByteBuffer): ProviderNote {
+        return ProviderNote(
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceTypeNoteLine.read(buf),
+            FfiConverterSequenceTypeHabitKeep.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ProviderNote) = (
+            FfiConverterUInt.allocationSize(value.`days`) +
+            FfiConverterUInt.allocationSize(value.`checkins`) +
+            FfiConverterOptionalUInt.allocationSize(value.`moodAvgTenths`) +
+            FfiConverterOptionalUInt.allocationSize(value.`energyAvgTenths`) +
+            FfiConverterSequenceString.allocationSize(value.`guideLines`) +
+            FfiConverterSequenceTypeNoteLine.allocationSize(value.`notes`) +
+            FfiConverterSequenceTypeHabitKeep.allocationSize(value.`habits`)
+    )
+
+    override fun write(value: ProviderNote, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`days`, buf)
+            FfiConverterUInt.write(value.`checkins`, buf)
+            FfiConverterOptionalUInt.write(value.`moodAvgTenths`, buf)
+            FfiConverterOptionalUInt.write(value.`energyAvgTenths`, buf)
+            FfiConverterSequenceString.write(value.`guideLines`, buf)
+            FfiConverterSequenceTypeNoteLine.write(value.`notes`, buf)
+            FfiConverterSequenceTypeHabitKeep.write(value.`habits`, buf)
+    }
+}
+
+
+
+/**
+ * A source's appraisal on the review desk.
+ */
+data class ReviewAppraisal (
+    var `sourceKey`: kotlin.String
+    , 
+    var `sourceTitle`: kotlin.String
+    , 
+    var `sourceUrl`: kotlin.String?
+    , 
+    var `license`: kotlin.String?
+    , 
+    var `sourceType`: kotlin.String
+    , 
+    var `published`: BiText
+    , 
+    var `jurisdiction`: BiText
+    , 
+    var `strengths`: BiText
+    , 
+    var `limits`: BiText
+    , 
+    var `notFor`: BiText
+    , 
+    var `approved`: kotlin.Boolean
+    , 
+    var `evidence`: List<ReviewEvidence>
+    , 
+    var `flags`: List<kotlin.String>
+    , 
+    var `reviewNote`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewAppraisal: FfiConverterRustBuffer<ReviewAppraisal> {
+    override fun read(buf: ByteBuffer): ReviewAppraisal {
+        return ReviewAppraisal(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeReviewEvidence.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewAppraisal) = (
+            FfiConverterString.allocationSize(value.`sourceKey`) +
+            FfiConverterString.allocationSize(value.`sourceTitle`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceUrl`) +
+            FfiConverterOptionalString.allocationSize(value.`license`) +
+            FfiConverterString.allocationSize(value.`sourceType`) +
+            FfiConverterTypeBiText.allocationSize(value.`published`) +
+            FfiConverterTypeBiText.allocationSize(value.`jurisdiction`) +
+            FfiConverterTypeBiText.allocationSize(value.`strengths`) +
+            FfiConverterTypeBiText.allocationSize(value.`limits`) +
+            FfiConverterTypeBiText.allocationSize(value.`notFor`) +
+            FfiConverterBoolean.allocationSize(value.`approved`) +
+            FfiConverterSequenceTypeReviewEvidence.allocationSize(value.`evidence`) +
+            FfiConverterSequenceString.allocationSize(value.`flags`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewNote`)
+    )
+
+    override fun write(value: ReviewAppraisal, buf: ByteBuffer) {
+            FfiConverterString.write(value.`sourceKey`, buf)
+            FfiConverterString.write(value.`sourceTitle`, buf)
+            FfiConverterOptionalString.write(value.`sourceUrl`, buf)
+            FfiConverterOptionalString.write(value.`license`, buf)
+            FfiConverterString.write(value.`sourceType`, buf)
+            FfiConverterTypeBiText.write(value.`published`, buf)
+            FfiConverterTypeBiText.write(value.`jurisdiction`, buf)
+            FfiConverterTypeBiText.write(value.`strengths`, buf)
+            FfiConverterTypeBiText.write(value.`limits`, buf)
+            FfiConverterTypeBiText.write(value.`notFor`, buf)
+            FfiConverterBoolean.write(value.`approved`, buf)
+            FfiConverterSequenceTypeReviewEvidence.write(value.`evidence`, buf)
+            FfiConverterSequenceString.write(value.`flags`, buf)
+            FfiConverterOptionalString.write(value.`reviewNote`, buf)
+    }
+}
+
+
+
+/**
+ * The review desk.
+ */
+data class ReviewDesk (
+    var `appraisals`: List<ReviewAppraisal>
+    , 
+    var `topics`: List<ReviewTopic>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewDesk: FfiConverterRustBuffer<ReviewDesk> {
+    override fun read(buf: ByteBuffer): ReviewDesk {
+        return ReviewDesk(
+            FfiConverterSequenceTypeReviewAppraisal.read(buf),
+            FfiConverterSequenceTypeReviewTopic.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewDesk) = (
+            FfiConverterSequenceTypeReviewAppraisal.allocationSize(value.`appraisals`) +
+            FfiConverterSequenceTypeReviewTopic.allocationSize(value.`topics`)
+    )
+
+    override fun write(value: ReviewDesk, buf: ByteBuffer) {
+            FfiConverterSequenceTypeReviewAppraisal.write(value.`appraisals`, buf)
+            FfiConverterSequenceTypeReviewTopic.write(value.`topics`, buf)
+    }
+}
+
+
+
+/**
+ * A passage a draft rests on.
+ */
+data class ReviewEvidence (
+    var `quote`: kotlin.String
+    , 
+    var `line`: kotlin.UInt?
+    , 
+    var `supports`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewEvidence: FfiConverterRustBuffer<ReviewEvidence> {
+    override fun read(buf: ByteBuffer): ReviewEvidence {
+        return ReviewEvidence(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewEvidence) = (
+            FfiConverterString.allocationSize(value.`quote`) +
+            FfiConverterOptionalUInt.allocationSize(value.`line`) +
+            FfiConverterString.allocationSize(value.`supports`)
+    )
+
+    override fun write(value: ReviewEvidence, buf: ByteBuffer) {
+            FfiConverterString.write(value.`quote`, buf)
+            FfiConverterOptionalUInt.write(value.`line`, buf)
+            FfiConverterString.write(value.`supports`, buf)
+    }
+}
+
+
+
+/**
+ * A source a topic cites, on the desk.
+ */
+data class ReviewSource (
+    var `key`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `license`: kotlin.String?
+    , 
+    var `approved`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewSource: FfiConverterRustBuffer<ReviewSource> {
+    override fun read(buf: ByteBuffer): ReviewSource {
+        return ReviewSource(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewSource) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`license`) +
+            FfiConverterBoolean.allocationSize(value.`approved`)
+    )
+
+    override fun write(value: ReviewSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`license`, buf)
+            FfiConverterBoolean.write(value.`approved`, buf)
+    }
+}
+
+
+
+/**
+ * A topic on the review desk.
+ */
+data class ReviewTopic (
+    var `slug`: kotlin.String
+    , 
+    var `area`: kotlin.String
+    , 
+    var `title`: BiText
+    , 
+    var `summary`: BiText
+    , 
+    var `body`: BiText
+    , 
+    var `sureness`: BiText
+    , 
+    var `differences`: BiText?
+    , 
+    var `published`: kotlin.Boolean
+    , 
+    var `evidence`: List<ReviewEvidence>
+    , 
+    var `flags`: List<kotlin.String>
+    , 
+    var `reviewNote`: kotlin.String?
+    , 
+    var `sources`: List<ReviewSource>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReviewTopic: FfiConverterRustBuffer<ReviewTopic> {
+    override fun read(buf: ByteBuffer): ReviewTopic {
+        return ReviewTopic(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterTypeBiText.read(buf),
+            FfiConverterOptionalTypeBiText.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeReviewEvidence.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeReviewSource.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReviewTopic) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`area`) +
+            FfiConverterTypeBiText.allocationSize(value.`title`) +
+            FfiConverterTypeBiText.allocationSize(value.`summary`) +
+            FfiConverterTypeBiText.allocationSize(value.`body`) +
+            FfiConverterTypeBiText.allocationSize(value.`sureness`) +
+            FfiConverterOptionalTypeBiText.allocationSize(value.`differences`) +
+            FfiConverterBoolean.allocationSize(value.`published`) +
+            FfiConverterSequenceTypeReviewEvidence.allocationSize(value.`evidence`) +
+            FfiConverterSequenceString.allocationSize(value.`flags`) +
+            FfiConverterOptionalString.allocationSize(value.`reviewNote`) +
+            FfiConverterSequenceTypeReviewSource.allocationSize(value.`sources`)
+    )
+
+    override fun write(value: ReviewTopic, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`area`, buf)
+            FfiConverterTypeBiText.write(value.`title`, buf)
+            FfiConverterTypeBiText.write(value.`summary`, buf)
+            FfiConverterTypeBiText.write(value.`body`, buf)
+            FfiConverterTypeBiText.write(value.`sureness`, buf)
+            FfiConverterOptionalTypeBiText.write(value.`differences`, buf)
+            FfiConverterBoolean.write(value.`published`, buf)
+            FfiConverterSequenceTypeReviewEvidence.write(value.`evidence`, buf)
+            FfiConverterSequenceString.write(value.`flags`, buf)
+            FfiConverterOptionalString.write(value.`reviewNote`, buf)
+            FfiConverterSequenceTypeReviewSource.write(value.`sources`, buf)
     }
 }
 
@@ -8679,6 +10133,38 @@ public object FfiConverterOptionalUByte: FfiConverterRustBuffer<kotlin.UByte?> {
 /**
  * @suppress
  */
+public object FfiConverterOptionalUInt: FfiConverterRustBuffer<kotlin.UInt?> {
+    override fun read(buf: ByteBuffer): kotlin.UInt? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterUInt.read(buf)
+    }
+
+    override fun allocationSize(value: kotlin.UInt?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterUInt.allocationSize(value)
+        }
+    }
+
+    override fun write(value: kotlin.UInt?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterUInt.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?> {
     override fun read(buf: ByteBuffer): kotlin.String? {
         if (buf.get().toInt() == 0) {
@@ -8701,6 +10187,38 @@ public object FfiConverterOptionalString: FfiConverterRustBuffer<kotlin.String?>
         } else {
             buf.put(1)
             FfiConverterString.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeBiText: FfiConverterRustBuffer<BiText?> {
+    override fun read(buf: ByteBuffer): BiText? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeBiText.read(buf)
+    }
+
+    override fun allocationSize(value: BiText?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeBiText.allocationSize(value)
+        }
+    }
+
+    override fun write(value: BiText?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeBiText.write(value, buf)
         }
     }
 }
@@ -8881,6 +10399,34 @@ public object FfiConverterSequenceString: FfiConverterRustBuffer<List<kotlin.Str
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterString.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceByteArray: FfiConverterRustBuffer<List<kotlin.ByteArray>> {
+    override fun read(buf: ByteBuffer): List<kotlin.ByteArray> {
+        val len = buf.getInt()
+        return List<kotlin.ByteArray>(len) {
+            FfiConverterByteArray.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<kotlin.ByteArray>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterByteArray.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<kotlin.ByteArray>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterByteArray.write(it, buf)
         }
     }
 }
@@ -9087,6 +10633,34 @@ public object FfiConverterSequenceTypeCommunitySpace: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeDayCard: FfiConverterRustBuffer<List<DayCard>> {
+    override fun read(buf: ByteBuffer): List<DayCard> {
+        val len = buf.getInt()
+        return List<DayCard>(len) {
+            FfiConverterTypeDayCard.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<DayCard>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeDayCard.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<DayCard>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeDayCard.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeEntry: FfiConverterRustBuffer<List<Entry>> {
     override fun read(buf: ByteBuffer): List<Entry> {
         val len = buf.getInt()
@@ -9171,6 +10745,34 @@ public object FfiConverterSequenceTypeExerciseAnswer: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeGlanceDay: FfiConverterRustBuffer<List<GlanceDay>> {
+    override fun read(buf: ByteBuffer): List<GlanceDay> {
+        val len = buf.getInt()
+        return List<GlanceDay>(len) {
+            FfiConverterTypeGlanceDay.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GlanceDay>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGlanceDay.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GlanceDay>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGlanceDay.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeGrowthPath: FfiConverterRustBuffer<List<GrowthPath>> {
     override fun read(buf: ByteBuffer): List<GrowthPath> {
         val len = buf.getInt()
@@ -9217,6 +10819,90 @@ public object FfiConverterSequenceTypeGuideLine: FfiConverterRustBuffer<List<Gui
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeGuideLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeGuideVersion: FfiConverterRustBuffer<List<GuideVersion>> {
+    override fun read(buf: ByteBuffer): List<GuideVersion> {
+        val len = buf.getInt()
+        return List<GuideVersion>(len) {
+            FfiConverterTypeGuideVersion.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<GuideVersion>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeGuideVersion.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<GuideVersion>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeGuideVersion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHabit: FfiConverterRustBuffer<List<Habit>> {
+    override fun read(buf: ByteBuffer): List<Habit> {
+        val len = buf.getInt()
+        return List<Habit>(len) {
+            FfiConverterTypeHabit.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Habit>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHabit.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Habit>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHabit.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer<List<HabitKeep>> {
+    override fun read(buf: ByteBuffer): List<HabitKeep> {
+        val len = buf.getInt()
+        return List<HabitKeep>(len) {
+            FfiConverterTypeHabitKeep.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HabitKeep>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHabitKeep.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HabitKeep>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHabitKeep.write(it, buf)
         }
     }
 }
@@ -9451,6 +11137,34 @@ public object FfiConverterSequenceTypeMiraThreadSummary: FfiConverterRustBuffer<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeNoteLine: FfiConverterRustBuffer<List<NoteLine>> {
+    override fun read(buf: ByteBuffer): List<NoteLine> {
+        val len = buf.getInt()
+        return List<NoteLine>(len) {
+            FfiConverterTypeNoteLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<NoteLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeNoteLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<NoteLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeNoteLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeNoteMessage: FfiConverterRustBuffer<List<NoteMessage>> {
     override fun read(buf: ByteBuffer): List<NoteMessage> {
         val len = buf.getInt()
@@ -9581,6 +11295,118 @@ public object FfiConverterSequenceTypePathStep: FfiConverterRustBuffer<List<Path
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypePathStep.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewAppraisal: FfiConverterRustBuffer<List<ReviewAppraisal>> {
+    override fun read(buf: ByteBuffer): List<ReviewAppraisal> {
+        val len = buf.getInt()
+        return List<ReviewAppraisal>(len) {
+            FfiConverterTypeReviewAppraisal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewAppraisal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewAppraisal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewAppraisal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewAppraisal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewEvidence: FfiConverterRustBuffer<List<ReviewEvidence>> {
+    override fun read(buf: ByteBuffer): List<ReviewEvidence> {
+        val len = buf.getInt()
+        return List<ReviewEvidence>(len) {
+            FfiConverterTypeReviewEvidence.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewEvidence>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewEvidence.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewEvidence>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewEvidence.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewSource: FfiConverterRustBuffer<List<ReviewSource>> {
+    override fun read(buf: ByteBuffer): List<ReviewSource> {
+        val len = buf.getInt()
+        return List<ReviewSource>(len) {
+            FfiConverterTypeReviewSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewSource.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<ReviewTopic>> {
+    override fun read(buf: ByteBuffer): List<ReviewTopic> {
+        val len = buf.getInt()
+        return List<ReviewTopic>(len) {
+            FfiConverterTypeReviewTopic.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ReviewTopic>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeReviewTopic.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ReviewTopic>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeReviewTopic.write(it, buf)
         }
     }
 }

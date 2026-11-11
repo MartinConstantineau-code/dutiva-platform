@@ -104,6 +104,95 @@ abstract final class WellnessToday {
     'That didn’t save — your words are still here. Try again when you’re ready.',
     'L’enregistrement n’a pas fonctionné — vos mots sont toujours là. Réessayez quand vous voulez.',
   ); // today_save_failed
+
+  // Habits: small kindnesses, their own quiet card below the check-in.
+  static const habitsTitle = Msg('Small kindnesses', 'Petites attentions'); // home_habits_t
+  static const habitsHint = Msg(
+    'Tick what you did. What you didn’t do doesn’t count against you.',
+    'Cochez ce que vous avez fait. Le reste ne compte pas contre vous.',
+  ); // habits_hint [FR self-authored]
+  static const habitsEmpty = Msg(
+    'Nothing here yet — add one small thing you’d like to offer yourself.',
+    'Rien ici encore — ajoutez une petite chose que vous aimeriez vous offrir.',
+  ); // habits_empty
+  static const habitsAddPlaceholder = Msg(
+    'Add a small habit…',
+    'Ajouter une petite habitude…',
+  ); // habits_add_placeholder
+  static const habitsAdd = Msg('Add', 'Ajouter'); // habits_add
+  static const habitMarkDone = Msg(
+    'Mark {name} done today',
+    'Marquer « {name} » comme fait aujourd’hui',
+  ); // habit_mark_done
+  static const habitUnmark = Msg(
+    'Unmark {name} for today',
+    'Décocher « {name} » pour aujourd’hui',
+  ); // habit_unmark
+  static const habitRemove = Msg('Remove {name}', 'Retirer « {name} »'); // habit_remove
+  static const habitRemoveConfirm = Msg('Remove?', 'Retirer ?'); // habit_remove_confirm
+
+  // The glance: the last seven days, only what was done.
+  static const glanceTitle = Msg('Your week, gently', 'Votre semaine, en douceur'); // home_glance_t
+  static const glanceCheckins = (
+    Msg('{n} check-in', '{n} bilan'),
+    Msg('{n} check-ins', '{n} bilans'),
+  ); // glance_piece_checkins_*
+  static const glanceKeeps = (
+    Msg('{n} habit kept', '{n} habitude gardée'),
+    Msg('{n} habits kept', '{n} habitudes gardées'),
+  ); // glance_piece_keeps_*
+  static const glanceLead = Msg(
+    'This week you made room for yourself: {pieces}.',
+    'Cette semaine, vous avez pris du temps pour vous : {pieces}.',
+  ); // glance_lead [FR self-authored]
+  static const glanceDetailsHint = Msg(
+    'Open Details for how the week felt.',
+    'Ouvrez Détails pour voir comment la semaine s’est passée.',
+  ); // glance_details_hint [FR self-authored]
+  static const glanceEmpty = Msg(
+    'Nothing yet in the last 7 days — it fills as you write.',
+    'Rien encore pour les 7 derniers jours — ça se remplit au fil de vos écrits.',
+  ); // glance_empty
+  static const glanceExpand = Msg('Details', 'Détails'); // glance_expand
+  static const glanceCollapse = Msg('Hide details', 'Masquer le détail'); // glance_collapse
+  static const glanceCheckinsStat = Msg(
+    'days you checked in',
+    'jours avec un bilan',
+  ); // glance_checkins_stat
+  static const glanceMoodStat = Msg(
+    'mood — averaging {v} of 5',
+    'humeur — {v} sur 5 en moyenne',
+  ); // glance_mood_stat
+  static const glanceEnergyStat = Msg(
+    'energy — averaging {v} of 5',
+    'énergie — {v} sur 5 en moyenne',
+  ); // glance_energy_stat
+  static const glanceHabitKept = (
+    Msg('{n} kept', '{n} gardée'),
+    Msg('{n} kept', '{n} gardées'),
+  ); // glance_habit_kept_*
+  static const weekAriaMood = Msg('{day}: felt {word}', '{day} : {word}'); // home_week_aria_mood
+  static const weekAriaNone = Msg(
+    '{day}: no check-in',
+    '{day} : pas de bilan',
+  ); // home_week_aria_none
+  static const lowGlance = Msg(
+    'Low-battery days: {n} this month.',
+    'Journées batterie faible : {n} ce mois-ci.',
+  ); // guide_low_glance
+  static const lowGlanceEach = Msg(
+    'Low-battery days: {n} this month, something kept on each.',
+    'Journées batterie faible : {n} ce mois-ci, quelque chose de gardé chaque fois.',
+  ); // guide_low_glance_each
+
+  // Your days: the days before today, newest first.
+  static const daysTitle = Msg('Your days', 'Vos journées'); // home_stream_t
+  static const daysEarlier = Msg('Earlier days', 'Jours précédents'); // stream_earlier [FR self-authored]
+  static const daysEmpty = Msg(
+    'Nothing here yet — your days will flow in as you write.',
+    'Rien pour l’instant — vos journées s’écouleront ici au fil de vos écrits.',
+  ); // stream_empty
+  static const daysYesterday = Msg('Yesterday', 'Hier'); // stream_yesterday
 }
 
 /// The web's `dailyIndex`: a stable pick for the day that turns over at

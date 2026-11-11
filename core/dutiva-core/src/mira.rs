@@ -34,6 +34,10 @@ use crate::error::{CoreError, Result};
 
 /// The longest message the member can send (the web's composer limit).
 pub const MAX_MESSAGE: usize = 4000;
+/// Photos one turn can carry (the web's).
+pub const MAX_PHOTOS: usize = 3;
+/// The longest title a conversation can have.
+pub const MAX_TITLE: usize = 80;
 /// Messages loaded per page, as the web does.
 pub(crate) const PAGE: u32 = 50;
 
@@ -141,6 +145,9 @@ pub struct MiraMessage {
     pub created_at: String,
     /// What Mira proposed in this reply, with the member's answer.
     pub proposals: Vec<MiraProposal>,
+    /// Photos the member's message carried (the server keeps the count,
+    /// never the photos).
+    pub image_count: u32,
 }
 
 /// Something Mira proposed. Only `memory` proposals can be kept natively
@@ -243,6 +250,10 @@ impl ServerMiraMessage {
     fn view(self) -> MiraMessage {
         MiraMessage {
             proposals: proposals_of(&self.meta),
+            image_count: self.meta["imageCount"]
+                .as_u64()
+                .and_then(|n| u32::try_from(n).ok())
+                .unwrap_or(0),
             id: self.id,
             role: self.role,
             content: self.content.unwrap_or_default(),
@@ -688,6 +699,81 @@ impl Core {
     ) -> Result<bool> {
         self.wellness_only()?;
         let message = check_message(message)?;
+        self.send_turn(thread_id, &message, &[], lang, on_event)
+    }
+
+    /// As [`Core::mira_send`], with one to three photos the member picked:
+    /// each re-encoded on the device (no location or device data), at most
+    /// 1,024 pixels on its longest side, sent with this turn only. The
+    /// server keeps how many there were, never the photos. The words may be
+    /// empty when there are photos.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPhoto`] (`type`, `size`, or `count` for none or
+    /// more than three); otherwise as [`Core::mira_send`].
+    #[cfg(feature = "photo")]
+    pub fn mira_send_with_photos(
+        &self,
+        thread_id: &str,
+        message: &str,
+        lang: &str,
+        photos: &[Vec<u8>],
+        on_event: &mut dyn FnMut(MiraEvent) -> bool,
+    ) -> Result<bool> {
+        self.wellness_only()?;
+        if photos.is_empty() || photos.len() > MAX_PHOTOS {
+            return Err(CoreError::InvalidPhoto("count".into()));
+        }
+        let images = photos
+            .iter()
+            .map(|p| {
+                crate::media::chat_photo(p).map_err(|e| {
+                    CoreError::InvalidPhoto(match e {
+                        crate::media::PhotoProblem::Size => "size".into(),
+                        crate::media::PhotoProblem::Type => "type".into(),
+                    })
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        let m = message.trim();
+        if m.chars().count() > MAX_MESSAGE {
+            return Err(CoreError::InvalidMessage);
+        }
+        self.send_turn(thread_id, m, &images, lang, on_event)
+    }
+
+    /// Gives a conversation a title of the member's own (at most 80
+    /// characters); an empty one goes back to "Conversation".
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a long title or a malformed id; as
+    /// [`Core::mira_thread`].
+    pub fn rename_mira_thread(&self, thread_id: &str, title: &str) -> Result<()> {
+        self.wellness_only()?;
+        let id = plain_id(thread_id)?;
+        let t = title.trim();
+        if t.chars().count() > MAX_TITLE {
+            return Err(CoreError::InvalidMessage);
+        }
+        let t = if t.is_empty() { "conversation" } else { t };
+        self.online(|tok| {
+            self.remote.patch_rows(
+                tok,
+                &format!("/rest/v1/portal_chat_threads?id=eq.{id}"),
+                &json!({ "title": t }),
+            )
+        })
+    }
+
+    fn send_turn(
+        &self,
+        thread_id: &str,
+        message: &str,
+        images: &[String],
+        lang: &str,
+        on_event: &mut dyn FnMut(MiraEvent) -> bool,
+    ) -> Result<bool> {
+        let message = message.to_owned();
         let lang = check_lang(lang)?;
         let session = self.fresh_session()?;
         let mut report = SendReport::default();
@@ -695,6 +781,7 @@ impl Core {
             &session.access_token,
             thread_id,
             &message,
+            images,
             lang,
             &mut report,
             on_event,
@@ -702,9 +789,15 @@ impl Core {
         let mut token = session.access_token.clone();
         if matches!(sent, Err(CoreError::SignedOut)) && report.member_id.is_none() {
             token = self.renew(&session)?.access_token;
-            sent = self
-                .remote
-                .mira_send(&token, thread_id, &message, lang, &mut report, on_event);
+            sent = self.remote.mira_send(
+                &token,
+                thread_id,
+                &message,
+                images,
+                lang,
+                &mut report,
+                on_event,
+            );
         }
         match sent {
             Ok(SendEnd::Done) => Ok(true),

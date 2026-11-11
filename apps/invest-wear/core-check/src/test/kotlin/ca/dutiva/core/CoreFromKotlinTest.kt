@@ -123,6 +123,11 @@ class CoreFromKotlinTest {
             assertFailsWith<DutivaException.SignedOut> { core.miraThreads() }
             assertFailsWith<DutivaException.InvalidMessage> { core.miraFeedback("m1", "love") }
             assertFalse(core.hideBots())
+            val walk = core.addHabit("Walk")
+            core.setHabitDone(walk, "2026-11-11", true)
+            assertTrue(core.habits("2026-11-11").single().done)
+            assertEquals(1u, core.glance("2026-11-11").keeps)
+            assertEquals(1u, core.providerNote("2026-11-11", 30u).habits.single().days)
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }

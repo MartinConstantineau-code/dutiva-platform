@@ -26,6 +26,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite`. See [The community](#the-community). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
+| `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
+| `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (the days before today with a check-in or a habit kept), from the device. |
 
 ## The `Core` API
 
@@ -76,6 +78,11 @@ Every app and both adapters hold one `Core` per product per device.
 | `edit_guide_line(id, body, kind)` | Changes the words and kind; new words re-affirm the line. | `InvalidGuide` |
 | `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |
 | `remove_guide_line(id)` | Archives the line (never a hard delete). | `InvalidGuide` |
+| `set_guide_line_provider(id, include)` | Puts an s9, s5 or s8 line in the provider notes, or takes it out. Synced with the line. | `InvalidGuide` |
+| `provider_note(today, days)` | What the provider notes hold for the window (1 to 365 days): check-ins and averages, the member's notes verbatim, each habit's days kept, the guide lines ticked (s9, s5, s8). The app writes the document. | `InvalidGuide` |
+| `save_guide_version()` | Keeps the device's live lines as a version on the server (`portal_guide_versions`), as the web does once per editing session. | the online errors |
+| `guide_versions()` | The earlier versions, newest first (50 at most), with their line counts. | the online errors |
+| `restore_guide_version(id)` | Brings a version back: its lines return and the others archive, on the device's queue; the result is kept as a new version (`restore`). | `InvalidGuide`, the online errors |
 | `set_guide_line_link(id, link_type, link_ref)` | Points a line at one thing (`practice`, `exercise`, `path`, `read`, `habit`, `record`, with its id or slug), or at nothing when both are `None`. Synced with the line. | `InvalidGuide` (half a link, an unknown kind, a line that is gone) |
 | `pair_guide_line(id, sign_id)` | Pairs a move in s5 with the sign it answers, or unpairs it. | `InvalidGuide` (not a live move and a live sign in s5) |
 | `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
@@ -113,6 +120,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `photo_url(path)` | A signed link to a photo, good for an hour. | the online errors |
 | `library_reads(lang)` | The library's reads in `en` or `fr`, by title. | `InvalidPractice` |
 | `knowledge_topics()` | The Knowledge Centre's topics in the server's order (members see published ones; staff also see drafts, marked `draft`). | `InvalidPractice` |
+| `knowledge_staff()` | Whether the member is staff, for the way to the review desk. | the online errors |
+| `knowledge_review()` | The review desk (`list_knowledge_review`): source appraisals and topics, drafts and live, with both languages, the passages behind them and what is worth a look. The server refuses anyone who is not staff. | `InvalidPractice`, the online errors |
+| `review_knowledge_item(kind, key, action, note)` | Decides an `appraisal` or a `topic`: `approve`, `publish`, `send_back` (a note required) or `retire`; the server holds the rules (a topic waits for its sources). | `InvalidPractice`, the online errors |
 | `edit_post(post_id, body)` | Changes the words of the member's own post; the server screens and decides again, as for a new post. | `InvalidPost`, `Rejected` (`not_editable`) |
 | `appeal(kind, id, note)` | Asks a person to look again at the member's refused, removed, hidden or expired `post`, `note` or `request`, with an optional line (at most 280). | `InvalidPost`, `Rejected` (`not_appealable`) |
 | `live_watch(topic, id)` | A live watch on `space` or `note_thread` (by id) or `member` (no id), ready to run: `LiveWatch::run(on_event)` connects, reports `Live`, `Changed` and finally `Ended`, and blocks until it ends, so each adapter runs it on its own thread. | `InvalidPost` (topic or id), `SignedOut`, `Offline` |
@@ -127,10 +137,19 @@ Every app and both adapters hold one `Core` per product per device.
 | `mira_feedback_for(message_ids)` | The member's answers on these replies. | as `mira_thread` |
 | `mira_messages(thread_id, before)` | A page of 50 messages, oldest first, with `has_more`; `before` pages back by time. | as `mira_thread` |
 | `mira_send(thread_id, message, lang, on_event)` | Sends the member's words and streams Mira's reply to `on_event` (false stops reading). True when complete, false when stopped. A failure after the member's message was stored deletes it again. | `InvalidMessage`, `Rejected`, `Server`, `Offline`, `SignedOut` |
+| `mira_send_with_photos(thread_id, message, lang, photos, on_event)` | As `mira_send`, with one to three photos: re-encoded on the device (no metadata), at most 1,024 px, sent as JPEG data URLs with this turn only; the server keeps how many there were (`MiraMessage.image_count`), never the photos. The words may be empty. | `InvalidPhoto` (`type`, `size`, `count`), as `mira_send` |
+| `rename_mira_thread(thread_id, title)` | The conversation's own title (80 at most); empty goes back to "Conversation". | `InvalidMessage`, as `mira_thread` |
 | `keep_mira_proposal(message_id, index, device_only)` | Keeps a memory Mira proposed: `model_proposed`, confirmed now, with the message as provenance; on this device only or with Mira. | `InvalidMessage`, `InvalidMemory` |
 | `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
 | `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
 | `save_checkin(day, mood, energy, note)` | Saves the day's check-in, replacing its mood, energy and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
+| `habits(day)` | The member's habits in order, each ticked or not on the day. | `InvalidCheckin` |
+| `add_habit(name)` | Adds a habit (1 to 200 characters); its id. | `InvalidCheckin` |
+| `set_habit_done(id, day, done)` | Ticks a habit on a day, or unticks it. | `InvalidCheckin` |
+| `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
+| `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
+| `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
+| `your_days(today, count)` | The days before `today` with a check-in or a habit kept, newest first. | `InvalidCheckin` |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -339,6 +358,21 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
 
+## Habits and your days
+
+`habits.rs` keeps the member's habits as the web's Today card has them
+(`portal_habits`, `portal_habit_logs`): ticked or not on a day, with no
+streaks and nothing missed. A habit may carry a low-battery version: on a
+low-battery day it leads, and keeping it keeps the habit. Everything lands
+on the device first; a sync sends habits, then ticks (a tick taken back
+is a delete on the server), then pulls the live habits and the last
+fortnight of ticks. Habits and ticks use `InvalidCheckin` for their
+refusals, as the day's other entries do.
+
+`days.rs` reads the device for Today's glance and "Your days". It counts
+only what was done; averages are tenths (34 is 3.4) and are shown behind
+Details, never as a score. The low-battery line needs day modes.
+
 ## Gentle checks
 
 `guide::gentle_checks(body, kind)` (both bindings: `guide_gentle_checks`)
@@ -351,9 +385,9 @@ They are offers: each can be dismissed, none blocks saving.
   unless the member takes the rewrite.
 - **FG7:** a diagnosis or a medicine named, which belongs in the
   member's record with its own sharing switch.
-
-FG3 (a smaller version of a big move) and FG5 (linking a line to a
-practice) wait for small versions and links, which are not native yet.
+- **FG3:** a move that needs a good day to start (an hour, a workout,
+  the whole house, two digits of minutes or kilometres). The app offers a
+  low-battery version when the move is linked to a habit.
 
 ## The community
 

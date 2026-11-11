@@ -101,6 +101,13 @@ abstract final class WellnessMira {
   static const unhelpful = Msg('Not helpful', 'Pas utile'); // mira_unhelpful
   static const dayToday = Msg('Today', 'Aujourd’hui'); // mira_day_today
   static const dayYesterday = Msg('Yesterday', 'Hier'); // mira_day_yesterday
+
+  // Photos with a message, and a conversation's own title.
+  static const attach = Msg('Add a photo', 'Ajouter une photo'); // mira_attach
+  static const photoRemove = Msg('Remove photo', 'Retirer la photo'); // mira_photo_remove
+  static const photoOne = Msg('photo attached', 'photo jointe'); // mira_photo_one
+  static const photoMany = Msg('{n} photos attached', '{n} photos jointes'); // mira_photo_many
+  static const rename = Msg('Rename', 'Renommer'); // mira_rename
 }
 
 /// The web's busy line for the tools Mira is using (busyLabel.ts).

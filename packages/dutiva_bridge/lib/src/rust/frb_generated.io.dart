@@ -59,10 +59,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account dco_decode_account(dynamic raw);
 
   @protected
+  BiText dco_decode_bi_text(dynamic raw);
+
+  @protected
   BlockedMember dco_decode_blocked_member(dynamic raw);
 
   @protected
   bool dco_decode_bool(dynamic raw);
+
+  @protected
+  BiText dco_decode_box_autoadd_bi_text(dynamic raw);
 
   @protected
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
@@ -75,6 +81,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
+
+  @protected
+  int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_8(dynamic raw);
@@ -107,6 +116,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityThread dco_decode_community_thread(dynamic raw);
 
   @protected
+  DayCard dco_decode_day_card(dynamic raw);
+
+  @protected
   Entry dco_decode_entry(dynamic raw);
 
   @protected
@@ -128,6 +140,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GentleChecks dco_decode_gentle_checks(dynamic raw);
 
   @protected
+  Glance dco_decode_glance(dynamic raw);
+
+  @protected
+  GlanceDay dco_decode_glance_day(dynamic raw);
+
+  @protected
   GrowthPath dco_decode_growth_path(dynamic raw);
 
   @protected
@@ -135,6 +153,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GuideLine dco_decode_guide_line(dynamic raw);
+
+  @protected
+  GuideVersion dco_decode_guide_version(dynamic raw);
+
+  @protected
+  Habit dco_decode_habit(dynamic raw);
+
+  @protected
+  HabitKeep dco_decode_habit_keep(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -179,6 +206,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CommunitySpace> dco_decode_list_community_space(dynamic raw);
 
   @protected
+  List<DayCard> dco_decode_list_day_card(dynamic raw);
+
+  @protected
   List<Entry> dco_decode_list_entry(dynamic raw);
 
   @protected
@@ -188,10 +218,22 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ExerciseAnswer> dco_decode_list_exercise_answer(dynamic raw);
 
   @protected
+  List<GlanceDay> dco_decode_list_glance_day(dynamic raw);
+
+  @protected
   List<GrowthPath> dco_decode_list_growth_path(dynamic raw);
 
   @protected
   List<GuideLine> dco_decode_list_guide_line(dynamic raw);
+
+  @protected
+  List<GuideVersion> dco_decode_list_guide_version(dynamic raw);
+
+  @protected
+  List<Habit> dco_decode_list_habit(dynamic raw);
+
+  @protected
+  List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
 
   @protected
   List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw);
@@ -201,6 +243,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<LibraryRead> dco_decode_list_library_read(dynamic raw);
+
+  @protected
+  List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
 
   @protected
   List<Memory> dco_decode_list_memory(dynamic raw);
@@ -216,6 +261,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<MiraThreadSummary> dco_decode_list_mira_thread_summary(dynamic raw);
+
+  @protected
+  List<NoteLine> dco_decode_list_note_line(dynamic raw);
 
   @protected
   List<NoteMessage> dco_decode_list_note_message(dynamic raw);
@@ -240,6 +288,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
+
+  @protected
+  List<ReviewEvidence> dco_decode_list_review_evidence(dynamic raw);
+
+  @protected
+  List<ReviewSource> dco_decode_list_review_source(dynamic raw);
+
+  @protected
+  List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
 
   @protected
   LiveEvent dco_decode_live_event(dynamic raw);
@@ -272,6 +332,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_new_memory(dynamic raw);
 
   @protected
+  NoteLine dco_decode_note_line(dynamic raw);
+
+  @protected
   NoteMessage dco_decode_note_message(dynamic raw);
 
   @protected
@@ -293,6 +356,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? dco_decode_opt_String(dynamic raw);
 
   @protected
+  BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
+
+  @protected
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
 
   @protected
@@ -300,6 +366,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
+
+  @protected
+  int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
@@ -315,6 +384,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PostOutcome dco_decode_post_outcome(dynamic raw);
+
+  @protected
+  ProviderNote dco_decode_provider_note(dynamic raw);
+
+  @protected
+  ReviewAppraisal dco_decode_review_appraisal(dynamic raw);
+
+  @protected
+  ReviewDesk dco_decode_review_desk(dynamic raw);
+
+  @protected
+  ReviewEvidence dco_decode_review_evidence(dynamic raw);
+
+  @protected
+  ReviewSource dco_decode_review_source(dynamic raw);
+
+  @protected
+  ReviewTopic dco_decode_review_topic(dynamic raw);
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
@@ -369,10 +456,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account sse_decode_account(SseDeserializer deserializer);
 
   @protected
+  BiText sse_decode_bi_text(SseDeserializer deserializer);
+
+  @protected
   BlockedMember sse_decode_blocked_member(SseDeserializer deserializer);
 
   @protected
   bool sse_decode_bool(SseDeserializer deserializer);
+
+  @protected
+  BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
@@ -389,6 +482,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
+  int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
@@ -423,6 +519,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunityThread sse_decode_community_thread(SseDeserializer deserializer);
 
   @protected
+  DayCard sse_decode_day_card(SseDeserializer deserializer);
+
+  @protected
   Entry sse_decode_entry(SseDeserializer deserializer);
 
   @protected
@@ -444,6 +543,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   GentleChecks sse_decode_gentle_checks(SseDeserializer deserializer);
 
   @protected
+  Glance sse_decode_glance(SseDeserializer deserializer);
+
+  @protected
+  GlanceDay sse_decode_glance_day(SseDeserializer deserializer);
+
+  @protected
   GrowthPath sse_decode_growth_path(SseDeserializer deserializer);
 
   @protected
@@ -451,6 +556,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   GuideLine sse_decode_guide_line(SseDeserializer deserializer);
+
+  @protected
+  GuideVersion sse_decode_guide_version(SseDeserializer deserializer);
+
+  @protected
+  Habit sse_decode_habit(SseDeserializer deserializer);
+
+  @protected
+  HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -503,6 +617,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<DayCard> sse_decode_list_day_card(SseDeserializer deserializer);
+
+  @protected
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
 
   @protected
@@ -514,10 +631,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  List<GlanceDay> sse_decode_list_glance_day(SseDeserializer deserializer);
+
+  @protected
   List<GrowthPath> sse_decode_list_growth_path(SseDeserializer deserializer);
 
   @protected
   List<GuideLine> sse_decode_list_guide_line(SseDeserializer deserializer);
+
+  @protected
+  List<GuideVersion> sse_decode_list_guide_version(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<Habit> sse_decode_list_habit(SseDeserializer deserializer);
+
+  @protected
+  List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
 
   @protected
   List<KnowledgeSource> sse_decode_list_knowledge_source(
@@ -531,6 +662,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<LibraryRead> sse_decode_list_library_read(SseDeserializer deserializer);
+
+  @protected
+  List<Uint8List> sse_decode_list_list_prim_u_8_strict(
+    SseDeserializer deserializer,
+  );
 
   @protected
   List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
@@ -552,6 +688,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MiraThreadSummary> sse_decode_list_mira_thread_summary(
     SseDeserializer deserializer,
   );
+
+  @protected
+  List<NoteLine> sse_decode_list_note_line(SseDeserializer deserializer);
 
   @protected
   List<NoteMessage> sse_decode_list_note_message(SseDeserializer deserializer);
@@ -578,6 +717,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<ReviewAppraisal> sse_decode_list_review_appraisal(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ReviewEvidence> sse_decode_list_review_evidence(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ReviewSource> sse_decode_list_review_source(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
 
   @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
@@ -612,6 +769,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
 
   @protected
+  NoteLine sse_decode_note_line(SseDeserializer deserializer);
+
+  @protected
   NoteMessage sse_decode_note_message(SseDeserializer deserializer);
 
   @protected
@@ -635,6 +795,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   String? sse_decode_opt_String(SseDeserializer deserializer);
 
   @protected
+  BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
+
+  @protected
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
@@ -646,6 +809,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(
     SseDeserializer deserializer,
   );
+
+  @protected
+  int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
@@ -661,6 +827,24 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
+
+  @protected
+  ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
+
+  @protected
+  ReviewAppraisal sse_decode_review_appraisal(SseDeserializer deserializer);
+
+  @protected
+  ReviewDesk sse_decode_review_desk(SseDeserializer deserializer);
+
+  @protected
+  ReviewEvidence sse_decode_review_evidence(SseDeserializer deserializer);
+
+  @protected
+  ReviewSource sse_decode_review_source(SseDeserializer deserializer);
+
+  @protected
+  ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -723,10 +907,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_account(Account self, SseSerializer serializer);
 
   @protected
+  void sse_encode_bi_text(BiText self, SseSerializer serializer);
+
+  @protected
   void sse_encode_blocked_member(BlockedMember self, SseSerializer serializer);
 
   @protected
   void sse_encode_bool(bool self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
@@ -748,6 +938,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     NewMemory self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
@@ -792,6 +985,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_day_card(DayCard self, SseSerializer serializer);
+
+  @protected
   void sse_encode_entry(Entry self, SseSerializer serializer);
 
   @protected
@@ -816,6 +1012,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_gentle_checks(GentleChecks self, SseSerializer serializer);
 
   @protected
+  void sse_encode_glance(Glance self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_glance_day(GlanceDay self, SseSerializer serializer);
+
+  @protected
   void sse_encode_growth_path(GrowthPath self, SseSerializer serializer);
 
   @protected
@@ -823,6 +1025,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_guide_line(GuideLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_guide_version(GuideVersion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_habit(Habit self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -888,6 +1099,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_day_card(List<DayCard> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
 
   @protected
@@ -900,6 +1114,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_glance_day(
+    List<GlanceDay> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_growth_path(
     List<GrowthPath> self,
     SseSerializer serializer,
@@ -908,6 +1128,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_guide_line(
     List<GuideLine> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_guide_version(
+    List<GuideVersion> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_habit(List<Habit> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_habit_keep(
+    List<HabitKeep> self,
     SseSerializer serializer,
   );
 
@@ -926,6 +1161,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_library_read(
     List<LibraryRead> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_list_prim_u_8_strict(
+    List<Uint8List> self,
     SseSerializer serializer,
   );
 
@@ -955,6 +1196,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     List<MiraThreadSummary> self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_list_note_line(List<NoteLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_note_message(
@@ -999,6 +1243,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_review_appraisal(
+    List<ReviewAppraisal> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_review_evidence(
+    List<ReviewEvidence> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_review_source(
+    List<ReviewSource> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_review_topic(
+    List<ReviewTopic> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
 
   @protected
@@ -1032,6 +1300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
 
   @protected
+  void sse_encode_note_line(NoteLine self, SseSerializer serializer);
+
+  @protected
   void sse_encode_note_message(NoteMessage self, SseSerializer serializer);
 
   @protected
@@ -1059,6 +1330,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_String(String? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_bi_text(
+    BiText? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_checkin(
     Checkin? self,
     SseSerializer serializer,
@@ -1077,6 +1354,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
@@ -1093,6 +1373,30 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_review_appraisal(
+    ReviewAppraisal self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_desk(ReviewDesk self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_review_evidence(
+    ReviewEvidence self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_review_source(ReviewSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);

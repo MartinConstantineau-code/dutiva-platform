@@ -324,6 +324,10 @@ impl Core {
         if !self.has_ledger() {
             self.sync_guide(&mut session)?;
         }
+        #[cfg(feature = "habits")]
+        if !self.has_ledger() {
+            self.sync_habits(&mut session)?;
+        }
 
         #[cfg(feature = "memory")]
         self.push_memories(&mut session)?;
@@ -494,6 +498,9 @@ mod tests {
         mira_rows: Mutex<Vec<(String, String, String, serde_json::Value)>>,
         #[cfg(feature = "mira")]
         mira_reply: Mutex<String>,
+        /// The photos the last turn carried.
+        #[cfg(feature = "mira")]
+        mira_images: Mutex<Vec<String>>,
         #[cfg(feature = "mira")]
         mira_fail_before_stream: Mutex<Option<CoreError>>,
         /// The server's guide (lines by id, archived ones kept) and which
@@ -502,6 +509,11 @@ mod tests {
         guide_lines: Mutex<std::collections::BTreeMap<String, crate::guide::GuideLinePush>>,
         #[cfg(feature = "guide")]
         guide_shared: Mutex<std::collections::BTreeMap<String, Option<String>>>,
+        /// The server's habits (archived ones kept) and ticks (habit, day).
+        #[cfg(feature = "habits")]
+        habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
+        #[cfg(feature = "habits")]
+        habit_ticks: Mutex<std::collections::BTreeSet<(String, String)>>,
         /// The member's rows in any table (id, table, fields), for exercise
         /// runs and path enrolments.
         #[cfg(feature = "practice")]
@@ -688,6 +700,69 @@ mod tests {
         }
 
         #[cfg(feature = "guide")]
+        #[cfg(feature = "habits")]
+        fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<()> {
+            self.0
+                .habits
+                .lock()
+                .unwrap()
+                .insert(h.id.clone(), h.clone());
+            Ok(())
+        }
+
+        #[cfg(feature = "habits")]
+        fn push_habit_tick(&self, _: &str, id: &str, day: &str, done: bool) -> Result<()> {
+            if !self.0.habits.lock().unwrap().contains_key(id) {
+                return Err(CoreError::Rejected("habit_not_found".into()));
+            }
+            let mut ticks = self.0.habit_ticks.lock().unwrap();
+            if done {
+                ticks.insert((id.to_owned(), day.to_owned()));
+            } else {
+                ticks.remove(&(id.to_owned(), day.to_owned()));
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "habits")]
+        fn fetch_habits(
+            &self,
+            _: &str,
+            since: &str,
+        ) -> Result<(
+            Vec<crate::habits::ServerHabit>,
+            Vec<crate::habits::ServerHabitLog>,
+        )> {
+            let habits = self
+                .0
+                .habits
+                .lock()
+                .unwrap()
+                .values()
+                .filter(|h| h.archived_at.is_none())
+                .map(|h| crate::habits::ServerHabit {
+                    id: h.id.clone(),
+                    name: h.name.clone(),
+                    small_version: h.small_version.clone(),
+                    sort_order: h.sort_order,
+                    created_at: h.created_at.clone(),
+                })
+                .collect();
+            let ticks = self
+                .0
+                .habit_ticks
+                .lock()
+                .unwrap()
+                .iter()
+                .filter(|(_, d)| d.as_str() >= since)
+                .map(|(h, d)| crate::habits::ServerHabitLog {
+                    habit_id: h.clone(),
+                    day: d.clone(),
+                })
+                .collect();
+            Ok((habits, ticks))
+        }
+
         fn push_guide_line(&self, _: &str, line: &crate::guide::GuideLinePush) -> Result<()> {
             // The table's checks.
             if line.section == "s6" && line.source == "mira_proposed" {
@@ -743,6 +818,7 @@ mod tests {
                     link_type: l.link_type.clone(),
                     link_ref: l.link_ref.clone(),
                     pair_id: l.pair_id.clone(),
+                    provider_include: l.provider_include,
                 })
                 .collect();
             let sections = self
@@ -896,15 +972,22 @@ mod tests {
         }
 
         #[cfg(feature = "mira")]
+        #[allow(clippy::too_many_arguments)] // the turn's parts, sent as one request
         fn mira_send(
             &self,
             _: &str,
             _: &str,
             message: &str,
+            images: &[String],
             _: &str,
             report: &mut crate::mira::SendReport,
             on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
         ) -> Result<crate::mira::SendEnd> {
+            self.0
+                .mira_images
+                .lock()
+                .unwrap()
+                .clone_from(&images.to_vec());
             if let Some(e) = self.0.mira_fail_before_stream.lock().unwrap().take() {
                 return Err(e);
             }
@@ -2239,5 +2322,172 @@ mod tests {
         phone.remove_guide_line(&sign).unwrap();
         let g = phone.guide().unwrap();
         assert_eq!(g.lines.iter().find(|l| l.id == mv).unwrap().pair_id, None);
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn a_habit_and_its_tick_reach_another_device_and_a_tick_can_be_taken_back() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let day = time::OffsetDateTime::now_utc().date().to_string();
+        let walk = phone.add_habit("  A short walk  ").unwrap();
+        phone
+            .set_habit_small_version(&walk, " To the corner ")
+            .unwrap();
+        phone.set_habit_done(&walk, &day, true).unwrap();
+        let h = &phone.habits(&day).unwrap()[0];
+        assert_eq!(
+            (h.name.as_str(), h.done, h.pending_sync),
+            ("A short walk", true, true)
+        );
+        phone.sync().unwrap();
+        assert!(!phone.habits(&day).unwrap()[0].pending_sync);
+        laptop.sync().unwrap();
+        let seen = &laptop.habits(&day).unwrap()[0];
+        assert_eq!(seen.small_version.as_deref(), Some("To the corner"));
+        assert!(seen.done);
+        laptop.set_habit_done(&walk, &day, false).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert!(!phone.habits(&day).unwrap()[0].done);
+        // Removing archives; the other device drops it on its next sync.
+        phone.remove_habit(&walk).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(laptop.habits(&day).unwrap(), Vec::new());
+        assert!(matches!(
+            phone.add_habit("   "),
+            Err(CoreError::InvalidCheckin)
+        ));
+        assert!(matches!(
+            phone.habits("2026-13-01"),
+            Err(CoreError::InvalidCheckin)
+        ));
+        assert!(matches!(
+            phone.set_habit_done(&walk, &day, true),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(feature = "habits")]
+    #[test]
+    fn the_glance_counts_what_was_done_and_your_days_go_back_in_time() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let walk = phone.add_habit("A short walk").unwrap();
+        phone
+            .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"))
+            .unwrap();
+        phone
+            .save_checkin("2026-11-11", Some(4), None, None)
+            .unwrap();
+        phone.set_day_mode("2026-11-11", Some("low")).unwrap();
+        phone.set_habit_done(&walk, "2026-11-11", true).unwrap();
+        phone.set_habit_done(&walk, "2026-11-08", true).unwrap();
+        let g = phone.glance("2026-11-11").unwrap();
+        assert_eq!(g.week.len(), 7);
+        assert_eq!(g.week[6].day, "2026-11-11");
+        assert_eq!((g.week[6].mood, g.week[5].mood), (Some(4), None));
+        assert_eq!((g.checkins, g.keeps), (2, 2));
+        assert_eq!(
+            (g.mood_avg_tenths, g.energy_avg_tenths),
+            (Some(35), Some(20))
+        );
+        assert_eq!(g.habit_keeps, vec![("A short walk".to_owned(), 2)]);
+        assert_eq!((g.low_days, g.low_kept), (1, 1));
+        let days = phone.your_days("2026-11-11", 7).unwrap();
+        assert_eq!(
+            days.iter().map(|d| d.day.as_str()).collect::<Vec<_>>(),
+            ["2026-11-09", "2026-11-08"]
+        );
+        assert_eq!(days[0].note.as_deref(), Some("Slow"));
+        assert_eq!(days[1].kept, ["A short walk"]);
+        assert!(phone.glance("2026-02-30").is_err());
+        assert!(phone.glance("2026-11-20").unwrap().empty);
+    }
+
+    #[cfg(all(feature = "mira", feature = "photo"))]
+    #[test]
+    fn photos_go_to_mira_downscaled_and_only_three() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        *fake.mira_reply.lock().unwrap() = REPLY.into();
+        let mut png = Vec::new();
+        image::DynamicImage::new_rgb8(2048, 1024)
+            .write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png)
+            .unwrap();
+        phone
+            .mira_send_with_photos("t1", "", "en", &[png.clone()], &mut |_| true)
+            .unwrap();
+        let sent = fake.mira_images.lock().unwrap().clone();
+        assert_eq!(sent.len(), 1);
+        assert!(sent[0].starts_with("data:image/jpeg;base64,"));
+        let four = vec![png.clone(), png.clone(), png.clone(), png];
+        assert!(matches!(
+            phone.mira_send_with_photos("t1", "Hi", "en", &four, &mut |_| true),
+            Err(CoreError::InvalidPhoto(c)) if c == "count"
+        ));
+        assert!(matches!(
+            phone.rename_mira_thread("t1", &"x".repeat(81)),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(all(feature = "guide", feature = "habits"))]
+    #[test]
+    fn the_provider_notes_hold_the_members_words_and_counts_only() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let doc = phone
+            .add_guide_line("s9", None, "Ask about sleep", None)
+            .unwrap();
+        let other = phone
+            .add_guide_line("s1", None, "Mornings are slow", None)
+            .unwrap();
+        phone.set_guide_line_provider(&doc, true).unwrap();
+        assert!(matches!(
+            phone.set_guide_line_provider(&other, true),
+            Err(CoreError::InvalidGuide)
+        ));
+        phone
+            .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"))
+            .unwrap();
+        phone
+            .save_checkin("2026-09-01", Some(5), None, Some("Too old"))
+            .unwrap();
+        let walk = phone.add_habit("Walk").unwrap();
+        phone.set_habit_done(&walk, "2026-11-09", true).unwrap();
+        let n = phone.provider_note("2026-11-11", 30).unwrap();
+        assert_eq!(n.checkins, 1);
+        assert_eq!(
+            (n.mood_avg_tenths, n.energy_avg_tenths),
+            (Some(20), Some(40))
+        );
+        assert_eq!(n.guide_lines, ["Ask about sleep"]);
+        assert_eq!(n.notes, [("2026-11-10".to_owned(), "Tired".to_owned())]);
+        assert_eq!(n.habits, [("Walk".to_owned(), 1)]);
+        assert!(phone.provider_note("2026-11-11", 0).is_err());
+        // The flag rides with the line.
+        phone.sync().unwrap();
+        assert!(fake.guide_lines.lock().unwrap()[&doc].provider_include);
+    }
+
+    #[cfg(feature = "practice")]
+    #[test]
+    fn a_review_decision_names_its_kind_action_and_a_note_to_send_back() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        for (kind, action, note) in [
+            ("source", "approve", None),
+            ("topic", "delete", None),
+            ("topic", "send_back", None),
+            ("topic", "send_back", Some("x".repeat(501))),
+        ] {
+            assert!(matches!(
+                phone.review_knowledge_item(kind, "sleep", action, note.as_deref()),
+                Err(CoreError::InvalidPractice)
+            ));
+        }
     }
 }

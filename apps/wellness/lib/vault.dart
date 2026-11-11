@@ -51,6 +51,21 @@ class Vault extends ChangeNotifier {
   /// Today's check-in, if the member made one.
   Checkin? today;
 
+  /// The member's habits, each ticked or not today.
+  List<Habit> habits = const [];
+
+  /// The last seven days, and the days before today ([dayCount] of them).
+  Glance? glance;
+  List<DayCard> days = const [];
+  int dayCount = 7;
+
+  /// "Earlier days": fourteen more.
+  Future<void> moreDays() async {
+    dayCount += 14;
+    days = await _core.yourDays(todayKey, dayCount);
+    notifyListeners();
+  }
+
   /// The core, for the online screens (exercises, paths, the community),
   /// which read from the server each time they open.
   CorePort get core => _core;
@@ -144,27 +159,56 @@ class Vault extends ChangeNotifier {
 
   /// Picks today's mode (or clears it). Only the mode goes out.
   Future<Checkin> setDayMode(String? mode) => _change(() => _core.setDayMode(todayKey, mode));
+  Future<String> addHabit(String name) => _change(() => _core.addHabit(name));
+  Future<void> setHabitDone(String id, bool done) =>
+      _change(() => _core.setHabitDone(id, todayKey, done));
+  Future<void> setHabitSmallVersion(String id, String text) =>
+      _change(() => _core.setHabitSmallVersion(id, text));
+  Future<void> removeHabit(String id) => _change(() => _core.removeHabit(id));
 
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
-      _change(() => _core.addGuideLine(section, body, kind: kind, mode: mode));
+      _guide(() => _core.addGuideLine(section, body, kind: kind, mode: mode));
   Future<void> editGuideLine(String id, String body, String kind) =>
-      _change(() => _core.editGuideLine(id, body, kind));
-  Future<void> affirmGuideLine(String id) => _change(() => _core.affirmGuideLine(id));
-  Future<void> removeGuideLine(String id) => _change(() => _core.removeGuideLine(id));
+      _guide(() => _core.editGuideLine(id, body, kind));
+  Future<void> affirmGuideLine(String id) => _guide(() => _core.affirmGuideLine(id));
+  Future<void> removeGuideLine(String id) => _guide(() => _core.removeGuideLine(id));
   Future<void> setGuideLineLink(String id, String? linkType, String? linkRef) =>
-      _change(() => _core.setGuideLineLink(id, linkType, linkRef));
+      _guide(() => _core.setGuideLineLink(id, linkType, linkRef));
   Future<void> pairGuideLine(String id, String? signId) =>
-      _change(() => _core.pairGuideLine(id, signId));
+      _guide(() => _core.pairGuideLine(id, signId));
+  Future<void> setGuideLineProvider(String id, bool include) =>
+      _guide(() => _core.setGuideLineProvider(id, include));
+
+  /// The guide changed since its last kept version.
+  bool guideChanged = false;
+
+  Future<T> _guide<T>(Future<T> Function() call) {
+    guideChanged = true;
+    return _change(call);
+  }
+
+  /// Keeps a version when the guide changed (on leaving it, as the web).
+  Future<void> keepGuideVersion() async {
+    if (!guideChanged || preview) return;
+    guideChanged = false;
+    try {
+      await _core.saveGuideVersion();
+    } on Failure {
+      guideChanged = true;
+    }
+  }
+
+  Future<void> restoreGuideVersion(String id) => _change(() => _core.restoreGuideVersion(id));
 
   /// FG5: what a move being written names that it could link to.
   LinkCandidate? suggestLink(String body, List<String> slugs, List<String> titles) =>
       _core.guideSuggestLink(body, slugs, titles);
   Future<void> setSectionShared(String section, bool shared) =>
-      _change(() => _core.setGuideSectionShared(section, shared));
+      _guide(() => _core.setGuideSectionShared(section, shared));
 
   /// Adds a line Mira proposed, in the member's final words.
   Future<String> keepMiraGuideLine(String messageId, int index, String body) =>
-      _change(() => _core.keepMiraGuideLine(messageId, index, body));
+      _guide(() => _core.keepMiraGuideLine(messageId, index, body));
 
   /// Saves today's check-in, replacing its mood, energy and note.
   Future<Checkin> saveCheckin({int? mood, int? energy, String? note}) =>
@@ -204,6 +248,9 @@ class Vault extends ChangeNotifier {
     _due = await _core.memoriesDueForReview();
     today = await _core.checkin(todayKey);
     guide = await _core.guide();
+    habits = await _core.habits(todayKey);
+    glance = await _core.glance(todayKey);
+    days = await _core.yourDays(todayKey, dayCount);
     notifyListeners();
   }
 }

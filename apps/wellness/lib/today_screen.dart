@@ -12,8 +12,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'atmosphere.dart';
 import 'checkin_card.dart';
+import 'days_cards.dart';
 import 'paths_card.dart';
 import 'pause_screen.dart';
+import 'habits_card.dart';
 import 'hard_day_screen.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
@@ -85,8 +87,12 @@ class TodayScreen extends StatelessWidget {
                         ),
                       ),
                     ),
+                  const SizedBox(height: WellnessSpace.lg),
+                  HabitsCard(vault: vault),
                   const SizedBox(height: WellnessSpace.xl),
                   PauseTiles(vault: vault),
+                  const SizedBox(height: WellnessSpace.lg),
+                  GlanceCard(vault: vault),
                   if (!vault.preview) ...[
                     const SizedBox(height: WellnessSpace.lg),
                     PathsCard(vault: vault, now: now ?? DateTime.now),
@@ -94,6 +100,8 @@ class TodayScreen extends StatelessWidget {
                     const SizedBox(height: WellnessSpace.lg),
                     PulseCard(vault: vault),
                   ],
+                  const SizedBox(height: WellnessSpace.xl),
+                  YourDays(vault: vault),
                   const SizedBox(height: WellnessSpace.lg),
                   Card(
                     clipBehavior: Clip.antiAlias,

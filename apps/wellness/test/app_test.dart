@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -5,6 +7,7 @@ import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/vault.dart';
@@ -336,6 +339,42 @@ void main() {
       expect(find.text(WellnessMira.empty.en), findsOneWidget);
     });
 
+    testWidgets('a conversation can be renamed; a photo goes with a message', (tester) async {
+      final core = FakeCore()
+        ..miraThreadList.add(
+          const MiraThreadSummary(
+            id: 't0',
+            title: 'Sleep',
+            hasPhoto: false,
+            lastAt: '2026-11-01T09:00:00Z',
+          ),
+        );
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('mira-threads')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('mira-rename-t0')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('mira-rename-field')), 'Evenings');
+      await tester.tap(find.byKey(const ValueKey('mira-rename-save')));
+      await tester.pumpAndSettle();
+      expect(core.renamed, {'t0': 'Evenings'});
+      await tester.tapAt(const Offset(10, 10));
+      await tester.pumpAndSettle();
+      // A 1x1 PNG.
+      vault.mira.addPhoto(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==',
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-photo-0')), findsOneWidget);
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(core.miraPhotoCounts, [1]);
+      expect(find.text(WellnessMira.photoOne.en), findsOneWidget);
+    });
+
     testWidgets('her reply takes a thumb; the newest message can be edited and resent', (
       tester,
     ) async {
@@ -365,6 +404,40 @@ void main() {
   });
 
   group('Today below the check-in', () {
+    testWidgets('a small kindness: added, ticked, and taken away in two taps', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      final field = find.byKey(const ValueKey('habit-add-field'));
+      await scrollTo(tester, field);
+      expect(find.text(WellnessToday.habitsEmpty.en), findsOneWidget);
+      await tester.enterText(field, 'A glass of water');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('habit-add')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const ValueKey('habit-tick-h0')));
+      await tester.tap(find.byKey(const ValueKey('habit-tick-h0')));
+      await tester.pumpAndSettle();
+      expect(core.habitTicks, {('h0', '2026-11-10')});
+      await tester.tap(find.byKey(const ValueKey('habit-remove-h0')));
+      await tester.pumpAndSettle();
+      expect(core.habitRows, isNotEmpty);
+      await tester.tap(find.byKey(const ValueKey('habit-remove-confirm-h0')));
+      await tester.pumpAndSettle();
+      expect(core.habitRows, isEmpty);
+    });
+
+    testWidgets('on a low-battery day the small version leads and counts as kept', (tester) async {
+      final core = FakeCore();
+      await core.addGuideLine('s4', 'Rest first', kind: 'move', mode: 'low');
+      final id = await core.addHabit('Walk 30 minutes');
+      await core.setHabitSmallVersion(id, 'Walk to the corner');
+      await core.setDayMode('2026-11-10', 'low');
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(ValueKey('habit-tick-$id')));
+      expect(find.text('Walk to the corner'), findsOneWidget);
+      expect(find.text('Walk 30 minutes · ${WellnessGuide.smallCounts.en}'), findsOneWidget);
+    });
+
     testWidgets('three pauses, a read from the library, and the community pulse', (tester) async {
       final core = FakeCore()
         ..me = const CommunityMe(
@@ -403,6 +476,47 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ground')), findsOneWidget);
       expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
+    });
+
+    testWidgets('the glance says what was done; Your days go back in time', (tester) async {
+      final core = FakeCore()
+        ..glanceView = const Glance(
+          week: [
+            GlanceDay(day: '2026-11-04'),
+            GlanceDay(day: '2026-11-05'),
+            GlanceDay(day: '2026-11-06'),
+            GlanceDay(day: '2026-11-07'),
+            GlanceDay(day: '2026-11-08', mood: 2),
+            GlanceDay(day: '2026-11-09', mood: 4),
+            GlanceDay(day: '2026-11-10'),
+          ],
+          checkins: 2,
+          moodAvgTenths: 30,
+          habitKeeps: [HabitKeep(name: 'Water', days: 3)],
+          keeps: 3,
+          empty: false,
+          lowDays: 0,
+          lowKept: 0,
+        )
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 4, note: 'A good walk.', kept: ['Water']),
+        ];
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('glance-line')));
+      expect(
+        find.text('This week you made room for yourself: 2 check-ins, 3 habits kept.'),
+        findsOneWidget,
+      );
+      await tester.ensureVisible(find.byKey(const ValueKey('glance-details')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('glance-details')));
+      await tester.pumpAndSettle();
+      await scrollTo(tester, find.text('mood — averaging 3.0 of 5'));
+      expect(find.text('mood — averaging 3.0 of 5'), findsOneWidget);
+      expect(find.text('3 kept'), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text('Yesterday'), findsOneWidget);
+      expect(find.text('A good walk.'), findsOneWidget);
     });
 
     testWidgets('without a square or in the preview, no pulse', (tester) async {
@@ -495,6 +609,59 @@ void main() {
       final move = core.guideLines.last;
       expect((move.linkRef, move.pairId), ('breathe', sign));
       expect(find.byKey(ValueKey('paired-${move.id}')), findsOneWidget);
+    });
+
+    testWidgets('a version is kept on leaving, and an earlier one can come back', (tester) async {
+      final core = FakeCore()
+        ..versionList = const [
+          GuideVersion(id: 'v1', createdAt: '2026-11-01T09:00:00Z', lineCount: 3),
+        ];
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      await tester.enterText(find.byKey(const ValueKey('guide-add-s1')), 'Mornings are slow');
+      await tester.pumpAndSettle();
+      await tapIn(
+        tester,
+        find.descendant(
+          of: find.byKey(const ValueKey('guide-s1')),
+          matching: find.widgetWithText(FilledButton, WellnessGuide.add.en),
+        ),
+      );
+      await tester.tap(find.byKey(const ValueKey('guide-versions')));
+      await tester.pumpAndSettle();
+      // The session's change is kept before the list shows.
+      expect(core.versionsSaved, 1);
+      await tester.tap(find.byKey(const ValueKey('restore-v1')));
+      await tester.pumpAndSettle();
+      expect(core.restored, ['v1']);
+      expect(find.text(WellnessGuide.versionRestored.en), findsOneWidget);
+    });
+
+    testWidgets('provider notes hold the ticked lines, in the member’s language', (tester) async {
+      final core = FakeCore()
+        ..note = const ProviderNote(
+          days: 30,
+          checkins: 2,
+          moodAvgTenths: 35,
+          guideLines: ['Ask about sleep'],
+          notes: [NoteLine(day: '2026-11-09', note: 'Tired')],
+          habits: [HabitKeep(name: 'Walk', days: 4)],
+        );
+      await core.addGuideLine('s9', 'Ask about sleep');
+      await pumpApp(tester, core: core, language: 'fr');
+      await tester.tap(find.text(WellnessCommon.you.fr).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await tester.pumpAndSettle();
+      await tapIn(tester, find.byKey(const ValueKey('provider-g0')));
+      expect(core.guideLines.single.providerInclude, isTrue);
+      await tester.tap(find.byKey(const ValueKey('provider-note')));
+      await tester.pumpAndSettle();
+      final doc = tester.widget<SelectableText>(find.byKey(const ValueKey('provider-doc'))).data!;
+      expect(doc, contains('humeur moy. 3,5/5'));
+      expect(doc, contains('  - Ask about sleep'));
+      expect(doc, contains('  2026-11-09 — "Tired"'));
+      expect(doc, contains('  - Walk: 4 jours'));
     });
 
     testWidgets('gentle checks offer a kinder line and never block adding it', (tester) async {
@@ -1204,6 +1371,106 @@ void main() {
           .first;
       await tester.scrollUntilVisible(find.text('Winding down'), 200, scrollable: shelf);
       expect(find.text('Winding down'), findsOneWidget);
+    });
+
+    testWidgets('staff review: approve after confirming; a topic waits for its sources', (
+      tester,
+    ) async {
+      const pair = BiText(en: 'Text', fr: 'Texte');
+      final core = FakeCore()
+        ..staff = true
+        ..topics = const [
+          KnowledgeTopic(
+            slug: 'sleep-and-mood',
+            area: 'body_sleep',
+            titleEn: 'Sleep and mood',
+            titleFr: 'Sommeil et humeur',
+            summaryEn: 'S',
+            summaryFr: 'S',
+            bodyEn: 'B',
+            bodyFr: 'B',
+            surenessEn: 'Fairly sure.',
+            surenessFr: 'Assez sûr.',
+            draft: false,
+            sources: [],
+          ),
+        ]
+        ..desk = const ReviewDesk(
+          appraisals: [
+            ReviewAppraisal(
+              sourceKey: 'camh',
+              sourceTitle: 'CAMH sleep guide',
+              sourceType: 'guide',
+              published: pair,
+              jurisdiction: pair,
+              strengths: pair,
+              limits: pair,
+              notFor: pair,
+              approved: false,
+              evidence: [ReviewEvidence(quote: 'Sleep matters', line: 3, supports: 'basics')],
+              flags: [],
+            ),
+          ],
+          topics: [
+            ReviewTopic(
+              slug: 'sleep-and-mood',
+              area: 'body_sleep',
+              title: BiText(en: 'Sleep and mood', fr: 'Sommeil et humeur'),
+              summary: pair,
+              body: pair,
+              sureness: pair,
+              published: false,
+              evidence: [],
+              flags: [],
+              sources: [ReviewSource(key: 'camh', title: 'CAMH sleep guide', approved: false)],
+            ),
+          ],
+        );
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await tester.pumpAndSettle();
+      final shelf = find
+          .descendant(of: find.byType(LibraryScreen), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('library-knowledge')),
+        200,
+        scrollable: shelf,
+      );
+      await tester.tap(find.byKey(const ValueKey('library-knowledge')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('review-desk')));
+      await tester.pumpAndSettle();
+      final card = find.byKey(const ValueKey('appraisal-camh'));
+      final go = find.descendant(of: card, matching: find.byKey(const ValueKey('review-go')));
+      await tester.ensureVisible(go);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(go).onPressed, isNull);
+      final confirm = find.descendant(
+        of: card,
+        matching: find.byKey(const ValueKey('review-confirm')),
+      );
+      await tester.ensureVisible(confirm);
+      await tester.pumpAndSettle();
+      await tester.tap(confirm);
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(go);
+      await tester.pumpAndSettle();
+      expect(tester.widget<FilledButton>(go).onPressed, isNotNull);
+      await tester.tap(go);
+      await tester.pumpAndSettle();
+      expect(core.reviews, [('appraisal', 'camh', 'approve', null)]);
+      final blocked = find.text('Approve these sources first: CAMH sleep guide.');
+      await tester.scrollUntilVisible(
+        blocked,
+        200,
+        scrollable: find
+            .descendant(of: find.byType(ReviewDeskScreen), matching: find.byType(Scrollable))
+            .first,
+      );
+      expect(blocked, findsOneWidget);
     });
 
     testWidgets('the library offers one exercise for the time of day', (tester) async {

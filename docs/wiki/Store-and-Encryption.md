@@ -74,7 +74,9 @@ Two kinds of rows live here and never mix:
 | `meta` | `key`, `value` | The session, the owner's user id, the last sync time, the memory pull cursor. |
 | `memories` | The memory record's fields, plus `embedding` and `embedding_model` | Migration 2 (`src/migrations/0002_memory.sql`). Constraints hold the record's invariants; a tombstone has no text. See [Core](Core.md#memory). |
 | `memory_outbox` | `seq`, `memory_id`, `op`, `payload`, `created_at`, `state`, `error`, `attempts` | Memory changes not yet confirmed by the server, in order. |
-| `guide_lines` | `id`, `section`, `kind`, `body`, `mode`, `sort_order`, `source`, `affirmed_at`, `created_at`, `updated_at`, `archived_at`, `revision`, `sent`, `error`, `link_type`, `link_ref`, `pair_id` | Migration 4 (`src/migrations/0004_guide.sql`); the link and the pair in migration 5 (`0005_guide_links.sql`). The field guide's lines; `CHECK`s hold the sections, kinds, length, and no Mira line on the hard-day card. See [Core](Core.md#the-field-guide). |
+| `guide_lines` | `id`, `section`, `kind`, `body`, `mode`, `sort_order`, `source`, `affirmed_at`, `created_at`, `updated_at`, `archived_at`, `revision`, `sent`, `error`, `link_type`, `link_ref`, `pair_id`, `provider_include` | Migration 4 (`src/migrations/0004_guide.sql`); the link and the pair in migration 5 (`0005_guide_links.sql`), the provider flag in migration 7 (`0007_guide_provider.sql`). The field guide's lines; `CHECK`s hold the sections, kinds, length, and no Mira line on the hard-day card. See [Core](Core.md#the-field-guide). |
+| `habits` | `id`, `name`, `small_version`, `sort_order`, `created_at`, `archived_at`, `revision`, `sent`, `error` | Migration 6 (`0006_habits.sql`). Wellness's habits; see [Core](Core.md#habits-and-your-days). |
+| `habit_logs` | `habit_id`, `day`, `done`, `revision`, `sent`, `error` | Migration 6. One tick per habit and day; a tick taken back stays as `done = 0` until the server has dropped it. |
 | `guide_sections` | `section`, `mira_shared_at`, `revision`, `sent`, `error` | Which sections Mira may read; never `s6` (a `CHECK`). |
 | `checkins` | `day`, `mood`, `energy`, `note`, `day_mode`, `updated_at`, `revision`, `sent`, `error`, `mode_revision`, `mode_sent` | Migration 3 (`src/migrations/0003_checkin.sql`). Wellness's recent check-ins, one per day, with the scales and modes as `CHECK`s. `revision > sent` is a save waiting to go out; `error` is the server's refusal. See [Core](Core.md#check-ins). |
 
@@ -84,10 +86,11 @@ overwritten on disk.
 
 ## Migrations
 
-`MIGRATIONS` is an ordered list of SQL batches (migrations 2 to 5 are
+`MIGRATIONS` is an ordered list of SQL batches (migrations 2 to 7 are
 `include_str!`'d from `src/migrations/0002_memory.sql`, with its
 constraint check `check_0002.py` beside it, `0003_checkin.sql`,
-`0004_guide.sql` and `0005_guide_links.sql`); `PRAGMA user_version`
+`0004_guide.sql`, `0005_guide_links.sql`, `0006_habits.sql` and
+`0007_guide_provider.sql`); `PRAGMA user_version`
 records how many have run. Opening a database runs the missing ones in
 one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather

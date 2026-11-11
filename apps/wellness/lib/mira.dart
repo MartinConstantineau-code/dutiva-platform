@@ -6,6 +6,7 @@
 // reply is loaded again shortly after.
 
 import 'dart:async';
+import 'dart:typed_data';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/wellness.dart';
@@ -28,6 +29,24 @@ class MiraConversation extends ChangeNotifier {
   final bool preview;
 
   final draft = TextEditingController();
+
+  /// Photos picked for the next message (at most three), as picked: the
+  /// core re-encodes them when they go.
+  List<Uint8List> photos = const [];
+
+  /// Photos the turn in flight carries.
+  int pendingPhotos = 0;
+
+  void addPhoto(Uint8List bytes) {
+    if (photos.length >= 3) return;
+    photos = [...photos, bytes];
+    notifyListeners();
+  }
+
+  void removePhoto(int i) {
+    photos = [...photos]..removeAt(i);
+    notifyListeners();
+  }
 
   String? threadId;
   List<MiraMessage> messages = const [];
@@ -162,6 +181,9 @@ class MiraConversation extends ChangeNotifier {
     }
   }
 
+  /// Gives a conversation the member's own title (empty resets it).
+  Future<void> renameThread(String id, String title) => _core.renameMiraThread(id, title);
+
   /// Says whether one of her replies helped.
   Future<void> rate(MiraMessage m, String signal) async {
     final before = feedback;
@@ -193,7 +215,10 @@ class MiraConversation extends ChangeNotifier {
   }
 
   bool get canSend =>
-      !preview && status == MiraStatus.idle && draft.text.trim().isNotEmpty && threadId != null;
+      !preview &&
+      status == MiraStatus.idle &&
+      (draft.text.trim().isNotEmpty || photos.isNotEmpty) &&
+      threadId != null;
 
   /// Sends the draft. The member's words show at once; Mira's stream in.
   Future<void> send(String lang) async {
@@ -201,6 +226,9 @@ class MiraConversation extends ChangeNotifier {
     final text = draft.text.trim();
     if (!canSend || thread == null) return;
     _afterStop?.cancel();
+    final sending = photos;
+    photos = const [];
+    pendingPhotos = sending.length;
     pendingText = text;
     streamed = '';
     busyTools = const [];
@@ -214,36 +242,39 @@ class MiraConversation extends ChangeNotifier {
       notifyListeners();
     });
     final done = Completer<void>();
-    _turn = _core
-        .miraSend(thread, text, lang)
-        .listen(
-          (e) {
-            switch (e.kind) {
-              case MiraEventKind.delta:
-                streamed += e.text;
-              case MiraEventKind.restart:
-                streamed = '';
-              case MiraEventKind.replace:
-                streamed = e.text;
-              case MiraEventKind.busy:
-                busyTools = e.tools;
-              case MiraEventKind.member || MiraEventKind.done:
-                break;
-            }
-            notifyListeners();
-          },
-          onError: (Object e) {
-            // The core took the member's message back: it returns to the
-            // composer so nothing is lost.
-            draft.text = text;
-            error = e is Failure ? miraFailure(e) : WellnessMira.error;
-            if (!done.isCompleted) done.complete();
-          },
-          onDone: () {
-            if (!done.isCompleted) done.complete();
-          },
-          cancelOnError: true,
-        );
+    _turn =
+        (sending.isEmpty
+                ? _core.miraSend(thread, text, lang)
+                : _core.miraSendWithPhotos(thread, text, lang, sending))
+            .listen(
+              (e) {
+                switch (e.kind) {
+                  case MiraEventKind.delta:
+                    streamed += e.text;
+                  case MiraEventKind.restart:
+                    streamed = '';
+                  case MiraEventKind.replace:
+                    streamed = e.text;
+                  case MiraEventKind.busy:
+                    busyTools = e.tools;
+                  case MiraEventKind.member || MiraEventKind.done:
+                    break;
+                }
+                notifyListeners();
+              },
+              onError: (Object e) {
+                // The core took the member's message back: it returns to the
+                // composer so nothing is lost.
+                draft.text = text;
+                photos = sending;
+                error = e is Failure ? miraFailure(e) : WellnessMira.error;
+                if (!done.isCompleted) done.complete();
+              },
+              onDone: () {
+                if (!done.isCompleted) done.complete();
+              },
+              cancelOnError: true,
+            );
     await done.future;
     await _finish();
   }

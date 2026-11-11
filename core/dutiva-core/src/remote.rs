@@ -120,6 +120,49 @@ pub trait Remote: Send + Sync {
         limit: u32,
     ) -> Result<Vec<crate::checkin::ServerCheckin>>;
 
+    /// Saves one habit (Wellness), as the device has it.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "habits")]
+    fn push_habit(&self, access_token: &str, habit: &crate::habits::HabitPush) -> Result<()> {
+        let _ = (access_token, habit);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Ticks a habit on a day, or takes the tick back. A resend is safe.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "habits")]
+    fn push_habit_tick(
+        &self,
+        access_token: &str,
+        habit_id: &str,
+        day: &str,
+        done: bool,
+    ) -> Result<()> {
+        let _ = (access_token, habit_id, day, done);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's live habits, and their ticks since `since`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "habits")]
+    fn fetch_habits(
+        &self,
+        access_token: &str,
+        since: &str,
+    ) -> Result<(
+        Vec<crate::habits::ServerHabit>,
+        Vec<crate::habits::ServerHabitLog>,
+    )> {
+        let _ = (access_token, since);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Saves the day's mode only (`None` clears it), as the web's
     /// `setDayMode` does: the day's words are untouched.
     ///
@@ -321,7 +364,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "community")]
+    #[cfg(any(feature = "community", feature = "mira"))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &serde_json::Value) -> Result<()> {
         let _ = (access_token, path, fields);
         Err(crate::CoreError::Offline)
@@ -364,7 +407,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);
         Err(crate::CoreError::Offline)
@@ -374,7 +417,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
     fn insert_member_row(
         &self,
         access_token: &str,
@@ -517,16 +560,26 @@ pub trait Remote: Send + Sync {
     /// `not_a_member`, `thread_not_found`; `Server` codes
     /// `mira_not_configured`, `mira_unavailable`, `mira_failed`.
     #[cfg(feature = "mira")]
+    #[allow(clippy::too_many_arguments)] // the turn's parts, sent as one request
     fn mira_send(
         &self,
         access_token: &str,
         thread_id: &str,
         message: &str,
+        images: &[String],
         lang: &str,
         report: &mut crate::mira::SendReport,
         on_event: &mut dyn FnMut(crate::mira::MiraEvent) -> bool,
     ) -> Result<crate::mira::SendEnd> {
-        let _ = (access_token, thread_id, message, lang, report, on_event);
+        let _ = (
+            access_token,
+            thread_id,
+            message,
+            images,
+            lang,
+            report,
+            on_event,
+        );
         Err(crate::CoreError::Offline)
     }
 

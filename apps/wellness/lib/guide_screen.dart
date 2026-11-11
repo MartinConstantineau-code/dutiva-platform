@@ -14,10 +14,12 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'guide_links.dart';
+import 'habits_card.dart';
 import 'vault.dart';
 
 /// "3 lines across 2 sections", as the web counts them.
@@ -35,9 +37,23 @@ Msg guideCountLine(List<GuideLine> lines) {
   );
 }
 
-class GuideScreen extends StatelessWidget {
+class GuideScreen extends StatefulWidget {
   const GuideScreen({super.key, required this.vault});
   final Vault vault;
+
+  @override
+  State<GuideScreen> createState() => _GuideScreenState();
+}
+
+class _GuideScreenState extends State<GuideScreen> {
+  Vault get vault => widget.vault;
+
+  @override
+  void dispose() {
+    // One version per editing session, kept on leaving (as the web).
+    vault.keepGuideVersion();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -46,7 +62,31 @@ class GuideScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) => Scaffold(
-        appBar: AppBar(title: Text(context.t(WellnessGuide.title))),
+        appBar: AppBar(
+          title: Text(context.t(WellnessGuide.title)),
+          actions: [
+            if (!vault.preview)
+              IconButton(
+                key: const ValueKey('guide-versions'),
+                tooltip: context.t(WellnessGuide.versions),
+                icon: const Icon(LucideIcons.history),
+                onPressed: () => showModalBottomSheet<void>(
+                  context: context,
+                  useRootNavigator: true,
+                  isScrollControlled: true,
+                  showDragHandle: true,
+                  builder: (_) => _Versions(vault: vault),
+                ),
+              ),
+            IconButton(
+              key: const ValueKey('provider-note'),
+              tooltip: context.t(WellnessProviderNote.title),
+              icon: const Icon(LucideIcons.fileText),
+              onPressed: () => Navigator.of(context)
+                  .push(MaterialPageRoute<void>(builder: (_) => ProviderNoteScreen(vault: vault))),
+            ),
+          ],
+        ),
         body: SafeArea(
           child: Align(
             alignment: Alignment.topCenter,
@@ -198,7 +238,8 @@ class _SectionCardState extends State<_SectionCard> {
         [for (final e in cat.exercises) context.isFrench ? e.titleFr : e.titleEn],
       );
       if (c != null) {
-        final label = linkLabel(context, cat, c.linkType, c.linkRef) ?? c.label;
+        final label =
+            linkLabel(context, cat, c.linkType, c.linkRef, vault: widget.vault) ?? c.label;
         offers.add((
           'fg5',
           [
@@ -207,6 +248,21 @@ class _SectionCardState extends State<_SectionCard> {
           ],
         ));
       }
+    }
+    final linkedHabit = _link?.linkType == 'habit'
+        ? widget.vault.habits.where((h) => h.id == _link!.linkRef).firstOrNull
+        : null;
+    if (g.needsFullDay && linkedHabit != null && !_dismissed.contains('fg3')) {
+      offers.add((
+        'fg3',
+        [
+          TextSpan(text: '${context.t(WellnessGuide.fg3)} '),
+          action(
+            WellnessGuide.fg3Add,
+            () => editHabitSmallVersion(context, widget.vault, linkedHabit),
+          ),
+        ],
+      ));
     }
     if (g.namesLabel && !_dismissed.contains('fg7')) {
       offers.add(('fg7', [TextSpan(text: context.t(WellnessGuide.fg7))]));
@@ -368,7 +424,7 @@ class _SectionCardState extends State<_SectionCard> {
               Padding(
                 padding: const EdgeInsets.only(top: WellnessSpace.xs),
                 child: Text(
-                  '→ ${linkLabel(context, _cat, l.linkType, l.linkRef) ?? l.label}',
+                  '→ ${linkLabel(context, _cat, l.linkType, l.linkRef, vault: widget.vault) ?? l.label}',
                   key: const ValueKey('draft-link'),
                   style: TextStyle(color: t.accentStrong, fontSize: WellnessTypeScale.label),
                 ),
@@ -510,7 +566,12 @@ class _LineItem extends StatelessWidget {
   final GuideCatalog? cat;
 
   Future<void> _link(BuildContext context) async {
-    final picked = await pickLink(context, cat, linked: line.linkType != null);
+    final picked = await pickLink(
+      context,
+      cat,
+      linked: line.linkType != null,
+      habits: vault.habits,
+    );
     if (picked == null) return;
     final (type, ref) = picked;
     Feel.selection();
@@ -571,7 +632,8 @@ class _LineItem extends StatelessWidget {
       await vault.editGuideLine(line.id, body.text, kind);
       Feel.commit();
     }
-    body.dispose();
+    // After the dialog has finished closing.
+    Future<void>.delayed(const Duration(seconds: 1), body.dispose);
   }
 
   Future<void> _remove(BuildContext context) async {
@@ -604,7 +666,7 @@ class _LineItem extends StatelessWidget {
         children: [
           Text(line.body, style: TextStyle(color: t.text, height: 1.55)),
           if ((line.linkType, line.linkRef) case (final type?, final ref?))
-            if (linkLabel(context, cat, type, ref) case final label?)
+            if (linkLabel(context, cat, type, ref, vault: vault) case final label?)
               TextButton.icon(
                 key: ValueKey('open-link-${line.id}'),
                 style: TextButton.styleFrom(padding: EdgeInsets.zero),
@@ -638,6 +700,17 @@ class _LineItem extends StatelessWidget {
                 onPressed: () => _edit(context),
                 child: Text(context.t(WellnessGuide.edit)),
               ),
+              if (const {'s9', 's5', 's8'}.contains(line.section))
+                FilterChip(
+                  key: ValueKey('provider-${line.id}'),
+                  label: Text(context.t(WellnessGuide.providerInclude)),
+                  selected: line.providerInclude,
+                  showCheckmark: true,
+                  onSelected: (on) {
+                    Feel.selection();
+                    vault.setGuideLineProvider(line.id, on);
+                  },
+                ),
               TextButton(
                 key: ValueKey('link-${line.id}'),
                 onPressed: () => _link(context),
@@ -650,6 +723,204 @@ class _LineItem extends StatelessWidget {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// Earlier versions: each kept save, newest first, and "Bring back".
+class _Versions extends StatefulWidget {
+  const _Versions({required this.vault});
+  final Vault vault;
+
+  @override
+  State<_Versions> createState() => _VersionsState();
+}
+
+String _when(MaterialLocalizations loc, String iso) {
+  final at = DateTime.tryParse(iso)?.toLocal();
+  if (at == null) return iso;
+  return '${loc.formatMediumDate(at)} ${loc.formatTimeOfDay(TimeOfDay.fromDateTime(at))}';
+}
+
+class _VersionsState extends State<_Versions> {
+  List<GuideVersion>? _list;
+  bool _failed = false;
+  String? _brought;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  Future<void> _load() async {
+    // A pending session is kept first, so it is in the list too.
+    await widget.vault.keepGuideVersion();
+    try {
+      final list = await widget.vault.core.guideVersions();
+      if (mounted) setState(() => _list = list);
+    } on Object {
+      if (mounted) setState(() => _failed = true);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final loc = MaterialLocalizations.of(context);
+    final list = _list;
+    return SafeArea(
+      child: ConstrainedBox(
+        constraints: BoxConstraints(maxHeight: MediaQuery.sizeOf(context).height * 0.8),
+        child: ListView(
+          shrinkWrap: true,
+          padding: const EdgeInsets.fromLTRB(
+            WellnessSpace.lg,
+            0,
+            WellnessSpace.lg,
+            WellnessSpace.lg,
+          ),
+          children: [
+            Text(context.t(WellnessGuide.versions), style: Theme.of(context).textTheme.titleLarge),
+            const SizedBox(height: WellnessSpace.xs),
+            Text(context.t(WellnessGuide.versionsHint), style: TextStyle(color: t.text2)),
+            const SizedBox(height: WellnessSpace.md),
+            if (_failed)
+              Text(context.t(WellnessCommon.saveFailed), style: TextStyle(color: t.clay))
+            else if (list == null)
+              const Center(child: CircularProgressIndicator.adaptive())
+            else if (list.isEmpty)
+              Text(context.t(WellnessGuide.versionsEmpty), style: TextStyle(color: t.text3))
+            else
+              for (final v in list)
+                ListTile(
+                  key: ValueKey('version-${v.id}'),
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(_when(loc, v.createdAt)),
+                  subtitle: Text(context.tf(WellnessGuide.versionLines, {'n': '${v.lineCount}'})),
+                  trailing: _brought == v.id
+                      ? Text(
+                          context.t(WellnessGuide.versionRestored),
+                          style: TextStyle(color: t.accentStrong),
+                        )
+                      : TextButton(
+                          key: ValueKey('restore-${v.id}'),
+                          onPressed: () async {
+                            Feel.commit();
+                            await widget.vault.restoreGuideVersion(v.id);
+                            if (mounted) setState(() => _brought = v.id);
+                          },
+                          child: Text(context.t(WellnessGuide.versionRestore)),
+                        ),
+                ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Notes for my provider: the member's own words and counts for the last
+/// 30 days, to copy and hand over. The core picks what goes in.
+class ProviderNoteScreen extends StatefulWidget {
+  const ProviderNoteScreen({super.key, required this.vault});
+  final Vault vault;
+
+  @override
+  State<ProviderNoteScreen> createState() => _ProviderNoteScreenState();
+}
+
+class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
+  ProviderNote? _note;
+  bool _copied = false;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.vault.core.providerNote(widget.vault.todayKey, 30).then((n) {
+      if (mounted) setState(() => _note = n);
+    });
+  }
+
+  String _avg(BuildContext context, int? tenths) {
+    if (tenths == null) return '—';
+    final s = (tenths / 10).toStringAsFixed(1);
+    return context.isFrench ? s.replaceAll('.', ',') : s;
+  }
+
+  /// The document, in the member's language (the web's composeProviderNote).
+  String _compose(BuildContext context, ProviderNote n) {
+    String t(Msg m) => context.t(m);
+    final lines = <String>[
+      t(WellnessProviderNote.heading).toUpperCase(),
+      '${t(WellnessProviderNote.period)}: ${n.days} ${t(WellnessProviderNote.days)}',
+      '',
+      '${t(WellnessProviderNote.checkins)}: ${n.checkins}',
+      '  ${t(WellnessProviderNote.moodAvg)} ${_avg(context, n.moodAvgTenths)}/5 · '
+          '${t(WellnessProviderNote.energyAvg)} ${_avg(context, n.energyAvgTenths)}/5',
+    ];
+    if (n.guideLines.isNotEmpty) {
+      lines
+        ..add('')
+        ..add('${t(WellnessProviderNote.words)}:')
+        ..addAll(n.guideLines.map((g) => '  - $g'));
+    }
+    if (n.notes.isNotEmpty) {
+      lines
+        ..add('')
+        ..add('${t(WellnessProviderNote.notes)}:')
+        ..addAll(n.notes.map((c) => '  ${c.day} — "${c.note}"'));
+    }
+    if (n.habits.isNotEmpty) {
+      lines
+        ..add('')
+        ..add('${t(WellnessProviderNote.habits)}:')
+        ..addAll(n.habits.map((h) => '  - ${h.name}: ${h.days} ${t(WellnessProviderNote.days)}'));
+    }
+    lines
+      ..add('')
+      ..add(t(WellnessProviderNote.footer));
+    return lines.join('\n');
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final n = _note;
+    final doc = n == null ? null : _compose(context, n);
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(context.t(WellnessProviderNote.title)),
+        actions: [
+          if (doc != null)
+            TextButton.icon(
+              key: const ValueKey('provider-copy'),
+              onPressed: () async {
+                await Clipboard.setData(ClipboardData(text: doc));
+                Feel.commit();
+                if (mounted) setState(() => _copied = true);
+              },
+              icon: const Icon(LucideIcons.copy, size: 16),
+              label: Text(
+                context.t(_copied ? WellnessProviderNote.copied : WellnessProviderNote.copy),
+              ),
+            ),
+        ],
+      ),
+      body: SafeArea(
+        child: doc == null
+            ? const Center(child: CircularProgressIndicator.adaptive())
+            : ListView(
+                padding: const EdgeInsets.all(WellnessSpace.lg),
+                children: [
+                  SelectableText(
+                    doc,
+                    key: const ValueKey('provider-doc'),
+                    style: TextStyle(color: t.text, height: 1.6),
+                  ),
+                ],
+              ),
       ),
     );
   }

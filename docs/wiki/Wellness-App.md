@@ -116,7 +116,12 @@ commit `c04af9f`), over the core's `mira_*` calls:
   reply come back out, and the words return to the composer.
 - **Helpful / Not helpful** under each of her replies; a second tap on
   the other replaces the answer, and they load with the conversation.
-- Not native yet: photos, voice, and renaming a conversation.
+- **Photos:** up to three with a message ("Add a photo"), shown as
+  thumbnails before sending; the core re-encodes them and sends them with
+  that turn only. A message that carried photos says so ("photo
+  attached").
+- **Renaming** a conversation from the list.
+- Not native yet: voice (the web runs it as a live call).
 
 ## Arriving, pauses, practices and paths
 
@@ -180,6 +185,21 @@ The web's `/community`, in its words (`WellnessCommunity`):
   hides the house bot's posts in rooms, threads and search. The core
   keeps the choice on the device and on the account.
 
+## Small kindnesses and your days
+
+- **Small kindnesses** (habits), a quiet card below the check-in: tick
+  what you did ("What you didn't do doesn't count against you"), add one,
+  remove one in two taps. With day modes, each can carry a low-battery
+  version; on a low-battery day it leads, "counts as kept".
+- **Your week, gently:** seven soft pools of light (deeper on brighter
+  days), one line about showing up ("2 check-ins, 3 habits kept"), and
+  the averages behind Details; this month's low-battery days when the
+  member has day modes.
+- **Your days:** the days before today, newest first, with mood, energy,
+  the note and the habits kept; "Earlier days" adds fourteen.
+- Not native yet: the web's journal entries in Your days, and its Sunday
+  letter.
+
 ## The library
 
 From You: the pause row, search, "What would help right now?" with one
@@ -197,7 +217,15 @@ Mira", its related read (opened in the library), "How sure is this?",
 where sources differ or stop short, and its sources with what each was
 used for and what to keep in mind. A draft says it waits for review
 (only staff see one). "Or see the whole shelf." opens every theme at
-once. Not native yet: the Knowledge Centre's review desk (staff).
+once.
+
+**The review desk** (staff only; the server decides who): from the
+Knowledge Centre's app bar. Sources to approve, topics to publish and
+what is live, each with both languages, the passages behind it and what
+is worth a look. Going ahead asks for one confirmation; sending back (or
+withdrawing something live) needs a note; a topic says which sources
+must be approved first. Not native yet: re-indexing for Mira after
+review.
 
 ## The app lock
 
@@ -237,9 +265,17 @@ from You:
   when it is added.
 - **Sign pairs (s5):** a move can answer a sign ("When …"); the section
   shows each sign with the moves under it, then the rest.
-- Not native yet: earlier versions, provider notes, habits and their
-  small versions (so FG3, and opening a link to a habit or a record
-  item), and markers (off on the web too).
+- **Habits in links:** a line can link to a habit; opening it ticks the
+  habit for today or sets its low-battery version. FG3 offers that
+  version when a big move is linked to a habit.
+- **Earlier versions:** a version is kept when the member leaves the
+  guide after changing it (and before the list opens); "Bring back"
+  restores one and keeps the result as a new version.
+- **Notes for my provider** (app bar): the last 30 days in the member's
+  own words and counts, with the lines they ticked "In my provider notes"
+  (s9, s5, s8), to copy.
+- Not native yet: record items in the provider notes (Your record is not
+  native), links to a record item, and markers (off on the web too).
 
 ## Icon and launch screen
 
@@ -275,7 +311,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 65 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 72 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

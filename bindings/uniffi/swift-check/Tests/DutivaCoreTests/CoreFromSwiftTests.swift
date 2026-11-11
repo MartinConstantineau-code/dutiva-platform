@@ -101,6 +101,11 @@ import Testing
         #expect(throws: DutivaError.SignedOut) { try wellness.miraThreads() }
         #expect(throws: DutivaError.InvalidMessage) { try wellness.miraFeedback(messageId: "m1", signal: "love") }
         #expect(try wellness.hideBots() == false)
+        let walk = try wellness.addHabit(name: "Walk")
+        try wellness.setHabitDone(id: walk, day: "2026-11-11", done: true)
+        #expect(try wellness.habits(day: "2026-11-11").first?.done == true)
+        #expect(try wellness.glance(today: "2026-11-11").keeps == 1)
+        #expect(try wellness.providerNote(today: "2026-11-11", days: 30).habits.first?.days == 1)
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }

@@ -64,6 +64,7 @@ class FakeCore implements CorePort {
     source: source,
     stillTrueDue: due,
     pendingSync: false,
+    providerInclude: false,
   );
 
   static MiraEvent _event(MiraEventKind kind, {String text = ''}) =>
@@ -268,12 +269,39 @@ class FakeCore implements CorePort {
   Future<MiraPage> miraMessages(String threadId, {String? before}) async =>
       MiraPage(messages: List.of(miraLog), hasMore: false);
 
+  /// How many photos each turn with photos carried.
+  final List<int> miraPhotoCounts = [];
+  final Map<String, String> renamed = {};
+  int _nextImages = 0;
+  int _takeImages() {
+    final n = _nextImages;
+    _nextImages = 0;
+    return n;
+  }
+
+  @override
+  Stream<MiraEvent> miraSendWithPhotos(
+    String threadId,
+    String message,
+    String lang,
+    List<Uint8List> photos,
+  ) {
+    miraPhotoCounts.add(photos.length);
+    _nextImages = photos.length;
+    return miraSend(threadId, message, lang);
+  }
+
+  @override
+  Future<void> renameMiraThread(String threadId, String title) async =>
+      renamed[threadId] = title.trim();
+
   @override
   Stream<MiraEvent> miraSend(String threadId, String message, String lang) async* {
     if (miraFailure != null) throw miraFailure!;
     final n = miraLog.length;
     miraLog.add(
       MiraMessage(
+        imageCount: _takeImages(),
         id: 'm$n',
         role: 'member',
         content: message,
@@ -295,6 +323,7 @@ class FakeCore implements CorePort {
     }
     miraLog.add(
       MiraMessage(
+        imageCount: 0,
         id: 'r$n',
         role: 'mira',
         content: text.toString(),
@@ -318,6 +347,7 @@ class FakeCore implements CorePort {
       throw const Failure(kind: FailureKind.invalidMessage, code: '');
     }
     miraLog[i] = MiraMessage(
+      imageCount: 0,
       id: m.id,
       role: m.role,
       content: m.content,
@@ -364,6 +394,93 @@ class FakeCore implements CorePort {
   @override
   Future<Guide> guide() async => Guide(lines: List.of(guideLines), shared: guideShared.toList());
 
+  /// What the glance and Your days show; empty by default.
+  Glance glanceView = const Glance(
+    week: [],
+    checkins: 0,
+    habitKeeps: [],
+    keeps: 0,
+    empty: true,
+    lowDays: 0,
+    lowKept: 0,
+  );
+  List<DayCard> dayCards = const [];
+  @override
+  Future<Glance> glance(String today) async => glanceView;
+  @override
+  Future<List<DayCard>> yourDays(String today, int count) async => dayCards.take(count).toList();
+
+  /// Habits by id (name, small version), and the days each was ticked.
+  final Map<String, (String, String?)> habitRows = {};
+  final Set<(String, String)> habitTicks = {};
+
+  @override
+  Future<List<Habit>> habits(String day) async => [
+    for (final MapEntry(key: id, value: (name, small)) in habitRows.entries)
+      Habit(
+        id: id,
+        name: name,
+        smallVersion: small,
+        done: habitTicks.contains((id, day)),
+        pendingSync: false,
+      ),
+  ];
+  @override
+  Future<String> addHabit(String name) async {
+    final id = 'h${habitRows.length}';
+    habitRows[id] = (name.trim(), null);
+    return id;
+  }
+
+  @override
+  Future<void> setHabitDone(String id, String day, bool done) async =>
+      done ? habitTicks.add((id, day)) : habitTicks.remove((id, day));
+  @override
+  Future<void> setHabitSmallVersion(String id, String text) async =>
+      habitRows[id] = (habitRows[id]!.$1, text.trim().isEmpty ? null : text.trim());
+  @override
+  Future<void> removeHabit(String id) async => habitRows.remove(id);
+
+  int versionsSaved = 0;
+  final List<String> restored = [];
+  List<GuideVersion> versionList = const [];
+  ProviderNote note = const ProviderNote(
+    days: 30,
+    checkins: 0,
+    guideLines: [],
+    notes: [],
+    habits: [],
+  );
+
+  @override
+  Future<void> setGuideLineProvider(String id, bool include) async {
+    final i = guideLines.indexWhere((l) => l.id == id);
+    final l = guideLines[i];
+    guideLines[i] = GuideLine(
+      id: l.id,
+      section: l.section,
+      kind: l.kind,
+      body: l.body,
+      mode: l.mode,
+      source: l.source,
+      stillTrueDue: l.stillTrueDue,
+      pendingSync: true,
+      linkType: l.linkType,
+      linkRef: l.linkRef,
+      pairId: l.pairId,
+      providerInclude: include,
+    );
+  }
+
+  @override
+  Future<void> saveGuideVersion() async => versionsSaved++;
+  @override
+  Future<List<GuideVersion>> guideVersions() async => versionList;
+  @override
+  Future<void> restoreGuideVersion(String versionId) async => restored.add(versionId);
+  @override
+  Future<ProviderNote> providerNote(String today, int days) async => note;
+
   /// A stand-in for the core's link suggestion: a pause named, or an
   /// exercise's title.
   @override
@@ -396,6 +513,7 @@ class FakeCore implements CorePort {
       linkType: linkType,
       linkRef: linkRef,
       pairId: l.pairId,
+      providerInclude: l.providerInclude,
     );
   }
 
@@ -415,18 +533,22 @@ class FakeCore implements CorePort {
       linkType: l.linkType,
       linkRef: l.linkRef,
       pairId: signId,
+      providerInclude: l.providerInclude,
     );
   }
 
   /// A stand-in for the core's gentle checks: the shape, not every word.
   @override
   GentleChecks guideGentleChecks(String body, String kind) {
-    if (body.trim().length < 3) return const GentleChecks(tooLong: false, namesLabel: false);
+    if (body.trim().length < 3) {
+      return const GentleChecks(tooLong: false, namesLabel: false, needsFullDay: false);
+    }
     final kinder = body.contains('should') ? body.replaceAll('should', 'could') : null;
     return GentleChecks(
       tooLong: kind != 'note' && kind != 'letter' && body.trim().split(RegExp(r'\s+')).length > 20,
       kinder: kinder,
       namesLabel: RegExp(r'\bmeds\b|medication', caseSensitive: false).hasMatch(body),
+      needsFullDay: kind == 'move' && RegExp(r'\b(an hour|gym)\b').hasMatch(body.toLowerCase()),
     );
   }
 
@@ -793,6 +915,21 @@ class FakeCore implements CorePort {
   List<KnowledgeTopic> topics = const [];
   @override
   Future<List<KnowledgeTopic>> knowledgeTopics() async => topics;
+
+  bool staff = false;
+  ReviewDesk desk = const ReviewDesk(appraisals: [], topics: []);
+  final List<(String, String, String, String?)> reviews = [];
+  @override
+  Future<bool> knowledgeStaff() async => staff;
+  @override
+  Future<ReviewDesk> knowledgeReview() async {
+    if (!staff) throw const Failure(kind: FailureKind.rejected, code: 'not_staff');
+    return desk;
+  }
+
+  @override
+  Future<void> reviewKnowledgeItem(String kind, String key, String action, {String? note}) async =>
+      reviews.add((kind, key, action, note));
 
   /// Live channels the screens opened, by `topic:id`; tests push events.
   final Map<String, StreamController<LiveEvent>> live = {};

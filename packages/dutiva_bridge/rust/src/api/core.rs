@@ -222,6 +222,8 @@ pub struct MiraMessage {
     pub content: String,
     pub created_at: String,
     pub proposals: Vec<MiraProposal>,
+    /// Photos the member's message carried (never the photos).
+    pub image_count: u32,
 }
 
 /// A page of the conversation, oldest first.
@@ -295,6 +297,7 @@ fn mira_page(p: dutiva_core::MiraPage) -> MiraPage {
                 role: m.role,
                 content: m.content,
                 created_at: m.created_at,
+                image_count: m.image_count,
                 proposals: m.proposals.into_iter().map(proposal).collect(),
             })
             .collect(),
@@ -324,6 +327,8 @@ pub struct GuideLine {
     pub link_ref: Option<String>,
     /// For a move in s5: the sign it answers.
     pub pair_id: Option<String>,
+    /// In the provider notes (s9, s5, s8 lines).
+    pub provider_include: bool,
 }
 
 /// The field guide: every live line in order, and the sections Mira may
@@ -351,6 +356,7 @@ fn guide_view(g: dutiva_core::GuideView) -> Guide {
                 link_type: l.link_type,
                 link_ref: l.link_ref,
                 pair_id: l.pair_id,
+                provider_include: l.provider_include,
             })
             .collect(),
         shared: g.shared,
@@ -821,6 +827,220 @@ pub struct MiraFeedback {
     pub message_id: String,
     /// `helpful` or `unhelpful`.
     pub signal: String,
+}
+
+/// One day of the glance's week.
+#[derive(Debug, Clone)]
+pub struct GlanceDay {
+    pub day: String,
+    pub mood: Option<u8>,
+}
+
+/// A habit kept in the glance's window, with how many days.
+#[derive(Debug, Clone)]
+pub struct HabitKeep {
+    pub name: String,
+    pub days: u32,
+}
+
+/// The last seven days, counting today: only what was done.
+#[derive(Debug, Clone)]
+pub struct Glance {
+    pub week: Vec<GlanceDay>,
+    pub checkins: u32,
+    /// Tenths: 34 is 3.4.
+    pub mood_avg_tenths: Option<u32>,
+    pub energy_avg_tenths: Option<u32>,
+    pub habit_keeps: Vec<HabitKeep>,
+    pub keeps: u32,
+    pub empty: bool,
+    pub low_days: u32,
+    pub low_kept: u32,
+}
+
+/// One past day, for "Your days".
+#[derive(Debug, Clone)]
+pub struct DayCard {
+    pub day: String,
+    pub mood: Option<u8>,
+    pub energy: Option<u8>,
+    pub note: Option<String>,
+    pub day_mode: Option<String>,
+    pub kept: Vec<String>,
+}
+
+/// One earlier version of the field guide.
+#[derive(Debug, Clone)]
+pub struct GuideVersion {
+    pub id: String,
+    pub created_at: String,
+    /// `restore` for one made by bringing another back.
+    pub reason: Option<String>,
+    pub line_count: u32,
+}
+
+/// A check-in note in the provider notes.
+#[derive(Debug, Clone)]
+pub struct NoteLine {
+    pub day: String,
+    pub note: String,
+}
+
+/// What the provider notes hold: the member's words and counts.
+#[derive(Debug, Clone)]
+pub struct ProviderNote {
+    pub days: u32,
+    pub checkins: u32,
+    pub mood_avg_tenths: Option<u32>,
+    pub energy_avg_tenths: Option<u32>,
+    pub guide_lines: Vec<String>,
+    pub notes: Vec<NoteLine>,
+    pub habits: Vec<HabitKeep>,
+}
+
+/// One text in both languages.
+#[derive(Debug, Clone)]
+pub struct BiText {
+    pub en: String,
+    pub fr: String,
+}
+
+fn bi_text(b: dutiva_core::practice::Bilingual) -> BiText {
+    BiText { en: b.en, fr: b.fr }
+}
+
+/// A passage a draft rests on.
+#[derive(Debug, Clone)]
+pub struct ReviewEvidence {
+    pub quote: String,
+    pub line: Option<u32>,
+    pub supports: String,
+}
+
+/// A source's appraisal on the review desk.
+#[derive(Debug, Clone)]
+pub struct ReviewAppraisal {
+    pub source_key: String,
+    pub source_title: String,
+    pub source_url: Option<String>,
+    pub license: Option<String>,
+    pub source_type: String,
+    pub published: BiText,
+    pub jurisdiction: BiText,
+    pub strengths: BiText,
+    pub limits: BiText,
+    pub not_for: BiText,
+    pub approved: bool,
+    pub evidence: Vec<ReviewEvidence>,
+    pub flags: Vec<String>,
+    pub review_note: Option<String>,
+}
+
+/// A source a topic cites, on the desk.
+#[derive(Debug, Clone)]
+pub struct ReviewSource {
+    pub key: String,
+    pub title: String,
+    pub license: Option<String>,
+    pub approved: bool,
+}
+
+/// A topic on the review desk.
+#[derive(Debug, Clone)]
+pub struct ReviewTopic {
+    pub slug: String,
+    pub area: String,
+    pub title: BiText,
+    pub summary: BiText,
+    pub body: BiText,
+    pub sureness: BiText,
+    pub differences: Option<BiText>,
+    pub published: bool,
+    pub evidence: Vec<ReviewEvidence>,
+    pub flags: Vec<String>,
+    pub review_note: Option<String>,
+    pub sources: Vec<ReviewSource>,
+}
+
+/// The review desk.
+#[derive(Debug, Clone)]
+pub struct ReviewDesk {
+    pub appraisals: Vec<ReviewAppraisal>,
+    pub topics: Vec<ReviewTopic>,
+}
+
+fn review_evidence(e: Vec<dutiva_core::library::Evidence>) -> Vec<ReviewEvidence> {
+    e.into_iter()
+        .map(|e| ReviewEvidence {
+            quote: e.quote,
+            line: e.line,
+            supports: e.supports,
+        })
+        .collect()
+}
+
+fn review_desk(d: dutiva_core::library::ReviewDesk) -> ReviewDesk {
+    ReviewDesk {
+        appraisals: d
+            .appraisals
+            .into_iter()
+            .map(|a| ReviewAppraisal {
+                source_key: a.source_key,
+                source_title: a.source_title,
+                source_url: a.source_url,
+                license: a.license,
+                source_type: a.source_type,
+                published: bi_text(a.published),
+                jurisdiction: bi_text(a.jurisdiction),
+                strengths: bi_text(a.strengths),
+                limits: bi_text(a.limits),
+                not_for: bi_text(a.not_for),
+                approved: a.approved,
+                evidence: review_evidence(a.evidence),
+                flags: a.flags,
+                review_note: a.review_note,
+            })
+            .collect(),
+        topics: d
+            .topics
+            .into_iter()
+            .map(|t| ReviewTopic {
+                slug: t.slug,
+                area: t.area,
+                title: bi_text(t.title),
+                summary: bi_text(t.summary),
+                body: bi_text(t.body),
+                sureness: bi_text(t.sureness),
+                differences: t.differences.map(bi_text),
+                published: t.published,
+                evidence: review_evidence(t.evidence),
+                flags: t.flags,
+                review_note: t.review_note,
+                sources: t
+                    .sources
+                    .into_iter()
+                    .map(|s| ReviewSource {
+                        key: s.key,
+                        title: s.title,
+                        license: s.license,
+                        approved: s.approved,
+                    })
+                    .collect(),
+            })
+            .collect(),
+    }
+}
+
+/// One habit on a day (Wellness).
+#[derive(Debug, Clone)]
+pub struct Habit {
+    pub id: String,
+    pub name: String,
+    /// Its low-battery version, if any.
+    pub small_version: Option<String>,
+    /// Ticked on the day asked for.
+    pub done: bool,
+    pub pending_sync: bool,
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -1546,6 +1766,29 @@ impl DutivaCore {
             .collect())
     }
 
+    /// Whether the member is staff (the way to the review desk).
+    pub fn knowledge_staff(&self) -> Result<bool, Failure> {
+        Ok(self.0.knowledge_staff()?)
+    }
+
+    /// The review desk (staff only).
+    pub fn knowledge_review(&self) -> Result<ReviewDesk, Failure> {
+        Ok(review_desk(self.0.knowledge_review()?))
+    }
+
+    /// Decides one item: approve, publish, send back (with a note), retire.
+    pub fn review_knowledge_item(
+        &self,
+        kind: String,
+        key: String,
+        action: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .review_knowledge_item(&kind, &key, &action, note.as_deref())?)
+    }
+
     /// The library's reads in `lang`.
     pub fn library_reads(&self, lang: String) -> Result<Vec<LibraryRead>, Failure> {
         Ok(self
@@ -1611,6 +1854,138 @@ impl DutivaCore {
     /// Pairs a move in s5 with the sign it answers, or unpairs it.
     pub fn pair_guide_line(&self, id: String, sign_id: Option<String>) -> Result<(), Failure> {
         Ok(self.0.pair_guide_line(&id, sign_id.as_deref())?)
+    }
+
+    /// The glance for the seven days ending `today`.
+    pub fn glance(&self, today: String) -> Result<Glance, Failure> {
+        let g = self.0.glance(&today)?;
+        Ok(Glance {
+            week: g
+                .week
+                .into_iter()
+                .map(|d| GlanceDay {
+                    day: d.day,
+                    mood: d.mood,
+                })
+                .collect(),
+            checkins: g.checkins,
+            mood_avg_tenths: g.mood_avg_tenths,
+            energy_avg_tenths: g.energy_avg_tenths,
+            habit_keeps: g
+                .habit_keeps
+                .into_iter()
+                .map(|(name, days)| HabitKeep { name, days })
+                .collect(),
+            keeps: g.keeps,
+            empty: g.empty,
+            low_days: g.low_days,
+            low_kept: g.low_kept,
+        })
+    }
+
+    /// The days before `today` with a check-in or a habit kept, newest first.
+    pub fn your_days(&self, today: String, count: u32) -> Result<Vec<DayCard>, Failure> {
+        Ok(self
+            .0
+            .your_days(&today, count)?
+            .into_iter()
+            .map(|d| DayCard {
+                day: d.day,
+                mood: d.mood,
+                energy: d.energy,
+                note: d.note,
+                day_mode: d.day_mode,
+                kept: d.kept,
+            })
+            .collect())
+    }
+
+    /// The member's habits, each ticked or not on `day`.
+    pub fn habits(&self, day: String) -> Result<Vec<Habit>, Failure> {
+        Ok(self
+            .0
+            .habits(&day)?
+            .into_iter()
+            .map(|h| Habit {
+                id: h.id,
+                name: h.name,
+                small_version: h.small_version,
+                done: h.done,
+                pending_sync: h.pending_sync,
+            })
+            .collect())
+    }
+
+    /// Adds a habit; its id.
+    pub fn add_habit(&self, name: String) -> Result<String, Failure> {
+        Ok(self.0.add_habit(&name)?)
+    }
+
+    /// Ticks a habit on `day`, or unticks it.
+    pub fn set_habit_done(&self, id: String, day: String, done: bool) -> Result<(), Failure> {
+        Ok(self.0.set_habit_done(&id, &day, done)?)
+    }
+
+    /// Sets a habit's low-battery version; empty clears it.
+    pub fn set_habit_small_version(&self, id: String, text: String) -> Result<(), Failure> {
+        Ok(self.0.set_habit_small_version(&id, &text)?)
+    }
+
+    /// Removes a habit (archived).
+    pub fn remove_habit(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.remove_habit(&id)?)
+    }
+
+    /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
+    pub fn set_guide_line_provider(&self, id: String, include: bool) -> Result<(), Failure> {
+        Ok(self.0.set_guide_line_provider(&id, include)?)
+    }
+
+    /// Keeps a version of the guide as it is now.
+    pub fn save_guide_version(&self) -> Result<(), Failure> {
+        Ok(self.0.save_guide_version()?)
+    }
+
+    /// The guide's earlier versions, newest first.
+    pub fn guide_versions(&self) -> Result<Vec<GuideVersion>, Failure> {
+        Ok(self
+            .0
+            .guide_versions()?
+            .into_iter()
+            .map(|v| GuideVersion {
+                id: v.id,
+                created_at: v.created_at,
+                reason: v.reason,
+                line_count: v.line_count,
+            })
+            .collect())
+    }
+
+    /// Brings an earlier version back; the result is kept as a new one.
+    pub fn restore_guide_version(&self, version_id: String) -> Result<(), Failure> {
+        Ok(self.0.restore_guide_version(&version_id)?)
+    }
+
+    /// What the provider notes hold for the `days` days ending `today`.
+    pub fn provider_note(&self, today: String, days: u32) -> Result<ProviderNote, Failure> {
+        let n = self.0.provider_note(&today, days)?;
+        Ok(ProviderNote {
+            days: n.days,
+            checkins: n.checkins,
+            mood_avg_tenths: n.mood_avg_tenths,
+            energy_avg_tenths: n.energy_avg_tenths,
+            guide_lines: n.guide_lines,
+            notes: n
+                .notes
+                .into_iter()
+                .map(|(day, note)| NoteLine { day, note })
+                .collect(),
+            habits: n
+                .habits
+                .into_iter()
+                .map(|(name, days)| HabitKeep { name, days })
+                .collect(),
+        })
     }
 
     /// Removes a line (archived).
@@ -1744,6 +2119,28 @@ impl DutivaCore {
             .collect())
     }
 
+    /// As `mira_send`, with one to three photos (re-encoded on the device,
+    /// sent with this turn only); the words may be empty.
+    pub fn mira_send_with_photos(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        sink: StreamSink<MiraEvent>,
+    ) -> Result<(), Failure> {
+        self.0
+            .mira_send_with_photos(&thread_id, &message, &lang, &photos, &mut |e| {
+                sink.add(mira_event(e)).is_ok()
+            })?;
+        Ok(())
+    }
+
+    /// Gives a conversation the member's own title; empty resets it.
+    pub fn rename_mira_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
+        Ok(self.0.rename_mira_thread(&thread_id, &title)?)
+    }
+
     /// Keeps a memory Mira proposed; returns the memory's id.
     pub fn keep_mira_proposal(
         &self,
@@ -1802,6 +2199,8 @@ pub struct GentleChecks {
     pub kinder: Option<String>,
     /// It names a diagnosis or a medicine.
     pub names_label: bool,
+    /// A move that needs a good day to start.
+    pub needs_full_day: bool,
 }
 
 /// The gentle checks for a guide line of `kind` being written.
@@ -1813,6 +2212,7 @@ pub fn guide_gentle_checks(body: String, kind: String) -> GentleChecks {
         too_long: g.too_long,
         kinder: g.kinder,
         names_label: g.names_label,
+        needs_full_day: g.needs_full_day,
     }
 }
 

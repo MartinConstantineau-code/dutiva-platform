@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -46,6 +46,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String body,
     String? mode,
   });
+
+  /// Adds a habit; its id.
+  Future<String> addHabit({required String name});
 
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
@@ -129,8 +132,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<void> forgetMemory({required String id});
 
+  /// The glance for the seven days ending `today`.
+  Future<Glance> glance({required String today});
+
   /// The member's field guide.
   Future<Guide> guide();
+
+  /// The guide's earlier versions, newest first.
+  Future<List<GuideVersion>> guideVersions();
+
+  /// The member's habits, each ticked or not on `day`.
+  Future<List<Habit>> habits({required String day});
 
   /// Whether the house bot's posts are hidden ("Bot replies" off).
   Future<bool> hideBots();
@@ -157,6 +169,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required int index,
     required bool deviceOnly,
   });
+
+  /// The review desk (staff only).
+  Future<ReviewDesk> knowledgeReview();
+
+  /// Whether the member is staff (the way to the review desk).
+  Future<bool> knowledgeStaff();
 
   /// The Knowledge Centre's topics (members see published ones only).
   Future<List<KnowledgeTopic>> knowledgeTopics();
@@ -208,6 +226,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String threadId,
     required String message,
     required String lang,
+  });
+
+  /// As `mira_send`, with one to three photos (re-encoded on the device,
+  /// sent with this turn only); the words may be empty.
+  Stream<MiraEvent> miraSendWithPhotos({
+    required String threadId,
+    required String message,
+    required String lang,
+    required List<Uint8List> photos,
   });
 
   /// Takes back the member's message and what followed; its words.
@@ -278,6 +305,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   static Future<DutivaCore> preview() =>
       RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
+  /// What the provider notes hold for the `days` days ending `today`.
+  Future<ProviderNote> providerNote({required String today, required int days});
+
   /// The device's recent check-ins, newest day first.
   Future<List<Checkin>> recentCheckins();
 
@@ -292,6 +322,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
+
+  /// Removes a habit (archived).
+  Future<void> removeHabit({required String id});
+
+  /// Gives a conversation the member's own title; empty resets it.
+  Future<void> renameMiraThread({
+    required String threadId,
+    required String title,
+  });
 
   /// Reports a note.
   Future<void> reportNote({
@@ -322,6 +361,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required bool accept,
   });
 
+  /// Brings an earlier version back; the result is kept as a new one.
+  Future<void> restoreGuideVersion({required String versionId});
+
+  /// Decides one item: approve, publish, send back (with a note), retire.
+  Future<void> reviewKnowledgeItem({
+    required String kind,
+    required String key,
+    required String action,
+    String? note,
+  });
+
   Future<void> revokeAllMemoryConsent();
 
   /// Saves `day`'s check-in, replacing its mood, energy and note.
@@ -331,6 +381,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     int? energy,
     String? note,
   });
+
+  /// Keeps a version of the guide as it is now.
+  Future<void> saveGuideVersion();
 
   /// Published posts in a room containing the words (two characters or more).
   Future<List<CommunityPost>> searchRoom({
@@ -355,11 +408,27 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? linkRef,
   });
 
+  /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
+  Future<void> setGuideLineProvider({
+    required String id,
+    required bool include,
+  });
+
   /// Lets Mira read a section, or stops her (never `s6`).
   Future<void> setGuideSectionShared({
     required String section,
     required bool shared,
   });
+
+  /// Ticks a habit on `day`, or unticks it.
+  Future<void> setHabitDone({
+    required String id,
+    required String day,
+    required bool done,
+  });
+
+  /// Sets a habit's low-battery version; empty clears it.
+  Future<void> setHabitSmallVersion({required String id, required String text});
 
   /// Hides or shows the house bot's posts (the device keeps it at once).
   Future<void> setHideBots({required bool hidden});
@@ -424,6 +493,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// every state, no ledger, nobody signed in.
   static Future<DutivaCore> wellnessPreview() =>
       RustLib.instance.api.crateApiCoreDutivaCoreWellnessPreview();
+
+  /// The days before `today` with a check-in or a habit kept, newest first.
+  Future<List<DayCard>> yourDays({required String today, required int count});
 }
 
 /// One account on the ledger screen.
@@ -472,6 +544,25 @@ class Account {
           syncedBalance == other.syncedBalance &&
           projectedBalance == other.projectedBalance &&
           pendingCount == other.pendingCount;
+}
+
+/// One text in both languages.
+class BiText {
+  final String en;
+  final String fr;
+
+  const BiText({required this.en, required this.fr});
+
+  @override
+  int get hashCode => en.hashCode ^ fr.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BiText &&
+          runtimeType == other.runtimeType &&
+          en == other.en &&
+          fr == other.fr;
 }
 
 /// Someone the member blocked; `key` is what unblocking takes.
@@ -839,6 +930,46 @@ class CommunityThread {
           replies == other.replies;
 }
 
+/// One past day, for "Your days".
+class DayCard {
+  final String day;
+  final int? mood;
+  final int? energy;
+  final String? note;
+  final String? dayMode;
+  final List<String> kept;
+
+  const DayCard({
+    required this.day,
+    this.mood,
+    this.energy,
+    this.note,
+    this.dayMode,
+    required this.kept,
+  });
+
+  @override
+  int get hashCode =>
+      day.hashCode ^
+      mood.hashCode ^
+      energy.hashCode ^
+      note.hashCode ^
+      dayMode.hashCode ^
+      kept.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DayCard &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          mood == other.mood &&
+          energy == other.energy &&
+          note == other.note &&
+          dayMode == other.dayMode &&
+          kept == other.kept;
+}
+
 /// One ledger line.
 class Entry {
   final String id;
@@ -1097,14 +1228,22 @@ class GentleChecks {
   /// It names a diagnosis or a medicine.
   final bool namesLabel;
 
+  /// A move that needs a good day to start.
+  final bool needsFullDay;
+
   const GentleChecks({
     required this.tooLong,
     this.kinder,
     required this.namesLabel,
+    required this.needsFullDay,
   });
 
   @override
-  int get hashCode => tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode;
+  int get hashCode =>
+      tooLong.hashCode ^
+      kinder.hashCode ^
+      namesLabel.hashCode ^
+      needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1113,7 +1252,81 @@ class GentleChecks {
           runtimeType == other.runtimeType &&
           tooLong == other.tooLong &&
           kinder == other.kinder &&
-          namesLabel == other.namesLabel;
+          namesLabel == other.namesLabel &&
+          needsFullDay == other.needsFullDay;
+}
+
+/// The last seven days, counting today: only what was done.
+class Glance {
+  final List<GlanceDay> week;
+  final int checkins;
+
+  /// Tenths: 34 is 3.4.
+  final int? moodAvgTenths;
+  final int? energyAvgTenths;
+  final List<HabitKeep> habitKeeps;
+  final int keeps;
+  final bool empty;
+  final int lowDays;
+  final int lowKept;
+
+  const Glance({
+    required this.week,
+    required this.checkins,
+    this.moodAvgTenths,
+    this.energyAvgTenths,
+    required this.habitKeeps,
+    required this.keeps,
+    required this.empty,
+    required this.lowDays,
+    required this.lowKept,
+  });
+
+  @override
+  int get hashCode =>
+      week.hashCode ^
+      checkins.hashCode ^
+      moodAvgTenths.hashCode ^
+      energyAvgTenths.hashCode ^
+      habitKeeps.hashCode ^
+      keeps.hashCode ^
+      empty.hashCode ^
+      lowDays.hashCode ^
+      lowKept.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Glance &&
+          runtimeType == other.runtimeType &&
+          week == other.week &&
+          checkins == other.checkins &&
+          moodAvgTenths == other.moodAvgTenths &&
+          energyAvgTenths == other.energyAvgTenths &&
+          habitKeeps == other.habitKeeps &&
+          keeps == other.keeps &&
+          empty == other.empty &&
+          lowDays == other.lowDays &&
+          lowKept == other.lowKept;
+}
+
+/// One day of the glance's week.
+class GlanceDay {
+  final String day;
+  final int? mood;
+
+  const GlanceDay({required this.day, this.mood});
+
+  @override
+  int get hashCode => day.hashCode ^ mood.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GlanceDay &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          mood == other.mood;
 }
 
 /// A path in the catalogue.
@@ -1213,6 +1426,9 @@ class GuideLine {
   /// For a move in s5: the sign it answers.
   final String? pairId;
 
+  /// In the provider notes (s9, s5, s8 lines).
+  final bool providerInclude;
+
   const GuideLine({
     required this.id,
     required this.section,
@@ -1225,6 +1441,7 @@ class GuideLine {
     this.linkType,
     this.linkRef,
     this.pairId,
+    required this.providerInclude,
   });
 
   @override
@@ -1239,7 +1456,8 @@ class GuideLine {
       pendingSync.hashCode ^
       linkType.hashCode ^
       linkRef.hashCode ^
-      pairId.hashCode;
+      pairId.hashCode ^
+      providerInclude.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1256,7 +1474,98 @@ class GuideLine {
           pendingSync == other.pendingSync &&
           linkType == other.linkType &&
           linkRef == other.linkRef &&
-          pairId == other.pairId;
+          pairId == other.pairId &&
+          providerInclude == other.providerInclude;
+}
+
+/// One earlier version of the field guide.
+class GuideVersion {
+  final String id;
+  final String createdAt;
+
+  /// `restore` for one made by bringing another back.
+  final String? reason;
+  final int lineCount;
+
+  const GuideVersion({
+    required this.id,
+    required this.createdAt,
+    this.reason,
+    required this.lineCount,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is GuideVersion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          createdAt == other.createdAt &&
+          reason == other.reason &&
+          lineCount == other.lineCount;
+}
+
+/// One habit on a day (Wellness).
+class Habit {
+  final String id;
+  final String name;
+
+  /// Its low-battery version, if any.
+  final String? smallVersion;
+
+  /// Ticked on the day asked for.
+  final bool done;
+  final bool pendingSync;
+
+  const Habit({
+    required this.id,
+    required this.name,
+    this.smallVersion,
+    required this.done,
+    required this.pendingSync,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Habit &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          smallVersion == other.smallVersion &&
+          done == other.done &&
+          pendingSync == other.pendingSync;
+}
+
+/// A habit kept in the glance's window, with how many days.
+class HabitKeep {
+  final String name;
+  final int days;
+
+  const HabitKeep({required this.name, required this.days});
+
+  @override
+  int get hashCode => name.hashCode ^ days.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HabitKeep &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          days == other.days;
 }
 
 /// A source a Knowledge Centre topic is written from.
@@ -1645,12 +1954,16 @@ class MiraMessage {
   final String createdAt;
   final List<MiraProposal> proposals;
 
+  /// Photos the member's message carried (never the photos).
+  final int imageCount;
+
   const MiraMessage({
     required this.id,
     required this.role,
     required this.content,
     required this.createdAt,
     required this.proposals,
+    required this.imageCount,
   });
 
   @override
@@ -1659,7 +1972,8 @@ class MiraMessage {
       role.hashCode ^
       content.hashCode ^
       createdAt.hashCode ^
-      proposals.hashCode;
+      proposals.hashCode ^
+      imageCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1670,7 +1984,8 @@ class MiraMessage {
           role == other.role &&
           content == other.content &&
           createdAt == other.createdAt &&
-          proposals == other.proposals;
+          proposals == other.proposals &&
+          imageCount == other.imageCount;
 }
 
 /// A page of the conversation, oldest first.
@@ -1859,6 +2174,25 @@ class NewMemory {
           reviewAt == other.reviewAt &&
           expiresAt == other.expiresAt &&
           imported == other.imported;
+}
+
+/// A check-in note in the provider notes.
+class NoteLine {
+  final String day;
+  final String note;
+
+  const NoteLine({required this.day, required this.note});
+
+  @override
+  int get hashCode => day.hashCode ^ note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NoteLine &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          note == other.note;
 }
 
 /// One note in a thread.
@@ -2190,6 +2524,259 @@ class PostOutcome {
           postId == other.postId &&
           reason == other.reason &&
           crisis == other.crisis;
+}
+
+/// What the provider notes hold: the member's words and counts.
+class ProviderNote {
+  final int days;
+  final int checkins;
+  final int? moodAvgTenths;
+  final int? energyAvgTenths;
+  final List<String> guideLines;
+  final List<NoteLine> notes;
+  final List<HabitKeep> habits;
+
+  const ProviderNote({
+    required this.days,
+    required this.checkins,
+    this.moodAvgTenths,
+    this.energyAvgTenths,
+    required this.guideLines,
+    required this.notes,
+    required this.habits,
+  });
+
+  @override
+  int get hashCode =>
+      days.hashCode ^
+      checkins.hashCode ^
+      moodAvgTenths.hashCode ^
+      energyAvgTenths.hashCode ^
+      guideLines.hashCode ^
+      notes.hashCode ^
+      habits.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ProviderNote &&
+          runtimeType == other.runtimeType &&
+          days == other.days &&
+          checkins == other.checkins &&
+          moodAvgTenths == other.moodAvgTenths &&
+          energyAvgTenths == other.energyAvgTenths &&
+          guideLines == other.guideLines &&
+          notes == other.notes &&
+          habits == other.habits;
+}
+
+/// A source's appraisal on the review desk.
+class ReviewAppraisal {
+  final String sourceKey;
+  final String sourceTitle;
+  final String? sourceUrl;
+  final String? license;
+  final String sourceType;
+  final BiText published;
+  final BiText jurisdiction;
+  final BiText strengths;
+  final BiText limits;
+  final BiText notFor;
+  final bool approved;
+  final List<ReviewEvidence> evidence;
+  final List<String> flags;
+  final String? reviewNote;
+
+  const ReviewAppraisal({
+    required this.sourceKey,
+    required this.sourceTitle,
+    this.sourceUrl,
+    this.license,
+    required this.sourceType,
+    required this.published,
+    required this.jurisdiction,
+    required this.strengths,
+    required this.limits,
+    required this.notFor,
+    required this.approved,
+    required this.evidence,
+    required this.flags,
+    this.reviewNote,
+  });
+
+  @override
+  int get hashCode =>
+      sourceKey.hashCode ^
+      sourceTitle.hashCode ^
+      sourceUrl.hashCode ^
+      license.hashCode ^
+      sourceType.hashCode ^
+      published.hashCode ^
+      jurisdiction.hashCode ^
+      strengths.hashCode ^
+      limits.hashCode ^
+      notFor.hashCode ^
+      approved.hashCode ^
+      evidence.hashCode ^
+      flags.hashCode ^
+      reviewNote.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewAppraisal &&
+          runtimeType == other.runtimeType &&
+          sourceKey == other.sourceKey &&
+          sourceTitle == other.sourceTitle &&
+          sourceUrl == other.sourceUrl &&
+          license == other.license &&
+          sourceType == other.sourceType &&
+          published == other.published &&
+          jurisdiction == other.jurisdiction &&
+          strengths == other.strengths &&
+          limits == other.limits &&
+          notFor == other.notFor &&
+          approved == other.approved &&
+          evidence == other.evidence &&
+          flags == other.flags &&
+          reviewNote == other.reviewNote;
+}
+
+/// The review desk.
+class ReviewDesk {
+  final List<ReviewAppraisal> appraisals;
+  final List<ReviewTopic> topics;
+
+  const ReviewDesk({required this.appraisals, required this.topics});
+
+  @override
+  int get hashCode => appraisals.hashCode ^ topics.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewDesk &&
+          runtimeType == other.runtimeType &&
+          appraisals == other.appraisals &&
+          topics == other.topics;
+}
+
+/// A passage a draft rests on.
+class ReviewEvidence {
+  final String quote;
+  final int? line;
+  final String supports;
+
+  const ReviewEvidence({
+    required this.quote,
+    this.line,
+    required this.supports,
+  });
+
+  @override
+  int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewEvidence &&
+          runtimeType == other.runtimeType &&
+          quote == other.quote &&
+          line == other.line &&
+          supports == other.supports;
+}
+
+/// A source a topic cites, on the desk.
+class ReviewSource {
+  final String key;
+  final String title;
+  final String? license;
+  final bool approved;
+
+  const ReviewSource({
+    required this.key,
+    required this.title,
+    this.license,
+    required this.approved,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewSource &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          title == other.title &&
+          license == other.license &&
+          approved == other.approved;
+}
+
+/// A topic on the review desk.
+class ReviewTopic {
+  final String slug;
+  final String area;
+  final BiText title;
+  final BiText summary;
+  final BiText body;
+  final BiText sureness;
+  final BiText? differences;
+  final bool published;
+  final List<ReviewEvidence> evidence;
+  final List<String> flags;
+  final String? reviewNote;
+  final List<ReviewSource> sources;
+
+  const ReviewTopic({
+    required this.slug,
+    required this.area,
+    required this.title,
+    required this.summary,
+    required this.body,
+    required this.sureness,
+    this.differences,
+    required this.published,
+    required this.evidence,
+    required this.flags,
+    this.reviewNote,
+    required this.sources,
+  });
+
+  @override
+  int get hashCode =>
+      slug.hashCode ^
+      area.hashCode ^
+      title.hashCode ^
+      summary.hashCode ^
+      body.hashCode ^
+      sureness.hashCode ^
+      differences.hashCode ^
+      published.hashCode ^
+      evidence.hashCode ^
+      flags.hashCode ^
+      reviewNote.hashCode ^
+      sources.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReviewTopic &&
+          runtimeType == other.runtimeType &&
+          slug == other.slug &&
+          area == other.area &&
+          title == other.title &&
+          summary == other.summary &&
+          body == other.body &&
+          sureness == other.sureness &&
+          differences == other.differences &&
+          published == other.published &&
+          evidence == other.evidence &&
+          flags == other.flags &&
+          reviewNote == other.reviewNote &&
+          sources == other.sources;
 }
 
 /// What a sync did.
