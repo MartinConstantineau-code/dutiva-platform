@@ -52,7 +52,10 @@ section records the measurements. This page says where each one stands.
 
 1. **Wellness on a device:** live updates against Wellness's Realtime,
    the app lock, and the Android sync while closed, each checked on a
-   phone or emulator; iOS's BGTaskScheduler wiring with a Mac.
+   phone or emulator; iOS's BGTaskScheduler wiring with a Mac. The
+   table, column and function names already match the real project
+   ([Testing](Testing.md#names-against-a-real-project-without-an-account));
+   a signed-in run (it writes to the member's account) is still to come.
 
 ## Waiting on something
 

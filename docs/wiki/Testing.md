@@ -183,6 +183,25 @@ sheet showed up only on the Android emulator. Before calling a screen
 done, run the preview build on an emulator or a device
 ([Build and toolchain](Build-and-Toolchain.md#running-on-an-emulator)).
 
+## Names against a real project, without an account
+
+A fake server cannot catch a misspelt table, column or function. The
+real project can, with no account and no data written, using only the
+public key the web app ships:
+
+- **Tables and columns:** `GET /rest/v1/<table>?select=<columns>&limit=0`
+  with the key as `apikey` and bearer. A missing column answers `42703`,
+  a missing table `PGRST205`; a correct one answers `200 []` (row-level
+  security hides every row from an anonymous caller).
+- **Functions granted only to members:** `POST /rest/v1/rpc/<name>` with
+  the core's parameter names. Correct names answer `42501` (permission
+  denied, so the function never runs); wrong ones `PGRST202`.
+
+On 2026-11-11 every table, column and review-desk function the Wellness
+core uses answered as present on Wellness's project. Edge functions
+(`mira-chat`, `portal-embed`) need a member's token, so they are checked
+only with a signed-in run.
+
 ## The docs check
 
 `dart run tool/check_docs.dart`, from the repository root, fails when:
