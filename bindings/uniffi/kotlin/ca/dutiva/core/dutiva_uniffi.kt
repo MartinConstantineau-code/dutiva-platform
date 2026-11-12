@@ -729,6 +729,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_voice_listen_route(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_voice_speak_route(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_voice_spoken_text(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(
@@ -967,9 +973,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sync(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
     ): Int
@@ -977,11 +987,45 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_ear_ended(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_ear_failed(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_end(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_heard(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_reply_busy(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_reply_deadline(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_silence(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_speech_ended(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_speech_started(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_start(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_tap(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_mute(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_quiet(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_voicecall_view(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open(
     ): Int
@@ -990,6 +1034,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_constructor_voicecall_new(
     ): Int
     external fun ffi_dutiva_uniffi_uniffi_contract_version(
     ): Int
@@ -1263,9 +1309,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_synthesize(`ptr`: Long,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_thread(`ptr`: Long,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_threads(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_transcribe(`ptr`: Long,`pcm`: RustBuffer.ByValue,`sampleRate`: Int,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1273,6 +1323,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(`ptr`: Long,`today`: RustBuffer.ByValue,`count`: Int,`offsetMinutes`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_clone_livelistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1291,6 +1343,44 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_miralistener_on_event(`ptr`: Long,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_clone_voicecall(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_free_voicecall(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_constructor_voicecall_new(uniffi_out_err: UniffiRustCallStatus, 
+    ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_ear_ended(`ptr`: Long,`session`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_ear_failed(`ptr`: Long,`session`: Int,`failure`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_end(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_heard(`ptr`: Long,`session`: Int,`text`: RustBuffer.ByValue,`isFinal`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_reply_busy(`ptr`: Long,`turn`: Int,`tools`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_reply_deadline(`ptr`: Long,`turn`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(`ptr`: Long,`turn`: Int,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_reply_done(`ptr`: Long,`turn`: Int,`ok`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_silence(`ptr`: Long,`token`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_speech_ended(`ptr`: Long,`turn`: Int,`finished`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_speech_started(`ptr`: Long,`turn`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_start(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_tap(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_toggle_mute(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_toggle_quiet(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_voicecall_view(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_carried_text(`raw`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
@@ -1300,6 +1390,12 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_func_guide_section_kinds(`section`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`habitIds`: RustBuffer.ByValue,`habitNames`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_voice_listen_route(`onDevice`: Byte,`server`: Byte,`platform`: Byte,`consent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_voice_speak_route(`deviceVoice`: Byte,`server`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_voice_spoken_text(`markdown`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun ffi_dutiva_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1433,6 +1529,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 60298) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_listen_route() and 0xFFFF) != 50386) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_speak_route() and 0xFFFF) != 35814) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_spoken_text() and 0xFFFF) != 65329) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
@@ -1792,10 +1897,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sync() and 0xFFFF) != 40299) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize() and 0xFFFF) != 27586) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() and 0xFFFF) != 45607) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_threads() and 0xFFFF) != 53248) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_transcribe() and 0xFFFF) != 44750) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock() and 0xFFFF) != 57738) {
@@ -1807,6 +1918,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() and 0xFFFF) != 62943) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps() and 0xFFFF) != 30406) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() and 0xFFFF) != 33016) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1814,6 +1928,54 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() and 0xFFFF) != 11342) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_ear_ended() and 0xFFFF) != 23169) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_ear_failed() and 0xFFFF) != 63915) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_end() and 0xFFFF) != 12831) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_heard() and 0xFFFF) != 49749) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_reply_busy() and 0xFFFF) != 34040) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_reply_deadline() and 0xFFFF) != 65445) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta() and 0xFFFF) != 35417) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done() and 0xFFFF) != 2297) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_silence() and 0xFFFF) != 41821) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_speech_ended() and 0xFFFF) != 41296) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_speech_started() and 0xFFFF) != 35402) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_start() and 0xFFFF) != 6923) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_tap() and 0xFFFF) != 17253) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_mute() and 0xFFFF) != 28095) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_toggle_quiet() and 0xFFFF) != 54299) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_voicecall_view() and 0xFFFF) != 56665) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_open() and 0xFFFF) != 27677) {
@@ -1826,6 +1988,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview() and 0xFFFF) != 27555) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_constructor_voicecall_new() and 0xFFFF) != 1087) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
 }
@@ -3252,6 +3417,14 @@ public interface DutivaCoreInterface {
     fun `sync`(): SyncResult
     
     /**
+     * A text said aloud by the product's own service: the audio.
+     *
+     * # Errors
+     * `InvalidMessage` for nothing to say; the online errors.
+     */
+    fun `synthesize`(`text`: kotlin.String, `lang`: kotlin.String): kotlin.ByteArray
+    
+    /**
      * A thread with its replies.
      *
      * # Errors
@@ -3266,6 +3439,15 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `threads`(`spaceId`: kotlin.String, `before`: kotlin.String?): List<CommunityPost>
+    
+    /**
+     * One phrase (16-bit mono PCM at `sample_rate`) to text, through the
+     * product's own service; nothing is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for bad audio or language; the online errors.
+     */
+    fun `transcribe`(`pcm`: kotlin.ByteArray, `sampleRate`: kotlin.UInt, `lang`: kotlin.String): kotlin.String
     
     /**
      * Unblocks someone, by the inbox's key.
@@ -3290,6 +3472,14 @@ public interface DutivaCoreInterface {
      * `Rejected` for a wrong or expired code.
      */
     fun `verifyCode`(`email`: kotlin.String, `code`: kotlin.String)
+    
+    /**
+     * What the product's speech service can do.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `voiceCaps`(): VoiceCaps
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
@@ -5919,6 +6109,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A text said aloud by the product's own service: the audio.
+     *
+     * # Errors
+     * `InvalidMessage` for nothing to say; the online errors.
+     */
+    @Throws(DutivaException::class)override fun `synthesize`(`text`: kotlin.String, `lang`: kotlin.String): kotlin.ByteArray {
+            return FfiConverterByteArray.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_synthesize(
+        it,
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * A thread with its replies.
      *
      * # Errors
@@ -5954,6 +6166,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`spaceId`),
         FfiConverterOptionalString.lower(`before`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One phrase (16-bit mono PCM at `sample_rate`) to text, through the
+     * product's own service; nothing is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for bad audio or language; the online errors.
+     */
+    @Throws(DutivaException::class)override fun `transcribe`(`pcm`: kotlin.ByteArray, `sampleRate`: kotlin.UInt, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_transcribe(
+        it,
+        
+        FfiConverterByteArray.lower(`pcm`),
+        FfiConverterUInt.lower(`sampleRate`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -6020,6 +6256,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * What the product's speech service can do.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `voiceCaps`(): VoiceCaps {
+            return FfiConverterTypeVoiceCaps.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(
+        it,
+        _status)
+}
+    }
+    )
+    }
     
 
     
@@ -6818,6 +7074,618 @@ public object FfiConverterTypeMiraListener: FfiConverter<MiraListener, Long> {
 }
 
 
+// This template implements a class for working with a Rust struct via a handle
+// to the live Rust struct on the other side of the FFI.
+//
+// There's some subtlety here, because we have to be careful not to operate on a Rust
+// struct after it has been dropped, and because we must expose a public API for freeing
+// theq Kotlin wrapper object in lieu of reliable finalizers. The core requirements are:
+//
+//   * Each instance holds an opaque handle to the underlying Rust struct.
+//     Method calls need to read this handle from the object's state and pass it in to
+//     the Rust FFI.
+//
+//   * When an instance is no longer needed, its handle should be passed to a
+//     special destructor function provided by the Rust FFI, which will drop the
+//     underlying Rust struct.
+//
+//   * Given an instance, calling code is expected to call the special
+//     `destroy` method in order to free it after use, either by calling it explicitly
+//     or by using a higher-level helper like the `use` method. Failing to do so risks
+//     leaking the underlying Rust struct.
+//
+//   * We can't assume that calling code will do the right thing, and must be prepared
+//     to handle Kotlin method calls executing concurrently with or even after a call to
+//     `destroy`, and to handle multiple (possibly concurrent!) calls to `destroy`.
+//
+//   * We must never allow Rust code to operate on the underlying Rust struct after
+//     the destructor has been called, and must never call the destructor more than once.
+//     Doing so may trigger memory unsafety.
+//
+//   * To mitigate many of the risks of leaking memory and use-after-free unsafety, a `Cleaner`
+//     is implemented to call the destructor when the Kotlin object becomes unreachable.
+//     This is done in a background thread. This is not a panacea, and client code should be aware that
+//      1. the thread may starve if some there are objects that have poorly performing
+//     `drop` methods or do significant work in their `drop` methods.
+//      2. the thread is shared across the whole library. This can be tuned by using `android_cleaner = true`,
+//         or `android = true` in the [`kotlin` section of the `uniffi.toml` file](https://mozilla.github.io/uniffi-rs/kotlin/configuration.html).
+//
+// If we try to implement this with mutual exclusion on access to the handle, there is the
+// possibility of a race between a method call and a concurrent call to `destroy`:
+//
+//    * Thread A starts a method call, reads the value of the handle, but is interrupted
+//      before it can pass the handle over the FFI to Rust.
+//    * Thread B calls `destroy` and frees the underlying Rust struct.
+//    * Thread A resumes, passing the already-read handle value to Rust and triggering
+//      a use-after-free.
+//
+// One possible solution would be to use a `ReadWriteLock`, with each method call taking
+// a read lock (and thus allowed to run concurrently) and the special `destroy` method
+// taking a write lock (and thus blocking on live method calls). However, we aim not to
+// generate methods with any hidden blocking semantics, and a `destroy` method that might
+// block if called incorrectly seems to meet that bar.
+//
+// So, we achieve our goals by giving each instance an associated `AtomicLong` counter to track
+// the number of in-flight method calls, and an `AtomicBoolean` flag to indicate whether `destroy`
+// has been called. These are updated according to the following rules:
+//
+//    * The initial value of the counter is 1, indicating a live object with no in-flight calls.
+//      The initial value for the flag is false.
+//
+//    * At the start of each method call, we atomically check the counter.
+//      If it is 0 then the underlying Rust struct has already been destroyed and the call is aborted.
+//      If it is nonzero them we atomically increment it by 1 and proceed with the method call.
+//
+//    * At the end of each method call, we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+//    * When `destroy` is called, we atomically flip the flag from false to true.
+//      If the flag was already true we silently fail.
+//      Otherwise we atomically decrement and check the counter.
+//      If it has reached zero then we destroy the underlying Rust struct.
+//
+// Astute readers may observe that this all sounds very similar to the way that Rust's `Arc<T>` works,
+// and indeed it is, with the addition of a flag to guard against multiple calls to `destroy`.
+//
+// The overall effect is that the underlying Rust struct is destroyed only when `destroy` has been
+// called *and* all in-flight method calls have completed, avoiding violating any of the expectations
+// of the underlying Rust code.
+//
+// This makes a cleaner a better alternative to _not_ calling `destroy()` as
+// and when the object is finished with, but the abstraction is not perfect: if the Rust object's `drop`
+// method is slow, and/or there are many objects to cleanup, and it's on a low end Android device, then the cleaner
+// thread may be starved, and the app will leak memory.
+//
+// In this case, `destroy`ing manually may be a better solution.
+//
+// The cleaner can live side by side with the manual calling of `destroy`. In the order of responsiveness, uniffi objects
+// with Rust peers are reclaimed:
+//
+// 1. By calling the `destroy` method of the object, which calls `rustObject.free()`. If that doesn't happen:
+// 2. When the object becomes unreachable, AND the Cleaner thread gets to call `rustObject.free()`. If the thread is starved then:
+// 3. The memory is reclaimed when the process terminates.
+//
+// [1] https://stackoverflow.com/questions/24376768/can-java-finalize-an-object-when-it-is-still-in-scope/24380219
+//
+
+
+/**
+ * A voice call with Mira: the core's state machine, no audio in it. The
+ * app reports each thing that happened and does the actions it gets back.
+ */
+public interface VoiceCallInterface {
+    
+    /**
+     * The ear session ended.
+     */
+    fun `earEnded`(`session`: kotlin.UInt): List<CallAction>
+    
+    /**
+     * The ear session failed: `denied`, `no-speech` or `unavailable`.
+     */
+    fun `earFailed`(`session`: kotlin.UInt, `failure`: kotlin.String): List<CallAction>
+    
+    /**
+     * The member ended the call.
+     */
+    fun `end`(): List<CallAction>
+    
+    /**
+     * The ear heard words: a phrase forming, or a finished one.
+     */
+    fun `heard`(`session`: kotlin.UInt, `text`: kotlin.String, `isFinal`: kotlin.Boolean): List<CallAction>
+    
+    /**
+     * Her turn is using tools.
+     */
+    fun `replyBusy`(`turn`: kotlin.UInt, `tools`: List<kotlin.String>): List<CallAction>
+    
+    /**
+     * The reply deadline ran out.
+     */
+    fun `replyDeadline`(`turn`: kotlin.UInt): List<CallAction>
+    
+    /**
+     * More of her reply arrived.
+     */
+    fun `replyDelta`(`turn`: kotlin.UInt, `text`: kotlin.String): List<CallAction>
+    
+    /**
+     * Her reply is complete, or failed.
+     */
+    fun `replyDone`(`turn`: kotlin.UInt, `ok`: kotlin.Boolean): List<CallAction>
+    
+    /**
+     * A silence timer ran out.
+     */
+    fun `silence`(`token`: kotlin.UInt): List<CallAction>
+    
+    /**
+     * One sentence finished, or was cut short.
+     */
+    fun `speechEnded`(`turn`: kotlin.UInt, `finished`: kotlin.Boolean): List<CallAction>
+    
+    /**
+     * Her voice reached the speaker.
+     */
+    fun `speechStarted`(`turn`: kotlin.UInt): List<CallAction>
+    
+    /**
+     * The member started the call.
+     */
+    fun `start`(): List<CallAction>
+    
+    /**
+     * The member tapped the call.
+     */
+    fun `tap`(): List<CallAction>
+    
+    /**
+     * The member muted or unmuted.
+     */
+    fun `toggleMute`(): List<CallAction>
+    
+    /**
+     * The member switched open mic and tap-to-talk.
+     */
+    fun `toggleQuiet`(): List<CallAction>
+    
+    /**
+     * What the call strip shows.
+     */
+    fun `view`(): CallView
+    
+    companion object
+}
+
+/**
+ * A voice call with Mira: the core's state machine, no audio in it. The
+ * app reports each thing that happened and does the actions it gets back.
+ */
+open class VoiceCall: Disposable, AutoCloseable, VoiceCallInterface
+{
+
+    @Suppress("UNUSED_PARAMETER")
+    /**
+     * @suppress
+     */
+    constructor(withHandle: UniffiWithHandle, handle: Long) {
+        this.handle = handle
+        this.cleanable = UniffiLib.CLEANER.register(this, UniffiCleanAction(handle))
+    }
+
+    /**
+     * @suppress
+     *
+     * This constructor can be used to instantiate a fake object. Only used for tests. Any
+     * attempt to actually use an object constructed this way will fail as there is no
+     * connected Rust object.
+     */
+    @Suppress("UNUSED_PARAMETER")
+    constructor(noHandle: NoHandle) {
+        this.handle = 0
+        this.cleanable = null
+    }
+    /**
+     * A call not yet started.
+     */
+    constructor() :
+        this(UniffiWithHandle, 
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_constructor_voicecall_new(
+    
+        _status)
+}
+    )
+
+    protected val handle: Long
+    protected val cleanable: UniffiCleaner.Cleanable?
+
+    private val wasDestroyed = AtomicBoolean(false)
+    private val callCounter = AtomicLong(1)
+
+    /**
+     * Whether the current object has been destroyed and its reference is gone in the Rust side.
+     */
+    val uniffiIsDestroyed: Boolean get() = wasDestroyed.get()
+
+    override fun destroy() {
+        // Only allow a single call to this method.
+        // TODO: maybe we should log a warning if called more than once?
+        if (this.wasDestroyed.compareAndSet(false, true)) {
+            // This decrement always matches the initial count of 1 given at creation time.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    @Synchronized
+    override fun close() {
+        this.destroy()
+    }
+
+    internal inline fun <R> callWithHandle(block: (handle: Long) -> R): R {
+        // Check and increment the call counter, to keep the object alive.
+        // This needs a compare-and-set retry loop in case of concurrent updates.
+        do {
+            val c = this.callCounter.get()
+            if (c == 0L) {
+                throw IllegalStateException("${this.javaClass.simpleName} object has already been destroyed")
+            }
+            if (c == Long.MAX_VALUE) {
+                throw IllegalStateException("${this.javaClass.simpleName} call counter would overflow")
+            }
+        } while (! this.callCounter.compareAndSet(c, c + 1L))
+        // Now we can safely do the method call without the handle being freed concurrently.
+        try {
+            return block(this.uniffiCloneHandle())
+        } finally {
+            // This decrement always matches the increment we performed above.
+            if (this.callCounter.decrementAndGet() == 0L) {
+                cleanable?.clean()
+            }
+        }
+    }
+
+    // Use a static inner class instead of a closure so as not to accidentally
+    // capture `this` as part of the cleanable's action.
+    private class UniffiCleanAction(private val handle: Long) : Runnable {
+        override fun run() {
+            if (handle == 0.toLong()) {
+                // Fake object created with `NoHandle`, don't try to free.
+                return;
+            }
+            uniffiRustCall { status ->
+                UniffiLib.uniffi_dutiva_uniffi_fn_free_voicecall(handle, status)
+            }
+        }
+    }
+
+    /**
+     * @suppress
+     */
+    fun uniffiCloneHandle(): Long {
+        if (handle == 0.toLong()) {
+            throw InternalException("uniffiCloneHandle() called on NoHandle object");
+        }
+        return uniffiRustCall() { status ->
+            UniffiLib.uniffi_dutiva_uniffi_fn_clone_voicecall(handle, status)
+        }
+    }
+
+    
+    /**
+     * The ear session ended.
+     */override fun `earEnded`(`session`: kotlin.UInt): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_ear_ended(
+        it,
+        
+        FfiConverterUInt.lower(`session`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The ear session failed: `denied`, `no-speech` or `unavailable`.
+     */override fun `earFailed`(`session`: kotlin.UInt, `failure`: kotlin.String): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_ear_failed(
+        it,
+        
+        FfiConverterUInt.lower(`session`),
+        FfiConverterString.lower(`failure`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member ended the call.
+     */override fun `end`(): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_end(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The ear heard words: a phrase forming, or a finished one.
+     */override fun `heard`(`session`: kotlin.UInt, `text`: kotlin.String, `isFinal`: kotlin.Boolean): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_heard(
+        it,
+        
+        FfiConverterUInt.lower(`session`),
+        FfiConverterString.lower(`text`),
+        FfiConverterBoolean.lower(`isFinal`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Her turn is using tools.
+     */override fun `replyBusy`(`turn`: kotlin.UInt, `tools`: List<kotlin.String>): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_reply_busy(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),
+        FfiConverterSequenceString.lower(`tools`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The reply deadline ran out.
+     */override fun `replyDeadline`(`turn`: kotlin.UInt): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_reply_deadline(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * More of her reply arrived.
+     */override fun `replyDelta`(`turn`: kotlin.UInt, `text`: kotlin.String): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),
+        FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Her reply is complete, or failed.
+     */override fun `replyDone`(`turn`: kotlin.UInt, `ok`: kotlin.Boolean): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_reply_done(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),
+        FfiConverterBoolean.lower(`ok`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A silence timer ran out.
+     */override fun `silence`(`token`: kotlin.UInt): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_silence(
+        it,
+        
+        FfiConverterUInt.lower(`token`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One sentence finished, or was cut short.
+     */override fun `speechEnded`(`turn`: kotlin.UInt, `finished`: kotlin.Boolean): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_speech_ended(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),
+        FfiConverterBoolean.lower(`finished`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Her voice reached the speaker.
+     */override fun `speechStarted`(`turn`: kotlin.UInt): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_speech_started(
+        it,
+        
+        FfiConverterUInt.lower(`turn`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member started the call.
+     */override fun `start`(): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_start(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member tapped the call.
+     */override fun `tap`(): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_tap(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member muted or unmuted.
+     */override fun `toggleMute`(): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_toggle_mute(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member switched open mic and tap-to-talk.
+     */override fun `toggleQuiet`(): List<CallAction> {
+            return FfiConverterSequenceTypeCallAction.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_toggle_quiet(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What the call strip shows.
+     */override fun `view`(): CallView {
+            return FfiConverterTypeCallView.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_voicecall_view(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+
+    
+
+
+    
+    
+    /**
+     * @suppress
+     */
+    companion object
+    
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeVoiceCall: FfiConverter<VoiceCall, Long> {
+    override fun lower(value: VoiceCall): Long {
+        return value.uniffiCloneHandle()
+    }
+
+    override fun lift(value: Long): VoiceCall {
+        return VoiceCall(UniffiWithHandle, value)
+    }
+
+    override fun read(buf: ByteBuffer): VoiceCall {
+        return lift(buf.getLong())
+    }
+
+    override fun allocationSize(value: VoiceCall) = 8UL
+
+    override fun write(value: VoiceCall, buf: ByteBuffer) {
+        buf.putLong(lower(value))
+    }
+}
+
+
 
 /**
  * One account. Amounts are exact decimal strings; never parse them into
@@ -6969,6 +7837,133 @@ public object FfiConverterTypeBlockedMember: FfiConverterRustBuffer<BlockedMembe
     override fun write(value: BlockedMember, buf: ByteBuffer) {
             FfiConverterString.write(value.`key`, buf)
             FfiConverterOptionalString.write(value.`handle`, buf)
+    }
+}
+
+
+
+/**
+ * What the app must do next in a voice call. `action` is one of
+ * `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
+ * `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
+ * `arm_reply_deadline` (`id`, `ms`), `stop_reply` (`id`), `speak` (`id`,
+ * `text`), `stop_speaking`, `keep_awake` (`on`).
+ */
+data class CallAction (
+    var `action`: kotlin.String
+    , 
+    var `id`: kotlin.UInt
+    , 
+    var `text`: kotlin.String
+    , 
+    var `ms`: kotlin.UInt
+    , 
+    var `on`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallAction: FfiConverterRustBuffer<CallAction> {
+    override fun read(buf: ByteBuffer): CallAction {
+        return CallAction(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallAction) = (
+            FfiConverterString.allocationSize(value.`action`) +
+            FfiConverterUInt.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterUInt.allocationSize(value.`ms`) +
+            FfiConverterBoolean.allocationSize(value.`on`)
+    )
+
+    override fun write(value: CallAction, buf: ByteBuffer) {
+            FfiConverterString.write(value.`action`, buf)
+            FfiConverterUInt.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterUInt.write(value.`ms`, buf)
+            FfiConverterBoolean.write(value.`on`, buf)
+    }
+}
+
+
+
+/**
+ * What the call strip shows.
+ */
+data class CallView (
+    /**
+     * `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+     */
+    var `state`: kotlin.String
+    , 
+    /**
+     * `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
+     */
+    var `note`: kotlin.String?
+    , 
+    var `heard`: kotlin.String
+    , 
+    var `busy`: List<kotlin.String>
+    , 
+    var `muted`: kotlin.Boolean
+    , 
+    var `quiet`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCallView: FfiConverterRustBuffer<CallView> {
+    override fun read(buf: ByteBuffer): CallView {
+        return CallView(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CallView) = (
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterOptionalString.allocationSize(value.`note`) +
+            FfiConverterString.allocationSize(value.`heard`) +
+            FfiConverterSequenceString.allocationSize(value.`busy`) +
+            FfiConverterBoolean.allocationSize(value.`muted`) +
+            FfiConverterBoolean.allocationSize(value.`quiet`)
+    )
+
+    override fun write(value: CallView, buf: ByteBuffer) {
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterOptionalString.write(value.`note`, buf)
+            FfiConverterString.write(value.`heard`, buf)
+            FfiConverterSequenceString.write(value.`busy`, buf)
+            FfiConverterBoolean.write(value.`muted`, buf)
+            FfiConverterBoolean.write(value.`quiet`, buf)
     }
 }
 
@@ -10564,6 +11559,47 @@ public object FfiConverterTypeSyncResult: FfiConverterRustBuffer<SyncResult> {
 
 
 /**
+ * What the product's speech service can do.
+ */
+data class VoiceCaps (
+    var `stt`: kotlin.Boolean
+    , 
+    var `tts`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeVoiceCaps: FfiConverterRustBuffer<VoiceCaps> {
+    override fun read(buf: ByteBuffer): VoiceCaps {
+        return VoiceCaps(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: VoiceCaps) = (
+            FfiConverterBoolean.allocationSize(value.`stt`) +
+            FfiConverterBoolean.allocationSize(value.`tts`)
+    )
+
+    override fun write(value: VoiceCaps, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`stt`, buf)
+            FfiConverterBoolean.write(value.`tts`, buf)
+    }
+}
+
+
+
+/**
  * Deposit or withdrawal.
  */
 
@@ -11514,6 +12550,34 @@ public object FfiConverterSequenceTypeBlockedMember: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeBlockedMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCallAction: FfiConverterRustBuffer<List<CallAction>> {
+    override fun read(buf: ByteBuffer): List<CallAction> {
+        val len = buf.getInt()
+        return List<CallAction>(len) {
+            FfiConverterTypeCallAction.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<CallAction>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCallAction.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<CallAction>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCallAction.write(it, buf)
         }
     }
 }
@@ -12596,6 +13660,53 @@ public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<R
         FfiConverterSequenceString.lower(`habitNames`),
         FfiConverterSequenceString.lower(`exerciseSlugs`),
         FfiConverterSequenceString.lower(`exerciseTitles`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Where to listen (ADR-0003): `device`, `server`, `platform` (only with
+         * consent), or none.
+         */ fun `voiceListenRoute`(`onDevice`: kotlin.Boolean, `server`: kotlin.Boolean, `platform`: kotlin.Boolean, `consent`: kotlin.Boolean): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_voice_listen_route(
+    
+        
+        FfiConverterBoolean.lower(`onDevice`),
+        FfiConverterBoolean.lower(`server`),
+        FfiConverterBoolean.lower(`platform`),
+        FfiConverterBoolean.lower(`consent`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Where to speak: a `device` voice, else the `server`, or none.
+         */ fun `voiceSpeakRoute`(`deviceVoice`: kotlin.Boolean, `server`: kotlin.Boolean): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_voice_speak_route(
+    
+        
+        FfiConverterBoolean.lower(`deviceVoice`),
+        FfiConverterBoolean.lower(`server`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A reply as it is said aloud: the words, never the markdown.
+         */ fun `voiceSpokenText`(`markdown`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_voice_spoken_text(
+    
+        
+        FfiConverterString.lower(`markdown`),_status)
 }
     )
     }

@@ -190,6 +190,21 @@ impl Supabase {
     }
 }
 
+/// `portal-voice`'s answer: through, signed out, not a member, too many,
+/// or not configured.
+#[cfg(feature = "voice")]
+fn voice_status(status: u16, body: &Value) -> Result<()> {
+    match status {
+        200..=299 => Ok(()),
+        401 => Err(CoreError::SignedOut),
+        403 => Err(CoreError::Rejected("not_a_member".into())),
+        429 => Err(CoreError::Rejected("rate_limited".into())),
+        503 => Err(CoreError::Server("voice_not_configured".into())),
+        400..=499 => Err(CoreError::Rejected(error_code(body))),
+        s => Err(CoreError::Server(format!("http_{s}"))),
+    }
+}
+
 /// The stable code inside an error body (`{ "error": "overdraft" }` from
 /// edge functions, `error_code` from `GoTrue`, and a `raise exception` from
 /// a database rule, which `PostgREST` sends as code `P0001` with the code in
@@ -597,6 +612,70 @@ impl Remote for Supabase {
             access_token,
         )?;
         Ok((habits, ticks))
+    }
+
+    // Mira's voice: `portal-voice`, which takes its action in the query
+    // and relays to the product's own speech service. Nothing is stored.
+
+    #[cfg(feature = "voice")]
+    fn voice_caps(&self, access_token: &str) -> Result<(bool, bool)> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/portal-voice?action=status",
+            access_token,
+            &json!({}),
+            None,
+        )?;
+        voice_status(status, &body)?;
+        Ok((
+            body["stt"].as_bool().unwrap_or(false),
+            body["tts"].as_bool().unwrap_or(false),
+        ))
+    }
+
+    #[cfg(feature = "voice")]
+    fn transcribe(&self, access_token: &str, wav: &[u8], lang: &str) -> Result<String> {
+        let mut resp = self
+            .agent
+            .post(format!(
+                "{}/functions/v1/portal-voice?action=transcribe&lang={lang}",
+                self.base
+            ))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .header("Content-Type", "audio/wav")
+            .send(wav)
+            .map_err(|_| CoreError::Offline)?;
+        let status = resp.status().as_u16();
+        let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+        voice_status(status, &body)?;
+        Ok(body["text"].as_str().unwrap_or_default().to_owned())
+    }
+
+    #[cfg(feature = "voice")]
+    fn synthesize(&self, access_token: &str, text: &str, lang: &str) -> Result<Vec<u8>> {
+        let mut resp = self
+            .agent
+            .post(format!(
+                "{}/functions/v1/portal-voice?action=speak",
+                self.base
+            ))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", &format!("Bearer {access_token}"))
+            .send_json(json!({ "text": text, "lang": lang }))
+            .map_err(|_| CoreError::Offline)?;
+        let status = resp.status().as_u16();
+        if (200..=299).contains(&status) {
+            return resp
+                .body_mut()
+                .with_config()
+                .limit(20 * 1024 * 1024)
+                .read_to_vec()
+                .map_err(|_| CoreError::Offline);
+        }
+        let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+        voice_status(status, &body)?;
+        Err(CoreError::Server("bad_response".into()))
     }
 
     #[cfg(any(feature = "practice", feature = "journal"))]

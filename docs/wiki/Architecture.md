@@ -70,6 +70,7 @@ functions stay in the product repos (`dutiva-canada/invest`,
 | `sync` | `store`, ureq | everything that talks to a server |
 | `preview` | `sync` | both adapters (the seeded offline book) |
 | `memory` | `store` | default, and both adapters: the memory record (`memory.rs`) |
+| `voice` | `mira` | default, and both adapters: Mira's voice (`voice.rs`, `call.rs`) |
 | `ai` | `memory` | on-device inference; not written yet |
 
 The default set is `store`, `sync`, `memory`. The Flutter adapter takes

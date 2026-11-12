@@ -1,0 +1,27 @@
+name: dutiva_voice
+description: "Mira's ear and voice (ADR-0003): on-device speech on Android, and the product's own speech service through a voice detector. The rules (routes, spoken text, the call) are the core's."
+version: 0.0.1
+publish_to: none
+
+resolution: workspace
+
+environment:
+  sdk: ^3.13.7
+  flutter: '>=3.3.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  record: ^7.2.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  plugin:
+    platforms:
+      android:
+        package: ca.dutiva.dutiva_voice
+        pluginClass: DutivaVoicePlugin

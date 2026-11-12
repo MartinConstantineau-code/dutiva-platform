@@ -16,6 +16,16 @@ import 'core_port.dart';
 
 enum MiraStatus { idle, loading, sending }
 
+/// Hears one turn as it streams: the voice call speaks her sentences as
+/// they arrive.
+class MiraTurnListener {
+  const MiraTurnListener({required this.event, required this.done});
+  final void Function(MiraEvent e) event;
+
+  /// The turn is over: her reply came ([ok]) or did not.
+  final void Function(bool ok) done;
+}
+
 class MiraConversation extends ChangeNotifier {
   MiraConversation(this._core, {required this.preview, this.addGuideLine});
 
@@ -68,6 +78,13 @@ class MiraConversation extends ChangeNotifier {
   StreamSubscription<MiraEvent>? _turn;
   Timer? _slowTimer;
   Timer? _afterStop;
+
+  /// Hears the next turns (the voice call); null when nobody does.
+  MiraTurnListener? turnListener;
+
+  /// Told of each new reply of hers once it is in the conversation (voice
+  /// replies read it aloud).
+  void Function(MiraMessage reply)? onReply;
 
   /// Asks the shell to show Mira (with [prefill] for a starting line).
   final openRequests = ValueNotifier<int>(0);
@@ -260,6 +277,7 @@ class MiraConversation extends ChangeNotifier {
                   case MiraEventKind.member || MiraEventKind.done:
                     break;
                 }
+                turnListener?.event(e);
                 notifyListeners();
               },
               onError: (Object e) {
@@ -276,7 +294,11 @@ class MiraConversation extends ChangeNotifier {
               cancelOnError: true,
             );
     await done.future;
+    turnListener?.done(error == null);
+    final before = messages.lastOrNull?.id;
     await _finish();
+    final reply = messages.lastOrNull;
+    if (reply != null && reply.role != 'member' && reply.id != before) onReply?.call(reply);
   }
 
   /// Stops reading Mira's reply. The server keeps going and saves it, so

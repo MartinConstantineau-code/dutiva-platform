@@ -1,0 +1,15 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- The microphone, asked for the first time the member taps a mic
+         (never at launch), for one phrase at a time (ADR-0003). -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <queries>
+        <!-- Android 11+: find the device's speech recognizer. -->
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+        <!-- And its voices for reading aloud. -->
+        <intent>
+            <action android:name="android.intent.action.TTS_SERVICE" />
+        </intent>
+    </queries>
+</manifest>

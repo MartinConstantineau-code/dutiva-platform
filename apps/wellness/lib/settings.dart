@@ -9,17 +9,20 @@ import 'app_lock.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'strings.dart';
+import 'voice.dart';
 
 const themeKey = 'wellness.theme';
 const languageKey = 'wellness.language';
 const lockKey = 'wellness.lock';
 const backgroundKey = 'wellness.background_sync';
 const letterKey = 'wellness.letter';
+const voiceRepliesKey = 'wellness.voice_replies';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -30,6 +33,7 @@ class Prefs extends ChangeNotifier {
     this.lock = false,
     this.background = false,
     this.letter = false,
+    this.voiceReplies = false,
     required this.write,
   });
 
@@ -40,11 +44,13 @@ class Prefs extends ChangeNotifier {
     bool lock = false,
     bool background = false,
     bool letter = false,
+    bool voiceReplies = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     background: background,
     letter: letter,
+    voiceReplies: voiceReplies,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -79,6 +85,15 @@ class Prefs extends ChangeNotifier {
   /// Mira's Sunday letter, kept on this device as on the web (off until
   /// the member turns it on).
   bool letter;
+
+  /// Mira reads each new reply aloud (this device).
+  bool voiceReplies;
+
+  Future<void> setVoiceReplies(bool on) async {
+    voiceReplies = on;
+    notifyListeners();
+    await write(voiceRepliesKey, on ? 'on' : null);
+  }
 
   Future<void> setLetter(bool on) async {
     letter = on;
@@ -317,4 +332,29 @@ class BackgroundSyncSwitch extends StatelessWidget {
             onChanged: prefs.setBackground,
           ),
         );
+}
+
+/// Voice replies, on or off: shown only where the device has her voice.
+class VoiceRepliesSwitch extends StatelessWidget {
+  const VoiceRepliesSwitch({super.key, required this.prefs, required this.speech});
+  final Prefs prefs;
+  final Speech speech;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: Listenable.merge([prefs, speech]),
+    builder: (context, _) => speech.speakRoute(context.isFrench ? 'fr' : 'en') == null
+        ? const SizedBox.shrink()
+        : SwitchListTile.adaptive(
+            key: const ValueKey('voice-replies'),
+            contentPadding: EdgeInsets.zero,
+            title: Text(context.t(WellnessVoice.mode)),
+            subtitle: Text(context.t(WellnessVoice.modeHint)),
+            value: prefs.voiceReplies,
+            onChanged: (on) {
+              Feel.selection();
+              prefs.setVoiceReplies(on);
+            },
+          ),
+  );
 }

@@ -12,6 +12,8 @@
 
 #[cfg(feature = "journal")]
 pub mod account;
+#[cfg(feature = "voice")]
+pub mod call;
 mod error;
 pub mod money;
 
@@ -56,6 +58,8 @@ mod preview;
 pub mod remote;
 #[cfg(feature = "sync")]
 pub mod supabase;
+#[cfg(feature = "voice")]
+pub mod voice;
 
 pub use error::{CoreError, Result};
 

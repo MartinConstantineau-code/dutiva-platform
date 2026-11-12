@@ -153,6 +153,42 @@ abstract interface class CorePort {
   Future<void> renameMiraThread(String threadId, String title);
   Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly});
   Future<void> declineMiraProposal(String messageId, int index);
+
+  // Mira's voice (ADR-0003): what the product's speech service can do, one
+  // phrase to text, and the core's rules for where to listen and speak,
+  // what is said aloud, and the call.
+  Future<VoiceCaps> voiceCaps();
+  Future<String> transcribe(Uint8List pcm, int sampleRate, String lang);
+  String? voiceListenRoute({
+    required bool onDevice,
+    required bool server,
+    required bool platform,
+    required bool consent,
+  });
+  String? voiceSpeakRoute({required bool deviceVoice, required bool server});
+  String voiceSpokenText(String markdown);
+  CallMachine newVoiceCall();
+}
+
+/// The core's voice call: the app reports what happened and does the
+/// actions it gets back (`CallAction.action`). No audio passes through it.
+abstract interface class CallMachine {
+  List<CallAction> start();
+  List<CallAction> heard(int session, String text, {required bool isFinal});
+  List<CallAction> earEnded(int session);
+  List<CallAction> earFailed(int session, String failure);
+  List<CallAction> silence(int token);
+  List<CallAction> replyBusy(int turn, List<String> tools);
+  List<CallAction> replyDelta(int turn, String text);
+  List<CallAction> replyDone(int turn, {required bool ok});
+  List<CallAction> replyDeadline(int turn);
+  List<CallAction> speechStarted(int turn);
+  List<CallAction> speechEnded(int turn, {required bool finished});
+  List<CallAction> tap();
+  List<CallAction> toggleMute();
+  List<CallAction> toggleQuiet();
+  List<CallAction> end();
+  CallView view();
 }
 
 /// The Rust core.
@@ -455,6 +491,67 @@ class RustCore implements CorePort {
   @override
   Future<void> declineMiraProposal(String messageId, int index) =>
       _core.declineMiraProposal(messageId: messageId, index: index);
+  @override
+  Future<VoiceCaps> voiceCaps() => _core.voiceCaps();
+  @override
+  Future<String> transcribe(Uint8List pcm, int sampleRate, String lang) =>
+      _core.transcribe(pcm: pcm, sampleRate: sampleRate, lang: lang);
+  @override
+  String? voiceListenRoute({
+    required bool onDevice,
+    required bool server,
+    required bool platform,
+    required bool consent,
+  }) => _listenRoute(onDevice, server, platform, consent);
+  @override
+  String? voiceSpeakRoute({required bool deviceVoice, required bool server}) =>
+      _speakRoute(deviceVoice, server);
+  @override
+  String voiceSpokenText(String markdown) => _spoken(markdown);
+  @override
+  CallMachine newVoiceCall() => _RustCall(VoiceCall());
+}
+
+class _RustCall implements CallMachine {
+  _RustCall(this._call);
+  final VoiceCall _call;
+
+  @override
+  List<CallAction> start() => _call.start();
+  @override
+  List<CallAction> heard(int session, String text, {required bool isFinal}) =>
+      _call.heard(session: session, text: text, isFinal: isFinal);
+  @override
+  List<CallAction> earEnded(int session) => _call.earEnded(session: session);
+  @override
+  List<CallAction> earFailed(int session, String failure) =>
+      _call.earFailed(session: session, failure: failure);
+  @override
+  List<CallAction> silence(int token) => _call.silence(token: token);
+  @override
+  List<CallAction> replyBusy(int turn, List<String> tools) =>
+      _call.replyBusy(turn: turn, tools: tools);
+  @override
+  List<CallAction> replyDelta(int turn, String text) => _call.replyDelta(turn: turn, text: text);
+  @override
+  List<CallAction> replyDone(int turn, {required bool ok}) => _call.replyDone(turn: turn, ok: ok);
+  @override
+  List<CallAction> replyDeadline(int turn) => _call.replyDeadline(turn: turn);
+  @override
+  List<CallAction> speechStarted(int turn) => _call.speechStarted(turn: turn);
+  @override
+  List<CallAction> speechEnded(int turn, {required bool finished}) =>
+      _call.speechEnded(turn: turn, finished: finished);
+  @override
+  List<CallAction> tap() => _call.tap();
+  @override
+  List<CallAction> toggleMute() => _call.toggleMute();
+  @override
+  List<CallAction> toggleQuiet() => _call.toggleQuiet();
+  @override
+  List<CallAction> end() => _call.end();
+  @override
+  CallView view() => _call.view();
 }
 
 /// The core's own table (a synchronous call), kept outside the class so the
@@ -462,6 +559,11 @@ class RustCore implements CorePort {
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
 String? _carried(String raw) => carriedText(raw: raw);
+String? _listenRoute(bool onDevice, bool server, bool platform, bool consent) =>
+    voiceListenRoute(onDevice: onDevice, server: server, platform: platform, consent: consent);
+String? _speakRoute(bool deviceVoice, bool server) =>
+    voiceSpeakRoute(deviceVoice: deviceVoice, server: server);
+String _spoken(String markdown) => voiceSpokenText(markdown: markdown);
 LinkCandidate? _suggest(
   String body,
   List<(String, String)> habits,

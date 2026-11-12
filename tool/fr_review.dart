@@ -29,6 +29,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/practice.dart',
   'packages/dutiva_l10n/lib/src/wellness/community.dart',
   'packages/dutiva_l10n/lib/src/wellness/record.dart',
+  'packages/dutiva_l10n/lib/src/wellness/voice.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
@@ -70,6 +71,7 @@ const _screens = {
     'main': 'Navigation',
     'failures': 'Error messages',
     'live': 'Community',
+    'voice': 'Mira: voice',
   },
   'invest': {
     'ledger_screen': 'Portfolio',
@@ -308,6 +310,20 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
 
 void main(List<String> args) {
   final check = args.contains('--check');
+  // Every Wellness catalogue file with strings is on the list: a new one
+  // left out would never reach a reviewer.
+  final missing = [
+    for (final f in Directory('packages/dutiva_l10n/lib/src/wellness').listSync())
+      if (f is File &&
+          f.path.endsWith('.dart') &&
+          f.readAsStringSync().contains('Msg(') &&
+          !_sources.contains(f.path.replaceAll(r'\', '/')))
+        f.path.replaceAll(r'\', '/'),
+  ];
+  if (missing.isNotEmpty) {
+    stderr.writeln('fr_review: not in _sources: ${missing.join(', ')}');
+    exit(1);
+  }
   final items = [for (final p in _sources) ..._read(p)];
   _place(items);
   final (md, csv) = _render(items);

@@ -25,6 +25,8 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite`. See [The community](#the-community). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
+| `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak, a reply as said aloud, the sentences of a streaming reply, a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
+| `call.rs` | `voice` | The voice call as a state machine, with no audio: events in, actions out (listen, send, speak each sentence, keep the screen on), and what the strip shows. See [Mira's voice](#miras-voice). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
@@ -172,6 +174,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
 | `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
 | `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column (a table the server lacks is empty), and the device-only memories. | `InvalidCheckin`, the online errors |
+| `voice_caps()` | What Wellness's speech service can do (`portal-voice`, `status`): to text, to speech (feature `voice`). | the online errors |
+| `transcribe(pcm, sample_rate, lang)` | One phrase of 16-bit mono PCM (8 to 48 kHz, 60 s at most) to text through `portal-voice`, sent as WAV; nothing is stored. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
+| `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps yet. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
 | `delete_account()` | Erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
@@ -532,6 +537,28 @@ safety guard and the crisis routing; the core never decides any of it.
   only today's or yesterday's check-in, and is gentle after a heavy
   record: the server decides.
 - **Online only,** and Wellness only: the preview and Invest have no Mira.
+
+## Mira's voice
+
+`voice.rs` and `call.rs` hold the rules of [Mira's voice](Voice.md);
+the apps only listen and speak.
+
+- **Where to listen** (`listen_route`): on the device, then Dutiva's
+  service, then the platform's recognizer only with consent to services
+  outside Canada, otherwise nowhere. **Where to speak** (`speak_route`):
+  a device voice, then the service.
+- **What is said aloud** (`spoken_text`): the words, never the markdown.
+  **Sentences** (`next_sentence`): one ends at `.`, `!`, `?` or `…`
+  (with any closing marks) before a space, or at a line break.
+- **The call** (`Call`): open mic or tap-to-talk; 2.2 s of quiet ends a
+  phrase; one silent try is listened to again, the second parks the
+  call; a reply has 75 s; tapping while she speaks interrupts her; mute
+  cancels the phrase. Both adapters expose it as `VoiceCall`, with one
+  method per event and a flat `CallAction` for each action.
+- **Free functions** in both adapters: `voice_listen_route`,
+  `voice_speak_route`, `voice_spoken_text`.
+- **Wellness only;** `portal-voice` answers 503 until its service is
+  configured (`Server("voice_not_configured")`).
 
 ## The preview book
 

@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
 import 'mira.dart';
+import 'voice.dart';
 
 class Vault extends ChangeNotifier {
   Vault(this._core, {this.preview = false, DateTime Function()? now}) : _now = now ?? DateTime.now;
@@ -21,6 +22,9 @@ class Vault extends ChangeNotifier {
   /// Mira's conversation: online, held by the server. A guide line she
   /// proposes is added through the vault, so the guide shows it at once.
   late final mira = MiraConversation(_core, preview: preview, addGuideLine: keepMiraGuideLine);
+
+  /// Where the app listens and speaks (ADR-0003), and what it reads aloud.
+  late final speech = Speech(_core, preview: preview);
 
   /// The core's preview vault: sample memories, no sign-in, never syncs.
   final bool preview;

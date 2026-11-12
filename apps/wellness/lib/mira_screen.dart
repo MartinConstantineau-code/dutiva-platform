@@ -8,8 +8,14 @@
 // member's newest message can be taken back to edit and resend; her
 // replies take "Helpful" or "Not helpful".
 //
-// Not native yet: photos, voice, renaming a conversation, and the
-// screener proposal.
+// Voice (ADR-0003): a mic in the composer, "Read aloud" under her replies,
+// voice replies (a preference), and the voice call, which takes the
+// composer's place while it lasts. Each shows only where the device or
+// the product's speech service can do it.
+//
+// Not native yet: the screener proposal.
+
+import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -22,10 +28,21 @@ import 'package:image_picker/image_picker.dart';
 
 import 'adaptive.dart';
 import 'mira.dart';
+import 'settings.dart';
+import 'voice.dart';
 
 class MiraScreen extends StatefulWidget {
-  const MiraScreen({super.key, required this.mira, this.openPractices, this.onExercise});
+  const MiraScreen({
+    super.key,
+    required this.mira,
+    this.speech,
+    this.openPractices,
+    this.onExercise,
+  });
   final MiraConversation mira;
+
+  /// Listening and speaking, where the app has them.
+  final Speech? speech;
 
   /// Opens the guided practices (the web's "Practices" in her drawer).
   final VoidCallback? openPractices;
@@ -42,32 +59,95 @@ class _MiraScreenState extends State<MiraScreen> {
 
   MiraConversation get mira => widget.mira;
 
+  /// The voice call, while there is one.
+  CallController? _call;
+  Prefs? _prefs;
+  String _lang = 'en';
+
   @override
   void initState() {
     super.initState();
     mira.draft.addListener(_rebuild);
+    mira.onReply = _replied;
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _prefs = PrefsScope.maybeOf(context);
+    _lang = context.isFrench ? 'fr' : 'en';
   }
 
   @override
   void dispose() {
     mira.draft.removeListener(_rebuild);
+    if (mira.onReply == _replied) mira.onReply = null;
+    _call?.dispose();
     _scroll.dispose();
     super.dispose();
   }
 
   void _rebuild() => setState(() {});
 
+  /// Voice replies: her new reply, read aloud (a call speaks for itself).
+  void _replied(MiraMessage reply) {
+    final speech = widget.speech;
+    if (speech == null || _call != null || _prefs?.voiceReplies != true) return;
+    unawaited(speech.read(reply.id, reply.content, _lang));
+  }
+
+  bool get _canCall {
+    final speech = widget.speech;
+    return speech != null &&
+        !mira.preview &&
+        mira.threadId != null &&
+        speech.listenRoute(_lang) != null &&
+        speech.speakRoute(_lang) != null;
+  }
+
+  void _startCall() {
+    final speech = widget.speech!;
+    final ear = speech.ear(_lang);
+    final voice = speech.voice(_lang);
+    if (ear == null || voice == null || mira.status != MiraStatus.idle) return;
+    Feel.commit();
+    unawaited(speech.stopReading());
+    setState(() {
+      _call = CallController(
+        machine: speech.newCall(),
+        mira: mira,
+        ear: ear,
+        voice: voice,
+        lang: _lang,
+      )..start();
+    });
+  }
+
+  void _endCall() {
+    final call = _call;
+    if (call == null) return;
+    setState(() => _call = null);
+    call.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     return ListenableBuilder(
-      listenable: mira,
+      listenable: Listenable.merge([mira, ?widget.speech]),
       builder: (context, _) => Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           actions: [
+            if (_call == null && _canCall)
+              IconButton(
+                key: const ValueKey('call-start'),
+                tooltip: context.t(WellnessVoice.callStart),
+                icon: const Icon(LucideIcons.phone),
+                onPressed: mira.status == MiraStatus.idle ? _startCall : null,
+              ),
             if (!mira.preview)
               IconButton(
                 key: const ValueKey('mira-threads'),
@@ -103,7 +183,10 @@ class _MiraScreenState extends State<MiraScreen> {
                   Expanded(
                     child: Semantics(label: context.t(WellnessMira.logLabel), child: _log(context)),
                   ),
-                  _Composer(mira: mira),
+                  if (_call case final call?)
+                    CallStrip(call: call, onEnd: _endCall)
+                  else
+                    _Composer(mira: mira, speech: widget.speech),
                 ],
               ),
             ),
@@ -182,7 +265,7 @@ class _MiraScreenState extends State<MiraScreen> {
               child: Text(context.t(WellnessMira.edit)),
             ),
           ),
-        if (m.role != 'member') _Thumbs(mira: mira, message: m),
+        if (m.role != 'member') _Thumbs(mira: mira, message: m, speech: widget.speech),
         for (final p in m.proposals.where((p) => p.kind == 'memory'))
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
@@ -257,9 +340,10 @@ class _MiraScreenState extends State<MiraScreen> {
 /// "Helpful" and "Not helpful" under one of her replies; a second tap on
 /// the other replaces the answer.
 class _Thumbs extends StatelessWidget {
-  const _Thumbs({required this.mira, required this.message});
+  const _Thumbs({required this.mira, required this.message, this.speech});
   final MiraConversation mira;
   final MiraMessage message;
+  final Speech? speech;
 
   @override
   Widget build(BuildContext context) {
@@ -278,10 +362,27 @@ class _Thumbs extends StatelessWidget {
         mira.rate(message, signal);
       },
     );
+    final lang = context.isFrench ? 'fr' : 'en';
+    final speech = this.speech;
+    final reading = speech?.reading == message.id;
     return Row(
       children: [
         thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
         thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
+        if (speech != null && speech.speakRoute(lang) != null && message.content.isNotEmpty)
+          IconButton(
+            key: ValueKey('mira-read-${message.id}'),
+            tooltip: context.t(reading ? WellnessVoice.stopRead : WellnessVoice.speak),
+            isSelected: reading,
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            color: reading ? t.accentStrong : t.text3,
+            icon: Icon(reading ? LucideIcons.square : LucideIcons.volume2),
+            onPressed: () {
+              Feel.selection();
+              reading ? speech.stopReading() : speech.read(message.id, message.content, lang);
+            },
+          ),
       ],
     );
   }
@@ -774,8 +875,9 @@ class _GuideProposalState extends State<_GuideProposal> {
 /// The composer: up to 4,000 characters (the count shows in the last 600),
 /// Send or Stop, and the standing 9-8-8 notice under it, always.
 class _Composer extends StatelessWidget {
-  const _Composer({required this.mira});
+  const _Composer({required this.mira, this.speech});
   final MiraConversation mira;
+  final Speech? speech;
 
   static const _max = 4000;
 
@@ -839,6 +941,13 @@ class _Composer extends StatelessWidget {
                           if (f != null) mira.addPhoto(await f.readAsBytes());
                         },
                   icon: const Icon(LucideIcons.imagePlus),
+                ),
+              if (speech case final speech? when !mira.preview)
+                MicButton(
+                  speech: speech,
+                  controller: mira.draft,
+                  enabled: !sending,
+                  id: 'mira-mic',
                 ),
               Expanded(
                 child: TextField(

@@ -150,6 +150,18 @@ class CoreFromKotlinTest {
             assertEquals("imported", kept.source)
             assertFalse(kept.assistantMayRead)
             assertEquals("Retire at 60", core.carryText(copy))
+            assertEquals(null, voiceListenRoute(false, false, true, false))
+            assertEquals("Rest now", voiceSpokenText("**Rest** now"))
+            VoiceCall().use { call ->
+                val mic = call.start().last()
+                assertEquals("open_mic", mic.action)
+                call.heard(mic.id, "Hello", true)
+                val send = call.earEnded(mic.id).first()
+                assertEquals("send" to "Hello", send.action to send.text)
+                assertEquals("thinking", call.view().state)
+                val speak = call.replyDelta(send.id, "Hi there. ").single()
+                assertEquals("speak" to "Hi there.", speak.action to speak.text)
+            }
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }

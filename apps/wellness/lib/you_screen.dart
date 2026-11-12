@@ -125,6 +125,7 @@ class YouScreen extends StatelessWidget {
                     const SizedBox(height: WellnessSpace.xl),
                     PreferenceControls(prefs: prefs),
                     if (!vault.preview) LetterSwitch(prefs: prefs),
+                    VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
                     if (!vault.preview) LockSwitch(prefs: prefs),
                     if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
                     const SizedBox(height: WellnessSpace.lg),

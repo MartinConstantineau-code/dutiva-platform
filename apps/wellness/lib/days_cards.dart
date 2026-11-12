@@ -18,6 +18,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'settings.dart';
 import 'vault.dart';
+import 'voice.dart';
 
 String _tenths(BuildContext context, int t) {
   final s = (t / 10).toStringAsFixed(1);
@@ -445,7 +446,10 @@ class _YourDaysState extends State<YourDays> {
               buildCounter: (_, {required currentLength, required isFocused, required maxLength}) =>
                   null,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(hintText: context.t(WellnessToday.entryPlaceholder)),
+              decoration: InputDecoration(
+                hintText: context.t(WellnessToday.entryPlaceholder),
+                suffixIcon: micFor(context, _page, id: 'entry-mic'),
+              ),
             ),
             const SizedBox(height: WellnessSpace.sm),
             Text(

@@ -8,12 +8,13 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 135 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 155 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 38 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
-| Wellness app | 84 Flutter tests (`apps/wellness/test`) | Its own `FakeCore`: sign-in, memories and carrying them, the check-in, the journal and the Sunday letter, Your record, Your data, Mira, the field guide, pauses, practices, paths, the community with notes, photos, edits, appeals and live updates, the library and the Knowledge Centre, and the app lock, no ledger |
+| Wellness app | 94 Flutter tests (`apps/wellness/test`) | Its own `FakeCore` and a scripted ear and voice (`fake_speech.dart`): sign-in, memories and carrying them, Mira's voice (dictation, read aloud, voice replies, the call), the check-in, the journal and the Sunday letter, Your record, Your data, Mira, the field guide, pauses, practices, paths, the community with notes, photos, edits, appeals and live updates, the library and the Knowledge Centre, and the app lock, no ledger |
 | `dutiva_carry` | 1 test (`test/dutiva_carry_test.dart`) | The inbox over a stand-in channel: what arrives waits until taken, once |
-| `dutiva_design` | 21 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`) | Both products' generated tokens, and Invest's theme |
+| `dutiva_voice` | 5 tests (`test/dutiva_voice_test.dart`) | The voice detector (a phrase, a click, the length limit), the fallback ear, and the channel to the device |
+| `dutiva_design` | 22 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`) | Both products' generated tokens, and Invest's theme |
 | `dutiva_l10n` | 30 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/carry_test.dart`, `test/format_test.dart`) | Both ported catalogues (Wellness's check-in, Mira, field guide, practices and community included), Invest's native ledger strings, and the formatters |
 | Kotlin bindings | 13 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM |
 | Swift bindings | 13 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux |

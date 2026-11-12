@@ -127,6 +127,16 @@ import Testing
         let kept = try wellness.memories().first { $0.id == copy }
         #expect(kept?.source == "imported" && kept?.assistantMayRead == false)
         #expect(try wellness.carryText(id: copy) == "Retire at 60")
+        #expect(voiceListenRoute(onDevice: false, server: false, platform: true, consent: false) == nil)
+        #expect(voiceSpokenText(markdown: "**Rest** now") == "Rest now")
+        let call = VoiceCall()
+        let mic = call.start().last!
+        #expect(mic.action == "open_mic")
+        _ = call.heard(session: mic.id, text: "Hello", isFinal: true)
+        let send = call.earEnded(session: mic.id).first!
+        #expect(send.action == "send" && send.text == "Hello" && call.view().state == "thinking")
+        let speak = call.replyDelta(turn: send.id, text: "Hi there. ")
+        #expect(speak.map(\.action) == ["speak"] && speak.first?.text == "Hi there.")
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }

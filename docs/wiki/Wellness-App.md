@@ -42,8 +42,9 @@ memories.
 | `community_screen.dart` | The community: rooms, a room, a thread, the composer, the support card, reporting. |
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
-| `settings.dart` | `Prefs` (theme and language, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
+| `settings.dart` | `Prefs` (theme and language, the letter, voice replies, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
 | `days_cards.dart`, `habits_card.dart` | The glance, Your days (pages, the letter, "Discuss with Mira") and the habits on Today. |
+| `voice.dart` | `Speech` (where to listen and speak, per language, from the core), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController` and `CallStrip` ([Mira's voice](Voice.md)). |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
@@ -124,7 +125,9 @@ commit `c04af9f`), over the core's `mira_*` calls:
   that turn only. A message that carried photos says so ("photo
   attached").
 - **Renaming** a conversation from the list.
-- Not native yet: voice (the web runs it as a live call).
+- **Voice:** a mic in the composer, "Read aloud" under her replies,
+  voice replies, and the voice call from the app bar, each only where
+  the device or Dutiva's service can do it ([Mira's voice](Voice.md)).
 
 ## Arriving, pauses, practices and paths
 

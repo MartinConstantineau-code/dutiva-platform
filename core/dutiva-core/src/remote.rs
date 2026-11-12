@@ -244,6 +244,40 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// What the product's speech service can do: (speech to text, text to
+    /// speech).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "voice")]
+    fn voice_caps(&self, access_token: &str) -> Result<(bool, bool)> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// One WAV phrase to text, through the product's own service. Nothing
+    /// is stored.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Server("voice_not_configured")`
+    /// when the service has no ear.
+    #[cfg(feature = "voice")]
+    fn transcribe(&self, access_token: &str, wav: &[u8], lang: &str) -> Result<String> {
+        let _ = (access_token, wav, lang);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A text said aloud by the product's own service: the audio bytes.
+    ///
+    /// # Errors
+    /// See the trait's error contract; `Server("voice_not_configured")`
+    /// when the service has no voice.
+    #[cfg(feature = "voice")]
+    fn synthesize(&self, access_token: &str, text: &str, lang: &str) -> Result<Vec<u8>> {
+        let _ = (access_token, text, lang);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Calls one of the product's edge functions as the member (POST);
     /// its JSON answer.
     ///

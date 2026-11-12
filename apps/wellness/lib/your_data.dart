@@ -95,6 +95,8 @@ class _YourDataScreenState extends State<YourDataScreen> {
   Future<void> _setCloud(bool on) => _run('cloud', () async {
     Feel.selection();
     await widget.vault.core.setCloudAiConsent(on);
+    // The platform's recognizer may be used only with this consent.
+    widget.vault.speech.refresh();
     if (mounted) setState(() => _cloud = on);
   });
 

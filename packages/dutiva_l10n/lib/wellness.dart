@@ -22,6 +22,7 @@ part 'src/wellness/practice.dart';
 part 'src/wellness/record.dart';
 part 'src/wellness/today.dart';
 part 'src/wellness/vocabulary.dart';
+part 'src/wellness/voice.dart';
 
 /// The sentence for a failed sign-in step, from the GoTrue `error_code` the
 /// core passes on; an unknown code reads as that step failing ([verifying]

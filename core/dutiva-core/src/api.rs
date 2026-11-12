@@ -540,6 +540,13 @@ mod tests {
         embed_per_batch: Mutex<u32>,
         #[cfg(feature = "journal")]
         functions: Mutex<Vec<(String, serde_json::Value)>>,
+        /// The speech service: what it can do, the WAVs it heard, what it said.
+        #[cfg(feature = "voice")]
+        voice: Mutex<(bool, bool)>,
+        #[cfg(feature = "voice")]
+        heard: Mutex<Vec<(Vec<u8>, String)>>,
+        #[cfg(feature = "voice")]
+        said: Mutex<Vec<String>>,
         /// The member's rows in any table (id, table, fields), for exercise
         /// runs and path enrolments.
         #[cfg(feature = "practice")]
@@ -757,6 +764,33 @@ mod tests {
                 "portal-account" => Ok(serde_json::json!({ "deleted": true })),
                 _ => Err(CoreError::Rejected("not_found".into())),
             }
+        }
+
+        #[cfg(feature = "voice")]
+        fn voice_caps(&self, _: &str) -> Result<(bool, bool)> {
+            Ok(*self.0.voice.lock().unwrap())
+        }
+
+        #[cfg(feature = "voice")]
+        fn transcribe(&self, _: &str, wav: &[u8], lang: &str) -> Result<String> {
+            if !self.0.voice.lock().unwrap().0 {
+                return Err(CoreError::Server("voice_not_configured".into()));
+            }
+            self.0
+                .heard
+                .lock()
+                .unwrap()
+                .push((wav.to_vec(), lang.into()));
+            Ok("  I slept well  ".into())
+        }
+
+        #[cfg(feature = "voice")]
+        fn synthesize(&self, _: &str, text: &str, _: &str) -> Result<Vec<u8>> {
+            if !self.0.voice.lock().unwrap().1 {
+                return Err(CoreError::Server("voice_not_configured".into()));
+            }
+            self.0.said.lock().unwrap().push(text.into());
+            Ok(vec![1, 2, 3])
         }
 
         #[cfg(feature = "journal")]
@@ -2745,6 +2779,56 @@ mod tests {
         *fake.letter_text.lock().unwrap() = "  ".into();
         assert_eq!(phone.sunday_letter("2026-11-15", "en", true).unwrap(), None);
         assert!(phone.sunday_letter("2026-11-15", "de", true).is_err());
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn the_speech_service_hears_a_wav_phrase_and_says_plain_words() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone.voice_caps().unwrap(),
+            crate::voice::VoiceCaps::default()
+        );
+        assert!(matches!(
+            phone.transcribe(&[0, 1], 16_000, "en"),
+            Err(CoreError::Server(code)) if code == "voice_not_configured"
+        ));
+        *fake.voice.lock().unwrap() = (true, true);
+        let caps = phone.voice_caps().unwrap();
+        assert!(caps.stt && caps.tts);
+        assert_eq!(
+            phone.transcribe(&[0, 1, 2, 3], 16_000, "fr").unwrap(),
+            "I slept well"
+        );
+        let (wav, lang) = fake.heard.lock().unwrap()[0].clone();
+        assert_eq!(
+            (&wav[..4], wav.len(), lang.as_str()),
+            (&b"RIFF"[..], 48, "fr")
+        );
+        assert_eq!(phone.synthesize("**Rest** now", "en").unwrap(), [1, 2, 3]);
+        assert_eq!(fake.said.lock().unwrap()[0], "Rest now");
+        for (pcm, rate, lang) in [
+            (vec![], 16_000, "en"),
+            (vec![0; crate::voice::MAX_PCM_BYTES + 2], 16_000, "en"),
+            (vec![0, 1], 4_000, "en"),
+            (vec![0, 1], 16_000, "de"),
+        ] {
+            assert!(matches!(
+                phone.transcribe(&pcm, rate, lang),
+                Err(CoreError::InvalidMessage)
+            ));
+        }
+        assert!(matches!(
+            phone.synthesize("  ", "en"),
+            Err(CoreError::InvalidMessage)
+        ));
+        // Another product has no voice.
+        let invest = Core::in_memory(Box::new(Shared(Fake::new())));
+        assert!(matches!(
+            invest.voice_caps(),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 
     #[cfg(feature = "memory")]

@@ -2328,6 +2328,35 @@ impl DutivaCore {
         Ok(self.0.member_name()?)
     }
 
+    /// What the product's speech service can do.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn voice_caps(&self) -> Result<VoiceCaps> {
+        let c = self.0.voice_caps()?;
+        Ok(VoiceCaps {
+            stt: c.stt,
+            tts: c.tts,
+        })
+    }
+
+    /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
+    /// product's own service; nothing is kept.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for bad audio or language; the online errors.
+    pub fn transcribe(&self, pcm: Vec<u8>, sample_rate: u32, lang: String) -> Result<String> {
+        Ok(self.0.transcribe(&pcm, sample_rate, &lang)?)
+    }
+
+    /// A text said aloud by the product's own service: the audio.
+    ///
+    /// # Errors
+    /// `InvalidMessage` for nothing to say; the online errors.
+    pub fn synthesize(&self, text: String, lang: String) -> Result<Vec<u8>> {
+        Ok(self.0.synthesize(&text, &lang)?)
+    }
+
     /// How many pages and record items Mira may read, on this device.
     ///
     /// # Errors
@@ -2797,6 +2826,214 @@ pub struct LinkCandidate {
     pub link_type: String,
     pub link_ref: String,
     pub label: String,
+}
+
+// ── Mira's voice ────────────────────────────────────────────────────────
+
+/// What the product's speech service can do.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct VoiceCaps {
+    pub stt: bool,
+    pub tts: bool,
+}
+
+/// What the app must do next in a voice call. `action` is one of
+/// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
+/// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
+/// `arm_reply_deadline` (`id`, `ms`), `stop_reply` (`id`), `speak` (`id`,
+/// `text`), `stop_speaking`, `keep_awake` (`on`).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallAction {
+    pub action: String,
+    pub id: u32,
+    pub text: String,
+    pub ms: u32,
+    pub on: bool,
+}
+
+/// What the call strip shows.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CallView {
+    /// `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+    pub state: String,
+    /// `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
+    pub note: Option<String>,
+    pub heard: String,
+    pub busy: Vec<String>,
+    pub muted: bool,
+    pub quiet: bool,
+}
+
+fn ear_failure(failure: &str) -> dutiva_core::call::EarFailure {
+    use dutiva_core::call::EarFailure;
+    match failure {
+        "denied" => EarFailure::Denied,
+        "no-speech" => EarFailure::NoSpeech,
+        _ => EarFailure::Unavailable,
+    }
+}
+
+fn call_action(e: dutiva_core::call::CallEffect) -> CallAction {
+    use dutiva_core::call::CallEffect as F;
+    let (action, id, text, ms, on) = match e {
+        F::OpenMic { session } => ("open_mic", session, String::new(), 0, false),
+        F::StopMic { session } => ("stop_mic", session, String::new(), 0, false),
+        F::CancelMic { session } => ("cancel_mic", session, String::new(), 0, false),
+        F::ArmSilence { token, ms } => ("arm_silence", token, String::new(), ms, false),
+        F::Send { turn, text } => ("send", turn, text, 0, false),
+        F::ArmReplyDeadline { turn, ms } => ("arm_reply_deadline", turn, String::new(), ms, false),
+        F::StopReply { turn } => ("stop_reply", turn, String::new(), 0, false),
+        F::Speak { turn, text } => ("speak", turn, text, 0, false),
+        F::StopSpeaking => ("stop_speaking", 0, String::new(), 0, false),
+        F::KeepAwake(on) => ("keep_awake", 0, String::new(), 0, on),
+    };
+    CallAction {
+        action: action.to_owned(),
+        id,
+        text,
+        ms,
+        on,
+    }
+}
+
+/// A voice call with Mira: the core's state machine, no audio in it. The
+/// app reports each thing that happened and does the actions it gets back.
+#[derive(uniffi::Object)]
+pub struct VoiceCall(std::sync::Mutex<dutiva_core::call::Call>);
+
+impl VoiceCall {
+    fn run(&self, event: dutiva_core::call::CallEvent) -> Vec<CallAction> {
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .handle(event)
+            .into_iter()
+            .map(call_action)
+            .collect()
+    }
+}
+
+#[uniffi::export]
+impl VoiceCall {
+    /// A call not yet started.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new() -> Arc<Self> {
+        Arc::new(Self(std::sync::Mutex::new(dutiva_core::call::Call::new())))
+    }
+
+    /// The member started the call.
+    pub fn start(&self) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::Start)
+    }
+    /// The ear heard words: a phrase forming, or a finished one.
+    pub fn heard(&self, session: u32, text: String, is_final: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::Heard {
+            session,
+            text,
+            is_final,
+        })
+    }
+    /// The ear session ended.
+    pub fn ear_ended(&self, session: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::EarEnded { session })
+    }
+    /// The ear session failed: `denied`, `no-speech` or `unavailable`.
+    pub fn ear_failed(&self, session: u32, failure: String) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::EarFailed {
+            session,
+            failure: ear_failure(&failure),
+        })
+    }
+    /// A silence timer ran out.
+    pub fn silence(&self, token: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::Silence { token })
+    }
+    /// Her turn is using tools.
+    pub fn reply_busy(&self, turn: u32, tools: Vec<String>) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyBusy { turn, tools })
+    }
+    /// More of her reply arrived.
+    pub fn reply_delta(&self, turn: u32, text: String) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text })
+    }
+    /// Her reply is complete, or failed.
+    pub fn reply_done(&self, turn: u32, ok: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyDone { turn, ok })
+    }
+    /// The reply deadline ran out.
+    pub fn reply_deadline(&self, turn: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyDeadline { turn })
+    }
+    /// Her voice reached the speaker.
+    pub fn speech_started(&self, turn: u32) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::SpeechStarted { turn })
+    }
+    /// One sentence finished, or was cut short.
+    pub fn speech_ended(&self, turn: u32, finished: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::SpeechEnded { turn, finished })
+    }
+    /// The member tapped the call.
+    pub fn tap(&self) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::Tap)
+    }
+    /// The member muted or unmuted.
+    pub fn toggle_mute(&self) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ToggleMute)
+    }
+    /// The member switched open mic and tap-to-talk.
+    pub fn toggle_quiet(&self) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ToggleQuiet)
+    }
+    /// The member ended the call.
+    pub fn end(&self) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::End)
+    }
+
+    /// What the call strip shows.
+    pub fn view(&self) -> CallView {
+        let v = self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .view();
+        CallView {
+            state: v.state.as_str().to_owned(),
+            note: v.note.map(|n| n.as_str().to_owned()),
+            heard: v.heard,
+            busy: v.busy,
+            muted: v.muted,
+            quiet: v.quiet,
+        }
+    }
+}
+
+/// Where to listen (ADR-0003): `device`, `server`, `platform` (only with
+/// consent), or none.
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::fn_params_excessive_bools)] // four independent facts
+pub fn voice_listen_route(
+    on_device: bool,
+    server: bool,
+    platform: bool,
+    consent: bool,
+) -> Option<String> {
+    dutiva_core::voice::listen_route(on_device, server, platform, consent).map(str::to_owned)
+}
+
+/// Where to speak: a `device` voice, else the `server`, or none.
+#[uniffi::export]
+#[must_use]
+pub fn voice_speak_route(device_voice: bool, server: bool) -> Option<String> {
+    dutiva_core::voice::speak_route(device_voice, server).map(str::to_owned)
+}
+
+/// A reply as it is said aloud: the words, never the markdown.
+#[uniffi::export]
+#[must_use]
+pub fn voice_spoken_text(markdown: String) -> String {
+    dutiva_core::voice::spoken_text(&markdown)
 }
 
 /// Text shared into the app, as the member will see it; `None` when

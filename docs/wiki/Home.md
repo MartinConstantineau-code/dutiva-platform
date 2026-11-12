@@ -37,6 +37,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
+| [Mira's voice](Voice.md) | Dictation, read aloud and the voice call in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
 | [Memory and AI](Memory-and-AI.md) | The memory record (specified, with schema drafts) and cloud inference: not built yet |
 | [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |

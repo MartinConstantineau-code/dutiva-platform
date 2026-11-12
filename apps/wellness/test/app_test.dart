@@ -15,11 +15,13 @@ import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/vault.dart';
+import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/your_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';
+import 'fake_speech.dart';
 
 const phone = Size(400, 860);
 const laptop = Size(1280, 800);
@@ -362,6 +364,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mira-rename-t0')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('mira-rename-field')), 'Evenings');
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('mira-rename-save')));
       await tester.pumpAndSettle();
       expect(core.renamed, {'t0': 'Evenings'});
@@ -2130,6 +2133,166 @@ void main() {
       final asked = await pumpLocked(tester, lock: false, answers: []);
       expect(asked, isEmpty);
       expect(find.text(WellnessCommon.morning.en), findsOneWidget);
+    });
+  });
+
+  group('talking with Mira (ADR-0003)', () {
+    FakeSpeechDevice device({bool onDevice = true, bool platform = false, bool voice = true}) {
+      final d = FakeSpeechDevice(onDevice: onDevice, platform: platform, hasVoice: voice);
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      return d;
+    }
+
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    String field(WidgetTester tester, String key) =>
+        tester.widget<TextField>(find.byKey(ValueKey(key))).controller!.text;
+
+    for (final (size, language, theme) in [
+      (phone, 'en', ThemeMode.light),
+      (laptop, 'fr', ThemeMode.dark),
+    ]) {
+      testWidgets('dictation joins what was written ($language, ${theme.name})', (tester) async {
+        final d = device();
+        await pumpApp(tester, size: size, language: language, theme: theme);
+        final mic = find.byKey(const ValueKey('checkin-mic'));
+        expect(mic, findsOneWidget);
+        await scrollTo(tester, mic);
+        await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'Rested.');
+        await tester.tap(mic);
+        await tester.pumpAndSettle();
+        expect(d.mic.listening, isTrue);
+        expect(d.mic.lang, language);
+        expect(d.ears, ['device']);
+        d.mic.say('I walked by the river');
+        await tester.pumpAndSettle();
+        expect(field(tester, 'checkin-note'), 'Rested. I walked by the river');
+        expect(d.mic.listening, isFalse);
+      });
+    }
+
+    testWidgets('no way to listen, no mic; the platform only with consent', (tester) async {
+      device(onDevice: false, platform: true);
+      final core = FakeCore();
+      final (vault, _) = await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('checkin-mic')), findsNothing);
+      // The member allows services outside Canada: the platform's ear.
+      core.cloud = true;
+      vault.speech.refresh();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('checkin-mic')), findsOneWidget);
+    });
+
+    testWidgets('the device first, then Dutiva’s own service', (tester) async {
+      final d = device(onDevice: false);
+      final core = FakeCore()..voice = const VoiceCaps(stt: true, tts: false);
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('checkin-mic')));
+      await tester.tap(find.byKey(const ValueKey('checkin-mic')));
+      await tester.pumpAndSettle();
+      expect(d.ears, ['server']);
+    });
+
+    testWidgets('a blocked mic says how to allow it', (tester) async {
+      final d = device();
+      await pumpApp(tester);
+      d.mic.failNext = 'denied';
+      await scrollTo(tester, find.byKey(const ValueKey('checkin-mic')));
+      await tester.tap(find.byKey(const ValueKey('checkin-mic')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.denied.en), findsOneWidget);
+    });
+
+    testWidgets('her replies read aloud, by hand or as they arrive', (tester) async {
+      final d = device();
+      final (_, prefs) = await pumpApp(tester);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Mornings');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      // Voice replies are off: nothing is said until the member asks.
+      expect(d.voiceOut.said, isEmpty);
+      final read = find.byWidgetPredicate(
+        (w) =>
+            w.key is ValueKey<String> &&
+            (w.key! as ValueKey<String>).value.startsWith('mira-read-'),
+      );
+      expect(read, findsOneWidget);
+      await tester.tap(read);
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.said, ['Noted. Walks help you.']);
+
+      prefs.voiceReplies = true;
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Evenings');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.said, hasLength(2));
+    });
+
+    for (final (size, language) in [(phone, 'en'), (laptop, 'fr')]) {
+      testWidgets('a voice call: she hears, answers aloud, and listens again ($language)', (
+        tester,
+      ) async {
+        final d = device();
+        final core = FakeCore();
+        await pumpApp(tester, core: core, size: size, language: language);
+        await openMira(tester, french: language == 'fr');
+        await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'half a thought');
+        await tester.tap(find.byKey(const ValueKey('call-start')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('call-strip')), findsOneWidget);
+        expect(find.byKey(const ValueKey('mira-composer')), findsNothing);
+        expect(d.awake, [true]);
+        expect(d.mic.listening, isTrue);
+
+        d.mic.say('I slept badly');
+        await tester.pumpAndSettle();
+        expect(core.miraLog.where((m) => m.role == 'member').map((m) => m.content), [
+          'I slept badly',
+        ]);
+        // Sentence by sentence, as her reply streamed.
+        expect(d.voiceOut.said, ['Noted.', 'Walks help you.']);
+        // Her reply is in the conversation too, and the mic is open again.
+        expect(find.text('Noted. Walks help you.'), findsOneWidget);
+        expect(d.mic.listening, isTrue);
+
+        await tester.tap(find.byKey(const ValueKey('call-end')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('call-strip')), findsNothing);
+        expect(d.awake, [true, false]);
+        expect(d.mic.listening, isFalse);
+        // What the member had written before the call is back.
+        expect(field(tester, 'mira-composer'), 'half a thought');
+      });
+    }
+
+    testWidgets('muted, she cannot hear; the strip says so', (tester) async {
+      final d = device();
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('call-mute')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.muted.en), findsOneWidget);
+      expect(d.mic.cancelled, 1);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('no voice on the device, no call', (tester) async {
+      device(voice: false);
+      await pumpApp(tester);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('call-start')), findsNothing);
+      expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
     });
   });
 }

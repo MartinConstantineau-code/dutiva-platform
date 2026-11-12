@@ -7,7 +7,52 @@ import 'dart:typed_data';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_wellness/core_port.dart';
 
+import 'fake_speech.dart';
+
 class FakeCore implements CorePort {
+  /// Mira's voice: what the product's speech service can do, what it
+  /// heard, and the calls made.
+  VoiceCaps voice = const VoiceCaps(stt: false, tts: false);
+  final List<int> transcribed = [];
+  final List<FakeCall> calls = [];
+
+  @override
+  Future<VoiceCaps> voiceCaps() async => voice;
+  @override
+  Future<String> transcribe(Uint8List pcm, int sampleRate, String lang) async {
+    transcribed.add(pcm.length);
+    return 'I slept well';
+  }
+
+  // The core's routes (ADR-0003), as its tests hold them.
+  @override
+  String? voiceListenRoute({
+    required bool onDevice,
+    required bool server,
+    required bool platform,
+    required bool consent,
+  }) => onDevice
+      ? 'device'
+      : server
+      ? 'server'
+      : platform && consent
+      ? 'platform'
+      : null;
+  @override
+  String? voiceSpeakRoute({required bool deviceVoice, required bool server}) => deviceVoice
+      ? 'device'
+      : server
+      ? 'server'
+      : null;
+  @override
+  String voiceSpokenText(String markdown) => markdown.replaceAll('*', '');
+  @override
+  CallMachine newVoiceCall() {
+    final call = FakeCall();
+    calls.add(call);
+    return call;
+  }
+
   String? email = 'm@example.ca';
   int syncs = 0;
 

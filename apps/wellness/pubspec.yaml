@@ -17,6 +17,8 @@ dependencies:
     path: ../../packages/dutiva_design
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  dutiva_voice:
+    path: ../../packages/dutiva_voice
   flutter:
     sdk: flutter
   flutter_localizations:
@@ -29,6 +31,7 @@ dependencies:
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   url_launcher: ^6.3.3
+  wakelock_plus: ^1.8.2
   workmanager: ^0.10.10
 
 dev_dependencies:

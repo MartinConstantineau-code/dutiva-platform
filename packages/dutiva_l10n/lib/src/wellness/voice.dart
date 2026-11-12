@@ -1,0 +1,104 @@
+// Ported from the Wellness web app (Wellness repo): src/i18n/messages/
+// portal.ts, Voice (P5); the web key is beside each entry. Where the web
+// speaks of the browser or of "her window", the app says what the device
+// does, and those lines are marked [FR self-authored].
+
+part of '../../wellness.dart';
+
+/// Talking with Mira: dictation, reading her replies aloud, and the voice
+/// call (ADR-0003).
+abstract final class WellnessVoice {
+  // Dictation.
+  static const mic = Msg('Dictate', 'Dicter'); // voice_mic
+  static const stop = Msg('Stop dictating', 'Arrêter la dictée'); // voice_stop
+  static const denied = Msg(
+    'Mic blocked — allow the microphone in Settings',
+    'Micro bloqué — autorisez le micro dans les Réglages',
+  ); // voice_denied [FR self-authored]
+  static const noSpeech = Msg(
+    'Didn’t hear anything — check the mic and try again',
+    'Rien entendu — vérifiez le micro et réessayez',
+  ); // voice_no_speech
+  static const unavailable = Msg(
+    'Dictation couldn’t reach the speech service — try again',
+    'La dictée n’a pas pu joindre le service vocal — réessayez',
+  ); // voice_unavailable
+
+  // Her replies, aloud.
+  static const speak = Msg('Read aloud', 'Lire à voix haute'); // voice_speak
+  static const stopRead = Msg('Stop reading', 'Arrêter la lecture'); // voice_stop_read
+  static const mode = Msg('Voice replies', 'Réponses vocales'); // voice_mode
+  static const modeHint = Msg(
+    'Mira reads each reply aloud as it arrives, with a voice on this device.',
+    'Mira lit chaque réponse à voix haute dès qu’elle arrive, avec une voix de cet appareil.',
+  ); // [FR self-authored]
+
+  // The call.
+  static const callStart = Msg('Start a voice call', 'Démarrer un appel vocal'); // call_start
+  static const callTitle = Msg('Voice call', 'Appel vocal'); // call_title
+  static const callEnd = Msg('End call', 'Terminer l’appel'); // call_end
+  static const listening = Msg(
+    'Listening — talk when you’re ready',
+    'À l’écoute — parlez quand vous voulez',
+  ); // call_listening
+  static const thinking = Msg('Mira’s thinking…', 'Mira réfléchit…'); // call_thinking
+  static const speaking = Msg(
+    'Mira’s speaking — tap the call to interrupt',
+    'Mira parle — touchez l’appel pour l’interrompre',
+  ); // call_speaking [FR self-authored]
+  static const talk = Msg('Tap to talk', 'Touchez pour parler'); // call_talk
+  static const ptt = Msg('Tap-to-talk', 'Appuyer pour parler'); // call_ptt
+  static const openMic = Msg('Open mic', 'Micro ouvert'); // call_open_mic
+  static const mute = Msg('Mute mic', 'Couper le micro'); // call_mute
+  static const unmute = Msg('Unmute mic', 'Réactiver le micro'); // call_unmute
+  static const muted = Msg(
+    'Muted — she can’t hear you',
+    'Micro coupé — elle ne vous entend pas',
+  ); // call_muted
+  static const pttHint = Msg(
+    'Tap the call, talk, tap again to send',
+    'Touchez l’appel, parlez, retouchez pour envoyer',
+  ); // call_ptt_hint [FR self-authored]
+  static const recording = Msg(
+    'Recording — tap the call to send',
+    'Enregistrement — touchez l’appel pour envoyer',
+  ); // call_recording [FR self-authored]
+  static const hearing = Msg(
+    'Hearing you — pause when you’re done',
+    'Je vous écoute — faites une pause quand vous avez fini',
+  ); // call_hearing
+  static const retry = Msg(
+    'Tap the call to try again',
+    'Touchez l’appel pour réessayer',
+  ); // call_note_retry
+  static const callUnavailable = Msg(
+    'The mic couldn’t reach the speech service.',
+    'Le micro n’a pas pu joindre le service vocal.',
+  ); // call_unavailable
+  static const noReply = Msg(
+    'Mira couldn’t answer — try that again',
+    'Mira n’a pas pu répondre — réessayez',
+  ); // call_no_reply [FR self-authored]
+  static const noVoice = Msg(
+    'Her voice couldn’t play — her reply is in the conversation',
+    'Sa voix n’a pas pu jouer — sa réponse est dans la conversation',
+  ); // call_no_voice [FR self-authored]
+}
+
+/// The line for a call's note (the core's `CallView.note`).
+Msg? callNote(String? note) => switch (note) {
+  'denied' => WellnessVoice.denied,
+  'no-speech' => WellnessVoice.noSpeech,
+  'unavailable' => WellnessVoice.callUnavailable,
+  'no-reply' => WellnessVoice.noReply,
+  'no-voice' => WellnessVoice.noVoice,
+  _ => null,
+};
+
+/// The line for a dictation that failed (`denied`, `no-speech`, or
+/// anything else).
+Msg dictationFailure(String failure) => switch (failure) {
+  'denied' => WellnessVoice.denied,
+  'no-speech' => WellnessVoice.noSpeech,
+  _ => WellnessVoice.unavailable,
+};

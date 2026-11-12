@@ -29,6 +29,7 @@ import 'adaptive.dart';
 import 'community_screen.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
+import 'voice.dart';
 
 enum _Ack { none, saved, failed }
 
@@ -257,7 +258,10 @@ class _CheckinCardState extends State<CheckinCard> {
               maxLines: null,
               keyboardType: TextInputType.multiline,
               textCapitalization: TextCapitalization.sentences,
-              decoration: InputDecoration(hintText: context.t(WellnessToday.placeholder)),
+              decoration: InputDecoration(
+                hintText: context.t(WellnessToday.placeholder),
+                suffixIcon: micFor(context, _note, id: 'checkin-mic'),
+              ),
             ),
             const SizedBox(height: WellnessSpace.sm),
             Row(
