@@ -76,7 +76,10 @@ apps. Invest is the first product. Backends live in the product repos.
   sheet, one item, shown in full and kept by the member in the receiving
   app: `source = 'imported'`, `provenance = []`, no assistant consent.
 - Only a confirmed memory can be sent; an unconfirmed draft has no share
-  action. Once kept, a carried copy looks like any other memory: no
+  action, and neither has a memory kept on this device only. The rules
+  are the core's (`carry_text`, `keep_carried`), the mechanism is
+  `packages/dutiva_carry`, the words are `CarryText`; each app draws its
+  own screens ([Carrying memories](docs/wiki/Carrying-Memories.md)). Once kept, a carried copy looks like any other memory: no
   origin line or badge.
 - Dutiva Web (the HR product) never receives a carried item, and
   Wellness is never joined with it.

@@ -204,6 +204,38 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<String> carryText(String id) async {
+    final m = memoryList[_find(id)];
+    if (!m.confirmed || m.deviceOnly) {
+      throw const Failure(kind: FailureKind.invalidMemory, code: 'invalid_memory');
+    }
+    return m.text;
+  }
+
+  @override
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) {
+    final t = carriedText(text);
+    if (t == null) {
+      throw const Failure(kind: FailureKind.invalidMemory, code: 'invalid_memory');
+    }
+    return remember(
+      NewMemory(
+        text: t,
+        kind: kind,
+        deviceOnly: deviceOnly,
+        assistantMayRead: false,
+        imported: true,
+      ),
+    );
+  }
+
+  @override
+  String? carriedText(String raw) {
+    final t = raw.replaceAll('\r\n', '\n').trim();
+    return t.isEmpty ? null : t;
+  }
+
+  @override
   Future<void> revokeAllMemoryConsent() async {
     consentRevoked = true;
     for (var i = 0; i < memoryList.length; i++) {

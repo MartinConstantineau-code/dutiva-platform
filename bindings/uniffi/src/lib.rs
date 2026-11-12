@@ -1437,6 +1437,23 @@ impl DutivaCore {
         Ok(self.0.edit_memory(&id, &text, &kind)?)
     }
 
+    /// The words to carry to another Dutiva app (a confirmed memory, not
+    /// one kept on this device only).
+    ///
+    /// # Errors
+    /// `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+    pub fn carry_text(&self, id: String) -> Result<String> {
+        Ok(self.0.carry_text(&id)?)
+    }
+
+    /// Keeps what the member carried in: `imported`, no assistant consent.
+    ///
+    /// # Errors
+    /// `InvalidMemory`: empty, too long, or an unknown kind.
+    pub fn keep_carried(&self, text: String, kind: String, device_only: bool) -> Result<String> {
+        Ok(self.0.keep_carried(&text, &kind, device_only)?)
+    }
+
     /// Confirms a draft the model proposed, with consent.
     ///
     /// # Errors
@@ -2780,6 +2797,14 @@ pub struct LinkCandidate {
     pub link_type: String,
     pub link_ref: String,
     pub label: String,
+}
+
+/// Text shared into the app, as the member will see it; `None` when
+/// nothing is left (ADR-0002).
+#[uniffi::export]
+#[must_use]
+pub fn carried_text(raw: String) -> Option<String> {
+    dutiva_core::memory::carried_text(&raw)
 }
 
 /// What a move names that it could link to: an exercise by its title

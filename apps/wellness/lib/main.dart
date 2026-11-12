@@ -6,6 +6,7 @@ import 'background_sync.dart';
 import 'dart:math';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
@@ -43,6 +44,8 @@ Future<void> main() async {
   registerWellnessFontLicenses();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   await RustLib.init();
+  // Text shared into the app waits here until the signed-in app shows it.
+  unawaited(CarryInbox.instance.start());
   final store = SharedPreferencesAsync();
   String? theme;
   String? language;

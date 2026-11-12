@@ -12,6 +12,7 @@ import 'package:flutter/widgets.dart';
 
 import 'src/msg.dart';
 
+export 'src/carry.dart';
 export 'src/format.dart';
 export 'src/msg.dart';
 

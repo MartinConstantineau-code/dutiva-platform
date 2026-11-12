@@ -362,6 +362,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_block_in_thread(uint64_t ptr, Rus
 void uniffi_dutiva_uniffi_fn_method_dutivacore_cancel_pending(uint64_t ptr, RustBuffer op_id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CARRY_TEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CARRY_TEXT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_carry_text(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CASH_TOTALS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_CASH_TOTALS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(uint64_t ptr, RustCallStatus *_Nonnull out_status
@@ -510,6 +515,11 @@ uint32_t uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(uint
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_CARRIED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_CARRIED
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_keep_carried(uint64_t ptr, RustBuffer text, RustBuffer kind, int8_t device_only, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
@@ -774,7 +784,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(uint64_t ptr, Rus
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CLOUD_AI_CONSENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_CLOUD_AI_CONSENT
-void uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(uint64_t ptr, int8_t on, RustCallStatus *_Nonnull out_status
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(uint64_t ptr, int8_t allow, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_DAY_MODE
@@ -960,6 +970,11 @@ void uniffi_dutiva_uniffi_fn_init_callback_vtable_miralistener(const UniffiVTabl
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_MIRALISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_MIRALISTENER_ON_EVENT
 int8_t uniffi_dutiva_uniffi_fn_method_miralistener_on_event(uint64_t ptr, RustBuffer event, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CARRIED_TEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CARRIED_TEXT
+RustBuffer uniffi_dutiva_uniffi_fn_func_carried_text(RustBuffer raw, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CORE_VERSION
@@ -1243,6 +1258,12 @@ void ffi_dutiva_uniffi_rust_future_free_void(uint64_t handle
 void ffi_dutiva_uniffi_rust_future_complete_void(uint64_t handle, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CARRIED_TEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CARRIED_TEXT
+uint16_t uniffi_dutiva_uniffi_checksum_func_carried_text(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CORE_VERSION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CORE_VERSION
 uint16_t uniffi_dutiva_uniffi_checksum_func_core_version(void
@@ -1330,6 +1351,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_block_in_thread(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CANCEL_PENDING
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CARRY_TEXT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_CARRY_TEXT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text(void
     
 );
 #endif
@@ -1510,6 +1537,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledg
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried(void
     
 );
 #endif

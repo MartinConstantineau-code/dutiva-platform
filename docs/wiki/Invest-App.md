@@ -20,6 +20,7 @@ recording cash, cancelling, and sync.
 | `lib/ledger_screen.dart` | Accounts, totals, sync status, each account's ledger, entry actions. |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
+| `lib/carry_screens.dart` | Sending a memory to another Dutiva app, and the screen for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `lib/settings.dart` | Appearance and language preferences, their shared controls, and the sign-in screen's settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
@@ -190,6 +191,11 @@ memory record ([Core](Core.md#memory)).
   The form is a bottom sheet on a phone and a dialog on a wide window.
   Its fields scroll, and its buttons stay above the keyboard and clear of
   the system's navigation bar (the record sheet does the same).
+- **Send to another app** (in a kept memory's form, never for a draft or
+  one kept on this device only): a sheet shows the exact words and names
+  Dutiva Wellness, then the share sheet. A memory shared into Invest opens
+  "Keep this?": the words in full, a kind, "Keep on this device only", and
+  nothing kept until **Keep it** ([Carrying memories](Carrying-Memories.md)).
 - **Swipe a memory away,** or tap Remove in its form.
 - **Removing is undoable:** the memory leaves the screen at once with a
   "Removed: …" notice and **Undo**, and is deleted only when the notice

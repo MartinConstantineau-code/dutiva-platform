@@ -122,6 +122,11 @@ import Testing
         #expect(try wellness.sharedWithMiraCount() == 0)
         #expect(guideSuggestLink(body: "A short walk", habitIds: ["h1"], habitNames: ["short walk"], exerciseSlugs: [], exerciseTitles: [])?.linkType == "habit")
         #expect(throws: DutivaError.SignedOut) { try wellness.exportData() }
+        #expect(carriedText(raw: "  Retire\r\nat 60 ") == "Retire\nat 60")
+        let copy = try wellness.keepCarried(text: "Retire at 60", kind: "goal", deviceOnly: false)
+        let kept = try wellness.memories().first { $0.id == copy }
+        #expect(kept?.source == "imported" && kept?.assistantMayRead == false)
+        #expect(try wellness.carryText(id: copy) == "Retire at 60")
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }

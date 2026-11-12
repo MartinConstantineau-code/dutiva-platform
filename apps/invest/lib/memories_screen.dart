@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'carry_screens.dart';
 import 'failures.dart';
 import 'strings.dart';
 
@@ -558,6 +559,15 @@ class _MemoryFormState extends State<_MemoryForm> {
             spacing: Space.sm,
             runSpacing: Space.xs,
             children: [
+              // A memory kept on this device only never leaves it, and a
+              // draft is not the holder's yet (the core refuses both).
+              if (m != null && m.confirmed && !m.deviceOnly)
+                TextButton.icon(
+                  key: ValueKey('memory-send-${m.id}'),
+                  onPressed: _busy ? null : () => showCarrySheet(context, widget.book, m),
+                  icon: const Icon(LucideIcons.send, size: 16),
+                  label: Text(context.t(CarryText.send)),
+                ),
               if (m != null)
                 TextButton.icon(
                   onPressed: _busy ? null : () => Navigator.of(context).pop(m),

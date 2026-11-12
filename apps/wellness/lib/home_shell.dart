@@ -4,6 +4,7 @@
 // windows. Each tab keeps its own stack, so back pops within the tab
 // first. The ambient light sits behind both.
 
+import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'atmosphere.dart';
+import 'carry_screens.dart';
 import 'community_screen.dart';
 import 'mira.dart';
 import 'mira_screen.dart';
@@ -48,12 +50,30 @@ class _HomeShellState extends State<HomeShell> {
   void initState() {
     super.initState();
     widget.vault.mira.openRequests.addListener(_openMira);
+    CarryInbox.instance.addListener(_carried);
+    // Shared before the member was signed in: show it now.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _carried());
   }
 
   @override
   void dispose() {
     widget.vault.mira.openRequests.removeListener(_openMira);
+    CarryInbox.instance.removeListener(_carried);
     super.dispose();
+  }
+
+  /// Text shared into the app (ADR-0002): shown in full on the current
+  /// tab, inside the app lock, kept only if the member says so.
+  void _carried() {
+    if (!mounted || CarryInbox.instance.waiting == null) return;
+    final text = widget.vault.carriedText(CarryInbox.instance.claim()!);
+    if (text == null) return;
+    _stacks[_tab].currentState?.push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => CarryReceiveScreen(vault: widget.vault, text: text),
+      ),
+    );
   }
 
   void _openMira() {

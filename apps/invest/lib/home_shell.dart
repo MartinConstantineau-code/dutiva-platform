@@ -4,6 +4,7 @@
 // keeps its own stack, so the bar stays while the holder drills in, and
 // back pops within the tab first.
 
+import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/cupertino.dart';
@@ -12,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'carry_screens.dart';
 import 'ledger_screen.dart';
 import 'strings.dart';
 import 'you_screen.dart';
@@ -27,6 +29,34 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
   final _stacks = [GlobalKey<NavigatorState>(), GlobalKey<NavigatorState>()];
+
+  @override
+  void initState() {
+    super.initState();
+    CarryInbox.instance.addListener(_carried);
+    // Shared before the holder was signed in: show it now.
+    WidgetsBinding.instance.addPostFrameCallback((_) => _carried());
+  }
+
+  @override
+  void dispose() {
+    CarryInbox.instance.removeListener(_carried);
+    super.dispose();
+  }
+
+  /// Text shared into the app (ADR-0002): shown in full on the current
+  /// tab, inside the app lock, kept only if the holder says so.
+  void _carried() {
+    if (!mounted || CarryInbox.instance.waiting == null) return;
+    final text = widget.book.carriedText(CarryInbox.instance.claim()!);
+    if (text == null) return;
+    _stacks[_tab].currentState?.push(
+      MaterialPageRoute<void>(
+        fullscreenDialog: true,
+        builder: (_) => CarryReceiveScreen(book: widget.book, text: text),
+      ),
+    );
+  }
 
   void _select(int i) {
     if (i == _tab) {

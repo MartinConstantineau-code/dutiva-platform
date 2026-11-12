@@ -11,6 +11,8 @@ environment:
 dependencies:
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
+  dutiva_carry:
+    path: ../../packages/dutiva_carry
   dutiva_design:
     path: ../../packages/dutiva_design
   dutiva_l10n:

@@ -197,6 +197,19 @@ class Vault extends ChangeNotifier {
   // Failures (a Failure) reach the caller to explain.
 
   Future<String> remember(NewMemory memory) => _change(() => _core.remember(memory));
+  Future<void> setMemoryConsent(String id, bool allow) =>
+      _change(() => _core.setMemoryConsent(id, allow));
+
+  /// The words to carry to another app (ADR-0002; the core decides which
+  /// memories may go).
+  Future<String> carryText(String id) => _core.carryText(id);
+
+  /// Keeps what the member carried in, after "Keep it".
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) =>
+      _change(() => _core.keepCarried(text, kind, deviceOnly: deviceOnly));
+
+  /// Shared text as the member will see it; null when nothing is left.
+  String? carriedText(String raw) => _core.carriedText(raw);
   Future<void> confirm(String id) => _change(() => _core.confirmMemory(id));
   Future<void> decline(String id) => _change(() => _core.declineMemory(id));
   Future<void> forget(String id) => _change(() => _core.forgetMemory(id));

@@ -10,6 +10,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'carry_screens.dart';
 import 'failures.dart';
 import 'strings.dart';
 import 'vault.dart';
@@ -239,6 +240,30 @@ class _Kept extends StatelessWidget {
               ],
             ),
           ),
+          // A memory kept on this device only never leaves it: neither
+          // Mira nor another app (the core refuses both).
+          if (!memory.deviceOnly) ...[
+            IconButton(
+              key: ValueKey('memory-read-${memory.id}'),
+              tooltip: context.t(memory.assistantMayRead ? S.miraMayRead : S.miraCantRead),
+              isSelected: memory.assistantMayRead,
+              icon: Icon(LucideIcons.eyeOff, size: 18, color: t.text3),
+              selectedIcon: Icon(LucideIcons.eye, size: 18, color: t.accentStrong),
+              onPressed: () {
+                Feel.selection();
+                MemoriesScreen.act(
+                  context,
+                  () => vault.setMemoryConsent(memory.id, !memory.assistantMayRead),
+                );
+              },
+            ),
+            IconButton(
+              key: ValueKey('memory-send-${memory.id}'),
+              tooltip: context.t(CarryText.send),
+              icon: Icon(LucideIcons.send, size: 18, color: t.text2),
+              onPressed: () => showCarrySheet(context, vault, memory),
+            ),
+          ],
           TextButton(
             onPressed: () async {
               Feel.commit();

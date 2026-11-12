@@ -45,10 +45,11 @@ cargo fmt --all -- --check
 
 # Dart workspace
 flutter pub get
-flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
+flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
 cd apps/invest && flutter test
 cd packages/dutiva_design && flutter test
 cd packages/dutiva_l10n && flutter test
+cd packages/dutiva_carry && flutter test
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check

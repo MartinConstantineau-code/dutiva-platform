@@ -1,6 +1,8 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_invest/book.dart';
+import 'package:dutiva_invest/carry_screens.dart';
 import 'package:dutiva_invest/ledger_screen.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/main.dart';
@@ -268,6 +270,70 @@ void main() {
       expect(find.text('Keeps three months of expenses in cash'), findsOneWidget);
       expect(find.text(S.sourceTally.en), findsWidgets);
       expect(find.text('VDY'), findsOneWidget);
+    });
+
+    testWidgets('a carried memory is shown in full, filed by the holder, kept only on Keep', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      final before = core.memoryList.length;
+      CarryInbox.instance.arrive('  Retire at 60\r\n');
+      await tester.pumpAndSettle();
+      expect(find.text(CarryText.receiveTitle.en), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('carry-text'))).controller!.text,
+        'Retire at 60',
+      );
+      expect(find.text('Tally won’t read it until you allow it.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('carry-let-go')));
+      await tester.pumpAndSettle();
+      expect(core.memoryList.length, before);
+      CarryInbox.instance.arrive('Retire at 60');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('carry-kind-plan')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('carry-keep')));
+      await tester.pumpAndSettle();
+      final kept = core.memoryList.first;
+      expect(
+        (kept.text, kept.kind, kept.source, kept.assistantMayRead),
+        ('Retire at 60', 'plan', 'imported', false),
+      );
+    });
+
+    testWidgets('a kept memory is sent as its words alone, naming Dutiva Wellness', (tester) async {
+      final core = FakeCore();
+      final here = await core.remember(
+        const NewMemory(
+          text: 'Only on this phone',
+          kind: 'fact',
+          deviceOnly: true,
+          assistantMayRead: false,
+          imported: false,
+        ),
+      );
+      final sent = <String>[];
+      final previous = carryOut;
+      carryOut = (text, _) async => sent.add(text);
+      addTearDown(() => carryOut = previous);
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      // Kept on this device only: no way out.
+      await tester.tap(find.text('Only on this phone'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(ValueKey('memory-send-$here')), findsNothing);
+      await tester.tap(find.text(S.cancel.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Keeps three months of expenses in cash'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('memory-send-m1')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('carry-out-text')), findsOneWidget);
+      expect(find.textContaining('choose Dutiva Wellness next'), findsOneWidget);
+      await tester.tap(find.text(CarryText.sendGo.en));
+      await tester.pumpAndSettle();
+      expect(sent, ['Keeps three months of expenses in cash']);
     });
 
     test('a carried copy reads like a memory the member kept (ADR-0002)', () {

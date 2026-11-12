@@ -1,8 +1,11 @@
 import 'dart:convert';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_carry/dutiva_carry.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_wellness/carry_screens.dart';
 import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
@@ -1986,6 +1989,96 @@ void main() {
       expect(find.text(WellnessRecord.kinds['medication']!.fr), findsWidgets);
       expect(find.byTooltip(WellnessRecord.share.fr), findsOneWidget);
       expect(tester.takeException(), isNull);
+    });
+  });
+
+  group('carrying a memory between Dutiva apps (ADR-0002)', () {
+    testWidgets('what arrives is shown in full and nothing is kept until the member says so', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      final before = core.memoryList.length;
+      CarryInbox.instance.arrive('  Retire at 60,\r\nslowly.  ');
+      await tester.pumpAndSettle();
+      expect(find.text(CarryText.receiveTitle.en), findsOneWidget);
+      expect(
+        tester.widget<TextField>(find.byKey(const ValueKey('carry-text'))).controller!.text,
+        'Retire at 60,\nslowly.',
+      );
+      expect(find.text('Mira won’t read it until you allow it.'), findsOneWidget);
+      expect(core.memoryList.length, before);
+      // Let it go: nothing kept.
+      await tester.tap(find.byKey(const ValueKey('carry-let-go')));
+      await tester.pumpAndSettle();
+      expect(core.memoryList.length, before);
+      // Again, and keep it: a copy, with no consent for Mira.
+      CarryInbox.instance.arrive('Retire at 60');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('carry-keep')));
+      await tester.pumpAndSettle();
+      final kept = core.memoryList.first;
+      expect((kept.text, kept.source, kept.assistantMayRead), ('Retire at 60', 'imported', false));
+      expect(find.text(CarryText.kept.en), findsOneWidget);
+      expect(CarryInbox.instance.waiting, isNull);
+    });
+
+    testWidgets('too long to keep says so, and Keep waits', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+      CarryInbox.instance.arrive('x' * 4001);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('carry-too-long')), findsOneWidget);
+      expect(find.text(CarryText.receiveTitle.fr), findsOneWidget);
+      expect(
+        tester.widget<FilledButton>(find.byKey(const ValueKey('carry-keep'))).onPressed,
+        isNull,
+      );
+      // Shortened, it can be kept.
+      await tester.enterText(find.byKey(const ValueKey('carry-text')), 'x' * 4000);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<FilledButton>(find.byKey(const ValueKey('carry-keep'))).onPressed,
+        isNotNull,
+      );
+    });
+
+    testWidgets('a kept memory is sent as its words alone; one kept here only has no send', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      final carried = await core.keepCarried('Retire at 60', 'fact', deviceOnly: false);
+      final here = await core.remember(
+        const NewMemory(
+          text: 'Only on this phone',
+          kind: 'fact',
+          deviceOnly: true,
+          assistantMayRead: false,
+          imported: false,
+        ),
+      );
+      final sent = <String>[];
+      final previous = carryOut;
+      carryOut = (text, _) async => sent.add(text);
+      addTearDown(() => carryOut = previous);
+      await pumpApp(tester, core: core);
+      await openMemories(tester);
+      expect(find.byKey(ValueKey('memory-send-$here')), findsNothing);
+      expect(find.byKey(ValueKey('memory-read-$here')), findsNothing);
+      // A carried copy: Mira reads it only once the member allows it.
+      final read = find.byKey(ValueKey('memory-read-$carried'));
+      await tester.ensureVisible(read);
+      await tester.pumpAndSettle();
+      await tester.tap(read);
+      await tester.pumpAndSettle();
+      expect(core.memoryList.firstWhere((m) => m.id == carried).assistantMayRead, isTrue);
+      await tester.tap(find.byKey(ValueKey('memory-send-$carried')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('carry-out-text')), findsOneWidget);
+      expect(find.textContaining('choose Dutiva Invest next'), findsOneWidget);
+      await tester.tap(find.text(CarryText.sendGo.en));
+      await tester.pumpAndSettle();
+      expect(sent, ['Retire at 60']);
     });
   });
 

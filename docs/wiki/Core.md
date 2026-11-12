@@ -59,6 +59,8 @@ Every app and both adapters hold one `Core` per product per device.
 | `memory(id)` | One live memory. | `MemoryNotFound` |
 | `remember(new)` | Writes a memory the member typed, or carried in (`imported`); returns its id. Confirmed by being written. | `InvalidMemory` |
 | `edit_memory(id, text, kind)` | Changes the words and kind. | `MemoryNotFound`, `InvalidMemory` |
+| `carry_text(id)` | The words to carry to another Dutiva app: the text of a confirmed memory not kept on this device only, and nothing else ([Carrying memories](Carrying-Memories.md)). | `MemoryNotFound`, `InvalidMemory` (a draft, a device-only memory) |
+| `keep_carried(text, kind, device_only)` | Keeps what the member carried in, after they read it: cleaned (`memory::carried_text`, both bindings: `carried_text`), a new memory, `imported`, confirmed, no provenance, no assistant consent. | `InvalidMemory` (empty, over 4,000 characters, an unknown kind) |
 | `confirm_memory(id)` | Confirms a model draft, with assistant consent. | `MemoryNotFound` |
 | `decline_memory(id)` | Deletes a draft. | `MemoryNotFound`, `InvalidMemory` |
 | `set_memory_consent(id, allow)` | Lets the assistant read a confirmed, synced memory, or stops it. | `MemoryNotFound`, `InvalidMemory` |
@@ -289,6 +291,12 @@ The rules the core enforces, on top of the table's constraints:
   assistant's context until the member answers "still true?". A passed
   `expires_at` hides it, and a lapsed device-only memory is deleted on
   the device, since no server will.
+
+- **Carrying** (ADR-0002): only a confirmed memory not kept on this
+  device only can be sent, as its words alone (`carry_text`); text shared
+  into the app is cleaned for reading (`carried_text`) and kept only by
+  `keep_carried`, which fixes the copy's rules whatever the app asks
+  ([Carrying memories](Carrying-Memories.md)).
 
 Sync follows the spec's section 6 ([Sync](Sync.md#memories)).
 

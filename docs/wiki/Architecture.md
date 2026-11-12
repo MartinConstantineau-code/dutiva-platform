@@ -44,6 +44,7 @@ Architecture rules):
 | `core/dutiva-core/` | The core library. See [Core](Core.md). |
 | `core/dutiva-sqlcipher/` | Build-only crate that compiles SQLCipher with libtomcrypt. See [Store and encryption](Store-and-Encryption.md). |
 | `packages/dutiva_bridge/` | Flutter FFI plugin: `rust/` (the adapter crate), `lib/src/rust/` (generated Dart), `cargokit/` (builds the Rust per platform). |
+| `packages/dutiva_carry/` | Flutter plugin: carrying one memory between Dutiva apps through the share sheet (send everywhere, receive on Android). See [Carrying memories](Carrying-Memories.md). |
 | `packages/dutiva_design/` | Tokens and the two themes. See [Design system](Design-System.md). |
 | `packages/dutiva_l10n/` | The en/fr `Msg` type and helpers. See [Internationalization](Internationalization.md). |
 | `apps/invest/` | Dutiva Invest, Flutter. See [Invest app](Invest-App.md). |

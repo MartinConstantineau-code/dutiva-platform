@@ -22,6 +22,11 @@ String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
 GentleChecks guideGentleChecks({required String body, required String kind}) =>
     RustLib.instance.api.crateApiCoreGuideGentleChecks(body: body, kind: kind);
 
+/// Text shared into the app, as the member will see it; `None` when
+/// nothing is left (ADR-0002).
+String? carriedText({required String raw}) =>
+    RustLib.instance.api.crateApiCoreCarriedText(raw: raw);
+
 /// What a move names that it could link to: an exercise by its title
 /// (`exercise_slugs` and `exercise_titles` side by side), else a pause.
 LinkCandidate? guideSuggestLink({
@@ -83,6 +88,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Takes back an entry that has never left the device.
   Future<void> cancelPending({required String opId});
+
+  /// The words to carry to another Dutiva app (a confirmed memory, not
+  /// one kept on this device only).
+  Future<String> carryText({required String id});
 
   Future<List<CashTotal>> cashTotals();
 
@@ -182,6 +191,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The journal, newest first.
   Future<List<JournalEntry>> journalEntries();
+
+  /// Keeps what the member carried in: `imported`, no assistant consent.
+  Future<String> keepCarried({
+    required String text,
+    required String kind,
+    required bool deviceOnly,
+  });
 
   /// Starts an exercise Mira suggested, on the member's yes.
   Future<ExerciseRun> keepMiraExercise({

@@ -18,7 +18,7 @@ memories.
 |---|---|
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Today | The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", the day's check-in, what waits on the member said softly ("2 waiting for you"), the card into what Mira remembers, and the standing disclaimer. A failed sync shows as a chip. |
-| What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it; Forget; and Teach Mira. |
+| What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
 | Mira | Her conversation, a tab of its own (the web's drawer, opened from anywhere): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
 | Community | Its own tab: a handle first (with the community rules), then the rooms, a room's posts with the composer, and a thread's replies. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
 | Pause | From Today ("Take a pause"), and "Take a slow minute" after a heavy check-in: breathe (one slow minute, six breaths following a circle), ground, soften; the member's first two hard-day "what helps" lines; the 9‑8‑8 line always at the bottom. Never stored. |
@@ -44,6 +44,7 @@ memories.
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
 | `days_cards.dart`, `habits_card.dart` | The glance, Your days (pages, the letter, "Discuss with Mira") and the habits on Today. |
+| `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
@@ -349,7 +350,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 81 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 84 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

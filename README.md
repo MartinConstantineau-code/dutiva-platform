@@ -9,6 +9,7 @@ core/dutiva-core/            Rust: encrypted store, ledger, sync, Supabase clien
 core/dutiva-sqlcipher/       Builds SQLCipher with libtomcrypt (no OpenSSL) for every target
 packages/dutiva_bridge/      Flutter plugin over the core: rust/ (flutter_rust_bridge adapter),
                              lib/src/rust/ (generated Dart), cargokit/ (builds Rust per platform)
+packages/dutiva_carry/       Carrying one memory between Dutiva apps through the share sheet (ADR-0002)
 packages/dutiva_design/      Tokens from one JSON source (tokens/), generated for Flutter,
                              Kotlin and Swift; the two designed themes
 packages/dutiva_l10n/        Every user-facing string as an en/fr pair; money and date
@@ -92,7 +93,7 @@ UniFFI (ADR-0001, section 6).
 cargo test -p dutiva-core --all-features               # core tests (all features: includes the preview book)
 cargo clippy --workspace --all-features --all-targets -- -D warnings
 flutter pub get                                        # resolve the Dart workspace
-flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge
+flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
 cd apps/invest && flutter test                         # app tests (and apps/wellness)
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)

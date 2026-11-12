@@ -166,6 +166,63 @@ class FakeCore implements CorePort {
   @override
   Future<List<Memory>> memoriesDueForReview() async =>
       memoryList.where((m) => m.confirmed && m.reviewAt != null).toList();
+
+  @override
+  Future<void> setMemoryConsent(String id, bool allow) async {
+    final i = memoryList.indexWhere((m) => m.id == id);
+    final m = memoryList[i];
+    memoryList[i] = Memory(
+      id: m.id,
+      kind: m.kind,
+      text: m.text,
+      source: m.source,
+      deviceOnly: m.deviceOnly,
+      assistantMayRead: allow,
+      confirmed: m.confirmed,
+      createdAt: m.createdAt,
+      pendingSync: true,
+    );
+  }
+
+  @override
+  Future<String> carryText(String id) async {
+    final m = memoryList.firstWhere((m) => m.id == id);
+    if (!m.confirmed || m.deviceOnly) {
+      throw const Failure(kind: FailureKind.invalidMemory, code: 'invalid_memory');
+    }
+    return m.text;
+  }
+
+  @override
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) async {
+    final t = carriedText(text);
+    if (t == null || t.length > 4000) {
+      throw const Failure(kind: FailureKind.invalidMemory, code: 'invalid_memory');
+    }
+    final id = 'carried${memoryList.length}';
+    memoryList.insert(
+      0,
+      Memory(
+        id: id,
+        kind: kind,
+        text: t,
+        source: 'imported',
+        deviceOnly: deviceOnly,
+        assistantMayRead: false,
+        confirmed: true,
+        createdAt: '2026-11-10T12:00:00Z',
+        pendingSync: !deviceOnly,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  String? carriedText(String raw) {
+    final t = raw.replaceAll('\r\n', '\n').trim();
+    return t.isEmpty ? null : t;
+  }
+
   @override
   Future<String> remember(NewMemory memory) async {
     final m = Memory(

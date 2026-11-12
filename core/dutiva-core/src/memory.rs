@@ -7,7 +7,13 @@
 //! - consent is a column on the row, changed only by its own call;
 //! - a delete erases the content at once and leaves a tombstone until the
 //!   server has it, so the deletion reaches every device;
-//! - a device-only memory never leaves the device.
+//! - a device-only memory never leaves the device;
+//! - a memory crosses to another Dutiva app only when the member carries
+//!   it, one at a time, as plain text (ADR-0002): only a confirmed memory
+//!   that is not kept on this device only can be sent ([`crate::Core::carry_text`]),
+//!   and what arrives is kept only by the receiving app's own
+//!   confirmation, as `imported`, with no provenance and no assistant
+//!   consent ([`crate::Core::keep_carried`]).
 //!
 //! Every change to a synced memory is queued in `memory_outbox` and sent in
 //! order by [`crate::Core::sync`]; the server's changes come back through a
@@ -257,6 +263,23 @@ fn check_text(text: &str) -> Result<String> {
         return Err(CoreError::InvalidMemory);
     }
     Ok(t.to_owned())
+}
+
+/// Text shared into the app (the share sheet takes text from any app), as
+/// the member will see it: line endings made plain, control characters
+/// dropped (tabs and new lines stay), trimmed. `None` when nothing is left.
+/// Its length is checked only when it is kept, so the member sees all of
+/// it first.
+#[must_use]
+pub fn carried_text(raw: &str) -> Option<String> {
+    let text: String = raw
+        .replace("\r\n", "\n")
+        .replace('\r', "\n")
+        .chars()
+        .filter(|c| !c.is_control() || *c == '\n' || *c == '\t')
+        .collect();
+    let text = text.trim();
+    (!text.is_empty()).then(|| text.to_owned())
 }
 
 fn check_kind(kind: &str) -> Result<&'static str> {
@@ -1124,6 +1147,42 @@ impl crate::Core {
     /// [`CoreError::MemoryNotFound`], [`CoreError::InvalidMemory`].
     pub fn edit_memory(&self, id: &str, text: &str, kind: &str) -> Result<()> {
         self.db().edit_memory(id, text, kind)
+    }
+
+    /// The words to carry to another Dutiva app: the memory's text and
+    /// nothing else (no id, kind, source or account). Only a confirmed
+    /// memory can be sent, and never one kept on this device only, which
+    /// was promised never to leave it (ADR-0002).
+    ///
+    /// # Errors
+    /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
+    /// draft or a device-only memory.
+    pub fn carry_text(&self, id: &str) -> Result<String> {
+        let m = self.db().memory(id)?;
+        if !m.confirmed || m.device_only {
+            return Err(CoreError::InvalidMemory);
+        }
+        Ok(m.text)
+    }
+
+    /// Keeps what the member carried in, after they read it in full and
+    /// said so: a new memory, confirmed by that act, `imported`, with no
+    /// provenance and no assistant consent until they allow it here
+    /// (ADR-0002). `kind` is theirs to pick; `device_only` keeps it here.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMemory`]: nothing left after cleaning, over
+    /// 4,000 characters, or an unknown kind.
+    pub fn keep_carried(&self, text: &str, kind: &str, device_only: bool) -> Result<String> {
+        let text = carried_text(text).ok_or(CoreError::InvalidMemory)?;
+        self.remember(&NewMemory {
+            text,
+            kind: kind.to_owned(),
+            device_only,
+            assistant_may_read: false,
+            imported: true,
+            ..NewMemory::default()
+        })
     }
 
     /// Confirms a draft, with consent.

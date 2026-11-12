@@ -704,6 +704,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func cancelPending(opId: String) throws 
     
     /**
+     * The words to carry to another Dutiva app (a confirmed memory, not
+     * one kept on this device only).
+     *
+     * # Errors
+     * `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+     */
+    func carryText(id: String) throws  -> String
+    
+    /**
      * Cash per currency across every account.
      *
      * # Errors
@@ -943,6 +952,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func journalEntries() throws  -> [JournalEntry]
+    
+    /**
+     * Keeps what the member carried in: `imported`, no assistant consent.
+     *
+     * # Errors
+     * `InvalidMemory`: empty, too long, or an unknown kind.
+     */
+    func keepCarried(text: String, kind: String, deviceOnly: Bool) throws  -> String
     
     /**
      * Starts an exercise Mira suggested, on the member's yes.
@@ -1371,7 +1388,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * # Errors
      * The online errors.
      */
-    func setCloudAiConsent(on: Bool) throws 
+    func setCloudAiConsent(allow: Bool) throws 
     
     /**
      * The day's mode, as the member picks it (`None` clears it).
@@ -1915,6 +1932,23 @@ open func cancelPending(opId: String)throws   {try rustCallWithError(FfiConverte
 }
     
     /**
+     * The words to carry to another Dutiva app (a confirmed memory, not
+     * one kept on this device only).
+     *
+     * # Errors
+     * `MemoryNotFound`; `InvalidMemory` for a draft or a device-only one.
+     */
+open func carryText(id: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_carry_text(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Cash per currency across every account.
      *
      * # Errors
@@ -2374,6 +2408,24 @@ open func journalEntries()throws  -> [JournalEntry]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps what the member carried in: `imported`, no assistant consent.
+     *
+     * # Errors
+     * `InvalidMemory`: empty, too long, or an unknown kind.
+     */
+open func keepCarried(text: String, kind: String, deviceOnly: Bool)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_keep_carried(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(kind),
+        FfiConverterBool.lower(deviceOnly),uniffiCallStatus
     )
 })
 }
@@ -3234,11 +3286,11 @@ open func sendNote(threadId: String, body: String, mediaPath: String?)throws  ->
      * # Errors
      * The online errors.
      */
-open func setCloudAiConsent(on: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func setCloudAiConsent(allow: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(
             self.uniffiCloneHandle(),
-        FfiConverterBool.lower(on),uniffiCallStatus
+        FfiConverterBool.lower(allow),uniffiCallStatus
     )
 }
 }
@@ -10557,6 +10609,18 @@ fileprivate struct FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer {
     }
 }
 /**
+ * Text shared into the app, as the member will see it; `None` when
+ * nothing is left (ADR-0002).
+ */
+public func carriedText(raw: String) -> String?  {
+    return try!  FfiConverterOptionString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_carried_text(
+        FfiConverterString.lower(raw),uniffiCallStatus
+    )
+})
+}
+/**
  * The core's version, for an "about" line.
  */
 public func coreVersion() -> String  {
@@ -10621,6 +10685,9 @@ private let initializationResult: InitializationResult = {
     if bindings_contract_version != scaffolding_contract_version {
         return InitializationResult.contractVersionMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_carried_text() != 56906) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_core_version() != 15204) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10664,6 +10731,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cancel_pending() != 32629) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_carry_text() != 3845) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals() != 20476) {
@@ -10754,6 +10824,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() != 8170) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried() != 31993) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise() != 47096) {
@@ -10912,7 +10985,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() != 52527) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() != 7849) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() != 51183) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() != 9741) {

@@ -26,6 +26,11 @@ abstract interface class CorePort {
   Future<void> confirmMemory(String id);
   Future<void> declineMemory(String id);
   Future<void> setMemoryConsent(String id, bool allow);
+
+  // Carrying one memory between Dutiva apps (ADR-0002).
+  Future<String> carryText(String id);
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly});
+  String? carriedText(String raw);
   Future<void> revokeAllMemoryConsent();
   Future<String> setMemoryDeviceOnly(String id, bool deviceOnly);
   Future<void> forgetMemory(String id);
@@ -90,4 +95,15 @@ class RustCore implements CorePort {
   @override
   Future<void> answerMemoryReview(String id, bool stillTrue) =>
       _core.answerMemoryReview(id: id, stillTrue: stillTrue);
+  @override
+  Future<String> carryText(String id) => _core.carryText(id: id);
+  @override
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) =>
+      _core.keepCarried(text: text, kind: kind, deviceOnly: deviceOnly);
+  @override
+  String? carriedText(String raw) => _carried(raw);
 }
+
+/// The core's own cleaning (a synchronous call), outside the class so the
+/// name reaches the binding's function, not the method.
+String? _carried(String raw) => carriedText(raw: raw);

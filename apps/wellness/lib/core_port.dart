@@ -20,6 +20,12 @@ abstract interface class CorePort {
   Future<List<Memory>> memories();
   Future<List<Memory>> memoriesDueForReview();
   Future<String> remember(NewMemory memory);
+  Future<void> setMemoryConsent(String id, bool allow);
+
+  // Carrying one memory between Dutiva apps (ADR-0002).
+  Future<String> carryText(String id);
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly});
+  String? carriedText(String raw);
   Future<void> confirmMemory(String id);
   Future<void> declineMemory(String id);
   Future<void> forgetMemory(String id);
@@ -174,6 +180,16 @@ class RustCore implements CorePort {
   Future<List<Memory>> memoriesDueForReview() => _core.memoriesDueForReview();
   @override
   Future<String> remember(NewMemory memory) => _core.remember(new_: memory);
+  @override
+  Future<void> setMemoryConsent(String id, bool allow) =>
+      _core.setMemoryConsent(id: id, allow: allow);
+  @override
+  Future<String> carryText(String id) => _core.carryText(id: id);
+  @override
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) =>
+      _core.keepCarried(text: text, kind: kind, deviceOnly: deviceOnly);
+  @override
+  String? carriedText(String raw) => _carried(raw);
   @override
   Future<void> confirmMemory(String id) => _core.confirmMemory(id: id);
   @override
@@ -445,6 +461,7 @@ class RustCore implements CorePort {
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
+String? _carried(String raw) => carriedText(raw: raw);
 LinkCandidate? _suggest(
   String body,
   List<(String, String)> habits,

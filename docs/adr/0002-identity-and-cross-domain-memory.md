@@ -251,7 +251,7 @@ audited as such.
 - No shared keychain access group, app group or shared container
   between Dutiva apps.
 - Only a confirmed memory can be sent; an unconfirmed draft has no share
-  action.
+  action, and neither has a memory kept on this device only.
 - A carried memory is created only by the receiving app's own
   confirmation screen. It is `source = 'imported'`, `provenance = []`,
   `assistant_consent_at = null`, in the receiving domain.
@@ -265,10 +265,14 @@ audited as such.
 1. [ ] Copy the rules above into `AGENTS.md` in each product repo. Done
        for this repo, Invest and Wellness (2026-11-10); Dutiva Web to
        follow.
-2. [ ] When both native apps exist: the share action (a memory, as plain
+2. [x] When both native apps exist: the share action (a memory, as plain
        text) and the receive screen, in `dutiva_l10n`'s words in both
        languages, with widget tests that the receive screen shows the
-       full text and keeps nothing until confirmed.
+       full text and keeps nothing until confirmed. Done 2026-11-11 in
+       Invest and Wellness ([Carrying memories](../wiki/Carrying-Memories.md)):
+       the core's `carry_text` and `keep_carried`, `packages/dutiva_carry`,
+       `CarryText`. Receiving works on Android; iOS needs a share
+       extension.
 3. [x] Allow the carried copy in the memory record spec (invariant 8,
        2026-11-10).
 4. [x] Test the carried copy in the core's memory engine: confirmed,
@@ -302,3 +306,7 @@ Decided 2026-11-10 by the founder.
    stays absolute: an employee who wants to tell HR something writes it
    in Dutiva Web itself, so nothing from Wellness travels toward an
    employer, even by the member's own hand.
+4. **Can a memory kept on this device only be sent?** No (2026-11-11,
+   in building the share action; the founder may revisit). The member
+   was told it never leaves the device, and the share sheet can send it
+   anywhere. To carry it, they first move it off "this device only".

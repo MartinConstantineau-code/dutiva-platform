@@ -144,6 +144,12 @@ class CoreFromKotlinTest {
             assertEquals(0u, core.sharedWithMiraCount())
             assertEquals("habit", guideSuggestLink("A short walk", listOf("h1"), listOf("short walk"), listOf(), listOf())?.linkType)
             assertFailsWith<DutivaException.SignedOut> { core.exportData() }
+            assertEquals("Retire\nat 60", carriedText("  Retire\r\nat 60 "))
+            val copy = core.keepCarried("Retire at 60", "goal", false)
+            val kept = core.memories().single { it.id == copy }
+            assertEquals("imported", kept.source)
+            assertFalse(kept.assistantMayRead)
+            assertEquals("Retire at 60", core.carryText(copy))
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }

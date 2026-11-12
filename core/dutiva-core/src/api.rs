@@ -2747,6 +2747,58 @@ mod tests {
         assert!(phone.sunday_letter("2026-11-15", "de", true).is_err());
     }
 
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_memory_is_carried_as_its_words_alone_and_kept_only_as_a_copy() {
+        let (phone, fake) = signed_in();
+        let kept = phone.remember(&typed("Retire at 60")).unwrap();
+        let here = phone
+            .remember(&crate::NewMemory {
+                device_only: true,
+                ..typed("Only on this phone")
+            })
+            .unwrap();
+        fake.propose("d1", "A draft from the assistant");
+        phone.sync().unwrap();
+        // Only what was confirmed, and never what was promised to stay here.
+        assert_eq!(phone.carry_text(&kept).unwrap(), "Retire at 60");
+        assert!(matches!(
+            phone.carry_text("d1"),
+            Err(CoreError::InvalidMemory)
+        ));
+        assert!(matches!(
+            phone.carry_text(&here),
+            Err(CoreError::InvalidMemory)
+        ));
+        // What arrives is cleaned, shown, and kept only as a copy.
+        assert_eq!(
+            crate::memory::carried_text("  Retire\r\nat 60\u{0007}  "),
+            Some("Retire\nat 60".to_owned())
+        );
+        assert_eq!(crate::memory::carried_text(" \u{0000}\n "), None);
+        let copy = phone.keep_carried(" Retire at 60 ", "goal", false).unwrap();
+        let m = phone.memory(&copy).unwrap();
+        assert_eq!(
+            (m.text.as_str(), m.kind.as_str(), m.source.as_str()),
+            ("Retire at 60", "goal", "imported")
+        );
+        assert!(m.confirmed && !m.assistant_may_read && !m.device_only);
+        assert!(matches!(
+            phone.keep_carried("   ", "fact", false),
+            Err(CoreError::InvalidMemory)
+        ));
+        assert!(matches!(
+            phone.keep_carried(&"x".repeat(4001), "fact", false),
+            Err(CoreError::InvalidMemory)
+        ));
+        assert!(matches!(
+            phone.keep_carried("Fine", "secret", false),
+            Err(CoreError::InvalidMemory)
+        ));
+        let local = phone.keep_carried("Here only", "fact", true).unwrap();
+        assert!(phone.memory(&local).unwrap().device_only);
+    }
+
     #[cfg(feature = "journal")]
     #[test]
     fn stopping_all_sharing_lands_at_once_and_withdraws_each_page() {

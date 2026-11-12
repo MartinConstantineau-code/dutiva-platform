@@ -108,6 +108,17 @@ class Book extends ChangeNotifier {
   Future<void> setMemoryConsent(String id, bool allow) =>
       _change(() => _core.setMemoryConsent(id, allow));
   Future<void> revokeAllMemoryConsent() => _change(_core.revokeAllMemoryConsent);
+
+  /// The words to carry to another app (ADR-0002; the core decides which
+  /// memories may go).
+  Future<String> carryText(String id) => _core.carryText(id);
+
+  /// Keeps what the holder carried in, after "Keep it".
+  Future<String> keepCarried(String text, String kind, {required bool deviceOnly}) =>
+      _change(() => _core.keepCarried(text, kind, deviceOnly: deviceOnly));
+
+  /// Shared text as the holder will see it; null when nothing is left.
+  String? carriedText(String raw) => _core.carriedText(raw);
   Future<String> setMemoryDeviceOnly(String id, bool deviceOnly) =>
       _change(() => _core.setMemoryDeviceOnly(id, deviceOnly));
   Future<void> forgetMemory(String id) => _change(() => _core.forgetMemory(id));

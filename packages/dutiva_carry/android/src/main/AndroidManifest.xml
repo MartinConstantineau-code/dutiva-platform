@@ -1,0 +1,5 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- No intent filter here: each app declares itself a share target in
+         its own manifest, so an app that should never receive (Dutiva Web,
+         ADR-0002) never does by depending on this package. -->
+</manifest>

@@ -1370,6 +1370,22 @@ impl DutivaCore {
         Ok(self.0.edit_memory(&id, &text, &kind)?)
     }
 
+    /// The words to carry to another Dutiva app (a confirmed memory, not
+    /// one kept on this device only).
+    pub fn carry_text(&self, id: String) -> Result<String, Failure> {
+        Ok(self.0.carry_text(&id)?)
+    }
+
+    /// Keeps what the member carried in: `imported`, no assistant consent.
+    pub fn keep_carried(
+        &self,
+        text: String,
+        kind: String,
+        device_only: bool,
+    ) -> Result<String, Failure> {
+        Ok(self.0.keep_carried(&text, &kind, device_only)?)
+    }
+
     pub fn confirm_memory(&self, id: String) -> Result<(), Failure> {
         Ok(self.0.confirm_memory(&id)?)
     }
@@ -2423,6 +2439,14 @@ pub struct LinkCandidate {
     pub link_type: String,
     pub link_ref: String,
     pub label: String,
+}
+
+/// Text shared into the app, as the member will see it; `None` when
+/// nothing is left (ADR-0002).
+#[frb(sync)]
+#[must_use]
+pub fn carried_text(raw: String) -> Option<String> {
+    dutiva_core::memory::carried_text(&raw)
 }
 
 /// What a move names that it could link to: an exercise by its title
