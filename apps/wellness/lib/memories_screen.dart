@@ -286,6 +286,8 @@ class _Kept extends StatelessWidget {
 Future<void> showTeach(BuildContext context, Vault vault) {
   return showModalBottomSheet(
     context: context,
+    // Above the tab bar, as a sheet covers the screen on the platform.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => _TeachSheet(vault: vault),

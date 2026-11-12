@@ -21,6 +21,8 @@ Future<void> showRecordSheet(BuildContext context, Book book, Account account) {
   }
   return showModalBottomSheet(
     context: context,
+    // Above the tab bar, as a sheet covers the screen on the platform.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     // The sheet's own context: the caller's does not rebuild the sheet when

@@ -281,7 +281,10 @@ audited as such.
        (`a_carried_copy_arrives_with_no_assistant_consent`, 2026-11-10).
 5. [ ] Each product's privacy notice: say plainly that accounts are
        separate per product and that nothing moves between them unless
-       the member sends it.
+       the member sends it. Drafted in both languages for both products, with
+       what each sentence rests on and the questions for legal review:
+       [docs/drafts/privacy-separate-accounts.md](../drafts/privacy-separate-accounts.md)
+       (2026-11-11); publishing waits on item 6.
 6. [ ] Legal review of decision 6 (the same email in two products) and of
        the carried copy against Law 25's rules for sensitive
        information. This record is not legal advice.

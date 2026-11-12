@@ -395,6 +395,8 @@ Future<Memory?> showMemorySheet(BuildContext context, Book book, Memory? memory)
   }
   return showModalBottomSheet<Memory>(
     context: context,
+    // Above the tab bar, as a sheet covers the screen on the platform.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     // The sheet's own context, so it rises with the keyboard. The form

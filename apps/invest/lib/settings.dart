@@ -129,6 +129,8 @@ Future<void> showSettings(BuildContext context) {
   }
   return showModalBottomSheet(
     context: context,
+    // Above the tab bar, as a sheet covers the screen on the platform.
+    useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
     builder: (_) => SingleChildScrollView(child: panel),

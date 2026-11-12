@@ -188,7 +188,8 @@ memory record ([Core](Core.md#memory)).
   - **Keep on this device only**, which never syncs and which Tally
     never reads.
 
-  The form is a bottom sheet on a phone and a dialog on a wide window.
+  The form is a bottom sheet on a phone (above the tab bar, like every
+  sheet in the app) and a dialog on a wide window.
   Its fields scroll, and its buttons stay above the keyboard and clear of
   the system's navigation bar (the record sheet does the same).
 - **Send to another app** (in a kept memory's form, never for a draft or
