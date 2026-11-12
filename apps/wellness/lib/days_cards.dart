@@ -316,17 +316,43 @@ class _YourDaysState extends State<YourDays> {
           for (final d in days) ...[
             Padding(
               padding: const EdgeInsets.only(top: WellnessSpace.md, bottom: WellnessSpace.xs),
-              child: Semantics(
-                header: true,
-                child: Text(
-                  label(d.day),
-                  key: ValueKey('day-label-${d.day}'),
-                  style: TextStyle(
-                    color: t.text3,
-                    fontSize: WellnessTypeScale.label,
-                    fontWeight: FontWeight.w600,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(
+                        label(d.day),
+                        key: ValueKey('day-label-${d.day}'),
+                        style: TextStyle(
+                          color: t.text3,
+                          fontSize: WellnessTypeScale.label,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
+                  // As the web: a day with a check-in can be talked over.
+                  if (d.mood != null || d.energy != null || d.note != null)
+                    TextButton.icon(
+                      key: ValueKey('discuss-${d.day}'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: t.text2,
+                        visualDensity: VisualDensity.compact,
+                        textStyle: const TextStyle(
+                          fontSize: WellnessTypeScale.label,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      onPressed: () => vault.mira.open(
+                        context.tf(WellnessMira.discussSeed, {
+                          'day': loc.formatMediumDate(_day(d.day)),
+                        }),
+                      ),
+                      icon: const Icon(LucideIcons.messagesSquare, size: 14),
+                      label: Text(context.t(WellnessMira.discuss)),
+                    ),
+                ],
               ),
             ),
             if (d.mood != null || d.energy != null || d.note != null || d.kept.isNotEmpty)

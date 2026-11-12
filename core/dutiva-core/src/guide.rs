@@ -389,11 +389,11 @@ pub const PAIRS: &str = "s5";
 /// FG5's suggestion: a move that names something it could link to.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct LinkCandidate {
-    /// `exercise` or `practice` (habits are not native yet).
+    /// `habit`, `exercise` or `practice`.
     pub link_type: String,
-    /// The exercise's slug or the pause's id.
+    /// The habit's id, the exercise's slug or the pause's id.
     pub link_ref: String,
-    /// What it is called (an exercise's title; a pause's id).
+    /// What it is called (a habit's name, an exercise's title; a pause's id).
     pub label: String,
 }
 
@@ -412,12 +412,27 @@ fn fold(s: &str) -> String {
         .collect()
 }
 
-/// FG5 (`_shared/guide.ts`, `suggestLink`): an exercise whose title the
-/// line names (four letters or more), else a pause it names, else none.
-/// `exercises` are (slug, title) in the member's language.
+/// FG5 (`_shared/guide.ts`, `suggestLink`): a habit whose name the line
+/// names (three letters or more), else an exercise whose title it names
+/// (four or more), else a pause it names, else none. `habits` are (id,
+/// name); `exercises` are (slug, title) in the member's language.
 #[must_use]
-pub fn suggest_link(body: &str, exercises: &[(String, String)]) -> Option<LinkCandidate> {
+pub fn suggest_link(
+    body: &str,
+    habits: &[(String, String)],
+    exercises: &[(String, String)],
+) -> Option<LinkCandidate> {
     let b = fold(body);
+    for (id, name) in habits {
+        let n = name.trim();
+        if n.chars().count() >= 3 && b.contains(&fold(n)) {
+            return Some(LinkCandidate {
+                link_type: "habit".into(),
+                link_ref: id.clone(),
+                label: name.clone(),
+            });
+        }
+    }
     for (slug, title) in exercises {
         let t = title.trim();
         if t.chars().count() >= 4 && b.contains(&fold(t)) {
@@ -1359,14 +1374,26 @@ mod tests {
     #[test]
     fn a_move_names_what_it_could_link_to() {
         let ex = vec![("box-breath".to_owned(), "Box breathing".to_owned())];
-        let c = suggest_link("Some box breathing before bed", &ex).unwrap();
+        let c = suggest_link("Some box breathing before bed", &[], &ex).unwrap();
         assert_eq!(
             (c.link_type.as_str(), c.link_ref.as_str()),
             ("exercise", "box-breath")
         );
-        let c = suggest_link("Je respire lentement", &[]).unwrap();
+        let c = suggest_link("Je respire lentement", &[], &[]).unwrap();
         assert_eq!(c.link_ref, "breathe");
-        assert_eq!(suggest_link("Call my sister", &ex), None);
+        assert_eq!(suggest_link("Call my sister", &[], &ex), None);
+        // A habit it names comes first, as on the web, folded and trimmed.
+        let habits = [
+            ("h1".to_owned(), "Go".to_owned()),
+            ("h2".to_owned(), " Évening walk ".to_owned()),
+        ];
+        let c = suggest_link("An evening walk, then box breathing", &habits, &ex).unwrap();
+        assert_eq!((c.link_type.as_str(), c.link_ref.as_str()), ("habit", "h2"));
+        // Two letters is too short to count.
+        assert_eq!(
+            suggest_link("Go to bed early", &habits[..1], &[]).map(|c| c.link_type),
+            None
+        );
         assert!(valid_link(None, None) && valid_link(Some("read"), Some("sleep")));
         assert!(!valid_link(Some("read"), None) && !valid_link(Some("song"), Some("x")));
     }

@@ -1,6 +1,6 @@
 // You: the member's own corner, as on the web: what Mira knows, the field
 // guide, Your record, the library, preferences (the Sunday letter among
-// them), the account.
+// them), Your data, the account.
 
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -13,6 +13,7 @@ import 'guide_screen.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
 import 'record_screen.dart';
+import 'your_data.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
@@ -126,6 +127,25 @@ class YouScreen extends StatelessWidget {
                     if (!vault.preview) LetterSwitch(prefs: prefs),
                     if (!vault.preview) LockSwitch(prefs: prefs),
                     if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
+                    const SizedBox(height: WellnessSpace.lg),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        key: const ValueKey('you-data'),
+                        minTileHeight: 72,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.shieldCheck, color: t.accentStrong),
+                        title: Text(context.t(WellnessData.title)),
+                        subtitle: Text(
+                          context.t(WellnessData.intro),
+                          style: TextStyle(color: t.text2),
+                        ),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault)),
+                        ),
+                      ),
+                    ),
                     if (!vault.preview) ...[
                       const SizedBox(height: WellnessSpace.xl),
                       Text(context.t(S.account), style: TextStyle(color: t.text2)),

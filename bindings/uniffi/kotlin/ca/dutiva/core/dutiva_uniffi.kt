@@ -753,6 +753,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_community_pulse(
@@ -764,6 +766,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry(
     ): Int
@@ -785,6 +789,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
@@ -798,6 +804,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_habits(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(
     ): Int
@@ -905,6 +913,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_guide_line_link(
@@ -933,6 +943,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email(
@@ -942,6 +954,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter(
     ): Int
@@ -1031,6 +1045,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_pulse(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1042,6 +1058,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_decline_mira_proposal(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_account(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1063,6 +1081,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_exercises(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_export_data(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(`ptr`: Long,`runId`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`closing`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1077,6 +1097,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
@@ -1183,6 +1205,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(`ptr`: Long,`on`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(`ptr`: Long,`day`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_guide_line_link(`ptr`: Long,`id`: RustBuffer.ByValue,`linkType`: RustBuffer.ByValue,`linkRef`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1211,6 +1235,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(`ptr`: Long,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shared_with_mira_count(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1221,6 +1247,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(`ptr`: Long,`pathId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sunday_letter(`ptr`: Long,`today`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`write`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1259,7 +1287,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_section_kinds(`section`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`habitIds`: RustBuffer.ByValue,`habitNames`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun ffi_dutiva_uniffi_rustbuffer_alloc(`size`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1389,7 +1417,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() and 0xFFFF) != 65079) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 30901) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 60298) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
@@ -1431,6 +1459,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() and 0xFFFF) != 41257) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() and 0xFFFF) != 55954) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1447,6 +1478,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() and 0xFFFF) != 8255) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account() and 0xFFFF) != 2545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() and 0xFFFF) != 15680) {
@@ -1479,6 +1513,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises() and 0xFFFF) != 59219) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data() and 0xFFFF) != 4854) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() and 0xFFFF) != 25000) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1498,6 +1535,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() and 0xFFFF) != 25278) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() and 0xFFFF) != 26101) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() and 0xFFFF) != 8170) {
@@ -1659,6 +1699,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() and 0xFFFF) != 52527) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() and 0xFFFF) != 7849) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() and 0xFFFF) != 9741) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1701,6 +1744,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() and 0xFFFF) != 32708) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() and 0xFFFF) != 30782) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1714,6 +1760,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() and 0xFFFF) != 62852) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() and 0xFFFF) != 41319) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() and 0xFFFF) != 64998) {
@@ -2327,6 +2376,14 @@ public interface DutivaCoreInterface {
     fun `checkin`(`day`: kotlin.String): Checkin?
     
     /**
+     * Whether Mira may use services outside Canada (online).
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `cloudAiConsent`(): kotlin.Boolean
+    
+    /**
      * The member's handle, standing and rooms.
      *
      * # Errors
@@ -2374,6 +2431,14 @@ public interface DutivaCoreInterface {
      * `InvalidMessage` when it is not pending.
      */
     fun `declineMiraProposal`(`messageId`: kotlin.String, `index`: kotlin.UInt)
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+    fun `deleteAccount`()
     
     /**
      * Deletes an entry.
@@ -2456,6 +2521,14 @@ public interface DutivaCoreInterface {
     fun `exercises`(): List<Exercise>
     
     /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `exportData`(): kotlin.String
+    
+    /**
      * Finishes a run, keeping what the member wrote.
      *
      * # Errors
@@ -2510,6 +2583,14 @@ public interface DutivaCoreInterface {
      * `Store`.
      */
     fun `hideBots`(): kotlin.Boolean
+    
+    /**
+     * Makes reviewed knowledge findable by Mira; how many are left.
+     *
+     * # Errors
+     * The online errors (`forbidden` for anyone who is not staff).
+     */
+    fun `indexReviewedKnowledge`(): kotlin.UInt
     
     /**
      * The journal, newest first.
@@ -2941,6 +3022,14 @@ public interface DutivaCoreInterface {
     fun `sendNote`(`threadId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
     
     /**
+     * Gives or takes back consent to services outside Canada.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `setCloudAiConsent`(`on`: kotlin.Boolean)
+    
+    /**
      * The day's mode, as the member picks it (`None` clears it).
      *
      * # Errors
@@ -3053,6 +3142,14 @@ public interface DutivaCoreInterface {
     fun `shareToSquare`(`note`: kotlin.String): PostOutcome
     
     /**
+     * How many pages and record items Mira may read, on this device.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `sharedWithMiraCount`(): kotlin.UInt
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -3091,6 +3188,14 @@ public interface DutivaCoreInterface {
      * `InvalidPractice`, the online errors.
      */
     fun `startPath`(`pathId`: kotlin.String): kotlin.String
+    
+    /**
+     * Stops Mira reading every page and record item; how many there were.
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    fun `stopSharingEverything`(): kotlin.UInt
     
     /**
      * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -3545,6 +3650,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Whether Mira may use services outside Canada (online).
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `cloudAiConsent`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The member's handle, standing and rooms.
      *
      * # Errors
@@ -3660,6 +3785,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`messageId`),
         FfiConverterUInt.lower(`index`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+    @Throws(DutivaException::class)override fun `deleteAccount`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_delete_account(
+        it,
+        _status)
 }
     }
     
@@ -3875,6 +4019,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `exportData`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_export_data(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Finishes a run, keeping what the member wrote.
      *
      * # Errors
@@ -4009,6 +4173,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Makes reviewed knowledge findable by Mira; how many are left.
+     *
+     * # Errors
+     * The online errors (`forbidden` for anyone who is not staff).
+     */
+    @Throws(DutivaException::class)override fun `indexReviewedKnowledge`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(
         it,
         _status)
 }
@@ -5149,6 +5333,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Gives or takes back consent to services outside Canada.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `setCloudAiConsent`(`on`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(
+        it,
+        
+        FfiConverterBoolean.lower(`on`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The day's mode, as the member picks it (`None` clears it).
      *
      * # Errors
@@ -5447,6 +5651,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * How many pages and record items Mira may read, on this device.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `sharedWithMiraCount`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_shared_with_mira_count(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -5541,6 +5765,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`pathId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Stops Mira reading every page and record item; how many there were.
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `stopSharingEverything`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(
+        it,
+        _status)
 }
     }
     )
@@ -12243,13 +12487,15 @@ public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<R
         /**
          * What a move names that it could link to: an exercise by its title
          * (`exercise_slugs` and `exercise_titles` side by side), else a pause.
-         */ fun `guideSuggestLink`(`body`: kotlin.String, `exerciseSlugs`: List<kotlin.String>, `exerciseTitles`: List<kotlin.String>): LinkCandidate? {
+         */ fun `guideSuggestLink`(`body`: kotlin.String, `habitIds`: List<kotlin.String>, `habitNames`: List<kotlin.String>, `exerciseSlugs`: List<kotlin.String>, `exerciseTitles`: List<kotlin.String>): LinkCandidate? {
             return FfiConverterOptionalTypeLinkCandidate.lift(
     uniffiRustCall() { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_func_guide_suggest_link(
     
         
         FfiConverterString.lower(`body`),
+        FfiConverterSequenceString.lower(`habitIds`),
+        FfiConverterSequenceString.lower(`habitNames`),
         FfiConverterSequenceString.lower(`exerciseSlugs`),
         FfiConverterSequenceString.lower(`exerciseTitles`),_status)
 }

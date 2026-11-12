@@ -1,5 +1,6 @@
 // Ported from the Wellness repo, src/i18n/messages/portal.ts (record_*,
-// you_record_*): Your record, on You.
+// you_record_*, you_data_*, you_shared_*, you_cloud_*, you_export*,
+// you_delete*): Your record and Your data, on You.
 
 part of '../../wellness.dart';
 
@@ -40,4 +41,51 @@ abstract final class WellnessRecord {
     'Nothing on file yet — add what you want to keep.',
     'Rien encore — ajoutez ce que vous voulez garder.',
   ); // record_none
+}
+
+/// Your data: what Mira may read and a way to stop it all, consent to
+/// services outside Canada, a copy of everything, and erasing the account.
+abstract final class WellnessData {
+  static const title = Msg('Your data', 'Vos données'); // you_data_t
+  static const intro = Msg(
+    'Everything here is yours — take it with you or erase it.',
+    'Tout ceci vous appartient — emportez-le ou effacez-le.',
+  ); // you_data_d
+  static const sharedNone = Msg(
+    'Nothing is shared with Mira.',
+    'Rien n’est partagé avec Mira.',
+  ); // you_shared_none
+  static const sharedOne = Msg(
+    '1 entry shared with Mira.',
+    '1 note partagée avec Mira.',
+  ); // you_shared_one
+  static const sharedMany = Msg(
+    '{count} entries shared with Mira.',
+    '{count} notes partagées avec Mira.',
+  ); // you_shared_many
+  static const stopSharing = Msg(
+    'Stop sharing everything',
+    'Tout retirer du partage',
+  ); // you_revoke_all
+  static const cloudTitle = Msg(
+    'Let Mira use services outside Canada',
+    'Permettre à Mira d’utiliser des services hors Canada',
+  ); // you_cloud_t [FR self-authored]
+  static const cloudHint = Msg(
+    'Off by default. When on, Mira can search the web and, when we enable one, use a cloud model hosted in the United States. Your messages and the parts of your record Mira can read may then be processed there. Switch it off any time.',
+    'Désactivé par défaut. Une fois activé, Mira peut chercher sur le Web et, quand nous en activons un, utiliser un modèle infonuagique hébergé aux États-Unis. Vos messages et les parties de votre dossier que Mira peut lire pourraient alors y être traités. Vous pouvez le désactiver à tout moment.',
+  ); // you_cloud_d [FR self-authored]
+  static const export = Msg('Download my data', 'Télécharger mes données'); // you_export
+  static const exportHint = Msg(
+    'A copy of everything you’ve saved here, in one file.',
+    'Une copie de tout ce que vous avez enregistré ici, en un seul fichier.',
+  ); // you_export_d
+  static const exportSaved = Msg('Saved to {path}', 'Enregistré dans {path}'); // [FR self-authored]
+  static const deleteTitle = Msg('Delete account', 'Supprimer le compte'); // you_delete_t
+  static const deleteBody = Msg(
+    'Removes your profile and everything saved here — entries, habits, chats, memories. This can’t be undone.',
+    'Supprime votre profil et tout ce qui est enregistré — notes, habitudes, clavardages, souvenirs. Irréversible.',
+  ); // you_delete_d
+  static const delete = Msg('Delete my account', 'Supprimer mon compte'); // you_delete
+  static const deleteYes = Msg('Yes, delete everything', 'Oui, tout supprimer'); // you_delete_yes
 }

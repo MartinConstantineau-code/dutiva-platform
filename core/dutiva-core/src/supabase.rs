@@ -599,6 +599,29 @@ impl Remote for Supabase {
         Ok((habits, ticks))
     }
 
+    #[cfg(any(feature = "practice", feature = "journal"))]
+    fn call_function(&self, access_token: &str, name: &str, body: &Value) -> Result<Value> {
+        let (status, answer) = self.write(
+            false,
+            &format!("/functions/v1/{name}"),
+            access_token,
+            body,
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(answer),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("forbidden".into())),
+            429 => Err(CoreError::Rejected("rate_limited".into())),
+            400..=499 => Err(CoreError::Rejected(error_code(&answer))),
+            s => Err(CoreError::Server(
+                answer["error"]
+                    .as_str()
+                    .map_or_else(|| format!("http_{s}"), str::to_owned),
+            )),
+        }
+    }
+
     // The journal (`portal_journal_entries`), Your record
     // (`portal_health_items`) and the Sunday letter (`portal_mira_letters`).
     // `user_id` defaults to the caller on each.

@@ -72,6 +72,25 @@ class Vault extends ChangeNotifier {
   /// Your record, newest first.
   List<RecordItem> record = const [];
 
+  /// How many pages and record items Mira may read (Your data).
+  int sharedCount = 0;
+
+  /// Stops Mira reading all of them at once; each page is withdrawn from
+  /// her index with the sync that follows.
+  Future<int> stopSharingEverything() => _change(_core.stopSharingEverything);
+
+  /// Erases the account on the server; then this device forgets it all.
+  Future<void> deleteAccount() async {
+    await _core.deleteAccount();
+    mira
+      ..threadId = null
+      ..messages = const []
+      ..draft.clear();
+    email = null;
+    syncFailure = null;
+    await _reload();
+  }
+
   /// This week's Sunday letter, when the member has it turned on.
   Letter? letter;
 
@@ -242,7 +261,7 @@ class Vault extends ChangeNotifier {
 
   /// FG5: what a move being written names that it could link to.
   LinkCandidate? suggestLink(String body, List<String> slugs, List<String> titles) =>
-      _core.guideSuggestLink(body, slugs, titles);
+      _core.guideSuggestLink(body, [for (final h in habits) (h.id, h.name)], slugs, titles);
   Future<void> setSectionShared(String section, bool shared) =>
       _guide(() => _core.setGuideSectionShared(section, shared));
 
@@ -292,6 +311,7 @@ class Vault extends ChangeNotifier {
     glance = await _core.glance(todayKey);
     days = await _core.yourDays(todayKey, dayCount, _offset);
     record = await _core.recordItems();
+    sharedCount = await _core.sharedWithMiraCount();
     notifyListeners();
   }
 }

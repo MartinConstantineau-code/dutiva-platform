@@ -10,6 +10,8 @@
 //! Nothing here depends on a UI toolkit, a platform SDK or a binding
 //! generator; that is what keeps every device class reachable.
 
+#[cfg(feature = "journal")]
+pub mod account;
 mod error;
 pub mod money;
 

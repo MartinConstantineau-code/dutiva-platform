@@ -12,6 +12,7 @@ import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/vault.dart';
+import 'package:dutiva_wellness/your_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -576,6 +577,27 @@ void main() {
       expect(core.guideLines.single.linkRef, 'breathe');
       await tapIn(tester, find.byKey(ValueKey('open-link-$id')));
       expect(find.byKey(const ValueKey('breathe')), findsOneWidget);
+    });
+
+    testWidgets('FG5 offers a habit the move names before anything else', (tester) async {
+      final core = FakeCore();
+      await core.addHabit('Evening walk');
+      await pumpApp(tester, core: core);
+      await openGuide(tester);
+      final card = find.byKey(const ValueKey('guide-s5'));
+      await tester.scrollUntilVisible(card, 300, scrollable: pageScroll());
+      await tapIn(
+        tester,
+        find.descendant(of: card, matching: find.text(WellnessGuide.kinds['move']!.en)),
+      );
+      await tester.enterText(
+        find.byKey(const ValueKey('guide-add-s5')),
+        'An evening walk, then a slow breath',
+      );
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('gentle-fg5')));
+      await tester.pumpAndSettle();
+      expect(find.textContaining('Link it to Evening walk?', findRichText: true), findsOneWidget);
     });
 
     testWidgets('in s5 a move answers a sign, and FG5 offers its link', (tester) async {
@@ -1414,6 +1436,7 @@ void main() {
       const pair = BiText(en: 'Text', fr: 'Texte');
       final core = FakeCore()
         ..staff = true
+        ..indexLeft.add(3)
         ..topics = const [
           KnowledgeTopic(
             slug: 'sleep-and-mood',
@@ -1478,6 +1501,11 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('review-desk')));
       await tester.pumpAndSettle();
+      // Reviewed items Mira cannot find yet: the notice, then a retry.
+      expect(find.text(WellnessReview.pending.en.replaceAll('{n}', '3')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('review-index')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('review-pending')), findsNothing);
       final card = find.byKey(const ValueKey('appraisal-camh'));
       final go = find.descendant(of: card, matching: find.byKey(const ValueKey('review-go')));
       await tester.ensureVisible(go);
@@ -1497,6 +1525,8 @@ void main() {
       await tester.tap(go);
       await tester.pumpAndSettle();
       expect(core.reviews, [('appraisal', 'camh', 'approve', null)]);
+      // Loaded, retried, and once more after the decision.
+      expect(core.indexCalls, 3);
       final blocked = find.text('Approve these sources first: CAMH sleep guide.');
       await tester.scrollUntilVisible(
         blocked,
@@ -1837,6 +1867,100 @@ void main() {
       expect(core.record, isEmpty);
       await down(find.byKey(const ValueKey('record-none')));
       expect(find.byKey(const ValueKey('record-none')), findsOneWidget);
+    });
+
+    testWidgets('a past day with a check-in can be talked over with Mira', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+          DayCard(day: '2026-11-08', kept: ['Water'], entries: []),
+        ];
+      final (vault, _) = await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-08')));
+      // Only a day with a check-in offers it.
+      expect(find.byKey(const ValueKey('discuss-2026-11-08')), findsNothing);
+      await tapOn(tester, find.byKey(const ValueKey('discuss-2026-11-09')));
+      expect(vault.mira.draft.text, startsWith('Can we talk about '));
+      expect(vault.mira.draft.text, contains('Nov 9'));
+      // The Mira tab is open, the words waiting, nothing sent.
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+    });
+
+    testWidgets('Your data: stop all sharing, consent, a copy, and erasing', (tester) async {
+      final core = FakeCore();
+      final page = await core.addJournalEntry('Shared page');
+      await core.shareJournalEntry(page, true);
+      final item = await core.addRecordItem('provider', 'Dr. Tremblay');
+      await core.shareRecordItem(item, true);
+      final saved = <(String, String)>[];
+      final (vault, _) = await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      final data = find.byKey(const ValueKey('you-data'));
+      await tester.scrollUntilVisible(data, 200);
+      await tester.ensureVisible(data);
+      await tester.pumpAndSettle();
+      // The screen, with a stand-in for the share sheet.
+      await tester.tap(data);
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byType(YourDataScreen))).pop();
+      await tester.pumpAndSettle();
+      Navigator.of(tester.element(find.byKey(const ValueKey('you-data')))).push(
+        MaterialPageRoute<void>(
+          builder: (_) => YourDataScreen(
+            vault: vault,
+            save: (json, name, _) async {
+              saved.add((json, name));
+              return null;
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(find.text('2 entries shared with Mira.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('data-stop-sharing')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessData.sharedNone.en), findsOneWidget);
+      expect(core.journal.single.$2.sharedWithMira, isFalse);
+      expect(core.record.single.miraShared, isFalse);
+      // Consent to services outside Canada: off by default, then on.
+      expect(
+        tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud'))).value,
+        isFalse,
+      );
+      await tester.tap(find.byKey(const ValueKey('data-cloud')));
+      await tester.pumpAndSettle();
+      expect(core.cloud, isTrue);
+      await tester.ensureVisible(find.text(WellnessData.export.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessData.export.en));
+      await tester.pumpAndSettle();
+      expect(saved.single, (core.exportJson, 'dutiva-wellness-export-2026-11-10.json'));
+      // Erasing asks once, then the app is back at sign-in.
+      await tester.ensureVisible(find.byKey(const ValueKey('data-delete')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('data-delete')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessData.deleteBody.en), findsWidgets);
+      await tester.tap(find.text(WellnessData.deleteYes.en));
+      await tester.pumpAndSettle();
+      expect(core.deleted, isTrue);
+      expect(find.text(WellnessCommon.signInTitle.en), findsOneWidget);
+    });
+
+    testWidgets('consent that cannot be read is never guessed', (tester) async {
+      final core = FakeCore()..cloud = null;
+      final (vault, _) = await pumpApp(tester, core: core, theme: ThemeMode.dark, language: 'fr');
+      Navigator.of(tester.element(find.byType(Scaffold).first))
+          .push(MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault)));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessData.sharedNone.fr), findsOneWidget);
+      final cloud = tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud')));
+      expect(cloud.onChanged, isNull);
+      expect(
+        tester.widget<OutlinedButton>(find.byKey(const ValueKey('data-stop-sharing'))).onPressed,
+        isNull,
+      );
     });
 
     testWidgets('on a laptop, in French and the dark theme', (tester) async {

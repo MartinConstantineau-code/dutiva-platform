@@ -94,7 +94,7 @@ import Testing
         let g = guideGentleChecks(body: "I should rest, and I take my meds", kind: "move")
         #expect(g.kinder == "I’d like to rest, and I take my meds")
         #expect(g.namesLabel)
-        let link = guideSuggestLink(body: "Some box breathing", exerciseSlugs: ["box"], exerciseTitles: ["Box breathing"])
+        let link = guideSuggestLink(body: "Some box breathing", habitIds: [], habitNames: [], exerciseSlugs: ["box"], exerciseTitles: ["Box breathing"])
         #expect(link?.linkType == "exercise")
         let wellness = try DutivaCore.wellnessPreview()
         #expect(throws: DutivaError.SignedOut) { try wellness.communityPulse() }
@@ -117,6 +117,11 @@ import Testing
         #expect(try wellness.providerNote(today: "2026-11-11", days: 30).record.first?.kind == "medication")
         #expect(throws: DutivaError.InvalidCheckin) { try wellness.addRecordItem(kind: "diagnosis", title: "A", note: nil, occurredOn: nil) }
         #expect(try wellness.sundayLetter(today: "2026-11-08", lang: "en", write: true) == nil)
+        #expect(try wellness.sharedWithMiraCount() == 1)
+        #expect(try wellness.stopSharingEverything() == 1)
+        #expect(try wellness.sharedWithMiraCount() == 0)
+        #expect(guideSuggestLink(body: "A short walk", habitIds: ["h1"], habitNames: ["short walk"], exerciseSlugs: [], exerciseTitles: [])?.linkType == "habit")
+        #expect(throws: DutivaError.SignedOut) { try wellness.exportData() }
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }

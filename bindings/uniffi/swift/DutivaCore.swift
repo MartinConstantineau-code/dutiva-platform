@@ -720,6 +720,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func checkin(day: String) throws  -> Checkin?
     
     /**
+     * Whether Mira may use services outside Canada (online).
+     *
+     * # Errors
+     * The online errors.
+     */
+    func cloudAiConsent() throws  -> Bool
+    
+    /**
      * The member's handle, standing and rooms.
      *
      * # Errors
@@ -767,6 +775,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage` when it is not pending.
      */
     func declineMiraProposal(messageId: String, index: UInt32) throws 
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+    func deleteAccount() throws 
     
     /**
      * Deletes an entry.
@@ -849,6 +865,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func exercises() throws  -> [Exercise]
     
     /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func exportData() throws  -> String
+    
+    /**
      * Finishes a run, keeping what the member wrote.
      *
      * # Errors
@@ -903,6 +927,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Store`.
      */
     func hideBots() throws  -> Bool
+    
+    /**
+     * Makes reviewed knowledge findable by Mira; how many are left.
+     *
+     * # Errors
+     * The online errors (`forbidden` for anyone who is not staff).
+     */
+    func indexReviewedKnowledge() throws  -> UInt32
     
     /**
      * The journal, newest first.
@@ -1334,6 +1366,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func sendNote(threadId: String, body: String, mediaPath: String?) throws  -> PostOutcome
     
     /**
+     * Gives or takes back consent to services outside Canada.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func setCloudAiConsent(on: Bool) throws 
+    
+    /**
      * The day's mode, as the member picks it (`None` clears it).
      *
      * # Errors
@@ -1446,6 +1486,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shareToSquare(note: String) throws  -> PostOutcome
     
     /**
+     * How many pages and record items Mira may read, on this device.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func sharedWithMiraCount() throws  -> UInt32
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -1484,6 +1532,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPractice`, the online errors.
      */
     func startPath(pathId: String) throws  -> String
+    
+    /**
+     * Stops Mira reading every page and record item; how many there were.
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    func stopSharingEverything() throws  -> UInt32
     
     /**
      * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -1890,6 +1946,21 @@ open func checkin(day: String)throws  -> Checkin?  {
 }
     
     /**
+     * Whether Mira may use services outside Canada (online).
+     *
+     * # Errors
+     * The online errors.
+     */
+open func cloudAiConsent()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The member's handle, standing and rooms.
      *
      * # Errors
@@ -1977,6 +2048,20 @@ open func declineMiraProposal(messageId: String, index: UInt32)throws   {try rus
             self.uniffiCloneHandle(),
         FfiConverterString.lower(messageId),
         FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Erases the account on the server, then forgets this device's copy.
+     *
+     * # Errors
+     * The online errors; then nothing here is forgotten.
+     */
+open func deleteAccount()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_delete_account(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -2140,6 +2225,21 @@ open func exercises()throws  -> [Exercise]  {
 }
     
     /**
+     * A copy of everything the member owns, as JSON.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func exportData()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_export_data(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Finishes a run, keeping what the member wrote.
      *
      * # Errors
@@ -2243,6 +2343,21 @@ open func hideBots()throws  -> Bool  {
     return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Makes reviewed knowledge findable by Mira; how many are left.
+     *
+     * # Errors
+     * The online errors (`forbidden` for anyone who is not staff).
+     */
+open func indexReviewedKnowledge()throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -3114,6 +3229,21 @@ open func sendNote(threadId: String, body: String, mediaPath: String?)throws  ->
 }
     
     /**
+     * Gives or takes back consent to services outside Canada.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func setCloudAiConsent(on: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(on),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The day's mode, as the member picks it (`None` clears it).
      *
      * # Errors
@@ -3342,6 +3472,21 @@ open func shareToSquare(note: String)throws  -> PostOutcome  {
 }
     
     /**
+     * How many pages and record items Mira may read, on this device.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func sharedWithMiraCount()throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_shared_with_mira_count(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -3414,6 +3559,21 @@ open func startPath(pathId: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(pathId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Stops Mira reading every page and record item; how many there were.
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+open func stopSharingEverything()throws  -> UInt32  {
+    return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -10433,11 +10593,13 @@ public func guideSectionKinds(section: String) -> [String]  {
  * What a move names that it could link to: an exercise by its title
  * (`exercise_slugs` and `exercise_titles` side by side), else a pause.
  */
-public func guideSuggestLink(body: String, exerciseSlugs: [String], exerciseTitles: [String]) -> LinkCandidate?  {
+public func guideSuggestLink(body: String, habitIds: [String], habitNames: [String], exerciseSlugs: [String], exerciseTitles: [String]) -> LinkCandidate?  {
     return try!  FfiConverterOptionTypeLinkCandidate.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_func_guide_suggest_link(
         FfiConverterString.lower(body),
+        FfiConverterSequenceString.lower(habitIds),
+        FfiConverterSequenceString.lower(habitNames),
         FfiConverterSequenceString.lower(exerciseSlugs),
         FfiConverterSequenceString.lower(exerciseTitles),uniffiCallStatus
     )
@@ -10468,7 +10630,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_guide_section_kinds() != 65079) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 30901) {
+    if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 60298) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
@@ -10510,6 +10672,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() != 61882) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() != 41257) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_community_me() != 55954) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10526,6 +10691,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() != 8255) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_account() != 2545) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() != 15680) {
@@ -10558,6 +10726,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_exercises() != 59219) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_export_data() != 4854) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10577,6 +10748,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() != 25278) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() != 26101) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() != 8170) {
@@ -10738,6 +10912,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() != 52527) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() != 7849) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_day_mode() != 9741) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10780,6 +10957,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() != 32708) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() != 30782) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10793,6 +10973,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() != 62852) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() != 41319) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() != 64998) {

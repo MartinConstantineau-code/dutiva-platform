@@ -46,14 +46,14 @@ void main() {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(79)); // portal.ts, the check-in on Today
-    expect(files['mira'], hasLength(43)); // portal.ts, Mira's conversation
+    expect(files['mira'], hasLength(45)); // portal.ts, Mira's conversation
     expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],
-      hasLength(153),
+      hasLength(155),
     ); // portal.ts: arrival, pauses, exercises, paths, library, knowledge
     expect(files['community'], hasLength(145)); // community.ts
-    expect(files['record'], hasLength(20)); // portal.ts, Your record
+    expect(files['record'], hasLength(35)); // portal.ts, Your record
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {

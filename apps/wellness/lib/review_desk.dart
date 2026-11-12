@@ -4,10 +4,11 @@
 // a look. Going ahead asks for one confirmation; sending back (or
 // withdrawing something live) needs a note. A topic waits for its sources.
 // The server decides who is staff and holds every rule; the core checks the
-// shape of each decision.
-//
-// Not native yet: re-indexing for Mira after review (the web's "Try
-// again" when the embedding model was down).
+// shape of each decision. After the desk loads and after each decision,
+// the core makes what review let through findable by Mira; when the
+// embedding model is down, a notice says how many wait, with "Try again".
+
+import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -31,6 +32,26 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
   ReviewDesk? _desk;
   bool _forbidden = false;
 
+  /// Reviewed items Mira cannot find yet, and whether a try is running.
+  int _pending = 0;
+  bool _indexing = false;
+
+  /// As the web: after the desk loads and after each decision, make what
+  /// review let through findable by Mira. A failure keeps the notice; the
+  /// decision itself is already saved.
+  Future<void> _index() async {
+    if (_indexing) return;
+    setState(() => _indexing = true);
+    try {
+      final left = await widget.core.indexReviewedKnowledge();
+      if (mounted) setState(() => _pending = left);
+    } on Failure {
+      // The notice stays with its retry.
+    } finally {
+      if (mounted) setState(() => _indexing = false);
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -41,6 +62,7 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
     try {
       final d = await widget.core.knowledgeReview();
       if (mounted) setState(() => _desk = d);
+      if (mounted) unawaited(_index());
     } on Object {
       if (mounted) setState(() => _forbidden = true);
     }
@@ -77,6 +99,34 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
               const Center(child: CircularProgressIndicator.adaptive())
             else ...[
               Text(context.t(WellnessReview.intro), style: TextStyle(color: t.text2, height: 1.6)),
+              if (_pending > 0)
+                Container(
+                  key: const ValueKey('review-pending'),
+                  margin: const EdgeInsets.only(top: WellnessSpace.md),
+                  padding: const EdgeInsets.all(WellnessSpace.md),
+                  decoration: BoxDecoration(
+                    color: t.surface2,
+                    borderRadius: BorderRadius.circular(WellnessRadii.control),
+                  ),
+                  child: Semantics(
+                    liveRegion: true,
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            context.tf(WellnessReview.pending, {'n': '$_pending'}),
+                            style: TextStyle(color: t.text2, height: 1.5),
+                          ),
+                        ),
+                        TextButton(
+                          key: const ValueKey('review-index'),
+                          onPressed: _indexing ? null : _index,
+                          child: Text(context.t(WellnessReview.indexAgain)),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
               if (draftsA.isEmpty && draftsT.isEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: WellnessSpace.lg),

@@ -42,6 +42,15 @@ abstract interface class CorePort {
   Future<void> shareRecordItem(String id, bool shared);
   Future<void> removeRecordItem(String id);
   Future<String?> memberName();
+
+  // Your data, and the review desk's index.
+  Future<int> sharedWithMiraCount();
+  Future<int> stopSharingEverything();
+  Future<bool> cloudAiConsent();
+  Future<void> setCloudAiConsent(bool on);
+  Future<String> exportData();
+  Future<void> deleteAccount();
+  Future<int> indexReviewedKnowledge();
   Future<String> addHabit(String name);
   Future<void> setHabitDone(String id, String day, bool done);
   Future<void> setHabitSmallVersion(String id, String text);
@@ -53,7 +62,12 @@ abstract interface class CorePort {
   Future<Guide> guide();
   List<String> guideSectionKinds(String section);
   GentleChecks guideGentleChecks(String body, String kind);
-  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles);
+  LinkCandidate? guideSuggestLink(
+    String body,
+    List<(String, String)> habits,
+    List<String> slugs,
+    List<String> titles,
+  );
   Future<void> setGuideLineLink(String id, String? linkType, String? linkRef);
   Future<void> pairGuideLine(String id, String? signId);
   Future<void> setGuideLineProvider(String id, bool include);
@@ -205,6 +219,20 @@ class RustCore implements CorePort {
   @override
   Future<String?> memberName() => _core.memberName();
   @override
+  Future<int> sharedWithMiraCount() => _core.sharedWithMiraCount();
+  @override
+  Future<int> stopSharingEverything() => _core.stopSharingEverything();
+  @override
+  Future<bool> cloudAiConsent() => _core.cloudAiConsent();
+  @override
+  Future<void> setCloudAiConsent(bool on) => _core.setCloudAiConsent(allow: on);
+  @override
+  Future<String> exportData() => _core.exportData();
+  @override
+  Future<void> deleteAccount() => _core.deleteAccount();
+  @override
+  Future<int> indexReviewedKnowledge() => _core.indexReviewedKnowledge();
+  @override
   Future<String> addHabit(String name) => _core.addHabit(name: name);
   @override
   Future<void> setHabitDone(String id, String day, bool done) =>
@@ -227,8 +255,12 @@ class RustCore implements CorePort {
   @override
   GentleChecks guideGentleChecks(String body, String kind) => _gentle(body, kind);
   @override
-  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles) =>
-      _suggest(body, slugs, titles);
+  LinkCandidate? guideSuggestLink(
+    String body,
+    List<(String, String)> habits,
+    List<String> slugs,
+    List<String> titles,
+  ) => _suggest(body, habits, slugs, titles);
   @override
   Future<void> setGuideLineLink(String id, String? linkType, String? linkRef) =>
       _core.setGuideLineLink(id: id, linkType: linkType, linkRef: linkRef);
@@ -413,5 +445,15 @@ class RustCore implements CorePort {
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
-LinkCandidate? _suggest(String body, List<String> slugs, List<String> titles) =>
-    guideSuggestLink(body: body, exerciseSlugs: slugs, exerciseTitles: titles);
+LinkCandidate? _suggest(
+  String body,
+  List<(String, String)> habits,
+  List<String> slugs,
+  List<String> titles,
+) => guideSuggestLink(
+  body: body,
+  habitIds: [for (final h in habits) h.$1],
+  habitNames: [for (final h in habits) h.$2],
+  exerciseSlugs: slugs,
+  exerciseTitles: titles,
+);

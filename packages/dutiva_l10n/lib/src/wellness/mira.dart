@@ -27,6 +27,11 @@ abstract final class WellnessMira {
   ); // mira_empty
 
   /// Starters that fill the composer; they never send by themselves.
+  static const discuss = Msg('Discuss with Mira', 'En parler à Mira'); // mira_discuss
+  static const discussSeed = Msg(
+    'Can we talk about {day}?',
+    'On peut parler du {day} ?',
+  ); // mira_discuss_seed
   static const seedDay = Msg(
     'Let me tell you about my day.',
     'Laisse-moi te raconter ma journée.',

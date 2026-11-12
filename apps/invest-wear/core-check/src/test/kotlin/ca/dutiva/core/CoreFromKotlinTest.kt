@@ -116,7 +116,7 @@ class CoreFromKotlinTest {
         val g = guideGentleChecks("I should rest, and I take my meds", "move")
         assertEquals("I’d like to rest, and I take my meds", g.kinder)
         assertTrue(g.namesLabel)
-        val link = guideSuggestLink("Some box breathing", listOf("box"), listOf("Box breathing"))
+        val link = guideSuggestLink("Some box breathing", listOf(), listOf(), listOf("box"), listOf("Box breathing"))
         assertEquals("exercise", link?.linkType)
         DutivaCore.wellnessPreview().use { core ->
             assertFailsWith<DutivaException.SignedOut> { core.communityPulse() }
@@ -139,6 +139,11 @@ class CoreFromKotlinTest {
             assertEquals("medication", core.providerNote("2026-11-11", 30u).record.single().kind)
             assertFailsWith<DutivaException.InvalidCheckin> { core.addRecordItem("diagnosis", "A", null, null) }
             assertEquals(null, core.sundayLetter("2026-11-08", "en", true))
+            assertEquals(1u, core.sharedWithMiraCount())
+            assertEquals(1u, core.stopSharingEverything())
+            assertEquals(0u, core.sharedWithMiraCount())
+            assertEquals("habit", guideSuggestLink("A short walk", listOf("h1"), listOf("short walk"), listOf(), listOf())?.linkType)
+            assertFailsWith<DutivaException.SignedOut> { core.exportData() }
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }

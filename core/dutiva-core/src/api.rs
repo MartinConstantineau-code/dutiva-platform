@@ -532,6 +532,14 @@ mod tests {
         embeds: Mutex<Vec<(String, String)>>,
         #[cfg(feature = "journal")]
         letter_text: Mutex<String>,
+        /// Reviewed knowledge Mira cannot find yet, how many each batch
+        /// embeds, and every edge-function call (name, body).
+        #[cfg(feature = "journal")]
+        knowledge_pending: Mutex<u32>,
+        #[cfg(feature = "journal")]
+        embed_per_batch: Mutex<u32>,
+        #[cfg(feature = "journal")]
+        functions: Mutex<Vec<(String, serde_json::Value)>>,
         /// The member's rows in any table (id, table, fields), for exercise
         /// runs and path enrolments.
         #[cfg(feature = "practice")]
@@ -715,6 +723,40 @@ mod tests {
             row.day_mode = mode.map(Into::into);
             row.updated_at = at;
             Ok(())
+        }
+
+        #[cfg(all(feature = "journal", feature = "practice"))]
+        fn rpc(&self, _: &str, name: &str, _: &serde_json::Value) -> Result<serde_json::Value> {
+            match name {
+                "knowledge_index_pending" => {
+                    Ok(serde_json::json!(*self.0.knowledge_pending.lock().unwrap()))
+                }
+                _ => Err(CoreError::Offline),
+            }
+        }
+
+        #[cfg(feature = "journal")]
+        fn call_function(
+            &self,
+            _: &str,
+            name: &str,
+            body: &serde_json::Value,
+        ) -> Result<serde_json::Value> {
+            self.0
+                .functions
+                .lock()
+                .unwrap()
+                .push((name.into(), body.clone()));
+            match name {
+                "portal-embed" => {
+                    let mut left = self.0.knowledge_pending.lock().unwrap();
+                    let done = (*self.0.embed_per_batch.lock().unwrap()).min(*left);
+                    *left -= done;
+                    Ok(serde_json::json!({ "embedded": done, "failed": 0 }))
+                }
+                "portal-account" => Ok(serde_json::json!({ "deleted": true })),
+                _ => Err(CoreError::Rejected("not_found".into())),
+            }
         }
 
         #[cfg(feature = "journal")]
@@ -2703,6 +2745,80 @@ mod tests {
         *fake.letter_text.lock().unwrap() = "  ".into();
         assert_eq!(phone.sunday_letter("2026-11-15", "en", true).unwrap(), None);
         assert!(phone.sunday_letter("2026-11-15", "de", true).is_err());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn stopping_all_sharing_lands_at_once_and_withdraws_each_page() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let a = phone.add_journal_entry("One").unwrap();
+        let b = phone.add_journal_entry("Two").unwrap();
+        phone.add_journal_entry("Private").unwrap();
+        let item = phone
+            .add_record_item("provider", "Dr. Tremblay", None, None)
+            .unwrap();
+        phone.share_journal_entry(&a, true).unwrap();
+        phone.share_journal_entry(&b, true).unwrap();
+        phone.share_record_item(&item, true).unwrap();
+        phone.sync().unwrap();
+        fake.embeds.lock().unwrap().clear();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        assert_eq!(phone.stop_sharing_everything().unwrap(), 3);
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 0);
+        assert_eq!(phone.stop_sharing_everything().unwrap(), 0);
+        phone.sync().unwrap();
+        let mut revoked: Vec<_> = fake.embeds.lock().unwrap().clone();
+        revoked.sort();
+        let mut want = vec![("revoke".to_owned(), a), ("revoke".to_owned(), b)];
+        want.sort();
+        assert_eq!(revoked, want);
+        assert!(!fake.record.lock().unwrap()[&item].mira_shared);
+        assert!(
+            fake.journal
+                .lock()
+                .unwrap()
+                .values()
+                .all(|e| e.shared_at.is_none())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn erasing_the_account_forgets_the_device_only_after_the_server_did() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone.add_journal_entry("Mine").unwrap();
+        phone.delete_account().unwrap();
+        assert_eq!(fake.functions.lock().unwrap()[0].0, "portal-account");
+        assert_eq!(phone.journal_entries().unwrap(), Vec::new());
+        assert_eq!(phone.signed_in_email().unwrap(), None);
+        // Signed out now: nothing more can be erased, and nothing is lost.
+        assert!(matches!(phone.delete_account(), Err(CoreError::SignedOut)));
+        // The copy and the consent are online; the fake has no rows.
+        let other = wellness_device(&fake);
+        assert!(other.cloud_ai_consent().is_err());
+    }
+
+    #[cfg(all(feature = "journal", feature = "practice"))]
+    #[test]
+    fn the_review_desk_indexes_in_batches_while_each_one_helps() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        *fake.knowledge_pending.lock().unwrap() = 7;
+        *fake.embed_per_batch.lock().unwrap() = 3;
+        assert_eq!(phone.index_reviewed_knowledge().unwrap(), 0);
+        assert_eq!(fake.functions.lock().unwrap().len(), 3);
+        // The embedding model is down: one try, then what is left.
+        *fake.knowledge_pending.lock().unwrap() = 4;
+        *fake.embed_per_batch.lock().unwrap() = 0;
+        fake.functions.lock().unwrap().clear();
+        assert_eq!(phone.index_reviewed_knowledge().unwrap(), 4);
+        assert_eq!(fake.functions.lock().unwrap().len(), 1);
+        assert_eq!(
+            fake.functions.lock().unwrap()[0].1,
+            serde_json::json!({ "action": "knowledge_index" })
+        );
     }
 
     #[cfg(all(feature = "mira", feature = "photo"))]

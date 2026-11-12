@@ -418,6 +418,11 @@ abstract final class WellnessReview {
     'Qu’est-ce qui doit changer?',
   ); // knowledge_review_note_label
   static const send = Msg('Send with note', 'Envoyer avec la note'); // knowledge_review_send
+  static const pending = Msg(
+    '{n} reviewed items can’t be found by Mira yet. This needs the embedding model to be running.',
+    '{n} éléments révisés ne sont pas encore repérables par Mira. Le modèle d’indexation doit être en marche.',
+  ); // knowledge_review_pending
+  static const indexAgain = Msg('Try again', 'Réessayer'); // knowledge_review_index
   static const err = Msg(
     'That didn’t save. Try again in a moment.',
     'Ça n’a pas été enregistré. Réessayez dans un instant.',

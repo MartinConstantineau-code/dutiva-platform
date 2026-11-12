@@ -25,7 +25,7 @@ memories.
 | Practices | From Mira's "Practices", or her suggestion: the guided exercises, one step at a time, with room to write where it helps and one optional closing line. |
 | Field guide | From You: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
 | Hard-day card | From Today, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
-| You | What Mira knows, the field guide, theme and language, the account (sign out asks first), the core's version, the disclaimer. |
+| You | What Mira knows, the field guide, Your record, the library, theme and language, the Sunday letter, Your data, the account (sign out asks first), the core's version, the disclaimer. |
 
 ## Structure (`lib/`)
 
@@ -43,6 +43,8 @@ memories.
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
+| `days_cards.dart`, `habits_card.dart` | The glance, Your days (pages, the letter, "Discuss with Mira") and the habits on Today. |
+| `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
 | `strings.dart` | The 20 native-only strings, all `[FR self-authored]`; everything else comes from `package:dutiva_l10n/wellness.dart`. |
@@ -207,6 +209,8 @@ The web's `/community`, in its words (`WellnessCommunity`):
   setting on the device, as on the web). Then, the first time Today opens
   on a Sunday, Mira writes a short reflection from what the member chose
   to share; it stays through the week. A Sunday missed is not caught up.
+- **Discuss with Mira:** a day with a check-in offers it, as on the web;
+  Mira opens with "Can we talk about {day}?" in the composer, unsent.
 
 ## Your record
 
@@ -217,6 +221,19 @@ and date, an eye for "Let Mira read" / "Mira can read", and remove (a
 button, or a swipe). The app bar opens the provider notes. A guide line
 linked to an item opens Your record with the item marked, and FG7 offers
 "Open Your record".
+
+## Your data
+
+From You, as on the web's "Your data": how many pages and record items
+Mira may read ("2 entries shared with Mira.") with "Stop sharing
+everything"; "Let Mira use services outside Canada", off by default and
+disabled while it cannot be read; "Download my data", a JSON copy handed
+to the platform's share sheet (on Linux, saved in Downloads; the file in
+the app's cache is cleared by the next copy); and "Delete account",
+asked once in the platform's dialog ("Yes, delete everything"), after
+which the app is back at sign-in. The preview shows it too, with no
+account: the count and stopping it work on the sample vault; consent,
+the copy and erasing are disabled.
 
 ## The library
 
@@ -242,8 +259,10 @@ Knowledge Centre's app bar. Sources to approve, topics to publish and
 what is live, each with both languages, the passages behind it and what
 is worth a look. Going ahead asks for one confirmation; sending back (or
 withdrawing something live) needs a note; a topic says which sources
-must be approved first. Not native yet: re-indexing for Mira after
-review.
+must be approved first. After the desk loads and after each decision,
+the app makes what review let through findable by Mira; when the
+embedding model is down, a notice says how many items wait, with "Try
+again".
 
 ## The app lock
 
@@ -330,7 +349,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 77 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 81 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

@@ -244,6 +244,23 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Calls one of the product's edge functions as the member (POST);
+    /// its JSON answer.
+    ///
+    /// # Errors
+    /// See the trait's error contract; a refusal arrives as `Rejected`
+    /// with the function's code (`forbidden`, `rate_limited`…).
+    #[cfg(any(feature = "practice", feature = "journal"))]
+    fn call_function(
+        &self,
+        access_token: &str,
+        name: &str,
+        body: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let _ = (access_token, name, body);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Saves the day's mode only (`None` clears it), as the web's
     /// `setDayMode` does: the day's words are untouched.
     ///

@@ -520,6 +520,48 @@ class FakeCore implements CorePort {
   @override
   Future<String?> memberName() async => name;
 
+  /// Your data: consent (null: the read fails), the copy, erasure; the
+  /// review desk's index (what is left after each try).
+  bool? cloud = false;
+  String exportJson = '{"exported_at": "2026-11-10T12:00:00Z"}';
+  bool deleted = false;
+  final List<int> indexLeft = [];
+  int indexCalls = 0;
+
+  @override
+  Future<int> sharedWithMiraCount() async =>
+      journal.where((p) => p.$2.sharedWithMira).length + record.where((r) => r.miraShared).length;
+  @override
+  Future<int> stopSharingEverything() async {
+    final n = await sharedWithMiraCount();
+    for (final (_, e) in List.of(journal)) {
+      if (e.sharedWithMira) await shareJournalEntry(e.id, false);
+    }
+    for (final r in List.of(record)) {
+      if (r.miraShared) await shareRecordItem(r.id, false);
+    }
+    return n;
+  }
+
+  @override
+  Future<bool> cloudAiConsent() async =>
+      cloud ?? (throw const Failure(kind: FailureKind.offline, code: 'offline'));
+  @override
+  Future<void> setCloudAiConsent(bool on) async => cloud = on;
+  @override
+  Future<String> exportData() async => exportJson;
+  @override
+  Future<void> deleteAccount() async {
+    deleted = true;
+    email = null;
+  }
+
+  @override
+  Future<int> indexReviewedKnowledge() async {
+    indexCalls++;
+    return indexLeft.isEmpty ? 0 : indexLeft.removeAt(0);
+  }
+
   /// Habits by id (name, small version), and the days each was ticked.
   final Map<String, (String, String?)> habitRows = {};
   final Set<(String, String)> habitTicks = {};
@@ -592,11 +634,21 @@ class FakeCore implements CorePort {
   @override
   Future<ProviderNote> providerNote(String today, int days) async => note;
 
-  /// A stand-in for the core's link suggestion: a pause named, or an
-  /// exercise's title.
+  /// A stand-in for the core's link suggestion: a habit named, an
+  /// exercise's title, or a pause.
   @override
-  LinkCandidate? guideSuggestLink(String body, List<String> slugs, List<String> titles) {
+  LinkCandidate? guideSuggestLink(
+    String body,
+    List<(String, String)> habits,
+    List<String> slugs,
+    List<String> titles,
+  ) {
     final b = body.toLowerCase();
+    for (final (id, name) in habits) {
+      if (name.length >= 3 && b.contains(name.toLowerCase())) {
+        return LinkCandidate(linkType: 'habit', linkRef: id, label: name);
+      }
+    }
     for (var i = 0; i < slugs.length; i++) {
       if (b.contains(titles[i].toLowerCase())) {
         return LinkCandidate(linkType: 'exercise', linkRef: slugs[i], label: titles[i]);

@@ -2055,6 +2055,41 @@ impl DutivaCore {
         Ok(self.0.member_name()?)
     }
 
+    /// How many pages and record items Mira may read, on this device.
+    pub fn shared_with_mira_count(&self) -> Result<u32, Failure> {
+        Ok(self.0.shared_with_mira_count()?)
+    }
+
+    /// Stops Mira reading every page and record item; how many there were.
+    pub fn stop_sharing_everything(&self) -> Result<u32, Failure> {
+        Ok(self.0.stop_sharing_everything()?)
+    }
+
+    /// Whether Mira may use services outside Canada (online).
+    pub fn cloud_ai_consent(&self) -> Result<bool, Failure> {
+        Ok(self.0.cloud_ai_consent()?)
+    }
+
+    /// Gives or takes back consent to services outside Canada.
+    pub fn set_cloud_ai_consent(&self, allow: bool) -> Result<(), Failure> {
+        Ok(self.0.set_cloud_ai_consent(allow)?)
+    }
+
+    /// A copy of everything the member owns, as JSON.
+    pub fn export_data(&self) -> Result<String, Failure> {
+        Ok(self.0.export_data()?)
+    }
+
+    /// Erases the account on the server, then forgets this device's copy.
+    pub fn delete_account(&self) -> Result<(), Failure> {
+        Ok(self.0.delete_account()?)
+    }
+
+    /// Makes reviewed knowledge findable by Mira; how many are left.
+    pub fn index_reviewed_knowledge(&self) -> Result<u32, Failure> {
+        Ok(self.0.index_reviewed_knowledge()?)
+    }
+
     /// The member's habits, each ticked or not on `day`.
     pub fn habits(&self, day: String) -> Result<Vec<Habit>, Failure> {
         Ok(self
@@ -2396,11 +2431,14 @@ pub struct LinkCandidate {
 #[must_use]
 pub fn guide_suggest_link(
     body: String,
+    habit_ids: Vec<String>,
+    habit_names: Vec<String>,
     exercise_slugs: Vec<String>,
     exercise_titles: Vec<String>,
 ) -> Option<LinkCandidate> {
+    let habits: Vec<(String, String)> = habit_ids.into_iter().zip(habit_names).collect();
     let ex: Vec<(String, String)> = exercise_slugs.into_iter().zip(exercise_titles).collect();
-    dutiva_core::guide::suggest_link(&body, &ex).map(|c| LinkCandidate {
+    dutiva_core::guide::suggest_link(&body, &habits, &ex).map(|c| LinkCandidate {
         link_type: c.link_type,
         link_ref: c.link_ref,
         label: c.label,

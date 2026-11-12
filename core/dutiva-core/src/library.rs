@@ -430,6 +430,44 @@ impl Core {
         .map(|_| ())
     }
 
+    /// Makes what review let through findable by Mira, as the web's desk
+    /// does after it loads and after each decision: counts the reviewed
+    /// items Mira cannot find yet (`knowledge_index_pending`), embeds a
+    /// batch (`portal-embed`, `knowledge_index`), and repeats up to five
+    /// rounds while each one makes progress. Returns how many are left; more
+    /// than none means the embedding model is not running.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidPractice`] for a product without the desk; the
+    /// online errors (`forbidden` for anyone who is not staff).
+    pub fn index_reviewed_knowledge(&self) -> Result<u32> {
+        if self.remote.domain() != "wellness" {
+            return Err(CoreError::InvalidPractice);
+        }
+        let pending = || -> Result<u32> {
+            let v =
+                self.online_call(|t| self.remote.rpc(t, "knowledge_index_pending", &json!({})))?;
+            Ok(v.as_u64().and_then(|n| u32::try_from(n).ok()).unwrap_or(0))
+        };
+        for _ in 0..5 {
+            let left = pending()?;
+            if left == 0 {
+                return Ok(0);
+            }
+            let done = self.online_call(|t| {
+                self.remote.call_function(
+                    t,
+                    "portal-embed",
+                    &json!({ "action": "knowledge_index" }),
+                )
+            })?;
+            if done["embedded"].as_u64().unwrap_or(0) == 0 {
+                return Ok(left);
+            }
+        }
+        pending()
+    }
+
     /// The shelf's reads in `lang` (`en` or `fr`).
     ///
     /// # Errors

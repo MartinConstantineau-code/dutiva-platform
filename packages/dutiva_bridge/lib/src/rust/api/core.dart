@@ -26,10 +26,14 @@ GentleChecks guideGentleChecks({required String body, required String kind}) =>
 /// (`exercise_slugs` and `exercise_titles` side by side), else a pause.
 LinkCandidate? guideSuggestLink({
   required String body,
+  required List<String> habitIds,
+  required List<String> habitNames,
   required List<String> exerciseSlugs,
   required List<String> exerciseTitles,
 }) => RustLib.instance.api.crateApiCoreGuideSuggestLink(
   body: body,
+  habitIds: habitIds,
+  habitNames: habitNames,
   exerciseSlugs: exerciseSlugs,
   exerciseTitles: exerciseTitles,
 );
@@ -85,6 +89,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
+  /// Whether Mira may use services outside Canada (online).
+  Future<bool> cloudAiConsent();
+
   /// The member's handle, standing and rooms.
   Future<CommunityMe> communityMe();
 
@@ -104,6 +111,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String messageId,
     required int index,
   });
+
+  /// Erases the account on the server, then forgets this device's copy.
+  Future<void> deleteAccount();
 
   /// Deletes an entry.
   Future<void> deleteJournalEntry({required String id});
@@ -140,6 +150,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The guided-exercise catalogue.
   Future<List<Exercise>> exercises();
 
+  /// A copy of everything the member owns, as JSON.
+  Future<String> exportData();
+
   /// Finishes a run, keeping what the member wrote.
   Future<void> finishExercise({
     required String runId,
@@ -163,6 +176,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Whether the house bot's posts are hidden ("Bot replies" off).
   Future<bool> hideBots();
+
+  /// Makes reviewed knowledge findable by Mira; how many are left.
+  Future<int> indexReviewedKnowledge();
 
   /// The journal, newest first.
   Future<List<JournalEntry>> journalEntries();
@@ -427,6 +443,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? mediaPath,
   });
 
+  /// Gives or takes back consent to services outside Canada.
+  Future<void> setCloudAiConsent({required bool allow});
+
   /// The day's mode, as the member picks it (`None` clears it).
   Future<Checkin> setDayMode({required String day, String? mode});
 
@@ -489,6 +508,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Shares a check-in's note to the public square; the server decides it.
   Future<PostOutcome> shareToSquare({required String note});
 
+  /// How many pages and record items Mira may read, on this device.
+  Future<int> sharedWithMiraCount();
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
@@ -504,6 +526,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
+
+  /// Stops Mira reading every page and record item; how many there were.
+  Future<int> stopSharingEverything();
 
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
   Future<Letter?> sundayLetter({

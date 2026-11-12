@@ -29,6 +29,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
 | `journal.rs` | `journal` (with `habits`, `mira`) | Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migration 8. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
+| `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner, plus device-only memories), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced, listed whole in the provider notes. |
 
 ## The `Core` API
@@ -125,6 +126,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `knowledge_staff()` | Whether the member is staff, for the way to the review desk. | the online errors |
 | `knowledge_review()` | The review desk (`list_knowledge_review`): source appraisals and topics, drafts and live, with both languages, the passages behind them and what is worth a look. The server refuses anyone who is not staff. | `InvalidPractice`, the online errors |
 | `review_knowledge_item(kind, key, action, note)` | Decides an `appraisal` or a `topic`: `approve`, `publish`, `send_back` (a note required) or `retire`; the server holds the rules (a topic waits for its sources). | `InvalidPractice`, the online errors |
+| `index_reviewed_knowledge()` | Makes what review let through findable by Mira, as the web's desk does after it loads and after each decision: counts what waits (`knowledge_index_pending`), embeds a batch (`portal-embed`, `knowledge_index`), up to five rounds while each helps; returns how many are left (more than none: the embedding model is down). | `InvalidPractice`, the online errors (`forbidden` for anyone not staff) |
 | `edit_post(post_id, body)` | Changes the words of the member's own post; the server screens and decides again, as for a new post. | `InvalidPost`, `Rejected` (`not_editable`) |
 | `appeal(kind, id, note)` | Asks a person to look again at the member's refused, removed, hidden or expired `post`, `note` or `request`, with an optional line (at most 280). | `InvalidPost`, `Rejected` (`not_appealable`) |
 | `live_watch(topic, id)` | A live watch on `space` or `note_thread` (by id) or `member` (no id), ready to run: `LiveWatch::run(on_event)` connects, reports `Live`, `Changed` and finally `Ended`, and blocks until it ends, so each adapter runs it on its own thread. | `InvalidPost` (topic or id), `SignedOut`, `Offline` |
@@ -163,6 +165,12 @@ Every app and both adapters hold one `Core` per product per device.
 | `share_record_item(id, shared)` | Lets Mira read an item, or takes that back. | `InvalidCheckin` |
 | `remove_record_item(id)` | Removes an item, here at once and on the server with the next sync. | `InvalidCheckin` |
 | `member_name()` | The name on the account (`portal_members.display_name`), for the provider notes; `None` when there is none. | the online errors |
+| `shared_with_mira_count()` | How many journal pages and record items Mira may read, as this device knows them. | `Store` |
+| `stop_sharing_everything()` | Stops Mira reading every page and item at once; how many there were. Lands here at once; each page is withdrawn from her index with the next sync. | `InvalidCheckin` (another product) |
+| `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
+| `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
+| `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column (a table the server lacks is empty), and the device-only memories. | `InvalidCheckin`, the online errors |
+| `delete_account()` | Erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -337,10 +345,10 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   was removed reads as unpaired; the server sets it to null when the sign
   goes.
 - **FG5** (`guide::suggest_link`, both bindings: `guide_suggest_link`):
-  while a move is written, an exercise whose title it names (four letters
-  or more, accents folded), else a pause it names ("breathe",
-  "ground", "soften", in English or French). Habits come first on the
-  web and are not suggested here yet.
+  while a move is written, a habit whose name it names (three letters or
+  more), else an exercise whose title it names (four or more), accents
+  folded, else a pause it names ("breathe", "ground", "soften", in
+  English or French), as the web.
 - **Sync:** lines and section switches are queued by revision, like
   check-ins, and sent as upserts with the line's link and pair. A refusal
   is kept. The pull takes every live line, with its link and pair, and
@@ -410,6 +418,23 @@ name, an optional note (the web's `detail.note`) and date. Its switch is
 for Mira only; the provider notes list every item, by kind, because they
 are the member's own document. Removing is final. Pages and items use
 `InvalidCheckin` for their refusals, as the day's other entries do.
+
+## Your data
+
+`account.rs` is the web's "Your data" on You. The count is what this
+device knows Mira may read. Stopping all sharing clears every page's
+consent and every item's switch here at once; each page then goes out
+with its `embed` flag, so the push withdraws it from Mira's index. A page
+shared on another device since the last sync comes back with that sync
+and is counted again, so the member sees it.
+
+Consent to services outside Canada is online only, read and written on
+`portal_members`, and the app never guesses it: unread, the switch
+waits. The copy follows the web's `EXPORT_PLAN` table by table, filtering
+each by its owner column(s) rather than trusting row-level security (read
+policies also return other members' published posts). It syncs first, so
+what was saved here is in it, and adds the memories kept on this device
+only. Erasing is the server's; the device forgets only after it worked.
 
 ## Gentle checks
 
