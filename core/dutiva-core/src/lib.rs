@@ -21,8 +21,12 @@ pub mod days;
 pub mod guide;
 #[cfg(all(feature = "habits", feature = "sync"))]
 pub mod habits;
+#[cfg(feature = "journal")]
+pub mod journal;
 #[cfg(feature = "store")]
 pub mod ledger;
+#[cfg(feature = "journal")]
+pub mod record;
 #[cfg(feature = "store")]
 pub mod store;
 

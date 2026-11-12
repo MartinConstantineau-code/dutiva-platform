@@ -163,6 +163,87 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Saves one journal entry (an upsert by id), then asks the server to
+    /// index it for Mira or withdraw it when `embed` says so; a deleted
+    /// entry is withdrawn, then dropped.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn push_journal_entry(
+        &self,
+        access_token: &str,
+        entry: &crate::journal::JournalPush,
+    ) -> Result<()> {
+        let _ = (access_token, entry);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's journal entries.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn fetch_journal(&self, access_token: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Saves one record item (an upsert by id); a removed one is dropped.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn push_record_item(&self, access_token: &str, item: &crate::record::RecordPush) -> Result<()> {
+        let _ = (access_token, item);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The member's record.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn fetch_record(&self, access_token: &str) -> Result<Vec<crate::record::ServerRecordItem>> {
+        let _ = access_token;
+        Err(crate::CoreError::Offline)
+    }
+
+    /// The week's Sunday letter, if the server keeps one.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn fetch_letter(
+        &self,
+        access_token: &str,
+        week_key: &str,
+    ) -> Result<Option<crate::journal::ServerLetter>> {
+        let _ = (access_token, week_key);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Mira writes the week's letter (`mira-chat`, `kind: letter`); her
+    /// words, guarded by the server. Nothing is stored by this call.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn write_letter(&self, access_token: &str, lang: &str) -> Result<String> {
+        let _ = (access_token, lang);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Keeps the week's letter (one per member and week).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "journal")]
+    fn save_letter(&self, access_token: &str, letter: &crate::journal::ServerLetter) -> Result<()> {
+        let _ = (access_token, letter);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Saves the day's mode only (`None` clears it), as the web's
     /// `setDayMode` does: the day's words are untouched.
     ///
@@ -407,7 +488,12 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
+    #[cfg(any(
+        feature = "community",
+        feature = "mira",
+        feature = "guide",
+        feature = "journal"
+    ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);
         Err(crate::CoreError::Offline)

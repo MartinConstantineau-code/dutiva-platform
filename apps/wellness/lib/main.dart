@@ -48,11 +48,13 @@ Future<void> main() async {
   String? language;
   String? lock;
   String? background;
+  String? letter;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
     background = await store.getString(backgroundKey);
+    letter = await store.getString(letterKey);
   } on Object catch (e) {
     debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
   }
@@ -61,6 +63,7 @@ Future<void> main() async {
     language: language,
     lock: lock == 'on',
     background: background == 'on',
+    letter: letter == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   try {

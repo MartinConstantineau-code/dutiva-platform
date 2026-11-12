@@ -1,8 +1,10 @@
-// You: the member's own corner, as on the web: what Mira knows, theme and
-// language, the account.
+// You: the member's own corner, as on the web: what Mira knows, the field
+// guide, Your record, the library, preferences (the Sunday letter among
+// them), the account.
 
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -10,6 +12,7 @@ import 'adaptive.dart';
 import 'guide_screen.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
+import 'record_screen.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
@@ -94,6 +97,19 @@ class YouScreen extends StatelessWidget {
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(
+                        key: const ValueKey('you-record'),
+                        minTileHeight: 72,
+                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                        leading: Icon(LucideIcons.clipboardList, color: t.accentStrong),
+                        title: Text(context.t(WellnessRecord.title)),
+                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                        onTap: () => openRecord(context, vault),
+                      ),
+                    ),
+                    const SizedBox(height: WellnessSpace.md),
+                    Card(
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
                         key: const ValueKey('you-library'),
                         minTileHeight: 72,
                         contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
@@ -107,6 +123,7 @@ class YouScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: WellnessSpace.xl),
                     PreferenceControls(prefs: prefs),
+                    if (!vault.preview) LetterSwitch(prefs: prefs),
                     if (!vault.preview) LockSwitch(prefs: prefs),
                     if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
                     if (!vault.preview) ...[

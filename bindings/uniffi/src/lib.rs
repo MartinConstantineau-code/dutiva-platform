@@ -864,6 +864,60 @@ pub struct DayCard {
     pub note: Option<String>,
     pub day_mode: Option<String>,
     pub kept: Vec<String>,
+    /// The journal entries written that day, newest first.
+    pub entries: Vec<JournalEntry>,
+}
+
+/// One journal entry.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct JournalEntry {
+    pub id: String,
+    pub body: String,
+    pub shared_with_mira: bool,
+    pub created_at: String,
+    pub pending_sync: bool,
+}
+
+fn journal_entry(e: dutiva_core::days::JournalEntry) -> JournalEntry {
+    JournalEntry {
+        id: e.id,
+        body: e.body,
+        shared_with_mira: e.shared_with_mira,
+        created_at: e.created_at,
+        pending_sync: e.pending_sync,
+    }
+}
+
+/// This week's Sunday letter.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Letter {
+    /// `2026-W45`.
+    pub week_key: String,
+    pub body: String,
+    pub lang: String,
+}
+
+/// One item on Your record.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RecordItem {
+    pub id: String,
+    /// `condition`, `medication`, `provider`, `treatment` or `event`.
+    pub kind: String,
+    pub title: String,
+    pub note: Option<String>,
+    pub occurred_on: Option<String>,
+    pub mira_shared: bool,
+    pub created_at: String,
+    pub pending_sync: bool,
+}
+
+/// One item of Your record, as the provider notes list it.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct RecordLine {
+    pub kind: String,
+    pub title: String,
+    pub occurred_on: Option<String>,
+    pub note: Option<String>,
 }
 
 /// One earlier version of the field guide.
@@ -893,6 +947,8 @@ pub struct ProviderNote {
     pub guide_lines: Vec<String>,
     pub notes: Vec<NoteLine>,
     pub habits: Vec<HabitKeep>,
+    /// Everything on Your record, by kind.
+    pub record: Vec<RecordLine>,
 }
 
 /// One text in both languages.
@@ -2102,14 +2158,21 @@ impl DutivaCore {
         })
     }
 
-    /// The days before `today` with a check-in or a habit kept, newest first.
+    /// "Your days": earlier days with a check-in, a habit kept or a journal
+    /// entry, and today for its entries; newest first. `offset_minutes` is
+    /// the member's offset east of UTC.
     ///
     /// # Errors
-    /// `InvalidCheckin` for a malformed day.
-    pub fn your_days(&self, today: String, count: u32) -> Result<Vec<DayCard>> {
+    /// `InvalidCheckin` for a malformed day or offset.
+    pub fn your_days(
+        &self,
+        today: String,
+        count: u32,
+        offset_minutes: i32,
+    ) -> Result<Vec<DayCard>> {
         Ok(self
             .0
-            .your_days(&today, count)?
+            .your_days(&today, count, offset_minutes)?
             .into_iter()
             .map(|d| DayCard {
                 day: d.day,
@@ -2118,8 +2181,134 @@ impl DutivaCore {
                 note: d.note,
                 day_mode: d.day_mode,
                 kept: d.kept,
+                entries: d.entries.into_iter().map(journal_entry).collect(),
             })
             .collect())
+    }
+
+    /// The journal, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn journal_entries(&self) -> Result<Vec<JournalEntry>> {
+        Ok(self
+            .0
+            .journal_entries()?
+            .into_iter()
+            .map(journal_entry)
+            .collect())
+    }
+
+    /// Writes a private journal entry; its id.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an empty or long entry.
+    pub fn add_journal_entry(&self, body: String) -> Result<String> {
+        Ok(self.0.add_journal_entry(&body)?)
+    }
+
+    /// Replaces an entry's words.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for empty or long words, or an entry that is gone.
+    pub fn edit_journal_entry(&self, id: String, body: String) -> Result<()> {
+        Ok(self.0.edit_journal_entry(&id, &body)?)
+    }
+
+    /// Lets Mira read an entry, or takes that back.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an entry that is gone.
+    pub fn share_journal_entry(&self, id: String, shared: bool) -> Result<()> {
+        Ok(self.0.share_journal_entry(&id, shared)?)
+    }
+
+    /// Deletes an entry.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an entry that is gone.
+    pub fn delete_journal_entry(&self, id: String) -> Result<()> {
+        Ok(self.0.delete_journal_entry(&id)?)
+    }
+
+    /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for a malformed day or an unknown language.
+    pub fn sunday_letter(
+        &self,
+        today: String,
+        lang: String,
+        write: bool,
+    ) -> Result<Option<Letter>> {
+        Ok(self.0.sunday_letter(&today, &lang, write)?.map(|l| Letter {
+            week_key: l.week_key,
+            body: l.body,
+            lang: l.lang,
+        }))
+    }
+
+    /// Your record, newest first.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn record_items(&self) -> Result<Vec<RecordItem>> {
+        Ok(self
+            .0
+            .record_items()?
+            .into_iter()
+            .map(|i| RecordItem {
+                id: i.id,
+                kind: i.kind,
+                title: i.title,
+                note: i.note,
+                occurred_on: i.occurred_on,
+                mira_shared: i.mira_shared,
+                created_at: i.created_at,
+                pending_sync: i.pending_sync,
+            })
+            .collect())
+    }
+
+    /// Adds an item to Your record; its id.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an unknown kind, an empty or long name, a long
+    /// note or a malformed date.
+    pub fn add_record_item(
+        &self,
+        kind: String,
+        title: String,
+        note: Option<String>,
+        occurred_on: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .add_record_item(&kind, &title, note.as_deref(), occurred_on.as_deref())?)
+    }
+
+    /// Lets Mira read a record item, or takes that back.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an item that is gone.
+    pub fn share_record_item(&self, id: String, shared: bool) -> Result<()> {
+        Ok(self.0.share_record_item(&id, shared)?)
+    }
+
+    /// Removes a record item.
+    ///
+    /// # Errors
+    /// `InvalidCheckin` for an item that is gone.
+    pub fn remove_record_item(&self, id: String) -> Result<()> {
+        Ok(self.0.remove_record_item(&id)?)
+    }
+
+    /// The name on the member's account, if they gave one.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn member_name(&self) -> Result<Option<String>> {
+        Ok(self.0.member_name()?)
     }
 
     /// The member's habits, each ticked or not on `day`.
@@ -2236,6 +2425,16 @@ impl DutivaCore {
                 .habits
                 .into_iter()
                 .map(|(name, days)| HabitKeep { name, days })
+                .collect(),
+            record: n
+                .record
+                .into_iter()
+                .map(|l| RecordLine {
+                    kind: l.kind,
+                    title: l.title,
+                    occurred_on: l.occurred_on,
+                    note: l.note,
+                })
                 .collect(),
         })
     }

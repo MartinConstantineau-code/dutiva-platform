@@ -19,6 +19,7 @@ part 'src/wellness/guide.dart';
 part 'src/wellness/memories.dart';
 part 'src/wellness/mira.dart';
 part 'src/wellness/practice.dart';
+part 'src/wellness/record.dart';
 part 'src/wellness/today.dart';
 part 'src/wellness/vocabulary.dart';
 

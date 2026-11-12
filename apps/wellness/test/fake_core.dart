@@ -408,7 +408,117 @@ class FakeCore implements CorePort {
   @override
   Future<Glance> glance(String today) async => glanceView;
   @override
-  Future<List<DayCard>> yourDays(String today, int count) async => dayCards.take(count).toList();
+  Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes) async {
+    final byDay = {for (final d in dayCards) d.day: d};
+    for (final (day, e) in journal.reversed) {
+      final c = byDay[day];
+      byDay[day] = DayCard(
+        day: day,
+        mood: c?.mood,
+        energy: c?.energy,
+        note: c?.note,
+        dayMode: c?.dayMode,
+        kept: c?.kept ?? const [],
+        entries: [e, ...?c?.entries],
+      );
+    }
+    final days = byDay.keys.where((d) => d.compareTo(today) <= 0).toList()
+      ..sort((a, b) => b.compareTo(a));
+    return [for (final d in days.take(count)) byDay[d]!];
+  }
+
+  /// The journal (day, entry), oldest first; new entries land on [entryDay].
+  final List<(String, JournalEntry)> journal = [];
+  String entryDay = '2026-11-10';
+
+  JournalEntry _entry(String id, String body, bool shared) => JournalEntry(
+    id: id,
+    body: body,
+    sharedWithMira: shared,
+    createdAt: '${entryDay}T12:00:00Z',
+    pendingSync: false,
+  );
+
+  void _replace(String id, JournalEntry Function(JournalEntry) f) {
+    final i = journal.indexWhere((p) => p.$2.id == id);
+    journal[i] = (journal[i].$1, f(journal[i].$2));
+  }
+
+  @override
+  Future<String> addJournalEntry(String body) async {
+    final id = 'j${journal.length}';
+    journal.add((entryDay, _entry(id, body.trim(), false)));
+    return id;
+  }
+
+  @override
+  Future<void> editJournalEntry(String id, String body) async =>
+      _replace(id, (e) => _entry(id, body.trim(), e.sharedWithMira));
+  @override
+  Future<void> shareJournalEntry(String id, bool shared) async =>
+      _replace(id, (e) => _entry(id, e.body, shared));
+  @override
+  Future<void> deleteJournalEntry(String id) async => journal.removeWhere((p) => p.$2.id == id);
+
+  /// This week's letter, and what the app asked for (day, lang, write).
+  Letter? letter;
+  final List<(String, String, bool)> letterAsks = [];
+  @override
+  Future<Letter?> sundayLetter(String today, String lang, {required bool write}) async {
+    letterAsks.add((today, lang, write));
+    return letter;
+  }
+
+  /// Your record, newest first; the account's name.
+  final List<RecordItem> record = [];
+  String? name;
+
+  @override
+  Future<List<RecordItem>> recordItems() async => List.of(record);
+  @override
+  Future<String> addRecordItem(
+    String kind,
+    String title, {
+    String? note,
+    String? occurredOn,
+  }) async {
+    final id = 'r${record.length}';
+    record.insert(
+      0,
+      RecordItem(
+        id: id,
+        kind: kind,
+        title: title.trim(),
+        note: note,
+        occurredOn: occurredOn,
+        miraShared: false,
+        createdAt: '2026-11-10T12:00:00Z',
+        pendingSync: false,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> shareRecordItem(String id, bool shared) async {
+    final i = record.indexWhere((r) => r.id == id);
+    final r = record[i];
+    record[i] = RecordItem(
+      id: r.id,
+      kind: r.kind,
+      title: r.title,
+      note: r.note,
+      occurredOn: r.occurredOn,
+      miraShared: shared,
+      createdAt: r.createdAt,
+      pendingSync: true,
+    );
+  }
+
+  @override
+  Future<void> removeRecordItem(String id) async => record.removeWhere((r) => r.id == id);
+  @override
+  Future<String?> memberName() async => name;
 
   /// Habits by id (name, small version), and the days each was ticked.
   final Map<String, (String, String?)> habitRows = {};
@@ -450,6 +560,7 @@ class FakeCore implements CorePort {
     guideLines: [],
     notes: [],
     habits: [],
+    record: [],
   );
 
   @override

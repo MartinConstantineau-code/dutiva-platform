@@ -188,6 +188,28 @@ field guide's lines and section switches, then pulls the guide
   (`on_conflict=user_id,section`) with `mira_shared_at`.
 - **Pull:** every live line and every switch, in two reads.
 
+## Habits, the journal and Your record
+
+After the guide, a Wellness sync sends and pulls, in order
+([Core](Core.md#habits-and-your-days),
+[Core](Core.md#the-journal-the-letter-and-your-record)):
+
+- **Habits, then ticks:** an upsert by id on `portal_habits` (removing
+  sends `archived_at`); a tick is an insert on `portal_habit_logs`, a
+  tick taken back a delete. Pull: the live habits and the last 14 days of
+  ticks.
+- **Journal pages:** an upsert by id on `portal_journal_entries` with the
+  words and `shared_with_mira_at`; when the sharing changed (or a shared
+  page was edited) the push then calls `portal-embed` to index or revoke
+  it. A delete revokes, then deletes the row. Pull: every page.
+- **Record items:** an upsert by id on `portal_health_items` (the note as
+  `detail.note`); a removal deletes the row. Pull: every item.
+
+Each is queued by revision; a refusal is kept on the device, and what the
+device still holds is never overwritten by the pull. The Sunday letter is
+not queued: it is read, and on a Sunday written, online
+(`portal_mira_letters`), and kept on the device once seen.
+
 Mira's conversation, the exercises and paths, and the community are not
 part of the sync: they are online only, held by the server
 ([Core](Core.md#mira), [Practices](Core.md#practices),
@@ -196,7 +218,7 @@ part of the sync: they are online only, held by the server
 ## Not built yet
 
 - **Generic replication.** The sync covers the cash ledger, memories,
-  and Wellness's check-ins and field guide.
+  and Wellness's check-ins, field guide, habits, journal and record.
   ADR-0001 plans a row-level change log with tombstones and
   last-writer-wins per field for member-owned rows, porting Wellness's
   `deviceSync.ts`.

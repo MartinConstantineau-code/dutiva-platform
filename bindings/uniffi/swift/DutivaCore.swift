@@ -503,6 +503,22 @@ fileprivate struct FfiConverterUInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
+    typealias FfiType = Int32
+    typealias SwiftType = Int32
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Int32 {
+        return try lift(readInt(&buf))
+    }
+
+    public static func write(_ value: Int32, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterBool : FfiConverter {
     typealias FfiType = Int8
     typealias SwiftType = Bool
@@ -623,6 +639,23 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func addHabit(name: String) throws  -> String
     
     /**
+     * Writes a private journal entry; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an empty or long entry.
+     */
+    func addJournalEntry(body: String) throws  -> String
+    
+    /**
+     * Adds an item to Your record; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown kind, an empty or long name, a long
+     * note or a malformed date.
+     */
+    func addRecordItem(kind: String, title: String, note: String?, occurredOn: String?) throws  -> String
+    
+    /**
      * "Still true?" — yes.
      *
      * # Errors
@@ -736,6 +769,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func declineMiraProposal(messageId: String, index: UInt32) throws 
     
     /**
+     * Deletes an entry.
+     *
+     * # Errors
+     * `InvalidCheckin` for an entry that is gone.
+     */
+    func deleteJournalEntry(id: String) throws 
+    
+    /**
      * Deletes a conversation and its messages.
      *
      * # Errors
@@ -766,6 +807,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidGuide`.
      */
     func editGuideLine(id: String, body: String, kind: String) throws 
+    
+    /**
+     * Replaces an entry's words.
+     *
+     * # Errors
+     * `InvalidCheckin` for empty or long words, or an entry that is gone.
+     */
+    func editJournalEntry(id: String, body: String) throws 
     
     /**
      * Changes a memory's words and kind.
@@ -856,6 +905,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hideBots() throws  -> Bool
     
     /**
+     * The journal, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func journalEntries() throws  -> [JournalEntry]
+    
+    /**
      * Starts an exercise Mira suggested, on the member's yes.
      *
      * # Errors
@@ -943,6 +1000,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPost`, `SignedOut`, `Offline`.
      */
     func liveWatch(topic: String, id: String?, listener: LiveListener) throws 
+    
+    /**
+     * The name on the member's account, if they gave one.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func memberName() throws  -> String?
     
     /**
      * Live memories, newest first, drafts included.
@@ -1124,6 +1189,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func recordCash(accountId: String, kind: CashMove, amount: String, note: String?) throws  -> String
     
     /**
+     * Your record, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func recordItems() throws  -> [RecordItem]
+    
+    /**
      * Writes a memory the member typed or carried in; returns its id.
      *
      * # Errors
@@ -1146,6 +1219,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidCheckin` for a habit that is gone.
      */
     func removeHabit(id: String) throws 
+    
+    /**
+     * Removes a record item.
+     *
+     * # Errors
+     * `InvalidCheckin` for an item that is gone.
+     */
+    func removeRecordItem(id: String) throws 
     
     /**
      * Gives a conversation the member's own title; empty resets it.
@@ -1341,6 +1422,22 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setSpaceJoined(spaceId: String, joined: Bool) throws 
     
     /**
+     * Lets Mira read an entry, or takes that back.
+     *
+     * # Errors
+     * `InvalidCheckin` for an entry that is gone.
+     */
+    func shareJournalEntry(id: String, shared: Bool) throws 
+    
+    /**
+     * Lets Mira read a record item, or takes that back.
+     *
+     * # Errors
+     * `InvalidCheckin` for an item that is gone.
+     */
+    func shareRecordItem(id: String, shared: Bool) throws 
+    
+    /**
      * Shares a check-in's note to the public square; the server decides it.
      *
      * # Errors
@@ -1387,6 +1484,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPractice`, the online errors.
      */
     func startPath(pathId: String) throws  -> String
+    
+    /**
+     * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or an unknown language.
+     */
+    func sundayLetter(today: String, lang: String, write: Bool) throws  -> Letter?
     
     /**
      * Sends queued entries in order, then refreshes the device's copy.
@@ -1437,12 +1542,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func verifyCode(email: String, code: String) throws 
     
     /**
-     * The days before `today` with a check-in or a habit kept, newest first.
+     * "Your days": earlier days with a check-in, a habit kept or a journal
+     * entry, and today for its entries; newest first. `offset_minutes` is
+     * the member's offset east of UTC.
      *
      * # Errors
-     * `InvalidCheckin` for a malformed day.
+     * `InvalidCheckin` for a malformed day or offset.
      */
-    func yourDays(today: String, count: UInt32) throws  -> [DayCard]
+    func yourDays(today: String, count: UInt32, offsetMinutes: Int32) throws  -> [DayCard]
     
 }
 /**
@@ -1617,6 +1724,42 @@ open func addHabit(name: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_add_habit(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(name),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Writes a private journal entry; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an empty or long entry.
+     */
+open func addJournalEntry(body: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_add_journal_entry(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds an item to Your record; its id.
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown kind, an empty or long name, a long
+     * note or a malformed date.
+     */
+open func addRecordItem(kind: String, title: String, note: String?, occurredOn: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_add_record_item(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(title),
+        FfiConverterOptionString.lower(note),
+        FfiConverterOptionString.lower(occurredOn),uniffiCallStatus
     )
 })
 }
@@ -1839,6 +1982,21 @@ open func declineMiraProposal(messageId: String, index: UInt32)throws   {try rus
 }
     
     /**
+     * Deletes an entry.
+     *
+     * # Errors
+     * `InvalidCheckin` for an entry that is gone.
+     */
+open func deleteJournalEntry(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_delete_journal_entry(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes a conversation and its messages.
      *
      * # Errors
@@ -1896,6 +2054,22 @@ open func editGuideLine(id: String, body: String, kind: String)throws   {try rus
         FfiConverterString.lower(id),
         FfiConverterString.lower(body),
         FfiConverterString.lower(kind),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Replaces an entry's words.
+     *
+     * # Errors
+     * `InvalidCheckin` for empty or long words, or an entry that is gone.
+     */
+open func editJournalEntry(id: String, body: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(body),uniffiCallStatus
     )
 }
 }
@@ -2069,6 +2243,21 @@ open func hideBots()throws  -> Bool  {
     return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The journal, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func journalEntries()throws  -> [JournalEntry]  {
+    return try  FfiConverterSequenceTypeJournalEntry.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -2251,6 +2440,21 @@ open func liveWatch(topic: String, id: String?, listener: LiveListener)throws   
         FfiConverterTypeLiveListener_lower(listener),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * The name on the member's account, if they gave one.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func memberName()throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_member_name(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -2618,6 +2822,21 @@ open func recordCash(accountId: String, kind: CashMove, amount: String, note: St
 }
     
     /**
+     * Your record, newest first.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func recordItems()throws  -> [RecordItem]  {
+    return try  FfiConverterSequenceTypeRecordItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_record_items(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Writes a memory the member typed or carried in; returns its id.
      *
      * # Errors
@@ -2657,6 +2876,21 @@ open func removeGuideLine(id: String)throws   {try rustCallWithError(FfiConverte
 open func removeHabit(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Removes a record item.
+     *
+     * # Errors
+     * `InvalidCheckin` for an item that is gone.
+     */
+open func removeRecordItem(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
     )
@@ -3060,6 +3294,38 @@ open func setSpaceJoined(spaceId: String, joined: Bool)throws   {try rustCallWit
 }
     
     /**
+     * Lets Mira read an entry, or takes that back.
+     *
+     * # Errors
+     * `InvalidCheckin` for an entry that is gone.
+     */
+open func shareJournalEntry(id: String, shared: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(shared),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Lets Mira read a record item, or takes that back.
+     *
+     * # Errors
+     * `InvalidCheckin` for an item that is gone.
+     */
+open func shareRecordItem(id: String, shared: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_share_record_item(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterBool.lower(shared),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Shares a check-in's note to the public square; the server decides it.
      *
      * # Errors
@@ -3148,6 +3414,24 @@ open func startPath(pathId: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(pathId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or an unknown language.
+     */
+open func sundayLetter(today: String, lang: String, write: Bool)throws  -> Letter?  {
+    return try  FfiConverterOptionTypeLetter.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_sunday_letter(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(today),
+        FfiConverterString.lower(lang),
+        FfiConverterBool.lower(write),uniffiCallStatus
     )
 })
 }
@@ -3248,18 +3532,21 @@ open func verifyCode(email: String, code: String)throws   {try rustCallWithError
 }
     
     /**
-     * The days before `today` with a check-in or a habit kept, newest first.
+     * "Your days": earlier days with a check-in, a habit kept or a journal
+     * entry, and today for its entries; newest first. `offset_minutes` is
+     * the member's offset east of UTC.
      *
      * # Errors
-     * `InvalidCheckin` for a malformed day.
+     * `InvalidCheckin` for a malformed day or offset.
      */
-open func yourDays(today: String, count: UInt32)throws  -> [DayCard]  {
+open func yourDays(today: String, count: UInt32, offsetMinutes: Int32)throws  -> [DayCard]  {
     return try  FfiConverterSequenceTypeDayCard.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(today),
-        FfiConverterUInt32.lower(count),uniffiCallStatus
+        FfiConverterUInt32.lower(count),
+        FfiConverterInt32.lower(offsetMinutes),uniffiCallStatus
     )
 })
 }
@@ -4589,16 +4876,24 @@ public struct DayCard: Equatable, Hashable {
     public var note: String?
     public var dayMode: String?
     public var kept: [String]
+    /**
+     * The journal entries written that day, newest first.
+     */
+    public var entries: [JournalEntry]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(day: String, mood: UInt8?, energy: UInt8?, note: String?, dayMode: String?, kept: [String]) {
+    public init(day: String, mood: UInt8?, energy: UInt8?, note: String?, dayMode: String?, kept: [String], 
+        /**
+         * The journal entries written that day, newest first.
+         */entries: [JournalEntry]) {
         self.day = day
         self.mood = mood
         self.energy = energy
         self.note = note
         self.dayMode = dayMode
         self.kept = kept
+        self.entries = entries
     }
 
     
@@ -4622,7 +4917,8 @@ public struct FfiConverterTypeDayCard: FfiConverterRustBuffer {
                 energy: FfiConverterOptionUInt8.read(from: &buf), 
                 note: FfiConverterOptionString.read(from: &buf), 
                 dayMode: FfiConverterOptionString.read(from: &buf), 
-                kept: FfiConverterSequenceString.read(from: &buf)
+                kept: FfiConverterSequenceString.read(from: &buf), 
+                entries: FfiConverterSequenceTypeJournalEntry.read(from: &buf)
         )
     }
 
@@ -4633,6 +4929,7 @@ public struct FfiConverterTypeDayCard: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.note, into: &buf)
         FfiConverterOptionString.write(value.dayMode, into: &buf)
         FfiConverterSequenceString.write(value.kept, into: &buf)
+        FfiConverterSequenceTypeJournalEntry.write(value.entries, into: &buf)
     }
 }
 
@@ -5711,6 +6008,75 @@ public func FfiConverterTypeHabitKeep_lower(_ value: HabitKeep) -> RustBuffer {
 
 
 /**
+ * One journal entry.
+ */
+public struct JournalEntry: Equatable, Hashable {
+    public var id: String
+    public var body: String
+    public var sharedWithMira: Bool
+    public var createdAt: String
+    public var pendingSync: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, body: String, sharedWithMira: Bool, createdAt: String, pendingSync: Bool) {
+        self.id = id
+        self.body = body
+        self.sharedWithMira = sharedWithMira
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension JournalEntry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeJournalEntry: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> JournalEntry {
+        return
+            try JournalEntry(
+                id: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                sharedWithMira: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: JournalEntry, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterBool.write(value.sharedWithMira, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeJournalEntry_lift(_ buf: RustBuffer) throws -> JournalEntry {
+    return try FfiConverterTypeJournalEntry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeJournalEntry_lower(_ value: JournalEntry) -> RustBuffer {
+    return FfiConverterTypeJournalEntry.lower(value)
+}
+
+
+/**
  * A source a Knowledge Centre topic is written from.
  */
 public struct KnowledgeSource: Equatable, Hashable {
@@ -5917,6 +6283,73 @@ public func FfiConverterTypeKnowledgeTopic_lift(_ buf: RustBuffer) throws -> Kno
 #endif
 public func FfiConverterTypeKnowledgeTopic_lower(_ value: KnowledgeTopic) -> RustBuffer {
     return FfiConverterTypeKnowledgeTopic.lower(value)
+}
+
+
+/**
+ * This week's Sunday letter.
+ */
+public struct Letter: Equatable, Hashable {
+    /**
+     * `2026-W45`.
+     */
+    public var weekKey: String
+    public var body: String
+    public var lang: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `2026-W45`.
+         */weekKey: String, body: String, lang: String) {
+        self.weekKey = weekKey
+        self.body = body
+        self.lang = lang
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Letter: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLetter: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Letter {
+        return
+            try Letter(
+                weekKey: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                lang: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Letter, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.weekKey, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterString.write(value.lang, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLetter_lift(_ buf: RustBuffer) throws -> Letter {
+    return try FfiConverterTypeLetter.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLetter_lower(_ value: Letter) -> RustBuffer {
+    return FfiConverterTypeLetter.lower(value)
 }
 
 
@@ -7532,10 +7965,17 @@ public struct ProviderNote: Equatable, Hashable {
     public var guideLines: [String]
     public var notes: [NoteLine]
     public var habits: [HabitKeep]
+    /**
+     * Everything on Your record, by kind.
+     */
+    public var record: [RecordLine]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(days: UInt32, checkins: UInt32, moodAvgTenths: UInt32?, energyAvgTenths: UInt32?, guideLines: [String], notes: [NoteLine], habits: [HabitKeep]) {
+    public init(days: UInt32, checkins: UInt32, moodAvgTenths: UInt32?, energyAvgTenths: UInt32?, guideLines: [String], notes: [NoteLine], habits: [HabitKeep], 
+        /**
+         * Everything on Your record, by kind.
+         */record: [RecordLine]) {
         self.days = days
         self.checkins = checkins
         self.moodAvgTenths = moodAvgTenths
@@ -7543,6 +7983,7 @@ public struct ProviderNote: Equatable, Hashable {
         self.guideLines = guideLines
         self.notes = notes
         self.habits = habits
+        self.record = record
     }
 
     
@@ -7567,7 +8008,8 @@ public struct FfiConverterTypeProviderNote: FfiConverterRustBuffer {
                 energyAvgTenths: FfiConverterOptionUInt32.read(from: &buf), 
                 guideLines: FfiConverterSequenceString.read(from: &buf), 
                 notes: FfiConverterSequenceTypeNoteLine.read(from: &buf), 
-                habits: FfiConverterSequenceTypeHabitKeep.read(from: &buf)
+                habits: FfiConverterSequenceTypeHabitKeep.read(from: &buf), 
+                record: FfiConverterSequenceTypeRecordLine.read(from: &buf)
         )
     }
 
@@ -7579,6 +8021,7 @@ public struct FfiConverterTypeProviderNote: FfiConverterRustBuffer {
         FfiConverterSequenceString.write(value.guideLines, into: &buf)
         FfiConverterSequenceTypeNoteLine.write(value.notes, into: &buf)
         FfiConverterSequenceTypeHabitKeep.write(value.habits, into: &buf)
+        FfiConverterSequenceTypeRecordLine.write(value.record, into: &buf)
     }
 }
 
@@ -7595,6 +8038,158 @@ public func FfiConverterTypeProviderNote_lift(_ buf: RustBuffer) throws -> Provi
 #endif
 public func FfiConverterTypeProviderNote_lower(_ value: ProviderNote) -> RustBuffer {
     return FfiConverterTypeProviderNote.lower(value)
+}
+
+
+/**
+ * One item on Your record.
+ */
+public struct RecordItem: Equatable, Hashable {
+    public var id: String
+    /**
+     * `condition`, `medication`, `provider`, `treatment` or `event`.
+     */
+    public var kind: String
+    public var title: String
+    public var note: String?
+    public var occurredOn: String?
+    public var miraShared: Bool
+    public var createdAt: String
+    public var pendingSync: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * `condition`, `medication`, `provider`, `treatment` or `event`.
+         */kind: String, title: String, note: String?, occurredOn: String?, miraShared: Bool, createdAt: String, pendingSync: Bool) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.note = note
+        self.occurredOn = occurredOn
+        self.miraShared = miraShared
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RecordItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRecordItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RecordItem {
+        return
+            try RecordItem(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf), 
+                occurredOn: FfiConverterOptionString.read(from: &buf), 
+                miraShared: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RecordItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+        FfiConverterOptionString.write(value.occurredOn, into: &buf)
+        FfiConverterBool.write(value.miraShared, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRecordItem_lift(_ buf: RustBuffer) throws -> RecordItem {
+    return try FfiConverterTypeRecordItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRecordItem_lower(_ value: RecordItem) -> RustBuffer {
+    return FfiConverterTypeRecordItem.lower(value)
+}
+
+
+/**
+ * One item of Your record, as the provider notes list it.
+ */
+public struct RecordLine: Equatable, Hashable {
+    public var kind: String
+    public var title: String
+    public var occurredOn: String?
+    public var note: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, title: String, occurredOn: String?, note: String?) {
+        self.kind = kind
+        self.title = title
+        self.occurredOn = occurredOn
+        self.note = note
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension RecordLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeRecordLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> RecordLine {
+        return
+            try RecordLine(
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                occurredOn: FfiConverterOptionString.read(from: &buf), 
+                note: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: RecordLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.occurredOn, into: &buf)
+        FfiConverterOptionString.write(value.note, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRecordLine_lift(_ buf: RustBuffer) throws -> RecordLine {
+    return try FfiConverterTypeRecordLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeRecordLine_lower(_ value: RecordLine) -> RustBuffer {
+    return FfiConverterTypeRecordLine.lower(value)
 }
 
 
@@ -8707,6 +9302,30 @@ fileprivate struct FfiConverterOptionTypeCommunitySpace: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeLetter: FfiConverterRustBuffer {
+    typealias SwiftType = Letter?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLetter.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLetter.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeLinkCandidate: FfiConverterRustBuffer {
     typealias SwiftType = LinkCandidate?
 
@@ -9256,6 +9875,31 @@ fileprivate struct FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeJournalEntry: FfiConverterRustBuffer {
+    typealias SwiftType = [JournalEntry]
+
+    public static func write(_ value: [JournalEntry], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeJournalEntry.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [JournalEntry] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [JournalEntry]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeJournalEntry.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeKnowledgeSource: FfiConverterRustBuffer {
     typealias SwiftType = [KnowledgeSource]
 
@@ -9606,6 +10250,56 @@ fileprivate struct FfiConverterSequenceTypePathStep: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeRecordItem: FfiConverterRustBuffer {
+    typealias SwiftType = [RecordItem]
+
+    public static func write(_ value: [RecordItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRecordItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RecordItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RecordItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRecordItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeRecordLine: FfiConverterRustBuffer {
+    typealias SwiftType = [RecordLine]
+
+    public static func write(_ value: [RecordLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeRecordLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [RecordLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [RecordLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeRecordLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeReviewAppraisal: FfiConverterRustBuffer {
     typealias SwiftType = [ReviewAppraisal]
 
@@ -9786,6 +10480,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit() != 29020) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_journal_entry() != 60829) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item() != 971) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() != 39882) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -9828,6 +10528,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal() != 8255) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry() != 15680) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread() != 18816) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -9838,6 +10541,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() != 17147) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_journal_entry() != 51960) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_memory() != 53858) {
@@ -9873,6 +10579,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots() != 25278) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() != 8170) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise() != 47096) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -9904,6 +10613,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() != 41526) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() != 13514) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memories() != 41041) {
@@ -9972,6 +10684,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash() != 16464) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_record_items() != 23351) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() != 6151) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -9979,6 +10694,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit() != 3219) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item() != 34177) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_rename_mira_thread() != 10368) {
@@ -10053,6 +10771,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() != 65228) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_record_item() != 26770) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() != 32708) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -10069,6 +10793,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() != 62852) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() != 64998) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sync() != 40299) {
@@ -10089,7 +10816,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() != 62943) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() != 48834) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() != 33016) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {

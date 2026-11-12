@@ -195,10 +195,28 @@ The web's `/community`, in its words (`WellnessCommunity`):
   days), one line about showing up ("2 check-ins, 3 habits kept"), and
   the averages behind Details; this month's low-battery days when the
   member has day modes.
-- **Your days:** the days before today, newest first, with mood, energy,
-  the note and the habits kept; "Earlier days" adds fourteen.
-- Not native yet: the web's journal entries in Your days, and its Sunday
-  letter.
+- **Your days:** "Write a private page" opens a quiet composer ("Private
+  — nothing is shared unless you choose."); then the Sunday letter when
+  there is one; then the days, newest first: today for its pages, and
+  each earlier day with mood, energy, the note, the habits kept and the
+  pages written that day. "Earlier days" adds fourteen.
+- **A page** shows "Let Mira read this" (then "Shared with Mira"), Edit
+  and Delete; delete asks once, in the platform's dialog (the web asks
+  "Sure?" in place). A page's day is the member's own.
+- **The Sunday letter:** off until the member turns it on in You (a
+  setting on the device, as on the web). Then, the first time Today opens
+  on a Sunday, Mira writes a short reflection from what the member chose
+  to share; it stays through the week. A Sunday missed is not caught up.
+
+## Your record
+
+From You, as on the web: "Your record" with the web's explanation, a
+form (kind as chips, name, note, a date from the platform's picker,
+"Add to record"), then the items, newest first, each with its kind, note
+and date, an eye for "Let Mira read" / "Mira can read", and remove (a
+button, or a swipe). The app bar opens the provider notes. A guide line
+linked to an item opens Your record with the item marked, and FG7 offers
+"Open Your record".
 
 ## The library
 
@@ -271,11 +289,12 @@ from You:
 - **Earlier versions:** a version is kept when the member leaves the
   guide after changing it (and before the list opens); "Bring back"
   restores one and keeps the result as a new version.
-- **Notes for my provider** (app bar): the last 30 days in the member's
-  own words and counts, with the lines they ticked "In my provider notes"
-  (s9, s5, s8), to copy.
-- Not native yet: record items in the provider notes (Your record is not
-  native), links to a record item, and markers (off on the web too).
+- **Notes for my provider** (app bar, and Your record's): the name on the
+  account when there is one, the last 30 days in the member's own words
+  and counts, the lines they ticked "In my provider notes" (s9, s5, s8),
+  and Your record by kind, to copy. Journal pages never go in.
+- **Record items in links:** a line can link to an item on Your record.
+- Not native yet: markers (off on the web too).
 
 ## Icon and launch screen
 
@@ -311,7 +330,7 @@ unapplied draft does not hold them back.
 
 ## Tests
 
-`flutter test` in `apps/wellness`: 72 tests over a fake `CorePort`
+`flutter test` in `apps/wellness`: 77 tests over a fake `CorePort`
 (`test/fake_core.dart`).
 
 - Sign-in: invite-only refusals, a bad email, a wrong code, all in clay;

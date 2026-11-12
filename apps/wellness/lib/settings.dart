@@ -19,6 +19,7 @@ const themeKey = 'wellness.theme';
 const languageKey = 'wellness.language';
 const lockKey = 'wellness.lock';
 const backgroundKey = 'wellness.background_sync';
+const letterKey = 'wellness.letter';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -28,6 +29,7 @@ class Prefs extends ChangeNotifier {
     this.language,
     this.lock = false,
     this.background = false,
+    this.letter = false,
     required this.write,
   });
 
@@ -37,10 +39,12 @@ class Prefs extends ChangeNotifier {
     String? language,
     bool lock = false,
     bool background = false,
+    bool letter = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     background: background,
+    letter: letter,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -72,6 +76,16 @@ class Prefs extends ChangeNotifier {
   /// The system syncs about once an hour while the app is closed (Android).
   bool background;
 
+  /// Mira's Sunday letter, kept on this device as on the web (off until
+  /// the member turns it on).
+  bool letter;
+
+  Future<void> setLetter(bool on) async {
+    letter = on;
+    notifyListeners();
+    await write(letterKey, on ? 'on' : null);
+  }
+
   Future<void> setBackground(bool on) async {
     background = on;
     notifyListeners();
@@ -99,6 +113,10 @@ class PrefsScope extends InheritedNotifier<Prefs> {
 
   static Prefs of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PrefsScope>()!.notifier!;
+
+  /// The preferences, where the app provides them.
+  static Prefs? maybeOf(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<PrefsScope>()?.notifier;
 }
 
 /// The sign-in screen's settings button: theme and language before anyone
@@ -253,6 +271,28 @@ class _LockSwitchState extends State<LockSwitch> {
               },
             ),
           ),
+  );
+}
+
+/// Mira's Sunday letter, on or off (this device).
+class LetterSwitch extends StatelessWidget {
+  const LetterSwitch({super.key, required this.prefs});
+  final Prefs prefs;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: prefs,
+    builder: (context, _) => SwitchListTile.adaptive(
+      key: const ValueKey('letter-switch'),
+      contentPadding: EdgeInsets.zero,
+      title: Text(context.t(WellnessToday.letterSwitch)),
+      subtitle: Text(context.t(WellnessToday.letterSwitchHint)),
+      value: prefs.letter,
+      onChanged: (on) {
+        Feel.selection();
+        prefs.setLetter(on);
+      },
+    ),
   );
 }
 

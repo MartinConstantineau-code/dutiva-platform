@@ -355,7 +355,27 @@ pub struct ProviderNote {
     pub notes: Vec<(String, String)>,
     /// Each live habit with the days it was kept in the window.
     pub habits: Vec<(String, u32)>,
+    /// Everything on Your record, by kind (condition, medication,
+    /// provider, treatment, event), newest first within a kind; whatever
+    /// Mira may read (the notes are the member's own document).
+    pub record: Vec<RecordLine>,
 }
+
+/// One item of Your record, as the provider notes list it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecordLine {
+    /// `condition`, `medication`, `provider`, `treatment` or `event`.
+    pub kind: String,
+    /// Its name.
+    pub title: String,
+    /// `YYYY-MM-DD`, if given.
+    pub occurred_on: Option<String>,
+    /// The member's note, if any.
+    pub note: Option<String>,
+}
+
+/// The record's kinds, in the order the notes list them.
+const RECORD_ORDER: [&str; 5] = ["condition", "medication", "provider", "treatment", "event"];
 
 /// A check-in as the provider notes read it: day, mood, energy, note.
 type NoteRow = (String, Option<u8>, Option<u8>, Option<String>);
@@ -1050,8 +1070,8 @@ impl Core {
 
     /// What the provider notes hold for the `days` days ending `today`
     /// (1 to 365): check-ins and their averages, the member's notes
-    /// verbatim, each habit's days kept, and the guide lines they ticked.
-    /// Journal entries never go in (another consent).
+    /// verbatim, each habit's days kept, the guide lines they ticked, and
+    /// Your record. Journal entries never go in (another consent).
     ///
     /// # Errors
     /// [`CoreError::InvalidGuide`] for a malformed day or window; any store
@@ -1098,7 +1118,29 @@ impl Core {
                 .collect::<std::result::Result<_, _>>()?;
             guide_lines.extend(lines);
         }
+        let mut record: Vec<RecordLine> = db
+            .conn
+            .prepare(
+                "SELECT kind, title, occurred_on, note FROM record_items
+                 WHERE deleted = 0 ORDER BY created_at DESC, id",
+            )?
+            .query_map([], |r| {
+                Ok(RecordLine {
+                    kind: r.get(0)?,
+                    title: r.get(1)?,
+                    occurred_on: r.get(2)?,
+                    note: r.get(3)?,
+                })
+            })?
+            .collect::<std::result::Result<_, _>>()?;
         drop(db);
+        // Stable: newest first within each kind.
+        record.sort_by_key(|l| {
+            RECORD_ORDER
+                .iter()
+                .position(|k| *k == l.kind)
+                .unwrap_or(RECORD_ORDER.len())
+        });
         let tenths = |v: Vec<u8>| -> Option<u32> {
             if v.is_empty() {
                 return None;
@@ -1122,6 +1164,7 @@ impl Core {
                 })
                 .collect(),
             habits,
+            record,
         })
     }
 

@@ -106,6 +106,17 @@ import Testing
         #expect(try wellness.habits(day: "2026-11-11").first?.done == true)
         #expect(try wellness.glance(today: "2026-11-11").keeps == 1)
         #expect(try wellness.providerNote(today: "2026-11-11", days: 30).habits.first?.days == 1)
+        let page = try wellness.addJournalEntry(body: "  A page  ")
+        try wellness.shareJournalEntry(id: page, shared: true)
+        let day = try wellness.yourDays(today: "2099-01-01", count: 7, offsetMinutes: -300)
+        #expect(day.first?.entries.first?.body == "A page")
+        #expect(day.first?.entries.first?.sharedWithMira == true)
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.addJournalEntry(body: " ") }
+        _ = try wellness.addRecordItem(kind: "medication", title: "Sertraline", note: nil, occurredOn: "2026-10-01")
+        #expect(try wellness.recordItems().first?.miraShared == false)
+        #expect(try wellness.providerNote(today: "2026-11-11", days: 30).record.first?.kind == "medication")
+        #expect(throws: DutivaError.InvalidCheckin) { try wellness.addRecordItem(kind: "diagnosis", title: "A", note: nil, occurredOn: nil) }
+        #expect(try wellness.sundayLetter(today: "2026-11-08", lang: "en", write: true) == nil)
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }

@@ -79,6 +79,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
 
   @protected
+  Letter dco_decode_box_autoadd_letter(dynamic raw);
+
+  @protected
   LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw);
 
   @protected
@@ -169,10 +172,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  JournalEntry dco_decode_journal_entry(dynamic raw);
+
+  @protected
   KnowledgeSource dco_decode_knowledge_source(dynamic raw);
 
   @protected
   KnowledgeTopic dco_decode_knowledge_topic(dynamic raw);
+
+  @protected
+  Letter dco_decode_letter(dynamic raw);
 
   @protected
   LibraryRead dco_decode_library_read(dynamic raw);
@@ -238,6 +247,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
 
   @protected
+  List<JournalEntry> dco_decode_list_journal_entry(dynamic raw);
+
+  @protected
   List<KnowledgeSource> dco_decode_list_knowledge_source(dynamic raw);
 
   @protected
@@ -290,6 +302,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List dco_decode_list_prim_u_8_strict(dynamic raw);
+
+  @protected
+  List<RecordItem> dco_decode_list_record_item(dynamic raw);
+
+  @protected
+  List<RecordLine> dco_decode_list_record_line(dynamic raw);
 
   @protected
   List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
@@ -367,6 +385,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
 
   @protected
+  Letter? dco_decode_opt_box_autoadd_letter(dynamic raw);
+
+  @protected
   LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
 
   @protected
@@ -389,6 +410,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProviderNote dco_decode_provider_note(dynamic raw);
+
+  @protected
+  RecordItem dco_decode_record_item(dynamic raw);
+
+  @protected
+  RecordLine dco_decode_record_line(dynamic raw);
 
   @protected
   ReviewAppraisal dco_decode_review_appraisal(dynamic raw);
@@ -476,6 +503,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace sse_decode_box_autoadd_community_space(
     SseDeserializer deserializer,
   );
+
+  @protected
+  Letter sse_decode_box_autoadd_letter(SseDeserializer deserializer);
 
   @protected
   LinkCandidate sse_decode_box_autoadd_link_candidate(
@@ -572,10 +602,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  JournalEntry sse_decode_journal_entry(SseDeserializer deserializer);
+
+  @protected
   KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer);
 
   @protected
   KnowledgeTopic sse_decode_knowledge_topic(SseDeserializer deserializer);
+
+  @protected
+  Letter sse_decode_letter(SseDeserializer deserializer);
 
   @protected
   LibraryRead sse_decode_library_read(SseDeserializer deserializer);
@@ -653,6 +689,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
 
   @protected
+  List<JournalEntry> sse_decode_list_journal_entry(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   List<KnowledgeSource> sse_decode_list_knowledge_source(
     SseDeserializer deserializer,
   );
@@ -719,6 +760,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer);
+
+  @protected
+  List<RecordItem> sse_decode_list_record_item(SseDeserializer deserializer);
+
+  @protected
+  List<RecordLine> sse_decode_list_record_line(SseDeserializer deserializer);
 
   @protected
   List<ReviewAppraisal> sse_decode_list_review_appraisal(
@@ -808,6 +855,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  Letter? sse_decode_opt_box_autoadd_letter(SseDeserializer deserializer);
+
+  @protected
   LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(
     SseDeserializer deserializer,
   );
@@ -832,6 +882,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   ProviderNote sse_decode_provider_note(SseDeserializer deserializer);
+
+  @protected
+  RecordItem sse_decode_record_item(SseDeserializer deserializer);
+
+  @protected
+  RecordLine sse_decode_record_line(SseDeserializer deserializer);
 
   @protected
   ReviewAppraisal sse_decode_review_appraisal(SseDeserializer deserializer);
@@ -928,6 +984,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     CommunitySpace self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_box_autoadd_letter(Letter self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_link_candidate(
@@ -1041,6 +1100,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_journal_entry(JournalEntry self, SseSerializer serializer);
+
+  @protected
   void sse_encode_knowledge_source(
     KnowledgeSource self,
     SseSerializer serializer,
@@ -1051,6 +1113,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
     KnowledgeTopic self,
     SseSerializer serializer,
   );
+
+  @protected
+  void sse_encode_letter(Letter self, SseSerializer serializer);
 
   @protected
   void sse_encode_library_read(LibraryRead self, SseSerializer serializer);
@@ -1149,6 +1214,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_list_journal_entry(
+    List<JournalEntry> self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_list_knowledge_source(
     List<KnowledgeSource> self,
     SseSerializer serializer,
@@ -1241,6 +1312,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_list_prim_u_8_strict(
     Uint8List self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record_item(
+    List<RecordItem> self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_list_record_line(
+    List<RecordLine> self,
     SseSerializer serializer,
   );
 
@@ -1350,6 +1433,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_opt_box_autoadd_letter(
+    Letter? self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_opt_box_autoadd_link_candidate(
     LinkCandidate? self,
     SseSerializer serializer,
@@ -1378,6 +1467,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_provider_note(ProviderNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_item(RecordItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_record_line(RecordLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_review_appraisal(

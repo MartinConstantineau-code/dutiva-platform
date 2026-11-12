@@ -328,6 +328,11 @@ impl Core {
         if !self.has_ledger() {
             self.sync_habits(&mut session)?;
         }
+        #[cfg(feature = "journal")]
+        if !self.has_ledger() {
+            self.sync_journal(&mut session)?;
+            self.sync_record(&mut session)?;
+        }
 
         #[cfg(feature = "memory")]
         self.push_memories(&mut session)?;
@@ -514,6 +519,19 @@ mod tests {
         habits: Mutex<std::collections::BTreeMap<String, crate::habits::HabitPush>>,
         #[cfg(feature = "habits")]
         habit_ticks: Mutex<std::collections::BTreeSet<(String, String)>>,
+        /// The server's journal and record, by id; the letters by week;
+        /// what `portal-embed` was asked (action, id); the letter Mira
+        /// writes next.
+        #[cfg(feature = "journal")]
+        journal: Mutex<std::collections::BTreeMap<String, crate::journal::JournalPush>>,
+        #[cfg(feature = "journal")]
+        record: Mutex<std::collections::BTreeMap<String, crate::record::RecordPush>>,
+        #[cfg(feature = "journal")]
+        letters: Mutex<Vec<crate::journal::ServerLetter>>,
+        #[cfg(feature = "journal")]
+        embeds: Mutex<Vec<(String, String)>>,
+        #[cfg(feature = "journal")]
+        letter_text: Mutex<String>,
         /// The member's rows in any table (id, table, fields), for exercise
         /// runs and path enrolments.
         #[cfg(feature = "practice")]
@@ -699,7 +717,106 @@ mod tests {
             Ok(())
         }
 
-        #[cfg(feature = "guide")]
+        #[cfg(feature = "journal")]
+        fn push_journal_entry(&self, _: &str, e: &crate::journal::JournalPush) -> Result<()> {
+            let mut rows = self.0.journal.lock().unwrap();
+            if e.deleted {
+                self.0
+                    .embeds
+                    .lock()
+                    .unwrap()
+                    .push(("revoke".into(), e.id.clone()));
+                rows.remove(&e.id);
+                return Ok(());
+            }
+            rows.insert(e.id.clone(), e.clone());
+            if e.embed {
+                let action = if e.shared_at.is_some() {
+                    "index"
+                } else {
+                    "revoke"
+                };
+                self.0
+                    .embeds
+                    .lock()
+                    .unwrap()
+                    .push((action.into(), e.id.clone()));
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "journal")]
+        fn fetch_journal(&self, _: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
+            Ok(self
+                .0
+                .journal
+                .lock()
+                .unwrap()
+                .values()
+                .map(|e| crate::journal::ServerJournalEntry {
+                    id: e.id.clone(),
+                    body: e.body.clone(),
+                    shared_with_mira_at: e.shared_at.clone(),
+                    created_at: e.created_at.clone(),
+                    updated_at: e.updated_at.clone(),
+                })
+                .collect())
+        }
+
+        #[cfg(feature = "journal")]
+        fn push_record_item(&self, _: &str, i: &crate::record::RecordPush) -> Result<()> {
+            let mut rows = self.0.record.lock().unwrap();
+            if i.deleted {
+                rows.remove(&i.id);
+            } else {
+                rows.insert(i.id.clone(), i.clone());
+            }
+            Ok(())
+        }
+
+        #[cfg(feature = "journal")]
+        fn fetch_record(&self, _: &str) -> Result<Vec<crate::record::ServerRecordItem>> {
+            Ok(self
+                .0
+                .record
+                .lock()
+                .unwrap()
+                .values()
+                .map(|i| crate::record::ServerRecordItem {
+                    id: i.id.clone(),
+                    kind: i.kind.clone(),
+                    title: i.title.clone(),
+                    detail: i.note.as_ref().map(|n| serde_json::json!({ "note": n })),
+                    occurred_on: i.occurred_on.clone(),
+                    mira_shared: i.mira_shared,
+                    created_at: i.created_at.clone(),
+                })
+                .collect())
+        }
+
+        #[cfg(feature = "journal")]
+        fn fetch_letter(&self, _: &str, key: &str) -> Result<Option<crate::journal::ServerLetter>> {
+            Ok(self
+                .0
+                .letters
+                .lock()
+                .unwrap()
+                .iter()
+                .find(|l| l.week_key == key)
+                .cloned())
+        }
+
+        #[cfg(feature = "journal")]
+        fn write_letter(&self, _: &str, _: &str) -> Result<String> {
+            Ok(self.0.letter_text.lock().unwrap().clone())
+        }
+
+        #[cfg(feature = "journal")]
+        fn save_letter(&self, _: &str, l: &crate::journal::ServerLetter) -> Result<()> {
+            self.0.letters.lock().unwrap().push(l.clone());
+            Ok(())
+        }
+
         #[cfg(feature = "habits")]
         fn push_habit(&self, _: &str, h: &crate::habits::HabitPush) -> Result<()> {
             self.0
@@ -2396,7 +2513,7 @@ mod tests {
         );
         assert_eq!(g.habit_keeps, vec![("A short walk".to_owned(), 2)]);
         assert_eq!((g.low_days, g.low_kept), (1, 1));
-        let days = phone.your_days("2026-11-11", 7).unwrap();
+        let days = phone.your_days("2026-11-11", 7, 0).unwrap();
         assert_eq!(
             days.iter().map(|d| d.day.as_str()).collect::<Vec<_>>(),
             ["2026-11-09", "2026-11-08"]
@@ -2405,6 +2522,187 @@ mod tests {
         assert_eq!(days[1].kept, ["A short walk"]);
         assert!(phone.glance("2026-02-30").is_err());
         assert!(phone.glance("2026-11-20").unwrap().empty);
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn a_journal_entry_stays_private_until_shared_and_a_delete_is_final() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let page = phone.add_journal_entry("  A long week.  ").unwrap();
+        let e = &phone.journal_entries().unwrap()[0];
+        assert_eq!(
+            (e.body.as_str(), e.shared_with_mira, e.pending_sync),
+            ("A long week.", false, true)
+        );
+        phone.sync().unwrap();
+        // Written private: nothing asked of portal-embed.
+        assert_eq!(fake.embeds.lock().unwrap().clone(), Vec::new());
+        assert!(!phone.journal_entries().unwrap()[0].pending_sync);
+        phone.share_journal_entry(&page, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert!(laptop.journal_entries().unwrap()[0].shared_with_mira);
+        // A shared entry edited is indexed again; unshared, withdrawn.
+        laptop
+            .edit_journal_entry(&page, "A long week, and a good Sunday.")
+            .unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        phone.share_journal_entry(&page, false).unwrap();
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            [
+                ("index".to_owned(), page.clone()),
+                ("index".to_owned(), page.clone()),
+                ("revoke".to_owned(), page.clone()),
+            ]
+        );
+        assert_eq!(
+            phone.journal_entries().unwrap()[0].body,
+            "A long week, and a good Sunday."
+        );
+        phone.delete_journal_entry(&page).unwrap();
+        assert_eq!(phone.journal_entries().unwrap(), Vec::new());
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        assert_eq!(laptop.journal_entries().unwrap(), Vec::new());
+        assert!(fake.journal.lock().unwrap().is_empty());
+        assert!(matches!(
+            phone.add_journal_entry("   "),
+            Err(CoreError::InvalidCheckin)
+        ));
+        assert!(matches!(
+            phone.edit_journal_entry(&page, "Again"),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn your_days_carry_the_journal_on_the_members_own_day() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let now = time::OffsetDateTime::now_utc();
+        let today = now.date().to_string();
+        phone
+            .save_checkin(&today, Some(4), None, Some("Here"))
+            .unwrap();
+        phone.add_journal_entry("A page").unwrap();
+        let days = phone.your_days(&today, 7, 0).unwrap();
+        // Today shows for its entry; its check-in has its own card.
+        assert_eq!(days[0].day, today);
+        assert_eq!((days[0].mood, days[0].note.as_deref()), (None, None));
+        assert_eq!(days[0].entries[0].body, "A page");
+        // Fourteen hours east, the entry may fall on tomorrow: never shown
+        // ahead of today.
+        let ahead = phone.your_days(&today, 7, 14 * 60).unwrap();
+        assert!(ahead.iter().all(|d| d.day <= today));
+        assert!(phone.your_days(&today, 7, 19 * 60).is_err());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn your_record_syncs_and_fills_the_provider_notes_by_kind() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        let dr = phone
+            .add_record_item("provider", " Dr. Tremblay ", Some("  "), None)
+            .unwrap();
+        phone
+            .add_record_item(
+                "medication",
+                "Sertraline 50 mg",
+                Some("Mornings"),
+                Some("2026-10-01"),
+            )
+            .unwrap();
+        let items = phone.record_items().unwrap();
+        assert_eq!(items.len(), 2);
+        let tremblay = items.iter().find(|i| i.id == dr).unwrap();
+        assert_eq!(
+            (
+                tremblay.title.as_str(),
+                tremblay.note.as_deref(),
+                tremblay.mira_shared
+            ),
+            ("Dr. Tremblay", None, false)
+        );
+        phone.share_record_item(&dr, true).unwrap();
+        phone.sync().unwrap();
+        laptop.sync().unwrap();
+        let seen = laptop.record_items().unwrap();
+        assert!(seen.iter().find(|i| i.id == dr).unwrap().mira_shared);
+        let n = laptop.provider_note("2026-11-11", 30).unwrap();
+        assert_eq!(
+            n.record
+                .iter()
+                .map(|l| (l.kind.as_str(), l.title.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                ("medication", "Sertraline 50 mg"),
+                ("provider", "Dr. Tremblay")
+            ]
+        );
+        assert_eq!(n.record[0].occurred_on.as_deref(), Some("2026-10-01"));
+        laptop.remove_record_item(&dr).unwrap();
+        laptop.sync().unwrap();
+        phone.sync().unwrap();
+        assert_eq!(phone.record_items().unwrap().len(), 1);
+        for (kind, title, date) in [
+            ("diagnosis", "A", None),
+            ("event", " ", None),
+            ("event", "A", Some("2026-02-30")),
+        ] {
+            assert!(matches!(
+                phone.add_record_item(kind, title, None, date),
+                Err(CoreError::InvalidCheckin)
+            ));
+        }
+        // The fake server has no members' names.
+        assert!(phone.member_name().is_err());
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn the_sunday_letter_is_written_once_on_a_sunday_and_kept_for_the_week() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let laptop = wellness_device(&fake);
+        *fake.letter_text.lock().unwrap() = "  A quiet week.  ".into();
+        // Not a Sunday: nothing written.
+        assert_eq!(phone.sunday_letter("2026-11-11", "en", true).unwrap(), None);
+        // Turned off: nothing written, even on a Sunday.
+        assert_eq!(
+            phone.sunday_letter("2026-11-08", "en", false).unwrap(),
+            None
+        );
+        let l = phone
+            .sunday_letter("2026-11-08", "en", true)
+            .unwrap()
+            .unwrap();
+        assert_eq!(
+            (l.week_key.as_str(), l.body.as_str()),
+            ("2026-W45", "A quiet week.")
+        );
+        // Through the week, on every device, without writing again.
+        *fake.letter_text.lock().unwrap() = "Another".into();
+        assert_eq!(
+            laptop
+                .sunday_letter("2026-11-12", "fr", true)
+                .unwrap()
+                .unwrap()
+                .body,
+            "A quiet week."
+        );
+        assert_eq!(fake.letters.lock().unwrap().len(), 1);
+        // Mira had nothing: no letter.
+        *fake.letter_text.lock().unwrap() = "  ".into();
+        assert_eq!(phone.sunday_letter("2026-11-15", "en", true).unwrap(), None);
+        assert!(phone.sunday_letter("2026-11-15", "de", true).is_err());
     }
 
     #[cfg(all(feature = "mira", feature = "photo"))]

@@ -14,6 +14,7 @@ final files = {
   'guide': msgPairsIn(File('lib/src/wellness/guide.dart').readAsStringSync()),
   'practice': msgPairsIn(File('lib/src/wellness/practice.dart').readAsStringSync()),
   'community': msgPairsIn(File('lib/src/wellness/community.dart').readAsStringSync()),
+  'record': msgPairsIn(File('lib/src/wellness/record.dart').readAsStringSync()),
 };
 
 /// The standing notices name what the product is not ("not ...
@@ -31,18 +32,28 @@ final notices = {
 /// The copy rule is for what members read.
 final staffOnly = {WellnessReview.intro.en, WellnessReview.evidence.en};
 
+/// Your record names the member's own facts, in the web's words: a
+/// treatment they receive is theirs to file. The copy rule is for how the
+/// product speaks about the member, not the kinds of fact they keep.
+final recordFacts = {
+  WellnessRecord.intro.en,
+  WellnessRecord.kinds['treatment']!.en,
+  WellnessProviderNote.kinds['treatment']!.en,
+};
+
 void main() {
   test('the catalogue keeps every ported entry', () {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
-    expect(files['today'], hasLength(64)); // portal.ts, the check-in on Today
+    expect(files['today'], hasLength(79)); // portal.ts, the check-in on Today
     expect(files['mira'], hasLength(43)); // portal.ts, Mira's conversation
-    expect(files['guide'], hasLength(140)); // guide.ts (starters included) and footer_care
+    expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],
       hasLength(153),
     ); // portal.ts: arrival, pauses, exercises, paths, library, knowledge
     expect(files['community'], hasLength(145)); // community.ts
+    expect(files['record'], hasLength(20)); // portal.ts, Your record
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {
@@ -94,7 +105,7 @@ void main() {
 
   test('no string uses a word the copy rule bans, in either language', () {
     for (final (en, fr) in files.values.expand((p) => p)) {
-      if (notices.contains(en) || staffOnly.contains(en)) continue;
+      if (notices.contains(en) || staffOnly.contains(en) || recordFacts.contains(en)) continue;
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);
     }

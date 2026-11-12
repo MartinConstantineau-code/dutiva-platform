@@ -27,7 +27,9 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
-| `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (the days before today with a check-in or a habit kept), from the device. |
+| `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
+| `journal.rs` | `journal` (with `habits`, `mira`) | Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migration 8. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
+| `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced, listed whole in the provider notes. |
 
 ## The `Core` API
 
@@ -79,7 +81,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `affirm_guide_line(id)` | "Still true?": yes. | `InvalidGuide` |
 | `remove_guide_line(id)` | Archives the line (never a hard delete). | `InvalidGuide` |
 | `set_guide_line_provider(id, include)` | Puts an s9, s5 or s8 line in the provider notes, or takes it out. Synced with the line. | `InvalidGuide` |
-| `provider_note(today, days)` | What the provider notes hold for the window (1 to 365 days): check-ins and averages, the member's notes verbatim, each habit's days kept, the guide lines ticked (s9, s5, s8). The app writes the document. | `InvalidGuide` |
+| `provider_note(today, days)` | What the provider notes hold for the window (1 to 365 days): check-ins and averages, the member's notes verbatim, each habit's days kept, the guide lines ticked (s9, s5, s8), and everything on Your record by kind. The app writes the document. | `InvalidGuide` |
 | `save_guide_version()` | Keeps the device's live lines as a version on the server (`portal_guide_versions`), as the web does once per editing session. | the online errors |
 | `guide_versions()` | The earlier versions, newest first (50 at most), with their line counts. | the online errors |
 | `restore_guide_version(id)` | Brings a version back: its lines return and the others archive, on the device's queue; the result is kept as a new version (`restore`). | `InvalidGuide`, the online errors |
@@ -149,7 +151,18 @@ Every app and both adapters hold one `Core` per product per device.
 | `set_habit_small_version(id, text)` | Its low-battery version (200 at most); empty clears it. | `InvalidCheckin` |
 | `remove_habit(id)` | Archives it; its past days stay. | `InvalidCheckin` |
 | `glance(today)` | The seven days ending `today`: the week's moods, check-ins and habits kept, averages in tenths, this month's low-battery days and how many had something kept. | `InvalidCheckin` |
-| `your_days(today, count)` | The days before `today` with a check-in or a habit kept, newest first. | `InvalidCheckin` |
+| `your_days(today, count, offset_minutes)` | "Your days", newest first: earlier days with a check-in, a habit kept or a journal entry, and today for its entries (today's check-in and habits have their own cards). An entry's day is the member's own, `offset_minutes` east of UTC (at most 18 hours). | `InvalidCheckin` |
+| `journal_entries()` | The journal, newest first. | `Store` |
+| `add_journal_entry(body)` | Writes a private page (trimmed, never empty, 20,000 characters at most); its id. | `InvalidCheckin` |
+| `edit_journal_entry(id, body)` | Replaces its words; a shared page is indexed again. | `InvalidCheckin` |
+| `share_journal_entry(id, shared)` | Lets Mira read a page, or takes that back (`shared_with_mira_at`); the next push asks `portal-embed` to index or withdraw it. | `InvalidCheckin` |
+| `delete_journal_entry(id)` | Deletes a page: gone here at once, withdrawn and dropped on the server with the next sync. | `InvalidCheckin` |
+| `sunday_letter(today, lang, write)` | This week's letter (the ISO week of the last Sunday): the one kept, or on a Sunday with `write`, one Mira writes now. `None` when there is none, and quietly when the server cannot be reached. | `InvalidCheckin` (a malformed day, an unknown language) |
+| `record_items()` | Your record, newest first. | `Store` |
+| `add_record_item(kind, title, note, occurred_on)` | Adds a fact (`condition`, `medication`, `provider`, `treatment`, `event`): a name of 300 characters at most, a note of 2,000, a date; Mira cannot read it until the member says so. | `InvalidCheckin` |
+| `share_record_item(id, shared)` | Lets Mira read an item, or takes that back. | `InvalidCheckin` |
+| `remove_record_item(id)` | Removes an item, here at once and on the server with the next sync. | `InvalidCheckin` |
+| `member_name()` | The name on the account (`portal_members.display_name`), for the provider notes; `None` when there is none. | the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -319,7 +332,7 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **Links:** a line may point at one thing, a pause, an exercise, a
   path, a read, a habit or a record item: both a kind and a reference,
   or neither (half a link from the server reads as none). The app opens
-  what it can show; habits and record items are the web's for now.
+  each one: a record item opens Your record at it.
 - **Sign pairs:** in s5 a move may answer one sign. A pair to a sign that
   was removed reads as unpaired; the server sets it to null when the sign
   goes.
@@ -327,7 +340,7 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
   while a move is written, an exercise whose title it names (four letters
   or more, accents folded), else a pause it names ("breathe",
   "ground", "soften", in English or French). Habits come first on the
-  web and are not native yet.
+  web and are not suggested here yet.
 - **Sync:** lines and section switches are queued by revision, like
   check-ins, and sent as upserts with the line's link and pair. A refusal
   is kept. The pull takes every live line, with its link and pair, and
@@ -373,6 +386,31 @@ refusals, as the day's other entries do.
 only what was done; averages are tenths (34 is 3.4) and are shown behind
 Details, never as a score. The low-battery line needs day modes.
 
+## The journal, the letter and Your record
+
+`journal.rs` keeps the member's private pages as the web's "Your days"
+has them (`portal_journal_entries`). A page is private until the member
+lets Mira read it; that consent is a time, cleared to take it back.
+Sharing, unsharing, editing a shared page and deleting set the page's
+`embed` flag, and its next push asks `portal-embed` to index or withdraw
+it (best effort, as the web; the function checks the consent again).
+Delete is final, as on the web. A sync sends what is queued, then pulls
+every page; what the device still holds stays. "Your days" places a page
+on the member's own day, from its time and the offset the app passes.
+
+The Sunday letter (`portal_mira_letters`) is one per ISO week of the last
+Sunday (`journal::letter_week_key`). With the letter on (a preference on
+the device, as on the web), the first time the app opens on a Sunday Mira
+writes it on the server (`mira-chat`, `kind: letter`) and the core keeps
+it; the week after shows it on every device. A Sunday missed is not
+caught up, and any failure is quiet.
+
+`record.rs` keeps Your record (`portal_health_items`): five kinds, a
+name, an optional note (the web's `detail.note`) and date. Its switch is
+for Mira only; the provider notes list every item, by kind, because they
+are the member's own document. Removing is final. Pages and items use
+`InvalidCheckin` for their refusals, as the day's other entries do.
+
 ## Gentle checks
 
 `guide::gentle_checks(body, kind)` (both bindings: `guide_gentle_checks`)
@@ -384,7 +422,8 @@ They are offers: each can be dismissed, none blocks saving.
   kinder wording, the web's list in its order. The original is kept
   unless the member takes the rewrite.
 - **FG7:** a diagnosis or a medicine named, which belongs in the
-  member's record with its own sharing switch.
+  member's record with its own sharing switch. The app offers to open
+  Your record.
 - **FG3:** a move that needs a good day to start (an hour, a workout,
   the whole house, two digits of minutes or kilometres). The app offers a
   low-battery version when the move is linked to a habit.

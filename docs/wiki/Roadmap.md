@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | Wellness: the journal in Your days (`journal.rs`, store migration 8: private pages, shared with Mira one by one and indexed through `portal-embed`), the Sunday letter, Your record on You (`record.rs`) with its switch for Mira, record items in the provider notes with the member's name, and guide links to a record item. 130 core tests, 77 Wellness app tests. |
 | 2026-11-11 | Wellness: habits on Today (`habits.rs`, store migration 6: small kindnesses ticked on the day, low-battery versions, offline-first), the glance and Your days (`days.rs`), Mira's photos (`mira_send_with_photos`, re-encoded on the device, sent with the turn only) and renaming, the guide's earlier versions and provider notes (migration 7), FG3 and habit links, and the Knowledge Centre's review desk for staff. 124 core tests, 72 Wellness app tests. |
 | 2026-11-11 | Builds and brands: cargokit's Windows runner now exits with the build tool's code, so a failed Rust build fails the Android build instead of packaging the last library (both apps); the debug APK carries the core again. Wellness and Invest have their own launcher icons (adaptive, with a themed variant, from each web app's favicon; `tool/brand_icons.py` for the bitmaps) and launch screens in both themes, Android and iOS. The field guide's links and sign pairs: store migration 5, `set_guide_line_link`, `pair_guide_line`, FG5 (`guide::suggest_link`); a linked line opens its pause, exercise, path or read. 116 core tests, Kotlin and Swift 13 each, 65 Wellness app tests. |
 | 2026-11-11 | Wellness on the Android emulator (release build, fake core), with what it showed fixed: stacked cards now keep a gap, Edit shows only where the core says a post can change (`editable`), Back on another tab returns to Today, the sent-request row and the topic title. Found and fixed: post queries never asked for `media_path`, so photos on posts could not show. Then the pieces not built yet: Today's pause tiles, "From the library" and the community pulse (`community_pulse`); Mira's conversations, edit and resend, and Helpful / Not helpful; Bot replies (`hide_bots`); the whole shelf; the guide's gentle checks (`guide::gentle_checks`). 113 core tests, Kotlin and Swift 13 each, 63 Wellness app tests. |
@@ -67,11 +68,6 @@ section records the measurements. This page says where each one stands.
 | Cold start and memory on real hardware | A real phone |
 
 ## Known gaps
-
-- **Wellness's journal and Your record are not native.** Your days
-  shows check-ins and habits but not the web's journal entries or Sunday
-  letter, and the provider notes leave out record items and the
-  member's name.
 
 - **Sync covers the cash ledger only.** The general row-level
   replication in ADR-0001 is not built ([Sync](Sync.md#not-built-yet)).

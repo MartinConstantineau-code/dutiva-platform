@@ -1,18 +1,22 @@
 // Today, further down (the web's GlanceCard and StreamSection): "Your
 // week, gently", the last seven days as weather (a soft pool of light for
 // each day with a check-in, deeper on brighter days) and one honest line
-// about showing up, with the averages behind Details; then "Your days",
-// the days before today, newest first. Only what was done is counted.
-// The numbers come from the core.
-//
-// Not native yet: the web's journal entries in Your days, and its Sunday
-// letter.
+// about showing up, with the averages behind Details; then "Your days":
+// a private page to write, the Sunday letter when the member has it on,
+// and the days, newest first, each with its check-in, the habits kept and
+// the pages written. A page is private until the member lets Mira read
+// it. Only what was done is counted. The numbers and the rules come from
+// the core.
 
+import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
+import 'settings.dart';
 import 'vault.dart';
 
 String _tenths(BuildContext context, int t) {
@@ -227,22 +231,70 @@ class _Stat extends StatelessWidget {
   }
 }
 
-/// "Your days": the days before today with a check-in or a habit kept.
-class YourDays extends StatelessWidget {
+/// "Your days": a private page to write, the Sunday letter, then today for
+/// its pages and each earlier day with a check-in, a habit kept or a page.
+class YourDays extends StatefulWidget {
   const YourDays({super.key, required this.vault});
   final Vault vault;
 
   @override
+  State<YourDays> createState() => _YourDaysState();
+}
+
+class _YourDaysState extends State<YourDays> {
+  final _page = TextEditingController();
+  bool _writing = false;
+  String? _lang;
+  bool? _letterOn;
+
+  @override
+  void initState() {
+    super.initState();
+    _page.addListener(() => setState(() {}));
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    // The letter, as the web: asked for when Today opens, again when the
+    // language or the switch changes.
+    final lang = context.isFrench ? 'fr' : 'en';
+    final on = PrefsScope.maybeOf(context)?.letter ?? false;
+    if (lang != _lang || on != _letterOn) {
+      _lang = lang;
+      _letterOn = on;
+      widget.vault.loadLetter(lang, on: on);
+    }
+  }
+
+  @override
+  void dispose() {
+    _page.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add() async {
+    final body = _page.text.trim();
+    if (body.isEmpty) return;
+    Feel.commit();
+    await widget.vault.addJournalEntry(body);
+    _page.clear();
+    if (mounted) setState(() => _writing = false);
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final vault = widget.vault;
     final t = WellnessTokens.of(context);
     final loc = MaterialLocalizations.of(context);
     final days = vault.days;
-    final yesterday = vault.now.subtract(const Duration(days: 1));
+    final now = vault.now;
+    final yesterday = now.subtract(const Duration(days: 1));
+    bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
     String label(String key) {
       final d = _day(key);
-      if (d.year == yesterday.year && d.month == yesterday.month && d.day == yesterday.day) {
-        return context.t(WellnessToday.daysYesterday);
-      }
+      if (same(d, now)) return context.t(WellnessCommon.today);
+      if (same(d, yesterday)) return context.t(WellnessToday.daysYesterday);
       return loc.formatFullDate(d);
     }
 
@@ -252,25 +304,41 @@ class YourDays extends StatelessWidget {
       children: [
         Text(context.t(WellnessToday.daysTitle), style: wellnessDisplay(size: 24, color: t.text)),
         const SizedBox(height: WellnessSpace.sm),
+        _composer(context),
+        if (vault.letter case final l?) ...[
+          const SizedBox(height: WellnessSpace.md),
+          _LetterCard(letter: l),
+        ],
+        const SizedBox(height: WellnessSpace.md),
         if (days.isEmpty)
           Text(context.t(WellnessToday.daysEmpty), style: TextStyle(color: t.text2))
         else
-          for (final d in days)
-            Card(
-              key: ValueKey('day-${d.day}'),
-              child: Padding(
-                padding: const EdgeInsets.all(WellnessSpace.lg),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      label(d.day),
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                    ),
-                    if (d.mood != null || d.energy != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                        child: Text(
+          for (final d in days) ...[
+            Padding(
+              padding: const EdgeInsets.only(top: WellnessSpace.md, bottom: WellnessSpace.xs),
+              child: Semantics(
+                header: true,
+                child: Text(
+                  label(d.day),
+                  key: ValueKey('day-label-${d.day}'),
+                  style: TextStyle(
+                    color: t.text3,
+                    fontSize: WellnessTypeScale.label,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ),
+            if (d.mood != null || d.energy != null || d.note != null || d.kept.isNotEmpty)
+              Card(
+                key: ValueKey('day-${d.day}'),
+                child: Padding(
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (d.mood != null || d.energy != null)
+                        Text(
                           [
                             if (d.mood case final m?)
                               '${context.t(WellnessToday.moodLabel)}: ${context.t(WellnessToday.moodWords[m - 1])}',
@@ -279,27 +347,29 @@ class YourDays extends StatelessWidget {
                           ].join(' · '),
                           style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
                         ),
-                      ),
-                    if (d.note case final n?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                        child: Text(n, style: TextStyle(color: t.text2, height: 1.55)),
-                      ),
-                    if (d.kept.isNotEmpty)
-                      Padding(
-                        padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                        child: Text(
-                          d.kept.join(' · '),
-                          style: TextStyle(
-                            color: t.accentStrong,
-                            fontSize: WellnessTypeScale.label,
+                      if (d.note case final n?)
+                        Padding(
+                          padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                          child: Text(n, style: TextStyle(color: t.text2, height: 1.55)),
+                        ),
+                      if (d.kept.isNotEmpty)
+                        Padding(
+                          padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                          child: Text(
+                            d.kept.join(' · '),
+                            style: TextStyle(
+                              color: t.accentStrong,
+                              fontSize: WellnessTypeScale.label,
+                            ),
                           ),
                         ),
-                      ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
-            ),
+            for (final e in d.entries)
+              _EntryCard(key: ValueKey('entry-${e.id}'), vault: vault, entry: e),
+          ],
         if (days.length >= vault.dayCount)
           TextButton(
             key: const ValueKey('earlier-days'),
@@ -307,6 +377,260 @@ class YourDays extends StatelessWidget {
             child: Text(context.t(WellnessToday.daysEarlier)),
           ),
       ],
+    );
+  }
+
+  /// A quiet invitation until the member wants a page that is not about
+  /// today (the web's EntryComposer).
+  Widget _composer(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    if (!_writing) {
+      return Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: WellnessSpace.md,
+        runSpacing: WellnessSpace.xs,
+        children: [
+          OutlinedButton.icon(
+            key: const ValueKey('entry-open'),
+            onPressed: widget.vault.preview ? null : () => setState(() => _writing = true),
+            icon: Icon(LucideIcons.penLine, size: 16, color: t.accentStrong),
+            label: Text(context.t(WellnessToday.entryOpen)),
+          ),
+          Text(
+            context.t(WellnessToday.entryOpenHint),
+            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.5),
+          ),
+        ],
+      );
+    }
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              key: const ValueKey('entry-field'),
+              controller: _page,
+              autofocus: true,
+              minLines: 2,
+              maxLines: 10,
+              maxLength: 20000,
+              buildCounter: (_, {required currentLength, required isFocused, required maxLength}) =>
+                  null,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: InputDecoration(hintText: context.t(WellnessToday.entryPlaceholder)),
+            ),
+            const SizedBox(height: WellnessSpace.sm),
+            Text(
+              context.t(WellnessToday.entryPrivateHint),
+              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+            ),
+            const SizedBox(height: WellnessSpace.sm),
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: WellnessSpace.sm,
+              children: [
+                TextButton(
+                  onPressed: () => setState(() {
+                    _page.clear();
+                    _writing = false;
+                  }),
+                  child: Text(context.t(WellnessCommon.cancel)),
+                ),
+                FilledButton(
+                  key: const ValueKey('entry-add'),
+                  onPressed: _page.text.trim().isEmpty ? null : _add,
+                  child: Text(context.t(WellnessToday.entryAdd)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The week's letter from Mira, with where it came from.
+class _LetterCard extends StatelessWidget {
+  const _LetterCard({required this.letter});
+  final Letter letter;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Card(
+      key: const ValueKey('letter'),
+      color: t.accentSoft.withValues(alpha: 0.45),
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                const SizedBox(width: WellnessSpace.xs),
+                Text(
+                  context.t(WellnessToday.letterTitle),
+                  style: TextStyle(
+                    color: t.accentStrong,
+                    fontSize: WellnessTypeScale.label,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: WellnessSpace.md),
+            Text(letter.body, style: TextStyle(color: t.text, height: 1.7)),
+            const SizedBox(height: WellnessSpace.md),
+            Text(
+              context.t(WellnessToday.letterNote),
+              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.5),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One private page: its words, and whether Mira may read it; edit and
+/// delete (asked once, in the platform's dialog).
+class _EntryCard extends StatefulWidget {
+  const _EntryCard({super.key, required this.vault, required this.entry});
+  final Vault vault;
+  final JournalEntry entry;
+
+  @override
+  State<_EntryCard> createState() => _EntryCardState();
+}
+
+class _EntryCardState extends State<_EntryCard> {
+  TextEditingController? _draft;
+
+  @override
+  void dispose() {
+    _draft?.dispose();
+    super.dispose();
+  }
+
+  Future<void> _delete() async {
+    final ok = await confirm(
+      context,
+      title: context.t(WellnessToday.entryDeleteTitle),
+      body: context.t(WellnessToday.entryDeleteBody),
+      confirmLabel: context.t(WellnessToday.entryDelete),
+      cancelLabel: context.t(WellnessCommon.cancel),
+      destructive: true,
+    );
+    if (!ok) return;
+    Feel.warning();
+    await widget.vault.deleteJournalEntry(widget.entry.id);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final e = widget.entry;
+    final draft = _draft;
+    final small = TextButton.styleFrom(
+      foregroundColor: t.text2,
+      textStyle: const TextStyle(fontSize: WellnessTypeScale.label, fontWeight: FontWeight.w500),
+      visualDensity: VisualDensity.compact,
+    );
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          WellnessSpace.lg,
+          WellnessSpace.lg,
+          WellnessSpace.lg,
+          WellnessSpace.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (draft == null)
+              Text(e.body, style: TextStyle(color: t.text, height: 1.6))
+            else ...[
+              TextField(
+                key: ValueKey('entry-edit-field-${e.id}'),
+                controller: draft,
+                autofocus: true,
+                minLines: 3,
+                maxLines: 12,
+                textCapitalization: TextCapitalization.sentences,
+              ),
+              Wrap(
+                spacing: WellnessSpace.sm,
+                children: [
+                  ListenableBuilder(
+                    listenable: draft,
+                    builder: (context, _) => TextButton(
+                      key: ValueKey('entry-update-${e.id}'),
+                      onPressed: draft.text.trim().isEmpty
+                          ? null
+                          : () async {
+                              Feel.commit();
+                              await widget.vault.editJournalEntry(e.id, draft.text.trim());
+                              if (mounted) setState(() => _draft = null);
+                            },
+                      child: Text(context.t(WellnessToday.update)),
+                    ),
+                  ),
+                  TextButton(
+                    onPressed: () => setState(() => _draft = null),
+                    child: Text(context.t(WellnessCommon.cancel)),
+                  ),
+                ],
+              ),
+            ],
+            const SizedBox(height: WellnessSpace.xs),
+            Wrap(
+              spacing: WellnessSpace.xs,
+              children: [
+                Semantics(
+                  toggled: e.sharedWithMira,
+                  child: TextButton.icon(
+                    key: ValueKey('entry-share-${e.id}'),
+                    style: small.copyWith(
+                      foregroundColor: WidgetStatePropertyAll(
+                        e.sharedWithMira ? t.accentStrong : t.text2,
+                      ),
+                    ),
+                    onPressed: () {
+                      Feel.selection();
+                      widget.vault.shareJournalEntry(e.id, !e.sharedWithMira);
+                    },
+                    icon: const Icon(LucideIcons.sparkles, size: 14),
+                    label: Text(
+                      context.t(
+                        e.sharedWithMira ? WellnessToday.entryShared : WellnessToday.entryShare,
+                      ),
+                    ),
+                  ),
+                ),
+                if (draft == null)
+                  TextButton.icon(
+                    key: ValueKey('entry-edit-${e.id}'),
+                    style: small,
+                    onPressed: () => setState(() => _draft = TextEditingController(text: e.body)),
+                    icon: const Icon(LucideIcons.pencil, size: 14),
+                    label: Text(context.t(WellnessToday.entryEdit)),
+                  ),
+                TextButton.icon(
+                  key: ValueKey('entry-delete-${e.id}'),
+                  style: small,
+                  onPressed: _delete,
+                  icon: const Icon(LucideIcons.trash2, size: 14),
+                  label: Text(context.t(WellnessToday.entryDelete)),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

@@ -322,6 +322,16 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_add_guide_line(uint64_t ptr
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_add_habit(uint64_t ptr, RustBuffer name, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_add_journal_entry(uint64_t ptr, RustBuffer body, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ADD_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ADD_RECORD_ITEM
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_add_record_item(uint64_t ptr, RustBuffer kind, RustBuffer title, RustBuffer note, RustBuffer occurred_on, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 void uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
@@ -392,6 +402,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_decline_memory(uint64_t ptr, Rust
 void uniffi_dutiva_uniffi_fn_method_dutivacore_decline_mira_proposal(uint64_t ptr, RustBuffer message_id, uint32_t index, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_delete_journal_entry(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 void uniffi_dutiva_uniffi_fn_method_dutivacore_delete_mira_thread(uint64_t ptr, RustBuffer thread_id, RustCallStatus *_Nonnull out_status
@@ -410,6 +425,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(uint64_t ptr, Ru
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 void uniffi_dutiva_uniffi_fn_method_dutivacore_edit_guide_line(uint64_t ptr, RustBuffer id, RustBuffer body, RustBuffer kind, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(uint64_t ptr, RustBuffer id, RustBuffer body, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_EDIT_MEMORY
@@ -467,6 +487,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_habits(uint64_t ptr, RustBu
 int8_t uniffi_dutiva_uniffi_fn_method_dutivacore_hide_bots(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNAL_ENTRIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNAL_ENTRIES
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(uint64_t ptr, RustBuffer message_id, uint32_t index, RustCallStatus *_Nonnull out_status
@@ -520,6 +545,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_library_reads(uint64_t ptr,
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LIVE_WATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_LIVE_WATCH
 void uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(uint64_t ptr, RustBuffer topic, RustBuffer id, uint64_t listener, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMBER_NAME
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMBER_NAME
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_member_name(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORIES
@@ -632,6 +662,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_recent_checkins(uint64_t pt
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_record_cash(uint64_t ptr, RustBuffer account_id, RustBuffer kind, RustBuffer amount, RustBuffer note, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECORD_ITEMS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RECORD_ITEMS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_record_items(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMEMBER
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_remember(uint64_t ptr, RustBuffer new, RustCallStatus *_Nonnull out_status
@@ -645,6 +680,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(uint64_t ptr, R
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMOVE_HABIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMOVE_HABIT
 void uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
+void uniffi_dutiva_uniffi_fn_method_dutivacore_remove_record_item(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_RENAME_MIRA_THREAD
@@ -767,6 +807,16 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(uint64_t ptr, RustB
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(uint64_t ptr, RustBuffer space_id, int8_t joined, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(uint64_t ptr, RustBuffer id, int8_t shared, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
+void uniffi_dutiva_uniffi_fn_method_dutivacore_share_record_item(uint64_t ptr, RustBuffer id, int8_t shared, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_share_to_square(uint64_t ptr, RustBuffer note, RustCallStatus *_Nonnull out_status
@@ -795,6 +845,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_start_exercise(uint64_t ptr
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_START_PATH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_START_PATH
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(uint64_t ptr, RustBuffer path_id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SUNDAY_LETTER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SUNDAY_LETTER
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_sunday_letter(uint64_t ptr, RustBuffer today, RustBuffer lang, int8_t write, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SYNC
@@ -829,7 +884,7 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(uint64_t ptr, RustBuf
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_YOUR_DAYS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_YOUR_DAYS
-RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(uint64_t ptr, RustBuffer today, uint32_t count, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(uint64_t ptr, RustBuffer today, uint32_t count, int32_t offset_minutes, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LIVELISTENER
@@ -1195,6 +1250,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_JOURNAL_ENTRY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_journal_entry(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ADD_RECORD_ITEM
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_AFFIRM_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(void
@@ -1279,6 +1346,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_decline_mira_proposal(v
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_JOURNAL_ENTRY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_journal_entry(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_DELETE_MIRA_THREAD
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_mira_thread(void
@@ -1300,6 +1373,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_EDIT_JOURNAL_ENTRY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_journal_entry(void
     
 );
 #endif
@@ -1369,6 +1448,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hide_bots(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNAL_ENTRIES
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_MIRA_EXERCISE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise(void
@@ -1432,6 +1517,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_library_reads(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIVE_WATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_LIVE_WATCH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMBER_NAME
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMBER_NAME
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name(void
     
 );
 #endif
@@ -1567,6 +1658,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_cash(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_ITEMS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_RECORD_ITEMS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_record_items(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMEMBER
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(void
@@ -1582,6 +1679,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_HABIT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_HABIT
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_REMOVE_RECORD_ITEM
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_record_item(void
     
 );
 #endif
@@ -1729,6 +1832,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_JOURNAL_ENTRY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_RECORD_ITEM
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_record_item(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SHARE_TO_SQUARE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square(void
@@ -1762,6 +1877,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_PATH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_START_PATH
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SUNDAY_LETTER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SUNDAY_LETTER
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter(void
     
 );
 #endif

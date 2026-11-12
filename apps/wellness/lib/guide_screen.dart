@@ -19,6 +19,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'guide_links.dart';
+import 'record_screen.dart';
 import 'habits_card.dart';
 import 'vault.dart';
 
@@ -265,7 +266,13 @@ class _SectionCardState extends State<_SectionCard> {
       ));
     }
     if (g.namesLabel && !_dismissed.contains('fg7')) {
-      offers.add(('fg7', [TextSpan(text: context.t(WellnessGuide.fg7))]));
+      offers.add((
+        'fg7',
+        [
+          TextSpan(text: '${context.t(WellnessGuide.fg7)} '),
+          action(WellnessGuide.fg7Open, () => openRecord(context, widget.vault)),
+        ],
+      ));
     }
     return [
       for (final (id, spans) in offers)
@@ -571,6 +578,7 @@ class _LineItem extends StatelessWidget {
       cat,
       linked: line.linkType != null,
       habits: vault.habits,
+      record: vault.record,
     );
     if (picked == null) return;
     final (type, ref) = picked;
@@ -841,7 +849,15 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
     widget.vault.core.providerNote(widget.vault.todayKey, 30).then((n) {
       if (mounted) setState(() => _note = n);
     });
+    // The name on the account, as the web puts it first; none offline.
+    if (!widget.vault.preview) {
+      widget.vault.core.memberName().then((n) {
+        if (mounted) setState(() => _name = n);
+      }, onError: (_) {});
+    }
   }
+
+  String? _name;
 
   String _avg(BuildContext context, int? tenths) {
     if (tenths == null) return '—';
@@ -854,7 +870,10 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
     String t(Msg m) => context.t(m);
     final lines = <String>[
       t(WellnessProviderNote.heading).toUpperCase(),
-      '${t(WellnessProviderNote.period)}: ${n.days} ${t(WellnessProviderNote.days)}',
+      [
+        ?_name,
+        '${t(WellnessProviderNote.period)}: ${n.days} ${t(WellnessProviderNote.days)}',
+      ].join(' — '),
       '',
       '${t(WellnessProviderNote.checkins)}: ${n.checkins}',
       '  ${t(WellnessProviderNote.moodAvg)} ${_avg(context, n.moodAvgTenths)}/5 · '
@@ -871,6 +890,21 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
         ..add('')
         ..add('${t(WellnessProviderNote.notes)}:')
         ..addAll(n.notes.map((c) => '  ${c.day} — "${c.note}"'));
+    }
+    if (n.record.isNotEmpty) {
+      lines
+        ..add('')
+        ..add('${t(WellnessProviderNote.items)}:');
+      for (final MapEntry(key: kind, value: label) in WellnessProviderNote.kinds.entries) {
+        final items = n.record.where((r) => r.kind == kind).toList();
+        if (items.isEmpty) continue;
+        lines.add('  ${t(label)}:');
+        for (final r in items) {
+          final when = r.occurredOn == null ? '' : ' (${r.occurredOn})';
+          final note = r.note == null ? '' : ' — ${r.note}';
+          lines.add('    - ${r.title}$when$note');
+        }
+      }
     }
     if (n.habits.isNotEmpty) {
       lines

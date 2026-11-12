@@ -29,7 +29,19 @@ abstract interface class CorePort {
   Future<Checkin?> checkin(String day);
   Future<List<Habit>> habits(String day);
   Future<Glance> glance(String today);
-  Future<List<DayCard>> yourDays(String today, int count);
+  Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes);
+
+  // The journal, the Sunday letter and Your record.
+  Future<String> addJournalEntry(String body);
+  Future<void> editJournalEntry(String id, String body);
+  Future<void> shareJournalEntry(String id, bool shared);
+  Future<void> deleteJournalEntry(String id);
+  Future<Letter?> sundayLetter(String today, String lang, {required bool write});
+  Future<List<RecordItem>> recordItems();
+  Future<String> addRecordItem(String kind, String title, {String? note, String? occurredOn});
+  Future<void> shareRecordItem(String id, bool shared);
+  Future<void> removeRecordItem(String id);
+  Future<String?> memberName();
   Future<String> addHabit(String name);
   Future<void> setHabitDone(String id, String day, bool done);
   Future<void> setHabitSmallVersion(String id, String text);
@@ -165,8 +177,33 @@ class RustCore implements CorePort {
   @override
   Future<Glance> glance(String today) => _core.glance(today: today);
   @override
-  Future<List<DayCard>> yourDays(String today, int count) =>
-      _core.yourDays(today: today, count: count);
+  Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes) =>
+      _core.yourDays(today: today, count: count, offsetMinutes: offsetMinutes);
+  @override
+  Future<String> addJournalEntry(String body) => _core.addJournalEntry(body: body);
+  @override
+  Future<void> editJournalEntry(String id, String body) =>
+      _core.editJournalEntry(id: id, body: body);
+  @override
+  Future<void> shareJournalEntry(String id, bool shared) =>
+      _core.shareJournalEntry(id: id, shared: shared);
+  @override
+  Future<void> deleteJournalEntry(String id) => _core.deleteJournalEntry(id: id);
+  @override
+  Future<Letter?> sundayLetter(String today, String lang, {required bool write}) =>
+      _core.sundayLetter(today: today, lang: lang, write: write);
+  @override
+  Future<List<RecordItem>> recordItems() => _core.recordItems();
+  @override
+  Future<String> addRecordItem(String kind, String title, {String? note, String? occurredOn}) =>
+      _core.addRecordItem(kind: kind, title: title, note: note, occurredOn: occurredOn);
+  @override
+  Future<void> shareRecordItem(String id, bool shared) =>
+      _core.shareRecordItem(id: id, shared: shared);
+  @override
+  Future<void> removeRecordItem(String id) => _core.removeRecordItem(id: id);
+  @override
+  Future<String?> memberName() => _core.memberName();
   @override
   Future<String> addHabit(String name) => _core.addHabit(name: name);
   @override

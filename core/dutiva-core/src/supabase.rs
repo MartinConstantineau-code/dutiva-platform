@@ -599,6 +599,146 @@ impl Remote for Supabase {
         Ok((habits, ticks))
     }
 
+    // The journal (`portal_journal_entries`), Your record
+    // (`portal_health_items`) and the Sunday letter (`portal_mira_letters`).
+    // `user_id` defaults to the caller on each.
+
+    #[cfg(feature = "journal")]
+    fn push_journal_entry(
+        &self,
+        access_token: &str,
+        e: &crate::journal::JournalPush,
+    ) -> Result<()> {
+        let embed = |action: &str| {
+            // Best effort, as the web: the entry is saved either way, and
+            // `portal-embed` checks the consent again before it indexes.
+            let _ = self.write(
+                false,
+                "/functions/v1/portal-embed",
+                access_token,
+                &json!({ "action": action, "source_table": "portal_journal_entries",
+                         "source_id": e.id }),
+                None,
+            );
+        };
+        if e.deleted {
+            embed("revoke");
+            return self.delete_where(
+                access_token,
+                &format!(
+                    "/rest/v1/portal_journal_entries?id=eq.{}",
+                    query_value(&e.id)
+                ),
+            );
+        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_journal_entries?on_conflict=id",
+            access_token,
+            &json!({
+                "id": e.id, "body": e.body, "shared_with_mira_at": e.shared_at,
+                "created_at": e.created_at, "updated_at": e.updated_at,
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)?;
+        if e.embed {
+            embed(if e.shared_at.is_some() {
+                "index"
+            } else {
+                "revoke"
+            });
+        }
+        Ok(())
+    }
+
+    #[cfg(feature = "journal")]
+    fn fetch_journal(&self, access_token: &str) -> Result<Vec<crate::journal::ServerJournalEntry>> {
+        self.get(
+            "/rest/v1/portal_journal_entries?select=id,body,shared_with_mira_at,created_at,\
+             updated_at&order=created_at.desc",
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "journal")]
+    fn push_record_item(&self, access_token: &str, i: &crate::record::RecordPush) -> Result<()> {
+        if i.deleted {
+            return self.delete_where(
+                access_token,
+                &format!("/rest/v1/portal_health_items?id=eq.{}", query_value(&i.id)),
+            );
+        }
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_health_items?on_conflict=id",
+            access_token,
+            &json!({
+                "id": i.id, "kind": i.kind, "title": i.title,
+                "detail": i.note.as_ref().map(|n| json!({ "note": n })),
+                "occurred_on": i.occurred_on, "mira_shared": i.mira_shared,
+                "created_at": i.created_at,
+            }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "journal")]
+    fn fetch_record(&self, access_token: &str) -> Result<Vec<crate::record::ServerRecordItem>> {
+        self.get(
+            "/rest/v1/portal_health_items?select=id,kind,title,detail,occurred_on,mira_shared,\
+             created_at&order=created_at.desc",
+            access_token,
+        )
+    }
+
+    #[cfg(feature = "journal")]
+    fn fetch_letter(
+        &self,
+        access_token: &str,
+        week_key: &str,
+    ) -> Result<Option<crate::journal::ServerLetter>> {
+        let rows: Vec<crate::journal::ServerLetter> = self.get(
+            &format!(
+                "/rest/v1/portal_mira_letters?select=week_key,lang,body,created_at&week_key=eq.{}",
+                query_value(week_key)
+            ),
+            access_token,
+        )?;
+        Ok(rows.into_iter().next())
+    }
+
+    #[cfg(feature = "journal")]
+    fn write_letter(&self, access_token: &str, lang: &str) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/mira-chat",
+            access_token,
+            &json!({ "kind": "letter", "lang": lang }),
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(body["text"].as_str().unwrap_or_default().trim().to_owned()),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("not_a_member".into())),
+            429 => Err(CoreError::Rejected("rate_limited".into())),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "journal")]
+    fn save_letter(&self, access_token: &str, l: &crate::journal::ServerLetter) -> Result<()> {
+        let (status, body) = self.write(
+            false,
+            "/rest/v1/portal_mira_letters?on_conflict=user_id,week_key",
+            access_token,
+            &json!({ "week_key": l.week_key, "lang": l.lang, "body": l.body }),
+            Some("resolution=merge-duplicates,return=minimal"),
+        )?;
+        write_status_any(status, &body)
+    }
+
     #[cfg(feature = "guide")]
     fn push_guide_section(
         &self,

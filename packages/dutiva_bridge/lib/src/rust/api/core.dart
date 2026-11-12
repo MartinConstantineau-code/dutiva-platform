@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `checkin`, `community_post`, `community_space`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -49,6 +49,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Adds a habit; its id.
   Future<String> addHabit({required String name});
+
+  /// Writes a private journal entry; its id.
+  Future<String> addJournalEntry({required String body});
+
+  /// Adds an item to Your record; its id.
+  Future<String> addRecordItem({
+    required String kind,
+    required String title,
+    String? note,
+    String? occurredOn,
+  });
 
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
@@ -94,6 +105,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required int index,
   });
 
+  /// Deletes an entry.
+  Future<void> deleteJournalEntry({required String id});
+
   /// Deletes a conversation and its messages.
   Future<void> deleteMiraThread({required String threadId});
 
@@ -108,6 +122,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String body,
     required String kind,
   });
+
+  /// Replaces an entry's words.
+  Future<void> editJournalEntry({required String id, required String body});
 
   Future<void> editMemory({
     required String id,
@@ -146,6 +163,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Whether the house bot's posts are hidden ("Bot replies" off).
   Future<bool> hideBots();
+
+  /// The journal, newest first.
+  Future<List<JournalEntry>> journalEntries();
 
   /// Starts an exercise Mira suggested, on the member's yes.
   Future<ExerciseRun> keepMiraExercise({
@@ -192,6 +212,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// when the screen should fetch again, `ended` last. The watch runs on
   /// its own thread; cancelling the stream stops it within a heartbeat.
   Stream<LiveEvent> liveWatch({required String topic, String? id});
+
+  /// The name on the member's account, if they gave one.
+  Future<String?> memberName();
 
   Future<List<Memory>> memories();
 
@@ -318,6 +341,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? note,
   });
 
+  /// Your record, newest first.
+  Future<List<RecordItem>> recordItems();
+
   Future<String> remember({required NewMemory new_});
 
   /// Removes a line (archived).
@@ -325,6 +351,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Removes a habit (archived).
   Future<void> removeHabit({required String id});
+
+  /// Removes a record item.
+  Future<void> removeRecordItem({required String id});
 
   /// Gives a conversation the member's own title; empty resets it.
   Future<void> renameMiraThread({
@@ -451,6 +480,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Joins or leaves a room.
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
 
+  /// Lets Mira read an entry, or takes that back.
+  Future<void> shareJournalEntry({required String id, required bool shared});
+
+  /// Lets Mira read a record item, or takes that back.
+  Future<void> shareRecordItem({required String id, required bool shared});
+
   /// Shares a check-in's note to the public square; the server decides it.
   Future<PostOutcome> shareToSquare({required String note});
 
@@ -469,6 +504,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
+
+  /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
+  Future<Letter?> sundayLetter({
+    required String today,
+    required String lang,
+    required bool write,
+  });
 
   Future<SyncResult> sync_();
 
@@ -494,8 +536,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   static Future<DutivaCore> wellnessPreview() =>
       RustLib.instance.api.crateApiCoreDutivaCoreWellnessPreview();
 
-  /// The days before `today` with a check-in or a habit kept, newest first.
-  Future<List<DayCard>> yourDays({required String today, required int count});
+  /// "Your days": earlier days with a check-in, a habit kept or a journal
+  /// entry, and today for its entries; newest first. `offset_minutes` is
+  /// the member's offset east of UTC.
+  Future<List<DayCard>> yourDays({
+    required String today,
+    required int count,
+    required int offsetMinutes,
+  });
 }
 
 /// One account on the ledger screen.
@@ -939,6 +987,9 @@ class DayCard {
   final String? dayMode;
   final List<String> kept;
 
+  /// The journal entries written that day, newest first.
+  final List<JournalEntry> entries;
+
   const DayCard({
     required this.day,
     this.mood,
@@ -946,6 +997,7 @@ class DayCard {
     this.note,
     this.dayMode,
     required this.kept,
+    required this.entries,
   });
 
   @override
@@ -955,7 +1007,8 @@ class DayCard {
       energy.hashCode ^
       note.hashCode ^
       dayMode.hashCode ^
-      kept.hashCode;
+      kept.hashCode ^
+      entries.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -967,7 +1020,8 @@ class DayCard {
           energy == other.energy &&
           note == other.note &&
           dayMode == other.dayMode &&
-          kept == other.kept;
+          kept == other.kept &&
+          entries == other.entries;
 }
 
 /// One ledger line.
@@ -1568,6 +1622,42 @@ class HabitKeep {
           days == other.days;
 }
 
+/// One journal entry.
+class JournalEntry {
+  final String id;
+  final String body;
+  final bool sharedWithMira;
+  final String createdAt;
+  final bool pendingSync;
+
+  const JournalEntry({
+    required this.id,
+    required this.body,
+    required this.sharedWithMira,
+    required this.createdAt,
+    required this.pendingSync,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      body.hashCode ^
+      sharedWithMira.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JournalEntry &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          body == other.body &&
+          sharedWithMira == other.sharedWithMira &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync;
+}
+
 /// A source a Knowledge Centre topic is written from.
 class KnowledgeSource {
   final String title;
@@ -1710,6 +1800,28 @@ class KnowledgeTopic {
           readSlug == other.readSlug &&
           draft == other.draft &&
           sources == other.sources;
+}
+
+/// This week's Sunday letter.
+class Letter {
+  /// `2026-W45`.
+  final String weekKey;
+  final String body;
+  final String lang;
+
+  const Letter({required this.weekKey, required this.body, required this.lang});
+
+  @override
+  int get hashCode => weekKey.hashCode ^ body.hashCode ^ lang.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Letter &&
+          runtimeType == other.runtimeType &&
+          weekKey == other.weekKey &&
+          body == other.body &&
+          lang == other.lang;
 }
 
 /// One read on the library's shelf.
@@ -2536,6 +2648,9 @@ class ProviderNote {
   final List<NoteLine> notes;
   final List<HabitKeep> habits;
 
+  /// Everything on Your record, by kind.
+  final List<RecordLine> record;
+
   const ProviderNote({
     required this.days,
     required this.checkins,
@@ -2544,6 +2659,7 @@ class ProviderNote {
     required this.guideLines,
     required this.notes,
     required this.habits,
+    required this.record,
   });
 
   @override
@@ -2554,7 +2670,8 @@ class ProviderNote {
       energyAvgTenths.hashCode ^
       guideLines.hashCode ^
       notes.hashCode ^
-      habits.hashCode;
+      habits.hashCode ^
+      record.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2567,7 +2684,87 @@ class ProviderNote {
           energyAvgTenths == other.energyAvgTenths &&
           guideLines == other.guideLines &&
           notes == other.notes &&
-          habits == other.habits;
+          habits == other.habits &&
+          record == other.record;
+}
+
+/// One item on Your record.
+class RecordItem {
+  final String id;
+
+  /// `condition`, `medication`, `provider`, `treatment` or `event`.
+  final String kind;
+  final String title;
+  final String? note;
+  final String? occurredOn;
+  final bool miraShared;
+  final String createdAt;
+  final bool pendingSync;
+
+  const RecordItem({
+    required this.id,
+    required this.kind,
+    required this.title,
+    this.note,
+    this.occurredOn,
+    required this.miraShared,
+    required this.createdAt,
+    required this.pendingSync,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      note.hashCode ^
+      occurredOn.hashCode ^
+      miraShared.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecordItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          note == other.note &&
+          occurredOn == other.occurredOn &&
+          miraShared == other.miraShared &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync;
+}
+
+/// One item of Your record, as the provider notes list it.
+class RecordLine {
+  final String kind;
+  final String title;
+  final String? occurredOn;
+  final String? note;
+
+  const RecordLine({
+    required this.kind,
+    required this.title,
+    this.occurredOn,
+    this.note,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecordLine &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          title == other.title &&
+          occurredOn == other.occurredOn &&
+          note == other.note;
 }
 
 /// A source's appraisal on the review desk.

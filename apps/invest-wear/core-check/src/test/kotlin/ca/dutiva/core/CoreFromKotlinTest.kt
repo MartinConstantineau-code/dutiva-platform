@@ -128,6 +128,17 @@ class CoreFromKotlinTest {
             assertTrue(core.habits("2026-11-11").single().done)
             assertEquals(1u, core.glance("2026-11-11").keeps)
             assertEquals(1u, core.providerNote("2026-11-11", 30u).habits.single().days)
+            val page = core.addJournalEntry("  A page  ")
+            core.shareJournalEntry(page, true)
+            val entry = core.yourDays("2099-01-01", 7u, -300).first().entries.single()
+            assertEquals("A page", entry.body)
+            assertTrue(entry.sharedWithMira)
+            assertFailsWith<DutivaException.InvalidCheckin> { core.addJournalEntry(" ") }
+            core.addRecordItem("medication", "Sertraline", null, "2026-10-01")
+            assertFalse(core.recordItems().single().miraShared)
+            assertEquals("medication", core.providerNote("2026-11-11", 30u).record.single().kind)
+            assertFailsWith<DutivaException.InvalidCheckin> { core.addRecordItem("diagnosis", "A", null, null) }
+            assertEquals(null, core.sundayLetter("2026-11-08", "en", true))
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
             assertFailsWith<DutivaException.InvalidGuide> { core.pairGuideLine(note, sign) }

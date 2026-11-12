@@ -90,7 +90,10 @@ abstract final class WellnessMira {
   static const threads = Msg('Conversations', 'Conversations'); // mira_threads
   static const newThread = Msg('New conversation', 'Nouvelle conversation'); // mira_new_thread
   static const threadGeneric = Msg('Conversation', 'Conversation'); // mira_thread_generic
-  static const noThreads = Msg('No conversations yet.', 'Pas encore de conversations.'); // mira_no_threads
+  static const noThreads = Msg(
+    'No conversations yet.',
+    'Pas encore de conversations.',
+  ); // mira_no_threads
   static const threadCurrent = Msg('open', 'ouverte'); // mira_thread_current
   static const threadEmpty = Msg('No messages yet', 'Aucun message'); // mira_thread_empty
   static const threadPhoto = Msg('Photo', 'Photo'); // mira_thread_photo

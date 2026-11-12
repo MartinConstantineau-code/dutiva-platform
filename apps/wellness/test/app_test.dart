@@ -7,6 +7,7 @@ import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_wellness/record_screen.dart';
 import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
@@ -31,11 +32,12 @@ Future<(Vault, Prefs)> pumpApp(
   String? language = 'en',
   bool preview = false,
   DateTime Function() now = morning,
+  bool letter = false,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final prefs = Prefs(themeMode: theme, language: language, write: (_, _) async {});
+  final prefs = Prefs(themeMode: theme, language: language, letter: letter, write: (_, _) async {});
   final vault = Vault(core ?? FakeCore(), preview: preview, now: now);
   await vault.load();
   await tester.pumpWidget(WellnessApp(boot: Future.value(vault), prefs: prefs, now: now));
@@ -499,7 +501,7 @@ void main() {
           lowKept: 0,
         )
         ..dayCards = const [
-          DayCard(day: '2026-11-09', mood: 4, note: 'A good walk.', kept: ['Water']),
+          DayCard(day: '2026-11-09', mood: 4, note: 'A good walk.', kept: ['Water'], entries: []),
         ];
       await pumpApp(tester, core: core);
       await scrollTo(tester, find.byKey(const ValueKey('glance-line')));
@@ -646,7 +648,17 @@ void main() {
           guideLines: ['Ask about sleep'],
           notes: [NoteLine(day: '2026-11-09', note: 'Tired')],
           habits: [HabitKeep(name: 'Walk', days: 4)],
-        );
+          record: [
+            RecordLine(
+              kind: 'medication',
+              title: 'Sertraline 50 mg',
+              occurredOn: '2026-10-01',
+              note: 'Mornings',
+            ),
+            RecordLine(kind: 'provider', title: 'Dr. Tremblay'),
+          ],
+        )
+        ..name = 'Sam';
       await core.addGuideLine('s9', 'Ask about sleep');
       await pumpApp(tester, core: core, language: 'fr');
       await tester.tap(find.text(WellnessCommon.you.fr).last);
@@ -662,6 +674,29 @@ void main() {
       expect(doc, contains('  - Ask about sleep'));
       expect(doc, contains('  2026-11-09 — "Tired"'));
       expect(doc, contains('  - Walk: 4 jours'));
+      // The name first, then Your record by kind, before what was kept up.
+      expect(doc, contains('Sam — Période: 30 jours'));
+      expect(
+        doc,
+        contains('À mon dossier:\n  Médicaments:\n    - Sertraline 50 mg (2026-10-01) — Mornings'),
+      );
+      expect(doc, contains('  Professionnels:\n    - Dr. Tremblay'));
+      expect(doc.indexOf('À mon dossier'), lessThan(doc.indexOf('Ce que j’ai maintenu')));
+    });
+
+    testWidgets('a line linked to a record item opens Your record at it', (tester) async {
+      final core = FakeCore();
+      await core.addRecordItem('provider', 'Dr. Tremblay');
+      final line = await core.addGuideLine('s9', 'Ask Dr. Tremblay about sleep');
+      await core.setGuideLineLink(line, 'record', 'r0');
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await tester.pumpAndSettle();
+      await tapIn(tester, find.byKey(ValueKey('open-link-$line')));
+      expect(find.text(WellnessRecord.title.en), findsWidgets);
+      expect(find.byKey(const ValueKey('record-r0')), findsOneWidget);
     });
 
     testWidgets('gentle checks offer a kinder line and never block adding it', (tester) async {
@@ -1645,6 +1680,8 @@ void main() {
       await tester.scrollUntilVisible(find.text('Signed in as m@example.ca'), 200);
       expect(find.text('Signed in as m@example.ca'), findsOneWidget);
       await tester.scrollUntilVisible(find.text(WellnessCommon.signOut.en), 200);
+      await tester.ensureVisible(find.text(WellnessCommon.signOut.en));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(WellnessCommon.signOut.en));
       await tester.pumpAndSettle();
       expect(find.text(S.signOutBody.en), findsOneWidget);
@@ -1682,6 +1719,150 @@ void main() {
     // Back on Today, where the member left it (scrolled to the card).
     expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsNothing);
     expect(find.text(WellnessMemoryText.whatMiraRemembers.en), findsOneWidget);
+  });
+
+  group('the journal, the letter and Your record', () {
+    Future<void> tapOn(WidgetTester tester, Finder f) async {
+      await scrollTo(tester, f);
+      await tester.ensureVisible(f);
+      await tester.pumpAndSettle();
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a private page lands in Your days and is shared only when asked', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tapOn(tester, find.byKey(const ValueKey('entry-open')));
+      await tester.enterText(
+        find.byKey(const ValueKey('entry-field')),
+        '  A worry about Friday.  ',
+      );
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.byKey(const ValueKey('entry-add')));
+      expect(core.journal.single.$2.body, 'A worry about Friday.');
+      expect(core.journal.single.$2.sharedWithMira, isFalse);
+      await scrollTo(tester, find.byKey(const ValueKey('entry-j0')));
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('day-label-2026-11-10'))).data,
+        WellnessCommon.today.en,
+      );
+      expect(find.text('A worry about Friday.'), findsOneWidget);
+      await tapOn(tester, find.byKey(const ValueKey('entry-share-j0')));
+      expect(core.journal.single.$2.sharedWithMira, isTrue);
+      expect(find.text(WellnessToday.entryShared.en), findsOneWidget);
+      await tapOn(tester, find.byKey(const ValueKey('entry-edit-j0')));
+      await tester.enterText(
+        find.byKey(const ValueKey('entry-edit-field-j0')),
+        'A worry, smaller now.',
+      );
+      await tester.pumpAndSettle();
+      await tapOn(tester, find.byKey(const ValueKey('entry-update-j0')));
+      expect(core.journal.single.$2.body, 'A worry, smaller now.');
+      // Delete asks once, in the platform's dialog.
+      await tapOn(tester, find.byKey(const ValueKey('entry-delete-j0')));
+      expect(find.text(WellnessToday.entryDeleteTitle.en), findsOneWidget);
+      await tester.tap(find.text(WellnessToday.entryDelete.en).last);
+      await tester.pumpAndSettle();
+      expect(core.journal, isEmpty);
+      expect(find.text('A worry, smaller now.'), findsNothing);
+    });
+
+    testWidgets('the Sunday letter shows only when the member has turned it on', (tester) async {
+      final core = FakeCore()
+        ..letter = const Letter(
+          weekKey: '2026-W45',
+          body: 'A quiet week, held gently.',
+          lang: 'en',
+        );
+      await pumpApp(tester, core: core);
+      expect(core.letterAsks, isEmpty);
+      expect(find.byKey(const ValueKey('letter')), findsNothing);
+      await pumpApp(tester, core: core, letter: true);
+      await scrollTo(tester, find.byKey(const ValueKey('letter')));
+      expect(find.text('A quiet week, held gently.'), findsOneWidget);
+      expect(find.text(WellnessToday.letterNote.en), findsOneWidget);
+      expect(core.letterAsks.last, ('2026-11-10', 'en', true));
+    });
+
+    testWidgets('Your record keeps facts, each with its own switch for Mira', (tester) async {
+      final core = FakeCore();
+      final (_, prefs) = await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommon.you.en).last);
+      await tester.pumpAndSettle();
+      final letterSwitch = find.byKey(const ValueKey('letter-switch'));
+      await tester.scrollUntilVisible(letterSwitch, 200);
+      await tester.ensureVisible(letterSwitch);
+      await tester.pumpAndSettle();
+      await tester.tap(letterSwitch);
+      await tester.pumpAndSettle();
+      expect(prefs.letter, isTrue);
+      final record = find.byKey(const ValueKey('you-record'));
+      await tester.scrollUntilVisible(record, -200);
+      await tester.ensureVisible(record);
+      await tester.pumpAndSettle();
+      await tester.tap(record);
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(of: find.byType(RecordScreen), matching: find.byType(Scrollable))
+          .first;
+      Future<void> down(Finder f) async {
+        await tester.scrollUntilVisible(f, 200, scrollable: list);
+        await tester.pumpAndSettle();
+      }
+
+      await down(find.byKey(const ValueKey('record-none')));
+      expect(find.byKey(const ValueKey('record-none')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('record-kind-medication')));
+      await tester.enterText(find.byKey(const ValueKey('record-name')), 'Sertraline 50 mg');
+      await tester.enterText(find.byKey(const ValueKey('record-note')), 'Mornings');
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('record-add')));
+      await tester.tap(find.byKey(const ValueKey('record-add')));
+      await tester.pumpAndSettle();
+      final r = core.record.single;
+      expect(
+        (r.kind, r.title, r.note, r.miraShared),
+        ('medication', 'Sertraline 50 mg', 'Mornings', false),
+      );
+      await down(find.byKey(const ValueKey('record-share-r0')));
+      expect(find.byTooltip(WellnessRecord.share.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('record-share-r0')));
+      await tester.pumpAndSettle();
+      expect(core.record.single.miraShared, isTrue);
+      expect(find.byTooltip(WellnessRecord.shared.en), findsOneWidget);
+      // A swipe removes it, as the list invites.
+      await tester.drag(find.byKey(const ValueKey('record-r0')), const Offset(-600, 0));
+      await tester.pumpAndSettle();
+      expect(core.record, isEmpty);
+      await down(find.byKey(const ValueKey('record-none')));
+      expect(find.byKey(const ValueKey('record-none')), findsOneWidget);
+    });
+
+    testWidgets('on a laptop, in French and the dark theme', (tester) async {
+      final core = FakeCore();
+      await core.addRecordItem('medication', 'Sertraline', occurredOn: '2026-10-01');
+      await core.addJournalEntry('Une page à moi.');
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark, language: 'fr');
+      await scrollTo(tester, find.byKey(const ValueKey('entry-j0')));
+      expect(find.text(WellnessToday.entryOpen.fr), findsOneWidget);
+      expect(find.text(WellnessToday.entryShare.fr), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const ValueKey('day-label-2026-11-10'))).data,
+        WellnessCommon.today.fr,
+      );
+      await tester.tap(find.text(WellnessCommon.you.fr).last);
+      await tester.pumpAndSettle();
+      final record = find.byKey(const ValueKey('you-record'));
+      await tester.ensureVisible(record);
+      await tester.pumpAndSettle();
+      await tester.tap(record);
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessRecord.title.fr), findsWidgets);
+      expect(find.text(WellnessRecord.kinds['medication']!.fr), findsWidgets);
+      expect(find.byTooltip(WellnessRecord.share.fr), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
   });
 
   group('the app lock', () {

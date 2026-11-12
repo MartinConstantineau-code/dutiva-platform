@@ -376,7 +376,10 @@ abstract final class WellnessGuide {
     'Il y a plusieurs idées ici. Les séparer en deux lignes, ou garder une note?',
   ); // guide_fg1
   static const fg1Note = Msg('Keep as a note', 'Garder en note'); // guide_fg1_note
-  static const fg4 = Msg('A kinder way to say it:', 'Une façon plus douce de le dire :'); // guide_fg4
+  static const fg4 = Msg(
+    'A kinder way to say it:',
+    'Une façon plus douce de le dire :',
+  ); // guide_fg4
   static const fg4Use = Msg('Use this', 'Utiliser celle-ci'); // guide_fg4_use
   static const fg7 = Msg(
     'This might belong in Your record, where it has its own sharing switch.',
@@ -400,7 +403,10 @@ abstract final class WellnessGuide {
   static const pairWhen = Msg('When', 'Quand'); // guide_pair_when
 
   // A habit's low-battery version, and FG3.
-  static const smallVersion = Msg('Low-battery version', 'Version batterie faible'); // guide_small_version
+  static const smallVersion = Msg(
+    'Low-battery version',
+    'Version batterie faible',
+  ); // guide_small_version
   static const smallPlaceholderHabit = Msg(
     'e.g. walk to the corner',
     'p. ex. marcher jusqu’au coin de la rue',
@@ -410,8 +416,13 @@ abstract final class WellnessGuide {
     'This one may need a good day to start. Want a low-battery version too?',
     'Celle-ci demande peut-être une bonne journée pour commencer. Voulez-vous aussi une version batterie faible?',
   ); // guide_fg3
-  static const fg3Add = Msg('Add a smaller version', 'Ajouter une version plus petite'); // guide_fg3_add
+  static const fg3Add = Msg(
+    'Add a smaller version',
+    'Ajouter une version plus petite',
+  ); // guide_fg3_add
   static const linkHabit = Msg('A habit', 'Une habitude'); // guide_link_habit
+  static const linkRecord = Msg('A record item', 'Un élément du dossier'); // guide_link_record
+  static const fg7Open = Msg('Open Your record', 'Ouvrir Votre dossier'); // guide_fg7_open
 
   // Earlier versions and the provider notes.
   static const providerInclude = Msg(
@@ -435,7 +446,10 @@ abstract final class WellnessGuide {
 /// The provider notes (portal.ts record_provider_note, and the web's
 /// providerNote.ts labels): the member's own words and counts to hand over.
 abstract final class WellnessProviderNote {
-  static const title = Msg('Notes for my provider', 'Notes pour mon professionnel'); // record_provider_note
+  static const title = Msg(
+    'Notes for my provider',
+    'Notes pour mon professionnel',
+  ); // record_provider_note
   static const heading = Msg(
     'Notes for my provider',
     'Notes pour mon professionnel de la santé',
@@ -448,6 +462,14 @@ abstract final class WellnessProviderNote {
   static const notes = Msg('What I wrote', 'Ce que j’ai écrit');
   static const habits = Msg('What I kept up', 'Ce que j’ai maintenu');
   static const words = Msg('In my words', 'Dans mes mots');
+  static const items = Msg('On my record', 'À mon dossier');
+  static const kinds = {
+    'condition': Msg('Conditions', 'Conditions'),
+    'medication': Msg('Medications', 'Médicaments'),
+    'provider': Msg('Providers', 'Professionnels'),
+    'treatment': Msg('Treatments', 'Traitements'),
+    'event': Msg('Events', 'Événements'),
+  }; // providerNote.ts KIND labels
   static const footer = Msg(
     'Self-reported entries from Dutiva Wellness — my own words, not a clinical assessment.',
     'Entrées autodéclarées de Dutiva Mieux-être — mes propres mots, pas une évaluation clinique.',

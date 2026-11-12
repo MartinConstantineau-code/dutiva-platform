@@ -62,7 +62,34 @@ class Vault extends ChangeNotifier {
   /// "Earlier days": fourteen more.
   Future<void> moreDays() async {
     dayCount += 14;
-    days = await _core.yourDays(todayKey, dayCount);
+    days = await _core.yourDays(todayKey, dayCount, _offset);
+    notifyListeners();
+  }
+
+  /// The member's offset from UTC, so a journal entry falls on their day.
+  int get _offset => _now().timeZoneOffset.inMinutes;
+
+  /// Your record, newest first.
+  List<RecordItem> record = const [];
+
+  /// This week's Sunday letter, when the member has it turned on.
+  Letter? letter;
+
+  /// Asks for the week's letter: Mira writes it the first time the app
+  /// opens on a Sunday (with the letter on); the week after keeps it.
+  Future<void> loadLetter(String lang, {required bool on}) async {
+    if (!on || preview || !signedIn) {
+      if (letter != null) {
+        letter = null;
+        notifyListeners();
+      }
+      return;
+    }
+    try {
+      letter = await _core.sundayLetter(todayKey, lang, write: true);
+    } on Failure {
+      letter = null;
+    }
     notifyListeners();
   }
 
@@ -166,6 +193,19 @@ class Vault extends ChangeNotifier {
       _change(() => _core.setHabitSmallVersion(id, text));
   Future<void> removeHabit(String id) => _change(() => _core.removeHabit(id));
 
+  Future<String> addJournalEntry(String body) => _change(() => _core.addJournalEntry(body));
+  Future<void> editJournalEntry(String id, String body) =>
+      _change(() => _core.editJournalEntry(id, body));
+  Future<void> shareJournalEntry(String id, bool shared) =>
+      _change(() => _core.shareJournalEntry(id, shared));
+  Future<void> deleteJournalEntry(String id) => _change(() => _core.deleteJournalEntry(id));
+
+  Future<String> addRecordItem(String kind, String title, {String? note, String? occurredOn}) =>
+      _change(() => _core.addRecordItem(kind, title, note: note, occurredOn: occurredOn));
+  Future<void> shareRecordItem(String id, bool shared) =>
+      _change(() => _core.shareRecordItem(id, shared));
+  Future<void> removeRecordItem(String id) => _change(() => _core.removeRecordItem(id));
+
   Future<String> addGuideLine(String section, String body, {String? kind, String? mode}) =>
       _guide(() => _core.addGuideLine(section, body, kind: kind, mode: mode));
   Future<void> editGuideLine(String id, String body, String kind) =>
@@ -250,7 +290,8 @@ class Vault extends ChangeNotifier {
     guide = await _core.guide();
     habits = await _core.habits(todayKey);
     glance = await _core.glance(todayKey);
-    days = await _core.yourDays(todayKey, dayCount);
+    days = await _core.yourDays(todayKey, dayCount, _offset);
+    record = await _core.recordItems();
     notifyListeners();
   }
 }

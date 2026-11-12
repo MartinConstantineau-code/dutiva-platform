@@ -187,12 +187,55 @@ abstract final class WellnessToday {
 
   // Your days: the days before today, newest first.
   static const daysTitle = Msg('Your days', 'Vos journées'); // home_stream_t
-  static const daysEarlier = Msg('Earlier days', 'Jours précédents'); // stream_earlier [FR self-authored]
+  static const daysEarlier = Msg(
+    'Earlier days',
+    'Jours précédents',
+  ); // stream_earlier [FR self-authored]
   static const daysEmpty = Msg(
     'Nothing here yet — your days will flow in as you write.',
     'Rien pour l’instant — vos journées s’écouleront ici au fil de vos écrits.',
   ); // stream_empty
   static const daysYesterday = Msg('Yesterday', 'Hier'); // stream_yesterday
+
+  // The journal: private pages among your days.
+  static const entryOpen = Msg('Write a private page', 'Écrire une page privée'); // entry_open
+  static const entryOpenHint = Msg(
+    'For anything beyond today’s check-in — a worry, a letter, a memory.',
+    'Pour ce qui dépasse le bilan du jour — une inquiétude, une lettre, un souvenir.',
+  ); // entry_open_hint
+  static const entryPlaceholder = Msg(
+    'Write something for yourself…',
+    'Écrivez quelque chose pour vous…',
+  ); // entry_placeholder
+  static const entryPrivateHint = Msg(
+    'Private — nothing is shared unless you choose.',
+    'Privé — rien n’est partagé sauf si vous le choisissez.',
+  ); // entry_private_hint
+  static const entryAdd = Msg('Add to your days', 'Ajouter à vos journées'); // entry_add
+  static const entryShare = Msg('Let Mira read this', 'Laisser Mira lire ceci'); // entry_share
+  static const entryShared = Msg('Shared with Mira', 'Partagé avec Mira'); // entry_shared_chip
+  static const entryEdit = Msg('Edit', 'Modifier'); // entry_edit
+  static const entryDelete = Msg('Delete', 'Supprimer'); // entry_delete
+  static const entryDeleteTitle = Msg(
+    'Delete this page?',
+    'Supprimer cette page ?',
+  ); // [FR self-authored] the web asks "Sure?" in place
+  static const entryDeleteBody = Msg(
+    'It leaves every device, and Mira no longer reads it.',
+    'Elle quitte tous vos appareils, et Mira ne la lit plus.',
+  ); // [FR self-authored]
+
+  // The Sunday letter.
+  static const letterTitle = Msg('Your Sunday letter', 'Votre lettre du dimanche'); // letter_t
+  static const letterNote = Msg(
+    'Mira wrote this from what you chose to share this week.',
+    'Mira a écrit ceci à partir de ce que vous avez choisi de partager cette semaine.',
+  ); // letter_note
+  static const letterSwitch = Msg('Sunday letter', 'La lettre du dimanche'); // you_letter
+  static const letterSwitchHint = Msg(
+    'Once a week, Mira writes a short reflection over your check-ins, kept habits and what you chose to share — the first time you open on a Sunday.',
+    'Une fois par semaine, Mira écrit une courte rétrospective à partir de vos bilans, habitudes tenues et ce que vous avez choisi de partager — à la première ouverture du dimanche.',
+  ); // you_letter_d
 }
 
 /// The web's `dailyIndex`: a stable pick for the day that turns over at

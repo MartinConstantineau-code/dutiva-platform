@@ -1,7 +1,6 @@
 // The field guide's links (the web's links.ts): a line can point at one
-// thing, a pause, an exercise, a path, a read or a habit, and open it in
-// one tap. Record items are the web's; a line linked to one shows no link
-// here. The rules (which kinds, both parts or
+// thing, a pause, an exercise, a path, a read, a habit or an item on Your
+// record, and open it in one tap. The rules (which kinds, both parts or
 // neither, a pair only in s5) live in the core.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -15,6 +14,7 @@ import 'habits_card.dart';
 import 'library_screen.dart';
 import 'pause_screen.dart';
 import 'practices_screen.dart';
+import 'record_screen.dart';
 import 'vault.dart';
 
 const _practices = ['breathe', 'ground', 'soften'];
@@ -54,6 +54,8 @@ String? linkLabel(
   switch (type) {
     case 'habit':
       return vault?.habits.where((h) => h.id == ref).firstOrNull?.name;
+    case 'record':
+      return vault?.record.where((r) => r.id == ref).firstOrNull?.title;
     case 'practice':
       final t = WellnessPause.titles[ref];
       return t == null ? null : context.t(t);
@@ -87,6 +89,9 @@ Future<void> openLink(
         showDragHandle: true,
         builder: (c) => _HabitSheet(vault: vault, habit: h),
       );
+    case 'record':
+      // As the web: Your record opens, at the item.
+      await openRecord(context, vault, highlight: ref);
     case 'practice':
       await openPause(context, vault, practice: ref);
     case 'exercise':
@@ -206,6 +211,7 @@ Future<(String, String)?> pickLink(
   GuideCatalog? cat, {
   bool linked = false,
   List<Habit> habits = const [],
+  List<RecordItem> record = const [],
 }) {
   final fr = context.isFrench;
   return showModalBottomSheet<(String, String)>(
@@ -246,6 +252,10 @@ Future<(String, String)?> pickLink(
             if (habits.isNotEmpty) ...[
               heading(WellnessGuide.linkHabit),
               for (final h in habits) option('habit', h.id, h.name),
+            ],
+            if (record.isNotEmpty) ...[
+              heading(WellnessGuide.linkRecord),
+              for (final r in record) option('record', r.id, r.title),
             ],
             heading(WellnessGuide.linkKinds['practice']!),
             for (final id in _practices) option('practice', id, c.t(WellnessPause.titles[id]!)),
