@@ -27,6 +27,7 @@ section records the measurements. This page says where each one stands.
 | 2026-11-10 | ADR-0002's three questions answered: a carried memory shows no origin, only confirmed memories can be sent, and Dutiva Web never receives one. Its rules copied into Invest's and Wellness's `AGENTS.md`; the core test now checks what a carried copy sends to the server. 35 app tests. |
 | 2026-11-10 | The memory spec's six questions answered (section 9). The core gives plans and goals a 90-day review and picks each product's server tables by domain; the Wellness draft refuses a Mira-proposed `pattern`. 52 core tests. |
 | 2026-11-10 | Item 4 for Wellness: its tokens in `tokens/wellness.json` (the generator now emits one set per product, Invest's output unchanged), and its shared catalogue in `dutiva_l10n` (61 strings, the copy rule's banned words, sign-in errors). Contrast measured in both themes: two light pairs on `surface2` fall short in the web's own palette and are pinned as known gaps. |
+| 2026-11-11 | The French review list: `tool/fr_review.dart` lists every string whose French still needs a reviewer (793), with its English and the screens it shows on, as `docs/review/french.md` and `.csv`; `--check` keeps it current. |
 | 2026-11-11 | The separate-accounts paragraph for Invest's and Wellness's privacy notices, drafted in both languages for legal review ([draft](../drafts/privacy-separate-accounts.md)); every bottom sheet in both apps opens above the tab bar. |
 | 2026-11-11 | ADR-0002's carried memory, built: `carry_text`, `carried_text` and `keep_carried` in the core and both bindings, `packages/dutiva_carry` (the share sheet out, an Android share target in), `CarryText` in both languages, and each app's send sheet and "Keep this?" screen in its own look. A memory kept on this device only cannot be sent. Receiving on iOS waits for a share extension (a Mac). 135 core tests, 38 Invest and 84 Wellness app tests. |
 | 2026-11-11 | Wellness: Your data on You (`account.rs`: what Mira may read and "Stop sharing everything", consent to services outside Canada, "Download my data" through the share sheet, "Delete account" through `portal-account`), "Discuss with Mira" on a past day, the review desk's re-indexing for Mira, and habits first in FG5. 134 core tests, 81 Wellness app tests. |
@@ -83,8 +84,12 @@ section records the measurements. This page says where each one stands.
   while open, and on request; on Android the member may also turn on an
   hourly sync while closed, not yet run on a device. iOS has none yet
   ([Sync](Sync.md#not-built-yet)).
-- **Native-only French is self-authored** and needs review before
-  release; ported strings carry the web's authored French
+- **Self-authored French needs review before release:** 793 strings,
+  listed with their English and screens in
+  [docs/review/french.md](../review/french.md) (all of Wellness's
+  catalogue, whose French is self-authored on the web too, Invest's
+  native words and the shared carrying words). Invest's ported strings
+  carry the web's authored French
   ([Internationalization](Internationalization.md)).
 - **The Wellness app's sync is unverified:** its memory calls are written
   against the `portal_memory_items` draft, not applied yet.

@@ -53,6 +53,7 @@ cd packages/dutiva_carry && flutter test
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check
+dart run tool/fr_review.dart --check
 
 # The Flutter app
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true             # no server needed

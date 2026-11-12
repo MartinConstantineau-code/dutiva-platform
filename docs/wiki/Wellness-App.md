@@ -48,7 +48,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 20 native-only strings, all `[FR self-authored]`; everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 27 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,

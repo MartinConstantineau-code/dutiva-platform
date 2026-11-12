@@ -1,0 +1,335 @@
+// fr_review: every French string that needs a reviewer before release, in
+// one list, with its English and where it shows.
+//
+//   dart run tool/fr_review.dart          writes docs/review/french.{md,csv}
+//   dart run tool/fr_review.dart --check  fails if either is out of date
+//
+// What needs review (AGENTS.md: "mark new French [FR self-authored]"):
+// - all of Wellness's catalogue: its French is self-authored on the web
+//   too (each file's header says so), and the native strings follow it;
+// - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
+// - the words every app shares for carrying a memory (`CarryText`);
+// - Wellness's own `strings.dart`.
+// Invest's ported catalogue (common, memories, errors, status) carries the
+// web's authored French and is left out.
+//
+// Where a string shows comes from where the apps use it: each Dart file
+// that names it (directly, or through one `S.alias`), as a screen.
+
+import 'dart:io';
+
+/// The files to read, with the class name to use when a file has none
+/// of its own (an app's `S`).
+const _sources = [
+  'packages/dutiva_l10n/lib/src/wellness/common.dart',
+  'packages/dutiva_l10n/lib/src/wellness/today.dart',
+  'packages/dutiva_l10n/lib/src/wellness/mira.dart',
+  'packages/dutiva_l10n/lib/src/wellness/memories.dart',
+  'packages/dutiva_l10n/lib/src/wellness/guide.dart',
+  'packages/dutiva_l10n/lib/src/wellness/practice.dart',
+  'packages/dutiva_l10n/lib/src/wellness/community.dart',
+  'packages/dutiva_l10n/lib/src/wellness/record.dart',
+  'apps/wellness/lib/strings.dart',
+  'packages/dutiva_l10n/lib/src/carry.dart',
+  'packages/dutiva_l10n/lib/src/invest/ledger.dart',
+  'apps/invest/lib/strings.dart',
+];
+
+/// A file's screen, as a reviewer would name it.
+const _screens = {
+  'wellness': {
+    'today_screen': 'Today',
+    'checkin_card': 'Today: check-in',
+    'habits_card': 'Today: small kindnesses',
+    'days_cards': 'Today: your week and your days',
+    'today_more': 'Today',
+    'paths_card': 'Today: paths',
+    'mira_screen': 'Mira',
+    'mira': 'Mira',
+    'community_screen': 'Community',
+    'notes_screen': 'Community: private notes',
+    'photo': 'Community: photos',
+    'guide_screen': 'Field guide',
+    'guide_links': 'Field guide: links',
+    'hard_day_screen': 'Field guide: hard-day card',
+    'memories_screen': 'What Mira knows',
+    'you_screen': 'You',
+    'settings': 'You: preferences',
+    'app_lock': 'App lock',
+    'background_sync': 'You: background sync',
+    'record_screen': 'Your record',
+    'your_data': 'Your data',
+    'library_screen': 'Library',
+    'knowledge_screen': 'Knowledge Centre',
+    'review_desk': 'Review desk (staff)',
+    'pause_screen': 'Pauses',
+    'practices_screen': 'Guided practices',
+    'sign_in': 'Sign-in',
+    'carry_screens': 'Carrying a memory',
+    'home_shell': 'Navigation',
+    'main': 'Navigation',
+    'failures': 'Error messages',
+    'live': 'Community',
+  },
+  'invest': {
+    'ledger_screen': 'Portfolio',
+    'record_sheet': 'Recording cash',
+    'memories_screen': 'Memories',
+    'you_screen': 'You',
+    'settings': 'You: preferences',
+    'app_lock': 'App lock',
+    'background_sync': 'You: background sync',
+    'sign_in': 'Sign-in',
+    'home_shell': 'Navigation',
+    'main': 'Navigation',
+    'failures': 'Error messages',
+    'carry_screens': 'Carrying a memory',
+    'book': 'Navigation',
+  },
+};
+
+class Item {
+  Item(this.id, this.en, this.fr, this.source);
+  final String id;
+  final String en;
+  final String fr;
+  final String source;
+  final where = <String>{};
+}
+
+/// Reads one Dart string literal (or adjacent ones) at [i]; returns the
+/// text and the index after it, or null when there is none.
+(String, int)? _strings(String s, int i) {
+  final out = StringBuffer();
+  var found = false;
+  while (true) {
+    i = _skip(s, i);
+    if (i >= s.length) break;
+    var raw = false;
+    if (s[i] == 'r' && i + 1 < s.length && (s[i + 1] == "'" || s[i + 1] == '"')) {
+      raw = true;
+      i++;
+    }
+    if (s[i] != "'" && s[i] != '"') break;
+    final q = s[i];
+    i++;
+    while (i < s.length && s[i] != q) {
+      if (s[i] == r'\' && !raw) {
+        final c = s[i + 1];
+        i += 2;
+        switch (c) {
+          case 'n':
+            out.write('\n');
+          case 't':
+            out.write('\t');
+          case 'u':
+            if (s[i] == '{') {
+              final end = s.indexOf('}', i);
+              out.writeCharCode(int.parse(s.substring(i + 1, end), radix: 16));
+              i = end + 1;
+            } else {
+              out.writeCharCode(int.parse(s.substring(i, i + 4), radix: 16));
+              i += 4;
+            }
+          default:
+            out.write(c);
+        }
+      } else {
+        out.write(s[i]);
+        i++;
+      }
+    }
+    i++;
+    found = true;
+  }
+  return found ? (out.toString(), i) : null;
+}
+
+/// Skips white space and comments.
+int _skip(String s, int i) {
+  while (i < s.length) {
+    if (s[i].trim().isEmpty) {
+      i++;
+    } else if (s.startsWith('//', i)) {
+      final end = s.indexOf('\n', i);
+      i = end < 0 ? s.length : end + 1;
+    } else {
+      break;
+    }
+  }
+  return i;
+}
+
+List<Item> _read(String path) {
+  final s = File(path).readAsStringSync();
+  final items = <Item>[];
+  final classes = RegExp(
+    r'^\s*(?:abstract\s+final\s+)?class\s+(\w+)',
+    multiLine: true,
+  ).allMatches(s).toList();
+  final members = RegExp(r'static\s+const\s+(\w+)\s*=').allMatches(s).toList();
+  final unnamed = <String, int>{};
+  for (final m in RegExp(r'(?<![\w.])Msg\(').allMatches(s)) {
+    final a = _strings(s, m.end);
+    if (a == null) continue;
+    var j = _skip(s, a.$2);
+    if (j >= s.length || s[j] != ',') continue;
+    final b = _strings(s, j + 1);
+    if (b == null) continue;
+    final cls = classes.lastWhere((c) => c.start < m.start, orElse: () => classes.first).group(1)!;
+    final member = members.lastWhere((c) => c.start < m.start).group(1)!;
+    final before = s.substring((m.start - 80).clamp(0, m.start), m.start);
+    final key = RegExp(r"'([\w-]+)'\s*:\s*(?:const\s+)?$").firstMatch(before)?.group(1);
+    final base = '$cls.$member';
+    final String id;
+    if (key != null) {
+      id = "$base['$key']";
+    } else if (!RegExp(r'=\s*(?:const\s+)?$').hasMatch(before)) {
+      final n = unnamed[base] ?? 0;
+      unnamed[base] = n + 1;
+      id = '$base[$n]';
+    } else {
+      id = base;
+    }
+    items.add(Item(id, a.$1, b.$1, path));
+  }
+  return items;
+}
+
+/// Where each item shows: every app file that names it, or an alias of it.
+void _place(List<Item> items) {
+  for (final app in ['wellness', 'invest']) {
+    final files = Directory('apps/$app/lib')
+        .listSync()
+        .whereType<File>()
+        .where((f) => f.path.endsWith('.dart'))
+        .toList();
+    final texts = {for (final f in files) f: f.readAsStringSync()};
+    final strings = File('apps/$app/lib/strings.dart').readAsStringSync();
+    for (final item in items) {
+      // An app's own S is looked for in that app only.
+      if (item.source.startsWith('apps/') && !item.source.startsWith('apps/$app/')) continue;
+      final ref = item.id.split('[').first;
+      final names = <String>{ref};
+      // An `S` entry that points at a catalogue entry.
+      for (final a in RegExp(
+        'static\\s+const\\s+(\\w+)\\s*=\\s*${RegExp.escape(ref)}\\b',
+      ).allMatches(strings)) {
+        names.add('S.${a.group(1)}');
+      }
+      if (item.source == 'apps/$app/lib/strings.dart') names.add(ref);
+      for (final MapEntry(key: f, value: text) in texts.entries) {
+        final stem = f.uri.pathSegments.last.replaceAll('.dart', '');
+        if (stem == 'strings') continue;
+        if (names.any((n) => RegExp('${RegExp.escape(n)}\\b').hasMatch(text))) {
+          item.where.add(
+            '${app == 'wellness' ? 'Wellness' : 'Invest'}: '
+            '${_screens[app]![stem] ?? stem}',
+          );
+        }
+      }
+    }
+  }
+}
+
+String _md(String s) => s.replaceAll('|', r'\|').replaceAll('\n', '<br>');
+
+String _csv(String s) => '"${s.replaceAll('"', '""')}"';
+
+(String, String) _render(List<Item> items) {
+  final groups = <String, List<Item>>{};
+  for (final i in items) {
+    final group = i.source.contains('/wellness') || i.source.contains('wellness/')
+        ? 'Dutiva Wellness'
+        : i.source.endsWith('carry.dart')
+        ? 'Both apps: carrying a memory'
+        : 'Dutiva Invest';
+    (groups[group] ??= []).add(i);
+  }
+  final shown = items.where((i) => i.where.isNotEmpty).length;
+  final md = StringBuffer()
+    ..writeln('# French to review before release')
+    ..writeln()
+    ..writeln(
+      'Generated by `dart run tool/fr_review.dart`; do not edit. '
+      'Every French string a reviewer still has to approve: all of '
+      "Wellness's catalogue (its French is self-authored on the web too), "
+      "Invest's native words, and the words both apps share for carrying a "
+      'memory. Invest\'s ported catalogue carries the web\'s authored French '
+      'and is not listed.',
+    )
+    ..writeln()
+    ..writeln(
+      '${items.length} strings; $shown shown in an app today, the rest '
+      'in the catalogue for screens still to come. The same list, for a '
+      'spreadsheet: [french.csv](french.csv).',
+    )
+    ..writeln()
+    ..writeln(
+      'For the reviewer: keep every `{placeholder}` as is; keep the '
+      'hedges as strong as the English, no stronger (AGENTS.md); French '
+      'uses typographic apostrophes (’) and a narrow no-break space in '
+      'numbers. Change a string in `packages/dutiva_l10n` (or the app\'s '
+      '`strings.dart`), then regenerate this file. The privacy-notice '
+      'paragraphs are reviewed with legal: '
+      '[privacy-separate-accounts](../drafts/privacy-separate-accounts.md).',
+    );
+  for (final MapEntry(key: g, value: list) in groups.entries) {
+    md
+      ..writeln()
+      ..writeln('## $g (${list.length})')
+      ..writeln()
+      ..writeln('| String | English | French | Where it shows |')
+      ..writeln('|---|---|---|---|');
+    for (final i in list) {
+      final where = i.where.isEmpty ? '_not shown yet_' : (i.where.toList()..sort()).join('; ');
+      md.writeln('| `${i.id}` | ${_md(i.en)} | ${_md(i.fr)} | $where |');
+    }
+  }
+  final csv = StringBuffer('product,string,english,french,where,reviewed,suggestion\n');
+  for (final MapEntry(key: g, value: list) in groups.entries) {
+    for (final i in list) {
+      csv.write(
+        [
+          _csv(g),
+          _csv(i.id),
+          _csv(i.en),
+          _csv(i.fr),
+          _csv((i.where.toList()..sort()).join('; ')),
+          '',
+          '',
+        ].join(','),
+      );
+      csv.write('\n');
+    }
+  }
+  return (md.toString(), csv.toString());
+}
+
+void main(List<String> args) {
+  final check = args.contains('--check');
+  final items = [for (final p in _sources) ..._read(p)];
+  _place(items);
+  final (md, csv) = _render(items);
+  final outputs = {'docs/review/french.md': md, 'docs/review/french.csv': csv};
+  var stale = 0;
+  for (final MapEntry(key: path, value: text) in outputs.entries) {
+    final f = File(path);
+    final now = f.existsSync() ? f.readAsStringSync() : null;
+    if (now == text) continue;
+    if (check) {
+      stderr.writeln('fr_review: $path is out of date; run dart run tool/fr_review.dart');
+      stale++;
+    } else {
+      f
+        ..createSync(recursive: true)
+        ..writeAsStringSync(text);
+    }
+  }
+  if (stale > 0) exit(1);
+  stdout.writeln(
+    check
+        ? 'fr_review: up to date (${items.length} strings)'
+        : 'fr_review: wrote ${items.length} strings',
+  );
+}

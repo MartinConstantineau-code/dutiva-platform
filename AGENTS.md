@@ -125,6 +125,7 @@ flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check
+dart run tool/fr_review.dart --check  # the French review list (docs/review/french.md)
 ```
 
 ## Two binding surfaces

@@ -21,6 +21,7 @@ languages that use them.
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |
 | Generated tokens | `tool/gen_tokens.dart --check` | The token source and its outputs |
+| French to review | `tool/fr_review.dart --check` | The list of French a reviewer still has to approve (`docs/review/french.md` and `.csv`) is current with the catalogues and the apps |
 | Generated strings | `tool/gen_strings.dart --check` | The catalogue and the native string resources; each entry's placeholders match its declared arguments in both languages |
 
 ## The core
@@ -230,4 +231,5 @@ flutter analyze && flutter test              # per app or package
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check
+dart run tool/fr_review.dart --check
 ```

@@ -98,6 +98,7 @@ cd apps/invest && flutter test                         # app tests (and apps/wel
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
+dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
 cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all   # after changing rust/src/api
 
