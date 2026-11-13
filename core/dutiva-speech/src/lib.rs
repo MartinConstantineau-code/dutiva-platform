@@ -20,11 +20,17 @@
 
 pub mod ending;
 pub mod engine;
+pub mod files;
+#[cfg(feature = "local-voice")]
+mod pocket;
 mod text;
 mod track;
 
 pub use ending::{FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending, last_sound_ms};
-pub use engine::{SpeakOutcome, SpeechError};
+pub use engine::{Engine, SpeakOutcome, SpeechError};
+pub use files::{CheckedAssets, CheckedFile, VoiceAssets};
+#[cfg(feature = "local-voice")]
+pub use pocket::PocketEngine;
 pub use text::engine_text;
 pub use track::build_track;
 
