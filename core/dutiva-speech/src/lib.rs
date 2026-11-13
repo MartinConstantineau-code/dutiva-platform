@@ -18,6 +18,7 @@
 //! caches. The model weights and the voice state are the product's own
 //! files, checked by hash before use, stored only in app-private data.
 
+pub mod approved;
 pub mod ending;
 pub mod engine;
 pub mod files;

@@ -28,35 +28,45 @@ impl CheckedFile {
     }
 }
 
-/// The files an engine loads, each with the hex SHA-256 its recipe
-/// recorded: config, weights, tokenizer and voice state.
+/// The files an engine loads: paths only. The hashes they are checked
+/// against live in [`crate::approved`], compiled into the engine — the
+/// caller cannot supply the list it is checked against, so swapped
+/// files beside a swapped manifest are still refused.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct VoiceAssets {
+    /// The voice to speak in — must name an approved recipe
+    /// (`june-pocket@1`); anything else is refused before a file opens.
+    pub voice_id: String,
     /// `config.json` — the model's shape and its languages.
-    pub config: (PathBuf, String),
+    pub config: PathBuf,
     /// The weights file the engine runs (safetensors or GGUF).
-    pub weights: (PathBuf, String),
+    pub weights: PathBuf,
     /// `tokenizer.json` — the checkpoint's own tokenizer.
-    pub tokenizer: (PathBuf, String),
+    pub tokenizer: PathBuf,
     /// The voice state — a `.safetensors` embedding (June's).
-    pub voice: (PathBuf, String),
+    pub voice: PathBuf,
 }
 
 impl VoiceAssets {
-    /// Hash every file and hand the checked set to the loader. The
-    /// first mismatch refuses the whole set — a half-verified engine
-    /// is not an engine.
+    /// Hash every file against the voice's compiled-in recipe and hand
+    /// the checked set to the loader. The first mismatch refuses the
+    /// whole set — a half-verified engine is not an engine.
     ///
     /// # Errors
-    /// [`SpeechError::MissingAsset`] when a file is not where it is
-    /// looked for; [`SpeechError::AssetHash`] when a file is there but
-    /// is not the file the recipe named.
+    /// [`SpeechError::UnknownVoice`] when `voice_id` names no approved
+    /// recipe; [`SpeechError::MissingAsset`] when a file is not where
+    /// it is looked for; [`SpeechError::AssetHash`] when a file is
+    /// there but is not the file the recipe named.
     pub fn check(&self) -> Result<CheckedAssets, SpeechError> {
+        let approved = crate::approved::approved_for(&self.voice_id)
+            .ok_or_else(|| SpeechError::UnknownVoice(self.voice_id.clone()))?;
         Ok(CheckedAssets {
-            config: check(&self.config)?,
-            weights: check(&self.weights)?,
-            tokenizer: check(&self.tokenizer)?,
-            voice: check(&self.voice)?,
+            config: check(&self.config, approved.config_sha256)?,
+            weights: check(&self.weights, approved.weights_sha256)?,
+            tokenizer: check(&self.tokenizer, approved.tokenizer_sha256)?,
+            voice: check(&self.voice, approved.voice_sha256)?,
+            voice_id: approved.voice_id,
+            seed: approved.seed,
         })
     }
 }
@@ -64,6 +74,11 @@ impl VoiceAssets {
 /// A [`VoiceAssets`] whose four files each passed their hash check.
 #[derive(Debug, Clone)]
 pub struct CheckedAssets {
+    /// The voice's approved record id (`june-pocket@1`).
+    pub voice_id: &'static str,
+    /// The recipe's approved noise seed — the engine reads it from
+    /// here, never from the caller.
+    pub seed: u64,
     /// Checked `config.json`.
     pub config: CheckedFile,
     /// Checked weights.
@@ -80,7 +95,7 @@ pub struct CheckedAssets {
 ///
 /// # Errors
 /// [`SpeechError::MissingAsset`] / [`SpeechError::AssetHash`].
-fn check((path, expected_hex): &(PathBuf, String)) -> Result<CheckedFile, SpeechError> {
+fn check(path: &PathBuf, expected_hex: &str) -> Result<CheckedFile, SpeechError> {
     if !path.is_file() {
         return Err(SpeechError::MissingAsset(path.display().to_string()));
     }
@@ -115,21 +130,21 @@ mod tests {
     #[test]
     fn a_file_loads_only_as_the_file_the_recipe_named() {
         let p = tmp(b"june-pocket");
-        let good = check(&(p.clone(), hex(b"june-pocket"))).unwrap();
+        let good = check(&p, &hex(b"june-pocket")).unwrap();
         assert_eq!(good.path(), p.as_path());
         assert_eq!(
-            check(&(p.clone(), hex(b"other"))),
+            check(&p, &hex(b"other")),
             Err(SpeechError::AssetHash(p.display().to_string())),
             "a replaced file is refused"
         );
         assert_eq!(
-            check(&(p.clone(), "ZZZ".to_owned())),
+            check(&p, "ZZZ"),
             Err(SpeechError::AssetHash(p.display().to_string())),
             "case and garbage are refused alike"
         );
         let missing = p.with_file_name("nope.bin");
         assert_eq!(
-            check(&(missing.clone(), String::new())),
+            check(&missing, ""),
             Err(SpeechError::MissingAsset(missing.display().to_string()))
         );
     }

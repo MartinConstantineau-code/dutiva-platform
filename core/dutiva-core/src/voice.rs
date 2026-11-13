@@ -8,7 +8,7 @@
 //!   services outside Canada, otherwise nowhere ([`listen_route`]);
 //! - who speaks is separate from where it runs
 //!   ([ADR-0004](../../../docs/adr/0004-voice-sources.md)): a call's
-//!   sources, in the order `recorded`, `local` (reserved), `server`,
+//!   sources, in the order `recorded`, `local`, `server`,
 //!   `platform`, `captions` ([`speak_plan`]), one voice per call, and per
 //!   line ([`line_source`]), a safety reply never in a generated voice
 //!   (C1's two-way `speak_route` is gone: nothing asked it);
@@ -68,8 +68,9 @@ pub enum SpeakSource {
     /// The line is in the app's recorded pack, in the call's voice (a
     /// safety line: in any call).
     Recorded,
-    /// The call's voice running on this device. Reserved: never chosen
-    /// until a device engine ships (`core/dutiva-speech`).
+    /// The call's voice running on this device (`core/dutiva-speech`),
+    /// when the engine's voice is installed and [`local_voice_ok`]
+    /// passes — English only today (`june-pocket@1`).
     Local,
     /// The call's voice from the product's own `portal-voice`.
     Server,
@@ -119,8 +120,10 @@ impl SpeakSource {
 /// app reports; the core chooses ([`speak_plan`]). A voice is an id such
 /// as `june@1` ([`crate::speech::VoiceId`]); empty, or not an id, means
 /// none.
-#[derive(Debug, Clone, PartialEq, Eq, Default)]
+#[derive(Debug, Clone, PartialEq)]
 pub struct SpeakFacts {
+    /// The call's language, a BCP-47 tag the app reports (`en-CA`).
+    pub lang: String,
     /// The voice the app's recorded pack is in, when it has the language.
     pub pack_voice: String,
     /// The voice `portal-voice` speaks the language in, when it can speak
@@ -130,12 +133,32 @@ pub struct SpeakFacts {
     /// network.
     pub platform_voice: bool,
     /// The voice an engine on this device runs, when its model and voice
-    /// are installed (`june-pocket@1`); else empty.
+    /// are installed (`june-pocket@1` — the only voice the core approves,
+    /// [`APPROVED_LOCAL_VOICE`]); else empty.
     pub local_voice: String,
-    /// The core's device check passed ([`local_voice_ok`]) — the app
-    /// reports the facts, the core decides.
-    pub local_ok: bool,
+    /// What the app just measured on the device ([`local_voice_ok`]) —
+    /// the facts, not the verdict: the core decides, a `true` from the
+    /// caller counts for nothing. `None` while no measurement ran.
+    pub local_facts: Option<LocalFacts>,
 }
+
+impl Default for SpeakFacts {
+    fn default() -> Self {
+        Self {
+            lang: String::new(),
+            pack_voice: String::new(),
+            server_voice: String::new(),
+            platform_voice: false,
+            local_voice: String::new(),
+            local_facts: None,
+        }
+    }
+}
+
+/// The only local voice the core approves. New voices land here by
+/// recipe (ADR-0004): a voice id the engine checked and the founder
+/// heard, never a string an app makes up.
+pub const APPROVED_LOCAL_VOICE: &str = "june-pocket@1";
 
 /// What the app measures for the device check ([`local_voice_ok`]):
 /// free memory, the ABI, power saving, the thermal state, and the speed
@@ -170,6 +193,12 @@ pub const LOCAL_MIN_SPEED: f64 = 1.2;
 /// The worst thermal state that still passes (Android/iOS `serious`
 /// backs everything down).
 pub const LOCAL_MAX_THERMAL: u8 = 1;
+
+/// A tag's language part: `en-CA` → `en`, `fr` → `fr`. The core's one
+/// normalization; adapters pass the tag whole.
+fn lang_base(lang: &str) -> &str {
+    lang.split(['-', '_']).next().unwrap_or(lang)
+}
 
 /// The device check, a pure core rule: an on-device engine may speak
 /// when the phone has the memory for it, a 64-bit ABI, no power saver
@@ -216,7 +245,12 @@ pub fn speak_plan(facts: &SpeakFacts) -> SpeakPlan {
     use crate::speech::{VoiceId, voices_match};
     let pack = VoiceId::parse(&facts.pack_voice).is_ok();
     let server = VoiceId::parse(&facts.server_voice).is_ok();
-    let local = facts.local_ok && VoiceId::parse(&facts.local_voice).is_ok();
+    // The local engine speaks English only: `june-pocket@1` trained on
+    // English, so fr-CA and every other language plan as if it were
+    // absent — the call keeps a language-true voice.
+    let local = facts.local_voice == APPROVED_LOCAL_VOICE
+        && lang_base(&facts.lang) == "en"
+        && facts.local_facts.is_some_and(|f| local_voice_ok(&f));
     let mut sources = Vec::new();
     let voice = if local {
         if voices_match(&facts.pack_voice, &facts.local_voice) {
@@ -404,6 +438,7 @@ mod tests {
 
     fn facts(pack: &str, server: &str, platform: bool) -> SpeakFacts {
         SpeakFacts {
+            lang: "en".into(),
             pack_voice: pack.into(),
             server_voice: server.into(),
             platform_voice: platform,
@@ -467,9 +502,16 @@ mod tests {
     fn the_device_engine_speaks_only_when_the_core_allows() {
         // The same voice on the device before the server: an installed
         // engine that passes the check is the call's voice.
+        let ok_device = LocalFacts {
+            free_mem_mb: 2_000,
+            abi_64: true,
+            power_saver: false,
+            thermal: 0,
+            warmup_speed: 2.4,
+        };
         let local = SpeakFacts {
             local_voice: "june-pocket@1".into(),
-            local_ok: true,
+            local_facts: Some(ok_device),
             ..facts("june-pocket@1", "june@1", true)
         };
         let plan = speak_plan(&local);
@@ -487,19 +529,68 @@ mod tests {
             Platform,
             "never the device engine"
         );
-        // A failed check, or no engine voice, is as if there were none.
+        // A failed check, or no engine voice, is as if there were none —
+        // a caller-supplied `true` no longer exists to fake it.
         let refused = speak_plan(&SpeakFacts {
-            local_voice: "june-pocket@1".into(),
-            local_ok: false,
+            local_facts: Some(LocalFacts {
+                free_mem_mb: 300,
+                ..ok_device
+            }),
             ..local.clone()
         });
         assert_eq!(refused.voice, "june@1");
+        let unmeasured = speak_plan(&SpeakFacts {
+            local_facts: None,
+            ..local.clone()
+        });
+        assert_eq!(unmeasured.voice, "june@1");
         let unnamed = speak_plan(&SpeakFacts {
             local_voice: "pocket".into(),
-            local_ok: true,
-            ..local
+            ..local.clone()
         });
         assert_eq!(unnamed.voice, "june@1");
+    }
+
+    #[test]
+    fn the_local_engine_speaks_english_only() {
+        // `june-pocket@1` is an English voice: en-CA hears her, French
+        // members keep their language's voices whatever the device has.
+        let device = LocalFacts {
+            free_mem_mb: 2_000,
+            abi_64: true,
+            power_saver: false,
+            thermal: 0,
+            warmup_speed: 2.4,
+        };
+        for (lang, want_local) in [
+            ("en", true),
+            ("en-CA", true),
+            ("en_US", true),
+            ("fr-CA", false),
+            ("fr", false),
+        ] {
+            let plan = speak_plan(&SpeakFacts {
+                lang: lang.into(),
+                local_voice: "june-pocket@1".into(),
+                local_facts: Some(device),
+                ..facts("", "june@1", true)
+            });
+            assert_eq!(
+                plan.sources.contains(&Local),
+                want_local,
+                "{lang} should {}list the local engine",
+                if want_local { "" } else { "not " }
+            );
+            assert_eq!(
+                plan.voice,
+                if want_local {
+                    "june-pocket@1"
+                } else {
+                    "june@1"
+                },
+                "{lang} keeps its own voice"
+            );
+        }
     }
 
     #[test]

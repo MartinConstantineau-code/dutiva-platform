@@ -19,9 +19,10 @@ accelerate = ["local-voice", "ptts/accelerate"]
 dutiva-core = { path = "../dutiva-core", default-features = false, features = ["lipsync", "voice"] }
 # The model runtime, at the exact revision Kyutai's own Rust CLI
 # (pocket-tts 4.0.1) pins: Gradium's xn-ptts through the fork that adds
-# what pocket-tts models need. MIT OR Apache-2.0. No `hf` feature: the
-# app never downloads at runtime.
-ptts = { git = "https://github.com/gabrieldemarmiesse/xn-ptts", rev = "7efa26973f81bba42cf2ace8da2c1eb9b605d54d", default-features = false, features = ["hf", "audio"], optional = true }
+# what pocket-tts models need. MIT OR Apache-2.0. `hf` is the JSON
+# tokenizer support the checkpoint needs; `hub` — the runtime
+# downloader — stays off, so the app never downloads at runtime.
+ptts = { git = "https://github.com/gabrieldemarmiesse/xn-ptts", rev = "7efa26973f81bba42cf2ace8da2c1eb9b605d54d", default-features = false, features = ["hf"], optional = true }
 # Must stay the version ptts uses — its tensors cross the boundary.
 xn = "=0.2.11"
 # The voice state and config arrive as .safetensors / JSON files.

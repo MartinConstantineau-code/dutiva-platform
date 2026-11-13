@@ -29,6 +29,9 @@ pub enum SpeechError {
     MissingAsset(String),
     /// An installed asset failed its hash check before use.
     AssetHash(String),
+    /// The voice the caller named is not one the engine may load
+    /// ([`crate::approved::APPROVED`]).
+    UnknownVoice(String),
     /// A run was already speaking — the engine speaks one line at a time.
     Busy,
     /// The caller cancelled the run.
@@ -46,6 +49,7 @@ impl std::fmt::Display for SpeechError {
             Self::TooLong => write!(f, "over the speak limit"),
             Self::MissingAsset(p) => write!(f, "missing asset: {p}"),
             Self::AssetHash(p) => write!(f, "asset failed its check: {p}"),
+            Self::UnknownVoice(v) => write!(f, "not an approved voice: {v}"),
             Self::Busy => write!(f, "already speaking"),
             Self::Cancelled => write!(f, "cancelled"),
             Self::Model(e) => write!(f, "the model failed: {e}"),
@@ -68,6 +72,7 @@ impl SpeechError {
             Self::TooLong => "too_long",
             Self::MissingAsset(_) => "missing_asset",
             Self::AssetHash(_) => "asset_hash",
+            Self::UnknownVoice(_) => "unknown_voice",
             Self::Busy => "busy",
             Self::Cancelled => "cancelled",
             Self::Model(_) => "model",
@@ -84,6 +89,17 @@ pub struct SpeakOutcome {
     /// this — audio seconds per generation second is `part.audio_ms()
     /// / gen_ms / 1000`).
     pub gen_ms: f64,
+}
+
+impl SpeakOutcome {
+    /// Audio seconds per generation second — the device check's speed.
+    /// Counted on the audio that sounds: the silent [`crate::ending::PAD_MS`]
+    /// tail is the part's ending, not speech the engine produced, so a
+    /// slow device cannot pad its way past the check.
+    #[must_use]
+    pub fn speed(&self) -> f64 {
+        (self.part.audio_ms() - crate::ending::PAD_MS).max(0.0) / self.gen_ms.max(1.0)
+    }
 }
 
 /// An on-device voice engine: the contract every local engine answers

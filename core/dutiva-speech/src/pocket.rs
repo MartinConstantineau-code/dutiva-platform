@@ -11,7 +11,6 @@
 //! speech instead of the runtime's one or three — the envelope cut in
 //! [`crate::ending`] then decides where sound really stops.
 
-use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
@@ -55,7 +54,8 @@ impl PocketEngine {
     /// # Errors
     /// [`SpeechError::Model`] for a config, weights, tokenizer or voice
     /// state the runtime refuses.
-    pub fn load(assets: &CheckedAssets, seed: u64) -> Result<Self, SpeechError> {
+    pub fn load(assets: &CheckedAssets) -> Result<Self, SpeechError> {
+        let seed = assets.seed;
         let config = ptts::checkpoint::read_config(assets.config.path()).map_err(model)?;
         let synth =
             ptts::synth::Synth::builder(config, assets.weights.path(), ptts::preprocess::Lang::En)
@@ -163,25 +163,22 @@ mod tests {
     #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
     fn speaks_a_sentence_with_junes_voice() {
         let dir = std::env::var("DUTIVA_POCKET_ASSETS").expect("DUTIVA_POCKET_ASSETS");
-        let dir = PathBuf::from(dir);
-        let manifest: std::collections::HashMap<String, String> =
-            serde_json::from_str(&std::fs::read_to_string(dir.join("manifest.json")).unwrap())
-                .unwrap();
-        let at = |name: &str| (dir.join(name), manifest[name].clone());
+        let dir = std::path::PathBuf::from(dir);
         let assets = crate::files::VoiceAssets {
-            config: at("config.json"),
-            weights: at("model.safetensors"),
-            tokenizer: at("tokenizer.json"),
-            voice: at("june-pocket.safetensors"),
+            voice_id: "june-pocket@1".into(),
+            config: dir.join("config.json"),
+            weights: dir.join("model.safetensors"),
+            tokenizer: dir.join("tokenizer.json"),
+            voice: dir.join("june-pocket.safetensors"),
         }
         .check()
         .unwrap();
-        let mut engine = PocketEngine::load(&assets, 42_424_242_424_242_42).unwrap();
+        let mut engine = PocketEngine::load(&assets).unwrap();
         let out = engine.speak("The time is 7:30.", "en", 0, false).unwrap();
         assert_eq!(out.part.voice, JUNE_POCKET);
         assert_eq!(out.part.sample_rate, 24_000);
-        assert!(!out.part.pcm.is_empty());
-        assert!(track_problems(&out.part.track).is_empty());
+        assert!(out.part.pcm.len() > 9_600);
+        assert_eq!(track_problems(&out.part.track), Vec::<String>::new());
         // The ending holds: sound does not run to the last sample, and
         // the pad is real silence.
         let tail = &out.part.pcm[out.part.pcm.len() - 9_600..];
