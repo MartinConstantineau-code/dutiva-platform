@@ -307,9 +307,17 @@ Where it stands (2026-11-12; the kit is kept outside the repo):
   The French used the English reference clip.
 - **Pocket TTS:** done, 40 clips in English and French, about 2.4 times
   faster than real time on the same CPU.
-- **NeuTTS:** blocked: Neuphonic's weights are gated, and the founder
-  has to accept their terms.
-- **Model:** not chosen. Nobody has listened blind yet.
+- **NeuTTS:** done (2026-11-13), 40 clips; English about 20 times and
+  French about 8 times slower than real time on the CPU, Perth
+  watermark, and it reads symbols literally ("9-8-8" as "nine dash
+  eight dash eight").
+- **Model, chosen 2026-11-13 by the founder:** Pocket TTS on the
+  device first, Chatterbox on a server when one exists
+  ([ADR-0004, amendment of 2026-11-13](../adr/0004-voice-sources.md#amendment-2026-11-13-the-engines-after-the-listening-test)).
+  Endings must never be clipped (set by ear,
+  `Downloads/june-french-and-endings`). June ships in English first;
+  French follows on the same per-language foundation once a native
+  French open voice is chosen.
 
 So far, speed has been measured only on a 12-core desktop under WSL.
 The Canada host, a Chromebook and first sound are not measured yet.

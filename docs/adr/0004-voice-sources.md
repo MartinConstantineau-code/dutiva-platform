@@ -199,6 +199,49 @@ that voice), so a pack with no recipe plays nothing; and a part's
 caption indices are its own sentence's, placed on the line by the
 sentence starts `next_sentence` gives.
 
+## Amendment (2026-11-13): the engines, after the listening test
+
+The founder's choice, after the blind listening kit (Chatterbox, Pocket
+TTS, NeuTTS):
+
+1. **On the device, first: Pocket TTS (Kyutai).** The `local` source
+   stops being only reserved: it is the first engine to build, in
+   `core/dutiva-speech` behind the `local-voice` feature, natively on
+   Android and iOS. On this test machine's CPU it ran about 2.4 times
+   faster than real time on one compute thread, in about 1.1 GB. The
+   runtime is not chosen: community Rust ports on Candle (one already
+   on iOS through UniFFI), ONNX Runtime and LiteRT exist; each must be
+   checked for its licence, French support, and output matching
+   Kyutai's before one is picked. Pocket's weights are CC BY 4.0 and
+   gated: the credit line and whether the weights may ship in, or be
+   downloaded by, the app are open (below).
+2. **On a server, when one exists: Chatterbox.** It stays the `server`
+   source's engine. Live, it needs a GPU; it is unmaintained (archived,
+   MIT) and watermarks its output (Perth).
+3. **Two engines are two voices until a listening test says otherwise.**
+   Pocket's June and Chatterbox's June get separate voice ids (each its
+   own recipe). Decision 3 holds: a call keeps one voice; device and
+   server may serve the same call only after a same-speaker listening
+   test passes for the pair.
+4. **No clipped endings.** Pocket stops a few 80 ms frames after it
+   predicts the end of speech (3 in the kit); two French clips stopped
+   mid-sound. The engine asks for more frames after the end, cuts at
+   the last real sound, then a short fade and silence; the player
+   already plays a line's tail in full before the mic opens. The frame
+   count and cut are set by listening
+   (`Downloads/june-french-and-endings`, 2026-11-13).
+5. **English ships first; French later, on the same foundation.**
+   Copying June's English sample gives French with an English accent,
+   in every engine tested, and French must sound native. So June ships
+   in English only. French keeps the platform voice and captions until a
+   native French voice is chosen from the open sets (the founder's
+   direction, 2026-11-13: an open voice, not a recording). Nothing in
+   the foundation is English-only: voices, packs, facts and plans are
+   per language (`SpeakFacts` per language; a pack's lines carry their
+   language), the device engine takes a voice per language, and French
+   needs only its voice, its approved recipe, French phones for the
+   lips and its pronunciation entries.
+
 ## Options considered
 
 ### Option A: Server first, hard-coded (the plan as first written)
