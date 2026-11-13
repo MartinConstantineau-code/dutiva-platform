@@ -289,8 +289,7 @@ pub fn line_source(
             SpeakSource::Recorded => in_pack && !plan.pack_voice.is_empty(),
             // The call's engine speaks ordinary lines; a safety reply
             // never reaches a generated voice.
-            SpeakSource::Local => !is_safety,
-            SpeakSource::Server => !is_safety,
+            SpeakSource::Local | SpeakSource::Server => !is_safety,
             SpeakSource::Platform | SpeakSource::Captions => true,
         })
         .unwrap_or(SpeakSource::Captions)
@@ -479,7 +478,10 @@ mod tests {
         // Two engines are two voices: a local call never lists the server.
         assert!(!plan.sources.contains(&Server));
         // A safety reply still never reaches it.
-        assert_eq!(line_source(&plan, "Call 9-8-8.", &["Call 9-8-8.".into()], true), Recorded);
+        assert_eq!(
+            line_source(&plan, "Call 9-8-8.", &["Call 9-8-8.".into()], true),
+            Recorded
+        );
         assert_eq!(
             line_source(&plan, "Not in the pack.", &[], true),
             Platform,
@@ -511,11 +513,23 @@ mod tests {
         };
         assert!(local_voice_ok(&ok));
         for f in [
-            LocalFacts { free_mem_mb: 1_499, ..ok },
-            LocalFacts { abi_64: false, ..ok },
-            LocalFacts { power_saver: true, ..ok },
+            LocalFacts {
+                free_mem_mb: 1_499,
+                ..ok
+            },
+            LocalFacts {
+                abi_64: false,
+                ..ok
+            },
+            LocalFacts {
+                power_saver: true,
+                ..ok
+            },
             LocalFacts { thermal: 2, ..ok },
-            LocalFacts { warmup_speed: 1.19, ..ok },
+            LocalFacts {
+                warmup_speed: 1.19,
+                ..ok
+            },
         ] {
             assert!(!local_voice_ok(&f), "{f:?}");
         }
