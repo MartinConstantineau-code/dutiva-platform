@@ -36,7 +36,7 @@ is not built; a platform voice that needs no network) and the core
 gives the call's plan
 (`speak_plan`): one voice for the call, and sources by stable names in
 the order `recorded` (a line in the app's pack, in the call's voice),
-`local` (June on the device: reserved, never chosen yet), `server`
+`local` (June on the device: `june-pocket@1`, Pocket TTS; only when installed and the device check passes), `server`
 (June through `portal-voice`), `platform` (today's `device`),
 `captions`. A call in June's voice never falls back to the platform
 voice: a line that fails finishes in captions. Per line, `line_source`
@@ -57,7 +57,7 @@ gone from the core and both bindings: nothing asked it.
 | Source | When the plan has it | Lips |
 |---|---|---|
 | `recorded` | The pack is in the call's voice (`voices_match`) and its recipe is approved; per line, only lines whose key is in the pack. Safety replies: whenever there is such a pack. | Exact |
-| `local` | Never yet (reserved for `core/dutiva-speech`). | Exact |
+| `local` | June on the device (`core/dutiva-speech`, behind `local-voice`): chosen only when the voice `june-pocket@1` is installed and the device check (`voice_local_ok`) passes. No server fallback in that call — two engines are two voices. Safety replies: never. | Exact |
 | `server` | `portal-voice` speaks the language now; its voice is the call's. Never for a safety reply. | Exact |
 | `platform` | No June: the device has a voice that needs no network. Safety replies: whenever it has one. | Estimated |
 | `captions` | Always, last. | Silent |

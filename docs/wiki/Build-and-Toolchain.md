@@ -30,7 +30,16 @@ table, not this page, when a version moves.
   store".
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
-  `x86_64-linux-android`.
+  `x86_64-linux-android`. For `local-voice` the x86_64 baseline is
+  x86-64-v2: Pocket TTS's desktop builds want AVX2, which Android
+  x86_64 does not guarantee.
+- **The local voice** (`core/dutiva-speech`, Cargo feature
+  `local-voice`): Kyutai's Pocket TTS runtime on CPU. Wear OS and any
+  build without the feature never compile it — the engine, its
+  dependencies and its assets stay out of the watch. The asset set
+  (config, weights, tokenizer, voice state) is produced offline by
+  `tool/pocket_voice` and checked by SHA-256 at load; iOS builds may
+  use `accelerate` (unverified — report what works).
 - **Separate target directories.** When Windows and WSL share the
   checkout, give WSL its own `CARGO_TARGET_DIR` so the two hosts never
   write the same build files.

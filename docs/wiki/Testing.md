@@ -8,7 +8,8 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 227 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 231 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-speech` | 8 Rust tests | The engine's text, ending and track without the model; `DUTIVA_POCKET_ASSETS=<dir> cargo test -p dutiva-speech --features local-voice -- --ignored` runs the real model and June's voice state through the whole contract |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 38 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
 | Wellness app | 143 Flutter tests (`apps/wellness/test`) | Its own `FakeCore` and a scripted ear, voice, player, speech parts, call and lip line (`fake_speech.dart`): sign-in, memories and carrying them, Mira's voice (dictation, read aloud, voice replies, the call; June's voice: her recording, the server, a line that fails to captions with its note, a safety reply never on the server (the server's mark; with no recording, the platform voice or captions), a pack with no approved recipe, the pace), her figure and the video call (its greeting, captions, layouts at large text, reduced motion), `MiraSpeaker` on its own (`mira_speaker_test.dart`: each source, the deadlines, the pace), the recorded pack's index over a tiny fixture (`voice_pack_test.dart`), the check-in, the journal and the Sunday letter, Your record, Your data, Mira, the field guide, pauses, practices, paths, the community with notes, photos, edits, appeals and live updates, the library and the Knowledge Centre, and the app lock, no ledger |

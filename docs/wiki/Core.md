@@ -559,13 +559,13 @@ the apps only listen and speak.
 - **The speaking plan** (ADR-0004; Wellness asks it for every call). The
   app reports `SpeakFacts` for the call's language (the pack's voice,
   the voice `portal-voice` speaks now, a platform voice; the device
-  engine's two fields are reserved) and `speak_plan` gives the call's
+  engine's installed voice and its device check) and `speak_plan` gives the call's
   `SpeakPlan`: one voice, and ordered `SpeakSource`s by stable names
   (`recorded`, `local`, `server`, `platform`, `captions`). A call in
   June's voice is `recorded` (only when the pack is in the same voice,
   `voices_match`), `server`, `captions`: never the platform voice, so a
   line that fails finishes in captions. Without June it is `platform`,
-  `captions`. `local` is never chosen until a device engine ships.
+  `captions`. `local` is chosen only when the device engine's voice is installed and the reported `local_voice_ok` check passes; a local call has no server fallback (two engines are two voices).
   `line_source(plan, caption, pack_keys, is_safety)` picks per line:
   `recorded` only when the line's key is in the pack; a safety reply
   plays from the recording in any call, else the platform voice reads

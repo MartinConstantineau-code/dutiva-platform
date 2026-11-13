@@ -354,5 +354,12 @@ behind a crate and a feature.
    recipe and `voices_match`; the fixtures; pronunciation as data; the
    pack's new place; French phones if French ships. Both bindings, the
    wiki (Voice, Core, Bindings) and `tool/check_docs.dart` in step.
-5. Reserve `core/dutiva-speech` and `local-voice` in the wiki once
-   accepted.
+5. `core/dutiva-speech` exists behind `local-voice` (2026-11-…, branch
+   `june-on-device`): `PocketEngine` — Kyutai's Pocket TTS
+   (`english_2026-10`, `xn-ptts` pinned to the pocket-tts 4.0.1 CLI's
+   revision `7efa269`, `xn = 0.2.11`), hash-checked assets in app-private
+   storage, `june-pocket@1` the voice, safety refused before the model
+   runs, `en` only, the ending cut at the last real sound after extra
+   EOS frames, a v1 track on the written sentence. The device check
+   (`LocalFacts`, `local_voice_ok`) and `local` in `speak_plan` are in
+   the core; both bindings expose them.
