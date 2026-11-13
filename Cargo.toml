@@ -7,8 +7,12 @@ members = [
   "packages/dutiva_bridge/rust",
   "bindings/uniffi",
   "bindings/uniffi/bindgen",
-  "tool/pocket_voice",
 ]
+
+# The voice-state dev tool (HF downloads, token-gated) is deliberately
+# outside this workspace: it carries its own lockfile and never builds
+# in ordinary workspace builds. See tool/pocket_voice/README.md.
+exclude = ["tool/pocket_voice"]
 
 [workspace.package]
 version = "0.1.0"
