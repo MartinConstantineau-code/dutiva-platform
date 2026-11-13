@@ -11,6 +11,7 @@
 //! speech instead of the runtime's one or three — the envelope cut in
 //! [`crate::ending`] then decides where sound really stops.
 
+use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
@@ -147,4 +148,43 @@ impl Engine for PocketEngine {
 #[allow(clippy::cast_possible_truncation)] // clamped into range just above
 fn f32_to_i16(s: f32) -> i16 {
     (s.clamp(-1.0, 1.0) * 32_767.0).round() as i16
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Loads the real model and June's voice state and speaks: the
+    /// whole pipeline the app runs, proven on the desktop. Opt in with
+    /// `DUTIVA_POCKET_ASSETS=<dir>` (a `tool/pocket_voice --out` dir)
+    /// and `--ignored`; without weights the test skips. Nothing it
+    /// speaks is written anywhere — the PCM lives and dies in memory.
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn speaks_a_sentence_with_junes_voice() {
+        let dir = std::env::var("DUTIVA_POCKET_ASSETS").expect("DUTIVA_POCKET_ASSETS");
+        let dir = PathBuf::from(dir);
+        let manifest: std::collections::HashMap<String, String> =
+            serde_json::from_str(&std::fs::read_to_string(dir.join("manifest.json")).unwrap())
+                .unwrap();
+        let at = |name: &str| (dir.join(name), manifest[name].clone());
+        let assets = crate::files::VoiceAssets {
+            config: at("config.json"),
+            weights: at("model.safetensors"),
+            tokenizer: at("tokenizer.json"),
+            voice: at("june-pocket.safetensors"),
+        }
+        .check()
+        .unwrap();
+        let mut engine = PocketEngine::load(&assets, 42_424_242_424_242_42).unwrap();
+        let out = engine.speak("The time is 7:30.", "en", 0, false).unwrap();
+        assert_eq!(out.part.voice, JUNE_POCKET);
+        assert_eq!(out.part.sample_rate, 24_000);
+        assert!(!out.part.pcm.is_empty());
+        assert!(track_problems(&out.part.track).is_empty());
+        // The ending holds: sound does not run to the last sample, and
+        // the pad is real silence.
+        let tail = &out.part.pcm[out.part.pcm.len() - 9_600..];
+        assert!(tail.iter().all(|&b| b == 0));
+    }
 }

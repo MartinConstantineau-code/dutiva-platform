@@ -7,6 +7,7 @@ members = [
   "packages/dutiva_bridge/rust",
   "bindings/uniffi",
   "bindings/uniffi/bindgen",
+  "tool/pocket_voice",
 ]
 
 [workspace.package]
