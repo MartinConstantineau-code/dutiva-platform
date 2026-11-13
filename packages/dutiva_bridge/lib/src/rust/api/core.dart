@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -35,6 +35,11 @@ String? voiceListenRoute({
   platform: platform,
   consent: consent,
 );
+
+/// The device check, a pure core rule: whether an on-device engine may
+/// speak on what the app reports.
+bool voiceLocalOk({required LocalFacts facts}) =>
+    RustLib.instance.api.crateApiCoreVoiceLocalOk(facts: facts);
 
 /// The call's speaking plan (ADR-0004): one voice per call, the same voice
 /// on the device before the server, captions always.
@@ -1546,6 +1551,11 @@ enum FailureKind {
 
   /// A local database failure.
   store,
+
+  /// The on-device voice engine refused; `code` says how
+  /// (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
+  /// `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
+  localVoice,
 }
 
 /// Gentle checks on a guide line being written: offers only.
@@ -2273,6 +2283,54 @@ class LipsyncFrame {
 
 /// What a live watch reports.
 enum LiveEvent { live, changed, ended }
+
+/// What the app measures for the device check ([`voice_local_ok`]): free
+/// memory, the ABI, power saving, the thermal state, and the speed a
+/// short warm-up just measured. Facts the app reports; the rule is the
+/// core's.
+class LocalFacts {
+  /// Free RAM the OS reports, in MB.
+  final int freeMemMb;
+
+  /// A 64-bit ABI.
+  final bool abi64;
+
+  /// The OS is power-saving.
+  final bool powerSaver;
+
+  /// The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+  final int thermal;
+
+  /// Audio seconds per generation second the warm-up just measured.
+  final double warmupSpeed;
+
+  const LocalFacts({
+    required this.freeMemMb,
+    required this.abi64,
+    required this.powerSaver,
+    required this.thermal,
+    required this.warmupSpeed,
+  });
+
+  @override
+  int get hashCode =>
+      freeMemMb.hashCode ^
+      abi64.hashCode ^
+      powerSaver.hashCode ^
+      thermal.hashCode ^
+      warmupSpeed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LocalFacts &&
+          runtimeType == other.runtimeType &&
+          freeMemMb == other.freeMemMb &&
+          abi64 == other.abi64 &&
+          powerSaver == other.powerSaver &&
+          thermal == other.thermal &&
+          warmupSpeed == other.warmupSpeed;
+}
 
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
 class Memory {
@@ -3333,10 +3391,11 @@ class SpeakFacts {
   /// The device has a platform voice that needs no network.
   final bool platformVoice;
 
-  /// Reserved: the voice a device engine runs.
+  /// The voice a device engine runs (`june-pocket@1`), when its model
+  /// and voice are installed; else empty.
   final String localVoice;
 
-  /// Reserved: the core's device check passed.
+  /// The core's device check passed ([`voice_local_ok`]).
   final bool localOk;
 
   const SpeakFacts({

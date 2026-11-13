@@ -142,6 +142,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw);
 
   @protected
+  LocalFacts dco_decode_box_autoadd_local_facts(dynamic raw);
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
@@ -409,6 +412,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveEvent dco_decode_live_event(dynamic raw);
 
   @protected
+  LocalFacts dco_decode_local_facts(dynamic raw);
+
+  @protected
   Memory dco_decode_memory(dynamic raw);
 
   @protected
@@ -656,6 +662,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate sse_decode_box_autoadd_link_candidate(SseDeserializer deserializer);
+
+  @protected
+  LocalFacts sse_decode_box_autoadd_local_facts(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
@@ -925,6 +934,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
 
   @protected
+  LocalFacts sse_decode_local_facts(SseDeserializer deserializer);
+
+  @protected
   Memory sse_decode_memory(SseDeserializer deserializer);
 
   @protected
@@ -1187,6 +1199,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_link_candidate(LinkCandidate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_local_facts(LocalFacts self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
@@ -1457,6 +1472,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_local_facts(LocalFacts self, SseSerializer serializer);
 
   @protected
   void sse_encode_memory(Memory self, SseSerializer serializer);

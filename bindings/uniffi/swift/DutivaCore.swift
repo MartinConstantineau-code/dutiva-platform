@@ -8226,6 +8226,108 @@ public func FfiConverterTypeLipsyncFrame_lower(_ value: LipsyncFrame) -> RustBuf
 
 
 /**
+ * What the app measures for the device check ([`voice_local_ok`]): free
+ * memory, the ABI, power saving, the thermal state, and the speed a
+ * short warm-up just measured. Facts the app reports; the rule is the
+ * core's.
+ */
+public struct LocalFacts: Equatable, Hashable {
+    /**
+     * Free RAM the OS reports, in MB.
+     */
+    public var freeMemMb: UInt32
+    /**
+     * A 64-bit ABI.
+     */
+    public var abi64: Bool
+    /**
+     * The OS is power-saving.
+     */
+    public var powerSaver: Bool
+    /**
+     * The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+     */
+    public var thermal: UInt8
+    /**
+     * Audio seconds per generation second the warm-up just measured.
+     */
+    public var warmupSpeed: Double
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Free RAM the OS reports, in MB.
+         */freeMemMb: UInt32, 
+        /**
+         * A 64-bit ABI.
+         */abi64: Bool, 
+        /**
+         * The OS is power-saving.
+         */powerSaver: Bool, 
+        /**
+         * The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+         */thermal: UInt8, 
+        /**
+         * Audio seconds per generation second the warm-up just measured.
+         */warmupSpeed: Double) {
+        self.freeMemMb = freeMemMb
+        self.abi64 = abi64
+        self.powerSaver = powerSaver
+        self.thermal = thermal
+        self.warmupSpeed = warmupSpeed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LocalFacts: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalFacts: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalFacts {
+        return
+            try LocalFacts(
+                freeMemMb: FfiConverterUInt32.read(from: &buf), 
+                abi64: FfiConverterBool.read(from: &buf), 
+                powerSaver: FfiConverterBool.read(from: &buf), 
+                thermal: FfiConverterUInt8.read(from: &buf), 
+                warmupSpeed: FfiConverterDouble.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LocalFacts, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.freeMemMb, into: &buf)
+        FfiConverterBool.write(value.abi64, into: &buf)
+        FfiConverterBool.write(value.powerSaver, into: &buf)
+        FfiConverterUInt8.write(value.thermal, into: &buf)
+        FfiConverterDouble.write(value.warmupSpeed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalFacts_lift(_ buf: RustBuffer) throws -> LocalFacts {
+    return try FfiConverterTypeLocalFacts.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalFacts_lower(_ value: LocalFacts) -> RustBuffer {
+    return FfiConverterTypeLocalFacts.lower(value)
+}
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 public struct Memory: Equatable, Hashable {
@@ -10326,11 +10428,12 @@ public struct SpeakFacts: Equatable, Hashable {
      */
     public var platformVoice: Bool
     /**
-     * Reserved: the voice a device engine runs.
+     * The voice a device engine runs (`june-pocket@1`), when its model
+     * and voice are installed; else empty.
      */
     public var localVoice: String
     /**
-     * Reserved: the core's device check passed.
+     * The core's device check passed ([`voice_local_ok`]).
      */
     public var localOk: Bool
 
@@ -10347,10 +10450,11 @@ public struct SpeakFacts: Equatable, Hashable {
          * The device has a platform voice that needs no network.
          */platformVoice: Bool, 
         /**
-         * Reserved: the voice a device engine runs.
+         * The voice a device engine runs (`june-pocket@1`), when its model
+         * and voice are installed; else empty.
          */localVoice: String, 
         /**
-         * Reserved: the core's device check passed.
+         * The core's device check passed ([`voice_local_ok`]).
          */localOk: Bool) {
         self.packVoice = packVoice
         self.serverVoice = serverVoice
@@ -10900,6 +11004,13 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
      */
     case Store(code: String
     )
+    /**
+     * The on-device voice engine refused; `code` says how
+     * (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
+     * `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
+     */
+    case LocalVoice(code: String
+    )
 
     
 
@@ -10956,6 +11067,9 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             code: try FfiConverterString.read(from: &buf)
             )
         case 19: return .Store(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 20: return .LocalVoice(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -11048,6 +11162,11 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         
         case let .Store(code):
             writeInt(&buf, Int32(19))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .LocalVoice(code):
+            writeInt(&buf, Int32(20))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -12798,6 +12917,18 @@ public func voiceListenRoute(onDevice: Bool, server: Bool, platform: Bool, conse
 })
 }
 /**
+ * The device check, a pure core rule: whether an on-device engine may
+ * speak on what the app reports.
+ */
+public func voiceLocalOk(facts: LocalFacts) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_voice_local_ok(
+        FfiConverterTypeLocalFacts_lower(facts),uniffiCallStatus
+    )
+})
+}
+/**
  * The voice a recorded pack may report: `voice` when its recipe passes,
  * else empty (a pack with no approved recipe never plays).
  */
@@ -12899,6 +13030,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voice_listen_route() != 50386) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_voice_local_ok() != 60524) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voice_pack_voice() != 22508) {

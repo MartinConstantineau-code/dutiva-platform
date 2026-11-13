@@ -737,6 +737,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voice_listen_route(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_voice_local_ok(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voice_pack_voice(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voice_recipe_problems(
@@ -1507,6 +1509,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_voice_listen_route(`onDevice`: Byte,`server`: Byte,`platform`: Byte,`consent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_voice_local_ok(`facts`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_voice_pack_voice(`voice`: RustBuffer.ByValue,`recipe`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_voice_recipe_problems(`recipe`: RustBuffer.ByValue,`voice`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1661,6 +1665,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_listen_route() and 0xFFFF) != 50386) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_local_ok() and 0xFFFF) != 60524) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_pack_voice() and 0xFFFF) != 22508) {
@@ -11202,6 +11209,80 @@ public object FfiConverterTypeLipsyncFrame: FfiConverterRustBuffer<LipsyncFrame>
 
 
 /**
+ * What the app measures for the device check ([`voice_local_ok`]): free
+ * memory, the ABI, power saving, the thermal state, and the speed a
+ * short warm-up just measured. Facts the app reports; the rule is the
+ * core's.
+ */
+data class LocalFacts (
+    /**
+     * Free RAM the OS reports, in MB.
+     */
+    var `freeMemMb`: kotlin.UInt
+    , 
+    /**
+     * A 64-bit ABI.
+     */
+    var `abi64`: kotlin.Boolean
+    , 
+    /**
+     * The OS is power-saving.
+     */
+    var `powerSaver`: kotlin.Boolean
+    , 
+    /**
+     * The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+     */
+    var `thermal`: kotlin.UByte
+    , 
+    /**
+     * Audio seconds per generation second the warm-up just measured.
+     */
+    var `warmupSpeed`: kotlin.Double
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
+    override fun read(buf: ByteBuffer): LocalFacts {
+        return LocalFacts(
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterDouble.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LocalFacts) = (
+            FfiConverterUInt.allocationSize(value.`freeMemMb`) +
+            FfiConverterBoolean.allocationSize(value.`abi64`) +
+            FfiConverterBoolean.allocationSize(value.`powerSaver`) +
+            FfiConverterUByte.allocationSize(value.`thermal`) +
+            FfiConverterDouble.allocationSize(value.`warmupSpeed`)
+    )
+
+    override fun write(value: LocalFacts, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`freeMemMb`, buf)
+            FfiConverterBoolean.write(value.`abi64`, buf)
+            FfiConverterBoolean.write(value.`powerSaver`, buf)
+            FfiConverterUByte.write(value.`thermal`, buf)
+            FfiConverterDouble.write(value.`warmupSpeed`, buf)
+    }
+}
+
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 data class Memory (
@@ -12908,12 +12989,13 @@ data class SpeakFacts (
     var `platformVoice`: kotlin.Boolean
     , 
     /**
-     * Reserved: the voice a device engine runs.
+     * The voice a device engine runs (`june-pocket@1`), when its model
+     * and voice are installed; else empty.
      */
     var `localVoice`: kotlin.String
     , 
     /**
-     * Reserved: the core's device check passed.
+     * The core's device check passed ([`voice_local_ok`]).
      */
     var `localOk`: kotlin.Boolean
     
@@ -13431,6 +13513,19 @@ sealed class DutivaException: kotlin.Exception() {
             get() = "code=${ `code` }"
     }
     
+    /**
+     * The on-device voice engine refused; `code` says how
+     * (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
+     * `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
+     */
+    class LocalVoice(
+        
+        val `code`: kotlin.String
+        ) : DutivaException() {
+        override val message
+            get() = "code=${ `code` }"
+    }
+    
 
     
 
@@ -13477,6 +13572,9 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 FfiConverterString.read(buf),
                 )
             19 -> DutivaException.Store(
+                FfiConverterString.read(buf),
+                )
+            20 -> DutivaException.LocalVoice(
                 FfiConverterString.read(buf),
                 )
             else -> throw RuntimeException("invalid error enum value, something is very wrong!!")
@@ -13566,6 +13664,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
                 4UL
                 + FfiConverterString.allocationSize(value.`code`)
             )
+            is DutivaException.LocalVoice -> (
+                // Add the size for the Int that specifies the variant plus the size needed for all fields
+                4UL
+                + FfiConverterString.allocationSize(value.`code`)
+            )
         }
     }
 
@@ -13649,6 +13752,11 @@ public object FfiConverterTypeDutivaError : FfiConverterRustBuffer<DutivaExcepti
             }
             is DutivaException.Store -> {
                 buf.putInt(19)
+                FfiConverterString.write(value.`code`, buf)
+                Unit
+            }
+            is DutivaException.LocalVoice -> {
+                buf.putInt(20)
                 FfiConverterString.write(value.`code`, buf)
                 Unit
             }
@@ -15467,6 +15575,21 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterBoolean.lower(`server`),
         FfiConverterBoolean.lower(`platform`),
         FfiConverterBoolean.lower(`consent`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The device check, a pure core rule: whether an on-device engine may
+         * speak on what the app reports.
+         */ fun `voiceLocalOk`(`facts`: LocalFacts): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_voice_local_ok(
+    
+        
+        FfiConverterTypeLocalFacts.lower(`facts`),_status)
 }
     )
     }

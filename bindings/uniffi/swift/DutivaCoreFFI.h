@@ -1259,6 +1259,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_voice_line_source(RustBuffer plan, RustB
 RustBuffer uniffi_dutiva_uniffi_fn_func_voice_listen_route(int8_t on_device, int8_t server, int8_t platform, int8_t consent, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LOCAL_OK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LOCAL_OK
+int8_t uniffi_dutiva_uniffi_fn_func_voice_local_ok(RustBuffer facts, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_PACK_VOICE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_PACK_VOICE
 RustBuffer uniffi_dutiva_uniffi_fn_func_voice_pack_voice(RustBuffer voice, RustBuffer recipe, RustCallStatus *_Nonnull out_status
@@ -1595,6 +1600,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_voice_line_source(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_listen_route(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LOCAL_OK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LOCAL_OK
+uint16_t uniffi_dutiva_uniffi_checksum_func_voice_local_ok(void
     
 );
 #endif

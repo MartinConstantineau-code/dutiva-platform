@@ -66,7 +66,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -299411923;
+  int get rustContentHash => 1954716795;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -836,6 +836,8 @@ abstract class RustLibApi extends BaseApi {
     required bool platform,
     required bool consent,
   });
+
+  bool crateApiCoreVoiceLocalOk({required LocalFacts facts});
 
   String crateApiCoreVoicePackVoice({required String voice, String? recipe});
 
@@ -5952,6 +5954,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  bool crateApiCoreVoiceLocalOk({required LocalFacts facts}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_local_facts(facts, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoiceLocalOkConstMeta,
+        argValues: [facts],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoiceLocalOkConstMeta =>
+      const TaskConstMeta(debugName: "voice_local_ok", argNames: ["facts"]);
+
+  @override
   String crateApiCoreVoicePackVoice({required String voice, String? recipe}) {
     return handler.executeSync(
       SyncTask(
@@ -5959,7 +5981,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(voice, serializer);
           sse_encode_opt_String(recipe, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoicePackVoiceConstMeta,
@@ -5980,7 +6002,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_opt_String(recipe, serializer);
           sse_encode_String(voice, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceRecipeProblemsConstMeta,
@@ -6000,7 +6022,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_speak_facts(facts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_speak_plan, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceSpeakPlanConstMeta,
@@ -6020,7 +6042,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(markdown, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceSpokenTextConstMeta,
@@ -6041,7 +6063,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(a, serializer);
           sse_encode_String(b, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 187)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiCoreVoicesMatchConstMeta,
@@ -6273,6 +6295,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_link_candidate(raw);
+  }
+
+  @protected
+  LocalFacts dco_decode_box_autoadd_local_facts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_local_facts(raw);
   }
 
   @protected
@@ -7096,6 +7124,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocalFacts dco_decode_local_facts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return LocalFacts(
+      freeMemMb: dco_decode_u_32(arr[0]),
+      abi64: dco_decode_bool(arr[1]),
+      powerSaver: dco_decode_bool(arr[2]),
+      thermal: dco_decode_u_8(arr[3]),
+      warmupSpeed: dco_decode_f_64(arr[4]),
+    );
+  }
+
+  @protected
   Memory dco_decode_memory(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -7879,6 +7921,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LinkCandidate sse_decode_box_autoadd_link_candidate(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_link_candidate(deserializer));
+  }
+
+  @protected
+  LocalFacts sse_decode_box_autoadd_local_facts(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_local_facts(deserializer));
   }
 
   @protected
@@ -9096,6 +9144,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LocalFacts sse_decode_local_facts(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_freeMemMb = sse_decode_u_32(deserializer);
+    var var_abi64 = sse_decode_bool(deserializer);
+    var var_powerSaver = sse_decode_bool(deserializer);
+    var var_thermal = sse_decode_u_8(deserializer);
+    var var_warmupSpeed = sse_decode_f_64(deserializer);
+    return LocalFacts(
+      freeMemMb: var_freeMemMb,
+      abi64: var_abi64,
+      powerSaver: var_powerSaver,
+      thermal: var_thermal,
+      warmupSpeed: var_warmupSpeed,
+    );
+  }
+
+  @protected
   Memory sse_decode_memory(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_id = sse_decode_String(deserializer);
@@ -10001,6 +10066,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_local_facts(LocalFacts self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_local_facts(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_new_memory(self, serializer);
@@ -10843,6 +10914,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_local_facts(LocalFacts self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.freeMemMb, serializer);
+    sse_encode_bool(self.abi64, serializer);
+    sse_encode_bool(self.powerSaver, serializer);
+    sse_encode_u_8(self.thermal, serializer);
+    sse_encode_f_64(self.warmupSpeed, serializer);
   }
 
   @protected
