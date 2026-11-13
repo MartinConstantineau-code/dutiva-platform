@@ -60,6 +60,10 @@ pub enum FailureKind {
     Server,
     /// A local database failure.
     Store,
+    /// The on-device voice engine refused; `code` says how
+    /// (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
+    /// `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
+    LocalVoice,
 }
 
 /// Why a call failed: thrown as an exception in Dart.
@@ -2758,10 +2762,43 @@ pub struct SpeakFacts {
     pub server_voice: String,
     /// The device has a platform voice that needs no network.
     pub platform_voice: bool,
-    /// Reserved: the voice a device engine runs.
+    /// The voice a device engine runs (`june-pocket@1`), when its model
+    /// and voice are installed; else empty.
     pub local_voice: String,
-    /// Reserved: the core's device check passed.
+    /// The core's device check passed ([`voice_local_ok`]).
     pub local_ok: bool,
+}
+
+/// What the app measures for the device check ([`voice_local_ok`]): free
+/// memory, the ABI, power saving, the thermal state, and the speed a
+/// short warm-up just measured. Facts the app reports; the rule is the
+/// core's.
+#[derive(Debug, Clone)]
+pub struct LocalFacts {
+    /// Free RAM the OS reports, in MB.
+    pub free_mem_mb: u32,
+    /// A 64-bit ABI.
+    pub abi64: bool,
+    /// The OS is power-saving.
+    pub power_saver: bool,
+    /// The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+    pub thermal: u8,
+    /// Audio seconds per generation second the warm-up just measured.
+    pub warmup_speed: f64,
+}
+
+/// The device check, a pure core rule: whether an on-device engine may
+/// speak on what the app reports.
+#[frb(sync)]
+#[must_use]
+pub fn voice_local_ok(facts: LocalFacts) -> bool {
+    dutiva_core::voice::local_voice_ok(&dutiva_core::voice::LocalFacts {
+        free_mem_mb: facts.free_mem_mb,
+        abi_64: facts.abi64,
+        power_saver: facts.power_saver,
+        thermal: facts.thermal,
+        warmup_speed: facts.warmup_speed,
+    })
 }
 
 /// A call's speaking plan: its one voice, and the sources for ordinary
@@ -2854,6 +2891,114 @@ pub fn voice_recipe_problems(recipe: Option<String>, voice: String) -> Vec<Strin
 #[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
 pub fn voice_pack_voice(voice: String, recipe: Option<String>) -> String {
     dutiva_core::speech::pack_voice(&voice, recipe.as_deref())
+}
+
+/// The on-device engine's files, each with the hex SHA-256 its recipe
+/// recorded: checked before any load (ADR-0003: product assets in
+/// app-private storage, checked by hash before use).
+#[cfg(feature = "local-voice")]
+#[derive(Debug, Clone)]
+pub struct LocalVoiceAssets {
+    /// `config.json` and its SHA-256.
+    pub config: String,
+    /// Its hash.
+    pub config_sha256: String,
+    /// The weights file and its SHA-256.
+    pub weights: String,
+    /// Its hash.
+    pub weights_sha256: String,
+    /// `tokenizer.json` and its SHA-256.
+    pub tokenizer: String,
+    /// Its hash.
+    pub tokenizer_sha256: String,
+    /// The voice state (`.safetensors`) and its SHA-256.
+    pub voice: String,
+    /// Its hash.
+    pub voice_sha256: String,
+    /// The noise seed the recipe approved.
+    pub seed: u64,
+}
+
+/// June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
+/// the checked assets in, [`SpeechPart`]s out, one sentence at a time.
+/// Generation runs off the UI thread; `speak` per sentence lets the app
+/// run a sentence ahead while the previous plays.
+#[cfg(feature = "local-voice")]
+#[frb(opaque)]
+pub struct LocalVoice(std::sync::Mutex<dutiva_speech::PocketEngine>);
+
+#[cfg(feature = "local-voice")]
+impl LocalVoice {
+    /// Load the checked assets and prime the voice.
+    ///
+    /// # Errors
+    /// [`FailureKind::LocalVoice`] — `missing_asset`, `asset_hash` or
+    /// `model` when the runtime refuses a checked file.
+    pub fn load(assets: LocalVoiceAssets) -> Result<Self, Failure> {
+        let checked = dutiva_speech::VoiceAssets {
+            config: (assets.config.into(), assets.config_sha256),
+            weights: (assets.weights.into(), assets.weights_sha256),
+            tokenizer: (assets.tokenizer.into(), assets.tokenizer_sha256),
+            voice: (assets.voice.into(), assets.voice_sha256),
+        }
+        .check()
+        .map_err(local_failure)?;
+        let engine =
+            dutiva_speech::PocketEngine::load(&checked, assets.seed).map_err(local_failure)?;
+        Ok(Self(std::sync::Mutex::new(engine)))
+    }
+
+    /// The speed the device check reports: audio seconds per generation
+    /// second on a fixed short line (not a member's).
+    ///
+    /// # Errors
+    /// [`FailureKind::LocalVoice`], as [`Self::speak`].
+    pub fn warmup(&self) -> Result<f64, Failure> {
+        let out = self.speak_inner("Hello.", "en", 0, false)?;
+        Ok(out.part.audio_ms() / out.gen_ms.max(1.0))
+    }
+
+    /// One sentence in, one part out, in `june-pocket@1`. `safety` is the
+    /// server's mark: a marked line is refused before the model runs.
+    ///
+    /// # Errors
+    /// [`FailureKind::LocalVoice`] — `code` says how
+    /// ([`dutiva_speech::SpeechError::code`]).
+    pub fn speak(
+        &self,
+        sentence: String,
+        lang: String,
+        index: u32,
+        safety: bool,
+    ) -> Result<SpeechPart, Failure> {
+        Ok(self
+            .speak_inner(&sentence, &lang, index, safety)?
+            .part
+            .into())
+    }
+
+    fn speak_inner(
+        &self,
+        sentence: &str,
+        lang: &str,
+        index: u32,
+        safety: bool,
+    ) -> Result<dutiva_speech::SpeakOutcome, Failure> {
+        use dutiva_speech::Engine as _;
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .speak(sentence, lang, index, safety)
+            .map_err(local_failure)
+    }
+}
+
+#[cfg(feature = "local-voice")]
+fn local_failure(e: dutiva_speech::SpeechError) -> Failure {
+    Failure {
+        kind: FailureKind::LocalVoice,
+        code: e.code().to_owned(),
+    }
 }
 
 /// A reply as it is said aloud: the words, never the markdown.

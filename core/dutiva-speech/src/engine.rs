@@ -55,6 +55,26 @@ impl std::fmt::Display for SpeechError {
 
 impl std::error::Error for SpeechError {}
 
+impl SpeechError {
+    /// Its stable wire code for the bindings (lower-case, `_` — the same
+    /// alphabet the server's codes use), so a client maps it to its own
+    /// en/fr copy without the text that was refused.
+    #[must_use]
+    pub fn code(&self) -> &'static str {
+        match self {
+            Self::UnsupportedLang(_) => "unsupported_lang",
+            Self::SafetyMarked => "safety",
+            Self::NothingToSay => "nothing_to_say",
+            Self::TooLong => "too_long",
+            Self::MissingAsset(_) => "missing_asset",
+            Self::AssetHash(_) => "asset_hash",
+            Self::Busy => "busy",
+            Self::Cancelled => "cancelled",
+            Self::Model(_) => "model",
+        }
+    }
+}
+
 /// What [`Engine::speak`] measured, beside the part itself.
 #[derive(Debug, Clone)]
 pub struct SpeakOutcome {

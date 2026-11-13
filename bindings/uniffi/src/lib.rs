@@ -76,6 +76,11 @@ pub enum DutivaError {
     /// A local database failure.
     #[error("store: {code}")]
     Store { code: String },
+    /// The on-device voice engine refused; `code` says how
+    /// (`unsupported_lang`, `safety`, `nothing_to_say`, `too_long`,
+    /// `missing_asset`, `asset_hash`, `busy`, `cancelled`, `model`).
+    #[error("local_voice: {code}")]
+    LocalVoice { code: String },
 }
 
 impl From<CoreError> for DutivaError {
@@ -3102,10 +3107,43 @@ pub struct SpeakFacts {
     pub server_voice: String,
     /// The device has a platform voice that needs no network.
     pub platform_voice: bool,
-    /// Reserved: the voice a device engine runs.
+    /// The voice a device engine runs (`june-pocket@1`), when its model
+    /// and voice are installed; else empty.
     pub local_voice: String,
-    /// Reserved: the core's device check passed.
+    /// The core's device check passed ([`voice_local_ok`]).
     pub local_ok: bool,
+}
+
+/// What the app measures for the device check ([`voice_local_ok`]): free
+/// memory, the ABI, power saving, the thermal state, and the speed a
+/// short warm-up just measured. Facts the app reports; the rule is the
+/// core's.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct LocalFacts {
+    /// Free RAM the OS reports, in MB.
+    pub free_mem_mb: u32,
+    /// A 64-bit ABI.
+    pub abi64: bool,
+    /// The OS is power-saving.
+    pub power_saver: bool,
+    /// The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical.
+    pub thermal: u8,
+    /// Audio seconds per generation second the warm-up just measured.
+    pub warmup_speed: f64,
+}
+
+/// The device check, a pure core rule: whether an on-device engine may
+/// speak on what the app reports.
+#[uniffi::export]
+#[must_use]
+pub fn voice_local_ok(facts: LocalFacts) -> bool {
+    dutiva_core::voice::local_voice_ok(&dutiva_core::voice::LocalFacts {
+        free_mem_mb: facts.free_mem_mb,
+        abi_64: facts.abi64,
+        power_saver: facts.power_saver,
+        thermal: facts.thermal,
+        warmup_speed: facts.warmup_speed,
+    })
 }
 
 /// A call's speaking plan: its one voice, and the sources for ordinary
@@ -3492,6 +3530,116 @@ impl SpeechStream {
     /// Every part has been taken and no more will come.
     pub fn is_over(&self) -> bool {
         self.with(|s| s.is_over())
+    }
+}
+
+/// The on-device engine's files, each with the hex SHA-256 its recipe
+/// recorded: checked before any load (ADR-0003: product assets in
+/// app-private storage, checked by hash before use).
+#[cfg(feature = "local-voice")]
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct LocalVoiceAssets {
+    /// `config.json`.
+    pub config: String,
+    /// Its SHA-256, hex.
+    pub config_sha256: String,
+    /// The weights file.
+    pub weights: String,
+    /// Its SHA-256, hex.
+    pub weights_sha256: String,
+    /// `tokenizer.json`.
+    pub tokenizer: String,
+    /// Its SHA-256, hex.
+    pub tokenizer_sha256: String,
+    /// The voice state (`.safetensors`).
+    pub voice: String,
+    /// Its SHA-256, hex.
+    pub voice_sha256: String,
+    /// The noise seed the recipe approved.
+    pub seed: u64,
+}
+
+/// June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
+/// the checked assets in, [`SpeechPart`]s out, one sentence at a time.
+#[cfg(feature = "local-voice")]
+#[derive(uniffi::Object)]
+pub struct LocalVoice(std::sync::Mutex<dutiva_speech::PocketEngine>);
+
+#[cfg(feature = "local-voice")]
+#[uniffi::export]
+impl LocalVoice {
+    /// Load the checked assets and prime the voice.
+    ///
+    /// # Errors
+    /// [`DutivaError::LocalVoice`] — `missing_asset`, `asset_hash` or
+    /// `model` when the runtime refuses a checked file.
+    #[uniffi::constructor]
+    pub fn load(assets: LocalVoiceAssets) -> Result<Arc<Self>> {
+        let checked = dutiva_speech::VoiceAssets {
+            config: (assets.config.into(), assets.config_sha256),
+            weights: (assets.weights.into(), assets.weights_sha256),
+            tokenizer: (assets.tokenizer.into(), assets.tokenizer_sha256),
+            voice: (assets.voice.into(), assets.voice_sha256),
+        }
+        .check()
+        .map_err(local_failure)?;
+        let engine =
+            dutiva_speech::PocketEngine::load(&checked, assets.seed).map_err(local_failure)?;
+        Ok(Arc::new(Self(std::sync::Mutex::new(engine))))
+    }
+
+    /// The speed the device check reports: audio seconds per generation
+    /// second on a fixed short line (not a member's).
+    ///
+    /// # Errors
+    /// [`DutivaError::LocalVoice`], as [`Self::speak`].
+    pub fn warmup(&self) -> Result<f64> {
+        let out = self.speak_inner("Hello.", "en", 0, false)?;
+        Ok(out.part.audio_ms() / out.gen_ms.max(1.0))
+    }
+
+    /// One sentence in, one part out, in `june-pocket@1`. `safety` is the
+    /// server's mark: a marked line is refused before the model runs.
+    ///
+    /// # Errors
+    /// [`DutivaError::LocalVoice`] — `code` says how
+    /// ([`dutiva_speech::SpeechError::code`]).
+    pub fn speak(
+        &self,
+        sentence: String,
+        lang: String,
+        index: u32,
+        safety: bool,
+    ) -> Result<SpeechPart> {
+        Ok(self
+            .speak_inner(&sentence, &lang, index, safety)?
+            .part
+            .into())
+    }
+}
+
+#[cfg(feature = "local-voice")]
+impl LocalVoice {
+    fn speak_inner(
+        &self,
+        sentence: &str,
+        lang: &str,
+        index: u32,
+        safety: bool,
+    ) -> Result<dutiva_speech::SpeakOutcome> {
+        use dutiva_speech::Engine as _;
+        self.0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .speak(sentence, lang, index, safety)
+            .map_err(local_failure)
+    }
+}
+
+#[cfg(feature = "local-voice")]
+fn local_failure(e: dutiva_speech::SpeechError) -> DutivaError {
+    DutivaError::LocalVoice {
+        code: e.code().to_owned(),
     }
 }
 

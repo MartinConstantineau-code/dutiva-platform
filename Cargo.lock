@@ -794,6 +794,7 @@ name = "dutiva-uniffi"
 version = "0.1.0"
 dependencies = [
  "dutiva-core",
+ "dutiva-speech",
  "thiserror 2.0.21",
  "uniffi",
 ]
@@ -810,6 +811,7 @@ name = "dutiva_bridge"
 version = "0.1.0"
 dependencies = [
  "dutiva-core",
+ "dutiva-speech",
  "flutter_rust_bridge",
 ]
 
