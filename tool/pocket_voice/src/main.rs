@@ -78,7 +78,7 @@ const CONFIG_JSON: &str = r#"{
 struct Args {
     /// The gated checkpoint file holding the speaker encoder
     /// (`tts_*.safetensors` at the repo root), local or absent to fetch
-    /// it at [`ENCODER_REV`] — the download reads HF_TOKEN from the
+    /// it at [`ENCODER_REV`] — the download reads `HF_TOKEN` from the
     /// environment.
     #[arg(long)]
     encoder_weights: Option<PathBuf>,
@@ -121,6 +121,7 @@ fn fetch(owner: &str, repo: &str, file: &str, revision: &str) -> anyhow::Result<
         .send()?)
 }
 
+#[allow(clippy::too_many_lines)] // the pipeline is one story; its steps are marked
 fn main() -> anyhow::Result<()> {
     let args = Args::parse();
     let out = &args.out;
