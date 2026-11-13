@@ -543,6 +543,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "dutiva-speech"
+version = "0.1.0"
+dependencies = [
+ "dutiva-core",
+]
+
+[[package]]
 name = "dutiva-sqlcipher"
 version = "0.1.0"
 dependencies = [

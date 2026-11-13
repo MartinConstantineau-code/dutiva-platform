@@ -2,6 +2,7 @@
 resolver = "3"
 members = [
   "core/dutiva-core",
+  "core/dutiva-speech",
   "core/dutiva-sqlcipher",
   "packages/dutiva_bridge/rust",
   "bindings/uniffi",

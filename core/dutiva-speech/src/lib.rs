@@ -1,0 +1,37 @@
+//! Mira's voice on the member's own device
+//! ([ADR-0004](../../../docs/adr/0004-voice-sources.md), decision 6, and
+//! the 2026-11-13 amendment): Pocket TTS (Kyutai) first, English first,
+//! natively on Android and iOS, behind the `local-voice` feature.
+//!
+//! The crate depends on `dutiva-core` — the rules it answers to —
+//! never the reverse: `dutiva-core` keeps no model runtime, platform
+//! SDK or binding generator, and Wear OS never builds this crate.
+//!
+//! One sentence in, one [`dutiva_core::speech::SpeechPart`] out: 24 kHz
+//! PCM16 mono and a version-1 speech track (its times estimated, scaled
+//! to the real audio, its envelope and onset measured from it) in the
+//! engine's voice — `june-pocket@1`, never `june@1`: two engines are
+//! two voices until a listening test pairs them.
+//!
+//! Privacy (ADR-0003, amended): a sentence exists for the call alone —
+//! nothing spoken is written to disk, logs, crash reports, analytics or
+//! caches. The model weights and the voice state are the product's own
+//! files, checked by hash before use, stored only in app-private data.
+
+pub mod ending;
+pub mod engine;
+mod text;
+mod track;
+
+pub use ending::{FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending, last_sound_ms};
+pub use engine::{SpeakOutcome, SpeechError};
+pub use text::engine_text;
+pub use track::build_track;
+
+/// The voice Pocket's June speaks with: `june-pocket@1` — a different
+/// voice than `june@1` (Chatterbox's) until a listening test pairs them
+/// (ADR-0004 amendment, rule 3).
+pub const JUNE_POCKET: &str = "june-pocket@1";
+
+/// The engine's output rate: Pocket TTS yields 24 kHz mono.
+pub const SAMPLE_RATE: u32 = 24_000;
