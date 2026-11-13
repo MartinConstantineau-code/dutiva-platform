@@ -109,8 +109,9 @@ Forces:
    names, the same in both bindings, as a `SpeakSource`:
    1. **`recorded`**: the line is in the app's pack, in the call's voice;
    2. **`local`**: the call's voice, running on this device, when the
-      core says this device may (reserved: never chosen until an engine
-      ships);
+      core says this device may (chosen 2026-11-13 — the first
+      amendment names Pocket TTS; `june-pocket@1` is English-only, so
+      French calls plan as if the engine were absent);
    3. **`server`**: the call's voice from the product's own
       `portal-voice`;
    4. **`platform`**: the platform's own voice that needs no network
@@ -208,13 +209,17 @@ TTS, NeuTTS):
    stops being only reserved: it is the first engine to build, in
    `core/dutiva-speech` behind the `local-voice` feature, natively on
    Android and iOS. On this test machine's CPU it ran about 2.4 times
-   faster than real time on one compute thread, in about 1.1 GB. The
-   runtime is not chosen: community Rust ports on Candle (one already
-   on iOS through UniFFI), ONNX Runtime and LiteRT exist; each must be
-   checked for its licence, French support, and output matching
-   Kyutai's before one is picked. Pocket's weights are CC BY 4.0 and
-   gated: the credit line and whether the weights may ship in, or be
-   downloaded by, the app are open (below).
+   faster than real time on one compute thread, in about 1.1 GB.
+   **Runtime chosen 2026-11-13:** Gradium's `xn-ptts`, pinned to the
+   exact revision Kyutai's own pocket-tts 4.0.1 Rust CLI uses, `xn
+   0.2.11` — MIT or Apache-2.0. Its `hub` downloader stays off: the app
+   never downloads at runtime. **Weights ship unencrypted in app-private
+   storage**, installed per app and checked by SHA-256 against the
+   recipe the engine compiles in (`approved.rs`): an altered file — or
+   an altered manifest beside it — fails before the model loads. The
+   community runtimes (Candle, ONNX Runtime, LiteRT) stay unchosen for
+   the same reasons, now behind the pinned one. Pocket's weights are
+   CC BY 4.0: the credit line is in `docs/NOTICES.md`.
 2. **On a server, when one exists: Chatterbox.** It stays the `server`
    source's engine. Live, it needs a GPU; it is unmaintained (archived,
    MIT) and watermarks its output (Perth).
@@ -261,7 +266,8 @@ TTS, NeuTTS):
   server; pack and live voice can be checked to match; the privacy order
   is kept.
 - **Cons:** C2 carries a few more types through both bindings (the
-  source, parts, the exact line); `local` is an arm nothing produces yet.
+  source, parts, the exact line); `local` waited for its engine, which
+  the first amendment now names.
 
 ### Option C: Build June on the device now
 

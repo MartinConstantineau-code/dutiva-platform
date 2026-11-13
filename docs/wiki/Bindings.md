@@ -72,6 +72,13 @@ Errors differ in shape, not in content:
 | `Rejected(code)` | `rejected`, `code` set | `Rejected { code }` |
 | `Server(code)` | `server`, `code` set | `Server { code }` |
 | `Store(code)` | `store`, `code` set | `Store { code }` |
+| `LocalVoice(code)` | `localVoice`, `code` set | `LocalVoice { code }` |
+
+`LocalVoice`'s `code` is the engine's [`SpeechError::code`]
+(`missing_asset`, `asset_hash`, `unknown_voice`, `safety`,
+`unsupported_lang`, `too_long`, `nothing_to_say`, `busy`, `cancelled`,
+`model`) — a built-without-`local-voice` `LocalVoice.load` always fails
+`missing_asset`, so every client compiles and degrades honestly.
 
 `FailureKind` is a plain enum so Dart gets a plain enum, with no extra
 code generator.
@@ -179,6 +186,19 @@ plan crosses as records and a plain enum: `SpeakFacts`, `SpeakPlan`,
 `SpeakSource` (`Recorded`, `Local`, `Server`, `Platform`, `Captions`),
 with `voice_speak_plan`, `voice_line_source`, `voices_match`,
 `voice_recipe_problems`, `voice_pack_voice` and `lipsync_line_key`.
+`SpeakFacts` carries the call's `lang` and the device's measured
+`LocalFacts` — the core calls `local_voice_ok` itself (a caller's `true`
+cannot pass the check), and `local` is English-only
+(`june-pocket@1`).
+
+The device engine crosses as `LocalVoice` — an opaque object
+(`load` → `warmup` / `speak`) plus `LocalVoiceAssets` (paths and the
+voice id; the recipe's hashes are compiled into `dutiva-speech`'s
+`approved.rs`, so the app cannot supply the list it is checked
+against). `LocalVoice` exists in every generated binding whether or
+not `local-voice` was on: built without it, `load` fails the typed
+`LocalVoice { code: "missing_asset" }` error, so a watch build
+compiles and refuses honestly.
 
 A community room crosses as `CommunitySpace`, not `Space`, so it never
 collides with the design system's spacing scale in the Flutter apps.
