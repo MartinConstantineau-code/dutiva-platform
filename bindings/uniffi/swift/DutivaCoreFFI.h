@@ -1042,6 +1042,31 @@ void uniffi_dutiva_uniffi_fn_init_callback_vtable_livelistener(const UniffiVTabl
 int8_t uniffi_dutiva_uniffi_fn_method_livelistener_on_event(uint64_t ptr, RustBuffer event, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LOCALVOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LOCALVOICE
+uint64_t uniffi_dutiva_uniffi_fn_clone_localvoice(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_LOCALVOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_LOCALVOICE
+void uniffi_dutiva_uniffi_fn_free_localvoice(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LOCALVOICE_LOAD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LOCALVOICE_LOAD
+uint64_t uniffi_dutiva_uniffi_fn_constructor_localvoice_load(RustBuffer assets, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
+RustBuffer uniffi_dutiva_uniffi_fn_method_localvoice_speak(uint64_t ptr, RustBuffer sentence, RustBuffer lang, uint32_t index, int8_t safety, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_WARMUP
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_WARMUP
+double uniffi_dutiva_uniffi_fn_method_localvoice_warmup(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_MIRALISTENER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_MIRALISTENER
 uint64_t uniffi_dutiva_uniffi_fn_clone_miralistener(uint64_t handle, RustCallStatus *_Nonnull out_status
@@ -2473,6 +2498,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
+uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_speak(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_WARMUP
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_WARMUP
+uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_warmup(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(void
@@ -2662,6 +2699,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LOCALVOICE_LOAD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LOCALVOICE_LOAD
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_localvoice_load(void
     
 );
 #endif

@@ -467,4 +467,20 @@ class CoreFromKotlinTest {
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
     }
+
+    @Test
+    fun `LocalVoice exists without the feature and refuses honestly`() {
+        // Built without local-voice the object is still in the bindings —
+        // load() fails the typed missing_asset error, never a missing
+        // symbol or a swallowed null.
+        val assets = LocalVoiceAssets(
+            voiceId = "june-pocket@1",
+            config = "config.json",
+            weights = "model.safetensors",
+            tokenizer = "tokenizer.json",
+            voice = "june-pocket.safetensors",
+        )
+        val e = assertFailsWith<DutivaException.LocalVoice> { LocalVoice.load(assets) }
+        assertEquals("missing_asset", e.code)
+    }
 }

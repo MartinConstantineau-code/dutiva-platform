@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 1954716795;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 614220232;
 
 // Section: executor
 
@@ -7582,6 +7582,147 @@ fn wire__crate__api__core__LipsyncLine_stop_impl(
         },
     )
 }
+fn wire__crate__api__core__LocalVoice_load_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LocalVoice_load",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_assets = <crate::api::core::LocalVoiceAssets>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let output_ok = crate::api::core::LocalVoice::load(api_assets)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__LocalVoice_speak_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LocalVoice_speak",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>,
+            >>::sse_decode(&mut deserializer);
+            let api_sentence = <String>::sse_decode(&mut deserializer);
+            let api_lang = <String>::sse_decode(&mut deserializer);
+            let api_index = <u32>::sse_decode(&mut deserializer);
+            let api_safety = <bool>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::LocalVoice::speak(
+                        &*api_that_guard,
+                        api_sentence,
+                        api_lang,
+                        api_index,
+                        api_safety,
+                    )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__LocalVoice_warmup_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LocalVoice_warmup",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = crate::api::core::LocalVoice::warmup(&*api_that_guard)?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__SpeechStream_finish_impl(
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
     rust_vec_len_: i32,
@@ -9370,6 +9511,9 @@ flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
+    flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>
+);
+flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
     flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpeechStream>
 );
 flutter_rust_bridge::frb_generated_moi_arc_impl_value!(
@@ -9401,6 +9545,16 @@ impl SseDecode for LipsyncLine {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         let mut inner = <RustOpaqueMoi<
             flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>,
+        >>::sse_decode(deserializer);
+        return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
+    }
+}
+
+impl SseDecode for LocalVoice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <RustOpaqueMoi<
+            flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>,
         >>::sse_decode(deserializer);
         return flutter_rust_bridge::for_generated::rust_auto_opaque_decode_owned(inner);
     }
@@ -9438,6 +9592,16 @@ impl SseDecode
 
 impl SseDecode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut inner = <usize>::sse_decode(deserializer);
+        return decode_rust_opaque_moi(inner);
+    }
+}
+
+impl SseDecode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -10854,6 +11018,24 @@ impl SseDecode for crate::api::core::LocalFacts {
     }
 }
 
+impl SseDecode for crate::api::core::LocalVoiceAssets {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_voiceId = <String>::sse_decode(deserializer);
+        let mut var_config = <String>::sse_decode(deserializer);
+        let mut var_weights = <String>::sse_decode(deserializer);
+        let mut var_tokenizer = <String>::sse_decode(deserializer);
+        let mut var_voice = <String>::sse_decode(deserializer);
+        return crate::api::core::LocalVoiceAssets {
+            voice_id: var_voiceId,
+            config: var_config,
+            weights: var_weights,
+            tokenizer: var_tokenizer,
+            voice: var_voice,
+        };
+    }
+}
+
 impl SseDecode for crate::api::core::Memory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11224,6 +11406,17 @@ impl SseDecode for Option<crate::api::core::LinkCandidate> {
     }
 }
 
+impl SseDecode for Option<crate::api::core::LocalFacts> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::core::LocalFacts>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
 impl SseDecode for Option<crate::api::core::SpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11500,17 +11693,19 @@ impl SseDecode for crate::api::core::ReviewTopic {
 impl SseDecode for crate::api::core::SpeakFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_lang = <String>::sse_decode(deserializer);
         let mut var_packVoice = <String>::sse_decode(deserializer);
         let mut var_serverVoice = <String>::sse_decode(deserializer);
         let mut var_platformVoice = <bool>::sse_decode(deserializer);
         let mut var_localVoice = <String>::sse_decode(deserializer);
-        let mut var_localOk = <bool>::sse_decode(deserializer);
+        let mut var_localFacts = <Option<crate::api::core::LocalFacts>>::sse_decode(deserializer);
         return crate::api::core::SpeakFacts {
+            lang: var_lang,
             pack_voice: var_packVoice,
             server_voice: var_serverVoice,
             platform_voice: var_platformVoice,
             local_voice: var_localVoice,
-            local_ok: var_localOk,
+            local_facts: var_localFacts,
         };
     }
 }
@@ -12144,19 +12339,22 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         132 => wire__crate__api__core__DutivaCore_your_days_impl(port, ptr, rust_vec_len, data_len),
-        149 => {
+        146 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
+        152 => {
             wire__crate__api__core__SpeechStream_next_part_impl(port, ptr, rust_vec_len, data_len)
         }
-        150 => {
+        153 => {
             wire__crate__api__core__SpeechStream_push_bytes_impl(port, ptr, rust_vec_len, data_len)
         }
-        151 => {
+        154 => {
             wire__crate__api__core__SpeechStream_push_line_impl(port, ptr, rust_vec_len, data_len)
         }
-        152 => {
+        155 => {
             wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
         }
-        177 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        180 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -12182,43 +12380,43 @@ fn pde_ffi_dispatcher_sync_impl(
         143 => wire__crate__api__core__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len),
         144 => wire__crate__api__core__LipsyncLine_spoken_form_impl(ptr, rust_vec_len, data_len),
         145 => wire__crate__api__core__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
-        148 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
-        153 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
-        154 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
-        155 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
-        156 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
-        157 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
-        158 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
-        159 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
-        160 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
-        161 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
-        162 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
-        163 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
-        164 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
-        165 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
-        166 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
-        167 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
-        168 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
-        169 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
-        170 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
-        171 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        172 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
-        173 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        174 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
-        175 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
-        176 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
-        178 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        179 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        180 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        181 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        182 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        183 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        184 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        185 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        186 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        187 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        149 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
+        150 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
+        151 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
+        156 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
+        157 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
+        158 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
+        159 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
+        160 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
+        161 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
+        162 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
+        163 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
+        164 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
+        165 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
+        166 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
+        167 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
+        168 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
+        169 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
+        170 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
+        171 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
+        172 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
+        173 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
+        174 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
+        175 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
+        176 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        177 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
+        178 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
+        179 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
+        181 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        182 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        183 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        184 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        185 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        186 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        187 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        188 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        189 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        190 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -12251,6 +12449,21 @@ impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<
 
 impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LipsyncLine>> for LipsyncLine {
     fn into_into_dart(self) -> FrbWrapper<LipsyncLine> {
+        self.into()
+    }
+}
+
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for FrbWrapper<LocalVoice> {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self.0)
+            .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for FrbWrapper<LocalVoice> {}
+
+impl flutter_rust_bridge::IntoIntoDart<FrbWrapper<LocalVoice>> for LocalVoice {
+    fn into_into_dart(self) -> FrbWrapper<LocalVoice> {
         self.into()
     }
 }
@@ -13175,6 +13388,30 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalFacts>
     }
 }
 // Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::LocalVoiceAssets {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.voice_id.into_into_dart().into_dart(),
+            self.config.into_into_dart().into_dart(),
+            self.weights.into_into_dart().into_dart(),
+            self.tokenizer.into_into_dart().into_dart(),
+            self.voice.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::LocalVoiceAssets
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::LocalVoiceAssets>
+    for crate::api::core::LocalVoiceAssets
+{
+    fn into_into_dart(self) -> crate::api::core::LocalVoiceAssets {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
 impl flutter_rust_bridge::IntoDart for crate::api::core::Memory {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
@@ -13811,11 +14048,12 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::ReviewTopic>
 impl flutter_rust_bridge::IntoDart for crate::api::core::SpeakFacts {
     fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
         [
+            self.lang.into_into_dart().into_dart(),
             self.pack_voice.into_into_dart().into_dart(),
             self.server_voice.into_into_dart().into_dart(),
             self.platform_voice.into_into_dart().into_dart(),
             self.local_voice.into_into_dart().into_dart(),
-            self.local_ok.into_into_dart().into_dart(),
+            self.local_facts.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13951,6 +14189,13 @@ impl SseEncode for LipsyncLine {
     }
 }
 
+impl SseEncode for LocalVoice {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>>::sse_encode(flutter_rust_bridge::for_generated::rust_auto_opaque_encode::<_, MoiArc<_>>(self), serializer);
+    }
+}
+
 impl SseEncode for SpeechStream {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -13978,6 +14223,17 @@ impl SseEncode
 
 impl SseEncode
     for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>>
+{
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        let (ptr, size) = self.sse_encode_raw();
+        <usize>::sse_encode(ptr, serializer);
+        <i32>::sse_encode(size, serializer);
+    }
+}
+
+impl SseEncode
+    for RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>
 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15012,6 +15268,17 @@ impl SseEncode for crate::api::core::LocalFacts {
     }
 }
 
+impl SseEncode for crate::api::core::LocalVoiceAssets {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.voice_id, serializer);
+        <String>::sse_encode(self.config, serializer);
+        <String>::sse_encode(self.weights, serializer);
+        <String>::sse_encode(self.tokenizer, serializer);
+        <String>::sse_encode(self.voice, serializer);
+    }
+}
+
 impl SseEncode for crate::api::core::Memory {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15266,6 +15533,16 @@ impl SseEncode for Option<crate::api::core::LinkCandidate> {
     }
 }
 
+impl SseEncode for Option<crate::api::core::LocalFacts> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::core::LocalFacts>::sse_encode(value, serializer);
+        }
+    }
+}
+
 impl SseEncode for Option<crate::api::core::SpeechPart> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15443,11 +15720,12 @@ impl SseEncode for crate::api::core::ReviewTopic {
 impl SseEncode for crate::api::core::SpeakFacts {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.lang, serializer);
         <String>::sse_encode(self.pack_voice, serializer);
         <String>::sse_encode(self.server_voice, serializer);
         <bool>::sse_encode(self.platform_voice, serializer);
         <String>::sse_encode(self.local_voice, serializer);
-        <bool>::sse_encode(self.local_ok, serializer);
+        <Option<crate::api::core::LocalFacts>>::sse_encode(self.local_facts, serializer);
     }
 }
 
@@ -15587,6 +15865,20 @@ mod io {
     }
 
     #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dutiva_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>::increment_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
+    pub extern "C" fn frbgen_dutiva_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>::decrement_strong_count(ptr as _);
+    }
+
+    #[unsafe(no_mangle)]
     pub extern "C" fn frbgen_dutiva_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
         ptr: *const std::ffi::c_void,
     ) {
@@ -15665,6 +15957,20 @@ mod web {
         ptr: *const std::ffi::c_void,
     ) {
         MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>>::decrement_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>::increment_strong_count(ptr as _);
+    }
+
+    #[wasm_bindgen]
+    pub fn rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr: *const std::ffi::c_void,
+    ) {
+        MoiArc::<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>::decrement_strong_count(ptr as _);
     }
 
     #[wasm_bindgen]

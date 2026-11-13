@@ -88,11 +88,12 @@ class MiraSpeaker extends ChangeNotifier {
            plan ??
            _core.voiceSpeakPlan(
              SpeakFacts(
+               lang: lang,
                packVoice: '',
                serverVoice: '',
                platformVoice: voice != null,
                localVoice: '',
-               localOk: false,
+               localFacts: null,
              ),
            ),
        _pack = pack ?? VoicePack.empty,

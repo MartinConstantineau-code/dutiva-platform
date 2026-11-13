@@ -4467,6 +4467,198 @@ public func FfiConverterTypeLiveListener_lower(_ value: LiveListener) -> UInt64 
 
 
 /**
+ * June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
+ * the checked assets in, [`SpeechPart`]s out, one sentence at a time.
+ * Built without `local-voice` the object still exists — every
+ * generated binding compiles against it — but `load` always fails
+ * `missing_asset`: the feature is what installs the engine.
+ */
+public protocol LocalVoiceProtocol: AnyObject, Sendable {
+    
+    /**
+     * One sentence in, one part out, in `june-pocket@1`. `safety` is the
+     * server's mark: a marked line is refused before the model runs.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `code` says how
+     * ([`dutiva_speech::SpeechError::code`]).
+     */
+    func speak(sentence: String, lang: String, index: UInt32, safety: Bool) throws  -> SpeechPart
+    
+    /**
+     * The speed the device check reports: audio seconds per generation
+     * second on a fixed short line (not a member's).
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`], as [`Self::speak`].
+     */
+    func warmup() throws  -> Double
+    
+}
+/**
+ * June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
+ * the checked assets in, [`SpeechPart`]s out, one sentence at a time.
+ * Built without `local-voice` the object still exists — every
+ * generated binding compiles against it — but `load` always fails
+ * `missing_asset`: the feature is what installs the engine.
+ */
+open class LocalVoice: LocalVoiceProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_localvoice(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_localvoice(handle, $0) }
+    }
+
+    
+    /**
+     * Load the checked assets and prime the voice.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `missing_asset`, `asset_hash` or
+     * `model` when the runtime refuses a checked file.
+     */
+public static func load(assets: LocalVoiceAssets)throws  -> LocalVoice  {
+    return try  FfiConverterTypeLocalVoice_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_localvoice_load(
+        FfiConverterTypeLocalVoiceAssets_lower(assets),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+    /**
+     * One sentence in, one part out, in `june-pocket@1`. `safety` is the
+     * server's mark: a marked line is refused before the model runs.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `code` says how
+     * ([`dutiva_speech::SpeechError::code`]).
+     */
+open func speak(sentence: String, lang: String, index: UInt32, safety: Bool)throws  -> SpeechPart  {
+    return try  FfiConverterTypeSpeechPart_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_speak(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sentence),
+        FfiConverterString.lower(lang),
+        FfiConverterUInt32.lower(index),
+        FfiConverterBool.lower(safety),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The speed the device check reports: audio seconds per generation
+     * second on a fixed short line (not a member's).
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`], as [`Self::speak`].
+     */
+open func warmup()throws  -> Double  {
+    return try  FfiConverterDouble.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_warmup(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalVoice: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = LocalVoice
+
+    public static func lift(_ handle: UInt64) throws -> LocalVoice {
+        return LocalVoice(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: LocalVoice) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalVoice {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: LocalVoice, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalVoice_lift(_ handle: UInt64) throws -> LocalVoice {
+    return try FfiConverterTypeLocalVoice.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalVoice_lower(_ value: LocalVoice) -> UInt64 {
+    return FfiConverterTypeLocalVoice.lower(value)
+}
+
+
+
+
+
+
+/**
  * Receives Mira's answer as it streams. Return false to stop reading.
  */
 public protocol MiraListener: AnyObject, Sendable {
@@ -8328,6 +8520,111 @@ public func FfiConverterTypeLocalFacts_lower(_ value: LocalFacts) -> RustBuffer 
 
 
 /**
+ * The on-device engine's files, each with the hex SHA-256 its recipe
+ * recorded: checked before any load (ADR-0003: product assets in
+ * app-private storage, checked by hash before use).
+ */
+public struct LocalVoiceAssets: Equatable, Hashable {
+    /**
+     * The voice to speak (`june-pocket@1`) — must be one the engine
+     * approves; the recipe's hashes are compiled in, so swapped files
+     * beside a swapped manifest cannot pass.
+     */
+    public var voiceId: String
+    /**
+     * `config.json`.
+     */
+    public var config: String
+    /**
+     * The weights file.
+     */
+    public var weights: String
+    /**
+     * `tokenizer.json`.
+     */
+    public var tokenizer: String
+    /**
+     * The voice state (`.safetensors`).
+     */
+    public var voice: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The voice to speak (`june-pocket@1`) — must be one the engine
+         * approves; the recipe's hashes are compiled in, so swapped files
+         * beside a swapped manifest cannot pass.
+         */voiceId: String, 
+        /**
+         * `config.json`.
+         */config: String, 
+        /**
+         * The weights file.
+         */weights: String, 
+        /**
+         * `tokenizer.json`.
+         */tokenizer: String, 
+        /**
+         * The voice state (`.safetensors`).
+         */voice: String) {
+        self.voiceId = voiceId
+        self.config = config
+        self.weights = weights
+        self.tokenizer = tokenizer
+        self.voice = voice
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LocalVoiceAssets: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalVoiceAssets: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalVoiceAssets {
+        return
+            try LocalVoiceAssets(
+                voiceId: FfiConverterString.read(from: &buf), 
+                config: FfiConverterString.read(from: &buf), 
+                weights: FfiConverterString.read(from: &buf), 
+                tokenizer: FfiConverterString.read(from: &buf), 
+                voice: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LocalVoiceAssets, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.voiceId, into: &buf)
+        FfiConverterString.write(value.config, into: &buf)
+        FfiConverterString.write(value.weights, into: &buf)
+        FfiConverterString.write(value.tokenizer, into: &buf)
+        FfiConverterString.write(value.voice, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalVoiceAssets_lift(_ buf: RustBuffer) throws -> LocalVoiceAssets {
+    return try FfiConverterTypeLocalVoiceAssets.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalVoiceAssets_lower(_ value: LocalVoiceAssets) -> RustBuffer {
+    return FfiConverterTypeLocalVoiceAssets.lower(value)
+}
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 public struct Memory: Equatable, Hashable {
@@ -10416,6 +10713,10 @@ public func FfiConverterTypeReviewTopic_lower(_ value: ReviewTopic) -> RustBuffe
  */
 public struct SpeakFacts: Equatable, Hashable {
     /**
+     * The call's language, a BCP-47 tag (`en-CA`).
+     */
+    public var lang: String
+    /**
      * The voice of the app's recorded pack in the language.
      */
     public var packVoice: String
@@ -10433,13 +10734,17 @@ public struct SpeakFacts: Equatable, Hashable {
      */
     public var localVoice: String
     /**
-     * The core's device check passed ([`voice_local_ok`]).
+     * What the app just measured — the facts, not the verdict: the
+     * core decides ([`voice_local_ok`]). `None` while none ran.
      */
-    public var localOk: Bool
+    public var localFacts: LocalFacts?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
     public init(
+        /**
+         * The call's language, a BCP-47 tag (`en-CA`).
+         */lang: String, 
         /**
          * The voice of the app's recorded pack in the language.
          */packVoice: String, 
@@ -10454,13 +10759,15 @@ public struct SpeakFacts: Equatable, Hashable {
          * and voice are installed; else empty.
          */localVoice: String, 
         /**
-         * The core's device check passed ([`voice_local_ok`]).
-         */localOk: Bool) {
+         * What the app just measured — the facts, not the verdict: the
+         * core decides ([`voice_local_ok`]). `None` while none ran.
+         */localFacts: LocalFacts?) {
+        self.lang = lang
         self.packVoice = packVoice
         self.serverVoice = serverVoice
         self.platformVoice = platformVoice
         self.localVoice = localVoice
-        self.localOk = localOk
+        self.localFacts = localFacts
     }
 
     
@@ -10479,20 +10786,22 @@ public struct FfiConverterTypeSpeakFacts: FfiConverterRustBuffer {
     public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeakFacts {
         return
             try SpeakFacts(
+                lang: FfiConverterString.read(from: &buf), 
                 packVoice: FfiConverterString.read(from: &buf), 
                 serverVoice: FfiConverterString.read(from: &buf), 
                 platformVoice: FfiConverterBool.read(from: &buf), 
                 localVoice: FfiConverterString.read(from: &buf), 
-                localOk: FfiConverterBool.read(from: &buf)
+                localFacts: FfiConverterOptionTypeLocalFacts.read(from: &buf)
         )
     }
 
     public static func write(_ value: SpeakFacts, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.lang, into: &buf)
         FfiConverterString.write(value.packVoice, into: &buf)
         FfiConverterString.write(value.serverVoice, into: &buf)
         FfiConverterBool.write(value.platformVoice, into: &buf)
         FfiConverterString.write(value.localVoice, into: &buf)
-        FfiConverterBool.write(value.localOk, into: &buf)
+        FfiConverterOptionTypeLocalFacts.write(value.localFacts, into: &buf)
     }
 }
 
@@ -11672,6 +11981,30 @@ fileprivate struct FfiConverterOptionTypeLinkCandidate: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLinkCandidate.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeLocalFacts: FfiConverterRustBuffer {
+    typealias SwiftType = LocalFacts?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLocalFacts.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLocalFacts.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -13467,6 +13800,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() != 46984) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() != 11342) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -13561,6 +13900,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent() != 13654) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_localvoice_load() != 54303) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_speechstream_new() != 23186) {

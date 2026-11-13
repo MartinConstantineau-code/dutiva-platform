@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -644,6 +644,35 @@ abstract class LipsyncLine implements RustOpaqueInterface {
 
   /// Cut the line short: the next frame reports its end, not ok.
   void stop();
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>
+abstract class LocalVoice implements RustOpaqueInterface {
+  /// Load the checked assets and prime the voice.
+  ///
+  /// # Errors
+  /// [`FailureKind::LocalVoice`] — `missing_asset`, `asset_hash` or
+  /// `model` when the runtime refuses a checked file.
+  static Future<LocalVoice> load({required LocalVoiceAssets assets}) =>
+      RustLib.instance.api.crateApiCoreLocalVoiceLoad(assets: assets);
+
+  /// One sentence in — refused `missing_asset` without the engine.
+  ///
+  /// # Errors
+  /// [`FailureKind::LocalVoice`] — `missing_asset`.
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  });
+
+  /// The speed the device check reports — always `missing_asset`
+  /// without the engine.
+  ///
+  /// # Errors
+  /// [`FailureKind::LocalVoice`] — `missing_asset`.
+  Future<double> warmup();
 }
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpeechStream>>
@@ -2332,6 +2361,51 @@ class LocalFacts {
           warmupSpeed == other.warmupSpeed;
 }
 
+/// The on-device engine's files, each with the hex SHA-256 its recipe
+/// recorded: checked before any load (ADR-0003: product assets in
+/// app-private storage, checked by hash before use).
+class LocalVoiceAssets {
+  /// The voice to speak (`june-pocket@1`) — must be one the engine
+  /// approves; the recipe's hashes are compiled in, so swapped files
+  /// beside a swapped manifest cannot pass.
+  final String voiceId;
+
+  /// `config.json`.
+  final String config;
+
+  /// The weights file.
+  final String weights;
+
+  /// `tokenizer.json`.
+  final String tokenizer;
+
+  /// The voice state (`.safetensors`).
+  final String voice;
+
+  const LocalVoiceAssets({
+    required this.voiceId,
+    required this.config,
+    required this.weights,
+    required this.tokenizer,
+    required this.voice,
+  });
+
+  @override
+  int get hashCode =>
+      voiceId.hashCode ^ config.hashCode ^ weights.hashCode ^ tokenizer.hashCode ^ voice.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LocalVoiceAssets &&
+          runtimeType == other.runtimeType &&
+          voiceId == other.voiceId &&
+          config == other.config &&
+          weights == other.weights &&
+          tokenizer == other.tokenizer &&
+          voice == other.voice;
+}
+
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
 class Memory {
   final String id;
@@ -3382,6 +3456,9 @@ class ReviewTopic {
 /// What the app reports when a call starts, for the call's language
 /// (a voice is an id such as `june@1`; empty means none).
 class SpeakFacts {
+  /// The call's language, a BCP-47 tag (`en-CA`).
+  final String lang;
+
   /// The voice of the app's recorded pack in the language.
   final String packVoice;
 
@@ -3395,35 +3472,39 @@ class SpeakFacts {
   /// and voice are installed; else empty.
   final String localVoice;
 
-  /// The core's device check passed ([`voice_local_ok`]).
-  final bool localOk;
+  /// What the app just measured — the facts, not the verdict: the
+  /// core decides ([`voice_local_ok`]). `None` while none ran.
+  final LocalFacts? localFacts;
 
   const SpeakFacts({
+    required this.lang,
     required this.packVoice,
     required this.serverVoice,
     required this.platformVoice,
     required this.localVoice,
-    required this.localOk,
+    this.localFacts,
   });
 
   @override
   int get hashCode =>
+      lang.hashCode ^
       packVoice.hashCode ^
       serverVoice.hashCode ^
       platformVoice.hashCode ^
       localVoice.hashCode ^
-      localOk.hashCode;
+      localFacts.hashCode;
 
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       other is SpeakFacts &&
           runtimeType == other.runtimeType &&
+          lang == other.lang &&
           packVoice == other.packVoice &&
           serverVoice == other.serverVoice &&
           platformVoice == other.platformVoice &&
           localVoice == other.localVoice &&
-          localOk == other.localOk;
+          localFacts == other.localFacts;
 }
 
 /// A call's speaking plan: its one voice, and the sources for ordinary

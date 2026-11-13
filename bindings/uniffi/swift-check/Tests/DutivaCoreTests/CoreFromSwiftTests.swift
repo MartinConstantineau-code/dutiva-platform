@@ -418,4 +418,25 @@ import Testing
     @Test func theVersionIsTheCores() {
         #expect(coreVersion() == "0.1.0")
     }
+
+    @Test func localVoiceExistsWithoutTheFeatureAndRefusesHonestly() throws {
+        // Built without local-voice the object is still in the bindings —
+        // load() throws the typed missing_asset error, never a missing
+        // symbol or a swallowed null.
+        let assets = LocalVoiceAssets(
+            voiceId: "june-pocket@1",
+            config: "config.json",
+            weights: "model.safetensors",
+            tokenizer: "tokenizer.json",
+            voice: "june-pocket.safetensors")
+        do {
+            _ = try LocalVoice.load(assets: assets)
+            Issue.record("load should refuse without the feature")
+        } catch let e as DutivaError {
+            guard case .LocalVoice(let code) = e, code == "missing_asset" else {
+                Issue.record("expected LocalVoice(missing_asset), got \(e)")
+                return
+            }
+        }
+    }
 }
