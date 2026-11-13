@@ -15,6 +15,8 @@ pub mod account;
 #[cfg(feature = "voice")]
 pub mod call;
 mod error;
+#[cfg(feature = "lipsync")]
+pub mod lipsync;
 pub mod money;
 
 #[cfg(all(feature = "checkin", feature = "sync"))]
@@ -54,8 +56,12 @@ pub mod notes;
 pub mod practice;
 #[cfg(feature = "preview")]
 mod preview;
+#[cfg(feature = "lipsync")]
+pub mod pronounce;
 #[cfg(feature = "sync")]
 pub mod remote;
+#[cfg(feature = "voice")]
+pub mod speech;
 #[cfg(feature = "sync")]
 pub mod supabase;
 #[cfg(feature = "voice")]

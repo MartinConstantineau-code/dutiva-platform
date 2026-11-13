@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "generated": "by tool/gen_pronunciation.dart from core/dutiva-core/src/data/pronunciation.json; do not edit",
+  "french": "a language tag of fr, or fr- or fr_ and a region, in any case; any other tag is en",
+  "kinds": {
+    "say_as": "written form, said form: every voice says the said form; captions keep the written one. Matches are found in the caption from the start; one overlapping an earlier match stays written.",
+    "respell": "word, respelling: given to a generated voice in place of the word; never shown.",
+    "lexicon": "word, IPA: the word's sounds, for a track builder that times phones."
+  },
+  "en": {
+    "say_as": [
+      [
+        "9-8-8",
+        "nine eight eight"
+      ],
+      [
+        "24/7",
+        "twenty-four seven"
+      ]
+    ],
+    "respell": [
+      [
+        "Mira",
+        "Meera"
+      ]
+    ],
+    "lexicon": [
+      [
+        "Mira",
+        "ˈmiːɹə"
+      ]
+    ]
+  },
+  "fr": {
+    "say_as": [
+      [
+        "9-8-8",
+        "neuf, huit, huit"
+      ],
+      [
+        "24/7",
+        "24 heures sur 24, 7 jours sur 7"
+      ]
+    ],
+    "respell": [],
+    "lexicon": [
+      [
+        "Mira",
+        "miʁa"
+      ]
+    ]
+  }
+}

@@ -36,6 +36,10 @@ abstract final class WellnessVoice {
   // The call.
   static const callStart = Msg('Start a voice call', 'Démarrer un appel vocal'); // call_start
   static const callTitle = Msg('Voice call', 'Appel vocal'); // call_title
+  static const callCaptions = Msg(
+    'Call in captions',
+    'Appel sous-titré',
+  ); // the call with no voice on the device [FR self-authored]
   static const callEnd = Msg('End call', 'Terminer l’appel'); // call_end
   static const listening = Msg(
     'Listening — talk when you’re ready',
@@ -46,6 +50,11 @@ abstract final class WellnessVoice {
     'Mira’s speaking — tap the call to interrupt',
     'Mira parle — touchez l’appel pour l’interrompre',
   ); // call_speaking [FR self-authored]
+  static const speakingCaptions = Msg(
+    'Mira’s replying in captions — tap the call to interrupt',
+    'Mira répond en sous-titres — touchez l’appel pour l’interrompre',
+  ); // [FR self-authored]
+  static const micOpening = Msg('Opening the mic…', 'Ouverture du micro…'); // [FR self-authored]
   static const talk = Msg('Tap to talk', 'Touchez pour parler'); // call_talk
   static const ptt = Msg('Tap-to-talk', 'Appuyer pour parler'); // call_ptt
   static const openMic = Msg('Open mic', 'Micro ouvert'); // call_open_mic
@@ -83,6 +92,36 @@ abstract final class WellnessVoice {
     'Her voice couldn’t play — her reply is in the conversation',
     'Sa voix n’a pas pu jouer — sa réponse est dans la conversation',
   ); // call_no_voice [FR self-authored]
+
+  // Her figure and the video call (docs/plans/mira-avatar.md, C1): the
+  // app's own words, no web source.
+  static const figure = Msg(
+    'Mira, drawn as an illustration',
+    'Mira, sous forme d’illustration',
+  ); // [FR self-authored]
+  static const videoStart = Msg(
+    'Start a video call',
+    'Démarrer un appel vidéo',
+  ); // [FR self-authored]
+  static const videoShow = Msg('See Mira', 'Voir Mira'); // [FR self-authored]
+  static const videoTitle = Msg(
+    'Video call with Mira',
+    'Appel vidéo avec Mira',
+  ); // [FR self-authored]
+  static const cameraOff = Msg(
+    'Your camera stays off — only Mira is on screen',
+    'Votre caméra reste éteinte — seule Mira est à l’écran',
+  ); // [FR self-authored]
+  static const captionsOnly = Msg(
+    'No voice on this device — her words show here instead',
+    'Aucune voix sur cet appareil — ses paroles s’affichent ici',
+  ); // [FR self-authored]
+
+  /// What she says as a video call opens, before she listens.
+  static const greeting = Msg(
+    'Hi, I’m Mira. I’m here to listen — what’s on your mind today?',
+    'Bonjour, je suis Mira. Je suis là pour vous écouter — de quoi aimeriez-vous parler aujourd’hui ?',
+  ); // [FR self-authored]
 }
 
 /// The line for a call's note (the core's `CallView.note`).

@@ -1,15 +1,21 @@
 # Mira's voice
 
 Back to [Home](Home.md). Talking with Mira in Wellness: dictation into
-the app's writing fields, her replies read aloud, and the voice call.
+the app's writing fields, her replies read aloud, the voice call, and
+the video call (her illustrated figure, lip-synced; [the
+plan](../plans/mira-avatar.md), release C1).
 [ADR-0003](../adr/0003-voice-processing.md) decides where speech is
 processed; [the plan](../plans/mira-voice.md) holds the founder's five
-decisions. Invest has no voice.
+decisions. [ADR-0004](../adr/0004-voice-sources.md) (proposed) sets the speaking
+order for June, release C2: the core half and the app half are built
+(below); the server (`portal-voice`'s speak action) and the recordings
+are not.
+Invest has no voice.
 
 ## Where speech goes
 
-The core decides, and every app asks it (`voice_listen_route`,
-`voice_speak_route`):
+The core decides, and every app asks it (`voice_listen_route`;
+`voice_speak_plan` and `voice_line_source` for speaking):
 
 | Listening, in order | When |
 |---|---|
@@ -18,11 +24,43 @@ The core decides, and every app asks it (`voice_listen_route`,
 | `platform` | The platform's own recognizer, which may send audio to Google or Apple: only when the member has said yes to "Let Mira use services outside Canada" (`cloud_ai_consent`). |
 | none | No mic is shown anywhere. |
 
-Speaking uses a voice installed on the device, never one that needs the
-network (`device`). The service's voice (`portal-voice?action=speak`,
-`synthesize`) is in the core but not played yet: the service has no
-voice configured, so without a device voice there is no "Read aloud"
-and no call.
+Speaking follows [ADR-0004](../adr/0004-voice-sources.md) (proposed).
+Wellness reports facts for the call's language (`SpeakFacts`, built in
+`Speech`: the recorded pack's voice when the pack has the language, the
+device has a player and the core's recipe check passes
+(`voice_pack_voice`: an approved recipe for that voice; none, as the
+index ships, means no pack); the voice `portal-voice` speaks the language
+in, asked only when the service says it speaks (`VoiceCaps.tts`) and
+the device has a player, and today always none, since the speak action
+is not built; a platform voice that needs no network) and the core
+gives the call's plan
+(`speak_plan`): one voice for the call, and sources by stable names in
+the order `recorded` (a line in the app's pack, in the call's voice),
+`local` (June on the device: reserved, never chosen yet), `server`
+(June through `portal-voice`), `platform` (today's `device`),
+`captions`. A call in June's voice never falls back to the platform
+voice: a line that fails finishes in captions. Per line, `line_source`
+picks the first source that can say it; a safety reply plays from the
+recording in any call, else the platform voice reads it, else
+captions, never a generated voice. A sentence is a safety reply's when
+the server marked its reply so
+([below](#safety-replies-the-servers-mark)). Without June, as today, her ordinary
+lines are the platform voice's, a safety reply in the pack plays from
+the recording, and without a platform voice there is no "Read aloud"
+and no voice call. The video call still runs wherever there is a way to
+listen: with no voice her greeting and replies show as captions alone,
+revealed word by word on the clock, her lips moving to a guessed track.
+"Read aloud" and voice replies use the platform voice only, so they
+show only where the plan speaks with it. C1's `voice_speak_route` is
+gone from the core and both bindings: nothing asked it.
+
+| Source | When the plan has it | Lips |
+|---|---|---|
+| `recorded` | The pack is in the call's voice (`voices_match`) and its recipe is approved; per line, only lines whose key is in the pack. Safety replies: whenever there is such a pack. | Exact |
+| `local` | Never yet (reserved for `core/dutiva-speech`). | Exact |
+| `server` | `portal-voice` speaks the language now; its voice is the call's. Never for a safety reply. | Exact |
+| `platform` | No June: the device has a voice that needs no network. Safety replies: whenever it has one. | Estimated |
+| `captions` | Always, last. | Silent |
 
 Nothing is recorded or kept. The member starts every listening; the
 microphone is asked for the first time they tap a mic, never at launch.
@@ -31,11 +69,190 @@ microphone is asked for the first time they tap a mic, never at launch.
 
 | Piece | Where | What it does |
 |---|---|---|
-| The rules | `core/dutiva-core/src/voice.rs` | The two routes; `spoken_text` (a reply as said aloud: headings, list markers, emphasis, code marks and link targets go); `next_sentence` (a finished sentence at the front of a streaming reply); `wav`; and `voice_caps`, `transcribe`, `synthesize` on the `Core` ([Core](Core.md#miras-voice)). |
-| The call | `core/dutiva-core/src/call.rs` | The voice call as a state machine with no audio in it: the app reports what happened (`heard`, `ear_ended`, `reply_delta`, `speech_ended`, `tap`...) and does the actions it gets back (`open_mic`, `send`, `speak`, `keep_awake`...). Both bindings expose it as `VoiceCall`. |
-| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`), `FallbackEar`, and `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first). One channel, `ca.dutiva/voice`. |
-| The app | `apps/wellness/lib/voice.dart` | `Speech` (the routes per language, the ear and voice they give, what is being read aloud), `MicButton`, `CallController` (the machine, the ear, her voice and Mira's conversation joined) and `CallStrip`. |
+| The rules | `core/dutiva-core/src/voice.rs` | The listening route and the speaking plan; `spoken_text` (a reply as said aloud: headings, list markers, emphasis, code marks and link targets go) and `next_sentence` (a finished sentence at the front of a streaming reply), both kept in `lipsync.rs` and re-exported here; `wav`; and `voice_caps`, `transcribe`, `synthesize` on the `Core` ([Core](Core.md#miras-voice)). |
+| The call | `core/dutiva-core/src/call.rs` | The voice call as a state machine with no audio in it: the app reports what happened (`greet`, `heard`, `ear_ended`, `reply_delta` with the server's safety mark, `speech_ended`, `tap`...) and does the actions it gets back (`open_mic`, `send`, `speak` with its `safety`, `keep_awake`...). Its greeting phase (`greeting`) is the video call's opening. Both bindings expose it as `VoiceCall`. |
+| Her lips | `core/dutiva-core/src/lipsync.rs` (feature `lipsync`) | `LipsyncLine`: one sentence on her mouth, on the device voice (an estimated track run at the voice's learned pace), silent (captions at reading pace), or exact (`exact`: speech parts' tracks on the player's heard clock, `frame_heard`, each part placed on its own sentence of the line, `place_part`; Wellness's recorded and server lines); the mouth and how far the caption has got, per drawn frame ([Core](Core.md#miras-voice)). |
+| Exact speech | `core/dutiva-core/src/speech.rs` (feature `voice`) | What every exact source (a recorded line, June on the server, later on the device) hands over: `SpeechPart`s, one per sentence (a version 1 track, 16-bit mono PCM, its sample rate, the voice), read from WAV (`read_wav`) and pulled from a `SpeechStream` fed `portal-voice`'s NDJSON answer or parts made on the device. Voices as data: `june@1` and its recipe (`recipe_problems`, `pack_voice`); `voices_match`. The wire format and its fixtures are below. |
+| How she says words | `core/dutiva-core/src/pronounce.rs`, `src/data/pronunciation.json` | `say_as`, respellings and a lexicon, in both languages; exported for the server ([below](#how-she-says-words)). |
+| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`), `FallbackEar`, `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first) and `DevicePlayer` (the PCM player, [below](#the-player)). `Voice.say(text, lang, onStart, onWord, onEnd)`: `onWord` reports each word's start from Android's `onRangeStart`. One channel, `ca.dutiva/voice`; `caps` says whether the device has a player. |
+| Her figure | `packages/dutiva_mira` | `MiraFigure` (a widget whose painters draw through `MiraArtPainter`, driven by the rig: expressions, gestures, poses, views, breath, blinks, the mouth) and `MiraController`; her still art is generated by `tool/gen_mira.dart`. |
+| The app | `apps/wellness/lib/voice.dart` | `Speech` (per language: the listening route, the facts and the core's speaking plan, the ear, the platform voice and the player they give, what is being read aloud), `MicButton`, `CallController` (the machine, the ear, her voice and Mira's conversation joined; she speaks through a `MiraSpeaker`), `CallControls` and `CallStrip`. |
+| Her voice with her lips | `apps/wellness/lib/mira_speaker.dart` | `MiraSpeaker`: each sentence's source from the core (`line_source`), and a `LipsyncLine` for it: the platform voice's start, words and end, or a recorded or server line's parts through the player and its heard time, or captions; the line's frames go to every figure and the captions. A line ends when its sound does (her lips may stop first); an exact line that fails finishes in captions ([below](#exact-lines-in-the-app)). |
+| Her recorded lines | `apps/wellness/assets/voice/`, `lib/voice_pack.dart` | The pack, bundled with the app ([below](#the-recorded-pack)); `VoicePack` reads its index. |
+| Her figures and the video call | `apps/wellness/lib/mira_figure.dart`, `video_call_screen.dart` | `CallFigure` (her face on the strip, her figure in the video call), `TabFigure` (on Mira's tab), and `VideoCallScreen` (phone upright, sideways, tablet and laptop layouts). |
 | The words | `package:dutiva_l10n/wellness.dart` (`WellnessVoice`) | The web's `voice_*` and `call_*` strings; where the web speaks of the browser or "her window", the app's own words, marked [FR self-authored]. |
+
+## Exact speech: the wire format
+
+`portal-voice?action=speak` will answer `application/x-ndjson` (the
+server is not built; the core reads this today, `speech.rs`). One
+JSON object per line; each may carry `"v": 1` (another version is
+refused); keys the core does not know are ignored.
+
+| Line | Shape | Rules |
+|---|---|---|
+| A part, one per sentence | `{"v":1,"index":0,"voice":"june@1","track":{...},"wav":"<base64>"}` | `index` counts the text's sentences from 0, as `next_sentence` finds them, in order; `voice` is the call's (and the track's, if it names one); `track` is version 1, its `text` the sentence and its caption indices within that sentence (the core moves them to where the sentence starts in the line, `sentence_starts`), optionally `voice` and `timing` (`model` or `listened`); `wav` is standard base64 of a WAV of 16-bit PCM mono at 8 to 48 kHz, a minute at most. |
+| The end, once, last | `{"v":1,"end":true,"parts":2}` | The number of parts sent. Without it the stream was cut short (`truncated`). |
+| An error, instead of the rest | `{"v":1,"error":"voice_timeout"}` | A stable code (lower-case letters, digits, `_`); it arrives as `Server(code)` after the parts before it. |
+
+Everything else is refused as `InvalidSpeech` with a code (`wav`,
+`encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
+The server is held to fixtures beside the lip fixtures:
+`core/dutiva-core/src/fixtures/speech_tracks.json` (tracks it must
+produce, a version 1 track with unknown keys, the stream's expected
+parts, and lines the core refuses with their codes),
+`speech_stream.ndjson` (two parts and the end line) and
+`speech_line.json` (those two parts placed on the one line "Hello
+there. Take your time.": where each sentence starts, each part's words
+on the line, and the caption revealed in order). `part_line`,
+`end_line` and `error_line` in the core write each line.
+
+## The player
+
+`DevicePlayer` (`packages/dutiva_voice`) plays speech parts: 16-bit
+little-endian mono PCM and its sample rate (8 to 48 kHz), never a URL
+or a file. `open(onStart, onEnd)` starts a line, heard after every line
+opened before it; `add(pcm, rate)` queues a part; `complete()` says no
+more will come; `cancel()` ends one line; `stop()` ends them all.
+`heard` is the seconds of the line that have reached the listener (0
+until then, never more than what was given), which an exact line's lips
+are drawn from (`frame_heard`).
+
+On Android it is one `AudioTrack` in streaming mode per line (a new one
+when a part's rate changes; usage media, content speech), written on a
+thread of its own. Every 20 ms the plugin reports `playing` (line, ms):
+the track's `getTimestamp` (the frame presented at the output, run on
+to now, never past the playback head, so a stale timestamp cannot run
+ahead while the track waits for a part), else its playback head less
+the output latency where Android tells it (`getLatency`, less the
+track's own buffer), else the head. A line's track, rate, frames
+written and the time of tracks already played (a part at another rate)
+change together under the line's lock, and a report reads them
+together, so the heard time never counts a finished track twice.
+Between reports the app runs the heard time on by at most 100 ms. At a
+line's end (or a change of rate) the track is drained: until its
+timestamp says the last frame was heard, or, with no timestamp, until
+the playback head has passed the last frame and then the known output
+latency; at most the time still to play, that latency and 2 s.
+`played` (line, finished) ends a line once. Elsewhere `caps` reports no
+player, so the app reports no pack and no June. Nothing it plays is
+written anywhere.
+
+## The recorded pack
+
+The pack is the product's own asset, bundled with Wellness at
+`apps/wellness/assets/voice/` (not in `packages/dutiva_mira`), read by
+`VoicePack` (`lib/voice_pack.dart`). Its `index.json` (version 1) names
+the voice that recorded it (`voice`, `june@1`), its recipe once one is
+approved (`recipe`, a `VoiceRecipe`; `null` until then), and its lines:
+each with `key` (the caption it says, as the catalogue writes it; the
+core matches keys by `line_key`), `lang`, `safety` (one of her fixed
+safety replies), `track` (a version 1 speech track) and `audio` (a WAV
+of 16-bit mono PCM, relative to the folder; a subfolder is also listed
+under the app's pubspec assets). The core reads the WAV and checks the
+voice (`SpeechStream.push_wav`).
+
+No line is recorded yet: the index ships with `lines: []`, so the app
+reports no pack. The prototype's 44 English lines (`june.json` and an
+mp3) are not in this repo, and are not the product's lines anyway: the
+greeting and her safety replies are to be recorded in both languages
+from the `Msg` catalogue once the listening test approves June
+([the plan](../plans/mira-avatar.md)). The index's `safety` flag says
+which lines are her fixed safety replies; it is data for the recording
+work, not how a reply is known to be one (the server's mark, below).
+The app reports the pack's voice only when the core's recipe check
+passes (`voice_pack_voice(voice, recipe)`: the recipe parses, names the
+pack's voice, is sound and is approved); the index ships with
+`recipe: null`, so the pack reports no voice and plays nothing, even
+once lines are added, until a recipe is approved. A caption is matched
+to a pack line by the core's `line_key` (`lipsync_line_key`), never by
+the app's own spacing rule.
+
+## Safety replies: the server's mark
+
+A safety reply is never given to June or any generated voice (ADR-0004,
+decision 4). Which reply is one is the server's to say, and the mark
+travels with the reply:
+
+1. **The wire.** `mira-chat`'s `delta` and `replace` events may carry
+   `"safety": true`: `{"type":"delta","text":"...","safety":true}`. Only
+   `true` counts; absent (or anything else) is not a mark, and the reply
+   is handled as before. The core's parser reads it into `MiraEvent`'s
+   `safety` (both bindings).
+2. **The call.** The app passes it to `reply_delta(turn, text, safety)`.
+   The call keeps the mark for the rest of the reply: every sentence
+   said from the marked piece on, including words that were waiting for
+   the sentence to end, comes out as `speak` with `safety: true`, however
+   the server words or splits the reply. Her greeting is never one.
+3. **The line.** The speaker asks `line_source` with `is_safety` from
+   the `speak` action, for every sentence of the reply: the recording
+   when the sentence is in an approved pack (any call's voice), else the
+   platform voice, else captions; never the server or a device engine.
+   The app builds no plan of its own for it.
+
+**Required server work (Wellness repo, not built).** `mira-chat` sends
+no such mark today: it decides a crisis turn before the model answers
+(`detectCrisis` on the member's words) and its guard may replace a
+reply with a safe fallback or append the 9-8-8 route, but it records
+these only in the stored message's `meta` (`crisis`, `safety`), never on
+the stream. It must add `"safety": true` to every `delta` of a crisis
+turn, to the `delta` that appends the crisis route, and to a `replace`
+whose text is a safety fallback; and it must ship before, or with,
+`portal-voice`'s speak action (until then no call is in June's voice).
+A `replace` in a call is not spoken again today (the call speaks the
+deltas); that is unchanged.
+
+## Exact lines in the app
+
+## Exact lines in the app
+
+A `recorded` line's parts come from the pack (`recordedSpeech`: its
+track and WAV into a `SpeechStream` in the pack's voice); a `server`
+line's from `portal-voice` (`serverSpeech`: today the whole answer of
+`synthesize` into a `SpeechStream` in the call's voice, then pulled).
+The speaker pulls parts as they are ready (`next_part`, asynchronous:
+the core measures each off the UI isolate; one pull at a time per
+line), gives them to the player, and adds each to the exact line once
+the line is heard, at its start on the line's heard clock (the parts
+before it) plus its `skew`, with its `index`, so the core places it on
+its own sentence.
+Platform lines go to the platform voice's own queue behind each other;
+an exact line goes to the player at its turn, so the two never sound
+at once.
+
+One voice per call: a line that fails finishes in captions (its sound
+stops, and the rest of its caption runs silently; what was said stays
+said), never in another voice. Its end then reports the failure
+(`finished: false`), so the call stops the rest of that reply and shows
+its note, "Her voice couldn't play" (`no-voice`), once the mic reopens;
+the next reply asks `line_source` again. A line fails when:
+
+- nothing is heard within 3 s of its turn (`soundDeadline`), which
+  covers the server's time to answer;
+- the player has played all it was given and the next part has not
+  come within 0.8 s (`partGrace`);
+- its parts cannot be had: the core refuses one (`invalid_speech`), the
+  server stops with an error or cannot be reached, the pack has no file
+  for it, or the player ends it unheard.
+
+The platform voice's pace is learned only from a line it spoke, per
+language, and is left alone by an exact or silent line (ADR-0004,
+action item 2).
+
+## How she says words
+
+Pronunciation is the core's data, in English and French
+(`core/dutiva-core/src/data/pronunciation.json`, `pronounce.rs`):
+**say as** (written forms said in words, such as `9-8-8`: every voice
+is given the said form, captions keep the written one), **respellings**
+(words a generated voice gets wrong, spelled as said, given to June
+only) and a **lexicon** (words with their sounds in IPA, for a track
+builder). `dart run tool/gen_pronunciation.dart` writes the export the
+server reads, per language (`core/dutiva-core/export/pronunciation.json`;
+`--check` fails when it is out of date). No espeak-ng anywhere: it is
+GPLv3, and the lexicon is written by hand. The French entries are
+self-authored, and "Mira" (`Meera`, `ˈmiːɹə`; French as written,
+`miʁa`) awaits the founder's ear.
 
 ## Dictation
 
@@ -53,7 +270,25 @@ until turned on) reads each new reply as it arrives.
 
 From the phone in Mira's app bar. The strip takes the composer's place
 until the member ends the call, and keeps the screen on while it lasts
-(`wakelock_plus`, during calls only).
+(`wakelock_plus`, during calls only). Her face sits beside the strip's
+title, and the 9-8-8 notice under its controls; "See Mira" opens the
+same call as the video call.
+
+The **video call** starts from the camera button beside the phone (it
+needs only a way to listen). She is full screen, with the call's title,
+"your camera stays off", the 9-8-8 notice and Back above her, and her
+caption and the controls below (beside her when sideways or wide). It
+opens with her greeting: the screen stays on from the start, the mic
+opens once she has said it, and a tap cuts it short (never while
+muted). Back returns to the strip and the call goes on; End ends it. The
+member's camera is never opened.
+
+With no voice on the device the strip is titled "Call in captions" and
+says she replies in captions. Each time the mic opens the line reads
+"Opening the mic…" until the ear reports `EarReady` (any permission
+prompt answered, the recognizer started), and only then "Listening".
+An engine that failed to start is asked again on the next call and
+when the app returns to the foreground.
 
 - **Open mic** (the default): she listens; a pause of 2.2 s sends what
   was heard as a normal message in the conversation.
@@ -77,10 +312,26 @@ waits for a Mac.
 
 ## Testing
 
-The routes, spoken text, sentences, WAV and the call machine are Rust
-tests in `dutiva-core`; the call's first turn runs from Kotlin and Swift
-against the real core. `dutiva_voice` tests the voice detector, the
-fallback and the channel. The Wellness widget tests drive dictation,
-read aloud, voice replies and a call over a scripted ear and voice
-(`test/fake_speech.dart`) at phone and laptop sizes, in English and
-French, light and dark ([Testing](Testing.md)).
+The routes, the speaking plan and its safety rule, the safety mark (on
+the wire and through the call), spoken text, sentences and where they
+start, WAV in and out, speech parts and the stream (against the
+fixtures, the two-sentence line included), voice ids and recipes (the
+pack's recipe check), pronunciation, the call machine (its greeting
+included) and her lips (the exact line included) are Rust tests in
+`dutiva-core`; the call's first turn, its greeting and a lip line run
+from Kotlin and Swift against the real core, and also the speaking
+plan, the safety mark on a call, the recipe check, the fixture stream
+and exact lines of one and two sentences (the Swift ones written
+against the generated API, not yet run). `dutiva_voice` tests the voice detector, the fallback and the
+channel (`onWord` and the player included). `dutiva_mira` tests the rig against goldens
+recorded from the prototype, and the figure at phone and laptop sizes,
+both rooms, under reduced motion. The Wellness widget tests drive
+dictation, read aloud, voice replies, a call and the video call over a
+scripted ear, voice, player, speech parts and lip line
+(`test/fake_speech.dart`; June's voice through the fake core's server
+voice), `test/mira_speaker_test.dart` the speaker on its own (each
+source, the deadlines and the failure they report, the safety rule
+with and without a recording, and the pace), and
+`test/voice_pack_test.dart` the pack's index over a tiny fixture, at
+phone and laptop sizes, in English and French, light and dark
+([Testing](Testing.md)).

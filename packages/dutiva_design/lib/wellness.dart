@@ -17,6 +17,7 @@ import 'dutiva_design.dart' show DutivaTokens, systemBarsFor;
 export 'dutiva_design.dart' show systemBarsFor;
 
 part 'src/wellness_tokens.g.dart';
+part 'src/mira_tokens.g.dart';
 
 /// Newsreader (OFL), bundled in this package as one variable file: page
 /// and card titles keep the web's bookish voice. Its weight and optical
@@ -57,6 +58,8 @@ void registerWellnessFontLicenses() => LicenseRegistry.addLicense(() async* {
 /// - Shapes follow the web, already round: fields 16, cards 24, sheets
 ///   and dialogs 32, buttons and chips pills.
 /// - Transitions and back gestures are the platform's own.
+/// - Mira's palette rides along: the day room in light, the evening room in
+///   dark ([MiraPalette]).
 ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
   final scheme = ColorScheme(
     brightness: brightness,
@@ -107,7 +110,7 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
     colorScheme: scheme,
     fontFamily: WellnessFonts.text,
     scaffoldBackgroundColor: t.bg,
-    extensions: [t],
+    extensions: [t, brightness == Brightness.dark ? MiraPalette.evening : MiraPalette.day],
     dividerColor: t.border,
     pageTransitionsTheme: const PageTransitionsTheme(
       builders: {
@@ -211,7 +214,8 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
       style: OutlinedButton.styleFrom(
         foregroundColor: t.text,
         backgroundColor: t.surface,
-        side: BorderSide(color: t.border),
+        // A control's edge: 3:1 (the accessibility floor), so the strong rung.
+        side: BorderSide(color: t.borderStrong),
         minimumSize: const Size(64, 48),
         textStyle: const TextStyle(fontWeight: FontWeight.w600),
         shape: pill,
@@ -227,7 +231,7 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
       backgroundColor: t.surface,
       selectedColor: t.accentSoft,
       checkmarkColor: t.accentStrong,
-      side: BorderSide(color: t.borderStrong.withValues(alpha: 0.6)),
+      side: BorderSide(color: t.borderStrong),
       shape: pill,
       labelStyle: TextStyle(color: t.text2, fontWeight: FontWeight.w500),
     ),

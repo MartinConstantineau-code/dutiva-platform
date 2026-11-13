@@ -1,8 +1,9 @@
-/// Mira's ear and voice, as the device and the product's own speech
-/// service provide them (ADR-0003). The rules are the core's: which route
-/// to use (`voice_listen_route`, `voice_speak_route`), what she says
-/// aloud (`voice_spoken_text`), and the call itself (`VoiceCall`). This
-/// package only listens and speaks.
+/// Mira's ear, voice and player, as the device and the product's own
+/// speech service provide them (ADR-0003, ADR-0004). The rules are the
+/// core's: where to listen (`voice_listen_route`), where to speak
+/// (`voice_speak_plan`, `voice_line_source`), what she says aloud
+/// (`voice_spoken_text`), and the call itself (`VoiceCall`). This package
+/// only listens, speaks and plays.
 ///
 /// - [Ear]: one phrase at a time, opened by the member. [DeviceEar] is the
 ///   platform's recognizer (on the device, or the platform's own only when
@@ -10,9 +11,15 @@
 ///   lets a [Vad] find the end of the phrase, then has it transcribed by
 ///   the product's own service. [FallbackEar] moves from the first to the
 ///   second when the first cannot listen.
-/// - [Voice]: says one text after another, and says whether each finished.
+/// - [Voice]: says one text after another, and says whether each finished
+///   and, where the voice can tell, when it reaches each word (for Mira's
+///   lips; the timing rules are the core's `LipsyncLine`).
 ///   [DeviceVoice] uses a voice installed on the device, never one that
 ///   needs the network.
+/// - [Player]: plays speech parts (16-bit mono PCM and its sample rate,
+///   never a URL), the parts of one line after another, and says how much
+///   of each line has been heard (for exact lips, the core's
+///   `LipsyncLine.exact`). [DevicePlayer] is Android's `AudioTrack`.
 ///
 /// Nothing here writes audio anywhere: a phrase lives in memory until it
 /// is recognized or relayed.
@@ -28,6 +35,12 @@ import 'package:record/record.dart';
 /// What an ear reports.
 sealed class EarEvent {
   const EarEvent();
+}
+
+/// The microphone is open and listening (after any permission prompt).
+/// Words may come without it; an ear sends it at most once per phrase.
+class EarReady extends EarEvent {
+  const EarReady();
 }
 
 /// Words heard: a phrase still forming, or a finished one.
@@ -65,10 +78,17 @@ abstract class Ear {
 abstract class Voice {
   /// Says [text] in [lang] after anything queued; [onStart] when it is
   /// heard, [onEnd] when it finished (true) or was cut short (false).
+  ///
+  /// [onWord] gets the start of each word as the voice reaches it: a
+  /// UTF-16 index into [text] (a Dart [String] index), in the order the
+  /// voice sends them (normally after [onStart]), and never after [onEnd].
+  /// A voice may send none at all (Android before API 26, or an engine
+  /// without word timing), so nothing may wait for one.
   Future<void> say(
     String text,
     String lang, {
     void Function()? onStart,
+    void Function(int start)? onWord,
     required void Function(bool finished) onEnd,
   });
 
@@ -78,7 +98,12 @@ abstract class Voice {
 
 /// What the device can do for a language.
 class DeviceCaps {
-  const DeviceCaps({this.onDeviceEar = false, this.platformEar = false, this.voice = false});
+  const DeviceCaps({
+    this.onDeviceEar = false,
+    this.platformEar = false,
+    this.voice = false,
+    this.player = false,
+  });
 
   /// It recognizes speech on the device.
   final bool onDeviceEar;
@@ -88,6 +113,10 @@ class DeviceCaps {
 
   /// It has a voice for the language that needs no network.
   final bool voice;
+
+  /// It can play speech parts ([DevicePlayer]); false where this package
+  /// has no player for the platform.
+  final bool player;
 }
 
 /// The platform side (Android): one channel for the ear and the voice.
@@ -104,7 +133,10 @@ class DeviceSpeech {
   int _next = 0;
   final _ears = <int, void Function(EarEvent)>{};
   final _starts = <int, void Function()>{};
+  final _words = <int, void Function(int)>{};
   final _ends = <int, void Function(bool)>{};
+  final _played = <int, _DeviceLine>{};
+  final _clock = Stopwatch()..start();
 
   /// What this device can do for [lang]; nothing where the platform has
   /// no speech (Linux, tests).
@@ -115,6 +147,7 @@ class DeviceSpeech {
         onDeviceEar: m['onDevice'] ?? false,
         platformEar: m['platform'] ?? false,
         voice: m['voice'] ?? false,
+        player: m['player'] ?? false,
       );
     } on MissingPluginException {
       return const DeviceCaps();
@@ -148,18 +181,49 @@ class DeviceSpeech {
     return _channel.invokeMethod('cancelListening');
   }
 
-  void _speak(String text, String lang, void Function()? onStart, void Function(bool) onEnd) {
+  void _speak(
+    String text,
+    String lang,
+    void Function()? onStart,
+    void Function(int)? onWord,
+    void Function(bool) onEnd,
+  ) {
     final id = ++_next;
     if (onStart != null) _starts[id] = onStart;
+    if (onWord != null) {
+      // Only an index into this text is a word start; anything else the
+      // engine reports is dropped.
+      _words[id] = (start) {
+        if (start >= 0 && start < text.length) onWord(start);
+      };
+    }
     _ends[id] = onEnd;
     unawaited(_channel.invokeMethod('speak', {'id': id, 'text': text, 'lang': lang}));
   }
 
   Future<void> _stopSpeaking() => _channel.invokeMethod('stopSpeaking');
 
+  _DeviceLine _open(void Function()? onStart, void Function(bool) onEnd) {
+    final line = _DeviceLine(this, ++_next, onStart, onEnd);
+    _played[line.id] = line;
+    line._call('playerOpen', {'line': line.id});
+    return line;
+  }
+
+  Future<void> _stopPlaying() async {
+    final lines = List.of(_played.values);
+    _played.clear();
+    for (final l in lines) {
+      l._end(false);
+    }
+    await _channel.invokeMethod<void>('playerStop');
+  }
+
   Future<void> _signal(MethodCall call) async {
     final a = Map<String, Object?>.from(call.arguments as Map);
     switch (call.method) {
+      case 'ready':
+        _ears[a['session']]?.call(const EarReady());
       case 'heard':
         _ears[a['session']]?.call(Heard(a['text']! as String, isFinal: a['final']! as bool));
       case 'ended':
@@ -168,9 +232,16 @@ class DeviceSpeech {
         _ears.remove(a['session'])?.call(EarFailed(a['failure']! as String));
       case 'spoke':
         _starts.remove(a['id'])?.call();
+      case 'word':
+        if (a['start'] case final int start) _words[a['id']]?.call(start);
       case 'spoken':
         _starts.remove(a['id']);
+        _words.remove(a['id']);
         _ends.remove(a['id'])?.call(a['finished']! as bool);
+      case 'playing':
+        if (a['ms'] case final num ms) _played[a['line']]?._heardAt(ms / 1000);
+      case 'played':
+        _played.remove(a['line'])?._end(a['finished'] == true);
     }
   }
 }
@@ -198,18 +269,177 @@ class DeviceEar implements Ear {
   Future<void> cancel() => DeviceSpeech.instance._cancelListening();
 }
 
-/// A voice on the device.
+/// A voice on the device. On Android its words come from the engine's
+/// `onRangeStart` (API 26 and up; none before).
 class DeviceVoice implements Voice {
   @override
   Future<void> say(
     String text,
     String lang, {
     void Function()? onStart,
+    void Function(int start)? onWord,
     required void Function(bool finished) onEnd,
-  }) async => DeviceSpeech.instance._speak(text, lang, onStart, onEnd);
+  }) async => DeviceSpeech.instance._speak(text, lang, onStart, onWord, onEnd);
 
   @override
   Future<void> stop() => DeviceSpeech.instance._stopSpeaking();
+}
+
+/// Plays speech parts: 16-bit little-endian mono PCM at a sample rate,
+/// the parts of a line one after another, and lines in the order they were
+/// opened. It never takes a URL or a file: whoever made the speech (a
+/// recorded line, the product's server, later an engine on the device)
+/// hands over the samples. Nothing is written anywhere.
+abstract class Player {
+  /// A new line, heard after every line opened before it. [onStart] once
+  /// its first sound is heard; [onEnd] once, when its last part has been
+  /// heard after [PlayerLine.complete] (true), or when it was cancelled or
+  /// stopped (false).
+  PlayerLine open({void Function()? onStart, required void Function(bool finished) onEnd});
+
+  /// Stops at once: every line ends unfinished.
+  Future<void> stop();
+}
+
+/// One line of a [Player]: its parts, and how far it has been heard.
+abstract class PlayerLine {
+  /// Queues one part: [pcm] is 16-bit little-endian mono at [sampleRate]
+  /// (8 to 48 kHz). Ignored once the line has ended or is complete.
+  void add(Uint8List pcm, int sampleRate);
+
+  /// No more parts will come: the line ends once they have been heard.
+  void complete();
+
+  /// Ends the line now, unfinished; the lines after it go on.
+  void cancel();
+
+  /// Seconds of this line's audio heard so far: the sound reaching the
+  /// listener, not the samples handed over. 0 until it is heard; never
+  /// more than [queued].
+  double get heard;
+
+  /// Seconds of audio handed over so far.
+  double get queued;
+
+  /// Its first sound has been heard.
+  bool get sounding;
+
+  /// [complete] was called.
+  bool get completed;
+
+  /// It ended (finished, cancelled or stopped).
+  bool get ended;
+}
+
+/// The device's player: on Android an `AudioTrack` in streaming mode,
+/// whose heard time comes from the track's timestamps (or its playback
+/// head less the output latency, where the platform tells it). Where this
+/// package has no player ([DeviceCaps.player] false), a line never sounds.
+class DevicePlayer implements Player {
+  @override
+  PlayerLine open({void Function()? onStart, required void Function(bool finished) onEnd}) =>
+      DeviceSpeech.instance._open(onStart, onEnd);
+
+  @override
+  Future<void> stop() async {
+    try {
+      await DeviceSpeech.instance._stopPlaying();
+    } on MissingPluginException {
+      // No player here: nothing sounds.
+    }
+  }
+}
+
+/// How far past the platform's last report the heard time may run (it
+/// reports about every 20 ms while a line sounds).
+const _heardLead = 0.1;
+
+class _DeviceLine implements PlayerLine {
+  _DeviceLine(this._speech, this.id, this._onStart, this._onEnd);
+  final DeviceSpeech _speech;
+  final int id;
+  void Function()? _onStart;
+  void Function(bool)? _onEnd;
+
+  double _queued = 0;
+  double _reported = 0;
+  double _reportedAt = 0;
+  bool _sounding = false;
+  bool _completed = false;
+  bool _ended = false;
+  bool _finished = false;
+
+  @override
+  double get queued => _queued;
+  @override
+  bool get sounding => _sounding;
+  @override
+  bool get completed => _completed;
+  @override
+  bool get ended => _ended;
+
+  @override
+  double get heard {
+    if (_finished) return _queued;
+    if (!_sounding || _ended) return math.min(_reported, _queued);
+    final since = _speech._clock.elapsedMicroseconds / 1e6 - _reportedAt;
+    return math.min(_reported + since.clamp(0, _heardLead), _queued);
+  }
+
+  void _call(String method, Map<String, Object?> args) {
+    unawaited(
+      DeviceSpeech._channel.invokeMethod<void>(method, args).catchError((Object _) {
+        // No player here: the line never sounds (the app's deadline ends it).
+      }),
+    );
+  }
+
+  @override
+  void add(Uint8List pcm, int sampleRate) {
+    if (_ended || _completed || pcm.length < 2 || sampleRate < 8000 || sampleRate > 48000) {
+      return;
+    }
+    final even = pcm.length.isEven ? pcm : Uint8List.sublistView(pcm, 0, pcm.length - 1);
+    _queued += even.length / 2 / sampleRate;
+    _call('playerAdd', {'line': id, 'pcm': even, 'rate': sampleRate});
+  }
+
+  @override
+  void complete() {
+    if (_ended || _completed) return;
+    _completed = true;
+    _call('playerComplete', {'line': id});
+  }
+
+  @override
+  void cancel() {
+    if (_ended) return;
+    _speech._played.remove(id);
+    _call('playerCancel', {'line': id});
+    _end(false);
+  }
+
+  void _heardAt(double seconds) {
+    if (_ended) return;
+    _reported = math.max(_reported, seconds);
+    _reportedAt = _speech._clock.elapsedMicroseconds / 1e6;
+    if (!_sounding && seconds > 0) {
+      _sounding = true;
+      final start = _onStart;
+      _onStart = null;
+      start?.call();
+    }
+  }
+
+  void _end(bool finished) {
+    if (_ended) return;
+    _ended = true;
+    _finished = finished;
+    _onStart = null;
+    final end = _onEnd;
+    _onEnd = null;
+    end?.call(finished);
+  }
 }
 
 /// Moves to [then] when [first] cannot listen before hearing anything (a
@@ -298,6 +528,7 @@ class ServerEar implements Ear {
           if (s is VadUtterance) unawaited(_deliver(s.pcm));
         }
       });
+      on(const EarReady());
     } on Object {
       _finish(const EarFailed('unavailable'));
     }

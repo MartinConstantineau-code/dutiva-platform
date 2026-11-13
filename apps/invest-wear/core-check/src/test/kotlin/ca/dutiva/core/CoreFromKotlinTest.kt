@@ -159,8 +159,16 @@ class CoreFromKotlinTest {
                 val send = call.earEnded(mic.id).first()
                 assertEquals("send" to "Hello", send.action to send.text)
                 assertEquals("thinking", call.view().state)
-                val speak = call.replyDelta(send.id, "Hi there. ").single()
+                val speak = call.replyDelta(send.id, "Hi there. ", false).single()
                 assertEquals("speak" to "Hi there.", speak.action to speak.text)
+                assertFalse(speak.safety)
+            }
+            VoiceCall().use { call ->
+                val greet = call.greet("Hello, I'm Mira.")
+                assertEquals(listOf("keep_awake", "speak"), greet.map { it.action })
+                assertEquals("greeting", call.view().state)
+                val mic = call.speechEnded(greet.last().id, true).single()
+                assertEquals("open_mic" to "listening", mic.action to call.view().state)
             }
             val sign = core.addGuideLine("s5", "sign", "Short with people", null)
             val note = core.addGuideLine("s1", null, "Mornings", null)
@@ -170,6 +178,185 @@ class CoreFromKotlinTest {
         }
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.InvalidPost> { core.communityPulse() }
+        }
+    }
+
+    @Test
+    fun `Mira's lips follow the device voice, or the captions alone`() {
+        assertEquals("Le neuf, huit, huit.", lipsyncSpokenForm("Le 9-8-8.", "fr"))
+        val caption = "Hello there. How are you?"
+        LipsyncLine.device(caption, "en", 1.0).use { line ->
+            assertEquals(caption, line.spokenForm())
+            val first = line.frame(10.0)
+            assertTrue(!first.started && first.active && first.loading, "waits for the voice")
+            assertEquals(0.0, first.open, "at rest until the voice starts")
+            line.onVoiceStart(10.0)
+            var wall = 10.0
+            var opened = 0.0
+            var started = 0
+            while (wall < 12.0) {
+                wall += 1.0 / 60
+                val f = line.frame(wall)
+                if (f.started) started++
+                opened = maxOf(opened, f.open)
+            }
+            assertEquals(1, started, "starts once, with the voice")
+            assertTrue(opened > 0.3, "the lips move: $opened")
+            line.onWord(13u, wall)
+            line.onVoiceEnd(wall, true)
+            val end = line.frame(wall + 0.02)
+            assertTrue(end.ended && end.ok && !end.active)
+            assertEquals(25u, end.chars)
+            assertEquals(1.0, line.learnedPace(), "a line under 2.5 s teaches no pace")
+        }
+        LipsyncLine.silent(caption, "en").use { line ->
+            var wall = 0.0
+            var sentences = 0u
+            var ended = false
+            while (wall < 4.0 && !ended) {
+                val f = line.frame(wall)
+                sentences += f.sentences
+                ended = f.ended && f.ok
+                wall += 0.02
+            }
+            assertTrue(ended, "a silent line ends by itself")
+            assertEquals(1u, sentences)
+        }
+        LipsyncLine.silent("Cut short.", "en").use { line ->
+            line.frame(0.0)
+            line.stop()
+            val f = line.frame(0.1)
+            assertTrue(f.ended && !f.ok && !f.active)
+        }
+    }
+
+    @Test
+    fun `the core plans where Mira speaks, one voice per call`() {
+        val june = voiceSpeakPlan(SpeakFacts("june@1", "june@1", true, "", false))
+        assertEquals("june@1", june.voice)
+        assertEquals(listOf(SpeakSource.RECORDED, SpeakSource.SERVER, SpeakSource.CAPTIONS), june.sources)
+        assertEquals(listOf(SpeakSource.RECORDED, SpeakSource.PLATFORM, SpeakSource.CAPTIONS), june.safety)
+        val keys = listOf("Call 9-8-8.")
+        assertEquals(SpeakSource.RECORDED, voiceLineSource(june, " Call 9-8-8.", keys, false))
+        assertEquals(SpeakSource.SERVER, voiceLineSource(june, "Something new.", keys, false))
+        assertEquals(SpeakSource.PLATFORM, voiceLineSource(june, "Not recorded.", keys, true), "never the server")
+        val local = voiceSpeakPlan(SpeakFacts("", "", true, "june@1", true))
+        assertEquals(listOf(SpeakSource.PLATFORM, SpeakSource.CAPTIONS), local.sources, "local is reserved")
+        assertTrue(voicesMatch("june@1", "june@1"))
+        assertFalse(voicesMatch("june@1", "june@2"))
+        assertEquals("Call 9-8-8.", lipsyncLineKey("  Call  9-8-8. "))
+        // A pack with no approved recipe reports no voice.
+        assertEquals("", voicePackVoice("june@1", null))
+        assertEquals(listOf("no recipe"), voiceRecipeProblems(null, "june@1"))
+        // The server's mark makes every later sentence of a reply a safety one.
+        VoiceCall().use { call ->
+            val mic = call.start().last()
+            call.heard(mic.id, "Help", true)
+            val send = call.earEnded(mic.id).first()
+            val marked = call.replyDelta(send.id, "Call 9-8-8. Or", true).single()
+            assertTrue(marked.safety)
+            val after = call.replyDelta(send.id, " 911. ", false).single()
+            assertEquals("Or 911." to true, after.text to after.safety)
+        }
+    }
+
+    /** A WAV of 16-bit mono PCM. */
+    private fun wav(samples: Int, rate: Int, channels: Int = 1): ByteArray {
+        val data = samples * 2 * channels
+        val b = java.nio.ByteBuffer.allocate(44 + data).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+        b.put("RIFF".toByteArray()).putInt(36 + data).put("WAVEfmt ".toByteArray())
+        b.putInt(16).putShort(1).putShort(channels.toShort()).putInt(rate)
+        b.putInt(rate * 2 * channels).putShort((2 * channels).toShort()).putShort(16)
+        b.put("data".toByteArray()).putInt(data)
+        for (i in 0 until samples * channels) b.putShort(((i % 40 - 20) * 400).toShort())
+        return b.array()
+    }
+
+    /** A file of the core's, found from wherever Gradle runs the tests. */
+    private fun coreFixture(name: String): File {
+        var dir: File? = File(System.getProperty("user.dir")).absoluteFile
+        while (dir != null) {
+            val f = File(dir, "core/dutiva-core/src/fixtures/$name")
+            if (f.exists()) return f
+            dir = dir.parentFile
+        }
+        error("no $name above ${System.getProperty("user.dir")}")
+    }
+
+    @Test
+    fun `exact speech arrives as parts and moves Mira's lips on the heard clock`() {
+        // The server's answer, as the fixture holds it, fed in odd-sized chunks.
+        val parts = mutableListOf<SpeechPart>()
+        SpeechStream("june@1").use { s ->
+            coreFixture("speech_stream.ndjson").readBytes().asList().chunked(1000).forEach {
+                s.pushBytes(it.toByteArray())
+                while (true) parts.add(s.nextPart() ?: break)
+            }
+            s.finish()
+            assertTrue(s.isOver())
+        }
+        assertEquals(listOf(0u, 1u), parts.map { it.index })
+        assertEquals(16000u, parts[0].sampleRate)
+        assertEquals(14400 * 2, parts[0].pcm.size)
+        assertTrue(parts.all { it.voice == "june@1" })
+        // A recorded line: its WAV and track, made on the device.
+        SpeechStream("june@1").use { s ->
+            s.pushWav(0u, "june@1", """{"v":1,"text":"Hi.","dur":100,"words":[[0,3,0,90]]}""", wav(1600, 16000))
+            s.finish()
+            assertEquals(3200, s.nextPart()!!.pcm.size)
+            assertTrue(s.isOver())
+        }
+        SpeechStream("june@1").use { s ->
+            s.pushWav(0u, "june@1", """{"dur":100}""", wav(1600, 16000, channels = 2))
+            val e = assertFailsWith<DutivaException.InvalidSpeech> { s.nextPart() }
+            assertEquals("encoding", e.code)
+        }
+        SpeechStream("june@1").use { s ->
+            s.pushLine("""{"v":1,"error":"voice_timeout"}""")
+            val e = assertFailsWith<DutivaException.Server> { s.nextPart() }
+            assertEquals("voice_timeout", e.code)
+        }
+        // The first part on an exact line, heard from 0.5 s.
+        val part = parts[0]
+        LipsyncLine.exact("Hello there.", "en").use { line ->
+            assertTrue(line.frameHeard(0.0).loading)
+            line.addPart(part.track, 0.5 + part.skew, part.index)
+            line.setComplete()
+            var heard = 0.0
+            var opened = 0.0
+            var started = 0
+            var ended = false
+            while (heard < 3.0 && !ended) {
+                val f = line.frameHeard(heard)
+                if (f.started) started++
+                assertTrue(f.exact || f.ended)
+                opened = maxOf(opened, f.open)
+                ended = f.ended && f.ok
+                heard += 1.0 / 60
+            }
+            assertTrue(ended && started == 1, "the line ends, ok, once heard through")
+            assertTrue(opened > 0.2, "the lips move: $opened")
+            assertEquals(1.0, line.learnedPace(), "an exact line learns no pace")
+            assertFailsWith<DutivaException.InvalidMessage> { line.addPart("not a track", 0.0, 0u) }
+        }
+        // Both parts on one line of two sentences: each on its own sentence.
+        LipsyncLine.exact("Hello there. Take your time.", "en").use { line ->
+            var start = 0.0
+            for (p in parts) {
+                line.addPart(p.track, start + p.skew, p.index)
+                start += (p.pcm.size / 2).toDouble() / p.sampleRate.toDouble()
+            }
+            line.setComplete()
+            val reveals = mutableListOf<UInt>()
+            var heard = 0.0
+            var ended = false
+            while (heard < start + 1 && !ended) {
+                val f = line.frameHeard(heard)
+                if (f.chars > 0u && reveals.lastOrNull() != f.chars) reveals.add(f.chars)
+                ended = f.ended
+                heard += 1.0 / 120
+            }
+            assertEquals(listOf(5u, 12u, 17u, 22u, 28u), reveals)
         }
     }
 

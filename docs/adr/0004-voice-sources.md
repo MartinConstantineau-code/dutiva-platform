@@ -1,0 +1,315 @@
+# ADR-0004: Where Mira's voice comes from: one contract for every source
+
+**Status:** Proposed
+**Date:** 2026-11-12
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** every Dutiva app that speaks; first Dutiva Wellness
+(Mira's face and voice, releases C1 and C2).
+**Amends:** [ADR-0003](0003-voice-processing.md), decision 2 (the
+speaking order) and its rule "No audio is written to disk"
+([its amendment](0003-voice-processing.md#amendment-2026-11-12-voice-packs-on-the-device)).
+**Plan:** [Mira's face, and a video call](../plans/mira-avatar.md),
+[Ready for June on the device](../plans/mira-avatar.md#ready-for-june-on-the-device).
+
+It sets what C2 builds, so that a June running on the member's own
+device later plugs in without a rewrite. The core's half is built
+(2026-11-12, both bindings; [Mira's voice](../wiki/Voice.md)): the
+sources, the plan and the safety rule, voices as data, speech parts,
+the WAV reader and the pull stream with its wire format and fixtures,
+the exact line, and pronunciation as data. The app's half is built
+too (2026-11-12): Wellness asks `speak_plan` and `line_source`, the PCM
+player in `dutiva_voice` reports the heard time, the recorded pack has
+its place and index in the app (no line recorded yet), and the pace is
+learned from the platform voice alone (action item 2). The server's
+speak action and the recordings are not built. Amended 2026-11-13 (the
+C2 review): a safety reply is known by the server's mark, carried
+through the core onto each sentence ([below](#amendment-2026-11-13-the-servers-safety-mark));
+the pack's voice is reported only with an approved recipe for it; and
+`speak_route` is gone.
+
+## Context
+
+ADR-0003 set the speaking order: a voice on the device, else Dutiva's
+own service, else no speaking. The avatar plan adds June, a cloned voice
+served by `portal-voice` from a host in Canada, and a pack of recorded
+lines, and proposed: recorded line, June, device voice, captions. The
+founder has since asked that the architecture be ready for June to run
+on the member's own device one day.
+
+What the code has today (C1, not yet committed):
+
+- **The route is two booleans.** `voice::speak_route(device_voice,
+  server)` returns `"device"`, `"server"` or nothing. It says where the
+  sound comes from, not which voice. "Device" means the platform's
+  speech; a June running on the device would also be "device".
+- **The lips are already source-agnostic.** `lipsync.rs` reads a speech
+  track (version 1: words, phones, level, accents, onset; `est` marks an
+  estimate), builds the mouth curves, and runs a multi-part `Line`
+  (`Line::new`, `add_part`, `set_complete`) from any clock. The parser
+  ignores unknown keys and refuses a `v` other than 1. Only
+  `DeviceClock` and `LipsyncLine` (`device()` for the platform voice,
+  `silent()` for captions) are tied to the estimated paths.
+- **The server path is one blob.** `Core::synthesize` posts to
+  `portal-voice?action=speak` and returns the body as it comes (at most
+  20 MB): no parts, no track. Nothing plays it yet.
+- **The core's features.** `voice` is a default feature and pulls in
+  `mira` and `lipsync`, and the UniFFI adapter, which serves Wear OS, enables
+  it. An `ai = ["memory"]` feature ("on-device inference") exists and is
+  unused.
+- **Models (researched 2026-11-12).** Chatterbox, June's planned model,
+  is retired: its README says it is no longer maintained (August 2026).
+  On a CPU it is far too slow to speak live; live, it needs a GPU.
+  Small models now clone a voice
+  from a clip on a CPU: Kyutai Pocket TTS (about 100M parameters,
+  English and French among others), NeuTTS Nano and Air. Their phone
+  speeds are few and mostly self-reported. Models that clone from a clip
+  give no phone timings; models that predict durations (Kokoro, Matcha,
+  VITS) do, but have fixed voices.
+- **The listening test is underway** (2026-11-12, outside the repo):
+  Chatterbox clips are made (40, English and French; about 14 times
+  slower than real time on a 12-core desktop CPU with no GPU, so on a
+  CPU it could pre-render the pack but not speak live; every clip
+  carries Resemble's Perth watermark; the French used the English
+  reference clip); Pocket TTS clips are made (40, English and French;
+  about 2.4 times faster than real time on the same CPU); NeuTTS waits on the founder accepting Neuphonic's terms for its
+  gated weights. Speed has been measured only on that desktop, under
+  WSL. No model is chosen, and nobody has listened blind yet.
+- **June's clip** (Kyutai's voice donations, `3973_enhanced.wav`) is
+  CC0: commercial use and cloning allowed, no attribution. It is also
+  subject to Kyutai's Acceptable Use Policy, which could not be found
+  published (2026-11-12), so its exact terms are unknown, and to the
+  donor's right to withdraw. Kyutai's Privacy Policy treats every user
+  of the dataset as an independent controller of the donor's voice
+  data, so shipping the clip or an embedding of it would make Dutiva
+  one under the GDPR (CC0 waives copyright, not data-protection rights).
+  This is a reading of the documents, not legal advice.
+
+Forces:
+
+- **Privacy.** A voice on the device sends nothing. The server receives
+  Mira's reply text, not the member's audio, but it is still a
+  processor.
+- **Sound.** Members should hear one Mira. Two engines, or a recording
+  and a live voice, may not sound like the same person.
+- **Portability (AGENTS.md rule 2).** No model runtime, platform SDK,
+  crypto or download code in `dutiva-core`; heavy things behind a
+  feature that watches leave out.
+- **Two binding surfaces.** Every new type lands in the Flutter bridge
+  and UniFFI together.
+
+## Decision
+
+1. **Who speaks is separate from where it runs.** A voice is data: an
+   id and version (`june@1`) defined by a recipe (the clip's SHA-256,
+   the model and its version, the settings, the seed, and the listening
+   result that approved it). The server, the recorded pack and any later
+   device engine each say which voice they speak. A core rule,
+   `voices_match`, compares them.
+2. **The speaking order** (replacing ADR-0003 decision 2), by stable
+   names, the same in both bindings, as a `SpeakSource`:
+   1. **`recorded`**: the line is in the app's pack, in the call's voice;
+   2. **`local`**: the call's voice, running on this device, when the
+      core says this device may (reserved: never chosen until an engine
+      ships);
+   3. **`server`**: the call's voice from the product's own
+      `portal-voice`;
+   4. **`platform`**: the platform's own voice that needs no network
+      (today's `"device"`);
+   5. **`captions`**: always; it is the floor.
+
+   The principle: **the same voice, on the device before the server.**
+   The platform voice comes after June because it is a different voice.
+3. **One voice per call.** The voice chosen when the call starts is the
+   voice for the call. A line that fails finishes in captions; Mira
+   does not change voice mid-call. The engine may change (device to
+   server) only between lines, and only between builds that passed a
+   same-speaker listening test together. The one exception is a safety
+   reply (decision 4): it plays from the recording, or the platform
+   voice reads it, whatever the call's voice.
+4. **Safety replies are never spoken by a generated voice.** They play
+   from the recorded pack on every route; neither the server nor a
+   device engine (June or any cloned voice) ever synthesizes them. With
+   no recording in the call's language, the platform voice reads the
+   fixed text; never June or another cloned voice.
+5. **One contract for exact sources.** Every source but the platform
+   voice and captions hands over speech parts: one per sentence, each a version 1
+   track plus PCM, its sample rate, and the voice (`SpeechPart { index,
+   voice, track, pcm, sample_rate }`). New track keys are optional and
+   ignored by older readers: `voice`, and a timing kind (`timing:
+   "model"` or `"listened"`) beside the existing `est`. A breaking change
+   is version 2. Parts cross both bindings as a pull (`next_part()`),
+   since the Flutter bridge's stream sinks have no UniFFI twin. One exact
+   line (`LipsyncLine::exact`, with `add_part` and `set_complete`) and
+   one PCM player in `dutiva_voice` that reports the heard time serve
+   every exact source; neither is named for the server. The platform
+   voice keeps the estimated path.
+6. **The rules live in the core; engines do not.** `speak_plan`,
+   `line_source`, `voices_match`, the WAV reader, the track and the
+   curves, and later the device check and the voice manifest's verdicts,
+   are pure core rules under `voice`. A model runtime, signature and
+   hash checks, downloads and calibration go in a separate crate,
+   `core/dutiva-speech`, feature `local-voice`, which depends on
+   `dutiva-core` and never the reverse; hardware accelerators stay in
+   platform plugins. The `ai` feature is not used for this. Wear OS never
+   builds it.
+7. **Pronunciation is core data.** The lexicon, respellings and `say_as`
+   are bilingual data owned by the core and exported to the server by a
+   generator with `--check`. No espeak-ng (GPLv3) in the product, on the
+   server or on a device.
+8. **ADR-0003's "No audio is written to disk", amended.** It covers the
+   member's audio and every synthesized line: neither is ever written to
+   disk, logs, crash reports or analytics, and synthesized lines are not
+   cached. The product's own voice assets are not member audio: the
+   bundled recorded pack, and a downloaded voice (clip or conditioning)
+   or model, may be stored in the app's private data.
+
+Decisions 3, 4, 7 and 8 are the defaults put to the founder on
+2026-11-12, with no objection; the ADR as a whole is still proposed.
+
+## Amendment (2026-11-13): the server's safety mark
+
+Decision 4 needs to know which reply is a safety reply. C2 first
+recognized one by matching the caption against the pack's safety keys
+in the app; a safety reply with no recording in the call's language,
+worded otherwise, or split into sentences, was then an ordinary line
+and could reach June on the server. The contract is now:
+
+- **The server marks it.** `mira-chat`'s `delta` and `replace` events
+  carry an optional `"safety": true`; absent means not marked, and
+  nothing else changes. The core's parser reads it (`MiraEvent`'s
+  `safety`, both bindings).
+- **The core carries it.** The call (`reply_delta(turn, text, safety)`)
+  keeps the mark for the rest of the reply, and every sentence said
+  from it on is a `speak` action with `safety: true`.
+- **The core decides.** The app asks `line_source` with that flag for
+  each sentence: the recording if the sentence is in an approved pack,
+  else the platform voice, else captions; never `server` or `local`.
+  The app builds no plan of its own.
+- **Server work, required before June.** `mira-chat` sends no such
+  mark today (it knows a crisis turn before the model answers, and its
+  guard's replacements and appended crisis routes, but records them only
+  in the stored message's `meta`). Adding the mark to every `delta` of a
+  crisis turn, to the appended route, and to a safety `replace` is
+  required work in the Wellness repo, to ship before or with
+  `portal-voice`'s speak action ([Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)).
+
+Also from that review: the recorded pack's voice is reported only when
+the core's recipe check passes (`pack_voice`: an approved recipe for
+that voice), so a pack with no recipe plays nothing; and a part's
+caption indices are its own sentence's, placed on the line by the
+sentence starts `next_sentence` gives.
+
+## Options considered
+
+### Option A: Server first, hard-coded (the plan as first written)
+
+`speak_route` keeps its shape with a third value; June is the server.
+
+- **Pros:** least work for C2.
+- **Cons:** "device" keeps meaning two things; a June on the device
+  needs another reversal of the order; the server's WAV blob becomes the
+  contract, so a device engine must imitate a server; the pack cannot be
+  checked against the live voice.
+
+### Option B: A typed source with a reserved device slot, one exact contract (chosen)
+
+- **Pros:** a later device engine is a new crate and one source going
+  live, with no change to the lips, the player, the route's shape or the
+  server; pack and live voice can be checked to match; the privacy order
+  is kept.
+- **Cons:** C2 carries a few more types through both bindings (the
+  source, parts, the exact line); `local` is an arm nothing produces yet.
+
+### Option C: Build June on the device now
+
+- **Pros:** no server, nothing leaves the device, Linux gets a voice.
+- **Cons:** no model has been heard as June; phone speeds are unproven;
+  lips would be estimated; downloads, licences and device checks all
+  land at once.
+
+## Trade-off analysis
+
+Option A is cheapest for C2 and most expensive later: what it leaves
+implicit (what "device" means, what the server sends) is what a device
+engine would have to undo. Option C pays for everything before anyone
+has chosen June's model. Option B costs a handful of core types now, and
+leaves every heavy piece (runtime, download, calibration, training)
+behind a crate and a feature.
+
+## Consequences
+
+- **The listening test comes before C2's server.** Chatterbox, Pocket
+  TTS and NeuTTS on June's clip, English and French, blind, with native
+  Quebec French listeners, and speed measured on a CPU host in Canada. If a
+  CPU-class model passes, the GPU host and the French question may both
+  change.
+- **`speak_route` is replaced** by `speak_plan` and `line_source`. The
+  app moved, and it is gone from the core and both bindings
+  (2026-11-13).
+- **`Core::synthesize` becomes a stream of parts,** decoded by the core
+  (a new WAV reader; `voice::wav` only writes uploads today). The server
+  is held to shared fixtures beside `lipsync_curves.json` and
+  `lipsync_warm.json`.
+- **The recorded pack** goes in a voice-assets place bundled with the
+  app, not in `packages/dutiva_mira`, and names the voice that recorded
+  it. CI fails if it differs from the server's voice.
+- **The learned pace** belongs to the platform voice only, and is
+  written back only when that voice spoke (today `mira_speaker.dart`
+  writes it after any line that was not silent).
+- **French lips need French phones** in the phone table, on every route.
+- **Each product keeps its own copy** of any voice asset (ADR-0002); no
+  shared container, cache or identifier between apps.
+- **The donor's clip needs care:** a recurring check that the donor has
+  not withdrawn, a way to retire a voice version, and a privacy review
+  of holding a donor's voice data.
+- **The disclosure stays visible** whichever source speaks, and never
+  depends on a watermark.
+
+## Rules for code (binding once accepted)
+
+- Every source but the platform voice and captions delivers speech
+  parts (track version 1 plus PCM); nothing downstream branches on
+  where a part came from.
+- The route is a core rule returning a `SpeakSource`; apps report facts
+  and never choose.
+- A voice id travels with every part and with the pack's index.
+- Safety replies are never sent to June's synthesizer or any cloned
+  voice, on the server or the device; only the platform voice may read
+  one, when no recording exists. A reply is a safety reply by the
+  server's mark (`"safety": true`), carried by the core onto each of its
+  sentences; no app decides it.
+- No model runtime, crypto, download or platform SDK in `dutiva-core`.
+- Member audio and synthesized lines are never written to disk; voice
+  assets are product files, checked before use.
+
+## Open questions
+
+1. The listening test's result: June's model, the host (GPU or CPU),
+   French.
+2. French: June across languages, a separate consented voice in both
+   languages, or the platform voice until then.
+3. A watermark on Mira's synthetic voice, or the disclosure alone.
+4. June's clip: what Kyutai's Acceptable Use Policy says (it could not
+   be found published on 2026-11-12; ask unmute@kyutai.org before
+   shipping June), how often to check for a withdrawal, and the GDPR
+   review; whether a donor's general consent fits Mira's role in a
+   wellness app (nothing forbids it; the donor never specifically agreed
+   to it); and confirm by listening the bundle's claim that the clip
+   opens with the donor's consent to cloning.
+5. Later: a device June on by default when the device qualifies, or
+   opt-in; a download ceiling; for iOS, a Wellness-only app group for
+   its own downloader extension (written into ADR-0002), or none.
+
+## Action items
+
+1. A test that a version 1 track with unknown keys parses unchanged.
+2. The learned pace written back only for the platform voice (built
+   2026-11-12: `mira_speaker.dart`, tested in `mira_speaker_test.dart`).
+3. The listening test, before C2's server.
+4. In C2: `SpeakSource`, `speak_plan`, `line_source`; `SpeechPart` and
+   the pull stream; `LipsyncLine::exact`; the PCM player; the voice
+   recipe and `voices_match`; the fixtures; pronunciation as data; the
+   pack's new place; French phones if French ships. Both bindings, the
+   wiki (Voice, Core, Bindings) and `tool/check_docs.dart` in step.
+5. Reserve `core/dutiva-speech` and `local-voice` in the wiki once
+   accepted.

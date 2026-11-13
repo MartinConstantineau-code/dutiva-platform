@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -5,6 +6,7 @@ import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_wellness/carry_screens.dart';
 import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
@@ -15,6 +17,7 @@ import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/vault.dart';
+import 'package:dutiva_wellness/video_call_screen.dart';
 import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/your_data.dart';
 import 'package:flutter/material.dart';
@@ -253,6 +256,7 @@ void main() {
     }
 
     Finder composer() => find.byKey(const ValueKey('mira-composer'));
+
     String draft(WidgetTester tester) => tester.widget<TextField>(composer()).controller!.text;
 
     testWidgets('an empty conversation offers starters; the 9-8-8 notice is always there', (
@@ -961,7 +965,7 @@ void main() {
       await pumpApp(tester, core: core);
       await tester.tap(find.text(WellnessCommon.mira.en).last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text(WellnessExercise.practices.en));
+      await tester.tap(find.byKey(const ValueKey('mira-practices')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('exercise-wind-down')));
       await tester.pumpAndSettle();
@@ -2273,6 +2277,27 @@ void main() {
       });
     }
 
+    testWidgets('the strip says it listens only once the mic is open', (tester) async {
+      final d = device();
+      d.mic.readyOnOpen = false;
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      // A permission prompt, or the recognizer starting.
+      expect(find.text(WellnessVoice.micOpening.en), findsOneWidget);
+      expect(find.text(WellnessVoice.listening.en), findsNothing);
+      d.mic.ready();
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.listening.en), findsOneWidget);
+      // The next phrase opens the mic again: the line waits again.
+      d.mic.say('I slept badly');
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.micOpening.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+
     testWidgets('muted, she cannot hear; the strip says so', (tester) async {
       final d = device();
       await pumpApp(tester);
@@ -2294,5 +2319,850 @@ void main() {
       expect(find.byKey(const ValueKey('call-start')), findsNothing);
       expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
     });
+
+    testWidgets('a voice that was slow to start is found again on resume', (tester) async {
+      final d = device(voice: false);
+      await pumpApp(tester);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('call-start')), findsNothing);
+      d.hasVoice = true;
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+    });
+  });
+
+  group('June’s voice: the speaking plan and exact speech (C2, ADR-0004)', () {
+    const safety = 'If you are thinking of hurting yourself, call or text 9-8-8.';
+
+    /// A device with a player, the platform voice where [voice], and a
+    /// recorded pack in june@1 holding her greeting (both languages) and a
+    /// safety reply in English.
+    FakeSpeechDevice device({bool voice = false}) {
+      final d = FakeSpeechDevice(
+        hasVoice: voice,
+        hasPlayer: true,
+        pack: fakePack(
+          lines: [
+            (WellnessVoice.greeting.en, 'en', false),
+            (WellnessVoice.greeting.fr, 'fr', false),
+            (safety, 'en', true),
+          ],
+        ),
+      );
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      return d;
+    }
+
+    /// The service speaks [lang] in June's voice (the speak action a test
+    /// stands in for: it is not built yet).
+    FakeCore june(String lang) => FakeCore()
+      ..voice = const VoiceCaps(stt: false, tts: true)
+      ..serverVoices[lang] = 'june@1';
+
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    MiraEvent delta(String text, {bool safety = false}) => MiraEvent(
+      kind: MiraEventKind.delta,
+      text: text,
+      tools: const [],
+      proposals: const [],
+      safety: safety,
+    );
+
+    /// Lets silent lines run their course on the speaker's clock.
+    Future<void> runOut(WidgetTester tester) async {
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    for (final (size, language, theme) in [
+      (phone, 'en', ThemeMode.light),
+      (laptop, 'fr', ThemeMode.dark),
+    ]) {
+      testWidgets(
+        'a video call in June’s voice: her greeting from the recording, her reply from the '
+        'server, her lips exact ($language, ${theme.name})',
+        (tester) async {
+          final d = device(voice: true);
+          final core = june(language);
+          final fr = language == 'fr';
+          await pumpApp(tester, core: core, size: size, language: language, theme: theme);
+          await openMira(tester, french: fr);
+          // A call in June's voice: the platform voice reads nothing aloud.
+          expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+          expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
+          await tester.tap(find.byKey(const ValueKey('video-start')));
+          await tester.pumpAndSettle();
+          final greeting = fr ? WellnessVoice.greeting.fr : WellnessVoice.greeting.en;
+          expect(core.recordedSaid, [greeting]);
+          expect(core.serverSaid, isEmpty);
+          expect(d.playerOut.lines.single.ended, isTrue);
+          expect(core.lines.single.exact, isTrue);
+          expect(
+            find.text(fr ? WellnessVoice.captionsOnly.fr : WellnessVoice.captionsOnly.en),
+            findsNothing,
+          );
+          expect(d.mic.listening, isTrue);
+
+          d.mic.say('I slept badly');
+          await tester.pumpAndSettle();
+          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
+          expect(d.playerOut.lines, hasLength(3));
+          expect(core.lines.map((l) => l.exact), [true, true, true]);
+          expect(d.voiceOut.said, isEmpty);
+          expect(d.mic.listening, isTrue);
+          await tester.tap(find.byKey(const ValueKey('video-end')));
+          await tester.pumpAndSettle();
+          expect(d.awake, [true, false]);
+        },
+      );
+    }
+
+    testWidgets('a line June cannot say finishes in captions; the call goes on in her voice', (
+      tester,
+    ) async {
+      final d = device(voice: true);
+      final core = june('en')
+        ..serverFails = const Failure(kind: FailureKind.server, code: 'voice_timeout');
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      // Her voice, not captions: the strip says so.
+      expect(find.text(WellnessVoice.callTitle.en), findsWidgets);
+      d.mic.say('I slept badly');
+      await tester.pump();
+      await tester.pump();
+      await runOut(tester);
+      expect(core.serverSaid, ['Noted.', 'Walks help you.']);
+      // Each finished in captions, never in the platform voice.
+      expect(d.voiceOut.said, isEmpty);
+      expect(core.lines.map((l) => (l.caption, l.exact, l.silent)), [
+        ('Noted.', true, false),
+        ('Noted.', false, true),
+        ('Walks help you.', true, false),
+        ('Walks help you.', false, true),
+      ]);
+      // Her voice failed: the strip says so (the core's note), not that she
+      // is speaking.
+      expect(find.text(WellnessVoice.noVoice.en), findsWidgets);
+      expect(d.mic.listening, isTrue);
+
+      // The server answers again: the next line is June's.
+      core.serverFails = null;
+      d.mic.say('Thanks');
+      await tester.pumpAndSettle();
+      expect(core.lines.skip(4).map((l) => l.exact), [true, true]);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a safety reply is never sent to the server: it plays from the recording', (
+      tester,
+    ) async {
+      final d = device();
+      final core = june('en')..miraReply = [delta('Noted. '), delta(safety, safety: true)];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I feel unsafe');
+      await tester.pumpAndSettle();
+      expect(core.serverSaid, ['Noted.']);
+      expect(core.recordedSaid, [safety]);
+      expect(d.playerOut.lines, hasLength(2));
+      expect(d.voiceOut.said, isEmpty);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+
+    for (final language in ['en', 'fr']) {
+      testWidgets(
+        'a safety reply with no recording, in a call in June’s voice: the platform voice reads '
+        'it, never the server ($language)',
+        (tester) async {
+          final d = device(voice: true);
+          // Worded otherwise than the pack's line, and in two sentences:
+          // only the server's mark makes it a safety reply.
+          final core = june(language)
+            ..miraReply = [
+              delta('Noted. '),
+              delta('You matter. ', safety: true),
+              delta('Call or text 9-8-8 now.'),
+            ];
+          await pumpApp(tester, core: core, language: language);
+          await openMira(tester, french: language == 'fr');
+          await tester.tap(find.byKey(const ValueKey('call-start')));
+          await tester.pumpAndSettle();
+          d.mic.say('I feel unsafe');
+          await tester.pumpAndSettle();
+          // Her ordinary sentence is June's; every sentence of the safety
+          // reply is the platform voice's, never the server's.
+          expect(core.serverSaid, ['Noted.']);
+          expect(core.recordedSaid, isEmpty);
+          expect(d.voiceOut.said, ['You matter.', 'Call or text 9 8 8 now.']);
+          await tester.tap(find.byKey(const ValueKey('call-end')));
+          await tester.pumpAndSettle();
+        },
+      );
+    }
+
+    testWidgets('a safety reply with no recording and no platform voice is captions, never June', (
+      tester,
+    ) async {
+      final d = device();
+      final core = june('en')..miraReply = [delta('Stay with me. ', safety: true)];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I feel unsafe');
+      await tester.pump();
+      await tester.pump();
+      await runOut(tester);
+      expect(core.serverSaid, isEmpty, reason: 'never June');
+      expect(d.voiceOut.said, isEmpty);
+      expect(core.lines.single.silent, isTrue);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('a pack with no approved recipe reports no voice: her greeting is June’s', (
+      tester,
+    ) async {
+      final d = FakeSpeechDevice(
+        hasVoice: false,
+        hasPlayer: true,
+        pack: fakePack(approved: false, lines: [(WellnessVoice.greeting.en, 'en', false)]),
+      );
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      final core = june('en');
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      expect(core.recordedSaid, isEmpty);
+      expect(core.serverSaid, [WellnessVoice.greeting.en]);
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets(
+      'on the platform voice, a safety reply plays from the recording, and the pace stays the '
+      'platform voice’s',
+      (tester) async {
+        final d = device(voice: true);
+        final core = FakeCore()
+          ..miraReply = [
+            delta('Noted. '),
+            delta('$safety ', safety: true),
+            delta('Walks help you.'),
+          ];
+        await pumpApp(tester, core: core);
+        await openMira(tester);
+        // No June on the server: her ordinary lines are the platform voice's.
+        expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('call-start')));
+        await tester.pumpAndSettle();
+        d.mic.say('I feel unsafe');
+        await tester.pumpAndSettle();
+        expect(d.voiceOut.said, ['Noted.', 'Walks help you.']);
+        expect(core.recordedSaid, [safety]);
+        expect(core.serverSaid, isEmpty);
+        expect(core.lines.map((l) => (l.exact, l.pace)), [
+          (false, 1.0),
+          (true, 1.25),
+          // Learned from the platform voice's first line; the recorded
+          // line between them taught nothing.
+          (false, 1.25),
+        ]);
+        await tester.tap(find.byKey(const ValueKey('call-end')));
+        await tester.pumpAndSettle();
+      },
+    );
+
+    testWidgets('with no player, no pack and no June: the platform voice, as before', (
+      tester,
+    ) async {
+      final d = FakeSpeechDevice(pack: fakePack(lines: [(safety, 'en', true)]));
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      final core = june('en')..miraReply = [delta(safety, safety: true)];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I feel unsafe');
+      await tester.pumpAndSettle();
+      // The device cannot play exact speech: no pack, no June; the
+      // platform voice reads even the safety reply.
+      expect(core.serverSaid, isEmpty);
+      expect(core.recordedSaid, isEmpty);
+      expect(d.voiceOut.said, [safety.replaceAll('9-8-8', '9 8 8')]);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
+  });
+
+  group('Mira’s figure and the video call (C1)', () {
+    FakeSpeechDevice device({bool voice = true}) {
+      final d = FakeSpeechDevice(hasVoice: voice);
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      return d;
+    }
+
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    /// The controller of the figure under [key].
+    MiraController figure(WidgetTester tester, String key) => tester
+        .widget<MiraFigure>(
+          find.descendant(of: find.byKey(ValueKey(key)), matching: find.byType(MiraFigure)),
+        )
+        .controller;
+
+    /// The caption: what she has said, and what is still to come.
+    (String, String) caption(WidgetTester tester) {
+      final text = tester.widget<Text>(find.byKey(const ValueKey('video-caption')));
+      final spans = (text.textSpan! as TextSpan).children!.cast<TextSpan>();
+      return (spans[0].text!, spans[1].text!);
+    }
+
+    Finder composer() => find.byKey(const ValueKey('mira-composer'));
+
+    /// Lets her silent lines run their course: they move on her speaker's
+    /// clock, which ticks whether or not a frame is drawn.
+    Future<void> runOut(WidgetTester tester) async {
+      for (var i = 0; i < 80; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      await tester.pumpAndSettle();
+    }
+
+    for (final (size, language, theme) in [
+      (phone, 'en', ThemeMode.light),
+      (laptop, 'fr', ThemeMode.dark),
+    ]) {
+      testWidgets(
+        'a video call: she greets, captions fill as her words arrive, and the call goes on '
+        '($language, ${theme.name})',
+        (tester) async {
+          final d = device()..voiceOut.hold = true;
+          final core = FakeCore();
+          final fr = language == 'fr';
+          await pumpApp(tester, core: core, size: size, language: language, theme: theme);
+          await openMira(tester, french: fr);
+          expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+          await tester.tap(find.byKey(const ValueKey('video-start')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('video-call')), findsOneWidget);
+
+          // She greets before she listens: smiling, waving, her words as
+          // captions, none said yet.
+          final greeting = fr ? WellnessVoice.greeting.fr : WellnessVoice.greeting.en;
+          expect(d.voiceOut.said, [greeting]);
+          expect(d.mic.listening, isFalse);
+          var face = figure(tester, 'video-figure');
+          expect(face.expression, MiraExpression.smile);
+          expect(face.gesture, MiraGesture.wave);
+          expect(face.voice, isNotNull);
+          expect(caption(tester), ('', greeting));
+          // A screen reader hears the whole line once, not word by word.
+          final live = tester.widget<Semantics>(find.byKey(const ValueKey('video-live')));
+          expect(live.properties.liveRegion, isTrue);
+          expect(live.properties.label, greeting);
+          // Its own node in the tree a screen reader reads, not merged into
+          // the panel's tap target.
+          expect(
+            tester.getSemantics(find.byKey(const ValueKey('video-live'))),
+            isSemantics(label: greeting, isLiveRegion: true),
+          );
+
+          // Word by word, the part said darkens.
+          final at = greeting.indexOf('Mira');
+          d.voiceOut.word(at);
+          await tester.pump();
+          final said = greeting.substring(0, greeting.indexOf(' ', at));
+          expect(caption(tester), (said, greeting.substring(said.length)));
+          expect(core.lines.single.events, ['start', 'word $at']);
+          expect(
+            tester.getSemantics(find.byKey(const ValueKey('video-live'))),
+            isSemantics(label: greeting, isLiveRegion: true),
+          );
+
+          // Her greeting over, she listens.
+          d.voiceOut.finish();
+          await tester.pumpAndSettle();
+          expect(caption(tester), (greeting, ''));
+          expect(d.mic.listening, isTrue);
+          expect(d.awake, [true]);
+          face = figure(tester, 'video-figure');
+          expect(face.expression, MiraExpression.listening);
+          expect(face.voice, isNull);
+
+          // Her reply, sentence by sentence, each on its own line.
+          d.mic.say('I slept badly');
+          await tester.pumpAndSettle();
+          expect(d.voiceOut.said, [greeting, 'Noted.', 'Walks help you.']);
+          expect(caption(tester), ('', 'Noted.'));
+          expect(figure(tester, 'video-figure').expression, MiraExpression.neutral);
+          expect(figure(tester, 'video-figure').voice, isNotNull);
+          // The pace her greeting taught carries to her reply.
+          expect(core.lines.map((l) => l.pace), [1.0, 1.25, 1.25]);
+          d.voiceOut.finish();
+          await tester.pumpAndSettle();
+          expect(caption(tester), ('Walks help you.', ''));
+          expect(d.mic.listening, isTrue);
+          expect(figure(tester, 'video-figure').voice, isNull);
+
+          // Back: the call goes on in the strip, her face beside it.
+          await tester.tap(find.byKey(const ValueKey('video-back')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('video-call')), findsNothing);
+          expect(find.byKey(const ValueKey('call-strip')), findsOneWidget);
+          expect(figure(tester, 'call-face').view, MiraView.close);
+          expect(figure(tester, 'call-face').expression, MiraExpression.listening);
+          expect(d.mic.listening, isTrue);
+
+          // And back to her, with no second greeting; then the call ends.
+          await tester.tap(find.byKey(const ValueKey('call-video')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('video-call')), findsOneWidget);
+          expect(d.voiceOut.said, hasLength(3));
+          await tester.tap(find.byKey(const ValueKey('video-end')));
+          await tester.pumpAndSettle();
+          expect(find.byKey(const ValueKey('video-call')), findsNothing);
+          expect(find.byKey(const ValueKey('call-strip')), findsNothing);
+          expect(composer(), findsOneWidget);
+          expect(d.awake, [true, false]);
+          expect(d.mic.listening, isFalse);
+        },
+      );
+    }
+
+    testWidgets('mute and end work; the notice shows in the strip and in the video call', (
+      tester,
+    ) async {
+      final d = device();
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      // The strip carries the notice now that it replaces the composer.
+      const notice = WellnessCommon.miraDisclaimer;
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('call-strip')),
+          matching: find.text(notice.en),
+        ),
+        findsOneWidget,
+      );
+      expect(find.text(notice.en), findsOneWidget);
+      expect(figure(tester, 'call-face').expression, MiraExpression.listening);
+
+      // The same call, as the video call: no greeting for a call already on.
+      await tester.tap(find.byKey(const ValueKey('call-video')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('video-notice')), findsOneWidget);
+      expect(find.text(notice.en), findsOneWidget);
+      expect(find.text(WellnessVoice.cameraOff.en), findsOneWidget);
+      expect(d.voiceOut.said, isEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('video-mute')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.muted.en), findsOneWidget);
+      expect(d.mic.cancelled, 1);
+      expect(d.mic.listening, isFalse);
+      // She cannot hear: she does not look as if she does.
+      expect(figure(tester, 'video-figure').expression, MiraExpression.neutral);
+      await tester.tap(find.byKey(const ValueKey('video-mute')));
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isTrue);
+
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('video-call')), findsNothing);
+      expect(find.byKey(const ValueKey('call-strip')), findsNothing);
+      expect(d.awake, [true, false]);
+      expect(d.mic.listening, isFalse);
+    });
+
+    testWidgets('a tap during her greeting lets the member speak at once', (tester) async {
+      final d = device()..voiceOut.hold = true;
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.speaking.en), findsOneWidget);
+      expect(d.mic.listening, isFalse);
+      await tester.tap(find.byKey(const ValueKey('video-line')));
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.stops, 1);
+      expect(d.mic.listening, isTrue);
+      // The caption keeps her whole line.
+      expect(caption(tester), (WellnessVoice.greeting.en, ''));
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('muted, a tap leaves her greeting alone (taps wait while muted)', (tester) async {
+      final d = device()..voiceOut.hold = true;
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('video-mute')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('video-line')));
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.stops, 0);
+      expect(d.voiceOut.saying, WellnessVoice.greeting.en);
+      expect(d.mic.opened, 0);
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('tap-to-talk chosen during her greeting: she finishes, the mic stays closed', (
+      tester,
+    ) async {
+      final d = device()..voiceOut.hold = true;
+      await pumpApp(tester);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('video-mode')));
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.saying, WellnessVoice.greeting.en);
+      d.voiceOut.finish();
+      await tester.pumpAndSettle();
+      expect(d.mic.opened, 0);
+      expect(d.mic.listening, isFalse);
+      expect(find.text(WellnessVoice.pttHint.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('her lips may stop before her voice; her turn ends with the voice', (tester) async {
+      final d = device()..voiceOut.hold = true;
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('I slept badly');
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.said, ['Noted.', 'Walks help you.']);
+      // The core gives up on her voice (too slow): her lips stop, she is
+      // still speaking, and the mic stays closed until the voice ends.
+      for (final l in core.lines) {
+        l.giveUp();
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(d.mic.listening, isFalse);
+      expect(d.voiceOut.saying, 'Noted.');
+      d.voiceOut.finish();
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isTrue);
+
+      // Again, and End: the voice falls silent with the call.
+      d.mic.say('Thanks');
+      await tester.pumpAndSettle();
+      for (final l in core.lines.skip(2)) {
+        l.giveUp();
+      }
+      await tester.pump(const Duration(milliseconds: 100));
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.stops, 1);
+      expect(d.voiceOut.saying, isNull);
+    });
+
+    testWidgets('with no voice on the device, the video call is captions alone', (tester) async {
+      final d = device(voice: false);
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('call-start')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pump();
+      await tester.pump();
+      expect(find.text(WellnessVoice.captionsOnly.en), findsOneWidget);
+      // Her greeting runs on the clock, word by word, then she listens.
+      final greeting = WellnessVoice.greeting.en;
+      final (said, rest) = caption(tester);
+      expect(said, isNotEmpty);
+      expect(rest, isNotEmpty);
+      expect(said + rest, greeting);
+      expect(d.mic.listening, isFalse);
+      // She replies in captions, and the line says so.
+      expect(find.text(WellnessVoice.speakingCaptions.en), findsWidgets);
+      expect(find.text(WellnessVoice.speaking.en), findsNothing);
+      await runOut(tester);
+      expect(caption(tester), (greeting, ''));
+      expect(d.mic.listening, isTrue);
+
+      d.mic.say('I slept badly');
+      await runOut(tester);
+      expect(caption(tester), ('Walks help you.', ''));
+      expect(d.mic.listening, isTrue);
+      expect(d.voiceOut.said, isEmpty);
+      expect(core.lines.map((l) => (l.caption, l.silent)), [
+        (WellnessVoice.greeting.en, true),
+        ('Noted.', true),
+        ('Walks help you.', true),
+      ]);
+      // Back to the conversation: the strip names a call in captions.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('call-strip')), findsOneWidget);
+      expect(find.text(WellnessVoice.callCaptions.en), findsWidgets);
+      expect(find.text(WellnessVoice.callTitle.en), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+      expect(d.awake, [true, false]);
+    });
+
+    testWidgets('the voice is given the spoken form; the caption keeps her words', (tester) async {
+      final d = device()..voiceOut.hold = true;
+      final core = FakeCore()
+        ..miraReply = [
+          MiraEvent(
+            kind: MiraEventKind.delta,
+            text: 'Call or text 9-8-8 any time.',
+            tools: const [],
+            proposals: const [],
+            safety: false,
+          ),
+        ];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      d.mic.say('Is there someone to call?');
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.said, ['Call or text 9 8 8 any time.']);
+      await tester.tap(find.byKey(const ValueKey('call-video')));
+      await tester.pumpAndSettle();
+      expect(caption(tester), ('', 'Call or text 9-8-8 any time.'));
+      d.voiceOut.word(d.voiceOut.saying!.indexOf('9'));
+      await tester.pump();
+      expect(caption(tester), ('Call or text 9-8-8', ' any time.'));
+      d.voiceOut.finish();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    for (final (size, language, theme) in [
+      (phone, 'en', ThemeMode.light),
+      (laptop, 'fr', ThemeMode.dark),
+    ]) {
+      testWidgets(
+        'her tab: she sits atop an empty conversation, then in the app bar, listening as the '
+        'member writes and thinking as she replies ($language, ${theme.name})',
+        (tester) async {
+          final core = FakeCore();
+          final fr = language == 'fr';
+          await pumpApp(tester, core: core, size: size, language: language, theme: theme);
+          await openMira(tester, french: fr);
+          expect(find.byKey(const ValueKey('mira-figure')), findsOneWidget);
+          expect(find.byKey(const ValueKey('mira-figure-bar')), findsNothing);
+          // One notice on the screen: the composer's.
+          expect(
+            find.text(fr ? WellnessCommon.miraDisclaimer.fr : WellnessCommon.miraDisclaimer.en),
+            findsOneWidget,
+          );
+          expect(
+            find.bySemanticsLabel(fr ? WellnessVoice.figure.fr : WellnessVoice.figure.en),
+            findsOneWidget,
+          );
+          expect(figure(tester, 'mira-figure').expression, MiraExpression.neutral);
+          expect(figure(tester, 'mira-figure').view, MiraView.half);
+
+          await tester.enterText(composer(), 'Rough morning.');
+          await tester.pump();
+          expect(figure(tester, 'mira-figure').expression, MiraExpression.listening);
+
+          core.miraGate = Completer<void>();
+          await tester.tap(find.byTooltip(fr ? WellnessMira.send.fr : WellnessMira.send.en));
+          await tester.pump();
+          await tester.pump();
+          expect(find.byKey(const ValueKey('mira-figure')), findsNothing);
+          expect(figure(tester, 'mira-figure-bar').expression, MiraExpression.thinking);
+          expect(figure(tester, 'mira-figure-bar').view, MiraView.close);
+          core.miraGate!.complete();
+          await tester.pumpAndSettle();
+          expect(find.text('Noted. Walks help you.'), findsOneWidget);
+          expect(figure(tester, 'mira-figure-bar').expression, MiraExpression.neutral);
+        },
+      );
+    }
+
+    for (final (size, beside, view) in [
+      (const Size(820, 390), true, MiraView.close), // a phone held sideways
+      (const Size(768, 1024), false, MiraView.half), // a tablet upright
+    ]) {
+      testWidgets('${beside ? 'sideways' : 'a tablet upright'}: the call beside her or below', (
+        tester,
+      ) async {
+        device();
+        await pumpApp(tester, size: size);
+        await openMira(tester);
+        await tester.tap(find.byKey(const ValueKey('video-start')));
+        await tester.pumpAndSettle();
+        final stage = tester.getRect(find.byKey(const ValueKey('video-figure')));
+        final panel = tester.getRect(find.byKey(const ValueKey('video-panel')));
+        final header = tester.getRect(find.byKey(const ValueKey('video-header')));
+        // She fills the screen; the panels sit over her room, on their own
+        // surfaces.
+        expect(stage.size, size);
+        expect(figure(tester, 'video-figure').view, view);
+        // Every control is in reach, without scrolling.
+        for (final key in ['video-back', 'video-mute', 'video-mode', 'video-end']) {
+          final control = tester.getRect(find.byKey(ValueKey(key)));
+          expect(Offset.zero & size, _contains(control), reason: key);
+        }
+        if (beside) {
+          expect(panel.left, greaterThan(size.width / 2));
+          expect(header.left, panel.left);
+          expect(header.bottom, lessThanOrEqualTo(panel.top));
+        } else {
+          expect(panel.bottom, greaterThan(size.height * .8));
+          expect(header.top, lessThan(size.height * .2));
+          expect(panel.width, lessThanOrEqualTo(wellnessReadingColumn));
+        }
+        await tester.tap(find.byKey(const ValueKey('video-end')));
+        await tester.pumpAndSettle();
+      });
+    }
+
+    for (final (size, scale) in [(const Size(390, 760), 1.5), (const Size(360, 640), 2.0)]) {
+      testWidgets('upright at ${scale}x text: the panel never covers Back or the notice', (
+        tester,
+      ) async {
+        device().voiceOut.hold = true;
+        await pumpApp(tester, size: size);
+        await openMira(tester);
+        await tester.tap(find.byKey(const ValueKey('video-start')));
+        await tester.pumpAndSettle();
+        tester.platformDispatcher.textScaleFactorTestValue = scale;
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final panel = tester.getRect(find.byKey(const ValueKey('video-panel')));
+        for (final key in ['video-back', 'video-notice']) {
+          final r = tester.getRect(find.byKey(ValueKey(key)));
+          expect(r.overlaps(panel), isFalse, reason: '$key under the panel');
+        }
+        expect(find.byKey(const ValueKey('video-back')).hitTestable(), findsOneWidget);
+        expect(
+          Offset.zero & size,
+          _contains(tester.getRect(find.byKey(const ValueKey('video-back')))),
+        );
+        // Where the two do not fit, the column scrolls to the controls.
+        for (final key in ['video-mute', 'video-end']) {
+          await tester.ensureVisible(find.byKey(ValueKey(key)));
+          await tester.pumpAndSettle();
+          expect(
+            Offset.zero & size,
+            _contains(tester.getRect(find.byKey(ValueKey(key)))),
+            reason: key,
+          );
+        }
+        tester.platformDispatcher.clearTextScaleFactorTestValue();
+        await tester.tap(find.byKey(const ValueKey('video-end')));
+        await tester.pumpAndSettle();
+      });
+    }
+
+    testWidgets('under reduced motion the call is the same, and her mouth still has a voice', (
+      tester,
+    ) async {
+      tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+        disableAnimations: true,
+      );
+      addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+      final d = device()..voiceOut.hold = true;
+      await pumpApp(tester, size: laptop, language: 'fr', theme: ThemeMode.dark);
+      await openMira(tester, french: true);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      final stage = find.byKey(const ValueKey('video-figure'));
+      expect(MediaQuery.disableAnimationsOf(tester.element(stage)), isTrue);
+      expect(figure(tester, 'video-figure').voice, isNotNull);
+      d.voiceOut.finish();
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isTrue);
+      expect(figure(tester, 'video-figure').expression, MiraExpression.listening);
+      await tester.tap(find.byKey(const ValueKey('video-end')));
+      await tester.pumpAndSettle();
+    });
+
+    testWidgets('with the app lock on, the video call goes as the app does: never over the lock', (
+      tester,
+    ) async {
+      final d = device();
+      tester.view.physicalSize = phone;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      final answers = [true, false];
+      final prefs = Prefs(
+        themeMode: ThemeMode.light,
+        language: 'en',
+        lock: true,
+        write: (_, _) async {},
+      );
+      final vault = Vault(FakeCore(), now: morning);
+      await vault.load();
+      await tester.pumpWidget(
+        WellnessApp(
+          boot: Future.value(vault),
+          prefs: prefs,
+          now: morning,
+          unlock: (_) async => answers.removeAt(0),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('video-start')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('video-call')), findsOneWidget);
+      expect(d.mic.listening, isTrue);
+
+      final binding = tester.binding;
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      await tester.pump();
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('app-locked')), findsOneWidget);
+      expect(find.byType(VideoCallScreen, skipOffstage: false), findsNothing);
+      expect(find.text(WellnessVoice.greeting.en, skipOffstage: false), findsNothing);
+      // The call ended with the screen behind it.
+      expect(d.awake, [true, false]);
+      expect(d.mic.listening, isFalse);
+    });
   });
 }
+
+/// A rectangle that wholly holds another.
+Matcher _contains(Rect inner) =>
+    predicate<Rect>((outer) => outer.intersect(inner) == inner, 'holds $inner');

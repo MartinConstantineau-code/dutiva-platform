@@ -25,8 +25,11 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite`. See [The community](#the-community). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
-| `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak, a reply as said aloud, the sentences of a streaming reply, a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
+| `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak (ADR-0004's `SpeakSource`, `speak_plan` and `line_source`; C1's `speak_route` is gone), a reply as said aloud and the sentences of a streaming reply (re-exported from `lipsync.rs`), a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
 | `call.rs` | `voice` | The voice call as a state machine, with no audio: events in, actions out (listen, send, speak each sentence, keep the screen on), and what the strip shows. See [Mira's voice](#miras-voice). |
+| `lipsync.rs` | `lipsync` (in `voice`) | Mira's lips, ported from the prototype's `voice-engine.js` 1.0.0: speech tracks, mouth curves per rig channel, the caption revealed word by word, a guessed track and a learned pace for the device voice, and `LipsyncLine`, one line and its frame; a reply as said aloud (`spoken_text`), its sentences (`next_sentence`, `sentence_starts`) and where a speech part sits on its line (`place_part`). Pure: no audio, no clock. See [Mira's voice](#miras-voice). |
+| `speech.rs` | `voice` | Exact speech (ADR-0004): voice ids (`june@1`) and recipes (`recipe_problems`, `pack_voice`: a recorded pack plays only with an approved recipe for its voice), `voices_match`, `SpeechPart` (one sentence: its track, 16-bit mono PCM, sample rate and voice), the WAV reader, and `SpeechStream`, the pull stream of parts read from `portal-voice`'s answer (NDJSON, defined in the module) or made on the device. Pure. See [Mira's voice](#miras-voice). |
+| `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
@@ -72,12 +75,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `memories_due_for_review()` | Confirmed memories whose review date has passed. | `Store` |
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
-| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidMessage` | A message to Mira that cannot be sent (empty, over 4,000 characters, an unknown language), a proposal that is not pending, or a product without Mira. | The composer offers Send only for words; otherwise Mira's "isn't reachable" line. |
-| `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
-| `InvalidPractice` | An exercise or path change the rules refuse: a second active path, a step the path does not have, a path that is not active, or a product without them. | Generic message; the card shows what the server holds. |
-| `InvalidPost` | A post or report the rules refuse before sending: empty or over 1,200 characters, an unknown report reason, a long note, a post that is gone, or a product without a community. | The composer offers Post only for words within the limit. |
-| `InvalidPhoto(code)` | A photo refused before it leaves the device: `type` (not JPEG, PNG or WebP) or `size` (over 5 MiB). | Says so under the composer, in the web's words. |
-| `InvalidCheckin` |
+| `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
 | `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
 | `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
@@ -176,7 +174,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column (a table the server lacks is empty), and the device-only memories. | `InvalidCheckin`, the online errors |
 | `voice_caps()` | What Wellness's speech service can do (`portal-voice`, `status`): to text, to speech (feature `voice`). | the online errors |
 | `transcribe(pcm, sample_rate, lang)` | One phrase of 16-bit mono PCM (8 to 48 kHz, 60 s at most) to text through `portal-voice`, sent as WAV; nothing is stored. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
-| `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps yet. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
+| `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by speech parts (`speech.rs`), and kept until `portal-voice` streams them. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
 | `delete_account()` | Erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
@@ -248,6 +246,12 @@ a secret, a token or row content.
 | `InvalidMemory` | A memory breaks the record's rules: blank or over 4,000 characters, an unknown kind, half a subject, a bad date, or a change its state does not allow (consent on a draft or a device-only memory). | Says so where it was typed. |
 | `MemoryNotFound` | The memory is not on this device, or it was deleted. | Refreshes the list. |
 | `InvalidCheckin` | A check-in breaks its rules: a malformed day, a mood or energy outside 1 to 5, nothing said at all, or a product without check-ins (Invest). | The card offers Save only once something is said; otherwise "That didn't save". |
+| `InvalidMessage` | A message to Mira that cannot be sent (empty, over 4,000 characters, an unknown language), a proposal that is not pending, or a product without Mira. | The composer offers Send only for words; otherwise Mira's "isn't reachable" line. |
+| `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
+| `InvalidPractice` | An exercise or path change the rules refuse: a second active path, a step the path does not have, a path that is not active, or a product without them. | Generic message; the card shows what the server holds. |
+| `InvalidPost` | A post or report the rules refuse before sending: empty or over 1,200 characters, an unknown report reason, a long note, a post that is gone, or a product without a community. | The composer offers Post only for words within the limit. |
+| `InvalidPhoto(code)` | A photo refused before it leaves the device: `type` (not JPEG, PNG or WebP) or `size` (over 5 MiB). | Says so under the composer, in the web's words. |
+| `InvalidSpeech(code)` | Speech from an exact source refused (`speech.rs`): `wav` (not a WAV file, cut short, no samples, over a minute), `encoding` (not 16-bit PCM mono), `rate` (outside 8 to 48 kHz), `base64`, `part` (a stream line that is not a part), `order`, `voice` (not a voice id, or not the call's voice), `truncated` (a stream without its end), `recipe` (not a voice recipe). | The line finishes in captions; Wellness's words are "Her voice couldn't play". |
 | `StoreLocked` | The key does not open the file, or it is not a Dutiva database. | Startup error. |
 | `Store(code)` | Any other local database failure. | Startup or generic error. |
 | `SignedOut` | No session, or it could not be renewed. | Back to sign-in; nothing is lost. |
@@ -524,7 +528,11 @@ safety guard and the crisis routing; the core never decides any of it.
 - **The reply streams** as server-sent events (`data: <json>` lines):
   `member`, `delta`, `busy`, `restart`, `replace`, `done`, or `error`.
   `SseParser` reads them however the bytes arrive, even split inside a
-  character. A stream that ends without `done` is a failure.
+  character. A stream that ends without `done` is a failure. A `delta`
+  or `replace` may carry `"safety": true`, the server's mark of a
+  safety reply (`MiraEvent::Delta`'s and `Replace`'s `safety`; only
+  `true` counts, absent is false). `mira-chat` does not send it yet:
+  see [Safety replies](Voice.md#safety-replies-the-servers-mark).
 - **A failed turn takes the member's message back** (the server stored
   it first), so trying again never asks twice. A stopped turn does not:
   the server keeps writing and saves the reply.
@@ -545,18 +553,103 @@ the apps only listen and speak.
 
 - **Where to listen** (`listen_route`): on the device, then Dutiva's
   service, then the platform's recognizer only with consent to services
-  outside Canada, otherwise nowhere. **Where to speak** (`speak_route`):
-  a device voice, then the service.
+  outside Canada, otherwise nowhere. C1's `speak_route` is gone (no app
+  asked it once Wellness moved to the plan below), from the core and
+  both bindings.
+- **The speaking plan** (ADR-0004; Wellness asks it for every call). The
+  app reports `SpeakFacts` for the call's language (the pack's voice,
+  the voice `portal-voice` speaks now, a platform voice; the device
+  engine's two fields are reserved) and `speak_plan` gives the call's
+  `SpeakPlan`: one voice, and ordered `SpeakSource`s by stable names
+  (`recorded`, `local`, `server`, `platform`, `captions`). A call in
+  June's voice is `recorded` (only when the pack is in the same voice,
+  `voices_match`), `server`, `captions`: never the platform voice, so a
+  line that fails finishes in captions. Without June it is `platform`,
+  `captions`. `local` is never chosen until a device engine ships.
+  `line_source(plan, caption, pack_keys, is_safety)` picks per line:
+  `recorded` only when the line's key is in the pack; a safety reply
+  plays from the recording in any call, else the platform voice reads
+  it, else captions, never the server or a device engine. What makes a
+  sentence a safety one is the server's mark, carried by the call
+  (below). The pack's voice is reported only through `pack_voice`
+  (`recipe_problems` empty: a recipe that parses, is sound and approved,
+  and is for the pack's voice); no recipe, no pack.
+- **Exact speech** (`speech.rs`): every exact source hands over
+  `SpeechPart`s, one per sentence (index, voice, version 1 track, PCM,
+  sample rate), so nothing downstream knows the source. `read_wav`
+  takes 16-bit PCM mono at 8 to 48 kHz only. `SpeechStream` is fed
+  `portal-voice`'s answer as it arrives (`push_bytes`, `push_line`) or
+  parts made on the device (`push_wav`, `push_part`), ends with
+  `finish`, and is pulled with `next_part`: parts must be in order from
+  0 and in the stream's voice, and the first problem stops it (the parts
+  before it still come out). `push_bytes` remembers how far it looked
+  for a line break, so a long line in small chunks is scanned once. The
+  wire format: one JSON object per line,
+  `{"v":1,"index":0,"voice":"june@1","track":{...},"wav":"<base64>"}`
+  per sentence, then `{"v":1,"end":true,"parts":n}`, or
+  `{"v":1,"error":"<code>"}` instead of the rest. A voice is data:
+  `VoiceId` (`june@1`) and `VoiceRecipe` (the clip's SHA-256, model and
+  version, settings, seed, the listening result that approved it).
+- **The track's optional keys**: `voice` and `timing` (`model` or
+  `listened`; another kind reads as none) are read and kept; other
+  unknown keys are ignored, so a version 1 track parses unchanged.
+  `track_json` writes a track back.
 - **What is said aloud** (`spoken_text`): the words, never the markdown.
   **Sentences** (`next_sentence`): one ends at `.`, `!`, `?` or `…`
-  (with any closing marks) before a space, or at a line break.
+  (with any closing marks) before a space, or at a line break. Both
+  live in `lipsync.rs` (so a line can place its parts by them) and are
+  re-exported from `voice`; `sentence_starts` gives where each sentence
+  of a line starts, as `next_sentence` splits it.
 - **The call** (`Call`): open mic or tap-to-talk; 2.2 s of quiet ends a
   phrase; one silent try is listened to again, the second parks the
   call; a reply has 75 s; tapping while she speaks interrupts her; mute
-  cancels the phrase. Both adapters expose it as `VoiceCall`, with one
-  method per event and a flat `CallAction` for each action.
+  cancels the phrase and taps wait until unmuted. A call may open with
+  her greeting (`Greet`, state `greeting`, the video call's): the screen
+  is kept awake at once, the mic stays closed until she has said it (or
+  a tap cuts it short), and the call then begins in the mode chosen
+  meanwhile. A reply the server marks a safety reply
+  (`ReplyDelta { safety }`, from `MiraEvent`) is one from the mark on:
+  every sentence said after it is `Speak { safety: true }`, which the
+  app asks `line_source` about as a safety line; her greeting never is.
+  Both adapters expose it as `VoiceCall`, with one method per event
+  (`start`, `greet`, `reply_delta(turn, text, safety)`...) and a flat
+  `CallAction` for each action (`safety` on `speak`).
+- **Her lips** (`lipsync.rs`, `LipsyncLine`): one sentence, spoken by
+  the device voice (`device(caption, lang, pace)`) or shown as captions
+  only (`silent(caption, lang)`). The app gives the voice
+  `spoken_form()` (written forms such as `9-8-8` said in words), passes
+  on the voice's start, word boundaries and end with its own monotonic
+  seconds, and reads a flat `LipsyncFrame` per drawn frame: the mouth
+  (`open`, `wide`, `tuck`, `tongue`), `accent`, `level`, the caption
+  characters spoken so far (UTF-16, never going back), and `started`,
+  `sentences`, `ended`, `ok`. A device line is loading, its mouth at
+  rest, until its voice starts (or is passed over after 1.4 s): only
+  then does a frame report `started`. It ends with the voice's own end,
+  or at the hard limit `dur * k * 1.3 + 1.5`; unlike the prototype it
+  never ends on "nothing is being spoken", a signal the bindings do not
+  carry. The device voice's pace is learned from lines that run their
+  course (`learned_pace()`) and carried to the next line by the app, in
+  memory only. An exact line (`exact(caption, lang)`) takes speech
+  parts (`add_part(track, at, index)`, `at` on the heard clock: the
+  part's scheduled start plus its `skew`; `index` the part's), then
+  `set_complete()`, and draws with `frame_heard(heard)`, the player's
+  heard position; it learns no pace. A part's track is placed on the
+  line by `place_part`: a track of the whole caption (a recorded line)
+  is fitted to its spacing; any other is its sentence's (the server
+  sends one per sentence, its caption indices within it) and is moved
+  to where sentence `index` starts (`sentence_starts`), so a line of two
+  sentences, such as her greeting, reveals each on its own words.
+  Both adapters expose it as `LipsyncLine`, one lock around the core's
+  line.
+- **Pronunciation** (`pronounce.rs`): `say_as`, respellings and the
+  lexicon are the core's data in both languages
+  (`src/data/pronunciation.json`); `tool/gen_pronunciation.dart`
+  exports them for the server.
 - **Free functions** in both adapters: `voice_listen_route`,
-  `voice_speak_route`, `voice_spoken_text`.
+  `voice_speak_plan`, `voice_line_source`, `voices_match`,
+  `voice_recipe_problems`, `voice_pack_voice`, `voice_spoken_text`,
+  `lipsync_spoken_form`, `lipsync_line_key`; and the `SpeechStream`
+  object.
 - **Wellness only;** `portal-voice` answers 503 until its service is
   configured (`Server("voice_not_configured")`).
 

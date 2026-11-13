@@ -1,0 +1,98 @@
+{
+ "v": 1,
+ "note": "A test fixture, not a recording: one line of a quiet tone with the core's fixture track (speech_tracks.json), for the pack loader's tests.",
+ "voice": "june@1",
+ "recipe": null,
+ "lines": [
+  {
+   "key": "Hello there.",
+   "lang": "en",
+   "safety": false,
+   "track": {
+    "v": 1,
+    "text": "Hello there.",
+    "dur": 900,
+    "voice": "june@1",
+    "timing": "model",
+    "words": [
+     [
+      0,
+      5,
+      60,
+      420
+     ],
+     [
+      6,
+      12,
+      470,
+      860
+     ]
+    ],
+    "phones": [
+     [
+      "h",
+      60,
+      120,
+      0
+     ],
+     [
+      "ə",
+      120,
+      180,
+      0
+     ],
+     [
+      "l",
+      180,
+      250,
+      0
+     ],
+     [
+      "oʊ",
+      250,
+      420,
+      2
+     ],
+     [
+      "ð",
+      470,
+      530,
+      0
+     ],
+     [
+      "ɛ",
+      530,
+      700,
+      2
+     ],
+     [
+      "ɹ",
+      700,
+      860,
+      0
+     ]
+    ],
+    "accents": [
+     [
+      300,
+      6
+     ]
+    ],
+    "env": {
+     "hop": 10,
+     "levels": "000000accccceeffffdcccccceefffffffffffffffd8300bbcccceffffffffffffffffdccccccccccccccca500"
+    },
+    "onset": [
+     70.6,
+     0.6
+    ]
+   },
+   "audio": "en/hello.wav"
+  },
+  {
+   "key": "Bad line",
+   "lang": "en",
+   "audio": "en/missing.wav"
+  }
+ ]
+}

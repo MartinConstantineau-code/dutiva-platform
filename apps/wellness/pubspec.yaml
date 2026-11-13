@@ -17,6 +17,9 @@ dependencies:
     path: ../../packages/dutiva_design
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
+  # Mira's figure: drawn and animated in code (C1 of docs/plans/mira-avatar.md).
+  dutiva_mira:
+    path: ../../packages/dutiva_mira
   dutiva_voice:
     path: ../../packages/dutiva_voice
   flutter:
@@ -41,3 +44,6 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    # Mira's recorded lines (ADR-0004): the pack's index and its WAV files.
+    - assets/voice/

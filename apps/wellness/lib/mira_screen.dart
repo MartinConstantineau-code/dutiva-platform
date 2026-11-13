@@ -13,6 +13,13 @@
 // composer's place while it lasts. Each shows only where the device or
 // the product's speech service can do it.
 //
+// Her figure (docs/plans/mira-avatar.md, C1): small, at the top of an
+// empty conversation and in the app bar once it has turns, listening while
+// the member writes and thinking while she replies; her face on the call's
+// strip; and the video call, the same call with her full screen, from its
+// own button beside the voice call's (it needs no voice on the device:
+// captions alone will do).
+//
 // Not native yet: the screener proposal.
 
 import 'dart:async';
@@ -21,6 +28,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -28,7 +36,9 @@ import 'package:image_picker/image_picker.dart';
 
 import 'adaptive.dart';
 import 'mira.dart';
+import 'mira_figure.dart';
 import 'settings.dart';
+import 'video_call_screen.dart';
 import 'voice.dart';
 
 class MiraScreen extends StatefulWidget {
@@ -96,32 +106,50 @@ class _MiraScreenState extends State<MiraScreen> {
     unawaited(speech.read(reply.id, reply.content, _lang));
   }
 
-  bool get _canCall {
+  /// A video call needs only a way to listen: with no voice on the device
+  /// her words show as captions.
+  bool get _canVideo {
     final speech = widget.speech;
     return speech != null &&
         !mira.preview &&
         mira.threadId != null &&
-        speech.listenRoute(_lang) != null &&
-        speech.speakRoute(_lang) != null;
+        speech.listenRoute(_lang) != null;
   }
+
+  /// A voice call needs her voice too.
+  bool get _canCall => _canVideo && widget.speech!.canSpeak(_lang);
 
   void _startCall() {
     final speech = widget.speech!;
+    if (!speech.canSpeak(_lang)) return;
+    _begin(speech);
+  }
+
+  /// The video call: a call that opens with her greeting, shown full
+  /// screen. Back returns to the strip; the call goes on.
+  void _startVideo() {
+    final call = _begin(widget.speech!, greeting: context.t(WellnessVoice.greeting));
+    if (call != null) _openVideo(call);
+  }
+
+  CallController? _begin(Speech speech, {String? greeting}) {
     final ear = speech.ear(_lang);
-    final voice = speech.voice(_lang);
-    if (ear == null || voice == null || mira.status != MiraStatus.idle) return;
+    if (ear == null || mira.status != MiraStatus.idle) return null;
     Feel.commit();
     unawaited(speech.stopReading());
-    setState(() {
-      _call = CallController(
-        machine: speech.newCall(),
-        mira: mira,
-        ear: ear,
-        voice: voice,
-        lang: _lang,
-      )..start();
-    });
+    final call = CallController(
+      machine: speech.newCall(),
+      mira: mira,
+      ear: ear,
+      speaker: speech.speaker(_lang),
+      lang: _lang,
+    );
+    setState(() => _call = call);
+    call.start(greeting: greeting);
+    return call;
   }
+
+  void _openVideo(CallController call) => unawaited(openVideoCall(context, call, onEnd: _endCall));
 
   void _endCall() {
     final call = _call;
@@ -129,6 +157,9 @@ class _MiraScreenState extends State<MiraScreen> {
     setState(() => _call = null);
     call.dispose();
   }
+
+  /// The conversation has turns: her small figure moves to the app bar.
+  bool get _turns => mira.messages.isNotEmpty || mira.pendingText != null;
 
   @override
   Widget build(BuildContext context) {
@@ -141,6 +172,13 @@ class _MiraScreenState extends State<MiraScreen> {
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           actions: [
+            if (_call == null && _canVideo)
+              IconButton(
+                key: const ValueKey('video-start'),
+                tooltip: context.t(WellnessVoice.videoStart),
+                icon: const Icon(LucideIcons.video),
+                onPressed: mira.status == MiraStatus.idle ? _startVideo : null,
+              ),
             if (_call == null && _canCall)
               IconButton(
                 key: const ValueKey('call-start'),
@@ -156,18 +194,51 @@ class _MiraScreenState extends State<MiraScreen> {
                 onPressed: () => _showThreads(context),
               ),
             if (widget.openPractices != null && !mira.preview)
-              TextButton(
-                onPressed: widget.openPractices,
-                child: Text(context.t(WellnessExercise.practices)),
-              ),
+              // On a phone the words would crowd her name and presence line
+              // out of the bar; an icon with the same name, as the others.
+              if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint)
+                TextButton(
+                  key: const ValueKey('mira-practices'),
+                  onPressed: widget.openPractices,
+                  child: Text(context.t(WellnessExercise.practices)),
+                )
+              else
+                IconButton(
+                  key: const ValueKey('mira-practices'),
+                  tooltip: context.t(WellnessExercise.practices),
+                  icon: const Icon(LucideIcons.wind),
+                  onPressed: widget.openPractices,
+                ),
           ],
-          title: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          title: Row(
             children: [
-              Text(context.t(WellnessCommon.mira), style: text.titleLarge),
-              Text(
-                context.t(WellnessMira.presence),
-                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+              // Her small figure, once the conversation has turns (in a
+              // call, her face is on the strip instead).
+              if (_call == null && _turns && !mira.preview) ...[
+                ClipOval(
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: TabFigure(
+                      key: const ValueKey('mira-figure-bar'),
+                      mira: mira,
+                      view: MiraView.close,
+                      room: true,
+                    ),
+                  ),
+                ),
+                const SizedBox(width: WellnessSpace.md),
+              ],
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(context.t(WellnessCommon.mira), style: text.titleLarge),
+                    Text(
+                      context.t(WellnessMira.presence),
+                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                    ),
+                  ],
+                ),
               ),
             ],
           ),
@@ -184,7 +255,7 @@ class _MiraScreenState extends State<MiraScreen> {
                     child: Semantics(label: context.t(WellnessMira.logLabel), child: _log(context)),
                   ),
                   if (_call case final call?)
-                    CallStrip(call: call, onEnd: _endCall)
+                    CallStrip(call: call, onEnd: _endCall, onVideo: () => _openVideo(call))
                   else
                     _Composer(mira: mira, speech: widget.speech),
                 ],
@@ -224,6 +295,15 @@ class _MiraScreenState extends State<MiraScreen> {
           ),
         ),
       if (mira.messages.isEmpty && mira.pendingText == null && mira.threadId != null) ...[
+        // Mira herself, at the top of an empty conversation.
+        if (_call == null)
+          Center(
+            child: SizedBox(
+              width: 168,
+              height: 196,
+              child: TabFigure(key: const ValueKey('mira-figure'), mira: mira),
+            ),
+          ),
         _Bubble(mine: false, text: context.t(WellnessMira.empty)),
         const SizedBox(height: WellnessSpace.md),
         Wrap(
@@ -369,7 +449,7 @@ class _Thumbs extends StatelessWidget {
       children: [
         thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
         thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
-        if (speech != null && speech.speakRoute(lang) != null && message.content.isNotEmpty)
+        if (speech != null && speech.canRead(lang) && message.content.isNotEmpty)
           IconButton(
             key: ValueKey('mira-read-${message.id}'),
             tooltip: context.t(reading ? WellnessVoice.stopRead : WellnessVoice.speak),

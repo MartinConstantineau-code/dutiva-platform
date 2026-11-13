@@ -24,6 +24,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DutivaCorePtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCorePtr;
 
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LipsyncLinePtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLinePtr;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_SpeechStreamPtr => wire
+      ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStreamPtr;
+
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_VoiceCallPtr => wire
       ._rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCallPtr;
 
@@ -33,6 +39,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   DutivaCore
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+    dynamic raw,
+  );
+
+  @protected
+  LipsyncLine
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  );
+
+  @protected
+  SpeechStream
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     dynamic raw,
   );
 
@@ -49,6 +67,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LipsyncLine
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  );
+
+  @protected
+  SpeechStream
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    dynamic raw,
+  );
+
+  @protected
   VoiceCall
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     dynamic raw,
@@ -56,6 +86,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DutivaCore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+    dynamic raw,
+  );
+
+  @protected
+  LipsyncLine dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  );
+
+  @protected
+  SpeechStream
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     dynamic raw,
   );
 
@@ -102,6 +143,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
+
+  @protected
+  SpeakFacts dco_decode_box_autoadd_speak_facts(dynamic raw);
+
+  @protected
+  SpeakPlan dco_decode_box_autoadd_speak_plan(dynamic raw);
+
+  @protected
+  SpeechPart dco_decode_box_autoadd_speech_part(dynamic raw);
 
   @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
@@ -158,6 +208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExerciseRun dco_decode_exercise_run(dynamic raw);
 
   @protected
+  double dco_decode_f_64(dynamic raw);
+
+  @protected
   Failure dco_decode_failure(dynamic raw);
 
   @protected
@@ -210,6 +263,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate dco_decode_link_candidate(dynamic raw);
+
+  @protected
+  LipsyncFrame dco_decode_lipsync_frame(dynamic raw);
 
   @protected
   List<String> dco_decode_list_String(dynamic raw);
@@ -347,6 +403,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
 
   @protected
+  List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
+
+  @protected
   LiveEvent dco_decode_live_event(dynamic raw);
 
   @protected
@@ -416,6 +475,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
 
   @protected
+  SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -458,6 +520,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_review_topic(dynamic raw);
 
   @protected
+  SpeakFacts dco_decode_speak_facts(dynamic raw);
+
+  @protected
+  SpeakPlan dco_decode_speak_plan(dynamic raw);
+
+  @protected
+  SpeakSource dco_decode_speak_source(dynamic raw);
+
+  @protected
+  SpeechPart dco_decode_speech_part(dynamic raw);
+
+  @protected
   SyncResult dco_decode_sync_result(dynamic raw);
 
   @protected
@@ -485,6 +559,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LipsyncLine
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SpeechStream
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   VoiceCall
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     SseDeserializer deserializer,
@@ -497,6 +583,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LipsyncLine
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SpeechStream
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   VoiceCall
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     SseDeserializer deserializer,
@@ -504,6 +602,17 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DutivaCore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LipsyncLine sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  SpeechStream
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     SseDeserializer deserializer,
   );
 
@@ -550,6 +659,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
+  SpeakFacts sse_decode_box_autoadd_speak_facts(SseDeserializer deserializer);
+
+  @protected
+  SpeakPlan sse_decode_box_autoadd_speak_plan(SseDeserializer deserializer);
+
+  @protected
+  SpeechPart sse_decode_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
@@ -606,6 +724,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ExerciseRun sse_decode_exercise_run(SseDeserializer deserializer);
 
   @protected
+  double sse_decode_f_64(SseDeserializer deserializer);
+
+  @protected
   Failure sse_decode_failure(SseDeserializer deserializer);
 
   @protected
@@ -658,6 +779,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate sse_decode_link_candidate(SseDeserializer deserializer);
+
+  @protected
+  LipsyncFrame sse_decode_lipsync_frame(SseDeserializer deserializer);
 
   @protected
   List<String> sse_decode_list_String(SseDeserializer deserializer);
@@ -795,6 +919,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
 
   @protected
+  List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
+
+  @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
 
   @protected
@@ -864,6 +991,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(SseDeserializer deserializer);
 
   @protected
+  SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -906,6 +1036,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
 
   @protected
+  SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
+
+  @protected
+  SpeakPlan sse_decode_speak_plan(SseDeserializer deserializer);
+
+  @protected
+  SpeakSource sse_decode_speak_source(SseDeserializer deserializer);
+
+  @protected
+  SpeechPart sse_decode_speech_part(SseDeserializer deserializer);
+
+  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
 
   @protected
@@ -935,6 +1077,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     VoiceCall self,
     SseSerializer serializer,
@@ -947,6 +1103,20 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     VoiceCall self,
     SseSerializer serializer,
@@ -955,6 +1125,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore(
     DutivaCore self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
     SseSerializer serializer,
   );
 
@@ -1008,6 +1190,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_speak_facts(SpeakFacts self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_speak_plan(SpeakPlan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_speech_part(SpeechPart self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
@@ -1064,6 +1255,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_exercise_run(ExerciseRun self, SseSerializer serializer);
 
   @protected
+  void sse_encode_f_64(double self, SseSerializer serializer);
+
+  @protected
   void sse_encode_failure(Failure self, SseSerializer serializer);
 
   @protected
@@ -1116,6 +1310,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_link_candidate(LinkCandidate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_lipsync_frame(LipsyncFrame self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_String(List<String> self, SseSerializer serializer);
@@ -1256,6 +1453,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_review_topic(List<ReviewTopic> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
 
   @protected
@@ -1325,6 +1525,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_link_candidate(LinkCandidate? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
@@ -1365,6 +1568,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_speak_plan(SpeakPlan self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_speak_source(SpeakSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_speech_part(SpeechPart self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
@@ -1429,6 +1644,74 @@ class RustLibWire implements BaseWire {
       );
   late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore =
       _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCorePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLinePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dutiva_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLinePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLinePtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dutiva_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLinePtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStreamPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dutiva_bridge_rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream',
+      );
+  late final _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream =
+      _rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStreamPtr
+          .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    ffi.Pointer<ffi.Void> ptr,
+  ) {
+    return _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+      ptr,
+    );
+  }
+
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStreamPtr =
+      _lookup<ffi.NativeFunction<ffi.Void Function(ffi.Pointer<ffi.Void>)>>(
+        'frbgen_dutiva_bridge_rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream',
+      );
+  late final _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream =
+      _rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStreamPtr
           .asFunction<void Function(ffi.Pointer<ffi.Void>)>();
 
   void

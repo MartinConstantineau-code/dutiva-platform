@@ -343,7 +343,7 @@ class VoiceRepliesSwitch extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: Listenable.merge([prefs, speech]),
-    builder: (context, _) => speech.speakRoute(context.isFrench ? 'fr' : 'en') == null
+    builder: (context, _) => !speech.canRead(context.isFrench ? 'fr' : 'en')
         ? const SizedBox.shrink()
         : SwitchListTile.adaptive(
             key: const ValueKey('voice-replies'),

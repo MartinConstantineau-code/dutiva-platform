@@ -1,0 +1,473 @@
+{
+ "note": "Conformance fixtures for exact speech (ADR-0004, decision 5). tracks: version 1 speech tracks the server (portal-voice) and any later track builder must produce and the core must accept (track_problems empty; parse_track and track_json round trip). unknown_keys: a version 1 track with keys the core does not know, which must parse as if they were not there. stream: speech_stream.ndjson, two parts of 'Hello there. Take your time.' in june@1 at 16 kHz and the end line, and what each part decodes to. refused: stream lines the core must refuse, each pushed alone into a stream in june@1, with its InvalidSpeech code. The audio is a 180 Hz tone shaped by the phones, not a voice. The French track is [FR self-authored]; its phones are beyond today's phone table. Written once by a script, not by hand.",
+ "tracks": [
+  {
+   "v": 1,
+   "text": "Hello there.",
+   "dur": 900,
+   "voice": "june@1",
+   "timing": "model",
+   "words": [
+    [
+     0,
+     5,
+     60,
+     420
+    ],
+    [
+     6,
+     12,
+     470,
+     860
+    ]
+   ],
+   "phones": [
+    [
+     "h",
+     60,
+     120,
+     0
+    ],
+    [
+     "ə",
+     120,
+     180,
+     0
+    ],
+    [
+     "l",
+     180,
+     250,
+     0
+    ],
+    [
+     "oʊ",
+     250,
+     420,
+     2
+    ],
+    [
+     "ð",
+     470,
+     530,
+     0
+    ],
+    [
+     "ɛ",
+     530,
+     700,
+     2
+    ],
+    [
+     "ɹ",
+     700,
+     860,
+     0
+    ]
+   ],
+   "accents": [
+    [
+     300,
+     6
+    ]
+   ],
+   "env": {
+    "hop": 10,
+    "levels": "000000accccceeffffdcccccceefffffffffffffffd8300bbcccceffffffffffffffffdccccccccccccccca500"
+   },
+   "onset": [
+    70.6,
+    0.6
+   ]
+  },
+  {
+   "v": 1,
+   "text": "Take your time.",
+   "dur": 1100,
+   "voice": "june@1",
+   "timing": "listened",
+   "words": [
+    [
+     0,
+     4,
+     50,
+     380
+    ],
+    [
+     5,
+     9,
+     400,
+     620
+    ],
+    [
+     10,
+     15,
+     640,
+     1060
+    ]
+   ],
+   "phones": [
+    [
+     "t",
+     50,
+     110,
+     0
+    ],
+    [
+     "eɪ",
+     110,
+     300,
+     2
+    ],
+    [
+     "k",
+     300,
+     380,
+     0
+    ],
+    [
+     "j",
+     400,
+     450,
+     0
+    ],
+    [
+     "ʊ",
+     450,
+     520,
+     0
+    ],
+    [
+     "ɹ",
+     520,
+     620,
+     0
+    ],
+    [
+     "t",
+     640,
+     700,
+     0
+    ],
+    [
+     "aɪ",
+     700,
+     920,
+     2
+    ],
+    [
+     "m",
+     920,
+     1060,
+     0
+    ]
+   ],
+   "accents": [
+    [
+     200,
+     5
+    ],
+    [
+     800,
+     7
+    ]
+   ],
+   "env": {
+    "hop": 10,
+    "levels": "00000bbccccefeffffffffffffffffdccccccca5bbccceefffffeccccccccca5bccccceeffffffffffffffffffffeccccccccccccca500"
+   },
+   "onset": [
+    59.6,
+    0.6
+   ]
+  },
+  {
+   "v": 1,
+   "text": "Prends ton temps.",
+   "dur": 1000,
+   "voice": "june@1",
+   "timing": "model",
+   "words": [
+    [
+     0,
+     6,
+     40,
+     330
+    ],
+    [
+     7,
+     10,
+     360,
+     560
+    ],
+    [
+     11,
+     17,
+     590,
+     960
+    ]
+   ],
+   "phones": [
+    [
+     "p",
+     40,
+     90,
+     0
+    ],
+    [
+     "ʁ",
+     90,
+     150,
+     0
+    ],
+    [
+     "ɑ̃",
+     150,
+     330,
+     1
+    ],
+    [
+     "t",
+     360,
+     410,
+     0
+    ],
+    [
+     "ɔ̃",
+     410,
+     560,
+     0
+    ],
+    [
+     "t",
+     590,
+     650,
+     0
+    ],
+    [
+     "ɑ̃",
+     650,
+     960,
+     2
+    ]
+   ],
+   "accents": [
+    [
+     800,
+     6
+    ]
+   ],
+   "env": {
+    "hop": 10,
+    "levels": "0000bcccccccccceeffffffffffffffffd83accccefeffffffffffffd83bccccceefffffffffffffffffffffffffffffd830"
+   },
+   "onset": [
+    51.1,
+    0.6
+   ]
+  }
+ ],
+ "unknown_keys": {
+  "v": 1,
+  "text": "Take your time.",
+  "dur": 1100,
+  "voice": "june@1",
+  "timing": "aligner-x",
+  "words": [
+   [
+    0,
+    4,
+    50,
+    380
+   ],
+   [
+    5,
+    9,
+    400,
+    620
+   ],
+   [
+    10,
+    15,
+    640,
+    1060
+   ]
+  ],
+  "phones": [
+   [
+    "t",
+    50,
+    110,
+    0
+   ],
+   [
+    "eɪ",
+    110,
+    300,
+    2
+   ],
+   [
+    "k",
+    300,
+    380,
+    0
+   ],
+   [
+    "j",
+    400,
+    450,
+    0
+   ],
+   [
+    "ʊ",
+    450,
+    520,
+    0
+   ],
+   [
+    "ɹ",
+    520,
+    620,
+    0
+   ],
+   [
+    "t",
+    640,
+    700,
+    0
+   ],
+   [
+    "aɪ",
+    700,
+    920,
+    2
+   ],
+   [
+    "m",
+    920,
+    1060,
+    0
+   ]
+  ],
+  "accents": [
+   [
+    200,
+    5
+   ],
+   [
+    800,
+    7
+   ]
+  ],
+  "env": {
+   "hop": 10,
+   "levels": "00000bbccccefeffffffffffffffffdccccccca5bbccceefffffeccccccccca5bccccceeffffffffffffffffffffeccccccccccccca500"
+  },
+  "onset": [
+   59.6,
+   0.6
+  ],
+  "studio": "2.0.0",
+  "lang": "en-CA",
+  "made": {
+   "by": "server"
+  }
+ },
+ "stream": {
+  "file": "speech_stream.ndjson",
+  "voice": "june@1",
+  "parts": [
+   {
+    "index": 0,
+    "text": "Hello there.",
+    "sample_rate": 16000,
+    "samples": 14400,
+    "timing": "model"
+   },
+   {
+    "index": 1,
+    "text": "Take your time.",
+    "sample_rate": 16000,
+    "samples": 17600,
+    "timing": "listened"
+   }
+  ]
+ },
+ "refused": [
+  {
+   "why": "a part in another voice than the stream's",
+   "code": "voice",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@2\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "a track naming another voice than its part",
+   "code": "voice",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]],\"voice\":\"june@2\"},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "the first part is not index 0",
+   "code": "order",
+   "line": "{\"v\":1,\"index\":1,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "stereo",
+   "code": "encoding",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAIAgD4AAAD6AAAEABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "8-bit samples",
+   "code": "encoding",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRsQAAABXQVZFZm10IBAAAAABAAEAgD4AAIA+AAABAAgAZGF0YaAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}"
+  },
+  {
+   "why": "32-bit float samples",
+   "code": "encoding",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAADAAEAgD4AAAD6AAAEACAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "96 kHz",
+   "code": "rate",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAAHcBAADuAgACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "not a WAV file",
+   "code": "wav",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"T2dnUwAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=\"}"
+  },
+  {
+   "why": "no samples",
+   "code": "wav",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRiQAAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YQAAAAA=\"}"
+  },
+  {
+   "why": "not base64",
+   "code": "base64",
+   "line": "{\"v\": 1, \"index\": 0, \"voice\": \"june@1\", \"track\": {\"v\": 1, \"text\": \"Hi.\", \"dur\": 10, \"words\": [[0, 3, 0, 9]]}, \"wav\": \"UklGR!==\"}"
+  },
+  {
+   "why": "a stream version the core does not read",
+   "code": "part",
+   "line": "{\"v\":2,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "a track version the core does not read",
+   "code": "part",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"june@1\",\"track\":{\"v\":2,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "a part without its track",
+   "code": "part",
+   "line": "{\"v\": 1, \"index\": 0, \"voice\": \"june@1\", \"wav\": \"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "not a voice id",
+   "code": "voice",
+   "line": "{\"v\":1,\"index\":0,\"voice\":\"June\",\"track\":{\"v\":1,\"text\":\"Hi.\",\"dur\":10,\"words\":[[0,3,0,9]]},\"wav\":\"UklGRmQBAABXQVZFZm10IBAAAAABAAEAgD4AAAB9AAACABAAZGF0YUABAADoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/OgDGPzoAxj86AMY/A==\"}"
+  },
+  {
+   "why": "an end that counts parts never sent",
+   "code": "truncated",
+   "line": "{\"v\": 1, \"end\": true, \"parts\": 3}"
+  }
+ ]
+}

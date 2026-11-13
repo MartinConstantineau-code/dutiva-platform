@@ -1,9 +1,13 @@
 // Talking with Mira (ADR-0003): dictation into any of the app's writing
 // fields, her replies read aloud, and the voice call. The rules are the
-// core's: where to listen and speak (on the device first, then Dutiva's
-// own speech service, then the platform's only with the member's consent
-// to services outside Canada), what is said aloud, and the call itself.
-// `dutiva_voice` listens and speaks; this file wires the two together.
+// core's: where to listen (on the device first, then Dutiva's own speech
+// service, then the platform's only with the member's consent to services
+// outside Canada), where to speak (ADR-0004: the app reports the facts for
+// a language, the core gives the call's plan), what is said aloud, and the
+// call itself. `dutiva_voice` listens, speaks and plays; this file wires
+// them together. In a call her sentences go through a MiraSpeaker, which
+// picks each line's source with the core and moves her lips
+// (mira_speaker.dart), and her face sits beside the strip.
 //
 // Nothing is recorded or kept: a phrase lives in memory until it is
 // recognized. The member starts every listening.
@@ -15,14 +19,19 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart' show rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
 import 'mira.dart';
+import 'mira_figure.dart';
+import 'mira_speaker.dart';
+import 'voice_pack.dart';
 
 /// The device's ear and voice (a fake in tests).
 class SpeechDevice {
@@ -38,6 +47,12 @@ class SpeechDevice {
 
   Voice voice() => DeviceVoice();
 
+  /// The player for exact speech (where [DeviceCaps.player] says so).
+  Player player() => DevicePlayer();
+
+  /// The recorded pack bundled with the app.
+  Future<VoicePack> pack() => VoicePack.load(rootBundle);
+
   /// Keeps the screen on (during a call only).
   Future<void> keepAwake(bool on) async {
     try {
@@ -51,7 +66,7 @@ class SpeechDevice {
 /// The app's device speech (replaced in tests).
 SpeechDevice speechDevice = const SpeechDevice();
 
-typedef _Routes = ({String? listen, String? speak, bool serverEar});
+typedef _Routes = ({String? listen, SpeakPlan plan, bool serverEar, bool player});
 
 /// What the app can use to listen and speak, per language, and what is
 /// being read aloud.
@@ -66,6 +81,9 @@ class Speech extends ChangeNotifier {
   final _asked = <String, Future<void>>{};
   final _known = <String, _Routes>{};
   Voice? _voice;
+  Player? _player;
+  Future<VoicePack>? _pack;
+  VoicePack _packNow = VoicePack.empty;
 
   /// Finds again where speech goes (the member changed their consent).
   void refresh() {
@@ -74,14 +92,31 @@ class Speech extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Asks again for any language that found no voice or no ear: the
+  /// device's speech engine can be slow to start the first time, and a
+  /// miss then must not last until the app restarts. Called on resume.
+  void retryMissing() {
+    final missing = [
+      for (final MapEntry(:key, :value) in _known.entries)
+        if (!_sounds(value.plan) || value.listen == null) key,
+    ];
+    for (final lang in missing) {
+      _asked.remove(lang);
+      _known.remove(lang);
+    }
+    if (missing.isNotEmpty) notifyListeners();
+  }
+
   void _find(String lang) {
     _asked[lang] ??= () async {
       final device = await speechDevice.caps(lang);
-      var stt = false;
+      final pack = _packNow = await (_pack ??= speechDevice.pack());
+      var caps = const VoiceCaps(stt: false, tts: false);
       var consent = false;
+      var serverVoice = '';
       if (!preview) {
         try {
-          stt = (await _core.voiceCaps()).stt;
+          caps = await _core.voiceCaps();
         } on Object {
           // Offline, or the service is not set up: the device only.
         }
@@ -90,17 +125,35 @@ class Speech extends ChangeNotifier {
         } on Object {
           // Unknown reads as no.
         }
+        // June from the service needs a player, and a service that speaks.
+        if (caps.tts && device.player) {
+          try {
+            serverVoice = await _core.voiceServerVoice(lang);
+          } on Object {
+            // Unknown: no voice from the service.
+          }
+        }
       }
       _known[lang] = (
         listen: _core.voiceListenRoute(
           onDevice: device.onDeviceEar,
-          server: stt,
+          server: caps.stt,
           platform: device.platformEar,
           consent: consent,
         ),
-        // The service's voice is not played yet: a device voice or none.
-        speak: _core.voiceSpeakRoute(deviceVoice: device.voice, server: false),
-        serverEar: stt,
+        // The facts for the language; the core chooses (ADR-0004).
+        plan: _core.voiceSpeakPlan(
+          SpeakFacts(
+            // The pack's voice only with an approved recipe for it.
+            packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
+            serverVoice: serverVoice,
+            platformVoice: device.voice,
+            localVoice: '',
+            localOk: false,
+          ),
+        ),
+        serverEar: caps.stt,
+        player: device.player,
       );
       notifyListeners();
     }();
@@ -113,11 +166,22 @@ class Speech extends ChangeNotifier {
     return _known[lang]?.listen;
   }
 
-  /// Where speaking goes in [lang], once known.
-  String? speakRoute(String lang) {
+  /// The speaking plan for a call in [lang] (the core's), once known.
+  SpeakPlan? plan(String lang) {
     _find(lang);
-    return _known[lang]?.speak;
+    return _known[lang]?.plan;
   }
+
+  /// She can speak her ordinary lines in [lang] (not captions alone): a
+  /// voice call can start.
+  bool canSpeak(String lang) => _sounds(plan(lang));
+
+  /// Her replies can be read aloud in [lang]: the plan speaks with the
+  /// platform voice (Read aloud and voice replies use it alone).
+  bool canRead(String lang) => plan(lang)?.sources.contains(SpeakSource.platform) ?? false;
+
+  static bool _sounds(SpeakPlan? plan) =>
+      plan != null && plan.sources.any((s) => s != SpeakSource.captions);
 
   /// A new ear for one phrase in [lang], on the route the core chose.
   Ear? ear(String lang) {
@@ -137,9 +201,33 @@ class Speech extends ChangeNotifier {
   Future<String> _transcribe(Uint8List pcm, int rate, String lang) =>
       _core.transcribe(pcm, rate, lang);
 
-  /// Her voice in [lang], where there is one.
-  Voice? voice(String lang) =>
-      _known[lang]?.speak == 'device' ? (_voice ??= speechDevice.voice()) : null;
+  /// The platform voice in [lang], where the plan uses it (her ordinary
+  /// lines, or a safety reply with no recording).
+  Voice? voice(String lang) {
+    final p = _known[lang]?.plan;
+    final uses =
+        p != null &&
+        (p.sources.contains(SpeakSource.platform) || p.safety.contains(SpeakSource.platform));
+    return uses ? (_voice ??= speechDevice.voice()) : null;
+  }
+
+  /// The platform voice's pace, per language: in memory only.
+  final _paces = <String, VoicePace>{};
+
+  /// Her voice in [lang] with her lips, by the call's plan: her recorded
+  /// lines and June through the player, the platform voice, or captions.
+  MiraSpeaker speaker(String lang) {
+    final r = _known[lang];
+    return MiraSpeaker(
+      _core,
+      lang: lang,
+      plan: r?.plan,
+      voice: voice(lang),
+      player: r?.player ?? false ? (_player ??= speechDevice.player()) : null,
+      pack: _packNow,
+      pace: _paces.putIfAbsent(lang, VoicePace.new),
+    );
+  }
 
   /// A new call with Mira (the core's).
   CallMachine newCall() => _core.newVoiceCall();
@@ -152,7 +240,7 @@ class Speech extends ChangeNotifier {
 
   /// Reads one of her replies aloud; another one stops first.
   Future<void> read(String id, String markdown, String lang) async {
-    final v = voice(lang);
+    final v = canRead(lang) ? voice(lang) : null;
     if (v == null) return;
     await stopReading();
     reading = id;
@@ -224,6 +312,8 @@ class _MicButtonState extends State<MicButton> {
         case Heard(:final text, :final isFinal):
           if (isFinal) finals.add(text);
           _write([...finals, if (!isFinal) text].join(' '));
+        case EarReady():
+          break;
         case EarEnded():
           setState(() => _ear = null);
         case EarFailed(:final failure):
@@ -276,21 +366,25 @@ Widget? micFor(BuildContext context, TextEditingController controller, {String i
   return speech == null ? null : MicButton(speech: speech, controller: controller, id: id);
 }
 
-/// One voice call: the core's machine, the ear, her voice and Mira's
-/// conversation, joined. The machine decides; this does what it says.
+/// One voice call: the core's machine, the ear, her voice (with her lips)
+/// and Mira's conversation, joined. The machine decides; this does what it
+/// says. The same call shows as the strip or as the video call.
 class CallController extends ChangeNotifier {
   CallController({
     required this.machine,
     required this.mira,
     required this.ear,
-    required this.voice,
+    required this.speaker,
     required this.lang,
   }) : view = machine.view();
 
   final CallMachine machine;
   final MiraConversation mira;
   final Ear ear;
-  final Voice voice;
+
+  /// Says each of her sentences where the core says (her recording, June,
+  /// the platform voice or captions), and moves her lips with it.
+  final MiraSpeaker speaker;
   final String lang;
 
   /// What the strip shows.
@@ -298,22 +392,49 @@ class CallController extends ChangeNotifier {
 
   bool get ended => view.state == 'ended';
 
+  /// Her greeting is being said (a video call opens with it); the call
+  /// listens once it ends, or at the member's tap (the core's rule).
+  bool get greeting => view.state == 'greeting';
+
+  /// She is speaking: her greeting, or her turn.
+  bool get speaking => greeting || view.state == 'speaking';
+
+  /// The microphone is open for this phrase: until then (a permission
+  /// prompt, the recognizer starting) the strip does not say it listens.
+  bool micReady = false;
+
+  List<CallAction> _ready() {
+    micReady = true;
+    return const [];
+  }
+
+  List<CallAction> _heard(int session, String text, bool isFinal) {
+    micReady = true;
+    return machine.heard(session, text, isFinal: isFinal);
+  }
+
   final _timers = <Timer>[];
   String _draft = '';
 
-  void start() {
+  /// Starts the call; with [greeting], she says it before she listens.
+  void start({String? greeting}) {
     _draft = mira.draft.text;
     mira.draft.clear();
-    _run(machine.start());
+    _run(greeting == null ? machine.start() : machine.greet(greeting));
   }
 
+  /// The call's one gesture; during her greeting it lets the member speak.
   void tap() => _run(machine.tap());
+
   void toggleMute() => _run(machine.toggleMute());
+
   void toggleQuiet() => _run(machine.toggleQuiet());
 
   void end() {
     if (ended) return;
     _run(machine.end());
+    // The machine stops her turn; anything her voice still says stops too.
+    speaker.stop();
     for (final t in _timers) {
       t.cancel();
     }
@@ -328,6 +449,7 @@ class CallController extends ChangeNotifier {
   void dispose() {
     end();
     _disposed = true;
+    speaker.dispose();
     super.dispose();
   }
 
@@ -346,11 +468,13 @@ class CallController extends ChangeNotifier {
     switch (a.action) {
       case 'open_mic':
         final session = a.id;
+        micReady = false;
         unawaited(
           ear.open(
             lang,
             (e) => _run(switch (e) {
-              Heard(:final text, :final isFinal) => machine.heard(session, text, isFinal: isFinal),
+              EarReady() => _ready(),
+              Heard(:final text, :final isFinal) => _heard(session, text, isFinal),
               EarEnded() => machine.earEnded(session),
               EarFailed(:final failure) => machine.earFailed(session, failure),
             }),
@@ -366,7 +490,7 @@ class CallController extends ChangeNotifier {
         final turn = a.id;
         mira.turnListener = MiraTurnListener(
           event: (e) => switch (e.kind) {
-            MiraEventKind.delta => _run(machine.replyDelta(turn, e.text)),
+            MiraEventKind.delta => _run(machine.replyDelta(turn, e.text, safety: e.safety)),
             MiraEventKind.busy => _run(machine.replyBusy(turn, e.tools)),
             _ => null,
           },
@@ -380,16 +504,16 @@ class CallController extends ChangeNotifier {
         unawaited(mira.stop());
       case 'speak':
         final turn = a.id;
-        unawaited(
-          voice.say(
-            a.text,
-            lang,
-            onStart: () => _run(machine.speechStarted(turn)),
-            onEnd: (finished) => _run(machine.speechEnded(turn, finished: finished)),
-          ),
+        speaker.say(
+          a.text,
+          // A sentence of a safety reply (the server's mark, the core's
+          // rule): never in a generated voice.
+          safety: a.safety,
+          onStart: () => _run(machine.speechStarted(turn)),
+          onEnd: (finished) => _run(machine.speechEnded(turn, finished: finished)),
         );
       case 'stop_speaking':
-        unawaited(voice.stop());
+        speaker.stop();
       case 'keep_awake':
         unawaited(speechDevice.keepAwake(a.on_));
     }
@@ -405,25 +529,97 @@ class CallController extends ChangeNotifier {
   }
 }
 
-/// The call, in place of the composer while it lasts: what is happening,
-/// what she heard, and the member's controls. Tapping it is the call's
-/// one gesture: talk, send, interrupt, or try again.
-class CallStrip extends StatelessWidget {
-  const CallStrip({super.key, required this.call, required this.onEnd});
+/// What the call is doing, in a line (the strip's and the video call's).
+Msg? callLine(CallController call) {
+  final v = call.view;
+  if (v.muted) return WellnessVoice.muted;
+  final speaking = call.speaker.silent ? WellnessVoice.speakingCaptions : WellnessVoice.speaking;
+  return switch (v.state) {
+    'greeting' => speaking,
+    'listening' when !call.micReady => WellnessVoice.micOpening,
+    'listening' when v.quiet => WellnessVoice.recording,
+    'listening' => v.heard.isEmpty ? WellnessVoice.listening : WellnessVoice.hearing,
+    'thinking' => v.busy.isEmpty ? WellnessVoice.thinking : miraBusyLabel(v.busy),
+    'speaking' => speaking,
+    'quiet' => v.quiet ? WellnessVoice.pttHint : WellnessVoice.talk,
+    _ => null,
+  };
+}
+
+/// The member's controls in a call: mute, open mic or tap-to-talk, and end.
+/// Keys start with [id] (`call-mute`, `call-mode`, `call-end`).
+class CallControls extends StatelessWidget {
+  const CallControls({
+    super.key,
+    required this.call,
+    required this.onEnd,
+    this.id = 'call',
+    this.extra = const [],
+  });
   final CallController call;
   final VoidCallback onEnd;
+  final String id;
 
-  Msg? _line(CallView v) {
-    if (v.muted) return WellnessVoice.muted;
-    return switch (v.state) {
-      'listening' when v.quiet => WellnessVoice.recording,
-      'listening' => v.heard.isEmpty ? WellnessVoice.listening : WellnessVoice.hearing,
-      'thinking' => v.busy.isEmpty ? WellnessVoice.thinking : miraBusyLabel(v.busy),
-      'speaking' => WellnessVoice.speaking,
-      'quiet' => v.quiet ? WellnessVoice.pttHint : WellnessVoice.talk,
-      _ => null,
-    };
+  /// More controls, after the mode.
+  final List<Widget> extra;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final v = call.view;
+    return Wrap(
+      spacing: WellnessSpace.sm,
+      runSpacing: WellnessSpace.sm,
+      crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        IconButton.filledTonal(
+          key: ValueKey('$id-mute'),
+          tooltip: context.t(v.muted ? WellnessVoice.unmute : WellnessVoice.mute),
+          isSelected: v.muted,
+          onPressed: () {
+            Feel.selection();
+            call.toggleMute();
+          },
+          icon: Icon(v.muted ? LucideIcons.micOff : LucideIcons.mic),
+        ),
+        OutlinedButton(
+          key: ValueKey('$id-mode'),
+          onPressed: () {
+            Feel.selection();
+            call.toggleQuiet();
+          },
+          child: Text(context.t(v.quiet ? WellnessVoice.ptt : WellnessVoice.openMic)),
+        ),
+        ...extra,
+        // The label in text colour (clay on claySoft is under 4.5:1 in the
+        // light theme); the icon keeps clay, which holds the 3:1 an icon needs.
+        FilledButton.icon(
+          key: ValueKey('$id-end'),
+          style: FilledButton.styleFrom(backgroundColor: t.claySoft, foregroundColor: t.text),
+          onPressed: () {
+            Feel.commit();
+            onEnd();
+          },
+          icon: Icon(LucideIcons.phoneOff, size: 18, color: t.clay),
+          label: Text(context.t(WellnessVoice.callEnd)),
+        ),
+      ],
+    );
   }
+}
+
+/// The call, in place of the composer while it lasts: her face, what is
+/// happening, what she heard, the member's controls and the 9-8-8 notice.
+/// Tapping it is the call's one gesture: talk, send, interrupt, or try
+/// again. [onVideo] shows the same call as the video call.
+class CallStrip extends StatelessWidget {
+  const CallStrip({super.key, required this.call, required this.onEnd, this.onVideo});
+  final CallController call;
+  final VoidCallback onEnd;
+  final VoidCallback? onVideo;
+
+  /// Her face beside the strip's title.
+  static const faceSize = Size(64, 72);
 
   @override
   Widget build(BuildContext context) {
@@ -433,7 +629,7 @@ class CallStrip extends StatelessWidget {
       builder: (context, _) {
         final v = call.view;
         final note = callNote(v.note);
-        final line = _line(v);
+        final line = callLine(call);
         return Padding(
           padding: const EdgeInsets.fromLTRB(
             WellnessSpace.lg,
@@ -456,36 +652,80 @@ class CallStrip extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Icon(
-                          v.state == 'speaking' ? LucideIcons.audioLines : LucideIcons.mic,
-                          size: 18,
-                          color: t.accentStrong,
+                        ClipRRect(
+                          borderRadius: BorderRadius.circular(WellnessRadii.control),
+                          child: SizedBox.fromSize(
+                            size: faceSize,
+                            child: CallFigure(
+                              key: const ValueKey('call-face'),
+                              call: call,
+                              view: MiraView.close,
+                            ),
+                          ),
                         ),
-                        const SizedBox(width: WellnessSpace.sm),
+                        const SizedBox(width: WellnessSpace.md),
                         Expanded(
-                          child: Text(
-                            context.t(WellnessVoice.callTitle),
-                            style: Theme.of(context).textTheme.titleMedium,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              Row(
+                                children: [
+                                  Icon(
+                                    call.speaking
+                                        ? (call.speaker.silent
+                                              ? LucideIcons.captions
+                                              : LucideIcons.audioLines)
+                                        : LucideIcons.mic,
+                                    size: 18,
+                                    color: t.accentStrong,
+                                  ),
+                                  const SizedBox(width: WellnessSpace.sm),
+                                  Expanded(
+                                    child: Text(
+                                      context.t(
+                                        call.speaker.silent
+                                            ? WellnessVoice.callCaptions
+                                            : WellnessVoice.callTitle,
+                                      ),
+                                      style: Theme.of(context).textTheme.titleMedium,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                              const SizedBox(height: WellnessSpace.xs),
+                              Semantics(
+                                liveRegion: true,
+                                child: Text(
+                                  context.t(
+                                    note ??
+                                        line ??
+                                        (call.speaker.silent
+                                            ? WellnessVoice.callCaptions
+                                            : WellnessVoice.callTitle),
+                                  ),
+                                  key: const ValueKey('call-line'),
+                                  style: TextStyle(
+                                    color: note == null ? t.text2 : t.clay,
+                                    height: 1.45,
+                                  ),
+                                ),
+                              ),
+                              if (note != null)
+                                Text(
+                                  context.t(WellnessVoice.retry),
+                                  style: TextStyle(
+                                    color: t.text3,
+                                    fontSize: WellnessTypeScale.label,
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                       ],
                     ),
-                    const SizedBox(height: WellnessSpace.sm),
-                    Semantics(
-                      liveRegion: true,
-                      child: Text(
-                        context.t(note ?? line ?? WellnessVoice.callTitle),
-                        key: const ValueKey('call-line'),
-                        style: TextStyle(color: note == null ? t.text2 : t.clay, height: 1.45),
-                      ),
-                    ),
-                    if (note != null)
-                      Text(
-                        context.t(WellnessVoice.retry),
-                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                      ),
-                    if (v.heard.isNotEmpty && v.state != 'speaking') ...[
+                    if (v.heard.isNotEmpty && !call.speaking) ...[
                       const SizedBox(height: WellnessSpace.sm),
                       Text(
                         v.heard,
@@ -494,45 +734,28 @@ class CallStrip extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: WellnessSpace.md),
-                    Wrap(
-                      spacing: WellnessSpace.sm,
-                      runSpacing: WellnessSpace.sm,
-                      crossAxisAlignment: WrapCrossAlignment.center,
-                      children: [
-                        IconButton.filledTonal(
-                          key: const ValueKey('call-mute'),
-                          tooltip: context.t(v.muted ? WellnessVoice.unmute : WellnessVoice.mute),
-                          isSelected: v.muted,
-                          onPressed: () {
-                            Feel.selection();
-                            call.toggleMute();
-                          },
-                          icon: Icon(v.muted ? LucideIcons.micOff : LucideIcons.mic),
-                        ),
-                        OutlinedButton(
-                          key: const ValueKey('call-mode'),
-                          onPressed: () {
-                            Feel.selection();
-                            call.toggleQuiet();
-                          },
-                          child: Text(
-                            context.t(v.quiet ? WellnessVoice.ptt : WellnessVoice.openMic),
+                    CallControls(
+                      call: call,
+                      onEnd: onEnd,
+                      extra: [
+                        if (onVideo case final open?)
+                          IconButton(
+                            key: const ValueKey('call-video'),
+                            tooltip: context.t(WellnessVoice.videoShow),
+                            onPressed: () {
+                              Feel.selection();
+                              open();
+                            },
+                            icon: const Icon(LucideIcons.video),
                           ),
-                        ),
-                        FilledButton.icon(
-                          key: const ValueKey('call-end'),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: t.claySoft,
-                            foregroundColor: t.clay,
-                          ),
-                          onPressed: () {
-                            Feel.commit();
-                            onEnd();
-                          },
-                          icon: const Icon(LucideIcons.phoneOff, size: 18),
-                          label: Text(context.t(WellnessVoice.callEnd)),
-                        ),
                       ],
+                    ),
+                    const SizedBox(height: WellnessSpace.sm),
+                    // The notice stays wherever she appears.
+                    Text(
+                      context.t(WellnessCommon.miraDisclaimer),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                     ),
                   ],
                 ),

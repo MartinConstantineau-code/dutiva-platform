@@ -1955,7 +1955,7 @@ mod tests {
         let mut text = String::new();
         let done = phone
             .mira_send(&thread, "  Rough morning.  ", "en", &mut |e| {
-                if let crate::mira::MiraEvent::Delta { text: t } = e {
+                if let crate::mira::MiraEvent::Delta { text: t, .. } = e {
                     text.push_str(&t);
                 }
                 true

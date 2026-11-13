@@ -1,0 +1,11 @@
+{
+  "note": "Conformance fixture for an exact line of more than one sentence (ADR-0004, decision 5). The call says 'Hello there. Take your time.' as one line; the server sends it as the two parts of speech_stream.ndjson, one per sentence as voice::next_sentence finds them, each track's caption indices within its own sentence. sentence_starts: where each sentence starts in the line, in UTF-16 units (lipsync::sentence_starts). words: each part's words once placed on the line (LipsyncLine::add_part with the part's index). reveals: the caption units revealed, in order, as the line is heard through.",
+  "caption": "Hello there. Take your time.",
+  "stream": "speech_stream.ndjson",
+  "sentence_starts": [0, 13],
+  "words": [
+    [[0, 5], [6, 12]],
+    [[13, 17], [18, 22], [23, 28]]
+  ],
+  "reveals": [5, 12, 17, 22, 28]
+}

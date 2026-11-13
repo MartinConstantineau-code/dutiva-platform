@@ -72,6 +72,8 @@ const _screens = {
     'failures': 'Error messages',
     'live': 'Community',
     'voice': 'Mira: voice',
+    'video_call_screen': 'Mira: video call',
+    'mira_figure': 'Mira: video call (her figure)',
   },
   'invest': {
     'ledger_screen': 'Portfolio',

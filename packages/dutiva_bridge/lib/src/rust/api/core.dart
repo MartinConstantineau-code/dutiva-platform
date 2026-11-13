@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -36,9 +36,38 @@ String? voiceListenRoute({
   consent: consent,
 );
 
-/// Where to speak: a `device` voice, else the `server`, or none.
-String? voiceSpeakRoute({required bool deviceVoice, required bool server}) =>
-    RustLib.instance.api.crateApiCoreVoiceSpeakRoute(deviceVoice: deviceVoice, server: server);
+/// The call's speaking plan (ADR-0004): one voice per call, the same voice
+/// on the device before the server, captions always.
+SpeakPlan voiceSpeakPlan({required SpeakFacts facts}) =>
+    RustLib.instance.api.crateApiCoreVoiceSpeakPlan(facts: facts);
+
+/// Where one line of the call is spoken: `pack_keys` are the recorded
+/// pack's line keys; a safety reply is never in a generated voice.
+SpeakSource voiceLineSource({
+  required SpeakPlan plan,
+  required String caption,
+  required List<String> packKeys,
+  required bool isSafety,
+}) => RustLib.instance.api.crateApiCoreVoiceLineSource(
+  plan: plan,
+  caption: caption,
+  packKeys: packKeys,
+  isSafety: isSafety,
+);
+
+/// Whether two sources speak the same voice (`june@1` and `june@1`).
+bool voicesMatch({required String a, required String b}) =>
+    RustLib.instance.api.crateApiCoreVoicesMatch(a: a, b: b);
+
+/// What stops a recorded pack's recipe (JSON, `None` when it has none)
+/// from standing for `voice`, in words; empty when it passes.
+List<String> voiceRecipeProblems({String? recipe, required String voice}) =>
+    RustLib.instance.api.crateApiCoreVoiceRecipeProblems(recipe: recipe, voice: voice);
+
+/// The voice a recorded pack may report: `voice` when its recipe passes,
+/// else empty (a pack with no approved recipe never plays).
+String voicePackVoice({required String voice, String? recipe}) =>
+    RustLib.instance.api.crateApiCoreVoicePackVoice(voice: voice, recipe: recipe);
 
 /// A reply as it is said aloud: the words, never the markdown.
 String voiceSpokenText({required String markdown}) =>
@@ -64,6 +93,16 @@ LinkCandidate? guideSuggestLink({
   exerciseSlugs: exerciseSlugs,
   exerciseTitles: exerciseTitles,
 );
+
+/// A line's key in a recorded pack: its words, whatever its spacing (how
+/// the core matches a caption to a pack line).
+String lipsyncLineKey({required String text}) =>
+    RustLib.instance.api.crateApiCoreLipsyncLineKey(text: text);
+
+/// What a voice is given for `caption` in `lang` (written forms such as
+/// `9-8-8` said in words); the caption keeps the written form.
+String lipsyncSpokenForm({required String caption, required String lang}) =>
+    RustLib.instance.api.crateApiCoreLipsyncSpokenForm(caption: caption, lang: lang);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -544,6 +583,104 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 }
 
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LipsyncLine>>
+abstract class LipsyncLine implements RustOpaqueInterface {
+  /// A speech part of an exact line (`track` as JSON, from `SpeechPart`),
+  /// heard from `at` on the heard clock (its scheduled start plus the
+  /// part's `skew`); `index` is the part's: the sentence of the line it
+  /// says, whose start its caption indices are moved to. Ignored on a
+  /// device or silent line.
+  ///
+  /// # Errors
+  /// `InvalidMessage` when `track` is not a speech track.
+  void addPart({required String track, required double at, required int index});
+
+  /// A sentence for the device voice in `lang`, whose pace so far is
+  /// `pace` (1 for a voice not heard yet).
+  static LipsyncLine device({
+    required String caption,
+    required String lang,
+    required double pace,
+  }) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineDevice(caption: caption, lang: lang, pace: pace);
+
+  /// A sentence spoken by an exact source in `lang`: its lips come from
+  /// the parts' tracks, on the heard clock (the player's position, s).
+  static LipsyncLine exact({required String caption, required String lang}) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineExact(caption: caption, lang: lang);
+
+  /// The frame to draw at `wall`.
+  LipsyncFrame frame({required double wall});
+
+  /// The frame to draw when the player has been heard to `heard` (s).
+  LipsyncFrame frameHeard({required double heard});
+
+  /// The device voice's pace after the line, for the next one.
+  double learnedPace();
+
+  /// The voice ended, finished or not.
+  void onVoiceEnd({required double wall, required bool finished});
+
+  /// The voice started (`wall`: the app's monotonic seconds).
+  void onVoiceStart({required double wall});
+
+  /// The voice reached `spoken_index` (UTF-16 units of the spoken form).
+  void onWord({required int spokenIndex, required double wall});
+
+  /// No more parts will come to this exact line.
+  void setComplete();
+
+  /// A sentence shown silently, at reading pace from the first frame.
+  static LipsyncLine silent({required String caption, required String lang}) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineSilent(caption: caption, lang: lang);
+
+  /// What the voice must be given.
+  String spokenForm();
+
+  /// Cut the line short: the next frame reports its end, not ok.
+  void stop();
+}
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<SpeechStream>>
+abstract class SpeechStream implements RustOpaqueInterface {
+  /// No more input will come.
+  void finish();
+
+  /// Every part has been taken and no more will come.
+  bool isOver();
+
+  /// A stream of parts in `voice` (the call's voice, or the pack's for a
+  /// recorded line).
+  factory SpeechStream({required String voice}) =>
+      RustLib.instance.api.crateApiCoreSpeechStreamNew(voice: voice);
+
+  /// The next part when one is ready; none while waiting, and once over.
+  /// Not a sync call: a part's skew is measured on its audio and its PCM
+  /// copied off the UI isolate.
+  ///
+  /// # Errors
+  /// `InvalidSpeech` (its code says how), or `Server` when the server
+  /// stopped with an error.
+  Future<SpeechPart?> nextPart();
+
+  /// Bytes of the server's answer, as they arrive.
+  Future<void> pushBytes({required List<int> chunk});
+
+  /// One whole line of the server's answer.
+  Future<void> pushLine({required String line});
+
+  /// A part made on the device: its track (JSON) and a WAV file.
+  Future<void> pushWav({
+    required int index,
+    required String voice,
+    required String track,
+    required List<int> wav,
+  });
+
+  /// The voice every part must be in.
+  String voice();
+}
+
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<VoiceCall>>
 abstract class VoiceCall implements RustOpaqueInterface {
   /// The ear session ended.
@@ -554,6 +691,10 @@ abstract class VoiceCall implements RustOpaqueInterface {
 
   /// The member ended the call.
   List<CallAction> end();
+
+  /// The member started the call, and she greets them first with `text`;
+  /// the mic opens once her greeting is said.
+  List<CallAction> greet({required String text});
 
   /// The ear heard words: a phrase forming, or a finished one.
   List<CallAction> heard({required int session, required String text, required bool isFinal});
@@ -567,8 +708,9 @@ abstract class VoiceCall implements RustOpaqueInterface {
   /// The reply deadline ran out.
   List<CallAction> replyDeadline({required int turn});
 
-  /// More of her reply arrived.
-  List<CallAction> replyDelta({required int turn, required String text});
+  /// More of her reply arrived; `safety` as the event's (`MiraEvent`):
+  /// the server marked it part of a safety reply.
+  List<CallAction> replyDelta({required int turn, required String text, required bool safety});
 
   /// Her reply is complete, or failed.
   List<CallAction> replyDone({required int turn, required bool ok});
@@ -685,13 +827,15 @@ class BlockedMember {
 /// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
 /// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
 /// `arm_reply_deadline` (`id`, `ms`), `stop_reply` (`id`), `speak` (`id`,
-/// `text`), `stop_speaking`, `keep_awake` (`on`).
+/// `text`, and `safety`: a sentence of a safety reply, to ask
+/// `voice_line_source` about as one), `stop_speaking`, `keep_awake` (`on`).
 class CallAction {
   final String action;
   final int id;
   final String text;
   final int ms;
   final bool on_;
+  final bool safety;
 
   const CallAction({
     required this.action,
@@ -699,10 +843,12 @@ class CallAction {
     required this.text,
     required this.ms,
     required this.on_,
+    required this.safety,
   });
 
   @override
-  int get hashCode => action.hashCode ^ id.hashCode ^ text.hashCode ^ ms.hashCode ^ on_.hashCode;
+  int get hashCode =>
+      action.hashCode ^ id.hashCode ^ text.hashCode ^ ms.hashCode ^ on_.hashCode ^ safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -713,12 +859,13 @@ class CallAction {
           id == other.id &&
           text == other.text &&
           ms == other.ms &&
-          on_ == other.on_;
+          on_ == other.on_ &&
+          safety == other.safety;
 }
 
 /// What the call strip shows.
 class CallView {
-  /// `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+  /// `greeting`, `listening`, `thinking`, `speaking`, `quiet` or `ended`.
   final String state;
 
   /// `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
@@ -1378,6 +1525,10 @@ enum FailureKind {
   /// A photo refused before it leaves the device; `code` is `type` or `size`.
   invalidPhoto,
 
+  /// Speech from an exact source refused; `code` says how (`wav`,
+  /// `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
+  invalidSpeech,
+
   /// The database key did not open the file.
   storeLocked,
 
@@ -2014,6 +2165,112 @@ class LinkCandidate {
           label == other.label;
 }
 
+/// What Mira's figure reads each frame: her mouth (already blended and
+/// held to its top speed; 0 when idle) and how far the caption has got.
+class LipsyncFrame {
+  /// A line is in flight.
+  final bool active;
+
+  /// It is still being fetched.
+  final bool loading;
+
+  /// The mouth data is exact (never, for a device or silent line).
+  final bool exact;
+
+  /// Jaw and lips opening, 0 to 1.
+  final double open;
+
+  /// Lips spread (+) or rounded (-), -1 to 1.
+  final double wide;
+
+  /// Teeth on the lower lip, 0 to 1.
+  final double tuck;
+
+  /// Tongue showing, 0 to 1.
+  final double tongue;
+
+  /// Emphasis, 0 to 1.
+  final double accent;
+
+  /// Loudness, 0 to 1.
+  final double level;
+
+  /// Caption UTF-16 units spoken so far; never goes back.
+  final int chars;
+
+  /// How far through the line, 0 to 1.
+  final double progress;
+
+  /// The line started since the previous frame.
+  final bool started;
+
+  /// Sentences inside the line that ended since the previous frame.
+  final int sentences;
+
+  /// The line ended since the previous frame.
+  final bool ended;
+
+  /// It ran its course (with `ended`).
+  final bool ok;
+
+  const LipsyncFrame({
+    required this.active,
+    required this.loading,
+    required this.exact,
+    required this.open,
+    required this.wide,
+    required this.tuck,
+    required this.tongue,
+    required this.accent,
+    required this.level,
+    required this.chars,
+    required this.progress,
+    required this.started,
+    required this.sentences,
+    required this.ended,
+    required this.ok,
+  });
+
+  @override
+  int get hashCode =>
+      active.hashCode ^
+      loading.hashCode ^
+      exact.hashCode ^
+      open.hashCode ^
+      wide.hashCode ^
+      tuck.hashCode ^
+      tongue.hashCode ^
+      accent.hashCode ^
+      level.hashCode ^
+      chars.hashCode ^
+      progress.hashCode ^
+      started.hashCode ^
+      sentences.hashCode ^
+      ended.hashCode ^
+      ok.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LipsyncFrame &&
+          runtimeType == other.runtimeType &&
+          active == other.active &&
+          loading == other.loading &&
+          exact == other.exact &&
+          open == other.open &&
+          wide == other.wide &&
+          tuck == other.tuck &&
+          tongue == other.tongue &&
+          accent == other.accent &&
+          level == other.level &&
+          chars == other.chars &&
+          progress == other.progress &&
+          started == other.started &&
+          sentences == other.sentences &&
+          ended == other.ended &&
+          ok == other.ok;
+}
+
 /// What a live watch reports.
 enum LiveEvent { live, changed, ended }
 
@@ -2100,17 +2357,27 @@ class MiraEvent {
   final List<String> tools;
   final List<MiraProposal> proposals;
 
+  /// A `delta` or `replace` the server marked part of a safety reply
+  /// (ADR-0004, decision 4): pass it to the call's `reply_delta`.
+  final bool safety;
+
   const MiraEvent({
     required this.kind,
     required this.text,
     this.messageId,
     required this.tools,
     required this.proposals,
+    required this.safety,
   });
 
   @override
   int get hashCode =>
-      kind.hashCode ^ text.hashCode ^ messageId.hashCode ^ tools.hashCode ^ proposals.hashCode;
+      kind.hashCode ^
+      text.hashCode ^
+      messageId.hashCode ^
+      tools.hashCode ^
+      proposals.hashCode ^
+      safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2121,7 +2388,8 @@ class MiraEvent {
           text == other.text &&
           messageId == other.messageId &&
           tools == other.tools &&
-          proposals == other.proposals;
+          proposals == other.proposals &&
+          safety == other.safety;
 }
 
 /// What kind of [`MiraEvent`]: a plain enum, so every language gets one.
@@ -3051,6 +3319,162 @@ class ReviewTopic {
           flags == other.flags &&
           reviewNote == other.reviewNote &&
           sources == other.sources;
+}
+
+/// What the app reports when a call starts, for the call's language
+/// (a voice is an id such as `june@1`; empty means none).
+class SpeakFacts {
+  /// The voice of the app's recorded pack in the language.
+  final String packVoice;
+
+  /// The voice `portal-voice` speaks the language in, when it can now.
+  final String serverVoice;
+
+  /// The device has a platform voice that needs no network.
+  final bool platformVoice;
+
+  /// Reserved: the voice a device engine runs.
+  final String localVoice;
+
+  /// Reserved: the core's device check passed.
+  final bool localOk;
+
+  const SpeakFacts({
+    required this.packVoice,
+    required this.serverVoice,
+    required this.platformVoice,
+    required this.localVoice,
+    required this.localOk,
+  });
+
+  @override
+  int get hashCode =>
+      packVoice.hashCode ^
+      serverVoice.hashCode ^
+      platformVoice.hashCode ^
+      localVoice.hashCode ^
+      localOk.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SpeakFacts &&
+          runtimeType == other.runtimeType &&
+          packVoice == other.packVoice &&
+          serverVoice == other.serverVoice &&
+          platformVoice == other.platformVoice &&
+          localVoice == other.localVoice &&
+          localOk == other.localOk;
+}
+
+/// A call's speaking plan: its one voice, and the sources for ordinary
+/// lines and for safety replies, in order.
+class SpeakPlan {
+  /// The call's voice; empty for the platform voice or captions.
+  final String voice;
+
+  /// The recorded pack's voice; empty without a pack.
+  final String packVoice;
+
+  /// An ordinary line's sources, ending with `Captions`.
+  final List<SpeakSource> sources;
+
+  /// A safety reply's sources, ending with `Captions`.
+  final List<SpeakSource> safety;
+
+  const SpeakPlan({
+    required this.voice,
+    required this.packVoice,
+    required this.sources,
+    required this.safety,
+  });
+
+  @override
+  int get hashCode => voice.hashCode ^ packVoice.hashCode ^ sources.hashCode ^ safety.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SpeakPlan &&
+          runtimeType == other.runtimeType &&
+          voice == other.voice &&
+          packVoice == other.packVoice &&
+          sources == other.sources &&
+          safety == other.safety;
+}
+
+/// Where a line's sound comes from (ADR-0004), by stable names, in the
+/// speaking order. `Local` is reserved: the core never chooses it yet.
+enum SpeakSource {
+  /// A line in the app's recorded pack, in the call's voice.
+  recorded,
+
+  /// The call's voice on this device (reserved).
+  local,
+
+  /// The call's voice from `portal-voice`.
+  server,
+
+  /// The platform's own voice that needs no network.
+  platform,
+
+  /// The captions alone.
+  captions,
+}
+
+/// One sentence of speech from an exact source (a recorded line, June on
+/// the server, later June on the device): its track (version 1, as JSON,
+/// for `LipsyncLine.add_part`), its 16-bit little-endian mono PCM and
+/// sample rate, and the voice that made it.
+class SpeechPart {
+  /// Its sentence's place in what was sent to be spoken, from 0.
+  final int index;
+
+  /// The voice that spoke it.
+  final String voice;
+
+  /// Its speech track, as JSON.
+  final String track;
+
+  /// Its audio: 16-bit little-endian mono PCM.
+  final Uint8List pcm;
+
+  /// Samples per second.
+  final int sampleRate;
+
+  /// The decoder's padding in front of the speech (s): add the part to
+  /// its line at its scheduled start plus this.
+  final double skew;
+
+  const SpeechPart({
+    required this.index,
+    required this.voice,
+    required this.track,
+    required this.pcm,
+    required this.sampleRate,
+    required this.skew,
+  });
+
+  @override
+  int get hashCode =>
+      index.hashCode ^
+      voice.hashCode ^
+      track.hashCode ^
+      pcm.hashCode ^
+      sampleRate.hashCode ^
+      skew.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is SpeechPart &&
+          runtimeType == other.runtimeType &&
+          index == other.index &&
+          voice == other.voice &&
+          track == other.track &&
+          pcm == other.pcm &&
+          sampleRate == other.sampleRate &&
+          skew == other.skew;
 }
 
 /// What a sync did.

@@ -1,0 +1,522 @@
+// MiraSpeaker on its own: what each figure's tap reads from the line being
+// said (the widget tests draw still figures, which never sample a voice),
+// and the signals it carries between the voice and the core's lines.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_mira/dutiva_mira.dart';
+import 'package:dutiva_voice/dutiva_voice.dart' show Voice;
+import 'package:dutiva_wellness/mira_speaker.dart';
+import 'package:dutiva_wellness/voice_pack.dart';
+import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_core.dart';
+import 'fake_speech.dart';
+
+Future<void> _turn() => Future<void>.delayed(Duration.zero);
+
+void main() {
+  late FakeCore core;
+  late FakeVoice voice;
+  var wall = 0.0;
+  double clock() => wall += .016;
+
+  setUp(() {
+    core = FakeCore();
+    voice = FakeVoice()..hold = true;
+    wall = 0;
+  });
+
+  test(
+    'each figure reads her mouth from the line, and each hears its start and end once',
+    () async {
+      final speaker = MiraSpeaker(core, lang: 'en', voice: voice, clock: clock);
+      addTearDown(speaker.dispose);
+      final a = speaker.tap(), b = speaker.tap();
+      var started = 0;
+      final ends = <bool>[];
+      speaker.say('Noted. Walks help you.', onStart: () => started++, onEnd: ends.add);
+
+      // Asked for, not yet heard: her mouth waits, closed.
+      var f = a.sample();
+      expect((f.active, f.loading, f.started, f.open), (true, true, false, 0));
+      expect(speaker.caption, isEmpty);
+
+      await _turn(); // the voice starts
+      expect(started, 1);
+      expect(core.lines.single.events, ['start']);
+      expect(speaker.caption, 'Noted. Walks help you.');
+      f = a.sample();
+      expect((f.active, f.loading, f.started), (true, false, true));
+      expect(f.open, greaterThan(0));
+      // Every figure hears the start, each once.
+      expect(b.sample().started, isTrue);
+      expect(a.sample().started, isFalse);
+
+      voice.word(voice.saying!.indexOf('Walks'));
+      expect(core.lines.single.events.last, 'word ${'Noted. '.length}');
+      a.sample();
+      expect(speaker.chars, 'Noted. Walks'.length);
+
+      voice.finish();
+      expect(ends, [true]);
+      expect(speaker.speaking, isFalse);
+      expect(speaker.chars, speaker.caption.length);
+      f = b.sample();
+      expect((f.ended, f.ok, f.active, f.open), (true, true, false, 0));
+      expect(b.sample().ended, isFalse);
+      // Her mouth was read from the line itself, frame by frame.
+      expect(core.lines.single.frames, greaterThan(3));
+    },
+  );
+
+  test('a stopped line ends unfinished, once, and her mouth closes', () async {
+    final speaker = MiraSpeaker(core, lang: 'fr', voice: voice, clock: clock);
+    addTearDown(speaker.dispose);
+    final tap = speaker.tap();
+    final ends = <bool>[];
+    speaker.say('Bonjour.', onEnd: ends.add);
+    speaker.say('Encore.', onEnd: ends.add);
+    await _turn();
+    expect(tap.sample().started, isTrue);
+    speaker.stop();
+    expect(ends, [false, false]);
+    expect(voice.stops, 1);
+    expect(core.lines.map((l) => l.events.last), ['stop', 'stop']);
+    final f = tap.sample();
+    expect((f.ended, f.ok, f.active, f.open), (true, false, false, 0));
+    // The voice's own late end changes nothing.
+    voice.finish();
+    expect(ends, [false, false]);
+  });
+
+  test('the pace one line teaches is the next line’s, per speaker’s pace', () async {
+    final pace = VoicePace();
+    final speaker = MiraSpeaker(core, lang: 'en', voice: voice, pace: pace, clock: clock);
+    addTearDown(speaker.dispose);
+    speaker.say('One.', onEnd: (_) {});
+    await _turn();
+    voice.finish();
+    speaker.say('Two.', onEnd: (_) {});
+    expect(core.lines.map((l) => l.pace), [1.0, 1.25]);
+    expect(pace.k, 1.25);
+  });
+
+  test('with no voice, a line runs silently from its first frame to its end', () async {
+    final speaker = MiraSpeaker(core, lang: 'en', clock: clock);
+    addTearDown(speaker.dispose);
+    expect(speaker.silent, isTrue);
+    final tap = speaker.tap();
+    var started = 0;
+    final ends = <bool>[];
+    speaker.say('Take your time.', onStart: () => started++, onEnd: ends.add);
+    expect(core.lines.single.silent, isTrue);
+    expect(started, 1);
+    var f = tap.sample();
+    expect(f.started, isTrue);
+    for (var i = 0; i < 10 && ends.isEmpty; i++) {
+      f = tap.sample();
+    }
+    expect(ends, [true]);
+    expect(started, 1);
+    expect(speaker.caption, 'Take your time.');
+    expect(speaker.chars, speaker.caption.length);
+    expect(tap.sample().active, isFalse);
+  });
+
+  test('her lips may stop first; the line ends with the voice, which stop silences', () async {
+    final speaker = MiraSpeaker(core, lang: 'en', voice: voice, clock: clock);
+    addTearDown(speaker.dispose);
+    final tap = speaker.tap();
+    final ends = <bool>[];
+    speaker.say('I hear you.', onEnd: ends.add);
+    await _turn();
+    tap.sample();
+    // The core gives up on the voice: her lips stop, the caption shows the
+    // whole line, but the line waits for the voice.
+    core.lines.single.giveUp();
+    expect(tap.sample().ended, isTrue);
+    expect(speaker.chars, speaker.caption.length);
+    expect(ends, isEmpty);
+    expect(speaker.speaking, isTrue);
+    voice.finish();
+    expect(ends, [true]);
+    expect(speaker.speaking, isFalse);
+
+    // Stopped once the lips are over, the voice is stopped too.
+    speaker.say('Take your time.', onEnd: ends.add);
+    await _turn();
+    core.lines.last.giveUp();
+    tap.sample();
+    speaker.stop();
+    expect(ends, [true, false]);
+    expect(voice.stops, 1);
+    expect(voice.saying, isNull);
+    // With nothing handed to the voice, stop leaves it alone.
+    speaker.stop();
+    expect(voice.stops, 1);
+  });
+
+  testWidgets('a voice that never ends after her lips is stopped after the grace', (
+    WidgetTester tester,
+  ) async {
+    final speaker = MiraSpeaker(core, lang: 'en', voice: voice, clock: clock);
+    final ends = <bool>[];
+    speaker.say('I hear you.', onEnd: ends.add);
+    await tester.pump();
+    core.lines.single.giveUp();
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(ends, isEmpty);
+    await tester.pump(voiceGrace);
+    expect(ends, [false]);
+    expect(voice.stops, 1);
+    speaker.dispose();
+  });
+
+  test('disposed while her voice still sounds, the voice is stopped', () async {
+    final speaker = MiraSpeaker(core, lang: 'en', voice: voice, clock: clock);
+    speaker.say('Noted.', onEnd: (_) {});
+    await _turn();
+    speaker.dispose();
+    expect(voice.stops, 1);
+  });
+
+  test('a figure that stops listening hears nothing more', () async {
+    final speaker = MiraSpeaker(core, lang: 'en', voice: voice, clock: clock);
+    addTearDown(speaker.dispose);
+    final tap = speaker.tap();
+    speaker.untap(tap);
+    speaker.say('Noted.', onEnd: (_) {});
+    await _turn();
+    // Its own sample still reads the mouth, but no event reached it.
+    final VoiceFrame f = tap.sample();
+    expect(f.started, isFalse);
+  });
+
+  group('exact speech (ADR-0004)', () {
+    const safety = 'If you are thinking of hurting yourself, call or text 9-8-8.';
+    late FakePlayer player;
+
+    setUp(() => player = FakePlayer()..hold = true);
+
+    /// The core's plan for these facts.
+    SpeakPlan plan({String pack = '', String server = '', bool platform = false}) =>
+        core.voiceSpeakPlan(
+          SpeakFacts(
+            packVoice: pack,
+            serverVoice: server,
+            platformVoice: platform,
+            localVoice: '',
+            localOk: false,
+          ),
+        );
+
+    MiraSpeaker june({VoicePack? pack, Voice? withVoice}) {
+      final p = pack ?? fakePack(lines: [('Hello there.', 'en', false), (safety, 'en', true)]);
+      final s = MiraSpeaker(
+        core,
+        lang: 'en',
+        plan: plan(pack: p.voice, server: 'june@1', platform: withVoice != null),
+        voice: withVoice,
+        player: player,
+        pack: p,
+        clock: clock,
+      );
+      addTearDown(s.dispose);
+      return s;
+    }
+
+    test('a recorded line plays its PCM, her lips on the player’s heard time', () async {
+      final speaker = june();
+      expect(speaker.silent, isFalse);
+      final tap = speaker.tap();
+      final ends = <bool>[];
+      var started = 0;
+      speaker.say('Hello  there.', onStart: () => started++, onEnd: ends.add);
+      expect(speaker.sources, [SpeakSource.recorded]);
+      await _turn();
+      await _turn();
+      expect(core.recordedSaid, ['Hello there.']);
+      expect(core.serverSaid, isEmpty);
+      final out = player.lines.single;
+      expect(out.parts, [(32000, 16000)]);
+      expect(out.completed, isTrue);
+      // Asked for, not yet heard: loading, and nothing on her lips yet.
+      expect(tap.sample().loading, isTrue);
+      expect(core.lines.single.parts, isEmpty);
+      expect(started, 0);
+
+      out.heardTo(.5);
+      expect(started, 1);
+      expect(core.lines.single.events, ['part 0.0', 'complete']);
+      var f = tap.sample();
+      expect((f.started, f.exact, f.loading), (true, true, false));
+      expect(speaker.caption, 'Hello  there.');
+      expect(speaker.chars, greaterThan(0));
+      expect(speaker.chars, lessThan('Hello  there.'.length));
+
+      out.finish();
+      expect(ends, [true]);
+      expect(speaker.chars, speaker.caption.length);
+      f = tap.sample();
+      expect((f.ended, f.ok), (true, true));
+    });
+
+    test('June on the server: her parts go to the player as they come', () async {
+      final parts = FakeParts();
+      core.serverAnswer = (text, voice) => parts;
+      final speaker = june();
+      final ends = <bool>[];
+      speaker.say('Walks help you.', onEnd: ends.add);
+      expect(speaker.sources, [SpeakSource.server]);
+      await _turn();
+      expect(core.serverSaid, ['Walks help you.']);
+      final out = player.lines.single;
+      expect(out.parts, isEmpty);
+      parts
+        ..push(fakePart('Walks help you.', ms: 500))
+        ..push(fakePart('Walks help you.', ms: 250));
+      // The stream is pulled on the speaker's tick.
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(out.parts, hasLength(2));
+      expect(out.completed, isFalse);
+      out.heardTo(.1);
+      parts.end();
+      await Future<void>.delayed(const Duration(milliseconds: 60));
+      expect(out.completed, isTrue);
+      // Each part starts where the one before it ends.
+      expect(core.lines.single.events, ['part 0.0', 'part 0.5', 'complete']);
+      out.finish();
+      expect(ends, [true]);
+    });
+
+    testWidgets('a line with no sound before the deadline finishes in captions', (tester) async {
+      player.mute = true;
+      final speaker = june();
+      final ends = <bool>[];
+      var started = 0;
+      speaker.say('Hello there.', onStart: () => started++, onEnd: ends.add);
+      await tester.pump();
+      await tester.pump(soundDeadline - const Duration(milliseconds: 100));
+      expect(speaker.sources, [SpeakSource.recorded]);
+      expect(started, 0);
+      await tester.pump(const Duration(milliseconds: 200));
+      // Its sound is given up, never handed to another voice.
+      expect(speaker.sources, [SpeakSource.captions]);
+      expect(player.lines.single.cancelled, isTrue);
+      expect(core.lines.map((l) => (l.exact, l.silent)), [(true, false), (false, true)]);
+      for (var i = 0; i < 40 && ends.isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(started, 1);
+      // Its captions ran through, but its voice failed: it ends unfinished,
+      // so the call notes that her voice could not play.
+      expect(ends, [false]);
+      expect(speaker.caption, 'Hello there.');
+      expect(speaker.chars, speaker.caption.length);
+    });
+
+    testWidgets('a part late, or the server’s error, finishes the line in captions', (
+      tester,
+    ) async {
+      final voice = FakeVoice();
+      final parts = FakeParts();
+      core.serverAnswer = (text, voice) => parts;
+      final speaker = june(withVoice: voice);
+      // A June call: the platform voice is for a safety reply alone.
+      expect(speaker.plan.sources, [
+        SpeakSource.recorded,
+        SpeakSource.server,
+        SpeakSource.captions,
+      ]);
+      final ends = <bool>[];
+      speaker.say('Walks help you.', onEnd: ends.add);
+      await tester.pump();
+      parts.push(fakePart('Walks help you.', ms: 300));
+      await tester.pump(const Duration(milliseconds: 60));
+      final out = player.lines.single;
+      out.heardTo(.3); // all of it heard; the next part has not come
+      await tester.pump(const Duration(milliseconds: 60));
+      await tester.pump(partGrace - const Duration(milliseconds: 200));
+      expect(speaker.sources, [SpeakSource.server]);
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(speaker.sources, [SpeakSource.captions]);
+      expect(out.cancelled, isTrue);
+      for (var i = 0; i < 40 && ends.isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(ends, [false]);
+
+      // The server stops with an error: the same.
+      final bad = FakeParts()..fail(const Failure(kind: FailureKind.server, code: 'voice_timeout'));
+      core.serverAnswer = (text, voice) => bad;
+      speaker.say('Take your time.', onEnd: ends.add);
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 60));
+      expect(speaker.sources, [SpeakSource.captions, SpeakSource.captions]);
+      for (var i = 0; i < 40 && ends.length < 2; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(ends, [false, false]);
+      // Never in another voice.
+      expect(voice.said, isEmpty);
+    });
+
+    test('a safety reply is never sent to the server, whatever the call’s voice', () async {
+      // The pack is in another voice than the server's: its ordinary lines
+      // would not play, but its safety reply does.
+      final pack = fakePack(voice: 'june@2', lines: [(safety, 'en', true)]);
+      final speaker = june(pack: pack);
+      expect(speaker.plan.sources, [SpeakSource.server, SpeakSource.captions]);
+      speaker.say('Walks help you.', onEnd: (_) {});
+      speaker.say(
+        'If you are thinking of hurting yourself,  call or text 9-8-8.',
+        safety: true,
+        onEnd: (_) {},
+      );
+      expect(speaker.sources, [SpeakSource.server, SpeakSource.recorded]);
+      await _turn();
+      player.lines.first.finish();
+      await _turn();
+      await _turn();
+      expect(core.serverSaid, ['Walks help you.']);
+      expect(core.recordedSaid, [safety]);
+      expect(player.lines, hasLength(2));
+
+      // Unmarked, the same words are an ordinary line: June's. Only the
+      // server's mark makes a reply a safety reply.
+      speaker.say(safety, onEnd: (_) {});
+      expect(speaker.sources.last, SpeakSource.server);
+    });
+
+    test(
+      'a safety reply with no recording, in June’s call: the platform voice, never June',
+      () async {
+        final voice = FakeVoice();
+        final speaker = june(
+          pack: fakePack(lines: [('Hello there.', 'en', false)]),
+          withVoice: voice,
+        );
+        final ends = <bool>[];
+        // Two sentences of one safety reply, neither in the pack.
+        speaker.say('You matter.', safety: true, onEnd: ends.add);
+        speaker.say('Call or text 9-8-8 now.', safety: true, onEnd: ends.add);
+        expect(speaker.sources, [SpeakSource.platform, SpeakSource.platform]);
+        for (var i = 0; i < 6; i++) {
+          await _turn();
+        }
+        expect(core.serverSaid, isEmpty);
+        expect(core.recordedSaid, isEmpty);
+        expect(player.lines, isEmpty);
+        expect(voice.said, ['You matter.', 'Call or text 9 8 8 now.']);
+        expect(ends, [true, true]);
+
+        // With no platform voice either: captions, never June.
+        final quiet = june(pack: fakePack(lines: const []));
+        quiet.say('You matter.', safety: true, onEnd: (_) {});
+        expect(quiet.sources, [SpeakSource.captions]);
+        expect(core.serverSaid, isEmpty);
+      },
+    );
+
+    test('the pace is learned only when the platform voice spoke', () async {
+      final voice = FakeVoice();
+      final pace = VoicePace();
+      final speaker = MiraSpeaker(
+        core,
+        lang: 'en',
+        plan: plan(pack: 'june@1', platform: true),
+        voice: voice,
+        player: player..hold = false,
+        pack: fakePack(lines: [(safety, 'en', true)]),
+        pace: pace,
+        clock: clock,
+      );
+      addTearDown(speaker.dispose);
+      speaker.say('One.', onEnd: (_) {});
+      await _turn();
+      expect(pace.k, 1.25);
+      // A recorded line (exact) teaches nothing, and leaves the pace alone.
+      speaker.say(safety, safety: true, onEnd: (_) {});
+      for (var i = 0; i < 4; i++) {
+        await _turn();
+      }
+      expect(speaker.sources, [SpeakSource.platform, SpeakSource.recorded]);
+      expect(speaker.speaking, isFalse);
+      expect(pace.k, 1.25);
+      speaker.say('Two.', onEnd: (_) {});
+      expect(core.lines.last.pace, 1.25);
+      await _turn();
+      expect(pace.k, closeTo(1.5625, 1e-9));
+
+      // Captions teach nothing either.
+      final quiet = MiraSpeaker(core, lang: 'en', pace: pace, clock: clock);
+      addTearDown(quiet.dispose);
+      final ends = <bool>[];
+      quiet.say('Take your time.', onEnd: ends.add);
+      for (var i = 0; i < 10 && ends.isEmpty; i++) {
+        quiet.tap().sample();
+      }
+      expect(ends, [true]);
+      expect(pace.k, closeTo(1.5625, 1e-9));
+    });
+
+    testWidgets('an exact line that failed teaches no pace', (tester) async {
+      final pace = VoicePace()..k = 1.25;
+      player.mute = true;
+      final speaker = MiraSpeaker(
+        core,
+        lang: 'en',
+        plan: plan(pack: 'june@1', platform: true),
+        voice: FakeVoice(),
+        player: player,
+        pack: fakePack(lines: [(safety, 'en', true)]),
+        pace: pace,
+        clock: clock,
+      );
+      final ends = <bool>[];
+      speaker.say(safety, safety: true, onEnd: ends.add);
+      await tester.pump();
+      await tester.pump(soundDeadline);
+      for (var i = 0; i < 80 && ends.isEmpty; i++) {
+        await tester.pump(const Duration(milliseconds: 50));
+      }
+      expect(speaker.sources, [SpeakSource.captions]);
+      expect(ends, [false]);
+      expect(pace.k, 1.25);
+      speaker.dispose();
+    });
+
+    test('her recorded line plays after the platform voice’s, never over it', () async {
+      final voice = FakeVoice()..hold = true;
+      final speaker = MiraSpeaker(
+        core,
+        lang: 'en',
+        plan: plan(pack: 'june@1', platform: true),
+        voice: voice,
+        player: player,
+        pack: fakePack(lines: [(safety, 'en', true)]),
+        clock: clock,
+      );
+      addTearDown(speaker.dispose);
+      speaker.say('One.', onEnd: (_) {});
+      speaker.say(safety, safety: true, onEnd: (_) {});
+      speaker.say('Two.', onEnd: (_) {});
+      await _turn();
+      await _turn();
+      // The voice has only the line before the recording.
+      expect(voice.said, ['One.']);
+      expect(player.lines, isEmpty);
+      voice.finish();
+      await _turn();
+      await _turn();
+      expect(player.lines, hasLength(1));
+      expect(voice.said, ['One.']);
+      player.lines.single.finish();
+      await _turn();
+      expect(voice.said, ['One.', 'Two.']);
+      // Stopped, the voice falls silent.
+      speaker.stop();
+      expect(voice.stops, 1);
+    });
+  });
+}

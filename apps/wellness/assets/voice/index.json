@@ -1,0 +1,7 @@
+{
+  "v": 1,
+  "note": "Mira's recorded lines (ADR-0004): the greeting and her fixed safety replies, in English and French, in the voice named here, re-recorded from the Msg catalogue once the listening test approves June's voice. Each line: key (the caption it says, as the catalogue writes it), lang (en or fr), safety (true for a fixed safety reply), track (a version 1 speech track) and audio (a WAV of 16-bit PCM mono, 8 to 48 kHz, relative to this folder; a subfolder must also be listed under the app's pubspec assets). The recipe is the voice's (VoiceRecipe: clip_sha256, model, model_version, settings, seed, approval), null until one is approved. No line is recorded yet: with no lines the app reports no pack.",
+  "voice": "june@1",
+  "recipe": null,
+  "lines": []
+}

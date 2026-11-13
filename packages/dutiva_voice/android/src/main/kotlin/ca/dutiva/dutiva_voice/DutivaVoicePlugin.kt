@@ -5,6 +5,10 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.media.AudioFormat
+import android.media.AudioTimestamp
+import android.media.AudioTrack
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
@@ -21,6 +25,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
+import java.util.concurrent.LinkedBlockingQueue
 
 /**
  * Mira's ear and voice on Android (ADR-0003).
@@ -34,8 +39,21 @@ import io.flutter.plugin.common.PluginRegistry
  *   need the network are never chosen.
  *
  * Signals go back over the channel: `heard` (session, text, final),
- * `ended` (session), `failed` (session, failure), `spoke` (id, started),
- * `spoken` (id, finished).
+ * `ended` (session), `failed` (session, failure), `spoke` (id: the voice
+ * is heard), `word` (id, start), `spoken` (id, finished).
+ *
+ * - The player plays speech parts (16-bit mono PCM and its sample rate,
+ *   never a URL) through an `AudioTrack` in streaming mode: the parts of
+ *   a line one after another, lines in the order they were opened. It
+ *   reports how much of the playing line has been heard, `playing` (line,
+ *   ms), about every 20 ms, and `played` (line, finished) once. Nothing it
+ *   plays is written anywhere.
+ *
+ * `word` is the engine's `onRangeStart`: the voice is about to say the
+ * word that begins at `start`, a UTF-16 offset into the text given to
+ * `speak`. It exists from API 26, and some engines never send it, so a
+ * line can end with no `word` at all (the core then times the lips by
+ * pace alone).
  */
 class DutivaVoicePlugin :
     FlutterPlugin,
@@ -55,6 +73,8 @@ class DutivaVoicePlugin :
     private var ttsReady: Boolean? = null
     private val ttsWaiting = mutableListOf<(Boolean) -> Unit>()
 
+    private val player = PcmPlayer()
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
@@ -62,6 +82,7 @@ class DutivaVoicePlugin :
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         closeEar()
+        player.shutdown()
         tts?.shutdown()
         tts = null
         ttsReady = null
@@ -117,6 +138,28 @@ class DutivaVoicePlugin :
                 tts?.stop()
                 result.success(null)
             }
+            "playerOpen" -> {
+                player.open(call.argument<Int>("line") ?: 0)
+                result.success(null)
+            }
+            "playerAdd" -> {
+                val pcm = call.argument<ByteArray>("pcm")
+                val rate = call.argument<Int>("rate") ?: 0
+                if (pcm != null) player.add(call.argument<Int>("line") ?: 0, pcm, rate)
+                result.success(null)
+            }
+            "playerComplete" -> {
+                player.complete(call.argument<Int>("line") ?: 0)
+                result.success(null)
+            }
+            "playerCancel" -> {
+                player.cancel(call.argument<Int>("line") ?: 0)
+                result.success(null)
+            }
+            "playerStop" -> {
+                player.stopAll()
+                result.success(null)
+            }
             else -> result.notImplemented()
         }
     }
@@ -130,7 +173,9 @@ class DutivaVoicePlugin :
         val platform = SpeechRecognizer.isRecognitionAvailable(ctx)
         withTts { ready ->
             val voice = ready && localVoice(lang) != null
-            result.success(mapOf("onDevice" to onDevice, "platform" to platform, "voice" to voice))
+            result.success(
+                mapOf("onDevice" to onDevice, "platform" to platform, "voice" to voice, "player" to true),
+            )
         }
     }
 
@@ -206,7 +251,9 @@ class DutivaVoicePlugin :
     private inner class Listener(private val id: Int) : RecognitionListener {
         private var heardFinal = false
 
-        override fun onReadyForSpeech(params: Bundle?) {}
+        override fun onReadyForSpeech(params: Bundle?) {
+            if (id == session) send("ready", mapOf("session" to id))
+        }
         override fun onBeginningOfSpeech() {}
         override fun onRmsChanged(rmsdB: Float) {}
         override fun onBufferReceived(buffer: ByteArray?) {}
@@ -256,9 +303,18 @@ class DutivaVoicePlugin :
         if (tts != null) return
         tts = TextToSpeech(ctx) { status ->
             main.post {
-                ttsReady = status == TextToSpeech.SUCCESS
-                if (ttsReady == true) tts?.setOnUtteranceProgressListener(Progress())
-                ttsWaiting.toList().forEach { it(ttsReady == true) }
+                val ok = status == TextToSpeech.SUCCESS
+                if (ok) {
+                    ttsReady = true
+                    tts?.setOnUtteranceProgressListener(Progress())
+                } else {
+                    // A slow or failed first start (the engine's service can
+                    // time out) is not remembered: the next call tries again.
+                    tts?.shutdown()
+                    tts = null
+                    ttsReady = null
+                }
+                ttsWaiting.toList().forEach { it(ok) }
                 ttsWaiting.clear()
             }
         }
@@ -304,6 +360,17 @@ class DutivaVoicePlugin :
             utteranceId?.toIntOrNull()?.let { send("spoke", mapOf("id" to it)) }
         }
 
+        /**
+         * The word at [start] (UTF-16, in the text given to `speak`) is about
+         * to be heard. Called on API 26 and up only (never on 24 and 25), on
+         * the engine's thread; [send] posts it to the main thread, in the
+         * order the engine calls back. [end] and [frame] are not sent: the
+         * app times each word on arrival.
+         */
+        override fun onRangeStart(utteranceId: String?, start: Int, end: Int, frame: Int) {
+            utteranceId?.toIntOrNull()?.let { send("word", mapOf("id" to it, "start" to start)) }
+        }
+
         override fun onDone(utteranceId: String?) {
             utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to true)) }
         }
@@ -319,6 +386,319 @@ class DutivaVoicePlugin :
 
         override fun onError(utteranceId: String?, errorCode: Int) {
             utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+        }
+    }
+
+    // ── the player ─────────────────────────────────────────────────────
+
+    /** One part of a line: its samples, or the end of the line. */
+    private class Part(val pcm: ByteArray, val rate: Int)
+
+    /**
+     * One line: its parts, queued as they come, and how far it has been heard.
+     * [track], [rate], [written] and [doneMs] change together, under the line's
+     * own lock, so a report never mixes an old track's frames with a new one's.
+     */
+    private class Line(val id: Int) {
+        val parts = LinkedBlockingQueue<Part>()
+
+        @Volatile var cancelled = false
+
+        /** The track sounding now, its rate, and the frames written to it. */
+        @Volatile var track: AudioTrack? = null
+        @Volatile var rate = 0
+        @Volatile var written = 0L
+
+        /** Milliseconds of this line on tracks already played out (a part at another rate). */
+        @Volatile var doneMs = 0.0
+
+        /** How much of this line was heard, in ms; null before its first track. */
+        fun heardMs(frames: (AudioTrack, Int, Long) -> Long): Double? = synchronized(this) {
+            val t = track ?: return null
+            if (rate <= 0) return null
+            doneMs + frames(t, rate, written) * 1000.0 / rate
+        }
+    }
+
+    /**
+     * The PCM player: one writer thread takes the lines in order and writes
+     * each part to an `AudioTrack` in streaming mode (a new track when a
+     * part's rate differs from the last); the main thread reports how much
+     * of the playing line has been heard.
+     */
+    private inner class PcmPlayer {
+        private val lines = LinkedBlockingQueue<Line>()
+        private val byId = mutableMapOf<Int, Line>()
+        private val end = Part(ByteArray(0), 0)
+
+        @Volatile private var current: Line? = null
+        @Volatile private var running = true
+        private var writer: Thread? = null
+        private var reporting = false
+
+        fun open(id: Int) {
+            val line = Line(id)
+            synchronized(byId) { byId[id] = line }
+            lines.add(line)
+            if (writer == null) {
+                writer = Thread(::write, "dutiva-player").also {
+                    it.isDaemon = true
+                    it.start()
+                }
+            }
+            report()
+        }
+
+        fun add(id: Int, pcm: ByteArray, rate: Int) {
+            if (rate !in 8_000..48_000 || pcm.size < 2) return
+            val line = synchronized(byId) { byId[id] } ?: return
+            line.parts.add(Part(pcm, rate))
+        }
+
+        fun complete(id: Int) {
+            synchronized(byId) { byId[id] }?.parts?.add(end)
+        }
+
+        fun cancel(id: Int) {
+            val line = synchronized(byId) { byId.remove(id) } ?: return
+            silence(line)
+        }
+
+        fun stopAll() {
+            val all = synchronized(byId) { byId.values.toList().also { byId.clear() } }
+            all.forEach(::silence)
+        }
+
+        fun shutdown() {
+            stopAll()
+            running = false
+            writer?.interrupt()
+            writer = null
+        }
+
+        /** Stops a line at once: what it has queued is dropped, its track falls silent. */
+        private fun silence(line: Line) {
+            line.cancelled = true
+            line.parts.add(end)
+            synchronized(line) { line.track }?.let {
+                try {
+                    it.pause()
+                    it.flush()
+                } catch (_: IllegalStateException) {
+                    // Already released.
+                }
+            }
+        }
+
+        /** The writer thread: each line in turn, each part in turn. */
+        private fun write() {
+            while (running) {
+                val line = try {
+                    lines.take()
+                } catch (_: InterruptedException) {
+                    return
+                }
+                current = line
+                val finished = try {
+                    play(line)
+                } catch (_: InterruptedException) {
+                    false
+                } catch (_: Exception) {
+                    false
+                }
+                synchronized(line) { line.track.also { line.track = null } }?.let { release(it) }
+                current = null
+                synchronized(byId) { byId.remove(line.id) }
+                send("played", mapOf("line" to line.id, "finished" to (finished && !line.cancelled)))
+            }
+        }
+
+        /** Plays one line to its end; false when it was cancelled. */
+        private fun play(line: Line): Boolean {
+            while (!line.cancelled) {
+                val part = line.parts.take()
+                if (line.cancelled) return false
+                if (part === end) break
+                var track = line.track
+                if (track == null || part.rate != line.rate) {
+                    if (track != null) {
+                        drain(line, track)
+                        if (line.cancelled) return false
+                    }
+                    val next = newTrack(part.rate)
+                    // The old track's time and the new track go in together.
+                    val old = synchronized(line) {
+                        val was = line.track
+                        if (was != null) line.doneMs += line.written * 1000.0 / line.rate
+                        line.track = next
+                        line.rate = part.rate
+                        line.written = 0
+                        was
+                    }
+                    old?.let { release(it) }
+                    track = next
+                    track.play()
+                }
+                // In slices, so a cancel is heard between them.
+                val slice = part.rate / 50 * 2
+                var at = 0
+                while (at < part.pcm.size && !line.cancelled) {
+                    val n = minOf(slice, part.pcm.size - at)
+                    val wrote = track.write(part.pcm, at, n)
+                    if (wrote <= 0) return false
+                    at += wrote
+                    synchronized(line) { line.written += (wrote / 2).toLong() }
+                }
+            }
+            val track = line.track ?: return !line.cancelled
+            drain(line, track)
+            return !line.cancelled
+        }
+
+        /**
+         * Lets what was written play out (`stop` in streaming mode plays the
+         * rest): until the track's timestamp says its last frame was heard, or,
+         * where it gives none, until the playback head has passed the last
+         * frame (the queue is drained) and then the output latency the platform
+         * tells (none where unknown). Bounded by what was still to play, that
+         * latency and 2 s more.
+         */
+        private fun drain(line: Line, track: AudioTrack) {
+            try {
+                track.stop()
+            } catch (_: IllegalStateException) {
+                return
+            }
+            val rate = maxOf(line.rate, 1)
+            val written = line.written
+            val latencyNs = outputLatencyMs(track) * 1_000_000L
+            val left = (written - head(track)).coerceAtLeast(0L)
+            val budget = System.nanoTime() + left * 1_000_000_000L / rate + latencyNs + 2_000_000_000L
+            var drainedAt = 0L
+            while (!line.cancelled) {
+                val now = System.nanoTime()
+                if (now >= budget) return
+                val stamped = stampedFrames(track, rate)
+                if (stamped != null) {
+                    if (stamped >= written) return
+                } else if (head(track) >= written) {
+                    if (drainedAt == 0L) drainedAt = now
+                    if (now - drainedAt >= latencyNs) return
+                }
+                Thread.sleep(10)
+            }
+        }
+
+        private fun newTrack(rate: Int): AudioTrack {
+            val min = AudioTrack.getMinBufferSize(rate, AudioFormat.CHANNEL_OUT_MONO, AudioFormat.ENCODING_PCM_16BIT)
+            return AudioTrack.Builder()
+                .setAudioAttributes(
+                    AudioAttributes.Builder()
+                        .setUsage(AudioAttributes.USAGE_MEDIA)
+                        .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                        .build(),
+                )
+                .setAudioFormat(
+                    AudioFormat.Builder()
+                        .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+                        .setSampleRate(rate)
+                        .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+                        .build(),
+                )
+                .setTransferMode(AudioTrack.MODE_STREAM)
+                .setBufferSizeInBytes(maxOf(min, rate / 5 * 2))
+                .build()
+        }
+
+        private fun release(track: AudioTrack) {
+            try {
+                track.release()
+            } catch (_: Exception) {
+                // Already released.
+            }
+        }
+
+        /** Every 20 ms while a line is open: how much of the playing one was heard. */
+        private fun report() {
+            if (reporting) return
+            reporting = true
+            main.post(object : Runnable {
+                override fun run() {
+                    val line = current
+                    if (line != null && !line.cancelled) {
+                        // The line's track, rate, frames and earlier time, read together.
+                        val ms = line.heardMs { t, r, w -> heardFrames(t, r, w) }
+                        if (ms != null && ms > 0) send("playing", mapOf("line" to line.id, "ms" to ms))
+                    }
+                    val open = synchronized(byId) { byId.isNotEmpty() } || current != null
+                    if (open && running) {
+                        main.postDelayed(this, 20)
+                    } else {
+                        reporting = false
+                    }
+                }
+            })
+        }
+    }
+
+    private val timestamp = AudioTimestamp()
+
+    /**
+     * The frames of [track] heard so far, at most [written]: from the
+     * track's timestamp ([stampedFrames]), else its playback head less the
+     * output latency, where the platform tells it.
+     */
+    private fun heardFrames(track: AudioTrack, rate: Int, written: Long): Long {
+        val frames = stampedFrames(track, rate) ?: (head(track) - outputLatencyMs(track) * rate / 1000L)
+        return frames.coerceIn(0L, written)
+    }
+
+    /**
+     * The frames of [track] heard by now from its timestamp (the frame
+     * presented at the output at a moment, run on to now), never past its
+     * playback head (a stale timestamp runs on while the track waits or has
+     * drained); null where the track gives no timestamp.
+     */
+    private fun stampedFrames(track: AudioTrack, rate: Int): Long? = try {
+        synchronized(timestamp) {
+            if (track.getTimestamp(timestamp) && timestamp.framePosition > 0) {
+                val run = timestamp.framePosition + (System.nanoTime() - timestamp.nanoTime) * rate / 1_000_000_000L
+                minOf(run, head(track))
+            } else {
+                null
+            }
+        }
+    } catch (_: IllegalStateException) {
+        null
+    }
+
+    /** The frames [track] has played out of its buffer (its playback head). */
+    private fun head(track: AudioTrack): Long = try {
+        track.playbackHeadPosition.toLong() and 0xffffffffL
+    } catch (_: IllegalStateException) {
+        0L
+    }
+
+    /**
+     * The output's latency beyond the track's own buffer, in ms: Android's
+     * `getLatency` (not public, so read where it exists) less the buffer,
+     * which the playback head has already passed; 0 where it is unknown.
+     */
+    private fun outputLatencyMs(track: AudioTrack): Long {
+        val total = try {
+            (latencyMethod?.invoke(track) as? Int)?.toLong() ?: return 0L
+        } catch (_: Exception) {
+            return 0L
+        }
+        val buffer = track.bufferSizeInFrames * 1000L / maxOf(track.sampleRate, 1)
+        return (total - buffer).coerceAtLeast(0L)
+    }
+
+    private val latencyMethod by lazy {
+        try {
+            AudioTrack::class.java.getMethod("getLatency")
+        } catch (_: Exception) {
+            null
         }
     }
 

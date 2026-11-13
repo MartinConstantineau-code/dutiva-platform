@@ -6,15 +6,22 @@
 //! - listening goes to the device first, then Dutiva's own service, then
 //!   the platform's cloud recognizer only with the member's consent to
 //!   services outside Canada, otherwise nowhere ([`listen_route`]);
-//!   speaking goes to a voice on the device, then Dutiva's service
-//!   ([`speak_route`]);
+//! - who speaks is separate from where it runs
+//!   ([ADR-0004](../../../docs/adr/0004-voice-sources.md)): a call's
+//!   sources, in the order `recorded`, `local` (reserved), `server`,
+//!   `platform`, `captions` ([`speak_plan`]), one voice per call, and per
+//!   line ([`line_source`]), a safety reply never in a generated voice
+//!   (C1's two-way `speak_route` is gone: nothing asked it);
 //! - she says the words of a reply, never its markdown ([`spoken_text`]),
 //!   one finished sentence at a time while it streams ([`next_sentence`]);
+//!   both live with her lips ([`crate::lipsync`]), which place a speech
+//!   part by the same sentences, and are re-exported here;
 //! - audio for the service is one phrase of 16-bit mono PCM, wrapped as
 //!   WAV here ([`wav`]); nothing is stored, here or on the server.
 
 use crate::api::Core;
 use crate::error::{CoreError, Result};
+pub use crate::lipsync::{next_sentence, spoken_text};
 
 /// The longest phrase sent to be transcribed: a minute at 16 kHz.
 pub const MAX_PCM_BYTES: usize = 60 * 16_000 * 2;
@@ -53,140 +60,182 @@ pub fn listen_route(
     }
 }
 
-/// Where to speak: a `device` voice that needs no network, else the
-/// `server`; `None` when neither can.
+/// Where a line's sound comes from, by stable names, the same in both
+/// bindings (ADR-0004, decision 2), in the speaking order.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
+pub enum SpeakSource {
+    /// The line is in the app's recorded pack, in the call's voice (a
+    /// safety line: in any call).
+    Recorded,
+    /// The call's voice running on this device. Reserved: never chosen
+    /// until a device engine ships (`core/dutiva-speech`).
+    Local,
+    /// The call's voice from the product's own `portal-voice`.
+    Server,
+    /// The platform's own voice that needs no network (C1's `device`).
+    Platform,
+    /// No sound: the captions alone. Always possible; the floor.
+    Captions,
+}
+
+impl SpeakSource {
+    /// Every source, in the speaking order.
+    pub const ALL: [Self; 5] = [
+        Self::Recorded,
+        Self::Local,
+        Self::Server,
+        Self::Platform,
+        Self::Captions,
+    ];
+
+    /// Its stable name.
+    #[must_use]
+    pub const fn as_str(self) -> &'static str {
+        match self {
+            Self::Recorded => "recorded",
+            Self::Local => "local",
+            Self::Server => "server",
+            Self::Platform => "platform",
+            Self::Captions => "captions",
+        }
+    }
+
+    /// The source a stable name names.
+    #[must_use]
+    pub fn from_name(name: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|s| s.as_str() == name)
+    }
+
+    /// It speaks in a voice the core can name (`june@1`), with exact lips
+    /// from speech parts; the platform voice and captions do not.
+    #[must_use]
+    pub const fn is_exact(self) -> bool {
+        matches!(self, Self::Recorded | Self::Local | Self::Server)
+    }
+}
+
+/// What the app reports when a call starts, for the call's language. The
+/// app reports; the core chooses ([`speak_plan`]). A voice is an id such
+/// as `june@1` ([`crate::speech::VoiceId`]); empty, or not an id, means
+/// none.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct SpeakFacts {
+    /// The voice the app's recorded pack is in, when it has the language.
+    pub pack_voice: String,
+    /// The voice `portal-voice` speaks the language in, when it can speak
+    /// now (configured, reachable, the member signed in).
+    pub server_voice: String,
+    /// The device has a platform voice for the language that needs no
+    /// network.
+    pub platform_voice: bool,
+    /// Reserved: the voice an engine on this device runs. Not read until a
+    /// device engine ships.
+    pub local_voice: String,
+    /// Reserved: the core's device check passed (memory, ABI, thermal
+    /// state, power saver, speed). Not read until a device engine ships.
+    pub local_ok: bool,
+}
+
+/// A call's speaking plan: one voice for the call, and the sources to try
+/// for its lines, in order ([`line_source`] picks per line).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct SpeakPlan {
+    /// The call's voice (`june@1`); empty when the call speaks with the
+    /// platform voice or in captions.
+    pub voice: String,
+    /// The recorded pack's voice, when the app has a pack in the language
+    /// (a safety line plays from it in any call); else empty.
+    pub pack_voice: String,
+    /// An ordinary line's sources, in order, ending with `captions`.
+    pub sources: Vec<SpeakSource>,
+    /// A safety reply's sources, in order, ending with `captions`: the
+    /// recording, else the platform voice; never a generated voice.
+    pub safety: Vec<SpeakSource>,
+}
+
+/// The call's plan (ADR-0004): the same voice on the device before the
+/// server, the platform voice after it because it is another voice, and
+/// captions always. One voice per call: a call in June's voice
+/// (`server`) never falls back to the platform voice (a line that fails
+/// finishes in captions), and its recorded lines play only when the pack
+/// is in the same voice ([`crate::speech::voices_match`]). A call without
+/// June speaks with the platform voice, or in captions. `local` is never
+/// chosen until a device engine ships.
 #[must_use]
-pub fn speak_route(device_voice: bool, server: bool) -> Option<&'static str> {
-    if device_voice {
-        Some("device")
-    } else if server {
-        Some("server")
+pub fn speak_plan(facts: &SpeakFacts) -> SpeakPlan {
+    use crate::speech::{VoiceId, voices_match};
+    let pack = VoiceId::parse(&facts.pack_voice).is_ok();
+    let server = VoiceId::parse(&facts.server_voice).is_ok();
+    let mut sources = Vec::new();
+    let voice = if server {
+        if voices_match(&facts.pack_voice, &facts.server_voice) {
+            sources.push(SpeakSource::Recorded);
+        }
+        sources.push(SpeakSource::Server);
+        facts.server_voice.clone()
     } else {
-        None
+        if facts.platform_voice {
+            sources.push(SpeakSource::Platform);
+        }
+        String::new()
+    };
+    sources.push(SpeakSource::Captions);
+    let mut safety = Vec::new();
+    if pack {
+        safety.push(SpeakSource::Recorded);
+    }
+    if facts.platform_voice {
+        safety.push(SpeakSource::Platform);
+    }
+    safety.push(SpeakSource::Captions);
+    SpeakPlan {
+        voice,
+        pack_voice: if pack {
+            facts.pack_voice.clone()
+        } else {
+            String::new()
+        },
+        sources,
+        safety,
     }
 }
 
-/// A reply as it is said aloud: the web's `plainText`. Headings, list
-/// markers, emphasis, code marks and link targets go; the words stay.
+/// Where one line of the call is spoken: the first of the plan's sources
+/// (its safety sources for a safety reply) that can say it. `recorded`
+/// can only when the line is in the pack: its key ([`line_key`]) is one
+/// of `pack_keys`, the keys of the pack's lines. Every other source can
+/// try any line; one that then fails finishes the line in captions,
+/// never in another voice. A safety reply plays from the recording in any
+/// call, else the platform voice reads it, else captions: never the
+/// server or a device engine, whatever the plan says.
+///
+/// [`line_key`]: crate::lipsync::line_key
 #[must_use]
-pub fn spoken_text(markdown: &str) -> String {
-    let lines: Vec<String> = markdown.lines().map(spoken_line).collect();
-    let joined = lines.join("\n");
-    let unmarked = strip_marks(&strip_links(&joined));
-    let tidy: Vec<&str> = unmarked.split('\n').map(str::trim_end).collect();
-    tidy.join("\n").trim().to_owned()
-}
-
-/// One line without its heading or list marker.
-fn spoken_line(line: &str) -> String {
-    let t = line.trim_start();
-    let hashes = t.chars().take_while(|c| *c == '#').count();
-    if (1..=6).contains(&hashes) && t[hashes..].starts_with(' ') {
-        return t[hashes..].trim_start().to_owned();
-    }
-    for marker in ["- ", "* ", "+ "] {
-        if let Some(rest) = t.strip_prefix(marker) {
-            return rest.to_owned();
-        }
-    }
-    let digits = t.chars().take_while(char::is_ascii_digit).count();
-    if digits > 0 {
-        let rest = &t[digits..];
-        if let Some(r) = rest.strip_prefix(". ").or_else(|| rest.strip_prefix(") ")) {
-            return r.to_owned();
-        }
-    }
-    line.to_owned()
-}
-
-/// `[words](target)` becomes `words`.
-fn strip_links(s: &str) -> String {
-    let mut out = String::with_capacity(s.len());
-    let mut rest = s;
-    while let Some(open) = rest.find('[') {
-        let after = &rest[open + 1..];
-        if let Some(close) = after.find("](")
-            && !after[..close].contains('\n')
-            && let Some(end) = after[close + 2..].find(')')
-            && !after[close + 2..close + 2 + end].contains('\n')
-        {
-            out.push_str(&rest[..open]);
-            out.push_str(&after[..close]);
-            rest = &after[close + 2 + end + 1..];
-            continue;
-        }
-        out.push_str(&rest[..=open]);
-        rest = after;
-    }
-    out.push_str(rest);
-    out
-}
-
-/// Emphasis and code marks go: every `*` and backtick, and an `_` at
-/// the edge of a word (never inside one, as in `snake_case`).
-fn strip_marks(s: &str) -> String {
-    let chars: Vec<char> = s.chars().collect();
-    let mut out = String::with_capacity(s.len());
-    for (i, &c) in chars.iter().enumerate() {
-        match c {
-            '*' | '`' => {}
-            '_' => {
-                let before = i.checked_sub(1).map(|j| chars[j]);
-                let after = chars.get(i + 1).copied();
-                let inside = before.is_some_and(char::is_alphanumeric)
-                    && after.is_some_and(char::is_alphanumeric);
-                if inside {
-                    out.push(c);
-                }
-            }
-            _ => out.push(c),
-        }
-    }
-    out
-}
-
-/// The first finished sentence in a reply still arriving, said aloud, and
-/// how many bytes of `buffer` it used; `None` until one ends. A sentence
-/// ends at `.`, `!`, `?` or `…` followed by white space, or at a line
-/// break. A part with nothing to say is skipped (its bytes still used).
-#[must_use]
-pub fn next_sentence(buffer: &str) -> Option<(String, usize)> {
-    let mut start = 0;
-    loop {
-        let rest = &buffer[start..];
-        let chars: Vec<(usize, char)> = rest.char_indices().collect();
-        let mut end = None;
-        for (k, &(i, c)) in chars.iter().enumerate() {
-            if c == '\n' {
-                end = Some(i + 1);
-                break;
-            }
-            if matches!(c, '.' | '!' | '?' | '…') {
-                // Closing marks may follow (`**Yes!**`, a quote, a bracket).
-                let mut n = k + 1;
-                while n < chars.len()
-                    && matches!(
-                        chars[n].1,
-                        '*' | '_' | '`' | '"' | '\'' | ')' | '»' | '”' | '’'
-                    )
-                {
-                    n += 1;
-                }
-                if let Some(&(j, next)) = chars.get(n)
-                    && next.is_whitespace()
-                {
-                    end = Some(j + next.len_utf8());
-                    break;
-                }
-            }
-        }
-        let end = end?;
-        let said = spoken_text(&rest[..end]);
-        start += end;
-        if !said.is_empty() {
-            return Some((said, start));
-        }
-    }
+pub fn line_source(
+    plan: &SpeakPlan,
+    caption: &str,
+    pack_keys: &[String],
+    is_safety: bool,
+) -> SpeakSource {
+    use crate::lipsync::line_key;
+    let key = line_key(caption);
+    let in_pack = !key.is_empty() && pack_keys.iter().any(|k| line_key(k) == key);
+    let order = if is_safety {
+        &plan.safety
+    } else {
+        &plan.sources
+    };
+    order
+        .iter()
+        .copied()
+        .find(|&s| match s {
+            SpeakSource::Recorded => in_pack && !plan.pack_voice.is_empty(),
+            // Reserved: never chosen; and never a safety reply.
+            SpeakSource::Local => false,
+            SpeakSource::Server => !is_safety,
+            SpeakSource::Platform | SpeakSource::Captions => true,
+        })
+        .unwrap_or(SpeakSource::Captions)
 }
 
 /// One phrase of 16-bit little-endian mono PCM at `sample_rate`, as a WAV
@@ -264,6 +313,10 @@ impl Core {
     /// A text said aloud by the product's own service: the audio, as the
     /// service sends it. The text is said as [`spoken_text`] has it.
     ///
+    /// Superseded by speech parts ([`crate::speech`]): once `portal-voice`
+    /// streams them, the core reads its answer into a
+    /// [`crate::speech::SpeechStream`]. Kept until then; nothing plays it.
+    ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] for an unknown language, nothing to
     /// say, or another product; `Server` (`voice_not_configured`) when the
@@ -290,9 +343,141 @@ mod tests {
         // Without consent, never the platform's cloud recognizer.
         assert_eq!(listen_route(false, false, true, false), None);
         assert_eq!(listen_route(false, false, false, true), None);
-        assert_eq!(speak_route(true, true), Some("device"));
-        assert_eq!(speak_route(false, true), Some("server"));
-        assert_eq!(speak_route(false, false), None);
+    }
+
+    fn facts(pack: &str, server: &str, platform: bool) -> SpeakFacts {
+        SpeakFacts {
+            pack_voice: pack.into(),
+            server_voice: server.into(),
+            platform_voice: platform,
+            ..SpeakFacts::default()
+        }
+    }
+
+    use super::SpeakSource::{Captions, Platform, Recorded, Server};
+
+    #[test]
+    fn sources_have_stable_names() {
+        let names: Vec<&str> = SpeakSource::ALL.iter().map(|s| s.as_str()).collect();
+        assert_eq!(
+            names,
+            ["recorded", "local", "server", "platform", "captions"]
+        );
+        for s in SpeakSource::ALL {
+            assert_eq!(SpeakSource::from_name(s.as_str()), Some(s));
+        }
+        assert_eq!(SpeakSource::from_name("device"), None);
+        assert!(Recorded.is_exact() && SpeakSource::Local.is_exact() && Server.is_exact());
+        assert!(!Platform.is_exact() && !Captions.is_exact());
+    }
+
+    #[test]
+    fn a_call_in_junes_voice_never_falls_back_to_another_voice() {
+        let plan = speak_plan(&facts("june@1", "june@1", true));
+        assert_eq!(plan.voice, "june@1");
+        assert_eq!(plan.sources, [Recorded, Server, Captions]);
+        assert_eq!(plan.safety, [Recorded, Platform, Captions]);
+        // A pack in another voice is not the call's voice.
+        let other = speak_plan(&facts("june@1", "june@2", true));
+        assert_eq!(other.voice, "june@2");
+        assert_eq!(other.sources, [Server, Captions]);
+        assert_eq!(
+            other.pack_voice, "june@1",
+            "safety lines still play from it"
+        );
+        assert_eq!(other.safety, [Recorded, Platform, Captions]);
+    }
+
+    #[test]
+    fn without_june_the_platform_voice_speaks_else_captions() {
+        let plan = speak_plan(&facts("june@1", "", true));
+        assert_eq!(plan.voice, "");
+        assert_eq!(
+            plan.sources,
+            [Platform, Captions],
+            "June's pack is another voice"
+        );
+        let none = speak_plan(&facts("", "", false));
+        assert_eq!(none.sources, [Captions]);
+        assert_eq!(none.safety, [Captions]);
+        // Something that is not a voice id is no voice.
+        let odd = speak_plan(&facts("June", "server", false));
+        assert_eq!((odd.voice.as_str(), odd.pack_voice.as_str()), ("", ""));
+        assert_eq!(odd.sources, [Captions]);
+    }
+
+    #[test]
+    fn the_device_engine_is_reserved_and_never_chosen() {
+        let plan = speak_plan(&SpeakFacts {
+            local_voice: "june@1".into(),
+            local_ok: true,
+            ..facts("", "", true)
+        });
+        assert_eq!(plan.voice, "");
+        assert_eq!(plan.sources, [Platform, Captions]);
+        // Even a plan that names it never picks it.
+        let forged = SpeakPlan {
+            voice: "june@1".into(),
+            pack_voice: String::new(),
+            sources: vec![SpeakSource::Local, Captions],
+            safety: vec![SpeakSource::Local, Captions],
+        };
+        assert_eq!(line_source(&forged, "Hello.", &[], false), Captions);
+        assert_eq!(line_source(&forged, "Hello.", &[], true), Captions);
+    }
+
+    #[test]
+    fn each_line_takes_the_first_source_that_can_say_it() {
+        let keys = vec!["Hello,  I'm Mira.".to_owned(), "Call 9-8-8.".to_owned()];
+        let june = speak_plan(&facts("june@1", "june@1", true));
+        assert_eq!(
+            line_source(&june, " Hello, I'm Mira.\n", &keys, false),
+            Recorded
+        );
+        assert_eq!(line_source(&june, "Something new.", &keys, false), Server);
+        let platform = speak_plan(&facts("june@1", "", true));
+        assert_eq!(
+            line_source(&platform, "Hello, I'm Mira.", &keys, false),
+            Platform,
+            "a recorded line in another voice than the call's is not played"
+        );
+        let captions = speak_plan(&facts("", "", false));
+        assert_eq!(
+            line_source(&captions, "Hello, I'm Mira.", &keys, false),
+            Captions
+        );
+        assert_eq!(line_source(&june, "   ", &[" ".into()], false), Server);
+    }
+
+    #[test]
+    fn a_safety_reply_is_recorded_or_read_by_the_platform_never_generated() {
+        let keys = vec!["Call 9-8-8.".to_owned()];
+        for plan in [
+            speak_plan(&facts("june@1", "june@1", true)),
+            speak_plan(&facts("june@1", "june@2", true)),
+            speak_plan(&facts("june@1", "", false)),
+        ] {
+            assert_eq!(line_source(&plan, "Call 9-8-8.", &keys, true), Recorded);
+        }
+        let june = speak_plan(&facts("june@1", "june@1", true));
+        assert_eq!(
+            line_source(&june, "Not in the pack.", &keys, true),
+            Platform,
+            "never the server"
+        );
+        let no_platform = speak_plan(&facts("june@1", "june@1", false));
+        assert_eq!(
+            line_source(&no_platform, "Not in the pack.", &keys, true),
+            Captions
+        );
+        let no_pack = speak_plan(&facts("", "june@1", false));
+        assert_eq!(line_source(&no_pack, "Call 9-8-8.", &keys, true), Captions);
+        // A plan that lists the server for safety still never uses it.
+        let forged = SpeakPlan {
+            safety: vec![Server, Captions],
+            ..june
+        };
+        assert_eq!(line_source(&forged, "Call 9-8-8.", &keys, true), Captions);
     }
 
     #[test]

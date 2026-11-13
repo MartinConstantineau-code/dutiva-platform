@@ -50,6 +50,11 @@ void main() {
         }
       });
 
+      test("the call's End button: its label (text) 4.5:1 on claySoft, its icon (clay) 3:1", () {
+        expect(contrast(t.text, t.claySoft), greaterThanOrEqualTo(4.5), reason: 'End label');
+        expect(contrast(t.clay, t.claySoft), greaterThanOrEqualTo(3), reason: 'End icon');
+      });
+
       test('control edges hold 3:1 on the page and the fields', () {
         for (final (rung, bg) in [('bg', t.bg), ('surface', t.surface), ('field', t.field)]) {
           expect(
@@ -105,6 +110,24 @@ void main() {
     expect(dialog.borderRadius, BorderRadius.circular(WellnessRadii.sheet));
     expect(theme.filledButtonTheme.style!.shape!.resolve({}), const StadiumBorder());
     expect(theme.textTheme.headlineLarge!.fontFamily, wellnessDisplayFamily);
+    // Control edges (outlined buttons, chips) are controls: 3:1 on the surface
+    // they sit on, in both themes.
+    for (final (tokens, brightness) in [
+      (WellnessTokens.light, Brightness.light),
+      (WellnessTokens.dark, Brightness.dark),
+    ]) {
+      final th = wellnessTheme(tokens, brightness);
+      final outlined = th.outlinedButtonTheme.style!.side!.resolve({})!.color;
+      final chip = th.chipTheme.side!.color;
+      for (final (name, edge) in [('outlined button', outlined), ('chip', chip)]) {
+        expect(edge.a, 1.0, reason: '$name edge is opaque ($brightness)');
+        expect(
+          contrast(edge, tokens.surface),
+          greaterThanOrEqualTo(3),
+          reason: '$name ($brightness)',
+        );
+      }
+    }
     expect(wellnessDisplayFamily, endsWith(WellnessFonts.display));
     expect(theme.textTheme.headlineLarge!.fontFamilyFallback, contains('serif'));
     expect(theme.textTheme.bodyMedium!.fontSize, WellnessTypeScale.body);

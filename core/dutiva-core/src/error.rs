@@ -54,6 +54,14 @@ pub enum CoreError {
     /// PNG or WebP) or `size` (over 5 MiB).
     #[error("invalid_photo: {0}")]
     InvalidPhoto(String),
+    /// Speech from an exact source refused: `wav` (not a WAV file, cut
+    /// short, no samples, or over a minute), `encoding` (not 16-bit PCM
+    /// mono), `rate` (outside 8 to 48 kHz), `base64`, `part` (a stream line
+    /// that is not a speech part), `order` (a part out of order), `voice` (not
+    /// a voice id, or a part in another voice than the call's), `truncated`
+    /// (a stream without its end), or `recipe` (not a voice recipe).
+    #[error("invalid_speech: {0}")]
+    InvalidSpeech(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,

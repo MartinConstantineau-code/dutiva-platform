@@ -207,6 +207,12 @@ pub enum MiraEvent {
     Delta {
         /// The next piece of the reply.
         text: String,
+        /// The server marked it part of a safety reply (the event's
+        /// optional `"safety": true`): from this piece on, the reply is
+        /// never given to a generated voice
+        /// ([ADR-0004](../../../docs/adr/0004-voice-sources.md),
+        /// decision 4). Absent, false.
+        safety: bool,
     },
     /// Mira is looking something up.
     Busy {
@@ -219,6 +225,9 @@ pub enum MiraEvent {
     Replace {
         /// The whole reply, as saved.
         text: String,
+        /// The server marked it a safety reply (`"safety": true`), as on
+        /// [`MiraEvent::Delta`].
+        safety: bool,
     },
     /// The reply is complete and stored.
     Done {
@@ -326,11 +335,16 @@ fn find(hay: &[u8], needle: &[u8]) -> Option<usize> {
 fn parse_event(data: &str) -> Option<StreamItem> {
     let v: Value = serde_json::from_str(data).ok()?;
     let text = |k: &str| v[k].as_str().unwrap_or_default().to_owned();
+    // Only `true` marks a safety reply; absent or anything else is not.
+    let safety = v["safety"].as_bool() == Some(true);
     Some(match v["type"].as_str()? {
         "member" => StreamItem::Event(MiraEvent::Member {
             message_id: text("messageId"),
         }),
-        "delta" => StreamItem::Event(MiraEvent::Delta { text: text("text") }),
+        "delta" => StreamItem::Event(MiraEvent::Delta {
+            text: text("text"),
+            safety,
+        }),
         "busy" => StreamItem::Event(MiraEvent::Busy {
             tools: v["tools"]
                 .as_array()
@@ -342,7 +356,10 @@ fn parse_event(data: &str) -> Option<StreamItem> {
                 .unwrap_or_default(),
         }),
         "restart" => StreamItem::Event(MiraEvent::Restart),
-        "replace" => StreamItem::Event(MiraEvent::Replace { text: text("text") }),
+        "replace" => StreamItem::Event(MiraEvent::Replace {
+            text: text("text"),
+            safety,
+        }),
         "done" => StreamItem::Event(MiraEvent::Done {
             message_id: text("messageId"),
             proposals: proposals_of(&v),
@@ -1016,7 +1033,8 @@ mod tests {
         assert_eq!(
             whole[1],
             StreamItem::Event(MiraEvent::Delta {
-                text: "Bonjour, ça va".into()
+                text: "Bonjour, ça va".into(),
+                safety: false,
             })
         );
         let StreamItem::Event(MiraEvent::Done {
@@ -1031,6 +1049,37 @@ mod tests {
         assert_eq!(
             (proposals[0].index, proposals[0].status.as_str()),
             (0, "pending")
+        );
+    }
+
+    #[test]
+    fn a_safety_marker_rides_a_delta_or_a_replace_and_only_true_counts() {
+        let stream = concat!(
+            "data: {\"type\":\"delta\",\"text\":\"Call 9-8-8. \",\"safety\":true}\n\n",
+            "data: {\"type\":\"delta\",\"text\":\"Or 911.\",\"safety\":\"yes\"}\n\n",
+            "data: {\"type\":\"replace\",\"text\":\"Call 9-8-8.\",\"safety\":true}\n\n",
+            "data: {\"type\":\"replace\",\"text\":\"Hi.\"}\n\n",
+        );
+        assert_eq!(
+            events(&[stream.as_bytes()]),
+            [
+                StreamItem::Event(MiraEvent::Delta {
+                    text: "Call 9-8-8. ".into(),
+                    safety: true,
+                }),
+                StreamItem::Event(MiraEvent::Delta {
+                    text: "Or 911.".into(),
+                    safety: false,
+                }),
+                StreamItem::Event(MiraEvent::Replace {
+                    text: "Call 9-8-8.".into(),
+                    safety: true,
+                }),
+                StreamItem::Event(MiraEvent::Replace {
+                    text: "Hi.".into(),
+                    safety: false,
+                }),
+            ]
         );
     }
 

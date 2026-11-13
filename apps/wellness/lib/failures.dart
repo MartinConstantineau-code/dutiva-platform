@@ -2,6 +2,7 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/wellness.dart' show WellnessVoice;
 import 'package:flutter/material.dart';
 
 import 'strings.dart';
@@ -21,6 +22,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidGuide => WellnessGuide.loadingError,
   FailureKind.invalidPractice || FailureKind.invalidPost => WellnessCommunity.errGeneric,
   FailureKind.invalidPhoto => WellnessCommunity.photoErrType,
+  FailureKind.invalidSpeech => WellnessVoice.noVoice,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

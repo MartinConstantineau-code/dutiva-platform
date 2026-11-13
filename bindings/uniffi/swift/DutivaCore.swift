@@ -519,6 +519,22 @@ fileprivate struct FfiConverterInt32: FfiConverterPrimitive {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterDouble: FfiConverterPrimitive {
+    typealias FfiType = Double
+    typealias SwiftType = Double
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Double {
+        return try lift(readDouble(&buf))
+    }
+
+    public static func write(_ value: Double, into buf: inout [UInt8]) {
+        writeDouble(&buf, lower(value))
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterBool : FfiConverter {
     typealias FfiType = Int8
     typealias SwiftType = Bool
@@ -3890,6 +3906,354 @@ public func FfiConverterTypeDutivaCore_lower(_ value: DutivaCore) -> UInt64 {
 
 
 /**
+ * One sentence of Mira's, spoken by the device voice or shown silently
+ * (captions only). The app gives the voice `spoken_form`, forwards the
+ * voice's start, word and end with its own monotonic time in seconds,
+ * and calls `frame` once per drawn frame.
+ */
+public protocol LipsyncLineProtocol: AnyObject, Sendable {
+    
+    /**
+     * A speech part of an exact line (`track` as JSON, from `SpeechPart`),
+     * heard from `at` on the heard clock (its scheduled start plus the
+     * part's `skew`); `index` is the part's: the sentence of the line it
+     * says, whose start its caption indices are moved to. Ignored on a
+     * device or silent line.
+     *
+     * # Errors
+     * `InvalidMessage` when `track` is not a speech track.
+     */
+    func addPart(track: String, at: Double, index: UInt32) throws 
+    
+    /**
+     * The frame to draw at `wall`.
+     */
+    func frame(wall: Double)  -> LipsyncFrame
+    
+    /**
+     * The frame to draw when the player has been heard to `heard` (s).
+     */
+    func frameHeard(heard: Double)  -> LipsyncFrame
+    
+    /**
+     * The device voice's pace after the line, for the next one.
+     */
+    func learnedPace()  -> Double
+    
+    /**
+     * The voice ended, finished or not.
+     */
+    func onVoiceEnd(wall: Double, finished: Bool) 
+    
+    /**
+     * The voice started (`wall`: the app's monotonic seconds).
+     */
+    func onVoiceStart(wall: Double) 
+    
+    /**
+     * The voice reached `spoken_index` (UTF-16 units of the spoken form).
+     */
+    func onWord(spokenIndex: UInt32, wall: Double) 
+    
+    /**
+     * No more parts will come to this exact line.
+     */
+    func setComplete() 
+    
+    /**
+     * What the voice must be given.
+     */
+    func spokenForm()  -> String
+    
+    /**
+     * Cut the line short: the next frame reports its end, not ok.
+     */
+    func stop() 
+    
+}
+/**
+ * One sentence of Mira's, spoken by the device voice or shown silently
+ * (captions only). The app gives the voice `spoken_form`, forwards the
+ * voice's start, word and end with its own monotonic time in seconds,
+ * and calls `frame` once per drawn frame.
+ */
+open class LipsyncLine: LipsyncLineProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_lipsyncline(self.handle, $0) }
+    }
+    // No primary constructor declared for this class.
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_lipsyncline(handle, $0) }
+    }
+
+    
+    /**
+     * A sentence for the device voice in `lang`, whose pace so far is
+     * `pace` (1 for a voice not heard yet).
+     */
+public static func device(caption: String, lang: String, pace: Double) -> LipsyncLine  {
+    return try!  FfiConverterTypeLipsyncLine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_lipsyncline_device(
+        FfiConverterString.lower(caption),
+        FfiConverterString.lower(lang),
+        FfiConverterDouble.lower(pace),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A sentence spoken by an exact source in `lang`: its lips come from
+     * the parts' tracks, on the heard clock (the player's position, s).
+     */
+public static func exact(caption: String, lang: String) -> LipsyncLine  {
+    return try!  FfiConverterTypeLipsyncLine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_lipsyncline_exact(
+        FfiConverterString.lower(caption),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A sentence shown silently, at reading pace from the first frame.
+     */
+public static func silent(caption: String, lang: String) -> LipsyncLine  {
+    return try!  FfiConverterTypeLipsyncLine_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_lipsyncline_silent(
+        FfiConverterString.lower(caption),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+    /**
+     * A speech part of an exact line (`track` as JSON, from `SpeechPart`),
+     * heard from `at` on the heard clock (its scheduled start plus the
+     * part's `skew`); `index` is the part's: the sentence of the line it
+     * says, whose start its caption indices are moved to. Ignored on a
+     * device or silent line.
+     *
+     * # Errors
+     * `InvalidMessage` when `track` is not a speech track.
+     */
+open func addPart(track: String, at: Double, index: UInt32)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_add_part(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(track),
+        FfiConverterDouble.lower(at),
+        FfiConverterUInt32.lower(index),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The frame to draw at `wall`.
+     */
+open func frame(wall: Double) -> LipsyncFrame  {
+    return try!  FfiConverterTypeLipsyncFrame_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_frame(
+            self.uniffiCloneHandle(),
+        FfiConverterDouble.lower(wall),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The frame to draw when the player has been heard to `heard` (s).
+     */
+open func frameHeard(heard: Double) -> LipsyncFrame  {
+    return try!  FfiConverterTypeLipsyncFrame_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_frame_heard(
+            self.uniffiCloneHandle(),
+        FfiConverterDouble.lower(heard),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The device voice's pace after the line, for the next one.
+     */
+open func learnedPace() -> Double  {
+    return try!  FfiConverterDouble.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_learned_pace(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The voice ended, finished or not.
+     */
+open func onVoiceEnd(wall: Double, finished: Bool)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_on_voice_end(
+            self.uniffiCloneHandle(),
+        FfiConverterDouble.lower(wall),
+        FfiConverterBool.lower(finished),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The voice started (`wall`: the app's monotonic seconds).
+     */
+open func onVoiceStart(wall: Double)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_on_voice_start(
+            self.uniffiCloneHandle(),
+        FfiConverterDouble.lower(wall),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The voice reached `spoken_index` (UTF-16 units of the spoken form).
+     */
+open func onWord(spokenIndex: UInt32, wall: Double)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_on_word(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(spokenIndex),
+        FfiConverterDouble.lower(wall),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * No more parts will come to this exact line.
+     */
+open func setComplete()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_set_complete(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * What the voice must be given.
+     */
+open func spokenForm() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_spoken_form(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Cut the line short: the next frame reports its end, not ok.
+     */
+open func stop()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_lipsyncline_stop(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLipsyncLine: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = LipsyncLine
+
+    public static func lift(_ handle: UInt64) throws -> LipsyncLine {
+        return LipsyncLine(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: LipsyncLine) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LipsyncLine {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: LipsyncLine, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLipsyncLine_lift(_ handle: UInt64) throws -> LipsyncLine {
+    return try FfiConverterTypeLipsyncLine.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLipsyncLine_lower(_ value: LipsyncLine) -> UInt64 {
+    return FfiConverterTypeLipsyncLine.lower(value)
+}
+
+
+
+
+
+
+/**
  * Receives a live watch's events, on the watch's own thread. Return false
  * to stop; `Ended` comes last either way.
  */
@@ -4314,6 +4678,272 @@ public func FfiConverterTypeMiraListener_lower(_ value: MiraListener) -> UInt64 
 
 
 /**
+ * The speech parts of one text, read as they come: fed the server's
+ * answer (bytes or lines) or parts made on the device (a WAV and its
+ * track), and pulled with `next_part`. Every part must be in the stream's
+ * voice and in order; the first problem stops it, after the parts before
+ * it.
+ */
+public protocol SpeechStreamProtocol: AnyObject, Sendable {
+    
+    /**
+     * No more input will come.
+     */
+    func finish() 
+    
+    /**
+     * Every part has been taken and no more will come.
+     */
+    func isOver()  -> Bool
+    
+    /**
+     * The next part when one is ready; none while waiting, and once over.
+     * It measures the part's skew on its audio: call it off the main
+     * thread (as the Flutter bridge's `next_part`, which is not sync).
+     *
+     * # Errors
+     * `InvalidSpeech` (its code says how), or `Server` when the server
+     * stopped with an error.
+     */
+    func nextPart() throws  -> SpeechPart?
+    
+    /**
+     * Bytes of the server's answer, as they arrive.
+     */
+    func pushBytes(chunk: Data) 
+    
+    /**
+     * One whole line of the server's answer.
+     */
+    func pushLine(line: String) 
+    
+    /**
+     * A part made on the device: its track (JSON) and a WAV file.
+     */
+    func pushWav(index: UInt32, voice: String, track: String, wav: Data) 
+    
+    /**
+     * The voice every part must be in.
+     */
+    func voice()  -> String
+    
+}
+/**
+ * The speech parts of one text, read as they come: fed the server's
+ * answer (bytes or lines) or parts made on the device (a WAV and its
+ * track), and pulled with `next_part`. Every part must be in the stream's
+ * voice and in order; the first problem stops it, after the parts before
+ * it.
+ */
+open class SpeechStream: SpeechStreamProtocol, @unchecked Sendable {
+    fileprivate let handle: UInt64
+
+    /// Used to instantiate a [FFIObject] without an actual handle, for fakes in tests, mostly.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public struct NoHandle {
+        public init() {}
+    }
+
+    // TODO: We'd like this to be `private` but for Swifty reasons,
+    // we can't implement `FfiConverter` without making this `required` and we can't
+    // make it `required` without making it `public`.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    required public init(unsafeFromHandle handle: UInt64) {
+        self.handle = handle
+    }
+
+    // This constructor can be used to instantiate a fake object.
+    // - Parameter noHandle: Placeholder value so we can have a constructor separate from the default empty one that may be implemented for classes extending [FFIObject].
+    //
+    // - Warning:
+    //     Any object instantiated with this constructor cannot be passed to an actual Rust-backed object. Since there isn't a backing handle the FFI lower functions will crash.
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public init(noHandle: NoHandle) {
+        self.handle = 0
+    }
+
+#if swift(>=5.8)
+    @_documentation(visibility: private)
+#endif
+    public func uniffiCloneHandle() -> UInt64 {
+        return try! rustCall { uniffi_dutiva_uniffi_fn_clone_speechstream(self.handle, $0) }
+    }
+    /**
+     * A stream of parts in `voice` (the call's voice, or the pack's for a
+     * recorded line).
+     */
+public convenience init(voice: String) {
+    let handle =
+        try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_constructor_speechstream_new(
+        FfiConverterString.lower(voice),uniffiCallStatus
+    )
+}
+    self.init(unsafeFromHandle: handle)
+}
+
+    deinit {
+        if handle == 0 {
+            // Mock objects have handle=0 don't try to free them
+            return
+        }
+
+        try! rustCall { uniffi_dutiva_uniffi_fn_free_speechstream(handle, $0) }
+    }
+
+    
+
+    
+    /**
+     * No more input will come.
+     */
+open func finish()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_finish(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Every part has been taken and no more will come.
+     */
+open func isOver() -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_is_over(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The next part when one is ready; none while waiting, and once over.
+     * It measures the part's skew on its audio: call it off the main
+     * thread (as the Flutter bridge's `next_part`, which is not sync).
+     *
+     * # Errors
+     * `InvalidSpeech` (its code says how), or `Server` when the server
+     * stopped with an error.
+     */
+open func nextPart()throws  -> SpeechPart?  {
+    return try  FfiConverterOptionTypeSpeechPart.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_next_part(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Bytes of the server's answer, as they arrive.
+     */
+open func pushBytes(chunk: Data)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_push_bytes(
+            self.uniffiCloneHandle(),
+        FfiConverterData.lower(chunk),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * One whole line of the server's answer.
+     */
+open func pushLine(line: String)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_push_line(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(line),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * A part made on the device: its track (JSON) and a WAV file.
+     */
+open func pushWav(index: UInt32, voice: String, track: String, wav: Data)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_push_wav(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(index),
+        FfiConverterString.lower(voice),
+        FfiConverterString.lower(track),
+        FfiConverterData.lower(wav),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The voice every part must be in.
+     */
+open func voice() -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_speechstream_voice(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+
+    
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeechStream: FfiConverter {
+    typealias FfiType = UInt64
+    typealias SwiftType = SpeechStream
+
+    public static func lift(_ handle: UInt64) throws -> SpeechStream {
+        return SpeechStream(unsafeFromHandle: handle)
+    }
+
+    public static func lower(_ value: SpeechStream) -> UInt64 {
+        return value.uniffiCloneHandle()
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeechStream {
+        let handle: UInt64 = try readInt(&buf)
+        return try lift(handle)
+    }
+
+    public static func write(_ value: SpeechStream, into buf: inout [UInt8]) {
+        writeInt(&buf, lower(value))
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechStream_lift(_ handle: UInt64) throws -> SpeechStream {
+    return try FfiConverterTypeSpeechStream.lift(handle)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechStream_lower(_ value: SpeechStream) -> UInt64 {
+    return FfiConverterTypeSpeechStream.lower(value)
+}
+
+
+
+
+
+
+/**
  * A voice call with Mira: the core's state machine, no audio in it. The
  * app reports each thing that happened and does the actions it gets back.
  */
@@ -4335,6 +4965,12 @@ public protocol VoiceCallProtocol: AnyObject, Sendable {
     func end()  -> [CallAction]
     
     /**
+     * The member started the call, and she greets them first with `text`;
+     * the mic opens once her greeting is said.
+     */
+    func greet(text: String)  -> [CallAction]
+    
+    /**
      * The ear heard words: a phrase forming, or a finished one.
      */
     func heard(session: UInt32, text: String, isFinal: Bool)  -> [CallAction]
@@ -4350,9 +4986,10 @@ public protocol VoiceCallProtocol: AnyObject, Sendable {
     func replyDeadline(turn: UInt32)  -> [CallAction]
     
     /**
-     * More of her reply arrived.
+     * More of her reply arrived; `safety` as the event's (`MiraEvent`):
+     * the server marked it part of a safety reply.
      */
-    func replyDelta(turn: UInt32, text: String)  -> [CallAction]
+    func replyDelta(turn: UInt32, text: String, safety: Bool)  -> [CallAction]
     
     /**
      * Her reply is complete, or failed.
@@ -4508,6 +5145,20 @@ open func end() -> [CallAction]  {
 }
     
     /**
+     * The member started the call, and she greets them first with `text`;
+     * the mic opens once her greeting is said.
+     */
+open func greet(text: String) -> [CallAction]  {
+    return try!  FfiConverterSequenceTypeCallAction.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_voicecall_greet(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The ear heard words: a phrase forming, or a finished one.
      */
 open func heard(session: UInt32, text: String, isFinal: Bool) -> [CallAction]  {
@@ -4550,15 +5201,17 @@ open func replyDeadline(turn: UInt32) -> [CallAction]  {
 }
     
     /**
-     * More of her reply arrived.
+     * More of her reply arrived; `safety` as the event's (`MiraEvent`):
+     * the server marked it part of a safety reply.
      */
-open func replyDelta(turn: UInt32, text: String) -> [CallAction]  {
+open func replyDelta(turn: UInt32, text: String, safety: Bool) -> [CallAction]  {
     return try!  FfiConverterSequenceTypeCallAction.lift(try! rustCall() {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(
             self.uniffiCloneHandle(),
         FfiConverterUInt32.lower(turn),
-        FfiConverterString.lower(text),uniffiCallStatus
+        FfiConverterString.lower(text),
+        FfiConverterBool.lower(safety),uniffiCallStatus
     )
 })
 }
@@ -4934,7 +5587,8 @@ public func FfiConverterTypeBlockedMember_lower(_ value: BlockedMember) -> RustB
  * `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
  * `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
  * `arm_reply_deadline` (`id`, `ms`), `stop_reply` (`id`), `speak` (`id`,
- * `text`), `stop_speaking`, `keep_awake` (`on`).
+ * `text`, and `safety`: a sentence of a safety reply, to ask
+ * `voice_line_source` about as one), `stop_speaking`, `keep_awake` (`on`).
  */
 public struct CallAction: Equatable, Hashable {
     public var action: String
@@ -4942,15 +5596,17 @@ public struct CallAction: Equatable, Hashable {
     public var text: String
     public var ms: UInt32
     public var on: Bool
+    public var safety: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(action: String, id: UInt32, text: String, ms: UInt32, on: Bool) {
+    public init(action: String, id: UInt32, text: String, ms: UInt32, on: Bool, safety: Bool) {
         self.action = action
         self.id = id
         self.text = text
         self.ms = ms
         self.on = on
+        self.safety = safety
     }
 
     
@@ -4973,7 +5629,8 @@ public struct FfiConverterTypeCallAction: FfiConverterRustBuffer {
                 id: FfiConverterUInt32.read(from: &buf), 
                 text: FfiConverterString.read(from: &buf), 
                 ms: FfiConverterUInt32.read(from: &buf), 
-                on: FfiConverterBool.read(from: &buf)
+                on: FfiConverterBool.read(from: &buf), 
+                safety: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -4983,6 +5640,7 @@ public struct FfiConverterTypeCallAction: FfiConverterRustBuffer {
         FfiConverterString.write(value.text, into: &buf)
         FfiConverterUInt32.write(value.ms, into: &buf)
         FfiConverterBool.write(value.on, into: &buf)
+        FfiConverterBool.write(value.safety, into: &buf)
     }
 }
 
@@ -5007,7 +5665,7 @@ public func FfiConverterTypeCallAction_lower(_ value: CallAction) -> RustBuffer 
  */
 public struct CallView: Equatable, Hashable {
     /**
-     * `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+     * `greeting`, `listening`, `thinking`, `speaking`, `quiet` or `ended`.
      */
     public var state: String
     /**
@@ -5023,7 +5681,7 @@ public struct CallView: Equatable, Hashable {
     // declare one manually.
     public init(
         /**
-         * `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+         * `greeting`, `listening`, `thinking`, `speaking`, `quiet` or `ended`.
          */state: String, 
         /**
          * `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
@@ -7368,6 +8026,206 @@ public func FfiConverterTypeLinkCandidate_lower(_ value: LinkCandidate) -> RustB
 
 
 /**
+ * What Mira's figure reads each frame: her mouth (already blended and
+ * held to its top speed; 0 when idle) and how far the caption has got.
+ */
+public struct LipsyncFrame: Equatable, Hashable {
+    /**
+     * A line is in flight.
+     */
+    public var active: Bool
+    /**
+     * It is still being fetched.
+     */
+    public var loading: Bool
+    /**
+     * The mouth data is exact (never, for a device or silent line).
+     */
+    public var exact: Bool
+    /**
+     * Jaw and lips opening, 0 to 1.
+     */
+    public var `open`: Double
+    /**
+     * Lips spread (+) or rounded (-), -1 to 1.
+     */
+    public var wide: Double
+    /**
+     * Teeth on the lower lip, 0 to 1.
+     */
+    public var tuck: Double
+    /**
+     * Tongue showing, 0 to 1.
+     */
+    public var tongue: Double
+    /**
+     * Emphasis, 0 to 1.
+     */
+    public var accent: Double
+    /**
+     * Loudness, 0 to 1.
+     */
+    public var level: Double
+    /**
+     * Caption UTF-16 units spoken so far; never goes back.
+     */
+    public var chars: UInt32
+    /**
+     * How far through the line, 0 to 1.
+     */
+    public var progress: Double
+    /**
+     * The line started since the previous frame.
+     */
+    public var started: Bool
+    /**
+     * Sentences inside the line that ended since the previous frame.
+     */
+    public var sentences: UInt32
+    /**
+     * The line ended since the previous frame.
+     */
+    public var ended: Bool
+    /**
+     * It ran its course (with `ended`).
+     */
+    public var ok: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * A line is in flight.
+         */active: Bool, 
+        /**
+         * It is still being fetched.
+         */loading: Bool, 
+        /**
+         * The mouth data is exact (never, for a device or silent line).
+         */exact: Bool, 
+        /**
+         * Jaw and lips opening, 0 to 1.
+         */`open`: Double, 
+        /**
+         * Lips spread (+) or rounded (-), -1 to 1.
+         */wide: Double, 
+        /**
+         * Teeth on the lower lip, 0 to 1.
+         */tuck: Double, 
+        /**
+         * Tongue showing, 0 to 1.
+         */tongue: Double, 
+        /**
+         * Emphasis, 0 to 1.
+         */accent: Double, 
+        /**
+         * Loudness, 0 to 1.
+         */level: Double, 
+        /**
+         * Caption UTF-16 units spoken so far; never goes back.
+         */chars: UInt32, 
+        /**
+         * How far through the line, 0 to 1.
+         */progress: Double, 
+        /**
+         * The line started since the previous frame.
+         */started: Bool, 
+        /**
+         * Sentences inside the line that ended since the previous frame.
+         */sentences: UInt32, 
+        /**
+         * The line ended since the previous frame.
+         */ended: Bool, 
+        /**
+         * It ran its course (with `ended`).
+         */ok: Bool) {
+        self.active = active
+        self.loading = loading
+        self.exact = exact
+        self.`open` = `open`
+        self.wide = wide
+        self.tuck = tuck
+        self.tongue = tongue
+        self.accent = accent
+        self.level = level
+        self.chars = chars
+        self.progress = progress
+        self.started = started
+        self.sentences = sentences
+        self.ended = ended
+        self.ok = ok
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LipsyncFrame: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLipsyncFrame: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LipsyncFrame {
+        return
+            try LipsyncFrame(
+                active: FfiConverterBool.read(from: &buf), 
+                loading: FfiConverterBool.read(from: &buf), 
+                exact: FfiConverterBool.read(from: &buf), 
+                open: FfiConverterDouble.read(from: &buf), 
+                wide: FfiConverterDouble.read(from: &buf), 
+                tuck: FfiConverterDouble.read(from: &buf), 
+                tongue: FfiConverterDouble.read(from: &buf), 
+                accent: FfiConverterDouble.read(from: &buf), 
+                level: FfiConverterDouble.read(from: &buf), 
+                chars: FfiConverterUInt32.read(from: &buf), 
+                progress: FfiConverterDouble.read(from: &buf), 
+                started: FfiConverterBool.read(from: &buf), 
+                sentences: FfiConverterUInt32.read(from: &buf), 
+                ended: FfiConverterBool.read(from: &buf), 
+                ok: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LipsyncFrame, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.active, into: &buf)
+        FfiConverterBool.write(value.loading, into: &buf)
+        FfiConverterBool.write(value.exact, into: &buf)
+        FfiConverterDouble.write(value.`open`, into: &buf)
+        FfiConverterDouble.write(value.wide, into: &buf)
+        FfiConverterDouble.write(value.tuck, into: &buf)
+        FfiConverterDouble.write(value.tongue, into: &buf)
+        FfiConverterDouble.write(value.accent, into: &buf)
+        FfiConverterDouble.write(value.level, into: &buf)
+        FfiConverterUInt32.write(value.chars, into: &buf)
+        FfiConverterDouble.write(value.progress, into: &buf)
+        FfiConverterBool.write(value.started, into: &buf)
+        FfiConverterUInt32.write(value.sentences, into: &buf)
+        FfiConverterBool.write(value.ended, into: &buf)
+        FfiConverterBool.write(value.ok, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLipsyncFrame_lift(_ buf: RustBuffer) throws -> LipsyncFrame {
+    return try FfiConverterTypeLipsyncFrame.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLipsyncFrame_lower(_ value: LipsyncFrame) -> RustBuffer {
+    return FfiConverterTypeLipsyncFrame.lower(value)
+}
+
+
+/**
  * One memory (docs/specs/memory-record.md). Tombstones are never shown.
  */
 public struct Memory: Equatable, Hashable {
@@ -7496,15 +8354,25 @@ public struct MiraEvent: Equatable, Hashable {
     public var messageId: String?
     public var tools: [String]
     public var proposals: [MiraProposal]
+    /**
+     * A `delta` or `replace` the server marked part of a safety reply
+     * (ADR-0004, decision 4): pass it to the call's `reply_delta`.
+     */
+    public var safety: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(kind: MiraEventKind, text: String, messageId: String?, tools: [String], proposals: [MiraProposal]) {
+    public init(kind: MiraEventKind, text: String, messageId: String?, tools: [String], proposals: [MiraProposal], 
+        /**
+         * A `delta` or `replace` the server marked part of a safety reply
+         * (ADR-0004, decision 4): pass it to the call's `reply_delta`.
+         */safety: Bool) {
         self.kind = kind
         self.text = text
         self.messageId = messageId
         self.tools = tools
         self.proposals = proposals
+        self.safety = safety
     }
 
     
@@ -7527,7 +8395,8 @@ public struct FfiConverterTypeMiraEvent: FfiConverterRustBuffer {
                 text: FfiConverterString.read(from: &buf), 
                 messageId: FfiConverterOptionString.read(from: &buf), 
                 tools: FfiConverterSequenceString.read(from: &buf), 
-                proposals: FfiConverterSequenceTypeMiraProposal.read(from: &buf)
+                proposals: FfiConverterSequenceTypeMiraProposal.read(from: &buf), 
+                safety: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -7537,6 +8406,7 @@ public struct FfiConverterTypeMiraEvent: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.messageId, into: &buf)
         FfiConverterSequenceString.write(value.tools, into: &buf)
         FfiConverterSequenceTypeMiraProposal.write(value.proposals, into: &buf)
+        FfiConverterBool.write(value.safety, into: &buf)
     }
 }
 
@@ -9439,6 +10309,310 @@ public func FfiConverterTypeReviewTopic_lower(_ value: ReviewTopic) -> RustBuffe
 
 
 /**
+ * What the app reports when a call starts, for the call's language
+ * (a voice is an id such as `june@1`; empty means none).
+ */
+public struct SpeakFacts: Equatable, Hashable {
+    /**
+     * The voice of the app's recorded pack in the language.
+     */
+    public var packVoice: String
+    /**
+     * The voice `portal-voice` speaks the language in, when it can now.
+     */
+    public var serverVoice: String
+    /**
+     * The device has a platform voice that needs no network.
+     */
+    public var platformVoice: Bool
+    /**
+     * Reserved: the voice a device engine runs.
+     */
+    public var localVoice: String
+    /**
+     * Reserved: the core's device check passed.
+     */
+    public var localOk: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The voice of the app's recorded pack in the language.
+         */packVoice: String, 
+        /**
+         * The voice `portal-voice` speaks the language in, when it can now.
+         */serverVoice: String, 
+        /**
+         * The device has a platform voice that needs no network.
+         */platformVoice: Bool, 
+        /**
+         * Reserved: the voice a device engine runs.
+         */localVoice: String, 
+        /**
+         * Reserved: the core's device check passed.
+         */localOk: Bool) {
+        self.packVoice = packVoice
+        self.serverVoice = serverVoice
+        self.platformVoice = platformVoice
+        self.localVoice = localVoice
+        self.localOk = localOk
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SpeakFacts: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeakFacts: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeakFacts {
+        return
+            try SpeakFacts(
+                packVoice: FfiConverterString.read(from: &buf), 
+                serverVoice: FfiConverterString.read(from: &buf), 
+                platformVoice: FfiConverterBool.read(from: &buf), 
+                localVoice: FfiConverterString.read(from: &buf), 
+                localOk: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SpeakFacts, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.packVoice, into: &buf)
+        FfiConverterString.write(value.serverVoice, into: &buf)
+        FfiConverterBool.write(value.platformVoice, into: &buf)
+        FfiConverterString.write(value.localVoice, into: &buf)
+        FfiConverterBool.write(value.localOk, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakFacts_lift(_ buf: RustBuffer) throws -> SpeakFacts {
+    return try FfiConverterTypeSpeakFacts.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakFacts_lower(_ value: SpeakFacts) -> RustBuffer {
+    return FfiConverterTypeSpeakFacts.lower(value)
+}
+
+
+/**
+ * A call's speaking plan: its one voice, and the sources for ordinary
+ * lines and for safety replies, in order.
+ */
+public struct SpeakPlan: Equatable, Hashable {
+    /**
+     * The call's voice; empty for the platform voice or captions.
+     */
+    public var voice: String
+    /**
+     * The recorded pack's voice; empty without a pack.
+     */
+    public var packVoice: String
+    /**
+     * An ordinary line's sources, ending with `Captions`.
+     */
+    public var sources: [SpeakSource]
+    /**
+     * A safety reply's sources, ending with `Captions`.
+     */
+    public var safety: [SpeakSource]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The call's voice; empty for the platform voice or captions.
+         */voice: String, 
+        /**
+         * The recorded pack's voice; empty without a pack.
+         */packVoice: String, 
+        /**
+         * An ordinary line's sources, ending with `Captions`.
+         */sources: [SpeakSource], 
+        /**
+         * A safety reply's sources, ending with `Captions`.
+         */safety: [SpeakSource]) {
+        self.voice = voice
+        self.packVoice = packVoice
+        self.sources = sources
+        self.safety = safety
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SpeakPlan: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeakPlan: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeakPlan {
+        return
+            try SpeakPlan(
+                voice: FfiConverterString.read(from: &buf), 
+                packVoice: FfiConverterString.read(from: &buf), 
+                sources: FfiConverterSequenceTypeSpeakSource.read(from: &buf), 
+                safety: FfiConverterSequenceTypeSpeakSource.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SpeakPlan, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.voice, into: &buf)
+        FfiConverterString.write(value.packVoice, into: &buf)
+        FfiConverterSequenceTypeSpeakSource.write(value.sources, into: &buf)
+        FfiConverterSequenceTypeSpeakSource.write(value.safety, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakPlan_lift(_ buf: RustBuffer) throws -> SpeakPlan {
+    return try FfiConverterTypeSpeakPlan.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakPlan_lower(_ value: SpeakPlan) -> RustBuffer {
+    return FfiConverterTypeSpeakPlan.lower(value)
+}
+
+
+/**
+ * One sentence of speech from an exact source (a recorded line, June on
+ * the server, later June on the device): its track (version 1, as JSON,
+ * for `LipsyncLine.add_part`), its 16-bit little-endian mono PCM and
+ * sample rate, and the voice that made it.
+ */
+public struct SpeechPart: Equatable, Hashable {
+    /**
+     * Its sentence's place in what was sent to be spoken, from 0.
+     */
+    public var index: UInt32
+    /**
+     * The voice that spoke it.
+     */
+    public var voice: String
+    /**
+     * Its speech track, as JSON.
+     */
+    public var track: String
+    /**
+     * Its audio: 16-bit little-endian mono PCM.
+     */
+    public var pcm: Data
+    /**
+     * Samples per second.
+     */
+    public var sampleRate: UInt32
+    /**
+     * The decoder's padding in front of the speech (s): add the part to
+     * its line at its scheduled start plus this.
+     */
+    public var skew: Double
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its sentence's place in what was sent to be spoken, from 0.
+         */index: UInt32, 
+        /**
+         * The voice that spoke it.
+         */voice: String, 
+        /**
+         * Its speech track, as JSON.
+         */track: String, 
+        /**
+         * Its audio: 16-bit little-endian mono PCM.
+         */pcm: Data, 
+        /**
+         * Samples per second.
+         */sampleRate: UInt32, 
+        /**
+         * The decoder's padding in front of the speech (s): add the part to
+         * its line at its scheduled start plus this.
+         */skew: Double) {
+        self.index = index
+        self.voice = voice
+        self.track = track
+        self.pcm = pcm
+        self.sampleRate = sampleRate
+        self.skew = skew
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension SpeechPart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeechPart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeechPart {
+        return
+            try SpeechPart(
+                index: FfiConverterUInt32.read(from: &buf), 
+                voice: FfiConverterString.read(from: &buf), 
+                track: FfiConverterString.read(from: &buf), 
+                pcm: FfiConverterData.read(from: &buf), 
+                sampleRate: FfiConverterUInt32.read(from: &buf), 
+                skew: FfiConverterDouble.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: SpeechPart, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.index, into: &buf)
+        FfiConverterString.write(value.voice, into: &buf)
+        FfiConverterString.write(value.track, into: &buf)
+        FfiConverterData.write(value.pcm, into: &buf)
+        FfiConverterUInt32.write(value.sampleRate, into: &buf)
+        FfiConverterDouble.write(value.skew, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechPart_lift(_ buf: RustBuffer) throws -> SpeechPart {
+    return try FfiConverterTypeSpeechPart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeechPart_lower(_ value: SpeechPart) -> RustBuffer {
+    return FfiConverterTypeSpeechPart.lower(value)
+}
+
+
+/**
  * What a sync did.
  */
 public struct SyncResult: Equatable, Hashable {
@@ -9694,6 +10868,12 @@ enum DutivaError: Swift.Error, Equatable, Hashable, Foundation.LocalizedError {
     case InvalidPhoto(code: String
     )
     /**
+     * Speech from an exact source refused; `code` says how (`wav`,
+     * `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
+     */
+    case InvalidSpeech(code: String
+    )
+    /**
      * The key did not open the database.
      */
     case StoreLocked
@@ -9763,16 +10943,19 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
         case 12: return .InvalidPhoto(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 13: return .StoreLocked
-        case 14: return .SignedOut
-        case 15: return .Offline
-        case 16: return .Rejected(
+        case 13: return .InvalidSpeech(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 17: return .Server(
+        case 14: return .StoreLocked
+        case 15: return .SignedOut
+        case 16: return .Offline
+        case 17: return .Rejected(
             code: try FfiConverterString.read(from: &buf)
             )
-        case 18: return .Store(
+        case 18: return .Server(
+            code: try FfiConverterString.read(from: &buf)
+            )
+        case 19: return .Store(
             code: try FfiConverterString.read(from: &buf)
             )
 
@@ -9836,30 +11019,35 @@ public struct FfiConverterTypeDutivaError: FfiConverterRustBuffer {
             FfiConverterString.write(code, into: &buf)
             
         
-        case .StoreLocked:
+        case let .InvalidSpeech(code):
             writeInt(&buf, Int32(13))
-        
-        
-        case .SignedOut:
-            writeInt(&buf, Int32(14))
-        
-        
-        case .Offline:
-            writeInt(&buf, Int32(15))
-        
-        
-        case let .Rejected(code):
-            writeInt(&buf, Int32(16))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Server(code):
+        case .StoreLocked:
+            writeInt(&buf, Int32(14))
+        
+        
+        case .SignedOut:
+            writeInt(&buf, Int32(15))
+        
+        
+        case .Offline:
+            writeInt(&buf, Int32(16))
+        
+        
+        case let .Rejected(code):
             writeInt(&buf, Int32(17))
             FfiConverterString.write(code, into: &buf)
             
         
-        case let .Store(code):
+        case let .Server(code):
             writeInt(&buf, Int32(18))
+            FfiConverterString.write(code, into: &buf)
+            
+        
+        case let .Store(code):
+            writeInt(&buf, Int32(19))
             FfiConverterString.write(code, into: &buf)
             
         }
@@ -10072,6 +11260,112 @@ public func FfiConverterTypeMiraEventKind_lower(_ value: MiraEventKind) -> RustB
 }
 
 
+
+/**
+ * Where a line's sound comes from (ADR-0004), by stable names, in the
+ * speaking order. `Local` is reserved: the core never chooses it yet.
+ */
+
+public enum SpeakSource: Equatable, Hashable {
+    
+    /**
+     * A line in the app's recorded pack, in the call's voice.
+     */
+    case recorded
+    /**
+     * The call's voice on this device (reserved).
+     */
+    case local
+    /**
+     * The call's voice from `portal-voice`.
+     */
+    case server
+    /**
+     * The platform's own voice that needs no network.
+     */
+    case platform
+    /**
+     * The captions alone.
+     */
+    case captions
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension SpeakSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSpeakSource: FfiConverterRustBuffer {
+    typealias SwiftType = SpeakSource
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SpeakSource {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .recorded
+        
+        case 2: return .local
+        
+        case 3: return .server
+        
+        case 4: return .platform
+        
+        case 5: return .captions
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: SpeakSource, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .recorded:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .local:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .server:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .platform:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .captions:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakSource_lift(_ buf: RustBuffer) throws -> SpeakSource {
+    return try FfiConverterTypeSpeakSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSpeakSource_lower(_ value: SpeakSource) -> RustBuffer {
+    return FfiConverterTypeSpeakSource.lower(value)
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -10259,6 +11553,30 @@ fileprivate struct FfiConverterOptionTypeLinkCandidate: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLinkCandidate.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
+    typealias SwiftType = SpeechPart?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeSpeechPart.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeSpeechPart.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -11338,6 +12656,31 @@ fileprivate struct FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer {
         return seq
     }
 }
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer {
+    typealias SwiftType = [SpeakSource]
+
+    public static func write(_ value: [SpeakSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeSpeakSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [SpeakSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [SpeakSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeSpeakSource.read(from: &buf))
+        }
+        return seq
+    }
+}
 /**
  * Text shared into the app, as the member will see it; `None` when
  * nothing is left (ADR-0002).
@@ -11400,6 +12743,46 @@ public func guideSuggestLink(body: String, habitIds: [String], habitNames: [Stri
 })
 }
 /**
+ * A line's key in a recorded pack: its words, whatever its spacing (how
+ * the core matches a caption to a pack line).
+ */
+public func lipsyncLineKey(text: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_lipsync_line_key(
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+/**
+ * What a voice is given for `caption` in `lang` (written forms such as
+ * `9-8-8` said in words); the caption keeps the written form.
+ */
+public func lipsyncSpokenForm(caption: String, lang: String) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(
+        FfiConverterString.lower(caption),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+/**
+ * Where one line of the call is spoken: `pack_keys` are the recorded
+ * pack's line keys; a safety reply is never in a generated voice.
+ */
+public func voiceLineSource(plan: SpeakPlan, caption: String, packKeys: [String], isSafety: Bool) -> SpeakSource  {
+    return try!  FfiConverterTypeSpeakSource_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_voice_line_source(
+        FfiConverterTypeSpeakPlan_lower(plan),
+        FfiConverterString.lower(caption),
+        FfiConverterSequenceString.lower(packKeys),
+        FfiConverterBool.lower(isSafety),uniffiCallStatus
+    )
+})
+}
+/**
  * Where to listen (ADR-0003): `device`, `server`, `platform` (only with
  * consent), or none.
  */
@@ -11415,14 +12798,40 @@ public func voiceListenRoute(onDevice: Bool, server: Bool, platform: Bool, conse
 })
 }
 /**
- * Where to speak: a `device` voice, else the `server`, or none.
+ * The voice a recorded pack may report: `voice` when its recipe passes,
+ * else empty (a pack with no approved recipe never plays).
  */
-public func voiceSpeakRoute(deviceVoice: Bool, server: Bool) -> String?  {
-    return try!  FfiConverterOptionString.lift(try! rustCall() {
+public func voicePackVoice(voice: String, recipe: String?) -> String  {
+    return try!  FfiConverterString.lift(try! rustCall() {
         uniffiCallStatus in
-    uniffi_dutiva_uniffi_fn_func_voice_speak_route(
-        FfiConverterBool.lower(deviceVoice),
-        FfiConverterBool.lower(server),uniffiCallStatus
+    uniffi_dutiva_uniffi_fn_func_voice_pack_voice(
+        FfiConverterString.lower(voice),
+        FfiConverterOptionString.lower(recipe),uniffiCallStatus
+    )
+})
+}
+/**
+ * What stops a recorded pack's recipe (JSON, `None` when it has none)
+ * from standing for `voice`, in words; empty when it passes.
+ */
+public func voiceRecipeProblems(recipe: String?, voice: String) -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_voice_recipe_problems(
+        FfiConverterOptionString.lower(recipe),
+        FfiConverterString.lower(voice),uniffiCallStatus
+    )
+})
+}
+/**
+ * The call's speaking plan (ADR-0004): one voice per call, the same voice
+ * on the device before the server, captions always.
+ */
+public func voiceSpeakPlan(facts: SpeakFacts) -> SpeakPlan  {
+    return try!  FfiConverterTypeSpeakPlan_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_voice_speak_plan(
+        FfiConverterTypeSpeakFacts_lower(facts),uniffiCallStatus
     )
 })
 }
@@ -11434,6 +12843,18 @@ public func voiceSpokenText(markdown: String) -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_func_voice_spoken_text(
         FfiConverterString.lower(markdown),uniffiCallStatus
+    )
+})
+}
+/**
+ * Whether two sources speak the same voice (`june@1` and `june@1`).
+ */
+public func voicesMatch(a: String, b: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_voices_match(
+        FfiConverterString.lower(a),
+        FfiConverterString.lower(b),uniffiCallStatus
     )
 })
 }
@@ -11468,13 +12889,31 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 60298) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() != 41736) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() != 2327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_voice_line_source() != 58859) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_voice_listen_route() != 50386) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_func_voice_speak_route() != 35814) {
+    if (uniffi_dutiva_uniffi_checksum_func_voice_pack_voice() != 22508) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_voice_recipe_problems() != 49327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_voice_speak_plan() != 53301) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voice_spoken_text() != 65329) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_voices_match() != 43349) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
@@ -11861,10 +13300,61 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() != 33016) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part() != 2669) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame() != 8828) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame_heard() != 13162) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_learned_pace() != 7265) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_end() != 16959) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_start() != 40660) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_word() != 54117) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_set_complete() != 26540) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_spoken_form() != 19132) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_lipsyncline_stop() != 38020) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_miralistener_on_event() != 11342) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_finish() != 4145) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_is_over() != 50816) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_next_part() != 39181) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_push_bytes() != 6798) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_push_line() != 41089) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_push_wav() != 41720) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_speechstream_voice() != 22417) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_ear_ended() != 23169) {
@@ -11876,6 +13366,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_end() != 12831) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_voicecall_greet() != 13316) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_heard() != 49749) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -11885,7 +13378,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_deadline() != 65445) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta() != 35417) {
+    if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_delta() != 6757) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_voicecall_reply_done() != 2297) {
@@ -11925,6 +13418,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview() != 27555) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device() != 22297) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact() != 18908) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent() != 13654) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_constructor_speechstream_new() != 23186) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_constructor_voicecall_new() != 1087) {

@@ -1,0 +1,23 @@
+{
+  "v": 1,
+  "note": "How Mira says words, in English and French: the core's own data (ADR-0004, decision 7). Edit this file, then run `dart run tool/gen_pronunciation.dart` to write the export the server reads (core/dutiva-core/export/pronunciation.json). Every French entry is [FR self-authored]. No espeak-ng anywhere: the lexicon is written by hand.",
+  "say_as": {
+    "note": "Written forms a voice could stumble on, with how they are said. Every voice is given the said form; captions keep the written one. Order matters only where two overlap: the first found in the caption wins.",
+    "entries": [
+      { "written": "9-8-8", "en": "nine eight eight", "fr": "neuf, huit, huit" },
+      { "written": "24/7", "en": "twenty-four seven", "fr": "24 heures sur 24, 7 jours sur 7" }
+    ]
+  },
+  "respell": {
+    "note": "Words a generated voice says wrongly from their spelling, spelled the way they are said. Given to June's synthesizer (on the server, and later on the device), never shown. A language left out (null) says the word as written.",
+    "entries": [
+      { "word": "Mira", "en": "Meera", "fr": null }
+    ]
+  },
+  "lexicon": {
+    "note": "Words with their sounds, in IPA, for a track builder that times phones (the server's, and later the device's). Symbols are those of the speech track's phone table; French phones beyond it need the table first.",
+    "entries": [
+      { "word": "Mira", "en": "ˈmiːɹə", "fr": "miʁa" }
+    ]
+  }
+}

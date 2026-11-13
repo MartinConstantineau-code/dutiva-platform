@@ -6,6 +6,9 @@
 **Applies to:** every Dutiva app that listens or speaks; first Dutiva
 Wellness (Mira's voice), and Dutiva Invest if it gains voice.
 **Plan:** [Mira's voice](../plans/mira-voice.md), decision 1.
+**Amended:** 2026-11-12, voice packs on the device (below);
+decision 2 to be replaced by [ADR-0004](0004-voice-sources.md)
+(proposed).
 
 ## Context
 
@@ -49,8 +52,10 @@ matters:
 4. **The member starts every listening.** A tap opens the microphone;
    there is no wake word and no call that starts by itself. Dictated
    words land in a field and are sent only by the member.
-5. **The rule lives in the core** (`voice::listen_route`,
-   `voice::speak_route`), so every app and device chooses the same way.
+5. **The rule lives in the core** (`voice::listen_route`, and for
+   speaking `voice::speak_route`, since replaced by ADR-0004's
+   `speak_plan` and `line_source`), so every app and device chooses the
+   same way.
 
 ## Consequences
 
@@ -72,8 +77,28 @@ matters:
 - No speech is processed off the device except by the product's own
   `portal-voice`, or by the platform's cloud recognizer with the
   "services outside Canada" consent on.
-- No audio is written to disk, logs, crash reports or analytics.
+- No audio is written to disk, logs, crash reports or analytics (as
+  amended below: the product's own voice assets may be stored).
 - The microphone is opened only by a member's tap, and closed when the
   phrase, the call or the screen ends.
 - A control for listening or speaking appears only where its route
   exists.
+
+## Amendment (2026-11-12): voice packs on the device
+
+Put to the founder with [ADR-0004](0004-voice-sources.md), with no
+objection. Mira will speak recorded lines bundled with the app, and may
+one day speak with a voice and model downloaded to the device. Those are
+the product's own files, not a member's audio.
+
+- **"No audio is written to disk"** covers the member's audio and every
+  synthesized line: neither is ever written to disk, logs, crash reports
+  or analytics, and synthesized lines are not cached.
+- **The product's own voice assets may be stored** in the app's private
+  data: the bundled recorded pack, and a downloaded voice (clip or
+  conditioning) or model. Each product keeps its own copy (ADR-0002).
+- **Decision 2, the speaking order,** stays as written until ADR-0004 is
+  accepted, which replaces it (recorded, local, server, platform,
+  captions).
+
+Every other decision and rule here stands.

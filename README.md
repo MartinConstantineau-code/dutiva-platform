@@ -28,7 +28,8 @@ docs/specs/                  Specs and their schema drafts (memory-record.md)
 docs/wiki/                   Engineering wiki: how each part works (start at Home.md)
 tool/                        Repo scripts: check_docs.dart (wiki and parity drift guard),
                              gen_tokens.dart (design tokens for every client),
-                             gen_strings.dart (en/fr string resources for native clients)
+                             gen_strings.dart (en/fr string resources for native clients),
+                             gen_pronunciation.dart (the core's pronunciation data, exported for the server)
 ```
 
 Backends stay in the product repos (`dutiva-canada/invest`,
@@ -98,9 +99,10 @@ cd apps/invest && flutter test                         # app tests (and apps/wel
 dart run tool/check_docs.dart                          # docs: links, index, binding parity
 dart run tool/gen_tokens.dart                          # after editing packages/dutiva_design/tokens (--check verifies)
 dart run tool/gen_strings.dart                         # after changing a string a native client uses (--check verifies)
+dart run tool/gen_pronunciation.dart                   # after editing core/dutiva-core/src/data/pronunciation.json: the server's export (--check verifies)
 dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
-cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all   # after changing rust/src/api
+cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all && dart format lib   # after changing rust/src/api
 
 # Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
 cargo build -p dutiva-uniffi

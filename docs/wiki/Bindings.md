@@ -68,6 +68,7 @@ Errors differ in shape, not in content:
 | `StoreLocked` | `storeLocked` | `StoreLocked` |
 | `SignedOut` | `signedOut` | `SignedOut` |
 | `Offline` | `offline` | `Offline` |
+| `InvalidSpeech(code)` | `invalidSpeech`, `code` set | `InvalidSpeech { code }` |
 | `Rejected(code)` | `rejected`, `code` set | `Rejected { code }` |
 | `Server(code)` | `server`, `code` set | `Server { code }` |
 | `Store(code)` | `store`, `code` set | `Store { code }` |
@@ -96,11 +97,12 @@ code generator.
 Regenerate after changing `rust/src/api`:
 
 ```bash
-cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all
+cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all && dart format lib
 ```
 
 Run `cargo fmt` after the codegen: the generated `frb_generated.rs` is
-not formatted.
+not formatted. Run `dart format lib` too: the generator writes Dart at
+width 80, and the repo's format check is at 100.
 
 ## Native: `bindings/uniffi`
 
@@ -136,8 +138,8 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 | Binding | Check | Where |
 |---|---|---|
 | Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md); 16 more in `apps/wellness/test`, [Wellness app](Wellness-App.md) |
-| Kotlin | 11 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide, and the refusals of Mira, practices and the community included) | `apps/invest-wear/core-check` |
-| Swift | 11 Swift Testing tests on Linux against the real core | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
+| Kotlin | 16 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide, Mira's lips, the speaking plan, exact speech and the exact lip line, and the refusals of Mira, practices and the community included) | `apps/invest-wear/core-check` |
+| Swift | 16 Swift Testing tests on Linux against the real core (the speaking plan, exact speech and an exact lip line of one and two sentences included; written against the generated API, not yet run on a machine with Swift) | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
 
 The Kotlin and Swift checks cover the same ground: every local rule on
 the preview book, typed errors, French amounts and exact decimals, an
@@ -150,7 +152,33 @@ same events: the Flutter bridge returns a `Stream<MiraEvent>` (a
 `StreamSink` in Rust; cancelling the stream stops reading), and UniFFI
 takes a `MiraListener` the client implements (`on_event` returns false
 to stop). `MiraEvent` is one record with a plain `kind` enum, so no
-language needs a sealed-class generator.
+language needs a sealed-class generator; its `safety` flag is the
+server's mark of a safety reply, which the client passes to the call's
+`reply_delta`.
+
+**Mira's lips** cross both bindings as `LipsyncLine`, an object whose
+calls are all synchronous (`#[frb(sync)]` in the bridge), so a frame
+callback can read `frame(wall)` without awaiting. `LipsyncFrame` is a
+flat record of numbers and flags.
+
+**Exact speech** crosses both bindings as a pull, the same in each,
+since the bridge's stream sinks have no UniFFI twin: `SpeechStream`,
+an object (`push_bytes`, `push_line`, `push_wav`, `finish`,
+`next_part`, `is_over`), yields `SpeechPart` records (`index`,
+`voice`, `track` as JSON, `pcm` bytes, `sample_rate`, and `skew`, the
+decoder's padding the core measured). The method is `finish`, not
+`close`: Kotlin's objects are `AutoCloseable`, and `close` frees them.
+In the Flutter bridge `next_part` is the one call of `SpeechStream`
+that is not sync (it returns a `Future`): measuring a part's skew and
+copying up to a minute of PCM stay off the UI isolate. UniFFI calls
+are all blocking, so a Kotlin or Swift client calls `next_part` off its
+main thread; the surface is the same. A part's `track` and `index` go
+back to `LipsyncLine.add_part(track, at, index)` on an exact line
+(`LipsyncLine.exact`, `set_complete`, `frame_heard`). The speaking
+plan crosses as records and a plain enum: `SpeakFacts`, `SpeakPlan`,
+`SpeakSource` (`Recorded`, `Local`, `Server`, `Platform`, `Captions`),
+with `voice_speak_plan`, `voice_line_source`, `voices_match`,
+`voice_recipe_problems`, `voice_pack_voice` and `lipsync_line_key`.
 
 A community room crosses as `CommunitySpace`, not `Space`, so it never
 collides with the design system's spacing scale in the Flutter apps.

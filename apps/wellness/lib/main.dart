@@ -191,7 +191,12 @@ class _RootState extends State<_Root> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () => unawaited(widget.vault.sync()));
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        widget.vault.speech.retryMissing();
+        unawaited(widget.vault.sync());
+      },
+    );
     // While the app is open it also syncs every 15 minutes; on start, after
     // a change and on return it already does.
     _every = Timer.periodic(syncEvery, (_) => unawaited(widget.vault.sync()));

@@ -13,6 +13,7 @@ constants from it:
 |---|---|---|---|
 | `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
 | `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
+| `mira.json` | `lib/src/mira_tokens.g.dart`, a part of `wellness.dart`: `MiraInk` (one name per colour of Mira and her room) and `MiraPalette`, a theme extension with the **day room** (light theme) and the **evening room** (dark theme). Her skin, hair and clothes are the same in both; the evening room is the day's room colours dimmed, the lamp and window glow its own. `wellnessTheme` installs the one for its brightness. Every colour `tool/gen_mira.dart` draws is a name here | none | none |
 
 ```bash
 dart run tool/gen_tokens.dart           # after editing a token file

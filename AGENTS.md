@@ -124,7 +124,9 @@ dart format --set-exit-if-changed lib test   # per app/package; width 100, set i
 flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root
 dart run tool/gen_tokens.dart --check
+dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mira)
 dart run tool/gen_strings.dart --check
+dart run tool/gen_pronunciation.dart --check  # the core's pronunciation data, exported for the server
 dart run tool/fr_review.dart --check  # the French review list (docs/review/french.md)
 ```
 

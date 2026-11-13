@@ -13,6 +13,12 @@ code in this repository. Read it alongside:
 - [ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)
   (accepted): one account per product, no server-side link between
   products, and memory crosses only when the member carries it.
+- [ADR-0003](../adr/0003-voice-processing.md) (accepted, amended
+  2026-11-12): where a member's voice is processed, and that nothing of
+  it is stored.
+- [ADR-0004](../adr/0004-voice-sources.md) (proposed): where Mira's
+  voice comes from, one contract for every source, the same voice on the
+  device before the server. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
@@ -37,7 +43,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
-| [Mira's voice](Voice.md) | Dictation, read aloud and the voice call in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, the app |
+| [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
 | [Memory and AI](Memory-and-AI.md) | The memory record (specified, with schema drafts) and cloud inference: not built yet |
 | [Backend](Backend.md) | What the core calls on Supabase, and what stays in the product repos |

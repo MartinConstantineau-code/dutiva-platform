@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:typed_data';
 
 // An in-memory stand-in for the Rust core, with the memory rules the
@@ -38,12 +39,108 @@ class FakeCore implements CorePort {
       : platform && consent
       ? 'platform'
       : null;
+  // The core's speaking plan and line rule (ADR-0004), as its tests hold
+  // them.
   @override
-  String? voiceSpeakRoute({required bool deviceVoice, required bool server}) => deviceVoice
-      ? 'device'
-      : server
-      ? 'server'
-      : null;
+  SpeakPlan voiceSpeakPlan(SpeakFacts f) {
+    final pack = isVoiceId(f.packVoice);
+    final server = isVoiceId(f.serverVoice);
+    final sources = <SpeakSource>[
+      if (server && pack && f.packVoice == f.serverVoice) SpeakSource.recorded,
+      if (server) SpeakSource.server,
+      if (!server && f.platformVoice) SpeakSource.platform,
+      SpeakSource.captions,
+    ];
+    return SpeakPlan(
+      voice: server ? f.serverVoice : '',
+      packVoice: pack ? f.packVoice : '',
+      sources: sources,
+      safety: [
+        if (pack) SpeakSource.recorded,
+        if (f.platformVoice) SpeakSource.platform,
+        SpeakSource.captions,
+      ],
+    );
+  }
+
+  @override
+  SpeakSource voiceLineSource(
+    SpeakPlan plan,
+    String caption,
+    List<String> packKeys, {
+    required bool isSafety,
+  }) {
+    final key = lineKey(caption);
+    final inPack = key.isNotEmpty && packKeys.any((k) => lineKey(k) == key);
+    for (final s in isSafety ? plan.safety : plan.sources) {
+      final can = switch (s) {
+        SpeakSource.recorded => inPack && plan.packVoice.isNotEmpty,
+        SpeakSource.local => false,
+        SpeakSource.server => !isSafety,
+        SpeakSource.platform || SpeakSource.captions => true,
+      };
+      if (can) return s;
+    }
+    return SpeakSource.captions;
+  }
+
+  /// The voice `portal-voice` speaks, per language: none, as today, unless
+  /// a test says.
+  final Map<String, String> serverVoices = {};
+  @override
+  Future<String> voiceServerVoice(String lang) async => serverVoices[lang] ?? '';
+
+  /// The core's recipe check, as its tests hold it: the pack's voice only
+  /// with an approved recipe for it (here, a recipe naming it with an
+  /// `approval`).
+  @override
+  String voicePackVoice(String voice, String? recipe) {
+    if (recipe == null || !isVoiceId(voice)) return '';
+    try {
+      final r = jsonDecode(recipe) as Map<String, Object?>;
+      final ok = r['id'] == voice && (r['approval'] as String? ?? '').trim().isNotEmpty;
+      return ok ? voice : '';
+    } on Object {
+      return '';
+    }
+  }
+
+  @override
+  String lipsyncLineKey(String text) => lineKey(text);
+
+  /// What June was asked to say on the server, and the recorded lines
+  /// turned into parts (their tracks' text), in order.
+  final List<String> serverSaid = [];
+  final List<String> recordedSaid = [];
+
+  /// The server's answer to each text: by default one part of a second.
+  /// A test can hold the parts back or fail the stream ([FakeParts]), or
+  /// make the request itself fail ([serverFails]).
+  FakeParts Function(String text, String voice)? serverAnswer;
+  Failure? serverFails;
+
+  @override
+  Future<SpeechParts> recordedSpeech({
+    required String voice,
+    required String track,
+    required Uint8List wav,
+  }) async {
+    final text = (jsonDecode(track) as Map<String, Object?>)['text']! as String;
+    recordedSaid.add(text);
+    return FakeParts.of([fakePart(text, voice: voice, track: track)]);
+  }
+
+  @override
+  Future<SpeechParts> serverSpeech({
+    required String text,
+    required String lang,
+    required String voice,
+  }) async {
+    serverSaid.add(text);
+    if (serverFails case final f?) throw f;
+    return serverAnswer?.call(text, voice) ?? FakeParts.of([fakePart(text, voice: voice)]);
+  }
+
   @override
   String voiceSpokenText(String markdown) => markdown.replaceAll('*', '');
   @override
@@ -51,6 +148,21 @@ class FakeCore implements CorePort {
     final call = FakeCall();
     calls.add(call);
     return call;
+  }
+
+  /// The lines made for her lips, in order.
+  final List<FakeLipsync> lines = [];
+  @override
+  LipsyncMachine newLipsyncLine({
+    required String caption,
+    required String lang,
+    required double pace,
+    bool silent = false,
+    bool exact = false,
+  }) {
+    final line = FakeLipsync(caption, lang: lang, pace: pace, silent: silent, exact: exact);
+    lines.add(line);
+    return line;
   }
 
   String? email = 'm@example.ca';
@@ -74,6 +186,9 @@ class FakeCore implements CorePort {
   ];
   Failure? miraFailure;
   final Map<String, bool> keptMira = {};
+
+  /// While set, her reply waits for it before it streams (she is writing).
+  Completer<void>? miraGate;
 
   /// The field guide, with the core's rules the screens rely on.
   final List<GuideLine> guideLines = [];
@@ -112,8 +227,8 @@ class FakeCore implements CorePort {
     providerInclude: false,
   );
 
-  static MiraEvent _event(MiraEventKind kind, {String text = ''}) =>
-      MiraEvent(kind: kind, text: text, tools: const [], proposals: const []);
+  static MiraEvent _event(MiraEventKind kind, {String text = '', bool safety = false}) =>
+      MiraEvent(kind: kind, text: text, tools: const [], proposals: const [], safety: safety);
 
   /// Thrown by [sync] while set.
   Failure? syncFailure;
@@ -417,7 +532,9 @@ class FakeCore implements CorePort {
       messageId: 'm$n',
       tools: const [],
       proposals: const [],
+      safety: false,
     );
+    if (miraGate case final gate?) await gate.future;
     final text = StringBuffer();
     for (final e in miraReply) {
       if (e.kind == MiraEventKind.delta) text.write(e.text);
@@ -439,6 +556,7 @@ class FakeCore implements CorePort {
       messageId: 'r$n',
       tools: const [],
       proposals: miraProposals,
+      safety: false,
     );
   }
 

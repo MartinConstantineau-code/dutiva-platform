@@ -54,6 +54,10 @@ pub enum DutivaError {
     /// A photo refused before it leaves the device (`type` or `size`).
     #[error("invalid_photo: {code}")]
     InvalidPhoto { code: String },
+    /// Speech from an exact source refused; `code` says how (`wav`,
+    /// `encoding`, `rate`, `base64`, `part`, `order`, `voice`, `truncated`).
+    #[error("invalid_speech: {code}")]
+    InvalidSpeech { code: String },
     /// The key did not open the database.
     #[error("store_locked")]
     StoreLocked,
@@ -89,6 +93,7 @@ impl From<CoreError> for DutivaError {
             CoreError::InvalidPractice => Self::InvalidPractice,
             CoreError::InvalidPost => Self::InvalidPost,
             CoreError::InvalidPhoto(code) => Self::InvalidPhoto { code },
+            CoreError::InvalidSpeech(code) => Self::InvalidSpeech { code },
             CoreError::StoreLocked => Self::StoreLocked,
             CoreError::SignedOut => Self::SignedOut,
             CoreError::Offline => Self::Offline,
@@ -201,6 +206,9 @@ pub struct MiraEvent {
     pub message_id: Option<String>,
     pub tools: Vec<String>,
     pub proposals: Vec<MiraProposal>,
+    /// A `delta` or `replace` the server marked part of a safety reply
+    /// (ADR-0004, decision 4): pass it to the call's `reply_delta`.
+    pub safety: bool,
 }
 
 /// One message in the conversation.
@@ -246,24 +254,27 @@ fn mira_event(e: dutiva_core::MiraEvent) -> MiraEvent {
         message_id: None,
         tools: Vec::new(),
         proposals: Vec::new(),
+        safety: false,
     };
     match e {
         E::Member { message_id } => {
             out.kind = MiraEventKind::Member;
             out.message_id = Some(message_id);
         }
-        E::Delta { text } => {
+        E::Delta { text, safety } => {
             out.kind = MiraEventKind::Delta;
             out.text = text;
+            out.safety = safety;
         }
         E::Busy { tools } => {
             out.kind = MiraEventKind::Busy;
             out.tools = tools;
         }
         E::Restart => {}
-        E::Replace { text } => {
+        E::Replace { text, safety } => {
             out.kind = MiraEventKind::Replace;
             out.text = text;
+            out.safety = safety;
         }
         E::Done {
             message_id,
@@ -2841,7 +2852,8 @@ pub struct VoiceCaps {
 /// `open_mic`, `stop_mic`, `cancel_mic` (with `id`, the ear session),
 /// `arm_silence` (`id` the timer, `ms`), `send` (`id` the turn, `text`),
 /// `arm_reply_deadline` (`id`, `ms`), `stop_reply` (`id`), `speak` (`id`,
-/// `text`), `stop_speaking`, `keep_awake` (`on`).
+/// `text`, and `safety`: a sentence of a safety reply, to ask
+/// `voice_line_source` about as one), `stop_speaking`, `keep_awake` (`on`).
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct CallAction {
     pub action: String,
@@ -2849,12 +2861,13 @@ pub struct CallAction {
     pub text: String,
     pub ms: u32,
     pub on: bool,
+    pub safety: bool,
 }
 
 /// What the call strip shows.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct CallView {
-    /// `listening`, `thinking`, `speaking`, `quiet` or `ended`.
+    /// `greeting`, `listening`, `thinking`, `speaking`, `quiet` or `ended`.
     pub state: String,
     /// `denied`, `no-speech`, `unavailable`, `no-reply` or `no-voice`.
     pub note: Option<String>,
@@ -2883,7 +2896,16 @@ fn call_action(e: dutiva_core::call::CallEffect) -> CallAction {
         F::Send { turn, text } => ("send", turn, text, 0, false),
         F::ArmReplyDeadline { turn, ms } => ("arm_reply_deadline", turn, String::new(), ms, false),
         F::StopReply { turn } => ("stop_reply", turn, String::new(), 0, false),
-        F::Speak { turn, text } => ("speak", turn, text, 0, false),
+        F::Speak { turn, text, safety } => {
+            return CallAction {
+                action: "speak".to_owned(),
+                id: turn,
+                text,
+                ms: 0,
+                on: false,
+                safety,
+            };
+        }
         F::StopSpeaking => ("stop_speaking", 0, String::new(), 0, false),
         F::KeepAwake(on) => ("keep_awake", 0, String::new(), 0, on),
     };
@@ -2893,6 +2915,7 @@ fn call_action(e: dutiva_core::call::CallEffect) -> CallAction {
         text,
         ms,
         on,
+        safety: false,
     }
 }
 
@@ -2926,6 +2949,11 @@ impl VoiceCall {
     pub fn start(&self) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::Start)
     }
+    /// The member started the call, and she greets them first with `text`;
+    /// the mic opens once her greeting is said.
+    pub fn greet(&self, text: String) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::Greet { text })
+    }
     /// The ear heard words: a phrase forming, or a finished one.
     pub fn heard(&self, session: u32, text: String, is_final: bool) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::Heard {
@@ -2953,9 +2981,10 @@ impl VoiceCall {
     pub fn reply_busy(&self, turn: u32, tools: Vec<String>) -> Vec<CallAction> {
         self.run(dutiva_core::call::CallEvent::ReplyBusy { turn, tools })
     }
-    /// More of her reply arrived.
-    pub fn reply_delta(&self, turn: u32, text: String) -> Vec<CallAction> {
-        self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text })
+    /// More of her reply arrived; `safety` as the event's (`MiraEvent`):
+    /// the server marked it part of a safety reply.
+    pub fn reply_delta(&self, turn: u32, text: String, safety: bool) -> Vec<CallAction> {
+        self.run(dutiva_core::call::CallEvent::ReplyDelta { turn, text, safety })
     }
     /// Her reply is complete, or failed.
     pub fn reply_done(&self, turn: u32, ok: bool) -> Vec<CallAction> {
@@ -3022,11 +3051,153 @@ pub fn voice_listen_route(
     dutiva_core::voice::listen_route(on_device, server, platform, consent).map(str::to_owned)
 }
 
-/// Where to speak: a `device` voice, else the `server`, or none.
+/// Where a line's sound comes from (ADR-0004), by stable names, in the
+/// speaking order. `Local` is reserved: the core never chooses it yet.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, uniffi::Enum)]
+pub enum SpeakSource {
+    /// A line in the app's recorded pack, in the call's voice.
+    Recorded,
+    /// The call's voice on this device (reserved).
+    Local,
+    /// The call's voice from `portal-voice`.
+    Server,
+    /// The platform's own voice that needs no network.
+    Platform,
+    /// The captions alone.
+    Captions,
+}
+
+impl From<dutiva_core::voice::SpeakSource> for SpeakSource {
+    fn from(s: dutiva_core::voice::SpeakSource) -> Self {
+        use dutiva_core::voice::SpeakSource as S;
+        match s {
+            S::Recorded => Self::Recorded,
+            S::Local => Self::Local,
+            S::Server => Self::Server,
+            S::Platform => Self::Platform,
+            S::Captions => Self::Captions,
+        }
+    }
+}
+
+impl From<SpeakSource> for dutiva_core::voice::SpeakSource {
+    fn from(s: SpeakSource) -> Self {
+        match s {
+            SpeakSource::Recorded => Self::Recorded,
+            SpeakSource::Local => Self::Local,
+            SpeakSource::Server => Self::Server,
+            SpeakSource::Platform => Self::Platform,
+            SpeakSource::Captions => Self::Captions,
+        }
+    }
+}
+
+/// What the app reports when a call starts, for the call's language
+/// (a voice is an id such as `june@1`; empty means none).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SpeakFacts {
+    /// The voice of the app's recorded pack in the language.
+    pub pack_voice: String,
+    /// The voice `portal-voice` speaks the language in, when it can now.
+    pub server_voice: String,
+    /// The device has a platform voice that needs no network.
+    pub platform_voice: bool,
+    /// Reserved: the voice a device engine runs.
+    pub local_voice: String,
+    /// Reserved: the core's device check passed.
+    pub local_ok: bool,
+}
+
+/// A call's speaking plan: its one voice, and the sources for ordinary
+/// lines and for safety replies, in order.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SpeakPlan {
+    /// The call's voice; empty for the platform voice or captions.
+    pub voice: String,
+    /// The recorded pack's voice; empty without a pack.
+    pub pack_voice: String,
+    /// An ordinary line's sources, ending with `Captions`.
+    pub sources: Vec<SpeakSource>,
+    /// A safety reply's sources, ending with `Captions`.
+    pub safety: Vec<SpeakSource>,
+}
+
+impl From<dutiva_core::voice::SpeakPlan> for SpeakPlan {
+    fn from(p: dutiva_core::voice::SpeakPlan) -> Self {
+        Self {
+            voice: p.voice,
+            pack_voice: p.pack_voice,
+            sources: p.sources.into_iter().map(Into::into).collect(),
+            safety: p.safety.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+impl From<SpeakPlan> for dutiva_core::voice::SpeakPlan {
+    fn from(p: SpeakPlan) -> Self {
+        Self {
+            voice: p.voice,
+            pack_voice: p.pack_voice,
+            sources: p.sources.into_iter().map(Into::into).collect(),
+            safety: p.safety.into_iter().map(Into::into).collect(),
+        }
+    }
+}
+
+/// The call's speaking plan (ADR-0004): one voice per call, the same voice
+/// on the device before the server, captions always.
 #[uniffi::export]
 #[must_use]
-pub fn voice_speak_route(device_voice: bool, server: bool) -> Option<String> {
-    dutiva_core::voice::speak_route(device_voice, server).map(str::to_owned)
+#[allow(clippy::needless_pass_by_value)] // the bindings hand records over by value
+pub fn voice_speak_plan(facts: SpeakFacts) -> SpeakPlan {
+    dutiva_core::voice::speak_plan(&dutiva_core::voice::SpeakFacts {
+        pack_voice: facts.pack_voice,
+        server_voice: facts.server_voice,
+        platform_voice: facts.platform_voice,
+        local_voice: facts.local_voice,
+        local_ok: facts.local_ok,
+    })
+    .into()
+}
+
+/// Where one line of the call is spoken: `pack_keys` are the recorded
+/// pack's line keys; a safety reply is never in a generated voice.
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // the bindings hand values over by value
+pub fn voice_line_source(
+    plan: SpeakPlan,
+    caption: String,
+    pack_keys: Vec<String>,
+    is_safety: bool,
+) -> SpeakSource {
+    dutiva_core::voice::line_source(&plan.into(), &caption, &pack_keys, is_safety).into()
+}
+
+/// Whether two sources speak the same voice (`june@1` and `june@1`).
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+pub fn voices_match(a: String, b: String) -> bool {
+    dutiva_core::speech::voices_match(&a, &b)
+}
+
+/// What stops a recorded pack's recipe (JSON, `None` when it has none)
+/// from standing for `voice`, in words; empty when it passes.
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+pub fn voice_recipe_problems(recipe: Option<String>, voice: String) -> Vec<String> {
+    dutiva_core::speech::recipe_problems(recipe.as_deref(), &voice)
+}
+
+/// The voice a recorded pack may report: `voice` when its recipe passes,
+/// else empty (a pack with no approved recipe never plays).
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+pub fn voice_pack_voice(voice: String, recipe: Option<String>) -> String {
+    dutiva_core::speech::pack_voice(&voice, recipe.as_deref())
 }
 
 /// A reply as it is said aloud: the words, never the markdown.
@@ -3062,4 +3233,281 @@ pub fn guide_suggest_link(
         link_ref: c.link_ref,
         label: c.label,
     })
+}
+
+// ── Mira's lips ─────────────────────────────────────────────────────────
+
+/// What Mira's figure reads each frame: her mouth (already blended and
+/// held to its top speed; 0 when idle) and how far the caption has got.
+#[derive(Debug, Clone, Copy, uniffi::Record)]
+pub struct LipsyncFrame {
+    /// A line is in flight.
+    pub active: bool,
+    /// It is still being fetched.
+    pub loading: bool,
+    /// The mouth data is exact (never, for a device or silent line).
+    pub exact: bool,
+    /// Jaw and lips opening, 0 to 1.
+    pub open: f64,
+    /// Lips spread (+) or rounded (-), -1 to 1.
+    pub wide: f64,
+    /// Teeth on the lower lip, 0 to 1.
+    pub tuck: f64,
+    /// Tongue showing, 0 to 1.
+    pub tongue: f64,
+    /// Emphasis, 0 to 1.
+    pub accent: f64,
+    /// Loudness, 0 to 1.
+    pub level: f64,
+    /// Caption UTF-16 units spoken so far; never goes back.
+    pub chars: u32,
+    /// How far through the line, 0 to 1.
+    pub progress: f64,
+    /// The line started since the previous frame.
+    pub started: bool,
+    /// Sentences inside the line that ended since the previous frame.
+    pub sentences: u32,
+    /// The line ended since the previous frame.
+    pub ended: bool,
+    /// It ran its course (with `ended`).
+    pub ok: bool,
+}
+
+impl From<dutiva_core::lipsync::LipsyncFrame> for LipsyncFrame {
+    fn from(f: dutiva_core::lipsync::LipsyncFrame) -> Self {
+        Self {
+            active: f.active,
+            loading: f.loading,
+            exact: f.exact,
+            open: f.open,
+            wide: f.wide,
+            tuck: f.tuck,
+            tongue: f.tongue,
+            accent: f.accent,
+            level: f.level,
+            chars: f.chars,
+            progress: f.progress,
+            started: f.started,
+            sentences: f.sentences,
+            ended: f.ended,
+            ok: f.ok,
+        }
+    }
+}
+
+/// One sentence of Mira's, spoken by the device voice or shown silently
+/// (captions only). The app gives the voice `spoken_form`, forwards the
+/// voice's start, word and end with its own monotonic time in seconds,
+/// and calls `frame` once per drawn frame.
+#[derive(uniffi::Object)]
+pub struct LipsyncLine(std::sync::Mutex<dutiva_core::lipsync::LipsyncLine>);
+
+impl LipsyncLine {
+    fn with<T>(&self, f: impl FnOnce(&mut dutiva_core::lipsync::LipsyncLine) -> T) -> T {
+        f(&mut self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner))
+    }
+}
+
+#[uniffi::export]
+impl LipsyncLine {
+    /// A sentence for the device voice in `lang`, whose pace so far is
+    /// `pace` (1 for a voice not heard yet).
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn device(caption: String, lang: String, pace: f64) -> Arc<Self> {
+        Arc::new(Self(std::sync::Mutex::new(
+            dutiva_core::lipsync::LipsyncLine::device(&caption, &lang, pace),
+        )))
+    }
+
+    /// A sentence shown silently, at reading pace from the first frame.
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn silent(caption: String, lang: String) -> Arc<Self> {
+        Arc::new(Self(std::sync::Mutex::new(
+            dutiva_core::lipsync::LipsyncLine::silent(&caption, &lang),
+        )))
+    }
+
+    /// A sentence spoken by an exact source in `lang`: its lips come from
+    /// the parts' tracks, on the heard clock (the player's position, s).
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn exact(caption: String, lang: String) -> Arc<Self> {
+        Arc::new(Self(std::sync::Mutex::new(
+            dutiva_core::lipsync::LipsyncLine::exact(&caption, &lang),
+        )))
+    }
+
+    /// A speech part of an exact line (`track` as JSON, from `SpeechPart`),
+    /// heard from `at` on the heard clock (its scheduled start plus the
+    /// part's `skew`); `index` is the part's: the sentence of the line it
+    /// says, whose start its caption indices are moved to. Ignored on a
+    /// device or silent line.
+    ///
+    /// # Errors
+    /// `InvalidMessage` when `track` is not a speech track.
+    pub fn add_part(&self, track: String, at: f64, index: u32) -> Result<()> {
+        let track = dutiva_core::lipsync::parse_track(&track)?;
+        self.with(|l| l.add_part(&track, at, index));
+        Ok(())
+    }
+    /// No more parts will come to this exact line.
+    pub fn set_complete(&self) {
+        self.with(dutiva_core::lipsync::LipsyncLine::set_complete);
+    }
+    /// The frame to draw when the player has been heard to `heard` (s).
+    pub fn frame_heard(&self, heard: f64) -> LipsyncFrame {
+        self.with(|l| l.frame_heard(heard)).into()
+    }
+
+    /// What the voice must be given.
+    pub fn spoken_form(&self) -> String {
+        self.with(|l| l.spoken_form().to_owned())
+    }
+    /// The voice started (`wall`: the app's monotonic seconds).
+    pub fn on_voice_start(&self, wall: f64) {
+        self.with(|l| l.on_voice_start(wall));
+    }
+    /// The voice reached `spoken_index` (UTF-16 units of the spoken form).
+    pub fn on_word(&self, spoken_index: u32, wall: f64) {
+        self.with(|l| l.on_word(spoken_index, wall));
+    }
+    /// The voice ended, finished or not.
+    pub fn on_voice_end(&self, wall: f64, finished: bool) {
+        self.with(|l| l.on_voice_end(wall, finished));
+    }
+    /// The frame to draw at `wall`.
+    pub fn frame(&self, wall: f64) -> LipsyncFrame {
+        self.with(|l| l.frame(wall)).into()
+    }
+    /// The device voice's pace after the line, for the next one.
+    pub fn learned_pace(&self) -> f64 {
+        self.with(|l| l.learned_pace())
+    }
+    /// Cut the line short: the next frame reports its end, not ok.
+    pub fn stop(&self) {
+        self.with(dutiva_core::lipsync::LipsyncLine::stop);
+    }
+}
+
+/// One sentence of speech from an exact source (a recorded line, June on
+/// the server, later June on the device): its track (version 1, as JSON,
+/// for `LipsyncLine.add_part`), its 16-bit little-endian mono PCM and
+/// sample rate, and the voice that made it.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct SpeechPart {
+    /// Its sentence's place in what was sent to be spoken, from 0.
+    pub index: u32,
+    /// The voice that spoke it.
+    pub voice: String,
+    /// Its speech track, as JSON.
+    pub track: String,
+    /// Its audio: 16-bit little-endian mono PCM.
+    pub pcm: Vec<u8>,
+    /// Samples per second.
+    pub sample_rate: u32,
+    /// The decoder's padding in front of the speech (s): add the part to
+    /// its line at its scheduled start plus this.
+    pub skew: f64,
+}
+
+impl From<dutiva_core::speech::SpeechPart> for SpeechPart {
+    fn from(p: dutiva_core::speech::SpeechPart) -> Self {
+        let skew = p.skew();
+        Self {
+            index: p.index,
+            track: dutiva_core::lipsync::track_json(&p.track),
+            voice: p.voice,
+            pcm: p.pcm,
+            sample_rate: p.sample_rate,
+            skew,
+        }
+    }
+}
+
+/// The speech parts of one text, read as they come: fed the server's
+/// answer (bytes or lines) or parts made on the device (a WAV and its
+/// track), and pulled with `next_part`. Every part must be in the stream's
+/// voice and in order; the first problem stops it, after the parts before
+/// it.
+#[derive(uniffi::Object)]
+pub struct SpeechStream(std::sync::Mutex<dutiva_core::speech::SpeechStream>);
+
+impl SpeechStream {
+    fn with<T>(&self, f: impl FnOnce(&mut dutiva_core::speech::SpeechStream) -> T) -> T {
+        f(&mut self
+            .0
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner))
+    }
+}
+
+#[uniffi::export]
+impl SpeechStream {
+    /// A stream of parts in `voice` (the call's voice, or the pack's for a
+    /// recorded line).
+    #[uniffi::constructor]
+    #[must_use]
+    pub fn new(voice: String) -> Arc<Self> {
+        Arc::new(Self(std::sync::Mutex::new(
+            dutiva_core::speech::SpeechStream::new(&voice),
+        )))
+    }
+    /// The voice every part must be in.
+    pub fn voice(&self) -> String {
+        self.with(|s| s.voice().to_owned())
+    }
+    /// Bytes of the server's answer, as they arrive.
+    pub fn push_bytes(&self, chunk: Vec<u8>) {
+        self.with(|s| s.push_bytes(&chunk));
+    }
+    /// One whole line of the server's answer.
+    pub fn push_line(&self, line: String) {
+        self.with(|s| s.push_line(&line));
+    }
+    /// A part made on the device: its track (JSON) and a WAV file.
+    pub fn push_wav(&self, index: u32, voice: String, track: String, wav: Vec<u8>) {
+        self.with(|s| s.push_wav_json(index, &voice, &track, &wav));
+    }
+    /// No more input will come.
+    pub fn finish(&self) {
+        self.with(dutiva_core::speech::SpeechStream::finish);
+    }
+    /// The next part when one is ready; none while waiting, and once over.
+    /// It measures the part's skew on its audio: call it off the main
+    /// thread (as the Flutter bridge's `next_part`, which is not sync).
+    ///
+    /// # Errors
+    /// `InvalidSpeech` (its code says how), or `Server` when the server
+    /// stopped with an error.
+    pub fn next_part(&self) -> Result<Option<SpeechPart>> {
+        Ok(self
+            .with(dutiva_core::speech::SpeechStream::next_part)?
+            .map(Into::into))
+    }
+    /// Every part has been taken and no more will come.
+    pub fn is_over(&self) -> bool {
+        self.with(|s| s.is_over())
+    }
+}
+
+/// A line's key in a recorded pack: its words, whatever its spacing (how
+/// the core matches a caption to a pack line).
+#[uniffi::export]
+#[must_use]
+#[allow(clippy::needless_pass_by_value)] // the bindings hand strings over by value
+pub fn lipsync_line_key(text: String) -> String {
+    dutiva_core::lipsync::line_key(&text)
+}
+
+/// What a voice is given for `caption` in `lang` (written forms such as
+/// `9-8-8` said in words); the caption keeps the written form.
+#[uniffi::export]
+#[must_use]
+pub fn lipsync_spoken_form(caption: String, lang: String) -> String {
+    dutiva_core::lipsync::spoken(&caption, &lang)
 }

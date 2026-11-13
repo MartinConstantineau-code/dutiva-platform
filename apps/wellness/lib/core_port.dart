@@ -155,8 +155,8 @@ abstract interface class CorePort {
   Future<void> declineMiraProposal(String messageId, int index);
 
   // Mira's voice (ADR-0003): what the product's speech service can do, one
-  // phrase to text, and the core's rules for where to listen and speak,
-  // what is said aloud, and the call.
+  // phrase to text, and the core's rules for where to listen, what is said
+  // aloud, and the call.
   Future<VoiceCaps> voiceCaps();
   Future<String> transcribe(Uint8List pcm, int sampleRate, String lang);
   String? voiceListenRoute({
@@ -165,21 +165,125 @@ abstract interface class CorePort {
     required bool platform,
     required bool consent,
   });
-  String? voiceSpeakRoute({required bool deviceVoice, required bool server});
   String voiceSpokenText(String markdown);
   CallMachine newVoiceCall();
+
+  // Where she speaks (ADR-0004): the app reports the facts for a call's
+  // language and the core gives the call's plan, then picks each line's
+  // source (a safety reply never in a generated voice).
+  SpeakPlan voiceSpeakPlan(SpeakFacts facts);
+  SpeakSource voiceLineSource(
+    SpeakPlan plan,
+    String caption,
+    List<String> packKeys, {
+    required bool isSafety,
+  });
+
+  /// The voice `portal-voice` speaks [lang] in now (`june@1`); empty when
+  /// it speaks none.
+  Future<String> voiceServerVoice(String lang);
+
+  /// The voice the recorded pack may report: [voice] when its [recipe]
+  /// (JSON, null when the pack has none) is an approved recipe for it,
+  /// else empty (the core's `pack_voice`).
+  String voicePackVoice(String voice, String? recipe);
+
+  /// A line's key in the recorded pack: its words, whatever its spacing
+  /// (the core's `line_key`).
+  String lipsyncLineKey(String text);
+
+  // Exact speech as the core's parts (`SpeechStream`): a recorded line
+  // (its track and WAV, in the pack's [voice]), or June on the server
+  // saying [text] in the call's [voice].
+  Future<SpeechParts> recordedSpeech({
+    required String voice,
+    required String track,
+    required Uint8List wav,
+  });
+  Future<SpeechParts> serverSpeech({
+    required String text,
+    required String lang,
+    required String voice,
+  });
+
+  // Mira's lips (feature `lipsync`): one line per sentence she says, on the
+  // platform voice ([pace] is what the voice has shown so far, 1 when
+  // unheard), [silent] as captions alone at reading pace, or [exact] from
+  // speech parts on the player's heard clock.
+  LipsyncMachine newLipsyncLine({
+    required String caption,
+    required String lang,
+    required double pace,
+    bool silent = false,
+    bool exact = false,
+  });
+}
+
+/// A line's speech parts, as the core reads them (`SpeechStream`): pulled
+/// one at a time.
+abstract interface class SpeechParts {
+  /// The next part when one is ready; null while waiting for more, and once
+  /// [over]. Throws the core's [Failure] (`invalid_speech`, or the
+  /// server's error) after the parts before it. Asynchronous: the core
+  /// measures the part off the UI isolate.
+  Future<SpeechPart?> next();
+
+  /// Every part has been taken and no more will come.
+  bool get over;
+}
+
+/// One sentence of Mira's on her mouth (the core's `LipsyncLine`): the app
+/// gives the voice [spokenForm], reports the voice's start, words and end
+/// with its own monotonic seconds, and asks for a [frame] whenever it draws.
+/// The timing rules (when a line starts without its voice, when it ends,
+/// the pace learned) are the core's.
+abstract interface class LipsyncMachine {
+  /// What the voice must be given (numbers and signs said as words).
+  String spokenForm();
+  void onVoiceStart(double wall);
+
+  /// The voice reached [spokenIndex], in UTF-16 units of [spokenForm].
+  void onWord(int spokenIndex, double wall);
+  void onVoiceEnd(double wall, {required bool finished});
+
+  /// Her mouth and the caption at [wall], and what happened since the
+  /// previous frame.
+  LipsyncFrame frame(double wall);
+
+  /// The device voice's pace after this line, for the next one.
+  double learnedPace();
+
+  /// An exact line's speech part ([track] as JSON), heard from [at] on the
+  /// heard clock (its scheduled start plus the part's skew, s); [index] is
+  /// the part's (`SpeechPart.index`), the sentence of the line it says.
+  void addPart(String track, double at, int index);
+
+  /// No more parts will come to this exact line.
+  void setComplete();
+
+  /// Her mouth and the caption when the player has been heard to [heard]
+  /// (s, on the line's heard clock).
+  LipsyncFrame frameHeard(double heard);
+
+  /// Cuts the line short: the next frame ends it, not ok.
+  void stop();
 }
 
 /// The core's voice call: the app reports what happened and does the
 /// actions it gets back (`CallAction.action`). No audio passes through it.
 abstract interface class CallMachine {
   List<CallAction> start();
+
+  /// Starts the call with her greeting, said before the mic opens.
+  List<CallAction> greet(String text);
   List<CallAction> heard(int session, String text, {required bool isFinal});
   List<CallAction> earEnded(int session);
   List<CallAction> earFailed(int session, String failure);
   List<CallAction> silence(int token);
   List<CallAction> replyBusy(int turn, List<String> tools);
-  List<CallAction> replyDelta(int turn, String text);
+
+  /// More of her reply; [safety] as the event's (`MiraEvent.safety`).
+  List<CallAction> replyDelta(int turn, String text, {required bool safety});
   List<CallAction> replyDone(int turn, {required bool ok});
   List<CallAction> replyDeadline(int turn);
   List<CallAction> speechStarted(int turn);
@@ -504,12 +608,107 @@ class RustCore implements CorePort {
     required bool consent,
   }) => _listenRoute(onDevice, server, platform, consent);
   @override
-  String? voiceSpeakRoute({required bool deviceVoice, required bool server}) =>
-      _speakRoute(deviceVoice, server);
-  @override
   String voiceSpokenText(String markdown) => _spoken(markdown);
   @override
   CallMachine newVoiceCall() => _RustCall(VoiceCall());
+  @override
+  SpeakPlan voiceSpeakPlan(SpeakFacts facts) => _plan(facts);
+  @override
+  SpeakSource voiceLineSource(
+    SpeakPlan plan,
+    String caption,
+    List<String> packKeys, {
+    required bool isSafety,
+  }) => _lineSource(plan, caption, packKeys, isSafety);
+
+  /// `portal-voice`'s speak action is not built: it names no voice, so no
+  /// call is in June's voice from the server yet (its status reports only
+  /// whether it speaks, `VoiceCaps.tts`, never which voice).
+  @override
+  Future<String> voiceServerVoice(String lang) async => '';
+  @override
+  String voicePackVoice(String voice, String? recipe) => _packVoice(voice, recipe);
+  @override
+  String lipsyncLineKey(String text) => _lineKey(text);
+  @override
+  Future<SpeechParts> recordedSpeech({
+    required String voice,
+    required String track,
+    required Uint8List wav,
+  }) async {
+    final stream = SpeechStream(voice: voice);
+    await stream.pushWav(index: 0, voice: voice, track: track, wav: wav);
+    stream.finish();
+    return _RustParts(stream);
+  }
+
+  @override
+  Future<SpeechParts> serverSpeech({
+    required String text,
+    required String lang,
+    required String voice,
+  }) async {
+    // The whole answer, then its parts: the streaming body waits for the
+    // server (portal-voice's NDJSON, read as it arrives).
+    final body = await _core.synthesize(text: text, lang: lang);
+    final stream = SpeechStream(voice: voice);
+    await stream.pushBytes(chunk: body);
+    stream.finish();
+    return _RustParts(stream);
+  }
+
+  @override
+  LipsyncMachine newLipsyncLine({
+    required String caption,
+    required String lang,
+    required double pace,
+    bool silent = false,
+    bool exact = false,
+  }) => _RustLipsync(
+    exact
+        ? LipsyncLine.exact(caption: caption, lang: lang)
+        : silent
+        ? LipsyncLine.silent(caption: caption, lang: lang)
+        : LipsyncLine.device(caption: caption, lang: lang, pace: pace),
+  );
+}
+
+class _RustParts implements SpeechParts {
+  _RustParts(this._stream);
+  final SpeechStream _stream;
+
+  @override
+  Future<SpeechPart?> next() => _stream.nextPart();
+  @override
+  bool get over => _stream.isOver();
+}
+
+class _RustLipsync implements LipsyncMachine {
+  _RustLipsync(this._line);
+  final LipsyncLine _line;
+
+  @override
+  String spokenForm() => _line.spokenForm();
+  @override
+  void onVoiceStart(double wall) => _line.onVoiceStart(wall: wall);
+  @override
+  void onWord(int spokenIndex, double wall) => _line.onWord(spokenIndex: spokenIndex, wall: wall);
+  @override
+  void onVoiceEnd(double wall, {required bool finished}) =>
+      _line.onVoiceEnd(wall: wall, finished: finished);
+  @override
+  LipsyncFrame frame(double wall) => _line.frame(wall: wall);
+  @override
+  double learnedPace() => _line.learnedPace();
+  @override
+  void addPart(String track, double at, int index) =>
+      _line.addPart(track: track, at: at, index: index);
+  @override
+  void setComplete() => _line.setComplete();
+  @override
+  LipsyncFrame frameHeard(double heard) => _line.frameHeard(heard: heard);
+  @override
+  void stop() => _line.stop();
 }
 
 class _RustCall implements CallMachine {
@@ -518,6 +717,8 @@ class _RustCall implements CallMachine {
 
   @override
   List<CallAction> start() => _call.start();
+  @override
+  List<CallAction> greet(String text) => _call.greet(text: text);
   @override
   List<CallAction> heard(int session, String text, {required bool isFinal}) =>
       _call.heard(session: session, text: text, isFinal: isFinal);
@@ -532,7 +733,8 @@ class _RustCall implements CallMachine {
   List<CallAction> replyBusy(int turn, List<String> tools) =>
       _call.replyBusy(turn: turn, tools: tools);
   @override
-  List<CallAction> replyDelta(int turn, String text) => _call.replyDelta(turn: turn, text: text);
+  List<CallAction> replyDelta(int turn, String text, {required bool safety}) =>
+      _call.replyDelta(turn: turn, text: text, safety: safety);
   @override
   List<CallAction> replyDone(int turn, {required bool ok}) => _call.replyDone(turn: turn, ok: ok);
   @override
@@ -561,9 +763,12 @@ GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, 
 String? _carried(String raw) => carriedText(raw: raw);
 String? _listenRoute(bool onDevice, bool server, bool platform, bool consent) =>
     voiceListenRoute(onDevice: onDevice, server: server, platform: platform, consent: consent);
-String? _speakRoute(bool deviceVoice, bool server) =>
-    voiceSpeakRoute(deviceVoice: deviceVoice, server: server);
+SpeakPlan _plan(SpeakFacts facts) => voiceSpeakPlan(facts: facts);
+SpeakSource _lineSource(SpeakPlan plan, String caption, List<String> keys, bool isSafety) =>
+    voiceLineSource(plan: plan, caption: caption, packKeys: keys, isSafety: isSafety);
 String _spoken(String markdown) => voiceSpokenText(markdown: markdown);
+String _packVoice(String voice, String? recipe) => voicePackVoice(voice: voice, recipe: recipe);
+String _lineKey(String text) => lipsyncLineKey(text: text);
 LinkCandidate? _suggest(
   String body,
   List<(String, String)> habits,

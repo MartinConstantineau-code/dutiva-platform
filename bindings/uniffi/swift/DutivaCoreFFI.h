@@ -947,6 +947,81 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(uint64_t ptr, Ru
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(uint64_t ptr, RustBuffer today, uint32_t count, int32_t offset_minutes, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LIPSYNCLINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LIPSYNCLINE
+uint64_t uniffi_dutiva_uniffi_fn_clone_lipsyncline(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_LIPSYNCLINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_LIPSYNCLINE
+void uniffi_dutiva_uniffi_fn_free_lipsyncline(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_DEVICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_DEVICE
+uint64_t uniffi_dutiva_uniffi_fn_constructor_lipsyncline_device(RustBuffer caption, RustBuffer lang, double pace, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_EXACT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_EXACT
+uint64_t uniffi_dutiva_uniffi_fn_constructor_lipsyncline_exact(RustBuffer caption, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_SILENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_LIPSYNCLINE_SILENT
+uint64_t uniffi_dutiva_uniffi_fn_constructor_lipsyncline_silent(RustBuffer caption, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ADD_PART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ADD_PART
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_add_part(uint64_t ptr, RustBuffer track, double at, uint32_t index, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_FRAME
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_FRAME
+RustBuffer uniffi_dutiva_uniffi_fn_method_lipsyncline_frame(uint64_t ptr, double wall, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_FRAME_HEARD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_FRAME_HEARD
+RustBuffer uniffi_dutiva_uniffi_fn_method_lipsyncline_frame_heard(uint64_t ptr, double heard, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_LEARNED_PACE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_LEARNED_PACE
+double uniffi_dutiva_uniffi_fn_method_lipsyncline_learned_pace(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_VOICE_END
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_VOICE_END
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_on_voice_end(uint64_t ptr, double wall, int8_t finished, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_VOICE_START
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_VOICE_START
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_on_voice_start(uint64_t ptr, double wall, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_WORD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_ON_WORD
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_on_word(uint64_t ptr, uint32_t spoken_index, double wall, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_SET_COMPLETE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_SET_COMPLETE
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_set_complete(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_SPOKEN_FORM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_SPOKEN_FORM
+RustBuffer uniffi_dutiva_uniffi_fn_method_lipsyncline_spoken_form(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_STOP
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LIPSYNCLINE_STOP
+void uniffi_dutiva_uniffi_fn_method_lipsyncline_stop(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LIVELISTENER
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_LIVELISTENER
 uint64_t uniffi_dutiva_uniffi_fn_clone_livelistener(uint64_t handle, RustCallStatus *_Nonnull out_status
@@ -987,6 +1062,56 @@ void uniffi_dutiva_uniffi_fn_init_callback_vtable_miralistener(const UniffiVTabl
 int8_t uniffi_dutiva_uniffi_fn_method_miralistener_on_event(uint64_t ptr, RustBuffer event, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHSTREAM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_SPEECHSTREAM
+uint64_t uniffi_dutiva_uniffi_fn_clone_speechstream(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_SPEECHSTREAM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FREE_SPEECHSTREAM
+void uniffi_dutiva_uniffi_fn_free_speechstream(uint64_t handle, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_SPEECHSTREAM_NEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CONSTRUCTOR_SPEECHSTREAM_NEW
+uint64_t uniffi_dutiva_uniffi_fn_constructor_speechstream_new(RustBuffer voice, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_FINISH
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_FINISH
+void uniffi_dutiva_uniffi_fn_method_speechstream_finish(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_IS_OVER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_IS_OVER
+int8_t uniffi_dutiva_uniffi_fn_method_speechstream_is_over(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_NEXT_PART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_NEXT_PART
+RustBuffer uniffi_dutiva_uniffi_fn_method_speechstream_next_part(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_BYTES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_BYTES
+void uniffi_dutiva_uniffi_fn_method_speechstream_push_bytes(uint64_t ptr, RustBuffer chunk, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_LINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_LINE
+void uniffi_dutiva_uniffi_fn_method_speechstream_push_line(uint64_t ptr, RustBuffer line, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_WAV
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_PUSH_WAV
+void uniffi_dutiva_uniffi_fn_method_speechstream_push_wav(uint64_t ptr, uint32_t index, RustBuffer voice, RustBuffer track, RustBuffer wav, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_VOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_SPEECHSTREAM_VOICE
+RustBuffer uniffi_dutiva_uniffi_fn_method_speechstream_voice(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_VOICECALL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_CLONE_VOICECALL
 uint64_t uniffi_dutiva_uniffi_fn_clone_voicecall(uint64_t handle, RustCallStatus *_Nonnull out_status
@@ -1018,6 +1143,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_ear_failed(uint64_t ptr, uin
 RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_end(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_GREET
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_GREET
+RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_greet(uint64_t ptr, RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_HEARD
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_HEARD
 RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_heard(uint64_t ptr, uint32_t session, RustBuffer text, int8_t is_final, RustCallStatus *_Nonnull out_status
@@ -1035,7 +1165,7 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_deadline(uint64_t ptr,
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_DELTA
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_DELTA
-RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(uint64_t ptr, uint32_t turn, RustBuffer text, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_voicecall_reply_delta(uint64_t ptr, uint32_t turn, RustBuffer text, int8_t safety, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_VOICECALL_REPLY_DONE
@@ -1109,19 +1239,49 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_guide_section_kinds(RustBuffer section, 
 RustBuffer uniffi_dutiva_uniffi_fn_func_guide_suggest_link(RustBuffer body, RustBuffer habit_ids, RustBuffer habit_names, RustBuffer exercise_slugs, RustBuffer exercise_titles, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_LINE_KEY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_LINE_KEY
+RustBuffer uniffi_dutiva_uniffi_fn_func_lipsync_line_key(RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_SPOKEN_FORM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_SPOKEN_FORM
+RustBuffer uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(RustBuffer caption, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LINE_SOURCE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LINE_SOURCE
+RustBuffer uniffi_dutiva_uniffi_fn_func_voice_line_source(RustBuffer plan, RustBuffer caption, RustBuffer pack_keys, int8_t is_safety, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LISTEN_ROUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LISTEN_ROUTE
 RustBuffer uniffi_dutiva_uniffi_fn_func_voice_listen_route(int8_t on_device, int8_t server, int8_t platform, int8_t consent, RustCallStatus *_Nonnull out_status
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPEAK_ROUTE
-#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPEAK_ROUTE
-RustBuffer uniffi_dutiva_uniffi_fn_func_voice_speak_route(int8_t device_voice, int8_t server, RustCallStatus *_Nonnull out_status
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_PACK_VOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_PACK_VOICE
+RustBuffer uniffi_dutiva_uniffi_fn_func_voice_pack_voice(RustBuffer voice, RustBuffer recipe, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_RECIPE_PROBLEMS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_RECIPE_PROBLEMS
+RustBuffer uniffi_dutiva_uniffi_fn_func_voice_recipe_problems(RustBuffer recipe, RustBuffer voice, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPEAK_PLAN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPEAK_PLAN
+RustBuffer uniffi_dutiva_uniffi_fn_func_voice_speak_plan(RustBuffer facts, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPOKEN_TEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_SPOKEN_TEXT
 RustBuffer uniffi_dutiva_uniffi_fn_func_voice_spoken_text(RustBuffer markdown, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICES_MATCH
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICES_MATCH
+int8_t uniffi_dutiva_uniffi_fn_func_voices_match(RustBuffer a, RustBuffer b, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_FFI_DUTIVA_UNIFFI_RUSTBUFFER_ALLOC
@@ -1414,21 +1574,57 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_LINE_KEY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_LINE_KEY
+uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
+uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LINE_SOURCE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LINE_SOURCE
+uint16_t uniffi_dutiva_uniffi_checksum_func_voice_line_source(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_LISTEN_ROUTE
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_listen_route(void
     
 );
 #endif
-#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_ROUTE
-#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_ROUTE
-uint16_t uniffi_dutiva_uniffi_checksum_func_voice_speak_route(void
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_PACK_VOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_PACK_VOICE
+uint16_t uniffi_dutiva_uniffi_checksum_func_voice_pack_voice(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_RECIPE_PROBLEMS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_RECIPE_PROBLEMS
+uint16_t uniffi_dutiva_uniffi_checksum_func_voice_recipe_problems(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_PLAN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPEAK_PLAN
+uint16_t uniffi_dutiva_uniffi_checksum_func_voice_speak_plan(void
     
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPOKEN_TEXT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICE_SPOKEN_TEXT
 uint16_t uniffi_dutiva_uniffi_checksum_func_voice_spoken_text(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
+uint16_t uniffi_dutiva_uniffi_checksum_func_voices_match(void
     
 );
 #endif
@@ -2200,6 +2396,66 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ADD_PART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ADD_PART
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_add_part(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME_HEARD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_FRAME_HEARD
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_frame_heard(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_LEARNED_PACE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_LEARNED_PACE
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_learned_pace(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_END
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_END
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_end(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_START
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_VOICE_START
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_voice_start(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_WORD
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_ON_WORD
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_on_word(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SET_COMPLETE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SET_COMPLETE
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_set_complete(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SPOKEN_FORM
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_SPOKEN_FORM
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_spoken_form(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_STOP
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIPSYNCLINE_STOP
+uint16_t uniffi_dutiva_uniffi_checksum_method_lipsyncline_stop(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIVELISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LIVELISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
@@ -2209,6 +2465,48 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_MIRALISTENER_ON_EVENT
 uint16_t uniffi_dutiva_uniffi_checksum_method_miralistener_on_event(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_FINISH
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_finish(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_IS_OVER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_IS_OVER
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_is_over(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_NEXT_PART
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_NEXT_PART
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_next_part(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_BYTES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_BYTES
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_bytes(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_LINE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_LINE
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_line(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_WAV
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_PUSH_WAV
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_push_wav(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_VOICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_SPEECHSTREAM_VOICE
+uint16_t uniffi_dutiva_uniffi_checksum_method_speechstream_voice(void
     
 );
 #endif
@@ -2227,6 +2525,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_ear_failed(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_END
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_END
 uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_end(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_GREET
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_VOICECALL_GREET
+uint16_t uniffi_dutiva_uniffi_checksum_method_voicecall_greet(void
     
 );
 #endif
@@ -2329,6 +2633,30 @@ uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_preview(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_DUTIVACORE_WELLNESS_PREVIEW
 uint16_t uniffi_dutiva_uniffi_checksum_constructor_dutivacore_wellness_preview(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_DEVICE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_DEVICE
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_device(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_EXACT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_EXACT
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_exact(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_LIPSYNCLINE_SILENT
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_lipsyncline_silent(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_SPEECHSTREAM_NEW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_CONSTRUCTOR_SPEECHSTREAM_NEW
+uint16_t uniffi_dutiva_uniffi_checksum_constructor_speechstream_new(void
     
 );
 #endif

@@ -21,12 +21,22 @@ String read(String path) => File(path).readAsStringSync();
 /// outside generated or vendored folders.
 List<File> markdownFiles() {
   final skip = RegExp(r'(^|/)(\.git|build|\.dart_tool|cargokit|ios|target|\.gradle|\.build)(/|$)');
-  return Directory('.')
-      .listSync(recursive: true, followLinks: false)
-      .whereType<File>()
-      .where((f) => f.path.endsWith('.md'))
-      .where((f) => !skip.hasMatch(_rel(f.path)))
-      .toList();
+  final found = <File>[];
+  // Skipped folders are never entered: a build tree's paths can be too long
+  // to list on Windows.
+  void walk(Directory dir) {
+    for (final e in dir.listSync(followLinks: false)) {
+      if (skip.hasMatch(_rel(e.path))) continue;
+      if (e is Directory) {
+        walk(e);
+      } else if (e is File && e.path.endsWith('.md')) {
+        found.add(e);
+      }
+    }
+  }
+
+  walk(Directory('.'));
+  return found;
 }
 
 String _rel(String path) {

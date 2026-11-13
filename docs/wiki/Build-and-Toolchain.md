@@ -45,14 +45,19 @@ cargo fmt --all -- --check
 
 # Dart workspace
 flutter pub get
-flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry
+flutter analyze apps packages/dutiva_design packages/dutiva_l10n packages/dutiva_bridge packages/dutiva_carry packages/dutiva_voice packages/dutiva_mira
 cd apps/invest && flutter test
+cd apps/wellness && flutter test
 cd packages/dutiva_design && flutter test
+cd packages/dutiva_voice && flutter test
+cd packages/dutiva_mira && flutter test
 cd packages/dutiva_l10n && flutter test
 cd packages/dutiva_carry && flutter test
 dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
+dart run tool/gen_mira.dart --check
 dart run tool/gen_strings.dart --check
+dart run tool/gen_pronunciation.dart --check
 dart run tool/fr_review.dart --check
 
 # The Flutter app
@@ -122,7 +127,9 @@ as the change that needs it:
 
 | Generated | From | Command |
 |---|---|---|
-| `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` |
+| `packages/dutiva_bridge/lib/src/rust/`, `rust/src/frb_generated.rs` | `packages/dutiva_bridge/rust/src/api` | `flutter_rust_bridge_codegen generate`, then `cargo fmt --all` and `dart format lib` in `packages/dutiva_bridge` (the generator writes Dart at width 80; the repo's is 100) |
 | `bindings/uniffi/kotlin/`, `bindings/uniffi/swift/` | `bindings/uniffi/src` | the `dutiva-uniffi-bindgen` commands in [Bindings](Bindings.md) |
-| `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/`, `native/swift/`, `native/wellness/swift/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
+| `packages/dutiva_design/lib/src/tokens.g.dart`, `lib/src/wellness_tokens.g.dart`, `lib/src/mira_tokens.g.dart`, `packages/dutiva_design/native/kotlin/`, `native/wellness/kotlin/`, `native/swift/`, `native/wellness/swift/` | `packages/dutiva_design/tokens/invest.json`, `wellness.json`, `mira.json` | `dart run tool/gen_tokens.dart` ([Design system](Design-System.md)) |
+| `packages/dutiva_mira/lib/src/art.g.dart`, `packages/dutiva_mira/art/room.svg`, `art/figure.svg` | `tool/mira/*.dart` (the port of the prototype's generators) and `packages/dutiva_design/tokens/mira.json` | `dart run tool/gen_mira.dart` (`--check` verifies) |
+| `core/dutiva-core/export/pronunciation.json` (read by Wellness's `portal-voice`) | `core/dutiva-core/src/data/pronunciation.json` | `dart run tool/gen_pronunciation.dart` (`--check` verifies; [Mira's voice](Voice.md#how-she-says-words)) |
 | `packages/dutiva_l10n/native/android/invest/`, `native/apple/invest/Localizable.xcstrings` | `packages/dutiva_l10n/lib` (the entries named in `tool/gen_strings.dart`) | `dart run tool/gen_strings.dart` ([Internationalization](Internationalization.md#native-clients)) |

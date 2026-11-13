@@ -19,6 +19,12 @@
 //! - she speaks each finished sentence as her reply streams
 //!   ([`crate::voice::next_sentence`]), and the turn ends when the reply
 //!   is done and every sentence has been said;
+//! - a reply the server marks a safety reply ([`CallEvent::ReplyDelta`]'s
+//!   `safety`) is one from the mark on: every sentence said after it,
+//!   whatever was still waiting to be finished, is a safety sentence
+//!   ([`CallEffect::Speak`]'s `safety`), which the app asks
+//!   [`crate::voice::line_source`] about as one, so it is never given to a
+//!   generated voice (ADR-0004, decision 4); her greeting never is;
 //! - every wait is bounded: a reply not done after [`REPLY_MS`] is
 //!   stopped and noted;
 //! - notes about the ear (`denied`, `no-speech`, `unavailable`) park the
@@ -28,7 +34,12 @@
 //! - an ear failure closes its session, and the end that follows it is
 //!   ignored, so a broken recognizer cannot loop;
 //! - mute is true silence: the phrase being heard is dropped, never sent,
-//!   and taps do nothing until unmuted.
+//!   and taps do nothing until unmuted;
+//! - a call may open with her greeting ([`CallEvent::Greet`], the video
+//!   call's): the screen is kept awake at once, the mic stays closed while
+//!   she says it, and when it ends (or a tap cuts it short) the call goes
+//!   on as [`CallEvent::Start`] would, in the mode chosen meanwhile. A
+//!   greeting her voice could not say is noted like any other sentence.
 
 use crate::voice::{next_sentence, spoken_text};
 
@@ -41,6 +52,8 @@ pub const REPLY_MS: u32 = 75_000;
 /// Where the call is.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum CallState {
+    /// She is saying her greeting; the call listens once it ends.
+    Greeting,
     /// The mic is open (or would be, but for mute) and the member has the floor.
     Listening,
     /// Their words are sent; her reply has not started aloud yet.
@@ -58,6 +71,7 @@ impl CallState {
     #[must_use]
     pub const fn as_str(self) -> &'static str {
         match self {
+            Self::Greeting => "greeting",
             Self::Listening => "listening",
             Self::Thinking => "thinking",
             Self::Speaking => "speaking",
@@ -116,6 +130,12 @@ pub enum EarFailure {
 pub enum CallEvent {
     /// The member started the call.
     Start,
+    /// The member started the call, and she greets them first with this
+    /// (as said aloud).
+    Greet {
+        /// Her greeting.
+        text: String,
+    },
     /// The ear heard words: a phrase still forming, or a finished one.
     Heard {
         /// The ear session that heard them.
@@ -155,6 +175,10 @@ pub enum CallEvent {
         turn: u32,
         /// The next piece.
         text: String,
+        /// The server marked this piece part of a safety reply
+        /// ([`crate::mira::MiraEvent::Delta`]'s `safety`): the reply is one
+        /// from here on.
+        safety: bool,
     },
     /// Her reply is complete, or failed.
     ReplyDone {
@@ -240,6 +264,9 @@ pub enum CallEffect {
         turn: u32,
         /// The words, as said aloud.
         text: String,
+        /// A sentence of a safety reply: where it is spoken is
+        /// [`crate::voice::line_source`]'s answer for a safety line.
+        safety: bool,
     },
     /// Stop speaking and drop what is queued.
     StopSpeaking,
@@ -265,6 +292,7 @@ pub struct CallView {
 }
 
 #[derive(Debug)]
+#[allow(clippy::struct_excessive_bools)] // four independent facts about one turn
 struct Turn {
     id: u32,
     buffer: String,
@@ -276,6 +304,8 @@ struct Turn {
     /// The member interrupted, or her voice failed: say nothing more.
     silenced: bool,
     fail: Option<CallNote>,
+    /// The server marked the reply a safety reply.
+    safety: bool,
 }
 
 /// A voice call.
@@ -366,6 +396,7 @@ impl Call {
             | CallEvent::EarEnded { .. }
             | CallEvent::EarFailed { .. }) => self.ear(e, &mut out),
             e @ (CallEvent::Start
+            | CallEvent::Greet { .. }
             | CallEvent::Tap
             | CallEvent::ToggleMute
             | CallEvent::ToggleQuiet
@@ -465,7 +496,7 @@ impl Call {
                     self.busy = tools;
                 }
             }
-            CallEvent::ReplyDelta { turn, text } => {
+            CallEvent::ReplyDelta { turn, text, safety } => {
                 let Some(t) = self.turn.as_mut().filter(|t| t.id == turn) else {
                     return;
                 };
@@ -473,12 +504,18 @@ impl Call {
                     return;
                 }
                 self.busy.clear();
+                // Once marked, the reply stays a safety reply.
+                t.safety |= safety;
                 t.buffer.push_str(&text);
                 while let Some((said, used)) = next_sentence(&t.buffer) {
                     t.buffer.drain(..used);
                     t.pending += 1;
                     t.queued_any = true;
-                    out.push(CallEffect::Speak { turn, text: said });
+                    out.push(CallEffect::Speak {
+                        turn,
+                        text: said,
+                        safety: t.safety,
+                    });
                 }
             }
             CallEvent::ReplyDone { turn, ok } => {
@@ -495,7 +532,11 @@ impl Call {
                     if ok && !rest.is_empty() {
                         t.pending += 1;
                         t.queued_any = true;
-                        out.push(CallEffect::Speak { turn, text: rest });
+                        out.push(CallEffect::Speak {
+                            turn,
+                            text: rest,
+                            safety: t.safety,
+                        });
                     }
                     if !ok || !t.queued_any {
                         t.fail = Some(CallNote::NoReply);
@@ -517,10 +558,11 @@ impl Call {
                 self.maybe_finish(out);
             }
             CallEvent::SpeechStarted { turn } => {
-                if self
-                    .turn
-                    .as_ref()
-                    .is_some_and(|t| t.id == turn && !t.silenced)
+                if self.state != CallState::Greeting
+                    && self
+                        .turn
+                        .as_ref()
+                        .is_some_and(|t| t.id == turn && !t.silenced)
                 {
                     self.state = CallState::Speaking;
                 }
@@ -548,12 +590,34 @@ impl Call {
         match event {
             CallEvent::Start => {
                 out.push(CallEffect::KeepAwake(true));
-                if self.quiet {
-                    self.state = CallState::Quiet;
-                } else {
-                    self.state = CallState::Listening;
-                    self.open_mic(out);
+                self.begin(out);
+            }
+            CallEvent::Greet { text } => {
+                out.push(CallEffect::KeepAwake(true));
+                let text = text.trim();
+                if text.is_empty() {
+                    self.begin(out);
+                    return;
                 }
+                // Her greeting is a turn with nothing to wait for but her
+                // voice: when it is said, the call begins.
+                let id = self.id();
+                self.turn = Some(Turn {
+                    id,
+                    buffer: String::new(),
+                    done: true,
+                    pending: 1,
+                    queued_any: true,
+                    silenced: false,
+                    fail: None,
+                    safety: false,
+                });
+                self.state = CallState::Greeting;
+                out.push(CallEffect::Speak {
+                    turn: id,
+                    text: text.to_owned(),
+                    safety: false,
+                });
             }
             CallEvent::Tap => self.tap(out),
             CallEvent::ToggleMute => {
@@ -598,6 +662,16 @@ impl Call {
             _ => {}
         }
     }
+    /// The member has the floor for the first time.
+    fn begin(&mut self, out: &mut Vec<CallEffect>) {
+        if self.quiet {
+            self.state = CallState::Quiet;
+        } else {
+            self.state = CallState::Listening;
+            self.open_mic(out);
+        }
+    }
+
     fn open_mic(&mut self, out: &mut Vec<CallEffect>) {
         if self.muted {
             self.state = CallState::Listening;
@@ -631,6 +705,7 @@ impl Call {
             queued_any: false,
             silenced: false,
             fail: None,
+            safety: false,
         });
         self.state = CallState::Thinking;
         out.push(CallEffect::Send { turn: id, text });
@@ -667,7 +742,7 @@ impl Call {
             return;
         }
         match self.state {
-            CallState::Speaking => {
+            CallState::Speaking | CallState::Greeting => {
                 // The member takes the floor: never a note.
                 if let Some(t) = self.turn.as_mut() {
                     t.silenced = true;
@@ -763,6 +838,7 @@ mod tests {
         let fx = c.handle(CallEvent::ReplyDelta {
             turn,
             text: "It was **steady**. You".into(),
+            safety: false,
         });
         assert_eq!(spoken(&fx), ["It was steady."]);
         c.handle(CallEvent::SpeechStarted { turn });
@@ -770,6 +846,7 @@ mod tests {
         let fx = c.handle(CallEvent::ReplyDelta {
             turn,
             text: " kept two habits".into(),
+            safety: false,
         });
         assert_eq!(spoken(&fx), Vec::<String>::new());
         let fx = c.handle(CallEvent::ReplyDone { turn, ok: true });
@@ -910,6 +987,7 @@ mod tests {
         let fx = c.handle(CallEvent::ReplyDelta {
             turn,
             text: "Half a sentence".into(),
+            safety: false,
         });
         assert_eq!(spoken(&fx), Vec::<String>::new());
         let fx = c.handle(CallEvent::ReplyDeadline { turn });
@@ -919,7 +997,8 @@ mod tests {
         assert_eq!(
             c.handle(CallEvent::ReplyDelta {
                 turn,
-                text: " more. ".into()
+                text: " more. ".into(),
+                safety: false,
             }),
             []
         );
@@ -932,6 +1011,7 @@ mod tests {
         c.handle(CallEvent::ReplyDelta {
             turn,
             text: "One. Two. Three".into(),
+            safety: false,
         });
         c.handle(CallEvent::SpeechStarted { turn });
         let fx = c.handle(CallEvent::SpeechEnded {
@@ -952,6 +1032,7 @@ mod tests {
         c.handle(CallEvent::ReplyDelta {
             turn,
             text: "A long answer. With more".into(),
+            safety: false,
         });
         c.handle(CallEvent::SpeechStarted { turn });
         let fx = c.handle(CallEvent::Tap);
@@ -1005,6 +1086,7 @@ mod tests {
         c.handle(CallEvent::ReplyDelta {
             turn,
             text: "Okay. ".into(),
+            safety: false,
         });
         c.handle(CallEvent::ReplyDone { turn, ok: true });
         let fx = c.handle(CallEvent::SpeechEnded {
@@ -1049,7 +1131,8 @@ mod tests {
         assert_eq!(
             c.handle(CallEvent::ReplyDelta {
                 turn,
-                text: "Late. ".into()
+                text: "Late. ".into(),
+                safety: false,
             }),
             []
         );
@@ -1075,7 +1158,153 @@ mod tests {
         c.handle(CallEvent::ReplyDelta {
             turn,
             text: "Found it. ".into(),
+            safety: false,
         });
         assert_eq!(c.view().busy, Vec::<String>::new());
+    }
+
+    fn safety(effects: &[CallEffect]) -> Vec<bool> {
+        effects
+            .iter()
+            .filter_map(|e| match e {
+                CallEffect::Speak { safety, .. } => Some(*safety),
+                _ => None,
+            })
+            .collect()
+    }
+
+    #[test]
+    fn a_reply_marked_safety_is_one_for_every_sentence_from_the_mark_on() {
+        let (mut c, mic) = started();
+        let turn = say(&mut c, mic, "I can't go on");
+        // Unmarked, a reply's sentences are ordinary.
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: "I'm glad you told me. You".into(),
+            safety: false,
+        });
+        assert_eq!(safety(&fx), [false]);
+        // The mark covers what was waiting to be finished, and what follows,
+        // even in pieces that carry no mark.
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: " can call or text 9-8-8. Or".into(),
+            safety: true,
+        });
+        assert_eq!(spoken(&fx), ["You can call or text 9-8-8."]);
+        assert_eq!(safety(&fx), [true]);
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn,
+            text: " 911. Are you".into(),
+            safety: false,
+        });
+        assert_eq!(
+            (spoken(&fx), safety(&fx)),
+            (vec!["Or 911.".to_owned()], vec![true])
+        );
+        let fx = c.handle(CallEvent::ReplyDone { turn, ok: true });
+        assert_eq!(
+            (spoken(&fx), safety(&fx)),
+            (vec!["Are you".to_owned()], vec![true])
+        );
+        for _ in 0..4 {
+            c.handle(CallEvent::SpeechEnded {
+                turn,
+                finished: true,
+            });
+        }
+        // The next reply starts unmarked; her greeting never is one.
+        let mic = c.mic.unwrap();
+        let next = say(&mut c, mic, "Thanks");
+        let fx = c.handle(CallEvent::ReplyDelta {
+            turn: next,
+            text: "Of course. ".into(),
+            safety: false,
+        });
+        assert_eq!(safety(&fx), [false]);
+        let mut g = Call::new();
+        let fx = g.handle(CallEvent::Greet {
+            text: "Hello, I'm Mira.".into(),
+        });
+        assert_eq!(safety(&fx), [false]);
+    }
+
+    fn greeted(c: &mut Call) -> u32 {
+        let fx = c.handle(CallEvent::Greet {
+            text: "Hello, I'm Mira.".into(),
+        });
+        assert_eq!(fx[0], CallEffect::KeepAwake(true), "awake from the start");
+        assert_eq!(spoken(&fx), ["Hello, I'm Mira."]);
+        assert_eq!(opened(&fx), None, "the mic stays closed while she greets");
+        assert_eq!(c.view().state, CallState::Greeting);
+        match fx[1] {
+            CallEffect::Speak { turn, .. } => turn,
+            _ => unreachable!(),
+        }
+    }
+
+    #[test]
+    fn her_greeting_comes_first_then_the_call_listens() {
+        let mut c = Call::new();
+        let turn = greeted(&mut c);
+        c.handle(CallEvent::SpeechStarted { turn });
+        assert_eq!(c.view().state, CallState::Greeting);
+        let fx = c.handle(CallEvent::SpeechEnded {
+            turn,
+            finished: true,
+        });
+        let mic = opened(&fx).unwrap();
+        assert_eq!(c.view().state, CallState::Listening);
+        assert_eq!(c.view().note, None);
+        let next = say(&mut c, mic, "Hi");
+        assert_ne!(next, turn);
+        // An empty greeting is a plain start.
+        let mut plain = Call::new();
+        let fx = plain.handle(CallEvent::Greet { text: "  ".into() });
+        assert!(opened(&fx).is_some() && spoken(&fx).is_empty());
+    }
+
+    #[test]
+    fn a_tap_cuts_her_greeting_short_unless_muted() {
+        let mut c = Call::new();
+        let turn = greeted(&mut c);
+        c.handle(CallEvent::ToggleMute);
+        assert_eq!(c.handle(CallEvent::Tap), [], "taps wait while muted");
+        assert_eq!(c.view().state, CallState::Greeting);
+        c.handle(CallEvent::ToggleMute);
+        let fx = c.handle(CallEvent::Tap);
+        assert_eq!(fx[0], CallEffect::StopSpeaking);
+        assert!(opened(&fx).is_some());
+        assert_eq!(c.view().note, None, "an interruption is never a note");
+        // Her greeting's own late end changes nothing.
+        assert_eq!(
+            c.handle(CallEvent::SpeechEnded {
+                turn,
+                finished: false
+            }),
+            []
+        );
+        assert_eq!(c.view().state, CallState::Listening);
+    }
+
+    #[test]
+    fn choosing_tap_to_talk_during_her_greeting_never_opens_the_mic() {
+        let mut c = Call::new();
+        let turn = greeted(&mut c);
+        assert_eq!(c.handle(CallEvent::ToggleQuiet), []);
+        assert_eq!(c.view().state, CallState::Greeting);
+        let fx = c.handle(CallEvent::SpeechEnded {
+            turn,
+            finished: true,
+        });
+        assert_eq!(fx, []);
+        assert_eq!((c.view().state, c.view().quiet), (CallState::Quiet, true));
+        // Ending during a greeting stops her and lets the screen sleep.
+        let mut e = Call::new();
+        greeted(&mut e);
+        assert_eq!(
+            e.handle(CallEvent::End),
+            [CallEffect::StopSpeaking, CallEffect::KeepAwake(false)]
+        );
     }
 }

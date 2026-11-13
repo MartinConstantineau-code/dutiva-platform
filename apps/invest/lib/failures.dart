@@ -25,6 +25,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidGuide ||
   FailureKind.invalidPractice ||
   FailureKind.invalidPost ||
-  FailureKind.invalidPhoto => investGenericError,
+  FailureKind.invalidPhoto ||
+  FailureKind.invalidSpeech => investGenericError,
   FailureKind.rejected => investErrorMessage(f.code),
 };

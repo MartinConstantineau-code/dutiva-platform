@@ -27,8 +27,8 @@ conversation with Mira, with speech at both ends:
 | **A voice call** | A call strip docked in Mira's panel: listening, thinking, speaking, listening. Open mic by default, tap-to-talk for noisy rooms, mute, end. Tapping the call interrupts her. Every turn is a normal message in the thread. | Same, in the Mira tab, with the platform's own feel. |
 | **Where the speech is processed** | The browser's recognizer and voices first; otherwise `portal-voice` relays to Dutiva's own speech-to-text (`judge.dutiva.ca`). Audio is relayed, never stored. Text-to-speech on the server is not configured. | **The device first, on the device only** (decision 1), then `portal-voice`. |
 
-What stays out, as on the web: video, a face or avatar, the member's
-camera, call recording (the transcript in the thread is the only
+What stays out, as on the web: video, a face or avatar (since planned
+in [Mira's face](mira-avatar.md)), the member's camera, call recording (the transcript in the thread is the only
 record), a wake word or a call that starts by itself, speaker
 selection, and more than two people.
 

@@ -44,7 +44,10 @@ memories.
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, the letter, voice replies, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
 | `days_cards.dart`, `habits_card.dart` | The glance, Your days (pages, the letter, "Discuss with Mira") and the habits on Today. |
-| `voice.dart` | `Speech` (where to listen and speak, per language, from the core), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController` and `CallStrip` ([Mira's voice](Voice.md)). |
+| `voice.dart` | `Speech` (where to listen, and the core's speaking plan from the facts it reports, per language), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController`, `CallControls` and `CallStrip` ([Mira's voice](Voice.md)). |
+| `mira_speaker.dart` | `MiraSpeaker`: each sentence where the core says (her recording or June through the player, the platform voice, or captions), each a core `LipsyncLine` that moves her lips and the caption; a sentence of a safety reply (the server's mark, carried by the call) asked of the core as one; an exact line that fails finishes in captions and ends unfinished, so the call shows its note. |
+| `voice_pack.dart` | `VoicePack`: the recorded pack's index (`assets/voice/index.json`: its voice, its recipe, its lines, their tracks and WAV files); its voice is reported only through the core's recipe check, and a caption finds its line by the core's `line_key` ([Mira's voice](Voice.md#the-recorded-pack)). |
+| `mira_figure.dart`, `video_call_screen.dart` | Her figure (`package:dutiva_mira`): `CallFigure` on the call strip and in the video call, `TabFigure` on Mira's tab; and `VideoCallScreen`, the video call. |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
@@ -128,6 +131,12 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - **Voice:** a mic in the composer, "Read aloud" under her replies,
   voice replies, and the voice call from the app bar, each only where
   the device or Dutiva's service can do it ([Mira's voice](Voice.md)).
+- **Her figure and the video call:** a small illustrated Mira atop the
+  empty thread, then in the app bar, listening while the member writes
+  and thinking while she replies; her face beside the call strip; and
+  the video call (the camera button beside the phone), Mira full screen
+  with captions, opening with her greeting. The member's camera is never
+  opened ([Mira's voice](Voice.md#the-call)).
 
 ## Arriving, pauses, practices and paths
 

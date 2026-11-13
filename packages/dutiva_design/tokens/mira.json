@@ -1,0 +1,434 @@
+{
+  "$comment": "Mira's palette (the Wellness avatar): the one source for her colours. Every colour in tool/gen_mira.dart is a name from this file; gen_tokens emits MiraInk and MiraPalette (day, evening) into packages/dutiva_design/lib/src/mira_tokens.g.dart. Ported from the Mira handoff bundle's avatar/build.py, face.py and room.py (2026-11-12). Edit here, never the generated files.",
+  "product": "mira",
+  "figure": {
+    "$comment": "Mira herself: skin, hair, clothes, eyes, mouth, jewellery. The same in both themes.",
+    "skin": {
+      "line": "#B8735A",
+      "foot": "#F1C4A2",
+      "neckTop": "#F5CBA9",
+      "neckBottom": "#EFC09D",
+      "neckShadow": "#C98A6C",
+      "hand": "#F6CDAB",
+      "palmShade": "#D79C7E",
+      "palmLine": "#CF9477",
+      "nail": "#F9DECD",
+      "nailLine": "#D9A890",
+      "knuckle": "#C88C70",
+      "faceLit": "#FBDCC0",
+      "face": "#F5CAA9",
+      "faceEdge": "#ECB894",
+      "faceShadow": "#C98568",
+      "soft": "#C88467",
+      "light": "#FFF3E2",
+      "blush": "#E9806C",
+      "fold": "#C08467"
+    },
+    "hair": {
+      "line": "#3A2014",
+      "strandDark": "#3D2214",
+      "strandLight": "#B27446",
+      "strandHighlight": "#E6B88A",
+      "top": "#8F5837",
+      "mid": "#704228",
+      "bottom": "#57321E",
+      "shadow": "#2C170D",
+      "shine": "#EEC395",
+      "shineLow": "#E2AF80",
+      "castOnSkin": "#A9684C"
+    },
+    "ear": {
+      "shade": "#ECB696",
+      "mid": "#F4C8A8",
+      "lit": "#FAD8BC",
+      "bowlDeep": "#B3725A",
+      "bowl": "#D7A082",
+      "occlusion": "#9C5A44",
+      "deep": "#6F3626",
+      "groove": "#B06A52",
+      "tragus": "#F1C3A3",
+      "rimLine": "#B77A60",
+      "bowlLine": "#A5654D",
+      "rimLight": "#FDECDC",
+      "ridgeLight": "#FDE6D2",
+      "lobeShadow": "#A5604A"
+    },
+    "eye": {
+      "irisLight": "#BD864D",
+      "iris": "#7E4D2A",
+      "irisRim": "#3D2314",
+      "white": "#FFFBF5",
+      "whiteMid": "#F8EFE7",
+      "whiteEdge": "#E8D6CA",
+      "lid": "#C48A6C",
+      "crease": "#A9735A",
+      "tearDuct": "#E6A396",
+      "irisGlow": "#D19C5E",
+      "irisLine": "#2A170E",
+      "pupil": "#160C07",
+      "catchlight": "#FFFFFF",
+      "lidShadow": "#5E3F33",
+      "lowerLine": "#A8735C",
+      "lash": "#2C1811"
+    },
+    "brow": {
+      "fill": "#5A3725",
+      "hair": "#39211A"
+    },
+    "nose": {
+      "shadow": "#C98B6C",
+      "bridgeLight": "#FFF2E2",
+      "castShadow": "#C0806A",
+      "tipLight": "#FFF4E6",
+      "nostril": "#8F4D3A"
+    },
+    "mouth": {
+      "inside": "#5A1F26",
+      "teeth": "#FBF6EE",
+      "tongue": "#D9787A",
+      "lowerLip": "#DA8C85",
+      "lipShine": "#F8C7BB",
+      "upperLip": "#C5706C",
+      "line": "#7A3638",
+      "corner": "#A8604F"
+    },
+    "jewellery": {
+      "chain": "#C99A4A",
+      "pendant": "#F2C27A",
+      "line": "#A87A34",
+      "earring": "#F0C273",
+      "glint": "#FFF6DC"
+    },
+    "top": {
+      "light": "#FFFAF2",
+      "dark": "#F1E7D8",
+      "line": "#CDBFA9",
+      "seam": "#D9CBB8"
+    },
+    "cardigan": {
+      "line": "#55806A",
+      "light": "#B1D0BC",
+      "dark": "#8DB29B",
+      "fold": "#7FA58E",
+      "band": "#BDD8C6",
+      "castShadow": "#1F4533",
+      "sleeveShade": "#4F7F66",
+      "sleeveLight": "#E3F2E8"
+    },
+    "button": {
+      "fill": "#C99A6A",
+      "line": "#8A5A3C"
+    },
+    "trousers": {
+      "line": "#7A4030",
+      "shade": "#5E2616",
+      "highlight": "#F8C9A8",
+      "light": "#C67A58",
+      "dark": "#A85E42",
+      "seat": "#B96F50",
+      "gap": "#8F4F38",
+      "castShadow": "#4A1F12",
+      "sheen": "#FFE2C4"
+    },
+    "shoe": {
+      "sole": "#3A2015",
+      "fill": "#7A4A32",
+      "line": "#4A2A1C",
+      "highlight": "#B58058"
+    }
+  },
+  "room": {
+    "$comment": "Every surface of her office, written as the day value. The evening value is computed: the day value multiplied by evening.dusk, per channel (round(day * dusk / 255), half to even).",
+    "wood": {
+      "light": "#C79A6B",
+      "mid": "#B07A50",
+      "dark": "#7D5334",
+      "frameLine": "#8F6845",
+      "warm": "#B98558"
+    },
+    "accent": {
+      "terracotta": "#CF8160",
+      "mustard": "#E3B55F",
+      "sage": "#9DBFA8",
+      "blue": "#8FB3BF"
+    },
+    "ink": {
+      "brown": "#8A6A4C",
+      "ceramic": "#C2AE90",
+      "green": "#6F9E80"
+    },
+    "wall": {
+      "hangingShadow": "#B39570",
+      "top": "#F8F0E4",
+      "bottom": "#EFE2CF",
+      "chairShadow": "#9A7A52",
+      "vignette": "#8A6238"
+    },
+    "window": {
+      "glassShade": "#6F979D",
+      "frame": "#FDF8EF",
+      "frameLine": "#CBB698",
+      "sillShadow": "#BFA684",
+      "sill": "#FEFAF3"
+    },
+    "curtain": {
+      "fill": "#EFDBB2",
+      "line": "#D0B180",
+      "fold": "#DFC490"
+    },
+    "picture": {
+      "mat": "#FDF8EE",
+      "matLine": "#DCCBB0",
+      "paper": "#F8ECD4",
+      "sun": "#EAB765",
+      "hillFar": "#C5DAC7",
+      "hillMid": "#DBA988",
+      "hillNear": "#8FB69D",
+      "innerLine": "#D8C6A8"
+    },
+    "print": {
+      "frameLine": "#A98A66",
+      "paper": "#F6EEDD",
+      "paperLine": "#E0D0B6",
+      "stem": "#5F9462",
+      "leaf": "#8FBB8E"
+    },
+    "shelf": {
+      "board": "#BD8A5C",
+      "boardLine": "#855A38",
+      "boardLight": "#DCAE82",
+      "twig": "#A98A66"
+    },
+    "books": {
+      "teal": "#7FA9A3",
+      "cream": "#F3E6CF",
+      "paper": "#F1E4CD",
+      "plum": "#A9786A",
+      "slate": "#6F9AA3",
+      "blush": "#D9A98C",
+      "green": "#8FAE93",
+      "sand": "#E8CFA0"
+    },
+    "shelfPlant": {
+      "stem": "#5F9469",
+      "leaf": "#7DAE84",
+      "leafLine": "#5A8F64"
+    },
+    "pot": {
+      "fill": "#CF8F6B",
+      "line": "#9C6245",
+      "rim": "#D99A76"
+    },
+    "ceramic": {
+      "white": "#F6EFE2",
+      "cream": "#F3E9D8"
+    },
+    "mirror": {
+      "top": "#EEF3EE",
+      "bottom": "#DFE9E4",
+      "line": "#B9A587"
+    },
+    "lamp": {
+      "poleDark": "#6B4630",
+      "pole": "#9A6B47",
+      "neck": "#8A623E",
+      "shadeLine": "#C2A070",
+      "shadeBand": "#DCC08F"
+    },
+    "brass": {
+      "switch": "#C9A05F",
+      "line": "#8A6A3C",
+      "fill": "#DCB56C",
+      "knobLine": "#9A7A3C"
+    },
+    "bookcase": {
+      "back": "#8A6040",
+      "shelfShadow": "#6F4C32",
+      "shelf": "#C08D5F",
+      "plinth": "#A9764C"
+    },
+    "sideboard": {
+      "body": "#C08A5C",
+      "top": "#CC9868",
+      "drawerLine": "#8F6240"
+    },
+    "baseboard": {
+      "fill": "#FCF6EC",
+      "line": "#DCCDB3",
+      "groove": "#EFE4D2"
+    },
+    "floor": {
+      "herShadow": "#8A6A4A",
+      "footShadow": "#6B4A30",
+      "top": "#DFC09C",
+      "bottom": "#CBA57F",
+      "edgeLine": "#A98862",
+      "edgeShadow": "#8A6A48",
+      "plankLight": "#F3DCBA",
+      "plankDark": "#B98D62",
+      "plankWarm": "#E8CBA6",
+      "joint": "#B08A62",
+      "rowLine": "#B89068",
+      "shadow": "#4F331C"
+    },
+    "rug": {
+      "shadow": "#8F6A45",
+      "fringe": "#ECD6B8",
+      "base": "#E3BF9A",
+      "border": "#D0906C",
+      "borderLight": "#F8EBD6",
+      "field": "#F2E0C6",
+      "dashes": "#A8C6AE",
+      "ringLine": "#DCB690",
+      "centre": "#F7EAD5",
+      "dots": "#E6B99A"
+    },
+    "sideTable": {
+      "legLight": "#CFA173",
+      "top": "#C9925F",
+      "topLight": "#E2B888"
+    },
+    "mug": {
+      "line": "#B9A183",
+      "fill": "#FCF5E9",
+      "steam": "#CDBFAE"
+    },
+    "tissues": {
+      "box": "#9CC0C9",
+      "boxLine": "#6C95A0",
+      "dots": "#E6F1F2",
+      "tissue": "#FFFDF8",
+      "tissueLine": "#C2B59F"
+    },
+    "basket": {
+      "fill": "#DDB785",
+      "line": "#A67C52",
+      "weave": "#B98F5F",
+      "shade": "#8A6238",
+      "rim": "#E8C797",
+      "rimLight": "#F6DFBA"
+    },
+    "chair": {
+      "line": "#2F5563",
+      "top": "#70AABA",
+      "bottom": "#4A8092",
+      "darkTop": "#5C94A6",
+      "darkBottom": "#3D6F81",
+      "innerTop": "#79B2C2",
+      "innerBottom": "#5892A4",
+      "herShadow": "#234E5E",
+      "backLeg": "#8A5D3C",
+      "backLegLine": "#5E3B25",
+      "legLine": "#6B4334",
+      "legLight": "#D3A678",
+      "innerLine": "#3F7183",
+      "sheen": "#A9D3DD",
+      "sideShade": "#356678",
+      "sideLight": "#B4DBE4",
+      "seat": "#79B1C1",
+      "seatLight": "#B3DAE3",
+      "armLight": "#9FCBD6",
+      "armShade": "#2C5565",
+      "seatShadow": "#16394A"
+    },
+    "throw": {
+      "top": "#FAF1E2",
+      "bottom": "#EEDCC3",
+      "fringe": "#E6D2B5",
+      "fold": "#EAD7BC",
+      "line": "#C9B494",
+      "shade": "#B89A72",
+      "crease": "#D6C2A2"
+    },
+    "plant": {
+      "leafALight": "#8FBD88",
+      "leafADark": "#6A9F72",
+      "leafBLight": "#7FB07F",
+      "leafBDark": "#5A9065",
+      "line": "#4F7F57",
+      "stemLight": "#7AA67C",
+      "halfShade": "#3F6E4A",
+      "sheen": "#CFE6C4",
+      "bud": "#A9CF9D",
+      "budLine": "#5F9469"
+    }
+  },
+  "light": {
+    "$comment": "What the light itself changes: the window and the view, the lamps, glints. Each has a day and an evening value.",
+    "window": {
+      "glow": {
+        "day": "#FFFAF0",
+        "evening": "#8C8FA8"
+      },
+      "skyTop": {
+        "day": "#C4DFEA",
+        "evening": "#2E3A64"
+      },
+      "skyHorizon": {
+        "day": "#F1F4E1",
+        "evening": "#E0A486"
+      },
+      "sun": {
+        "day": "#FFF8DE",
+        "evening": "#9CA0CC"
+      },
+      "cloud": {
+        "day": "#FFFFFF",
+        "evening": "#B79FB3"
+      },
+      "hillFar": {
+        "day": "#BFD9D2",
+        "evening": "#56627F"
+      },
+      "trees": {
+        "day": "#A6C9AE",
+        "evening": "#445276"
+      },
+      "treeMark": {
+        "day": "#8FB99B",
+        "evening": "#5B6A8A"
+      },
+      "hillNear": {
+        "day": "#86B592",
+        "evening": "#374566"
+      },
+      "sheen": {
+        "day": "#FFFFFF",
+        "evening": "#FFF1D6"
+      },
+      "sunPatch": {
+        "day": "#FFF1C9",
+        "evening": "#6F5646"
+      }
+    },
+    "lamp": {
+      "glow": {
+        "day": "#FFEEC0",
+        "evening": "#FFD08A"
+      },
+      "shadeTop": {
+        "day": "#FFF6E0",
+        "evening": "#FFF0C8"
+      },
+      "shadeBottom": {
+        "day": "#F1D9AB",
+        "evening": "#F6C676"
+      }
+    },
+    "glint": {
+      "day": "#FFFFFF",
+      "evening": "#E9DCC9"
+    }
+  },
+  "evening": {
+    "$comment": "The dark theme draws the evening room. dusk multiplies every room colour; light colours carry their own evening values; figure colours never change.",
+    "dusk": "#A09088"
+  },
+  "grain": {
+    "$comment": "The paper grain over room and figure (the prototype's feTurbulence overlay): a multiply of ink at alpha x noise, at opacity; tile in logical pixels, one noise texel per logical pixel. ink is the colour the prototype actually shows: its feColorMatrix constants (.45, .34, .26) are linear-light values (SVG filters work in linearRGB by default), which are #B39E8B in sRGB.",
+    "ink": "#B39E8B",
+    "alpha": 0.55,
+    "opacity": 0.38,
+    "tile": 256
+  }
+}

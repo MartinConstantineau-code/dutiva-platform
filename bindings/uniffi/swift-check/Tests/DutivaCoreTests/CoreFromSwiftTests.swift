@@ -135,14 +135,198 @@ import Testing
         _ = call.heard(session: mic.id, text: "Hello", isFinal: true)
         let send = call.earEnded(session: mic.id).first!
         #expect(send.action == "send" && send.text == "Hello" && call.view().state == "thinking")
-        let speak = call.replyDelta(turn: send.id, text: "Hi there. ")
+        let speak = call.replyDelta(turn: send.id, text: "Hi there. ", safety: false)
         #expect(speak.map(\.action) == ["speak"] && speak.first?.text == "Hi there.")
+        #expect(speak.first?.safety == false)
+        let greeted = VoiceCall()
+        let greet = greeted.greet(text: "Hello, I'm Mira.")
+        #expect(greet.map(\.action) == ["keep_awake", "speak"] && greeted.view().state == "greeting")
+        let listen = greeted.speechEnded(turn: greet.last!.id, finished: true)
+        #expect(listen.map(\.action) == ["open_mic"] && greeted.view().state == "listening")
         let sign = try wellness.addGuideLine(section: "s5", kind: "sign", body: "Short with people", mode: nil)
         let note = try wellness.addGuideLine(section: "s1", kind: nil, body: "Mornings", mode: nil)
         #expect(throws: DutivaError.InvalidGuide) { try wellness.pairGuideLine(id: note, signId: sign) }
         try wellness.setGuideLineLink(id: note, linkType: "read", linkRef: "sleep-hygiene")
         #expect(try wellness.guide().lines.first { $0.id == note }?.linkRef == "sleep-hygiene")
         #expect(throws: DutivaError.InvalidPost) { try DutivaCore.preview().communityPulse() }
+    }
+
+    @Test func miraLipsFollowTheDeviceVoiceOrTheCaptionsAlone() {
+        #expect(lipsyncSpokenForm(caption: "Le 9-8-8.", lang: "fr") == "Le neuf, huit, huit.")
+        let caption = "Hello there. How are you?"
+        let line = LipsyncLine.device(caption: caption, lang: "en", pace: 1.0)
+        #expect(line.spokenForm() == caption)
+        let first = line.frame(wall: 10.0)
+        #expect(!first.started && first.active && first.loading && first.open == 0)
+        line.onVoiceStart(wall: 10.0)
+        var wall = 10.0
+        var opened = 0.0
+        var started = 0
+        while wall < 12.0 {
+            wall += 1.0 / 60
+            let f = line.frame(wall: wall)
+            if f.started { started += 1 }
+            opened = max(opened, f.open)
+        }
+        #expect(opened > 0.3 && started == 1)
+        line.onWord(spokenIndex: 13, wall: wall)
+        line.onVoiceEnd(wall: wall, finished: true)
+        let end = line.frame(wall: wall + 0.02)
+        #expect(end.ended && end.ok && !end.active && end.chars == 25)
+        #expect(line.learnedPace() == 1.0)
+        let silent = LipsyncLine.silent(caption: caption, lang: "en")
+        var t = 0.0
+        var sentences: UInt32 = 0
+        var ended = false
+        while t < 4.0 && !ended {
+            let f = silent.frame(wall: t)
+            sentences += f.sentences
+            ended = f.ended && f.ok
+            t += 0.02
+        }
+        #expect(ended && sentences == 1)
+        let cut = LipsyncLine.silent(caption: "Cut short.", lang: "en")
+        _ = cut.frame(wall: 0)
+        cut.stop()
+        let f = cut.frame(wall: 0.1)
+        #expect(f.ended && !f.ok && !f.active)
+    }
+
+    @Test func theCorePlansWhereMiraSpeaksOneVoicePerCall() {
+        let june = voiceSpeakPlan(facts: SpeakFacts(
+            packVoice: "june@1", serverVoice: "june@1", platformVoice: true, localVoice: "", localOk: false))
+        #expect(june.voice == "june@1")
+        #expect(june.sources == [.recorded, .server, .captions])
+        #expect(june.safety == [.recorded, .platform, .captions])
+        let keys = ["Call 9-8-8."]
+        #expect(voiceLineSource(plan: june, caption: " Call 9-8-8.", packKeys: keys, isSafety: false) == .recorded)
+        #expect(voiceLineSource(plan: june, caption: "Something new.", packKeys: keys, isSafety: false) == .server)
+        #expect(
+            voiceLineSource(plan: june, caption: "Not recorded.", packKeys: keys, isSafety: true) == .platform,
+            "never the server")
+        let local = voiceSpeakPlan(facts: SpeakFacts(
+            packVoice: "", serverVoice: "", platformVoice: true, localVoice: "june@1", localOk: true))
+        #expect(local.sources == [.platform, .captions], "local is reserved")
+        #expect(voicesMatch(a: "june@1", b: "june@1"))
+        #expect(!voicesMatch(a: "june@1", b: "june@2"))
+        #expect(lipsyncLineKey(text: "  Call  9-8-8. ") == "Call 9-8-8.")
+        // A pack with no approved recipe reports no voice.
+        #expect(voicePackVoice(voice: "june@1", recipe: nil) == "")
+        #expect(voiceRecipeProblems(recipe: nil, voice: "june@1") == ["no recipe"])
+        // The server's mark makes every later sentence of a reply a safety one.
+        let call = VoiceCall()
+        let mic = call.start().last!
+        _ = call.heard(session: mic.id, text: "Help", isFinal: true)
+        let send = call.earEnded(session: mic.id).first!
+        let marked = call.replyDelta(turn: send.id, text: "Call 9-8-8. Or", safety: true)
+        #expect(marked.map(\.action) == ["speak"] && marked.first?.safety == true)
+        let after = call.replyDelta(turn: send.id, text: " 911. ", safety: false)
+        #expect(after.first?.text == "Or 911." && after.first?.safety == true)
+    }
+
+    /// A WAV of 16-bit mono PCM.
+    private func wav(samples: Int, rate: Int, channels: Int = 1) -> Data {
+        var d = Data()
+        func u16(_ v: Int) { withUnsafeBytes(of: UInt16(v).littleEndian) { d.append(contentsOf: $0) } }
+        func u32(_ v: Int) { withUnsafeBytes(of: UInt32(v).littleEndian) { d.append(contentsOf: $0) } }
+        let data = samples * 2 * channels
+        d.append(contentsOf: Array("RIFF".utf8))
+        u32(36 + data)
+        d.append(contentsOf: Array("WAVEfmt ".utf8))
+        u32(16); u16(1); u16(channels); u32(rate)
+        u32(rate * 2 * channels); u16(2 * channels); u16(16)
+        d.append(contentsOf: Array("data".utf8))
+        u32(data)
+        for i in 0..<(samples * channels) {
+            withUnsafeBytes(of: Int16((i % 40 - 20) * 400).littleEndian) { d.append(contentsOf: $0) }
+        }
+        return d
+    }
+
+    /// A file of the core's, found from this test file's place in the repo.
+    private func coreFixture(_ name: String) throws -> Data {
+        var dir = URL(fileURLWithPath: #filePath).deletingLastPathComponent()
+        while dir.path != "/" {
+            let f = dir.appendingPathComponent("core/dutiva-core/src/fixtures/\(name)")
+            if FileManager.default.fileExists(atPath: f.path) { return try Data(contentsOf: f) }
+            dir = dir.deletingLastPathComponent()
+        }
+        throw CocoaError(.fileNoSuchFile)
+    }
+
+    @Test func exactSpeechArrivesAsPartsAndMovesMirasLipsOnTheHeardClock() throws {
+        // The server's answer, as the fixture holds it, fed in odd-sized chunks.
+        let bytes = try coreFixture("speech_stream.ndjson")
+        let s = SpeechStream(voice: "june@1")
+        var parts: [SpeechPart] = []
+        var at = 0
+        while at < bytes.count {
+            let end = min(at + 1000, bytes.count)
+            s.pushBytes(chunk: bytes.subdata(in: at..<end))
+            while let p = try s.nextPart() { parts.append(p) }
+            at = end
+        }
+        s.finish()
+        #expect(s.isOver())
+        #expect(parts.map(\.index) == [0, 1])
+        #expect(parts[0].sampleRate == 16000 && parts[0].pcm.count == 14400 * 2)
+        #expect(parts.allSatisfy { $0.voice == "june@1" })
+        // A recorded line: its WAV and track, made on the device.
+        let recorded = SpeechStream(voice: "june@1")
+        recorded.pushWav(
+            index: 0, voice: "june@1", track: #"{"v":1,"text":"Hi.","dur":100,"words":[[0,3,0,90]]}"#,
+            wav: wav(samples: 1600, rate: 16000))
+        recorded.finish()
+        #expect(try recorded.nextPart()?.pcm.count == 3200)
+        #expect(recorded.isOver())
+        let stereo = SpeechStream(voice: "june@1")
+        stereo.pushWav(index: 0, voice: "june@1", track: #"{"dur":100}"#, wav: wav(samples: 1600, rate: 16000, channels: 2))
+        #expect(throws: DutivaError.InvalidSpeech(code: "encoding")) { try stereo.nextPart() }
+        let stopped = SpeechStream(voice: "june@1")
+        stopped.pushLine(line: #"{"v":1,"error":"voice_timeout"}"#)
+        #expect(throws: DutivaError.Server(code: "voice_timeout")) { try stopped.nextPart() }
+
+        // The first part on an exact line, heard from 0.5 s.
+        let part = parts[0]
+        let line = LipsyncLine.exact(caption: "Hello there.", lang: "en")
+        #expect(line.frameHeard(heard: 0).loading)
+        try line.addPart(track: part.track, at: 0.5 + part.skew, index: part.index)
+        line.setComplete()
+        var heard = 0.0
+        var opened = 0.0
+        var started = 0
+        var ended = false
+        while heard < 3.0 && !ended {
+            let f = line.frameHeard(heard: heard)
+            if f.started { started += 1 }
+            #expect(f.exact || f.ended)
+            opened = max(opened, f.open)
+            ended = f.ended && f.ok
+            heard += 1.0 / 60
+        }
+        #expect(ended && started == 1, "the line ends, ok, once heard through")
+        #expect(opened > 0.2, "the lips move")
+        #expect(line.learnedPace() == 1.0, "an exact line learns no pace")
+        #expect(throws: DutivaError.InvalidMessage) { try line.addPart(track: "not a track", at: 0, index: 0) }
+
+        // Both parts on one line of two sentences: each on its own sentence.
+        let two = LipsyncLine.exact(caption: "Hello there. Take your time.", lang: "en")
+        var start = 0.0
+        for p in parts {
+            try two.addPart(track: p.track, at: start + p.skew, index: p.index)
+            start += Double(p.pcm.count / 2) / Double(p.sampleRate)
+        }
+        two.setComplete()
+        var reveals: [UInt32] = []
+        heard = 0
+        ended = false
+        while heard < start + 1 && !ended {
+            let f = two.frameHeard(heard: heard)
+            if f.chars > 0 && reveals.last != f.chars { reveals.append(f.chars) }
+            ended = f.ended
+            heard += 1.0 / 120
+        }
+        #expect(reveals == [5, 12, 17, 22, 28])
     }
 
     @Test func theFieldGuideKeepsItsRules() throws {

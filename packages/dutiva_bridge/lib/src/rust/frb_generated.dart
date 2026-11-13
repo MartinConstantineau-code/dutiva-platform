@@ -66,7 +66,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -1597438216;
+  int get rustContentHash => -299411923;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -668,6 +668,77 @@ abstract class RustLibApi extends BaseApi {
     required int offsetMinutes,
   });
 
+  void crateApiCoreLipsyncLineAddPart({
+    required LipsyncLine that,
+    required String track,
+    required double at,
+    required int index,
+  });
+
+  LipsyncLine crateApiCoreLipsyncLineDevice({
+    required String caption,
+    required String lang,
+    required double pace,
+  });
+
+  LipsyncLine crateApiCoreLipsyncLineExact({required String caption, required String lang});
+
+  LipsyncFrame crateApiCoreLipsyncLineFrame({required LipsyncLine that, required double wall});
+
+  LipsyncFrame crateApiCoreLipsyncLineFrameHeard({
+    required LipsyncLine that,
+    required double heard,
+  });
+
+  double crateApiCoreLipsyncLineLearnedPace({required LipsyncLine that});
+
+  void crateApiCoreLipsyncLineOnVoiceEnd({
+    required LipsyncLine that,
+    required double wall,
+    required bool finished,
+  });
+
+  void crateApiCoreLipsyncLineOnVoiceStart({required LipsyncLine that, required double wall});
+
+  void crateApiCoreLipsyncLineOnWord({
+    required LipsyncLine that,
+    required int spokenIndex,
+    required double wall,
+  });
+
+  void crateApiCoreLipsyncLineSetComplete({required LipsyncLine that});
+
+  LipsyncLine crateApiCoreLipsyncLineSilent({required String caption, required String lang});
+
+  String crateApiCoreLipsyncLineSpokenForm({required LipsyncLine that});
+
+  void crateApiCoreLipsyncLineStop({required LipsyncLine that});
+
+  void crateApiCoreSpeechStreamFinish({required SpeechStream that});
+
+  bool crateApiCoreSpeechStreamIsOver({required SpeechStream that});
+
+  SpeechStream crateApiCoreSpeechStreamNew({required String voice});
+
+  Future<SpeechPart?> crateApiCoreSpeechStreamNextPart({required SpeechStream that});
+
+  Future<void> crateApiCoreSpeechStreamPushBytes({
+    required SpeechStream that,
+    required List<int> chunk,
+  });
+
+  Future<void> crateApiCoreSpeechStreamPushLine({required SpeechStream that, required String line});
+
+  Future<void> crateApiCoreSpeechStreamPushWav({
+    required SpeechStream that,
+    required int index,
+    required String voice,
+    required String track,
+    required List<int> wav,
+  });
+
+  String crateApiCoreSpeechStreamVoice({required SpeechStream that});
+
   List<CallAction> crateApiCoreVoiceCallEarEnded({required VoiceCall that, required int session});
 
   List<CallAction> crateApiCoreVoiceCallEarFailed({
@@ -677,6 +748,8 @@ abstract class RustLibApi extends BaseApi {
   });
 
   List<CallAction> crateApiCoreVoiceCallEnd({required VoiceCall that});
+
+  List<CallAction> crateApiCoreVoiceCallGreet({required VoiceCall that, required String text});
 
   List<CallAction> crateApiCoreVoiceCallHeard({
     required VoiceCall that,
@@ -699,6 +772,7 @@ abstract class RustLibApi extends BaseApi {
     required VoiceCall that,
     required int turn,
     required String text,
+    required bool safety,
   });
 
   List<CallAction> crateApiCoreVoiceCallReplyDone({
@@ -745,6 +819,17 @@ abstract class RustLibApi extends BaseApi {
 
   Future<void> crateApiCoreInitApp();
 
+  String crateApiCoreLipsyncLineKey({required String text});
+
+  String crateApiCoreLipsyncSpokenForm({required String caption, required String lang});
+
+  SpeakSource crateApiCoreVoiceLineSource({
+    required SpeakPlan plan,
+    required String caption,
+    required List<String> packKeys,
+    required bool isSafety,
+  });
+
   String? crateApiCoreVoiceListenRoute({
     required bool onDevice,
     required bool server,
@@ -752,15 +837,33 @@ abstract class RustLibApi extends BaseApi {
     required bool consent,
   });
 
-  String? crateApiCoreVoiceSpeakRoute({required bool deviceVoice, required bool server});
+  String crateApiCoreVoicePackVoice({required String voice, String? recipe});
+
+  List<String> crateApiCoreVoiceRecipeProblems({String? recipe, required String voice});
+
+  SpeakPlan crateApiCoreVoiceSpeakPlan({required SpeakFacts facts});
 
   String crateApiCoreVoiceSpokenText({required String markdown});
+
+  bool crateApiCoreVoicesMatch({required String a, required String b});
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_DutivaCore;
 
   RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_DutivaCore;
 
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_DutivaCorePtr;
+
+  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_LipsyncLine;
+
+  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_LipsyncLine;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LipsyncLinePtr;
+
+  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_SpeechStream;
+
+  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_SpeechStream;
+
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_SpeechStreamPtr;
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_VoiceCall;
 
@@ -4591,6 +4694,556 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  void crateApiCoreLipsyncLineAddPart({
+    required LipsyncLine that,
+    required String track,
+    required double at,
+    required int index,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_String(track, serializer);
+          sse_encode_f_64(at, serializer);
+          sse_encode_u_32(index, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 133)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: sse_decode_failure),
+        constMeta: kCrateApiCoreLipsyncLineAddPartConstMeta,
+        argValues: [that, track, at, index],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineAddPartConstMeta => const TaskConstMeta(
+    debugName: "LipsyncLine_add_part",
+    argNames: ["that", "track", "at", "index"],
+  );
+
+  @override
+  LipsyncLine crateApiCoreLipsyncLineDevice({
+    required String caption,
+    required String lang,
+    required double pace,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(caption, serializer);
+          sse_encode_String(lang, serializer);
+          sse_encode_f_64(pace, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 134)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCoreLipsyncLineDeviceConstMeta,
+        argValues: [caption, lang, pace],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineDeviceConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_device", argNames: ["caption", "lang", "pace"]);
+
+  @override
+  LipsyncLine crateApiCoreLipsyncLineExact({required String caption, required String lang}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(caption, serializer);
+          sse_encode_String(lang, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 135)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCoreLipsyncLineExactConstMeta,
+        argValues: [caption, lang],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineExactConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_exact", argNames: ["caption", "lang"]);
+
+  @override
+  LipsyncFrame crateApiCoreLipsyncLineFrame({required LipsyncLine that, required double wall}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_f_64(wall, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 136)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_lipsync_frame, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineFrameConstMeta,
+        argValues: [that, wall],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineFrameConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_frame", argNames: ["that", "wall"]);
+
+  @override
+  LipsyncFrame crateApiCoreLipsyncLineFrameHeard({
+    required LipsyncLine that,
+    required double heard,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_f_64(heard, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 137)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_lipsync_frame, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineFrameHeardConstMeta,
+        argValues: [that, heard],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineFrameHeardConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_frame_heard", argNames: ["that", "heard"]);
+
+  @override
+  double crateApiCoreLipsyncLineLearnedPace({required LipsyncLine that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 138)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_f_64, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineLearnedPaceConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineLearnedPaceConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_learned_pace", argNames: ["that"]);
+
+  @override
+  void crateApiCoreLipsyncLineOnVoiceEnd({
+    required LipsyncLine that,
+    required double wall,
+    required bool finished,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_f_64(wall, serializer);
+          sse_encode_bool(finished, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 139)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineOnVoiceEndConstMeta,
+        argValues: [that, wall, finished],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineOnVoiceEndConstMeta => const TaskConstMeta(
+    debugName: "LipsyncLine_on_voice_end",
+    argNames: ["that", "wall", "finished"],
+  );
+
+  @override
+  void crateApiCoreLipsyncLineOnVoiceStart({required LipsyncLine that, required double wall}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_f_64(wall, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 140)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineOnVoiceStartConstMeta,
+        argValues: [that, wall],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineOnVoiceStartConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_on_voice_start", argNames: ["that", "wall"]);
+
+  @override
+  void crateApiCoreLipsyncLineOnWord({
+    required LipsyncLine that,
+    required int spokenIndex,
+    required double wall,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          sse_encode_u_32(spokenIndex, serializer);
+          sse_encode_f_64(wall, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 141)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineOnWordConstMeta,
+        argValues: [that, spokenIndex, wall],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineOnWordConstMeta => const TaskConstMeta(
+    debugName: "LipsyncLine_on_word",
+    argNames: ["that", "spokenIndex", "wall"],
+  );
+
+  @override
+  void crateApiCoreLipsyncLineSetComplete({required LipsyncLine that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 142)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineSetCompleteConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineSetCompleteConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_set_complete", argNames: ["that"]);
+
+  @override
+  LipsyncLine crateApiCoreLipsyncLineSilent({required String caption, required String lang}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(caption, serializer);
+          sse_encode_String(lang, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 143)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCoreLipsyncLineSilentConstMeta,
+        argValues: [caption, lang],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineSilentConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_silent", argNames: ["caption", "lang"]);
+
+  @override
+  String crateApiCoreLipsyncLineSpokenForm({required LipsyncLine that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 144)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineSpokenFormConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineSpokenFormConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_spoken_form", argNames: ["that"]);
+
+  @override
+  void crateApiCoreLipsyncLineStop({required LipsyncLine that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 145)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineStopConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineStopConstMeta =>
+      const TaskConstMeta(debugName: "LipsyncLine_stop", argNames: ["that"]);
+
+  @override
+  void crateApiCoreSpeechStreamFinish({required SpeechStream that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 146)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamFinishConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamFinishConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_finish", argNames: ["that"]);
+
+  @override
+  bool crateApiCoreSpeechStreamIsOver({required SpeechStream that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 147)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamIsOverConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamIsOverConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_is_over", argNames: ["that"]);
+
+  @override
+  SpeechStream crateApiCoreSpeechStreamNew({required String voice}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(voice, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 148)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData:
+              sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream,
+          decodeErrorData: null,
+        ),
+        constMeta: kCrateApiCoreSpeechStreamNewConstMeta,
+        argValues: [voice],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamNewConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_new", argNames: ["voice"]);
+
+  @override
+  Future<SpeechPart?> crateApiCoreSpeechStreamNextPart({required SpeechStream that}) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 149, port: port_);
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_speech_part,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreSpeechStreamNextPartConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamNextPartConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_next_part", argNames: ["that"]);
+
+  @override
+  Future<void> crateApiCoreSpeechStreamPushBytes({
+    required SpeechStream that,
+    required List<int> chunk,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          sse_encode_list_prim_u_8_loose(chunk, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 150, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamPushBytesConstMeta,
+        argValues: [that, chunk],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamPushBytesConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_push_bytes", argNames: ["that", "chunk"]);
+
+  @override
+  Future<void> crateApiCoreSpeechStreamPushLine({
+    required SpeechStream that,
+    required String line,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          sse_encode_String(line, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 151, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamPushLineConstMeta,
+        argValues: [that, line],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamPushLineConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_push_line", argNames: ["that", "line"]);
+
+  @override
+  Future<void> crateApiCoreSpeechStreamPushWav({
+    required SpeechStream that,
+    required int index,
+    required String voice,
+    required String track,
+    required List<int> wav,
+  }) {
+    return handler.executeNormal(
+      NormalTask(
+        callFfi: (port_) {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          sse_encode_u_32(index, serializer);
+          sse_encode_String(voice, serializer);
+          sse_encode_String(track, serializer);
+          sse_encode_list_prim_u_8_loose(wav, serializer);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 152, port: port_);
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamPushWavConstMeta,
+        argValues: [that, index, voice, track, wav],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamPushWavConstMeta => const TaskConstMeta(
+    debugName: "SpeechStream_push_wav",
+    argNames: ["that", "index", "voice", "track", "wav"],
+  );
+
+  @override
+  String crateApiCoreSpeechStreamVoice({required SpeechStream that}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+            that,
+            serializer,
+          );
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 153)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreSpeechStreamVoiceConstMeta,
+        argValues: [that],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreSpeechStreamVoiceConstMeta =>
+      const TaskConstMeta(debugName: "SpeechStream_voice", argNames: ["that"]);
+
+  @override
   List<CallAction> crateApiCoreVoiceCallEarEnded({required VoiceCall that, required int session}) {
     return handler.executeSync(
       SyncTask(
@@ -4601,7 +5254,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_32(session, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 133)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 154)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallEarEndedConstMeta,
@@ -4630,7 +5283,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_32(session, serializer);
           sse_encode_String(failure, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 134)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 155)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallEarFailedConstMeta,
@@ -4655,7 +5308,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 135)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 156)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallEndConstMeta,
@@ -4667,6 +5320,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiCoreVoiceCallEndConstMeta =>
       const TaskConstMeta(debugName: "VoiceCall_end", argNames: ["that"]);
+
+  @override
+  List<CallAction> crateApiCoreVoiceCallGreet({required VoiceCall that, required String text}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
+            that,
+            serializer,
+          );
+          sse_encode_String(text, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 157)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoiceCallGreetConstMeta,
+        argValues: [that, text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoiceCallGreetConstMeta =>
+      const TaskConstMeta(debugName: "VoiceCall_greet", argNames: ["that", "text"]);
 
   @override
   List<CallAction> crateApiCoreVoiceCallHeard({
@@ -4686,7 +5363,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_u_32(session, serializer);
           sse_encode_String(text, serializer);
           sse_encode_bool(isFinal, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 136)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 158)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallHeardConstMeta,
@@ -4707,7 +5384,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 137)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 159)!;
         },
         codec: SseCodec(
           decodeSuccessData:
@@ -4740,7 +5417,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_32(turn, serializer);
           sse_encode_list_String(tools, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 138)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 160)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallReplyBusyConstMeta,
@@ -4767,7 +5444,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_32(turn, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 139)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 161)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallReplyDeadlineConstMeta,
@@ -4785,6 +5462,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     required VoiceCall that,
     required int turn,
     required String text,
+    required bool safety,
   }) {
     return handler.executeSync(
       SyncTask(
@@ -4796,18 +5474,21 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_32(turn, serializer);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 140)!;
+          sse_encode_bool(safety, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 162)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallReplyDeltaConstMeta,
-        argValues: [that, turn, text],
+        argValues: [that, turn, text, safety],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCoreVoiceCallReplyDeltaConstMeta =>
-      const TaskConstMeta(debugName: "VoiceCall_reply_delta", argNames: ["that", "turn", "text"]);
+  TaskConstMeta get kCrateApiCoreVoiceCallReplyDeltaConstMeta => const TaskConstMeta(
+    debugName: "VoiceCall_reply_delta",
+    argNames: ["that", "turn", "text", "safety"],
+  );
 
   @override
   List<CallAction> crateApiCoreVoiceCallReplyDone({
@@ -4825,7 +5506,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_32(turn, serializer);
           sse_encode_bool(ok, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 141)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 163)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallReplyDoneConstMeta,
@@ -4849,7 +5530,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_32(token, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 142)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 164)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallSilenceConstMeta,
@@ -4878,7 +5559,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           );
           sse_encode_u_32(turn, serializer);
           sse_encode_bool(finished, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 143)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 165)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallSpeechEndedConstMeta,
@@ -4907,7 +5588,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             serializer,
           );
           sse_encode_u_32(turn, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 144)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 166)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallSpeechStartedConstMeta,
@@ -4930,7 +5611,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 145)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 167)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallStartConstMeta,
@@ -4953,7 +5634,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 146)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 168)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallTapConstMeta,
@@ -4976,7 +5657,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 147)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 169)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallToggleMuteConstMeta,
@@ -4999,7 +5680,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 148)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 170)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_call_action, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallToggleQuietConstMeta,
@@ -5022,7 +5703,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
             that,
             serializer,
           );
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 149)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 171)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_call_view, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceCallViewConstMeta,
@@ -5042,7 +5723,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(raw, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 150)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 172)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiCoreCarriedTextConstMeta,
@@ -5061,7 +5742,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 151)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 173)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreCoreVersionConstMeta,
@@ -5082,7 +5763,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(body, serializer);
           sse_encode_String(kind, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 152)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 174)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_gentle_checks, decodeErrorData: null),
         constMeta: kCrateApiCoreGuideGentleChecksConstMeta,
@@ -5102,7 +5783,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(section, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 153)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 175)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiCoreGuideSectionKindsConstMeta,
@@ -5132,7 +5813,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_list_String(habitNames, serializer);
           sse_encode_list_String(exerciseSlugs, serializer);
           sse_encode_list_String(exerciseTitles, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 154)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 176)!;
         },
         codec: SseCodec(
           decodeSuccessData: sse_decode_opt_box_autoadd_link_candidate,
@@ -5156,7 +5837,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 155, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 177, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
         constMeta: kCrateApiCoreInitAppConstMeta,
@@ -5168,6 +5849,77 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiCoreInitAppConstMeta =>
       const TaskConstMeta(debugName: "init_app", argNames: []);
+
+  @override
+  String crateApiCoreLipsyncLineKey({required String text}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(text, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 178)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncLineKeyConstMeta,
+        argValues: [text],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncLineKeyConstMeta =>
+      const TaskConstMeta(debugName: "lipsync_line_key", argNames: ["text"]);
+
+  @override
+  String crateApiCoreLipsyncSpokenForm({required String caption, required String lang}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(caption, serializer);
+          sse_encode_String(lang, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 179)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreLipsyncSpokenFormConstMeta,
+        argValues: [caption, lang],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreLipsyncSpokenFormConstMeta =>
+      const TaskConstMeta(debugName: "lipsync_spoken_form", argNames: ["caption", "lang"]);
+
+  @override
+  SpeakSource crateApiCoreVoiceLineSource({
+    required SpeakPlan plan,
+    required String caption,
+    required List<String> packKeys,
+    required bool isSafety,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_speak_plan(plan, serializer);
+          sse_encode_String(caption, serializer);
+          sse_encode_list_String(packKeys, serializer);
+          sse_encode_bool(isSafety, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 180)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_speak_source, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoiceLineSourceConstMeta,
+        argValues: [plan, caption, packKeys, isSafety],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoiceLineSourceConstMeta => const TaskConstMeta(
+    debugName: "voice_line_source",
+    argNames: ["plan", "caption", "packKeys", "isSafety"],
+  );
 
   @override
   String? crateApiCoreVoiceListenRoute({
@@ -5184,7 +5936,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_bool(server, serializer);
           sse_encode_bool(platform, serializer);
           sse_encode_bool(consent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 156)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 181)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceListenRouteConstMeta,
@@ -5200,25 +5952,66 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
-  String? crateApiCoreVoiceSpeakRoute({required bool deviceVoice, required bool server}) {
+  String crateApiCoreVoicePackVoice({required String voice, String? recipe}) {
     return handler.executeSync(
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          sse_encode_bool(deviceVoice, serializer);
-          sse_encode_bool(server, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 157)!;
+          sse_encode_String(voice, serializer);
+          sse_encode_opt_String(recipe, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 182)!;
         },
-        codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
-        constMeta: kCrateApiCoreVoiceSpeakRouteConstMeta,
-        argValues: [deviceVoice, server],
+        codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoicePackVoiceConstMeta,
+        argValues: [voice, recipe],
         apiImpl: this,
       ),
     );
   }
 
-  TaskConstMeta get kCrateApiCoreVoiceSpeakRouteConstMeta =>
-      const TaskConstMeta(debugName: "voice_speak_route", argNames: ["deviceVoice", "server"]);
+  TaskConstMeta get kCrateApiCoreVoicePackVoiceConstMeta =>
+      const TaskConstMeta(debugName: "voice_pack_voice", argNames: ["voice", "recipe"]);
+
+  @override
+  List<String> crateApiCoreVoiceRecipeProblems({String? recipe, required String voice}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_opt_String(recipe, serializer);
+          sse_encode_String(voice, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 183)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoiceRecipeProblemsConstMeta,
+        argValues: [recipe, voice],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoiceRecipeProblemsConstMeta =>
+      const TaskConstMeta(debugName: "voice_recipe_problems", argNames: ["recipe", "voice"]);
+
+  @override
+  SpeakPlan crateApiCoreVoiceSpeakPlan({required SpeakFacts facts}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_box_autoadd_speak_facts(facts, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 184)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_speak_plan, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoiceSpeakPlanConstMeta,
+        argValues: [facts],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoiceSpeakPlanConstMeta =>
+      const TaskConstMeta(debugName: "voice_speak_plan", argNames: ["facts"]);
 
   @override
   String crateApiCoreVoiceSpokenText({required String markdown}) {
@@ -5227,7 +6020,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(markdown, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 158)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 185)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceSpokenTextConstMeta,
@@ -5240,11 +6033,44 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   TaskConstMeta get kCrateApiCoreVoiceSpokenTextConstMeta =>
       const TaskConstMeta(debugName: "voice_spoken_text", argNames: ["markdown"]);
 
+  @override
+  bool crateApiCoreVoicesMatch({required String a, required String b}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(a, serializer);
+          sse_encode_String(b, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 186)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
+        constMeta: kCrateApiCoreVoicesMatchConstMeta,
+        argValues: [a, b],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreVoicesMatchConstMeta =>
+      const TaskConstMeta(debugName: "voices_match", argNames: ["a", "b"]);
+
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_DutivaCore => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore;
 
   RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_DutivaCore => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerDutivaCore;
+
+  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_LipsyncLine => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine;
+
+  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_LipsyncLine => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine;
+
+  RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_SpeechStream => wire
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream;
+
+  RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_SpeechStream => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream;
 
   RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_VoiceCall => wire
       .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall;
@@ -5268,6 +6094,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LipsyncLine
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  SpeechStream
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   VoiceCall
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     dynamic raw,
@@ -5286,6 +6130,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LipsyncLine
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  SpeechStream
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
   VoiceCall
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     dynamic raw,
@@ -5300,6 +6162,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return DutivaCoreImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  LipsyncLine dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalDcoDecode(raw as List<dynamic>);
+  }
+
+  @protected
+  SpeechStream
+  dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    dynamic raw,
+  ) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalDcoDecode(raw as List<dynamic>);
   }
 
   @protected
@@ -5403,6 +6282,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeakFacts dco_decode_box_autoadd_speak_facts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_speak_facts(raw);
+  }
+
+  @protected
+  SpeakPlan dco_decode_box_autoadd_speak_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_speak_plan(raw);
+  }
+
+  @protected
+  SpeechPart dco_decode_box_autoadd_speech_part(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_speech_part(raw);
+  }
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw as int;
@@ -5418,13 +6315,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   CallAction dco_decode_call_action(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return CallAction(
       action: dco_decode_String(arr[0]),
       id: dco_decode_u_32(arr[1]),
       text: dco_decode_String(arr[2]),
       ms: dco_decode_u_32(arr[3]),
       on_: dco_decode_bool(arr[4]),
+      safety: dco_decode_bool(arr[5]),
     );
   }
 
@@ -5642,6 +6540,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     final arr = raw as List<dynamic>;
     if (arr.length != 2) throw Exception('unexpected arr length: expect 2 but see ${arr.length}');
     return ExerciseRun(runId: dco_decode_String(arr[0]), exercise: dco_decode_exercise(arr[1]));
+  }
+
+  @protected
+  double dco_decode_f_64(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw as double;
   }
 
   @protected
@@ -5882,6 +6786,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       linkType: dco_decode_String(arr[0]),
       linkRef: dco_decode_String(arr[1]),
       label: dco_decode_String(arr[2]),
+    );
+  }
+
+  @protected
+  LipsyncFrame dco_decode_lipsync_frame(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 15) throw Exception('unexpected arr length: expect 15 but see ${arr.length}');
+    return LipsyncFrame(
+      active: dco_decode_bool(arr[0]),
+      loading: dco_decode_bool(arr[1]),
+      exact: dco_decode_bool(arr[2]),
+      open: dco_decode_f_64(arr[3]),
+      wide: dco_decode_f_64(arr[4]),
+      tuck: dco_decode_f_64(arr[5]),
+      tongue: dco_decode_f_64(arr[6]),
+      accent: dco_decode_f_64(arr[7]),
+      level: dco_decode_f_64(arr[8]),
+      chars: dco_decode_u_32(arr[9]),
+      progress: dco_decode_f_64(arr[10]),
+      started: dco_decode_bool(arr[11]),
+      sentences: dco_decode_u_32(arr[12]),
+      ended: dco_decode_bool(arr[13]),
+      ok: dco_decode_bool(arr[14]),
     );
   }
 
@@ -6156,6 +7084,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SpeakSource> dco_decode_list_speak_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_speak_source).toList();
+  }
+
+  @protected
   LiveEvent dco_decode_live_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return LiveEvent.values[raw as int];
@@ -6187,13 +7121,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MiraEvent dco_decode_mira_event(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return MiraEvent(
       kind: dco_decode_mira_event_kind(arr[0]),
       text: dco_decode_String(arr[1]),
       messageId: dco_decode_opt_String(arr[2]),
       tools: dco_decode_list_String(arr[3]),
       proposals: dco_decode_list_mira_proposal(arr[4]),
+      safety: dco_decode_bool(arr[5]),
     );
   }
 
@@ -6416,6 +7351,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_speech_part(raw);
+  }
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_u_32(raw);
@@ -6608,6 +7549,54 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeakFacts dco_decode_speak_facts(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return SpeakFacts(
+      packVoice: dco_decode_String(arr[0]),
+      serverVoice: dco_decode_String(arr[1]),
+      platformVoice: dco_decode_bool(arr[2]),
+      localVoice: dco_decode_String(arr[3]),
+      localOk: dco_decode_bool(arr[4]),
+    );
+  }
+
+  @protected
+  SpeakPlan dco_decode_speak_plan(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return SpeakPlan(
+      voice: dco_decode_String(arr[0]),
+      packVoice: dco_decode_String(arr[1]),
+      sources: dco_decode_list_speak_source(arr[2]),
+      safety: dco_decode_list_speak_source(arr[3]),
+    );
+  }
+
+  @protected
+  SpeakSource dco_decode_speak_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return SpeakSource.values[raw as int];
+  }
+
+  @protected
+  SpeechPart dco_decode_speech_part(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    return SpeechPart(
+      index: dco_decode_u_32(arr[0]),
+      voice: dco_decode_String(arr[1]),
+      track: dco_decode_String(arr[2]),
+      pcm: dco_decode_list_prim_u_8_strict(arr[3]),
+      sampleRate: dco_decode_u_32(arr[4]),
+      skew: dco_decode_f_64(arr[5]),
+    );
+  }
+
+  @protected
   SyncResult dco_decode_sync_result(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
@@ -6672,6 +7661,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LipsyncLine
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  SpeechStream
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   VoiceCall
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     SseDeserializer deserializer,
@@ -6696,6 +7709,30 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  LipsyncLine
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  SpeechStream
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
   VoiceCall
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     SseDeserializer deserializer,
@@ -6713,6 +7750,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return DutivaCoreImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  LipsyncLine sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return LipsyncLineImpl.frbInternalSseDecode(
+      sse_decode_usize(deserializer),
+      sse_decode_i_32(deserializer),
+    );
+  }
+
+  @protected
+  SpeechStream
+  sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SseDeserializer deserializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return SpeechStreamImpl.frbInternalSseDecode(
       sse_decode_usize(deserializer),
       sse_decode_i_32(deserializer),
     );
@@ -6828,6 +7888,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeakFacts sse_decode_box_autoadd_speak_facts(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_speak_facts(deserializer));
+  }
+
+  @protected
+  SpeakPlan sse_decode_box_autoadd_speak_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_speak_plan(deserializer));
+  }
+
+  @protected
+  SpeechPart sse_decode_box_autoadd_speech_part(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_speech_part(deserializer));
+  }
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_u_32(deserializer));
@@ -6847,7 +7925,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_text = sse_decode_String(deserializer);
     var var_ms = sse_decode_u_32(deserializer);
     var var_on_ = sse_decode_bool(deserializer);
-    return CallAction(action: var_action, id: var_id, text: var_text, ms: var_ms, on_: var_on_);
+    var var_safety = sse_decode_bool(deserializer);
+    return CallAction(
+      action: var_action,
+      id: var_id,
+      text: var_text,
+      ms: var_ms,
+      on_: var_on_,
+      safety: var_safety,
+    );
   }
 
   @protected
@@ -7121,6 +8207,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_runId = sse_decode_String(deserializer);
     var var_exercise = sse_decode_exercise(deserializer);
     return ExerciseRun(runId: var_runId, exercise: var_exercise);
+  }
+
+  @protected
+  double sse_decode_f_64(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return deserializer.buffer.getFloat64();
   }
 
   @protected
@@ -7420,6 +8512,43 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_linkRef = sse_decode_String(deserializer);
     var var_label = sse_decode_String(deserializer);
     return LinkCandidate(linkType: var_linkType, linkRef: var_linkRef, label: var_label);
+  }
+
+  @protected
+  LipsyncFrame sse_decode_lipsync_frame(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_active = sse_decode_bool(deserializer);
+    var var_loading = sse_decode_bool(deserializer);
+    var var_exact = sse_decode_bool(deserializer);
+    var var_open = sse_decode_f_64(deserializer);
+    var var_wide = sse_decode_f_64(deserializer);
+    var var_tuck = sse_decode_f_64(deserializer);
+    var var_tongue = sse_decode_f_64(deserializer);
+    var var_accent = sse_decode_f_64(deserializer);
+    var var_level = sse_decode_f_64(deserializer);
+    var var_chars = sse_decode_u_32(deserializer);
+    var var_progress = sse_decode_f_64(deserializer);
+    var var_started = sse_decode_bool(deserializer);
+    var var_sentences = sse_decode_u_32(deserializer);
+    var var_ended = sse_decode_bool(deserializer);
+    var var_ok = sse_decode_bool(deserializer);
+    return LipsyncFrame(
+      active: var_active,
+      loading: var_loading,
+      exact: var_exact,
+      open: var_open,
+      wide: var_wide,
+      tuck: var_tuck,
+      tongue: var_tongue,
+      accent: var_accent,
+      level: var_level,
+      chars: var_chars,
+      progress: var_progress,
+      started: var_started,
+      sentences: var_sentences,
+      ended: var_ended,
+      ok: var_ok,
+    );
   }
 
   @protected
@@ -7948,6 +9077,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <SpeakSource>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_speak_source(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var inner = sse_decode_i_32(deserializer);
@@ -7995,12 +9136,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_messageId = sse_decode_opt_String(deserializer);
     var var_tools = sse_decode_list_String(deserializer);
     var var_proposals = sse_decode_list_mira_proposal(deserializer);
+    var var_safety = sse_decode_bool(deserializer);
     return MiraEvent(
       kind: var_kind,
       text: var_text,
       messageId: var_messageId,
       tools: var_tools,
       proposals: var_proposals,
+      safety: var_safety,
     );
   }
 
@@ -8286,6 +9429,17 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_speech_part(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -8521,6 +9675,64 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_packVoice = sse_decode_String(deserializer);
+    var var_serverVoice = sse_decode_String(deserializer);
+    var var_platformVoice = sse_decode_bool(deserializer);
+    var var_localVoice = sse_decode_String(deserializer);
+    var var_localOk = sse_decode_bool(deserializer);
+    return SpeakFacts(
+      packVoice: var_packVoice,
+      serverVoice: var_serverVoice,
+      platformVoice: var_platformVoice,
+      localVoice: var_localVoice,
+      localOk: var_localOk,
+    );
+  }
+
+  @protected
+  SpeakPlan sse_decode_speak_plan(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_voice = sse_decode_String(deserializer);
+    var var_packVoice = sse_decode_String(deserializer);
+    var var_sources = sse_decode_list_speak_source(deserializer);
+    var var_safety = sse_decode_list_speak_source(deserializer);
+    return SpeakPlan(
+      voice: var_voice,
+      packVoice: var_packVoice,
+      sources: var_sources,
+      safety: var_safety,
+    );
+  }
+
+  @protected
+  SpeakSource sse_decode_speak_source(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var inner = sse_decode_i_32(deserializer);
+    return SpeakSource.values[inner];
+  }
+
+  @protected
+  SpeechPart sse_decode_speech_part(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_index = sse_decode_u_32(deserializer);
+    var var_voice = sse_decode_String(deserializer);
+    var var_track = sse_decode_String(deserializer);
+    var var_pcm = sse_decode_list_prim_u_8_strict(deserializer);
+    var var_sampleRate = sse_decode_u_32(deserializer);
+    var var_skew = sse_decode_f_64(deserializer);
+    return SpeechPart(
+      index: var_index,
+      voice: var_voice,
+      track: var_track,
+      pcm: var_pcm,
+      sampleRate: var_sampleRate,
+      skew: var_skew,
+    );
+  }
+
+  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     var var_pushed = sse_decode_u_32(deserializer);
@@ -8584,6 +9796,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as LipsyncLineImpl).frbInternalSseEncode(move: true), serializer);
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as SpeechStreamImpl).frbInternalSseEncode(move: true), serializer);
+  }
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     VoiceCall self,
     SseSerializer serializer,
@@ -8602,6 +9834,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as LipsyncLineImpl).frbInternalSseEncode(move: false), serializer);
+  }
+
+  @protected
+  void
+  sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as SpeechStreamImpl).frbInternalSseEncode(move: false), serializer);
+  }
+
+  @protected
   void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerVoiceCall(
     VoiceCall self,
     SseSerializer serializer,
@@ -8617,6 +9869,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   ) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_usize((self as DutivaCoreImpl).frbInternalSseEncode(move: null), serializer);
+  }
+
+  @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    LipsyncLine self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as LipsyncLineImpl).frbInternalSseEncode(move: null), serializer);
+  }
+
+  @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
+    SpeechStream self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_usize((self as SpeechStreamImpl).frbInternalSseEncode(move: null), serializer);
   }
 
   @protected
@@ -8737,6 +10007,24 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_speak_facts(SpeakFacts self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_speak_facts(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_speak_plan(SpeakPlan self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_speak_plan(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_speech_part(SpeechPart self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_speech_part(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_u_32(self, serializer);
@@ -8756,6 +10044,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.text, serializer);
     sse_encode_u_32(self.ms, serializer);
     sse_encode_bool(self.on_, serializer);
+    sse_encode_bool(self.safety, serializer);
   }
 
   @protected
@@ -8922,6 +10211,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_String(self.runId, serializer);
     sse_encode_exercise(self.exercise, serializer);
+  }
+
+  @protected
+  void sse_encode_f_64(double self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    serializer.buffer.putFloat64(self);
   }
 
   @protected
@@ -9111,6 +10406,26 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.linkType, serializer);
     sse_encode_String(self.linkRef, serializer);
     sse_encode_String(self.label, serializer);
+  }
+
+  @protected
+  void sse_encode_lipsync_frame(LipsyncFrame self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_bool(self.active, serializer);
+    sse_encode_bool(self.loading, serializer);
+    sse_encode_bool(self.exact, serializer);
+    sse_encode_f_64(self.open, serializer);
+    sse_encode_f_64(self.wide, serializer);
+    sse_encode_f_64(self.tuck, serializer);
+    sse_encode_f_64(self.tongue, serializer);
+    sse_encode_f_64(self.accent, serializer);
+    sse_encode_f_64(self.level, serializer);
+    sse_encode_u_32(self.chars, serializer);
+    sse_encode_f_64(self.progress, serializer);
+    sse_encode_bool(self.started, serializer);
+    sse_encode_u_32(self.sentences, serializer);
+    sse_encode_bool(self.ended, serializer);
+    sse_encode_bool(self.ok, serializer);
   }
 
   @protected
@@ -9516,6 +10831,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_speak_source(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.index, serializer);
@@ -9547,6 +10871,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.messageId, serializer);
     sse_encode_list_String(self.tools, serializer);
     sse_encode_list_mira_proposal(self.proposals, serializer);
+    sse_encode_bool(self.safety, serializer);
   }
 
   @protected
@@ -9746,6 +11071,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_speech_part(self, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -9895,6 +11230,42 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_list_String(self.flags, serializer);
     sse_encode_opt_String(self.reviewNote, serializer);
     sse_encode_list_review_source(self.sources, serializer);
+  }
+
+  @protected
+  void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.packVoice, serializer);
+    sse_encode_String(self.serverVoice, serializer);
+    sse_encode_bool(self.platformVoice, serializer);
+    sse_encode_String(self.localVoice, serializer);
+    sse_encode_bool(self.localOk, serializer);
+  }
+
+  @protected
+  void sse_encode_speak_plan(SpeakPlan self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.voice, serializer);
+    sse_encode_String(self.packVoice, serializer);
+    sse_encode_list_speak_source(self.sources, serializer);
+    sse_encode_list_speak_source(self.safety, serializer);
+  }
+
+  @protected
+  void sse_encode_speak_source(SpeakSource self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.index, serializer);
+  }
+
+  @protected
+  void sse_encode_speech_part(SpeechPart self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.index, serializer);
+    sse_encode_String(self.voice, serializer);
+    sse_encode_String(self.track, serializer);
+    sse_encode_list_prim_u_8_strict(self.pcm, serializer);
+    sse_encode_u_32(self.sampleRate, serializer);
+    sse_encode_f_64(self.skew, serializer);
   }
 
   @protected
@@ -10667,6 +12038,128 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
 }
 
 @sealed
+class LipsyncLineImpl extends RustOpaque implements LipsyncLine {
+  // Not to be used by end users
+  LipsyncLineImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  LipsyncLineImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_LipsyncLine,
+    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_LipsyncLine,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_LipsyncLinePtr,
+  );
+
+  /// A speech part of an exact line (`track` as JSON, from `SpeechPart`),
+  /// heard from `at` on the heard clock (its scheduled start plus the
+  /// part's `skew`); `index` is the part's: the sentence of the line it
+  /// says, whose start its caption indices are moved to. Ignored on a
+  /// device or silent line.
+  ///
+  /// # Errors
+  /// `InvalidMessage` when `track` is not a speech track.
+  void addPart({required String track, required double at, required int index}) => RustLib
+      .instance
+      .api
+      .crateApiCoreLipsyncLineAddPart(that: this, track: track, at: at, index: index);
+
+  /// The frame to draw at `wall`.
+  LipsyncFrame frame({required double wall}) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineFrame(that: this, wall: wall);
+
+  /// The frame to draw when the player has been heard to `heard` (s).
+  LipsyncFrame frameHeard({required double heard}) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineFrameHeard(that: this, heard: heard);
+
+  /// The device voice's pace after the line, for the next one.
+  double learnedPace() => RustLib.instance.api.crateApiCoreLipsyncLineLearnedPace(that: this);
+
+  /// The voice ended, finished or not.
+  void onVoiceEnd({required double wall, required bool finished}) => RustLib.instance.api
+      .crateApiCoreLipsyncLineOnVoiceEnd(that: this, wall: wall, finished: finished);
+
+  /// The voice started (`wall`: the app's monotonic seconds).
+  void onVoiceStart({required double wall}) =>
+      RustLib.instance.api.crateApiCoreLipsyncLineOnVoiceStart(that: this, wall: wall);
+
+  /// The voice reached `spoken_index` (UTF-16 units of the spoken form).
+  void onWord({required int spokenIndex, required double wall}) => RustLib.instance.api
+      .crateApiCoreLipsyncLineOnWord(that: this, spokenIndex: spokenIndex, wall: wall);
+
+  /// No more parts will come to this exact line.
+  void setComplete() => RustLib.instance.api.crateApiCoreLipsyncLineSetComplete(that: this);
+
+  /// What the voice must be given.
+  String spokenForm() => RustLib.instance.api.crateApiCoreLipsyncLineSpokenForm(that: this);
+
+  /// Cut the line short: the next frame reports its end, not ok.
+  void stop() => RustLib.instance.api.crateApiCoreLipsyncLineStop(that: this);
+}
+
+@sealed
+class SpeechStreamImpl extends RustOpaque implements SpeechStream {
+  // Not to be used by end users
+  SpeechStreamImpl.frbInternalDcoDecode(List<dynamic> wire)
+    : super.frbInternalDcoDecode(wire, _kStaticData);
+
+  // Not to be used by end users
+  SpeechStreamImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative)
+    : super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+  static final _kStaticData = RustArcStaticData(
+    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_SpeechStream,
+    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_SpeechStream,
+    rustArcDecrementStrongCountPtr:
+        RustLib.instance.api.rust_arc_decrement_strong_count_SpeechStreamPtr,
+  );
+
+  /// No more input will come.
+  void finish() => RustLib.instance.api.crateApiCoreSpeechStreamFinish(that: this);
+
+  /// Every part has been taken and no more will come.
+  bool isOver() => RustLib.instance.api.crateApiCoreSpeechStreamIsOver(that: this);
+
+  /// The next part when one is ready; none while waiting, and once over.
+  /// Not a sync call: a part's skew is measured on its audio and its PCM
+  /// copied off the UI isolate.
+  ///
+  /// # Errors
+  /// `InvalidSpeech` (its code says how), or `Server` when the server
+  /// stopped with an error.
+  Future<SpeechPart?> nextPart() =>
+      RustLib.instance.api.crateApiCoreSpeechStreamNextPart(that: this);
+
+  /// Bytes of the server's answer, as they arrive.
+  Future<void> pushBytes({required List<int> chunk}) =>
+      RustLib.instance.api.crateApiCoreSpeechStreamPushBytes(that: this, chunk: chunk);
+
+  /// One whole line of the server's answer.
+  Future<void> pushLine({required String line}) =>
+      RustLib.instance.api.crateApiCoreSpeechStreamPushLine(that: this, line: line);
+
+  /// A part made on the device: its track (JSON) and a WAV file.
+  Future<void> pushWav({
+    required int index,
+    required String voice,
+    required String track,
+    required List<int> wav,
+  }) => RustLib.instance.api.crateApiCoreSpeechStreamPushWav(
+    that: this,
+    index: index,
+    voice: voice,
+    track: track,
+    wav: wav,
+  );
+
+  /// The voice every part must be in.
+  String voice() => RustLib.instance.api.crateApiCoreSpeechStreamVoice(that: this);
+}
+
+@sealed
 class VoiceCallImpl extends RustOpaque implements VoiceCall {
   // Not to be used by end users
   VoiceCallImpl.frbInternalDcoDecode(List<dynamic> wire)
@@ -10696,6 +12189,11 @@ class VoiceCallImpl extends RustOpaque implements VoiceCall {
   /// The member ended the call.
   List<CallAction> end() => RustLib.instance.api.crateApiCoreVoiceCallEnd(that: this);
 
+  /// The member started the call, and she greets them first with `text`;
+  /// the mic opens once her greeting is said.
+  List<CallAction> greet({required String text}) =>
+      RustLib.instance.api.crateApiCoreVoiceCallGreet(that: this, text: text);
+
   /// The ear heard words: a phrase forming, or a finished one.
   List<CallAction> heard({required int session, required String text, required bool isFinal}) =>
       RustLib.instance.api.crateApiCoreVoiceCallHeard(
@@ -10713,9 +12211,15 @@ class VoiceCallImpl extends RustOpaque implements VoiceCall {
   List<CallAction> replyDeadline({required int turn}) =>
       RustLib.instance.api.crateApiCoreVoiceCallReplyDeadline(that: this, turn: turn);
 
-  /// More of her reply arrived.
-  List<CallAction> replyDelta({required int turn, required String text}) =>
-      RustLib.instance.api.crateApiCoreVoiceCallReplyDelta(that: this, turn: turn, text: text);
+  /// More of her reply arrived; `safety` as the event's (`MiraEvent`):
+  /// the server marked it part of a safety reply.
+  List<CallAction> replyDelta({required int turn, required String text, required bool safety}) =>
+      RustLib.instance.api.crateApiCoreVoiceCallReplyDelta(
+        that: this,
+        turn: turn,
+        text: text,
+        safety: safety,
+      );
 
   /// Her reply is complete, or failed.
   List<CallAction> replyDone({required int turn, required bool ok}) =>
