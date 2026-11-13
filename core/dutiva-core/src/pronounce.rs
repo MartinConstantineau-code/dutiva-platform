@@ -158,6 +158,96 @@ pub fn version() -> u32 {
     data().v
 }
 
+/// The longest text a generated voice is given (the speech service's own
+/// limit). Lives here so [`respell_text`] can bound its output without
+/// `voice` built; re-exported as `voice::MAX_SPEAK_CHARS`.
+pub const MAX_SPEAK_CHARS: usize = 2_000;
+
+// ── respelling, applied ─────────────────────────────────────────────────
+
+/// A word character for respell boundaries: ASCII letters, digits and
+/// `_`, combining marks (U+0300–U+036F), a UTF-16 surrogate half (part of
+/// some character), or any Unicode letter or number — never an apostrophe
+/// or hyphen, so `Mira's` respells and `Mirage` does not.
+fn word_unit(u: u16) -> bool {
+    match u {
+        u if u < 0x80 => {
+            let c = u8::try_from(u).unwrap_or(0) as char;
+            c.is_ascii_alphanumeric() || c == '_'
+        }
+        0x0300..=0x036F | 0xD800..=0xDFFF => true,
+        _ => char::from_u32(u32::from(u)).is_some_and(char::is_alphanumeric),
+    }
+}
+
+/// UTF-16 units of `s`, folded for a respell match: ASCII letters only,
+/// so `Mira` finds `mira` and `MIRA` while nothing else about the text
+/// changes.
+fn folded(s: &str) -> Vec<u16> {
+    s.encode_utf16()
+        .map(|u| {
+            if u < 0x80 {
+                u16::from(u8::try_from(u).unwrap_or(0).to_ascii_lowercase())
+            } else {
+                u
+            }
+        })
+        .collect()
+}
+
+/// `text` with every respelling for `lang` applied — what a generated
+/// voice is given in place of the written word ([`respellings`];
+/// captions keep the written form). Whole words only, never inside a
+/// longer word; matching ignores ASCII case; punctuation around a match
+/// is preserved; at one position the longest respelling wins and an
+/// earlier match beats an overlapping later one, with matching resuming
+/// after the match. No whitespace is normalized, no phonemizer runs, and
+/// an unknown word stays as written. The output is bounded to
+/// [`MAX_SPEAK_CHARS`] characters. Nothing is logged or stored
+/// (ADR-0003): the text exists for the call alone.
+#[must_use]
+pub fn respell_text(text: &str, lang: &str) -> String {
+    let hay: Vec<u16> = text.encode_utf16().collect();
+    let hay_folded = folded(text);
+    let mut found: Vec<(usize, usize, Vec<u16>)> = Vec::new();
+    for (word, said) in respellings(lang) {
+        let w = folded(word);
+        if w.is_empty() {
+            continue;
+        }
+        let s: Vec<u16> = said.encode_utf16().collect();
+        let mut i = 0;
+        while i + w.len() <= hay.len() {
+            let hits = hay_folded[i..i + w.len()] == w[..];
+            let bounded = (i > 0 && word_unit(hay[i - 1]))
+                || (i + w.len() < hay.len() && word_unit(hay[i + w.len()]));
+            if hits && !bounded {
+                found.push((i, w.len(), s.clone()));
+                i += w.len();
+            } else {
+                i += 1;
+            }
+        }
+    }
+    // Same position: the longest respelling wins; overlaps lose to the
+    // earlier match.
+    found.sort_by_key(|(d, dl, _)| (*d, std::cmp::Reverse(*dl)));
+    let mut kept: Vec<(usize, usize, Vec<u16>)> = Vec::new();
+    for r in found {
+        if kept.last().is_none_or(|(d, dl, _)| r.0 >= d + dl) {
+            kept.push(r);
+        }
+    }
+    let mut out = hay;
+    for (d, dl, to) in kept.iter().rev() {
+        out.splice(*d..d + dl, to.iter().copied()).for_each(drop);
+    }
+    String::from_utf16_lossy(&out)
+        .chars()
+        .take(MAX_SPEAK_CHARS)
+        .collect()
+}
+
 /// What is wrong with the data, in words; empty when sound. A written form
 /// or word is never empty or repeated within its kind, and every entry has
 /// both languages (a respelling may leave one as written).
@@ -268,6 +358,49 @@ mod tests {
                 );
             }
         }
+    }
+
+    #[test]
+    fn the_export_cases_hold() {
+        // The cases the server is checked against are the core's own
+        // `respell_text`: a port that drifts fails here or there.
+        let export: serde_json::Value =
+            serde_json::from_str(include_str!("../export/pronunciation.json")).unwrap();
+        for lang in ["en", "fr"] {
+            for case in export[lang]["respell_cases"].as_array().unwrap() {
+                let (input, want) = (case[0].as_str().unwrap(), case[1].as_str().unwrap());
+                assert_eq!(
+                    respell_text(input, lang),
+                    want,
+                    "{lang} respell case {input:?}: run `dart run tool/gen_pronunciation.dart`"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn respell_is_whole_word_per_language_and_case_blind() {
+        assert_eq!(respell_text("Ask Mira.", "en"), "Ask Meera.");
+        assert_eq!(respell_text("Ask Mira.", "fr"), "Ask Mira.");
+        assert_eq!(
+            respell_text("Mirage is not Mira.", "en"),
+            "Mirage is not Meera."
+        );
+        // An apostrophe is no word unit — `Mira's` respells.
+        assert_eq!(respell_text("Mira's voice", "en"), "Meera's voice");
+        // ASCII case is ignored: the word is found however written.
+        assert_eq!(respell_text("ask mira or MIRA", "en"), "ask Meera or Meera");
+        // Punctuation around a match is preserved.
+        assert_eq!(respell_text("(Mira), then…", "en"), "(Meera), then…");
+    }
+
+    #[test]
+    fn respell_keeps_unknown_words_and_bounds_the_output() {
+        assert_eq!(respell_text("", "en"), "");
+        assert_eq!(respell_text("plain text", "en"), "plain text");
+        assert_eq!(respell_text("   spaced   ", "en"), "   spaced   ");
+        let long = "word ".repeat(MAX_SPEAK_CHARS);
+        assert!(respell_text(&long, "en").chars().count() <= MAX_SPEAK_CHARS);
     }
 
     #[test]

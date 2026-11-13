@@ -25,8 +25,9 @@ pub use crate::lipsync::{next_sentence, spoken_text};
 
 /// The longest phrase sent to be transcribed: a minute at 16 kHz.
 pub const MAX_PCM_BYTES: usize = 60 * 16_000 * 2;
-/// The longest text sent to be spoken (the service's own limit).
-pub const MAX_SPEAK_CHARS: usize = 2_000;
+/// The longest text sent to be spoken (the service's own limit) —
+/// [`crate::pronounce::MAX_SPEAK_CHARS`].
+pub use crate::pronounce::MAX_SPEAK_CHARS;
 
 /// What the product's speech service can do right now.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
