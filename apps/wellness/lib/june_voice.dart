@@ -42,6 +42,17 @@ abstract interface class LocalVoicePort {
 /// A loaded local engine and the facts the plan reports.
 typedef LoadedLocal = (LocalVoicePort port, LocalFacts facts);
 
+/// The facts the plan reports from the device's answers: [device] plus
+/// the warm-up speed measured at load (not re-measured between calls).
+LocalFacts localFactsOf(DeviceFacts device, double warmupSpeed) => LocalFacts(
+  freeMemMb: device.freeMemMb,
+  abi64: device.abi64,
+  powerSaver: device.powerSaver,
+  thermal: device.thermal,
+  warmupSpeed: warmupSpeed,
+  cpuDotprodFp16: device.cpuDotprodFp16,
+);
+
 /// June installed on this device, voice and measurements.
 class JuneVoice implements LocalVoicePort {
   JuneVoice._(this._voice, this.facts);
@@ -81,7 +92,10 @@ class JuneVoice implements LocalVoicePort {
     try {
       if (!await installed()) return null;
       final device = await DeviceSpeech.instance.deviceFacts();
-      if (device == null) return null;
+      // The facts are read before the engine ever loads: a CPU without
+      // the pinned instructions runs no model — its kernels would
+      // fault, and the plan's own check refuses it anyway.
+      if (device == null || !device.cpuDotprodFp16) return null;
       final d = await dir();
       final voice = await LocalVoice.load(
         assets: LocalVoiceAssets(
@@ -93,13 +107,7 @@ class JuneVoice implements LocalVoicePort {
         ),
       );
       final speed = await voice.warmup();
-      final facts = LocalFacts(
-        freeMemMb: device.freeMemMb,
-        abi64: device.abi64,
-        powerSaver: device.powerSaver,
-        thermal: device.thermal,
-        warmupSpeed: speed,
-      );
+      final facts = localFactsOf(device, speed);
       return (JuneVoice._(voice, facts), facts);
     } on Object {
       return null; // no engine, no facts, refused assets: the plan hears ''

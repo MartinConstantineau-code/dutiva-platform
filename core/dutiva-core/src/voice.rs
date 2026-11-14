@@ -165,6 +165,11 @@ pub struct LocalFacts {
     /// Audio seconds per generation second the warm-up just measured —
     /// over 1 is faster than real time.
     pub warmup_speed: f64,
+    /// The CPU has the instructions the engine build pins: dotprod and
+    /// FP16 on arm64 (the kernels' `sdot`/fp16 paths compile in
+    /// unconditionally — a core without them would fault, never fall
+    /// back), the x86-64-v2 baseline on `x86_64`.
+    pub cpu_dotprod_fp16: bool,
 }
 
 /// Free memory under which the check refuses ([`LocalFacts`]): the
@@ -198,6 +203,7 @@ pub fn local_voice_ok(f: &LocalFacts) -> bool {
         && !f.power_saver
         && f.thermal <= LOCAL_MAX_THERMAL
         && f.warmup_speed >= LOCAL_MIN_SPEED
+        && f.cpu_dotprod_fp16
 }
 
 /// A call's speaking plan: one voice for the call, and the sources to try
@@ -495,6 +501,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         let local = SpeakFacts {
             local_voice: "june-pocket@1".into(),
@@ -548,6 +555,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         for (lang, want_local) in [
             ("en", true),
@@ -588,6 +596,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         assert!(local_voice_ok(&ok));
         for f in [
@@ -606,6 +615,10 @@ mod tests {
             LocalFacts { thermal: 2, ..ok },
             LocalFacts {
                 warmup_speed: 1.19,
+                ..ok
+            },
+            LocalFacts {
+                cpu_dotprod_fp16: false,
                 ..ok
             },
         ] {

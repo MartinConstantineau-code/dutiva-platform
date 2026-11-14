@@ -8502,6 +8502,11 @@ public struct LocalFacts: Equatable, Hashable {
      * Audio seconds per generation second the warm-up just measured.
      */
     public var warmupSpeed: Double
+    /**
+     * The CPU has the instructions the engine build pins: dotprod and
+     * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+     */
+    public var cpuDotprodFp16: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8520,12 +8525,17 @@ public struct LocalFacts: Equatable, Hashable {
          */thermal: UInt8, 
         /**
          * Audio seconds per generation second the warm-up just measured.
-         */warmupSpeed: Double) {
+         */warmupSpeed: Double, 
+        /**
+         * The CPU has the instructions the engine build pins: dotprod and
+         * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+         */cpuDotprodFp16: Bool) {
         self.freeMemMb = freeMemMb
         self.abi64 = abi64
         self.powerSaver = powerSaver
         self.thermal = thermal
         self.warmupSpeed = warmupSpeed
+        self.cpuDotprodFp16 = cpuDotprodFp16
     }
 
     
@@ -8548,7 +8558,8 @@ public struct FfiConverterTypeLocalFacts: FfiConverterRustBuffer {
                 abi64: FfiConverterBool.read(from: &buf), 
                 powerSaver: FfiConverterBool.read(from: &buf), 
                 thermal: FfiConverterUInt8.read(from: &buf), 
-                warmupSpeed: FfiConverterDouble.read(from: &buf)
+                warmupSpeed: FfiConverterDouble.read(from: &buf), 
+                cpuDotprodFp16: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -8558,6 +8569,7 @@ public struct FfiConverterTypeLocalFacts: FfiConverterRustBuffer {
         FfiConverterBool.write(value.powerSaver, into: &buf)
         FfiConverterUInt8.write(value.thermal, into: &buf)
         FfiConverterDouble.write(value.warmupSpeed, into: &buf)
+        FfiConverterBool.write(value.cpuDotprodFp16, into: &buf)
     }
 }
 

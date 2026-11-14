@@ -3133,6 +3133,9 @@ pub struct LocalFacts {
     pub thermal: u8,
     /// Audio seconds per generation second the warm-up just measured.
     pub warmup_speed: f64,
+    /// The CPU has the instructions the engine build pins: dotprod and
+    /// FP16 on arm64, the x86-64-v2 baseline on x86_64.
+    pub cpu_dotprod_fp16: bool,
 }
 
 impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
@@ -3143,6 +3146,7 @@ impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
             power_saver: f.power_saver,
             thermal: f.thermal,
             warmup_speed: f.warmup_speed,
+            cpu_dotprod_fp16: f.cpu_dotprod_fp16,
         }
     }
 }

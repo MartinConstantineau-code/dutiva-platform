@@ -7336,13 +7336,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   LocalFacts dco_decode_local_facts(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return LocalFacts(
       freeMemMb: dco_decode_u_32(arr[0]),
       abi64: dco_decode_bool(arr[1]),
       powerSaver: dco_decode_bool(arr[2]),
       thermal: dco_decode_u_8(arr[3]),
       warmupSpeed: dco_decode_f_64(arr[4]),
+      cpuDotprodFp16: dco_decode_bool(arr[5]),
     );
   }
 
@@ -9422,12 +9423,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_powerSaver = sse_decode_bool(deserializer);
     var var_thermal = sse_decode_u_8(deserializer);
     var var_warmupSpeed = sse_decode_f_64(deserializer);
+    var var_cpuDotprodFp16 = sse_decode_bool(deserializer);
     return LocalFacts(
       freeMemMb: var_freeMemMb,
       abi64: var_abi64,
       powerSaver: var_powerSaver,
       thermal: var_thermal,
       warmupSpeed: var_warmupSpeed,
+      cpuDotprodFp16: var_cpuDotprodFp16,
     );
   }
 
@@ -11259,6 +11262,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self.powerSaver, serializer);
     sse_encode_u_8(self.thermal, serializer);
     sse_encode_f_64(self.warmupSpeed, serializer);
+    sse_encode_bool(self.cpuDotprodFp16, serializer);
   }
 
   @protected

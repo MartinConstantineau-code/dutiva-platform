@@ -57,7 +57,8 @@ class FakeCore implements CorePort {
         dev.abi64 &&
         !dev.powerSaver &&
         dev.thermal <= 1 &&
-        dev.warmupSpeed >= 1.2;
+        dev.warmupSpeed >= 1.2 &&
+        dev.cpuDotprodFp16;
     final voice = local ? f.localVoice : (server ? f.serverVoice : '');
     final sources = <SpeakSource>[
       if (local && pack && f.packVoice == f.localVoice) SpeakSource.recorded,

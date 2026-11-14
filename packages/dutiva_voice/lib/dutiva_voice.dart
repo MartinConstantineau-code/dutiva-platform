@@ -127,6 +127,7 @@ class DeviceFacts {
     required this.abi64,
     required this.powerSaver,
     required this.thermal,
+    required this.cpuDotprodFp16,
   });
 
   /// Free RAM the OS reports, in MB.
@@ -141,6 +142,10 @@ class DeviceFacts {
   /// The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical;
   /// -1 where the OS does not report one.
   final int thermal;
+
+  /// The CPU has the instructions the engine build pins: dotprod and
+  /// FP16 on arm64, the x86-64-v2 baseline on x86_64.
+  final bool cpuDotprodFp16;
 }
 
 /// The platform side (Android): one channel for the ear and the voice.
@@ -161,6 +166,13 @@ class DeviceSpeech {
   final _ends = <int, void Function(bool)>{};
   final _played = <int, _DeviceLine>{};
   final _clock = Stopwatch()..start();
+
+  final _pressure = StreamController<void>.broadcast();
+
+  /// The OS asking for memory back (Android's `onTrimMemory`; never sent
+  /// where the platform does not report it). The app drops what it can
+  /// reload — June's engine, about a gigabyte loaded.
+  Stream<void> get onMemoryPressure => _pressure.stream;
 
   /// What this device can do for [lang]; nothing where the platform has
   /// no speech (Linux, tests).
@@ -192,6 +204,9 @@ class DeviceSpeech {
         abi64: (m['abi64'] as bool?) ?? true,
         powerSaver: (m['powerSaver'] as bool?) ?? false,
         thermal: (m['thermal'] as int?) ?? -1,
+        // A plugin that does not know the CPU answers no — an engine
+        // that might fault never loads.
+        cpuDotprodFp16: (m['cpuDotprodFp16'] as bool?) ?? false,
       );
     } on MissingPluginException {
       return null;
@@ -286,6 +301,8 @@ class DeviceSpeech {
         if (a['ms'] case final num ms) _played[a['line']]?._heardAt(ms / 1000);
       case 'played':
         _played.remove(a['line'])?._end(a['finished'] == true);
+      case 'memoryPressure':
+        _pressure.add(null);
     }
   }
 }

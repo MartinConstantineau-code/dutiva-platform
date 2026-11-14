@@ -11683,6 +11683,12 @@ data class LocalFacts (
      * Audio seconds per generation second the warm-up just measured.
      */
     var `warmupSpeed`: kotlin.Double
+    , 
+    /**
+     * The CPU has the instructions the engine build pins: dotprod and
+     * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+     */
+    var `cpuDotprodFp16`: kotlin.Boolean
     
 ){
     
@@ -11704,6 +11710,7 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.read(buf),
             FfiConverterUByte.read(buf),
             FfiConverterDouble.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -11712,7 +11719,8 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.allocationSize(value.`abi64`) +
             FfiConverterBoolean.allocationSize(value.`powerSaver`) +
             FfiConverterUByte.allocationSize(value.`thermal`) +
-            FfiConverterDouble.allocationSize(value.`warmupSpeed`)
+            FfiConverterDouble.allocationSize(value.`warmupSpeed`) +
+            FfiConverterBoolean.allocationSize(value.`cpuDotprodFp16`)
     )
 
     override fun write(value: LocalFacts, buf: ByteBuffer) {
@@ -11721,6 +11729,7 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.write(value.`powerSaver`, buf)
             FfiConverterUByte.write(value.`thermal`, buf)
             FfiConverterDouble.write(value.`warmupSpeed`, buf)
+            FfiConverterBoolean.write(value.`cpuDotprodFp16`, buf)
     }
 }
 

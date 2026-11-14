@@ -3,11 +3,15 @@ package ca.dutiva.dutiva_voice
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Build
@@ -27,6 +31,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
+import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 
 /**
@@ -77,17 +82,58 @@ class DutivaVoicePlugin :
 
     private val player = PcmPlayer()
 
+    /**
+     * Her voice takes the audio focus while it speaks or plays: a phone
+     * call, another app's media or a navigation prompt ends it — every
+     * open line then ends unfinished through its own `played`/`spoken`
+     * report, the same report a stop sends.
+     */
+    private var focusRequest: Any? = null
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+                tts?.stop()
+                player.stopAll()
+            }
+        }
+    }
+
+    /**
+     * The OS asking for memory back (`onTrimMemory`): every level but
+     * `UI_HIDDEN` — the app merely leaving the screen is not pressure —
+     * goes to the app, which drops what it can reload (June's engine,
+     * about a gigabyte loaded).
+     */
+    private val trim = object : ComponentCallbacks2 {
+        override fun onConfigurationChanged(newConfig: Configuration) {}
+
+        override fun onLowMemory() {
+            send("memoryPressure", mapOf("level" to ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+
+        override fun onTrimMemory(level: Int) {
+            if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                send("memoryPressure", mapOf("level" to level))
+            }
+        }
+    }
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
+        binding.applicationContext.registerComponentCallbacks(trim)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context?.unregisterComponentCallbacks(trim)
         closeEar()
         player.shutdown()
         tts?.shutdown()
         tts = null
         ttsReady = null
+        abandonFocus()
         channel?.setMethodCallHandler(null)
         channel = null
         context = null
@@ -199,7 +245,48 @@ class DutivaVoicePlugin :
             "abi64" to Build.SUPPORTED_64_BIT_ABIS.isNotEmpty(),
             "powerSaver" to pm.isPowerSaveMode,
             "thermal" to thermal,
+            "cpuDotprodFp16" to cpuPinnedFeatures(),
         )
+    }
+
+    /// Whether every core has the instructions the engine build pins
+    /// (ADR-0004): arm64 needs dotprod (asimddp) and FP16 (asimdhp);
+    /// x86_64 needs the v2 baseline. Read from /proc/cpuinfo — the same
+    /// kernel table getauxval(AT_HWCAP) reports. Every line must match:
+    /// a big.LITTLE mix where one core lacks a flag would still fault a
+    /// migrated thread.
+    private fun cpuPinnedFeatures(): Boolean {
+        val lines = try {
+            File("/proc/cpuinfo").readLines()
+        } catch (_: Exception) {
+            return false
+        }
+        val sets = lines.asSequence()
+            .filter {
+                it.startsWith("Features", ignoreCase = true) ||
+                    it.startsWith("flags", ignoreCase = true)
+            }
+            .map {
+                it.substringAfter(':')
+                    .lowercase()
+                    .split(Regex("\\s+"))
+                    .filter { f -> f.isNotEmpty() }
+                    .toSet()
+            }
+            .toList()
+        if (sets.isEmpty()) return false
+        return if (Build.SUPPORTED_64_BIT_ABIS.any { it.startsWith("arm64") }) {
+            sets.all { it.containsAll(setOf("asimddp", "asimdhp")) }
+        } else {
+            // The x86-64-v2 baseline the release flags pin: SSE3 (Linux
+            // reports it as pni), SSSE3, SSE4.1, SSE4.2, POPCNT,
+            // CMPXCHG16B and LAHF/SAHF.
+            sets.all {
+                it.containsAll(
+                    setOf("ssse3", "sse4_1", "sse4_2", "popcnt", "cx16", "lahf_lm"),
+                ) && (it.contains("sse3") || it.contains("pni"))
+            }
+        }
     }
 
     // ── the microphone ─────────────────────────────────────────────────
@@ -270,6 +357,49 @@ class DutivaVoicePlugin :
 
     private fun failed(id: Int, failure: String) =
         send("failed", mapOf("session" to id, "failure" to failure))
+
+    // ── the audio focus ────────────────────────────────────────────────
+
+    /**
+     * Asks for the focus before a sound starts. Refused — a call or an
+     * app holding it permanently — the sound does not play: whatever
+     * asked ends unfinished through its own report, never over the other
+     * app's audio.
+     */
+    private fun wantFocus(): Boolean {
+        val am = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val req = (focusRequest as? AudioFocusRequest)
+                ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    )
+                    .setOnAudioFocusChangeListener(focusListener, main)
+                    .build()
+                    .also { focusRequest = it }
+            am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        } else {
+            @Suppress("DEPRECATION")
+            am.requestAudioFocus(
+                focusListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        }
+    }
+
+    private fun abandonFocus() {
+        val am = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            (focusRequest as? AudioFocusRequest)?.let { am.abandonAudioFocusRequest(it) }
+        } else {
+            @Suppress("DEPRECATION")
+            am.abandonAudioFocus(focusListener)
+        }
+    }
 
     private inner class Listener(private val id: Int) : RecognitionListener {
         private var heardFinal = false
@@ -365,7 +495,7 @@ class DutivaVoicePlugin :
         withTts { ready ->
             val engine = tts
             val voice = if (ready) localVoice(lang) else null
-            if (engine == null || voice == null) {
+            if (engine == null || voice == null || !wantFocus()) {
                 send("spoken", mapOf("id" to id, "finished" to false))
                 return@withTts
             }
@@ -460,6 +590,10 @@ class DutivaVoicePlugin :
         private var reporting = false
 
         fun open(id: Int) {
+            if (!wantFocus()) {
+                send("played", mapOf("line" to id, "finished" to false))
+                return
+            }
             val line = Line(id)
             synchronized(byId) { byId[id] = line }
             lines.add(line)

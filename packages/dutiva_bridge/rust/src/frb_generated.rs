@@ -11118,12 +11118,14 @@ impl SseDecode for crate::api::core::LocalFacts {
         let mut var_powerSaver = <bool>::sse_decode(deserializer);
         let mut var_thermal = <u8>::sse_decode(deserializer);
         let mut var_warmupSpeed = <f64>::sse_decode(deserializer);
+        let mut var_cpuDotprodFp16 = <bool>::sse_decode(deserializer);
         return crate::api::core::LocalFacts {
             free_mem_mb: var_freeMemMb,
             abi64: var_abi64,
             power_saver: var_powerSaver,
             thermal: var_thermal,
             warmup_speed: var_warmupSpeed,
+            cpu_dotprod_fp16: var_cpuDotprodFp16,
         };
     }
 }
@@ -13487,6 +13489,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::LocalFacts {
             self.power_saver.into_into_dart().into_dart(),
             self.thermal.into_into_dart().into_dart(),
             self.warmup_speed.into_into_dart().into_dart(),
+            self.cpu_dotprod_fp16.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -15377,6 +15380,7 @@ impl SseEncode for crate::api::core::LocalFacts {
         <bool>::sse_encode(self.power_saver, serializer);
         <u8>::sse_encode(self.thermal, serializer);
         <f64>::sse_encode(self.warmup_speed, serializer);
+        <bool>::sse_encode(self.cpu_dotprod_fp16, serializer);
     }
 }
 

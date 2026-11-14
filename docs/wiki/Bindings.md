@@ -188,8 +188,10 @@ plan crosses as records and a plain enum: `SpeakFacts`, `SpeakPlan`,
 with `voice_speak_plan`, `voice_line_source`, `voices_match`,
 `voice_recipe_problems`, `voice_pack_voice` and `lipsync_line_key`.
 `SpeakFacts` carries the call's `lang` and the device's measured
-`LocalFacts` — the core calls `local_voice_ok` itself (a caller's `true`
-cannot pass the check), and `local` is English-only
+`LocalFacts` — free memory, 64-bit ABI, power saver, thermal state,
+warm-up speed, and `cpu_dotprod_fp16` (the CPU the engine's kernels are
+compiled for) — the core calls `local_voice_ok` itself (a caller's
+`true` cannot pass the check), and `local` is English-only
 (`june-pocket@1`).
 
 The device engine crosses as `LocalVoice` — an opaque object
