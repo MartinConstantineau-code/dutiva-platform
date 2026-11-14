@@ -3,3 +3,9 @@
 # rusqlite must link the SQLCipher that core/dutiva-sqlcipher builds, never a
 # system libsqlcipher that pkg-config might find.
 SQLCIPHER_NO_PKG_CONFIG = "1"
+
+# The x86_64 emulator ABI offers no AVX2 guarantee; pin the v2 baseline so the
+# engine can rely on SSE4.2 without assuming v3. Documented in
+# docs/wiki/Build-and-Toolchain.md.
+[target.x86_64-linux-android]
+rustflags = ["-C", "target-cpu=x86-64-v2"]

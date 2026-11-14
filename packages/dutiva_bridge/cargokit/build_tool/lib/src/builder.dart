@@ -152,7 +152,12 @@ class RustBuilder {
 
   /// Returns the path of directory containing build artifacts.
   Future<String> build() async {
-    final extraArgs = _buildOptions?.flags ?? [];
+    final extraArgs = [
+      ...?_buildOptions?.flags,
+      ...Environment.extraCargoFlags
+          .split(RegExp(r'\s+'))
+          .where((flag) => flag.isNotEmpty),
+    ];
     final manifestPath = path.join(environment.manifestDir, 'Cargo.toml');
     runCommand(
       'rustup',

@@ -48,6 +48,11 @@ class Environment {
 
   static String? get ohosSdkHome => _getEnvOptional("CARGOKIT_OHOS_SDK_HOME");
 
+  /// Extra cargo flags a consuming app may set per build type through the
+  /// `dutivaBridgeCargoFlags.<buildType>` Gradle property.
+  static String get extraCargoFlags =>
+      _getEnvOptional("CARGOKIT_EXTRA_CARGO_FLAGS") ?? "";
+
   // CMAKE
   static String get targetPlatform => _getEnv("CARGOKIT_TARGET_PLATFORM");
 
