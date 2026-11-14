@@ -120,7 +120,7 @@ impl SpeakSource {
 /// app reports; the core chooses ([`speak_plan`]). A voice is an id such
 /// as `june@1` ([`crate::speech::VoiceId`]); empty, or not an id, means
 /// none.
-#[derive(Debug, Clone, PartialEq)]
+#[derive(Debug, Clone, PartialEq, Default)]
 pub struct SpeakFacts {
     /// The call's language, a BCP-47 tag the app reports (`en-CA`).
     pub lang: String,
@@ -140,19 +140,6 @@ pub struct SpeakFacts {
     /// the facts, not the verdict: the core decides, a `true` from the
     /// caller counts for nothing. `None` while no measurement ran.
     pub local_facts: Option<LocalFacts>,
-}
-
-impl Default for SpeakFacts {
-    fn default() -> Self {
-        Self {
-            lang: String::new(),
-            pack_voice: String::new(),
-            server_voice: String::new(),
-            platform_voice: false,
-            local_voice: String::new(),
-            local_facts: None,
-        }
-    }
 }
 
 /// The only local voice the core approves. New voices land here by
