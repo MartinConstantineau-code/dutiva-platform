@@ -45,14 +45,30 @@ class FakeCore implements CorePort {
   SpeakPlan voiceSpeakPlan(SpeakFacts f) {
     final pack = isVoiceId(f.packVoice);
     final server = isVoiceId(f.serverVoice);
+    // The core's local rule: the approved voice, English, and a device
+    // that passes — the local engine then replaces the server's, they
+    // never share a call.
+    final dev = f.localFacts;
+    final local =
+        f.localVoice == 'june-pocket@1' &&
+        f.lang.startsWith('en') &&
+        dev != null &&
+        dev.freeMemMb >= 1500 &&
+        dev.abi64 &&
+        !dev.powerSaver &&
+        dev.thermal <= 1 &&
+        dev.warmupSpeed >= 1.2;
+    final voice = local ? f.localVoice : (server ? f.serverVoice : '');
     final sources = <SpeakSource>[
-      if (server && pack && f.packVoice == f.serverVoice) SpeakSource.recorded,
-      if (server) SpeakSource.server,
-      if (!server && f.platformVoice) SpeakSource.platform,
+      if (local && pack && f.packVoice == f.localVoice) SpeakSource.recorded,
+      if (!local && server && pack && f.packVoice == f.serverVoice) SpeakSource.recorded,
+      if (local) SpeakSource.local,
+      if (!local && server) SpeakSource.server,
+      if (!local && !server && f.platformVoice) SpeakSource.platform,
       SpeakSource.captions,
     ];
     return SpeakPlan(
-      voice: server ? f.serverVoice : '',
+      voice: voice,
       packVoice: pack ? f.packVoice : '',
       sources: sources,
       safety: [
@@ -75,7 +91,7 @@ class FakeCore implements CorePort {
     for (final s in isSafety ? plan.safety : plan.sources) {
       final can = switch (s) {
         SpeakSource.recorded => inPack && plan.packVoice.isNotEmpty,
-        SpeakSource.local => false,
+        SpeakSource.local => !isSafety,
         SpeakSource.server => !isSafety,
         SpeakSource.platform || SpeakSource.captions => true,
       };

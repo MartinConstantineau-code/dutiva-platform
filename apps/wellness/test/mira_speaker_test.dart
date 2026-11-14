@@ -211,6 +211,15 @@ void main() {
           ),
         );
 
+    /// A device that passes the core's local check.
+    const okDevice = LocalFacts(
+      freeMemMb: 4000,
+      abi64: true,
+      powerSaver: false,
+      thermal: 0,
+      warmupSpeed: 3,
+    );
+
     MiraSpeaker june({VoicePack? pack, Voice? withVoice}) {
       final p = pack ?? fakePack(lines: [('Hello there.', 'en', false), (safety, 'en', true)]);
       final s = MiraSpeaker(
@@ -418,6 +427,108 @@ void main() {
         expect(core.serverSaid, isEmpty);
       },
     );
+
+    group('June on the device', () {
+      SpeakPlan localPlan({String pack = '', bool platform = false, String lang = 'en'}) =>
+          core.voiceSpeakPlan(
+            SpeakFacts(
+              lang: lang,
+              packVoice: pack,
+              serverVoice: 'june@1',
+              platformVoice: platform,
+              localVoice: 'june-pocket@1',
+              localFacts: okDevice,
+            ),
+          );
+
+      MiraSpeaker speaker({
+        required FakeLocalVoice local,
+        SpeakPlan? plan,
+        String lang = 'en',
+        VoicePack? pack,
+      }) {
+        final s = MiraSpeaker(
+          core,
+          lang: lang,
+          plan: plan ?? localPlan(),
+          player: player,
+          local: local,
+          pack: pack ?? fakePack(lines: const []),
+          clock: clock,
+        );
+        addTearDown(s.dispose);
+        return s;
+      }
+
+      test('her part goes through the player and her lips, never the server', () async {
+        final local = FakeLocalVoice();
+        final s = speaker(local: local);
+        expect(s.plan.sources, [SpeakSource.local, SpeakSource.captions]);
+        final ends = <bool>[];
+        s.say('Walks help you.', onEnd: ends.add);
+        expect(s.sources, [SpeakSource.local]);
+        await _turn();
+        // One call per sentence, unmarked; the part reaches the player.
+        expect(local.said, [('Walks help you.', false)]);
+        expect(core.serverSaid, isEmpty);
+        final out = player.lines.single;
+        expect(out.parts, [(32000, 16000)]);
+        out.heardTo(.5);
+        out.finish();
+        expect(ends, [true]);
+      });
+
+      test('French never picks the local engine', () async {
+        final local = FakeLocalVoice();
+        final s = speaker(local: local, lang: 'fr', plan: localPlan(lang: 'fr', platform: true));
+        expect(s.plan.sources.contains(SpeakSource.local), isFalse);
+        s.say('Bonjour.', onEnd: (_) {});
+        // The call's voice is the server's French June — the local
+        // engine is never asked.
+        expect(s.sources, [SpeakSource.server]);
+        expect(local.said, isEmpty);
+      });
+
+      test('a failed local line finishes in captions, never on the server', () async {
+        final local = FakeLocalVoice()
+          ..fails = const Failure(kind: FailureKind.localVoice, code: 'model');
+        final s = speaker(local: local);
+        final ends = <bool>[];
+        s.say('Walks help you.', onEnd: ends.add);
+        await _turn();
+        await _turn();
+        expect(s.sources, [SpeakSource.captions]);
+        expect(core.serverSaid, isEmpty);
+        for (var i = 0; i < 60 && ends.isEmpty; i++) {
+          s.tap().sample();
+          await _turn();
+        }
+        expect(ends, [false]);
+      });
+
+      test('a safety reply never reaches the local engine', () async {
+        final local = FakeLocalVoice();
+        final pack = fakePack(
+          voice: 'june-pocket@1',
+          lines: [(safety, 'en', true)],
+        );
+        final s = speaker(local: local, plan: localPlan(pack: pack.voice), pack: pack);
+        // The pack is in June's own voice: its safety line is recorded,
+        // and no safety sentence is ever generated.
+        s.say('Walks help you.', onEnd: (_) {});
+        s.say(safety, safety: true, onEnd: (_) {});
+        expect(s.sources, [SpeakSource.local, SpeakSource.recorded]);
+        await _turn();
+        await _turn();
+        expect(local.said, [('Walks help you.', false)]);
+        // Her recording waits for the local line, then plays.
+        player.lines.first.finish();
+        await _turn();
+        expect(player.lines, hasLength(2));
+        s.stop();
+        expect(local.cancels, greaterThan(0));
+      });
+    });
 
     test('the pace is learned only when the platform voice spoke', () async {
       final voice = FakeVoice();

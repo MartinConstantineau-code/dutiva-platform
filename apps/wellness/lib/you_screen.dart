@@ -5,11 +5,13 @@
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'guide_screen.dart';
+import 'june_debug_screen.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
 import 'record_screen.dart';
@@ -128,6 +130,16 @@ class YouScreen extends StatelessWidget {
                     VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
                     if (!vault.preview) LockSwitch(prefs: prefs),
                     if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
+                    if (kDebugMode) ...[
+                      const SizedBox(height: WellnessSpace.lg),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.graphic_eq),
+                        label: const Text('June voice (debug)'),
+                        onPressed: () => Navigator.of(context, rootNavigator: true).push(
+                          MaterialPageRoute<void>(builder: (_) => const JuneDebugScreen()),
+                        ),
+                      ),
+                    ],
                     const SizedBox(height: WellnessSpace.lg),
                     Card(
                       clipBehavior: Clip.antiAlias,

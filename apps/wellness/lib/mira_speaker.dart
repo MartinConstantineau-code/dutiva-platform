@@ -39,6 +39,7 @@ import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'june_voice.dart' show LocalVoicePort;
 import 'voice_pack.dart';
 
 /// The app's one monotonic clock for her voice, in seconds.
@@ -81,6 +82,7 @@ class MiraSpeaker extends ChangeNotifier {
     SpeakPlan? plan,
     this.voice,
     this.player,
+    this.local,
     VoicePack? pack,
     VoicePace? pace,
     double Function()? clock,
@@ -92,7 +94,7 @@ class MiraSpeaker extends ChangeNotifier {
                packVoice: '',
                serverVoice: '',
                platformVoice: voice != null,
-               localVoice: '',
+               localVoice: local == null ? '' : 'june-pocket@1',
                localFacts: null,
              ),
            ),
@@ -111,6 +113,10 @@ class MiraSpeaker extends ChangeNotifier {
 
   /// The player for exact speech, where the device has one.
   final Player? player;
+
+  /// The on-device engine (June), where the plan may choose `local` —
+  /// null without it; the core never sends a marked line here.
+  final LocalVoicePort? local;
   final VoicePack _pack;
   final VoicePace _pace;
   final double Function() _now;
@@ -160,7 +166,15 @@ class MiraSpeaker extends ChangeNotifier {
   }) {
     if (_disposed) return;
     final source = _sourceOf(text, safety: safety);
-    final line = _Line(text, source, _machine(text, source), onStart, onEnd, sources.length);
+    final line = _Line(
+      text,
+      source,
+      _machine(text, source),
+      onStart,
+      onEnd,
+      sources.length,
+      safety,
+    );
     _lines.add(line);
     sources.add(source);
     if (line.exact) unawaited(_fetch(line));
@@ -182,6 +196,9 @@ class MiraSpeaker extends ChangeNotifier {
     }
     // After the lines are done, so the sound's own late end changes nothing.
     _silence();
+    // A sentence generating on the device stops too: the next chunk
+    // fails cancelled and never reaches the player.
+    local?.cancel();
     if (lines.isEmpty) return;
     _quiet();
     _frame = null;
@@ -226,7 +243,10 @@ class MiraSpeaker extends ChangeNotifier {
     return switch (s) {
       SpeakSource.platform when voice == null => SpeakSource.captions,
       SpeakSource.recorded || SpeakSource.server when player == null => SpeakSource.captions,
-      SpeakSource.local => SpeakSource.captions,
+      // June on the device speaks through the same exact path; without
+      // the engine or the player she stays captions — never the server.
+      SpeakSource.local when local == null || player == null => SpeakSource.captions,
+      SpeakSource.local => SpeakSource.local,
       _ => s,
     };
   }
@@ -236,7 +256,7 @@ class MiraSpeaker extends ChangeNotifier {
     lang: lang,
     pace: _pace.k,
     silent: source == SpeakSource.captions,
-    exact: source == SpeakSource.recorded || source == SpeakSource.server,
+    exact: source == SpeakSource.recorded || source == SpeakSource.server || source == SpeakSource.local,
   );
 
   // ── exact speech: parts, the player and the deadlines ────────────────
@@ -252,6 +272,12 @@ class MiraSpeaker extends ChangeNotifier {
         final wav = await _pack.audio(entry);
         if (l.over) return;
         parts = await _core.recordedSpeech(voice: plan.packVoice, track: entry.track, wav: wav);
+      } else if (l.source == SpeakSource.local) {
+        // June on the device: one call per sentence, a sentence ahead by
+        // construction (this fetch starts when the line is queued, while
+        // the one before it plays). Her mark goes to the engine — it
+        // refuses a safety line even if one were ever routed here.
+        parts = _LocalParts(local!, l.text, lang, l.said, l.safety);
       } else {
         parts = await _core.serverSpeech(text: l.text, lang: lang, voice: plan.voice);
       }
@@ -607,9 +633,41 @@ class SpeakerTap implements MiraVoiceSource {
   }
 }
 
+/// A local line's parts: the on-device engine's one call per sentence,
+/// pulled through the same stream the exact path drains — generation
+/// begins when the line is queued, a sentence before it plays.
+class _LocalParts implements SpeechParts {
+  _LocalParts(this._local, this._text, this._lang, this._index, this._safety);
+  final LocalVoicePort _local;
+  final String _text;
+  final String _lang;
+  final int _index;
+  final bool _safety;
+  bool _done = false;
+
+  @override
+  Future<SpeechPart?> next() async {
+    if (_done) return null;
+    _done = true;
+    return _local.speak(
+      sentence: _text,
+      lang: _lang,
+      index: _index,
+      safety: _safety,
+    );
+  }
+
+  @override
+  bool get over => _done;
+}
+
 class _Line {
-  _Line(this.text, this.source, this.machine, this.onStart, this.onEnd, this.said);
+  _Line(this.text, this.source, this.machine, this.onStart, this.onEnd, this.said, this.safety);
   final String text;
+
+  /// The server's mark on the reply it came from — the engine refuses
+  /// one even if the core's routing were ever wrong.
+  final bool safety;
 
   /// Its place in [MiraSpeaker.sources].
   final int said;
@@ -620,11 +678,12 @@ class _Line {
   final VoidCallback? onStart;
   final void Function(bool finished) onEnd;
 
-  bool get exact => source == SpeakSource.recorded || source == SpeakSource.server;
+  bool get exact =>
+      source == SpeakSource.recorded || source == SpeakSource.server || source == SpeakSource.local;
 
   _Out get sound => switch (source) {
     SpeakSource.platform => _Out.voice,
-    SpeakSource.recorded || SpeakSource.server => _Out.player,
+    SpeakSource.recorded || SpeakSource.server || SpeakSource.local => _Out.player,
     _ => _Out.none,
   };
 

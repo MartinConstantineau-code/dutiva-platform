@@ -28,6 +28,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
+import 'june_voice.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
 import 'mira_speaker.dart';
@@ -52,6 +53,10 @@ class SpeechDevice {
 
   /// The recorded pack bundled with the app.
   Future<VoicePack> pack() => VoicePack.load(rootBundle);
+
+  /// June on the device, loaded and warmed, where she is installed and
+  /// the engine accepts her files (a fake in tests).
+  Future<LoadedLocal?> june() => JuneVoice.tryLoad();
 
   /// Keeps the screen on (during a call only).
   Future<void> keepAwake(bool on) async {
@@ -84,6 +89,13 @@ class Speech extends ChangeNotifier {
   Player? _player;
   Future<VoicePack>? _pack;
   VoicePack _packNow = VoicePack.empty;
+
+  /// June on the device: loaded and warmed once per run (a failed load
+  /// reports nothing — the plan hears `localVoice: ''`).
+  Future<LoadedLocal?>? _june;
+  LoadedLocal? _juneNow;
+
+  Future<LoadedLocal?> _loadJune() => _june ??= speechDevice.june().then((j) => _juneNow = j);
 
   /// Finds again where speech goes (the member changed their consent).
   void refresh() {
@@ -134,6 +146,9 @@ class Speech extends ChangeNotifier {
           }
         }
       }
+      // June on the device needs a player too; the facts are hers and
+      // the device's, measured — the core decides.
+      final june = device.player ? await _loadJune() : null;
       _known[lang] = (
         listen: _core.voiceListenRoute(
           onDevice: device.onDeviceEar,
@@ -149,8 +164,8 @@ class Speech extends ChangeNotifier {
             packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
             serverVoice: serverVoice,
             platformVoice: device.voice,
-            localVoice: '',
-            localFacts: null,
+            localVoice: june == null ? '' : 'june-pocket@1',
+            localFacts: june?.$2,
           ),
         ),
         serverEar: caps.stt,
@@ -225,6 +240,7 @@ class Speech extends ChangeNotifier {
       plan: r?.plan,
       voice: voice(lang),
       player: r?.player ?? false ? (_player ??= speechDevice.player()) : null,
+      local: _juneNow?.$1,
       pack: _packNow,
       pace: _paces.putIfAbsent(lang, VoicePace.new),
     );

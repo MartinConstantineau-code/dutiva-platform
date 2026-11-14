@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:dutiva_wellness/core_port.dart';
+import 'package:dutiva_wellness/june_voice.dart' show LoadedLocal, LocalVoicePort;
 import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/voice_pack.dart';
 
@@ -163,6 +164,12 @@ class FakeSpeechDevice extends SpeechDevice {
   final voiceOut = FakeVoice();
   final awake = <bool>[];
   final ears = <String>[];
+
+  /// The local engine the device loads (null: June is not installed).
+  LoadedLocal? juneOut;
+
+  @override
+  Future<LoadedLocal?> june() async => juneOut;
 
   @override
   Future<DeviceCaps> caps(String lang) async =>
@@ -632,6 +639,45 @@ VoicePack fakePack({
   ],
   load: (path) async => Uint8List(44),
 );
+
+/// The on-device engine, scripted: `said` records what it was asked (and
+/// with which mark), a [Failure] in [fails] is thrown at the call.
+class FakeLocalVoice implements LocalVoicePort {
+  final said = <(String, bool)>[];
+  Failure? fails;
+  int cancels = 0;
+  (int, int, double, double)? tuned;
+
+  @override
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) async {
+    said.add((sentence, safety));
+    if (fails case final f?) throw f;
+    return SpeechPart(
+      index: index,
+      voice: 'june-pocket@1',
+      track: fakeTrack(sentence),
+      pcm: Uint8List(32000),
+      sampleRate: 16000,
+      skew: 0,
+    );
+  }
+
+  @override
+  void cancel() => cancels++;
+
+  @override
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  }) => tuned = (framesAfterEos, soundLevel, fadeMs, padMs);
+}
 
 /// The player, scripted: each line plays through as soon as it is complete,
 /// unless [hold] is on (the test says when it sounds, how far it was heard,
