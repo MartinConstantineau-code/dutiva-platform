@@ -67,12 +67,17 @@ bool voicesMatch({required String a, required String b}) =>
 /// What stops a recorded pack's recipe (JSON, `None` when it has none)
 /// from standing for `voice`, in words; empty when it passes.
 List<String> voiceRecipeProblems({String? recipe, required String voice}) =>
-    RustLib.instance.api.crateApiCoreVoiceRecipeProblems(recipe: recipe, voice: voice);
+    RustLib.instance.api.crateApiCoreVoiceRecipeProblems(
+      recipe: recipe,
+      voice: voice,
+    );
 
 /// The voice a recorded pack may report: `voice` when its recipe passes,
 /// else empty (a pack with no approved recipe never plays).
-String voicePackVoice({required String voice, String? recipe}) =>
-    RustLib.instance.api.crateApiCoreVoicePackVoice(voice: voice, recipe: recipe);
+String voicePackVoice({required String voice, String? recipe}) => RustLib
+    .instance
+    .api
+    .crateApiCoreVoicePackVoice(voice: voice, recipe: recipe);
 
 /// A reply as it is said aloud: the words, never the markdown.
 String voiceSpokenText({required String markdown}) =>
@@ -107,7 +112,10 @@ String lipsyncLineKey({required String text}) =>
 /// What a voice is given for `caption` in `lang` (written forms such as
 /// `9-8-8` said in words); the caption keeps the written form.
 String lipsyncSpokenForm({required String caption, required String lang}) =>
-    RustLib.instance.api.crateApiCoreLipsyncSpokenForm(caption: caption, lang: lang);
+    RustLib.instance.api.crateApiCoreLipsyncSpokenForm(
+      caption: caption,
+      lang: lang,
+    );
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -139,7 +147,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
 
-  Future<void> answerMemoryReview({required String id, required bool stillTrue});
+  Future<void> answerMemoryReview({
+    required String id,
+    required bool stillTrue,
+  });
 
   /// Asks a person to look again (`post`, `note` or `request`).
   Future<void> appeal({required String kind, required String id, String? note});
@@ -179,7 +190,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> declineMemory({required String id});
 
   /// Declines a proposal.
-  Future<void> declineMiraProposal({required String messageId, required int index});
+  Future<void> declineMiraProposal({
+    required String messageId,
+    required int index,
+  });
 
   /// Erases the account on the server, then forgets this device's copy.
   Future<void> deleteAccount();
@@ -196,12 +210,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> dismissRejected({required String opId});
 
   /// Changes a line's words and kind; new words re-affirm it.
-  Future<void> editGuideLine({required String id, required String body, required String kind});
+  Future<void> editGuideLine({
+    required String id,
+    required String body,
+    required String kind,
+  });
 
   /// Replaces an entry's words.
   Future<void> editJournalEntry({required String id, required String body});
 
-  Future<void> editMemory({required String id, required String text, required String kind});
+  Future<void> editMemory({
+    required String id,
+    required String text,
+    required String kind,
+  });
 
   /// Changes the words of the member's own post; the server decides again.
   Future<PostOutcome> editPost({required String postId, required String body});
@@ -252,7 +274,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Starts an exercise Mira suggested, on the member's yes.
-  Future<ExerciseRun> keepMiraExercise({required String messageId, required int index});
+  Future<ExerciseRun> keepMiraExercise({
+    required String messageId,
+    required int index,
+  });
 
   /// Adds a line Mira proposed, in the member's final words; returns its id.
   Future<String> keepMiraGuideLine({
@@ -304,10 +329,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Memory> memory({required String id});
 
   /// `helpful` or `unhelpful` on one of Mira's replies.
-  Future<void> miraFeedback({required String messageId, required String signal});
+  Future<void> miraFeedback({
+    required String messageId,
+    required String signal,
+  });
 
   /// The member's answers on these replies.
-  Future<List<MiraFeedback>> miraFeedbackFor({required List<String> messageIds});
+  Future<List<MiraFeedback>> miraFeedbackFor({
+    required List<String> messageIds,
+  });
 
   /// Mira's greeting for the member arriving, or `None`.
   Future<String?> miraGreeting({required String lang});
@@ -337,7 +367,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Takes back the member's message and what followed; its words.
-  Future<String> miraTakeBack({required String threadId, required String messageId});
+  Future<String> miraTakeBack({
+    required String threadId,
+    required String messageId,
+  });
 
   /// The member's conversation with Mira (the newest, or a new one).
   Future<String> miraThread();
@@ -398,7 +431,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The seeded, always-offline preview book (two CAD accounts, nobody
   /// signed in). For demos and previews; nothing reaches a network.
-  static Future<DutivaCore> preview() => RustLib.instance.api.crateApiCoreDutivaCorePreview();
+  static Future<DutivaCore> preview() =>
+      RustLib.instance.api.crateApiCoreDutivaCorePreview();
 
   /// What the provider notes hold for the `days` days ending `today`.
   Future<ProviderNote> providerNote({required String today, required int days});
@@ -428,13 +462,24 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> removeRecordItem({required String id});
 
   /// Gives a conversation the member's own title; empty resets it.
-  Future<void> renameMiraThread({required String threadId, required String title});
+  Future<void> renameMiraThread({
+    required String threadId,
+    required String title,
+  });
 
   /// Reports a note.
-  Future<void> reportNote({required String messageId, required String reason, String? note});
+  Future<void> reportNote({
+    required String messageId,
+    required String reason,
+    String? note,
+  });
 
   /// Reports a post.
-  Future<void> reportPost({required String postId, required String reason, String? note});
+  Future<void> reportPost({
+    required String postId,
+    required String reason,
+    String? note,
+  });
 
   Future<void> requestCode({required String email});
 
@@ -446,7 +491,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   /// Accepts a request (the new thread's id) or lets it go.
-  Future<String?> respondNote({required String requestId, required bool accept});
+  Future<String?> respondNote({
+    required String requestId,
+    required bool accept,
+  });
 
   /// Brings an earlier version back; the result is kept as a new one.
   Future<void> restoreGuideVersion({required String versionId});
@@ -462,16 +510,28 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> revokeAllMemoryConsent();
 
   /// Saves `day`'s check-in, replacing its mood, energy and note.
-  Future<Checkin> saveCheckin({required String day, int? mood, int? energy, String? note});
+  Future<Checkin> saveCheckin({
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+  });
 
   /// Keeps a version of the guide as it is now.
   Future<void> saveGuideVersion();
 
   /// Published posts in a room containing the words (two characters or more).
-  Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
+  Future<List<CommunityPost>> searchRoom({
+    required String spaceId,
+    required String query,
+  });
 
   /// Sends a note; the server decides it.
-  Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
+  Future<PostOutcome> sendNote({
+    required String threadId,
+    required String body,
+    String? mediaPath,
+  });
 
   /// Gives or takes back consent to services outside Canada.
   Future<void> setCloudAiConsent({required bool allow});
@@ -480,16 +540,30 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<Checkin> setDayMode({required String day, String? mode});
 
   /// Points a line at one thing, or at nothing when both are `None`.
-  Future<void> setGuideLineLink({required String id, String? linkType, String? linkRef});
+  Future<void> setGuideLineLink({
+    required String id,
+    String? linkType,
+    String? linkRef,
+  });
 
   /// Puts a line in the provider notes, or takes it out (s9, s5, s8).
-  Future<void> setGuideLineProvider({required String id, required bool include});
+  Future<void> setGuideLineProvider({
+    required String id,
+    required bool include,
+  });
 
   /// Lets Mira read a section, or stops her (never `s6`).
-  Future<void> setGuideSectionShared({required String section, required bool shared});
+  Future<void> setGuideSectionShared({
+    required String section,
+    required bool shared,
+  });
 
   /// Ticks a habit on `day`, or unticks it.
-  Future<void> setHabitDone({required String id, required String day, required bool done});
+  Future<void> setHabitDone({
+    required String id,
+    required String day,
+    required bool done,
+  });
 
   /// Sets a habit's low-battery version; empty clears it.
   Future<void> setHabitSmallVersion({required String id, required String text});
@@ -500,7 +574,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
-  Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
+  Future<String> setMemoryDeviceOnly({
+    required String id,
+    required bool deviceOnly,
+  });
 
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
@@ -532,7 +609,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<CommunitySpace>> spaces();
 
   /// Starts a run of an exercise; returns its id.
-  Future<String> startExercise({required String exerciseId, required bool proposedByMira});
+  Future<String> startExercise({
+    required String exerciseId,
+    required bool proposedByMira,
+  });
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
@@ -541,7 +621,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<int> stopSharingEverything();
 
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
-  Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
+  Future<Letter?> sundayLetter({
+    required String today,
+    required String lang,
+    required bool write,
+  });
 
   Future<SyncResult> sync_();
 
@@ -552,7 +636,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<CommunityThread> thread({required String postId});
 
   /// A room's threads, 30 at a time.
-  Future<List<CommunityPost>> threads({required String spaceId, String? before});
+  Future<List<CommunityPost>> threads({
+    required String spaceId,
+    String? before,
+  });
 
   /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
   /// product's own service; nothing is kept.
@@ -606,13 +693,19 @@ abstract class LipsyncLine implements RustOpaqueInterface {
     required String caption,
     required String lang,
     required double pace,
-  }) =>
-      RustLib.instance.api.crateApiCoreLipsyncLineDevice(caption: caption, lang: lang, pace: pace);
+  }) => RustLib.instance.api.crateApiCoreLipsyncLineDevice(
+    caption: caption,
+    lang: lang,
+    pace: pace,
+  );
 
   /// A sentence spoken by an exact source in `lang`: its lips come from
   /// the parts' tracks, on the heard clock (the player's position, s).
   static LipsyncLine exact({required String caption, required String lang}) =>
-      RustLib.instance.api.crateApiCoreLipsyncLineExact(caption: caption, lang: lang);
+      RustLib.instance.api.crateApiCoreLipsyncLineExact(
+        caption: caption,
+        lang: lang,
+      );
 
   /// The frame to draw at `wall`.
   LipsyncFrame frame({required double wall});
@@ -637,7 +730,10 @@ abstract class LipsyncLine implements RustOpaqueInterface {
 
   /// A sentence shown silently, at reading pace from the first frame.
   static LipsyncLine silent({required String caption, required String lang}) =>
-      RustLib.instance.api.crateApiCoreLipsyncLineSilent(caption: caption, lang: lang);
+      RustLib.instance.api.crateApiCoreLipsyncLineSilent(
+        caption: caption,
+        lang: lang,
+      );
 
   /// What the voice must be given.
   String spokenForm();
@@ -673,7 +769,14 @@ abstract class LocalVoice implements RustOpaqueInterface {
   /// Tune the ending for listening tests — the extra frames, the
   /// sound threshold, the fade and the pad — without rebuilding. The
   /// approved defaults are the engine's; `warmup` and `speak` use
-  /// whatever was set last. No-op without the engine.
+  /// whatever was set last. Only a build with `voice-tuning` applies
+  /// it (Wellness debug); every other build is a no-op. Values are
+  /// checked: a NaN or a negative span returns `bad_tune`, never
+  /// reaches the sample math.
+  ///
+  /// # Errors
+  /// [`FailureKind::LocalVoice`] — `bad_tune` for a value outside its
+  /// bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
   Future<void> tune({
     required int framesAfterEos,
     required int soundLevel,
@@ -745,7 +848,11 @@ abstract class VoiceCall implements RustOpaqueInterface {
   List<CallAction> greet({required String text});
 
   /// The ear heard words: a phrase forming, or a finished one.
-  List<CallAction> heard({required int session, required String text, required bool isFinal});
+  List<CallAction> heard({
+    required int session,
+    required String text,
+    required bool isFinal,
+  });
 
   /// A call not yet started.
   factory VoiceCall() => RustLib.instance.api.crateApiCoreVoiceCallNew();
@@ -758,7 +865,11 @@ abstract class VoiceCall implements RustOpaqueInterface {
 
   /// More of her reply arrived; `safety` as the event's (`MiraEvent`):
   /// the server marked it part of a safety reply.
-  List<CallAction> replyDelta({required int turn, required String text, required bool safety});
+  List<CallAction> replyDelta({
+    required int turn,
+    required String text,
+    required bool safety,
+  });
 
   /// Her reply is complete, or failed.
   List<CallAction> replyDone({required int turn, required bool ok});
@@ -849,7 +960,10 @@ class BiText {
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
-      other is BiText && runtimeType == other.runtimeType && en == other.en && fr == other.fr;
+      other is BiText &&
+          runtimeType == other.runtimeType &&
+          en == other.en &&
+          fr == other.fr;
 }
 
 /// Someone the member blocked; `key` is what unblocking takes.
@@ -896,7 +1010,12 @@ class CallAction {
 
   @override
   int get hashCode =>
-      action.hashCode ^ id.hashCode ^ text.hashCode ^ ms.hashCode ^ on_.hashCode ^ safety.hashCode;
+      action.hashCode ^
+      id.hashCode ^
+      text.hashCode ^
+      ms.hashCode ^
+      on_.hashCode ^
+      safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1192,7 +1311,8 @@ class CommunityPulse {
   });
 
   @override
-  int get hashCode => square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
+  int get hashCode =>
+      square.hashCode ^ posts.hashCode ^ weekCount.hashCode ^ rooms.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1624,7 +1744,10 @@ class GentleChecks {
 
   @override
   int get hashCode =>
-      tooLong.hashCode ^ kinder.hashCode ^ namesLabel.hashCode ^ needsFullDay.hashCode;
+      tooLong.hashCode ^
+      kinder.hashCode ^
+      namesLabel.hashCode ^
+      needsFullDay.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1876,7 +1999,8 @@ class GuideVersion {
   });
 
   @override
-  int get hashCode => id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
+  int get hashCode =>
+      id.hashCode ^ createdAt.hashCode ^ reason.hashCode ^ lineCount.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -1911,7 +2035,11 @@ class Habit {
 
   @override
   int get hashCode =>
-      id.hashCode ^ name.hashCode ^ smallVersion.hashCode ^ done.hashCode ^ pendingSync.hashCode;
+      id.hashCode ^
+      name.hashCode ^
+      smallVersion.hashCode ^
+      done.hashCode ^
+      pendingSync.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2203,7 +2331,11 @@ class LinkCandidate {
   final String linkRef;
   final String label;
 
-  const LinkCandidate({required this.linkType, required this.linkRef, required this.label});
+  const LinkCandidate({
+    required this.linkType,
+    required this.linkRef,
+    required this.label,
+  });
 
   @override
   int get hashCode => linkType.hashCode ^ linkRef.hashCode ^ label.hashCode;
@@ -2406,7 +2538,11 @@ class LocalVoiceAssets {
 
   @override
   int get hashCode =>
-      voiceId.hashCode ^ config.hashCode ^ weights.hashCode ^ tokenizer.hashCode ^ voice.hashCode;
+      voiceId.hashCode ^
+      config.hashCode ^
+      weights.hashCode ^
+      tokenizer.hashCode ^
+      voice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2926,7 +3062,11 @@ class NoteRequestOutcome {
   final String? reason;
   final bool crisis;
 
-  const NoteRequestOutcome({required this.status, this.reason, required this.crisis});
+  const NoteRequestOutcome({
+    required this.status,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
   int get hashCode => status.hashCode ^ reason.hashCode ^ crisis.hashCode;
@@ -2956,7 +3096,11 @@ class NoteThread {
   });
 
   @override
-  int get hashCode => id.hashCode ^ otherHandle.hashCode ^ lastAt.hashCode ^ lastFromThem.hashCode;
+  int get hashCode =>
+      id.hashCode ^
+      otherHandle.hashCode ^
+      lastAt.hashCode ^
+      lastFromThem.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2985,7 +3129,10 @@ class NoteThreadView {
 
   @override
   int get hashCode =>
-      otherHandle.hashCode ^ blocked.hashCode ^ messages.hashCode ^ hasMore.hashCode;
+      otherHandle.hashCode ^
+      blocked.hashCode ^
+      messages.hashCode ^
+      hasMore.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3013,7 +3160,8 @@ class NotesInbox {
   });
 
   @override
-  int get hashCode => incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
+  int get hashCode =>
+      incoming.hashCode ^ sent.hashCode ^ threads.hashCode ^ blocked.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3044,7 +3192,11 @@ class PathEnrollment {
 
   @override
   int get hashCode =>
-      id.hashCode ^ pathId.hashCode ^ status.hashCode ^ donePositions.hashCode ^ startedAt.hashCode;
+      id.hashCode ^
+      pathId.hashCode ^
+      status.hashCode ^
+      donePositions.hashCode ^
+      startedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3124,10 +3276,16 @@ class PostOutcome {
   final String? reason;
   final bool crisis;
 
-  const PostOutcome({required this.status, this.postId, this.reason, required this.crisis});
+  const PostOutcome({
+    required this.status,
+    this.postId,
+    this.reason,
+    required this.crisis,
+  });
 
   @override
-  int get hashCode => status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
+  int get hashCode =>
+      status.hashCode ^ postId.hashCode ^ reason.hashCode ^ crisis.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3247,10 +3405,16 @@ class RecordLine {
   final String? occurredOn;
   final String? note;
 
-  const RecordLine({required this.kind, required this.title, this.occurredOn, this.note});
+  const RecordLine({
+    required this.kind,
+    required this.title,
+    this.occurredOn,
+    this.note,
+  });
 
   @override
-  int get hashCode => kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
+  int get hashCode =>
+      kind.hashCode ^ title.hashCode ^ occurredOn.hashCode ^ note.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3360,7 +3524,11 @@ class ReviewEvidence {
   final int? line;
   final String supports;
 
-  const ReviewEvidence({required this.quote, this.line, required this.supports});
+  const ReviewEvidence({
+    required this.quote,
+    this.line,
+    required this.supports,
+  });
 
   @override
   int get hashCode => quote.hashCode ^ line.hashCode ^ supports.hashCode;
@@ -3390,7 +3558,8 @@ class ReviewSource {
   });
 
   @override
-  int get hashCode => key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
+  int get hashCode =>
+      key.hashCode ^ title.hashCode ^ license.hashCode ^ approved.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3544,7 +3713,8 @@ class SpeakPlan {
   });
 
   @override
-  int get hashCode => voice.hashCode ^ packVoice.hashCode ^ sources.hashCode ^ safety.hashCode;
+  int get hashCode =>
+      voice.hashCode ^ packVoice.hashCode ^ sources.hashCode ^ safety.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3646,7 +3816,8 @@ class SyncResult {
   });
 
   @override
-  int get hashCode => pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
+  int get hashCode =>
+      pushed.hashCode ^ rejected.hashCode ^ accounts.hashCode ^ events.hashCode;
 
   @override
   bool operator ==(Object other) =>

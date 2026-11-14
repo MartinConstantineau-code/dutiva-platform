@@ -2126,13 +2126,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() and 0xFFFF) != 27740) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 40028) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 2848) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_speak() and 0xFFFF) != 41678) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_tune() and 0xFFFF) != 45698) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_tune() and 0xFFFF) != 11975) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() and 0xFFFF) != 46984) {
@@ -7658,9 +7658,10 @@ public object FfiConverterTypeLiveListener: FfiConverter<LiveListener, Long> {
 public interface LocalVoiceInterface {
     
     /**
-     * End the running line: the next generated chunk fails `cancelled`,
-     * the `speak` call returns, and the queued sentence never runs.
-     * No-op without the engine.
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
      */
     fun `cancel`()
     
@@ -7677,7 +7678,13 @@ public interface LocalVoiceInterface {
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
-     * No-op without the engine.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
     fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
     
@@ -7803,9 +7810,10 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
 
     
     /**
-     * End the running line: the next generated chunk fails `cancelled`,
-     * the `speak` call returns, and the queued sentence never runs.
-     * No-op without the engine.
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
      */override fun `cancel`()
         = 
     callWithHandle {
@@ -7848,11 +7856,18 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
-     * No-op without the engine.
-     */override fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+     */
+    @Throws(DutivaException::class)override fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
         = 
     callWithHandle {
-    uniffiRustCall() { _status ->
+    uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_tune(
         it,
         

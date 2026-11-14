@@ -3571,10 +3571,11 @@ pub struct LocalVoiceAssets {
 pub struct LocalVoice {
     #[cfg(feature = "local-voice")]
     engine: std::sync::Mutex<dutiva_speech::PocketEngine>,
-    /// Cancels a running line without taking the engine's lock — a
-    /// `speak` holds it while generating, so the flag lives outside.
+    /// The cancellation epoch, outside the lock: `cancel` moves it, so
+    /// a `speak` waiting on the lock while `stop` ran is refused
+    /// `cancelled` before the model ever runs.
     #[cfg(feature = "local-voice")]
-    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
+    generation: dutiva_speech::Generation,
 }
 
 #[uniffi::export]
@@ -3603,10 +3604,10 @@ impl LocalVoice {
             .check()
             .map_err(local_failure)?;
             let engine = dutiva_speech::PocketEngine::load(&checked).map_err(local_failure)?;
-            let cancel = engine.cancel_token();
+            let generation = engine.generation();
             Ok(Arc::new(Self {
                 engine: std::sync::Mutex::new(engine),
-                cancel,
+                generation,
             }))
         }
     }
@@ -3654,20 +3655,33 @@ impl LocalVoice {
         }
     }
 
-    /// End the running line: the next generated chunk fails `cancelled`,
-    /// the `speak` call returns, and the queued sentence never runs.
-    /// No-op without the engine.
+    /// End the running line and every sentence queued behind it: the
+    /// epoch moves, so a `speak` still waiting on the lock fails
+    /// `cancelled` before the model runs — no sentence of a stopped
+    /// turn spends CPU. No-op without the engine.
     pub fn cancel(&self) {
         #[cfg(feature = "local-voice")]
-        self.cancel.store(true, std::sync::atomic::Ordering::SeqCst);
+        self.generation.cancel();
     }
 
     /// Tune the ending for listening tests — the extra frames, the
     /// sound threshold, the fade and the pad — without rebuilding.
-    /// No-op without the engine.
+    /// Only a build with `voice-tuning` applies it (Wellness debug);
+    /// every other build is a no-op. Values are checked: a NaN or a
+    /// negative span returns `bad_tune`, never reaches the sample math.
+    ///
+    /// # Errors
+    /// [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+    /// its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
     #[allow(unused_variables)]
-    pub fn tune(&self, frames_after_eos: u32, sound_level: u8, fade_ms: f64, pad_ms: f64) {
-        #[cfg(feature = "local-voice")]
+    pub fn tune(
+        &self,
+        frames_after_eos: u32,
+        sound_level: u8,
+        fade_ms: f64,
+        pad_ms: f64,
+    ) -> Result<()> {
+        #[cfg(all(feature = "local-voice", feature = "voice-tuning"))]
         {
             use dutiva_speech::Engine as _;
             self.engine
@@ -3678,7 +3692,13 @@ impl LocalVoice {
                     sound_level,
                     fade_ms,
                     pad_ms,
-                });
+                })
+                .map_err(local_failure)
+        }
+        #[cfg(not(all(feature = "local-voice", feature = "voice-tuning")))]
+        {
+            let _ = (frames_after_eos, sound_level, fade_ms, pad_ms);
+            Ok(())
         }
     }
 }
@@ -3693,10 +3713,13 @@ impl LocalVoice {
         safety: bool,
     ) -> Result<dutiva_speech::SpeakOutcome> {
         use dutiva_speech::Engine as _;
+        // Stamp the issue before the lock: a cancel() landing while
+        // this call waits makes the stamp stale and the speak refuses.
+        let issued = self.generation.issue();
         self.engine
             .lock()
             .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .speak(sentence, lang, index, safety)
+            .speak(sentence, lang, index, safety, issued)
             .map_err(local_failure)
     }
 }

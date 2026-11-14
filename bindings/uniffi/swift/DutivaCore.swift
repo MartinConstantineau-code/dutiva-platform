@@ -4476,9 +4476,10 @@ public func FfiConverterTypeLiveListener_lower(_ value: LiveListener) -> UInt64 
 public protocol LocalVoiceProtocol: AnyObject, Sendable {
     
     /**
-     * End the running line: the next generated chunk fails `cancelled`,
-     * the `speak` call returns, and the queued sentence never runs.
-     * No-op without the engine.
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
      */
     func cancel() 
     
@@ -4495,9 +4496,15 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
-     * No-op without the engine.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
-    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) 
+    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) throws 
     
     /**
      * The speed the device check reports: audio seconds per generation
@@ -4586,9 +4593,10 @@ public static func load(assets: LocalVoiceAssets)throws  -> LocalVoice  {
 
     
     /**
-     * End the running line: the next generated chunk fails `cancelled`,
-     * the `speak` call returns, and the queued sentence never runs.
-     * No-op without the engine.
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
      */
 open func cancel()  {try! rustCall() {
         uniffiCallStatus in
@@ -4622,9 +4630,15 @@ open func speak(sentence: String, lang: String, index: UInt32, safety: Bool)thro
     /**
      * Tune the ending for listening tests — the extra frames, the
      * sound threshold, the fade and the pad — without rebuilding.
-     * No-op without the engine.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
      */
-open func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double)  {try! rustCall() {
+open func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_localvoice_tune(
             self.uniffiCloneHandle(),
@@ -13844,13 +13858,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 40028) {
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 2848) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_localvoice_tune() != 45698) {
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_tune() != 11975) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() != 46984) {

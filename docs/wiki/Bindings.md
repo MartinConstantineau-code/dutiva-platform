@@ -77,8 +77,9 @@ Errors differ in shape, not in content:
 `LocalVoice`'s `code` is the engine's [`SpeechError::code`]
 (`missing_asset`, `asset_hash`, `unknown_voice`, `safety`,
 `unsupported_lang`, `too_long`, `nothing_to_say`, `busy`, `cancelled`,
-`model`) — a built-without-`local-voice` `LocalVoice.load` always fails
-`missing_asset`, so every client compiles and degrades honestly.
+`bad_tune`, `model`) — a built-without-`local-voice` `LocalVoice.load`
+always fails `missing_asset`, so every client compiles and degrades
+honestly.
 
 `FailureKind` is a plain enum so Dart gets a plain enum, with no extra
 code generator.
@@ -199,6 +200,17 @@ against). `LocalVoice` exists in every generated binding whether or
 not `local-voice` was on: built without it, `load` fails the typed
 `LocalVoice { code: "missing_asset" }` error, so a watch build
 compiles and refuses honestly.
+
+`LocalVoice` also carries `tune` (the founder's ending knobs) and
+`cancel`. `tune` applies only in builds with the `voice-tuning` Cargo
+feature — Wellness debug passes `--features local-voice,voice-tuning`
+via `dutivaBridgeCargoFlags.debug`; every other build answers `Ok` and
+changes nothing, so the tuning surface never ships in a release. Its
+values are validated (`Ending::checked`: no NaN, no negative span,
+bounded ranges) and a bad value returns `bad_tune` rather than
+panicking in the sample math. `cancel` ends the running chunk and every
+sentence still queued on the lock — the engine compares each `speak`'s
+issue epoch against the cancellation `Generation`.
 
 A community room crosses as `CommunitySpace`, not `Space`, so it never
 collides with the design system's spacing scale in the Flutter apps.

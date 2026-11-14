@@ -7756,7 +7756,7 @@ fn wire__crate__api__core__LocalVoice_tune_impl(
             let api_pad_ms = <f64>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
-                transform_result_sse::<_, ()>((move || {
+                transform_result_sse::<_, crate::api::core::Failure>((move || {
                     let mut api_that_guard = None;
                     let decode_indices_ =
                         flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
@@ -7771,15 +7771,13 @@ fn wire__crate__api__core__LocalVoice_tune_impl(
                         }
                     }
                     let api_that_guard = api_that_guard.unwrap();
-                    let output_ok = Ok::<_, ()>({
-                        crate::api::core::LocalVoice::tune(
-                            &*api_that_guard,
-                            api_frames_after_eos,
-                            api_sound_level,
-                            api_fade_ms,
-                            api_pad_ms,
-                        );
-                    })?;
+                    let output_ok = crate::api::core::LocalVoice::tune(
+                        &*api_that_guard,
+                        api_frames_after_eos,
+                        api_sound_level,
+                        api_fade_ms,
+                        api_pad_ms,
+                    )?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
