@@ -281,6 +281,73 @@ slower kernels for the model; or **(c)** another documented strategy
 that keeps every shipped binary compatible with the CPUs it claims to
 support.
 
+## Amendment (2026-11-14): how June's files reach a phone
+
+**Status of this amendment:** proposed, for the founder's decision; not
+built. Today a developer copies the files onto a test phone by USB.
+
+It narrows the first engines amendment's "the app never downloads at
+runtime", and reverses the order in the plan's
+[Model delivery](../plans/mira-avatar.md#model-delivery-later) (its own
+host first, the stores later).
+
+1. **The engine never downloads.** `xn`'s `hub` downloader stays off,
+   and neither `dutiva-core` nor `dutiva-speech` holds any download code.
+   The engine reads a folder it is given, as it does today.
+2. **The files come only from the store that installed the app.**
+   - On Android, they arrive as an on-demand pack through Google Play's
+     own delivery (Play Asset Delivery, or its AI packs; which one is
+     settled when it's built).
+   - On iOS, Apple's equivalent applies later (iOS is not started).
+   - They never come from Hugging Face, another third-party host, or an
+     address the server sends.
+   - The store's library sits in a platform plugin (AGENTS.md rule 2),
+     which hands the engine the folder.
+3. **The check is unchanged.** Every delivered file is checked by
+   SHA-256 against the recipe the engine compiles in (`approved.rs`),
+   before the model loads. A pack that fails is never used: the plan
+   never picks `local` for it, and the app may remove it and ask the
+   store again.
+4. **Not inside the app.** June's files are not in the app's own
+   download, so members who never turn her on don't carry them. The
+   recorded pack stays bundled: it is small, and it gives the first call
+   a voice before any download.
+5. **Model and voice are separate packs,** as the plan already says. A
+   French voice, or a retake of June, then doesn't download the model
+   again.
+6. **The member chooses; off by default.**
+   - Mira's voice is offered only on a device that qualifies
+     (`local_voice_ok`, with the facts as measured). It is offered in
+     Settings, and once at the first call.
+   - The offer shows the download size, uses Wi-Fi only by default, and
+     comes with Remove, which deletes the packs.
+   - The choices are:
+     - Mira's voice on this device;
+     - the phone's own voice;
+     - captions only;
+     - later, once one exists, Mira's voice from Dutiva's server,
+       labelled as sending her reply text to the server.
+   - The words are bilingual `Msg`s. Pocket's credit is on the Licences
+     screen.
+   - The choice stays on the device. Nothing about it is sent to
+     Dutiva's servers.
+   - This closes open question 5's first half, once accepted.
+7. **Where no store delivers, June isn't offered in a release.** That
+   means the Linux desktop and installs from outside Play.
+   - Debug builds keep the USB copy for development.
+   - Dutiva's own HTTPS download is left for later, under its own
+     amendment: a signed manifest, a resumable download, the hash
+     check, and an atomic swap into a versioned folder. The request
+     would carry no member identity.
+8. **Per product (ADR-0002).** The packs belong to the Wellness app.
+   No other Dutiva app shares, reads or links them. Uninstalling
+   Wellness removes them.
+
+Still to settle when this is built:
+- the measured size of each pack, against Play's limits for on-demand
+  packs and the download ceiling (open question 5);
+- whether a member on mobile data can choose to download anyway.
+
 ## Options considered
 
 ### Option A: Server first, hard-coded (the plan as first written)
@@ -364,6 +431,9 @@ behind a crate and a feature.
 - No model runtime, crypto, download or platform SDK in `dutiva-core`.
 - Member audio and synthesized lines are never written to disk; voice
   assets are product files, checked before use.
+- A device voice's files reach a release build only through the store
+  that installed the app, each checked against the compiled-in recipe
+  before use ([amendment of 2026-11-14](#amendment-2026-11-14-how-junes-files-reach-a-phone)).
 
 ## Open questions
 
@@ -380,7 +450,9 @@ behind a crate and a feature.
    to it); and confirm by listening the bundle's claim that the clip
    opens with the donor's consent to cloning.
 5. Later: a device June on by default when the device qualifies, or
-   opt-in; a download ceiling; for iOS, a Wellness-only app group for
+   opt-in (proposed: opt-in, by the store's delivery, in the
+   [amendment of 2026-11-14](#amendment-2026-11-14-how-junes-files-reach-a-phone));
+   a download ceiling; for iOS, a Wellness-only app group for
    its own downloader extension (written into ADR-0002), or none.
 
 ## Action items
