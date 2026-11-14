@@ -3133,6 +3133,9 @@ pub struct LocalFacts {
     pub thermal: u8,
     /// Audio seconds per generation second the warm-up just measured.
     pub warmup_speed: f64,
+    /// The CPU has the instructions the engine build pins: dotprod and
+    /// FP16 on arm64, the x86-64-v2 baseline on x86_64.
+    pub cpu_dotprod_fp16: bool,
 }
 
 impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
@@ -3143,6 +3146,7 @@ impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
             power_saver: f.power_saver,
             thermal: f.thermal,
             warmup_speed: f.warmup_speed,
+            cpu_dotprod_fp16: f.cpu_dotprod_fp16,
         }
     }
 }
@@ -3571,6 +3575,12 @@ pub struct LocalVoiceAssets {
 pub struct LocalVoice {
     #[cfg(feature = "local-voice")]
     engine: std::sync::Mutex<dutiva_speech::PocketEngine>,
+    /// Everything `fits` needs, held outside the lock: `speak` holds
+    /// the engine for a whole generation, so a `fits` through the same
+    /// mutex would stall its caller for a sentence. The gate carries
+    /// its own tokenizer and the session's fixed numbers.
+    #[cfg(feature = "local-voice")]
+    gate: std::sync::Arc<dutiva_speech::FitGate>,
     /// The cancellation epoch, outside the lock: `cancel` moves it, so
     /// a `speak` waiting on the lock while `stop` ran is refused
     /// `cancelled` before the model ever runs.
@@ -3604,9 +3614,11 @@ impl LocalVoice {
             .check()
             .map_err(local_failure)?;
             let engine = dutiva_speech::PocketEngine::load(&checked).map_err(local_failure)?;
+            let gate = engine.fit_gate();
             let generation = engine.generation();
             Ok(Arc::new(Self {
                 engine: std::sync::Mutex::new(engine),
+                gate,
                 generation,
             }))
         }
@@ -3625,6 +3637,24 @@ impl LocalVoice {
         #[cfg(feature = "local-voice")]
         {
             Ok(self.speak_inner("Hello.", "en", 0, false)?.speed())
+        }
+    }
+
+    /// Whether the sentence fits the session's primed KV budget — the
+    /// engine's own check, before the model runs, through the gate
+    /// held beside the lock so it never waits on a running `speak`.
+    /// `false` ends the line in captions, like any line June can't
+    /// say — never a mid-call `model` failure. Always `false` without
+    /// the engine.
+    pub fn fits(&self, sentence: String) -> bool {
+        #[cfg(feature = "local-voice")]
+        {
+            self.gate.fits(&sentence)
+        }
+        #[cfg(not(feature = "local-voice"))]
+        {
+            let _ = sentence;
+            false
         }
     }
 

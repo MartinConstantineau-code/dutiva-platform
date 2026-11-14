@@ -34,7 +34,7 @@ pub use ending::{
 pub use engine::{Engine, Generation, SpeakOutcome, SpeechError};
 pub use files::{CheckedAssets, CheckedFile, VoiceAssets};
 #[cfg(feature = "local-voice")]
-pub use pocket::PocketEngine;
+pub use pocket::{FitGate, PocketEngine};
 pub use text::{engine_text, engine_text_full};
 pub use track::build_track;
 

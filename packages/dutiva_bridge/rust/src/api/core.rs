@@ -2788,6 +2788,9 @@ pub struct LocalFacts {
     pub thermal: u8,
     /// Audio seconds per generation second the warm-up just measured.
     pub warmup_speed: f64,
+    /// The CPU has the instructions the engine build pins: dotprod and
+    /// FP16 on arm64, the x86-64-v2 baseline on x86_64.
+    pub cpu_dotprod_fp16: bool,
 }
 
 impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
@@ -2798,6 +2801,7 @@ impl From<LocalFacts> for dutiva_core::voice::LocalFacts {
             power_saver: f.power_saver,
             thermal: f.thermal,
             warmup_speed: f.warmup_speed,
+            cpu_dotprod_fp16: f.cpu_dotprod_fp16,
         }
     }
 }
@@ -2933,6 +2937,13 @@ pub struct LocalVoiceAssets {
 pub struct LocalVoice {
     #[cfg(feature = "local-voice")]
     engine: std::sync::Mutex<dutiva_speech::PocketEngine>,
+    /// Everything `fits` needs, held outside the lock: `speak` holds
+    /// the engine for a whole generation, and this method runs on
+    /// Flutter's UI thread (`#[frb(sync)]`), so a `fits` through the
+    /// engine's mutex would freeze the app for a sentence. The gate
+    /// carries its own tokenizer and the session's fixed numbers.
+    #[cfg(feature = "local-voice")]
+    gate: std::sync::Arc<dutiva_speech::FitGate>,
     /// The cancellation epoch, outside the lock: `cancel` moves it, so
     /// a `speak` waiting on the lock while `stop` ran is refused
     /// `cancelled` before the model ever runs.
@@ -2964,9 +2975,11 @@ impl LocalVoice {
             .check()
             .map_err(local_failure)?;
             let engine = dutiva_speech::PocketEngine::load(&checked).map_err(local_failure)?;
+            let gate = engine.fit_gate();
             let generation = engine.generation();
             Ok(Self {
                 engine: std::sync::Mutex::new(engine),
+                gate,
                 generation,
             })
         }
@@ -3043,6 +3056,25 @@ impl LocalVoice {
     #[cfg(not(feature = "local-voice"))]
     pub fn warmup(&self) -> Result<f64, Failure> {
         Err(local_disabled())
+    }
+
+    /// Whether the sentence fits the session's primed KV budget — the
+    /// engine's own check, before the model runs, through [`Self::gate`]
+    /// so it never waits on a running `speak`. `false` ends the line
+    /// in captions, like any line June can't say — never a mid-call
+    /// `model` failure.
+    #[cfg(feature = "local-voice")]
+    #[frb(sync)]
+    pub fn fits(&self, sentence: String) -> bool {
+        self.gate.fits(&sentence)
+    }
+
+    /// No engine, nothing fits — always `false` in this build.
+    #[cfg(not(feature = "local-voice"))]
+    #[frb(sync)]
+    pub fn fits(&self, sentence: String) -> bool {
+        let _ = sentence;
+        false
     }
 
     /// One sentence in, one part out, in `june-pocket@1`. `safety` is the
@@ -3440,4 +3472,61 @@ pub fn lipsync_line_key(text: String) -> String {
 #[must_use]
 pub fn lipsync_spoken_form(caption: String, lang: String) -> String {
     dutiva_core::lipsync::spoken(&caption, &lang)
+}
+
+#[cfg(all(test, feature = "local-voice"))]
+mod fits_lock_tests {
+    use super::{LocalVoice, LocalVoiceAssets};
+    use std::sync::Arc;
+    use std::sync::mpsc::channel;
+    use std::time::{Duration, Instant};
+
+    /// `fits` answers the queue's next-sentence question while the last
+    /// line is still generating: it runs on Flutter's UI thread
+    /// (`#[frb(sync)]`), and `speak` holds the engine's lock for the
+    /// whole generation — a `fits` through the same lock would freeze
+    /// the app for a sentence (an ANR past 5 s). The gate beside the
+    /// engine answers without it. Opt in with
+    /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`.
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn fits_never_waits_on_the_engine_lock() {
+        let dir = std::path::PathBuf::from(std::env::var("DUTIVA_POCKET_ASSETS").unwrap());
+        let at = |name: &str| dir.join(name).to_string_lossy().into_owned();
+        let voice = Arc::new(
+            LocalVoice::load(LocalVoiceAssets {
+                voice_id: "june-pocket@1".to_owned(),
+                config: at("config.json"),
+                weights: at("model.safetensors"),
+                tokenizer: at("tokenizer.json"),
+                voice: at("june-pocket.safetensors"),
+            })
+            .unwrap(),
+        );
+        // The lock held on another thread is the wait `speak_inner`
+        // imposes — for far longer than the assertion allows.
+        let (locked_tx, locked_rx) = channel::<()>();
+        let (release_tx, release_rx) = channel::<()>();
+        let holder = std::thread::spawn({
+            let voice = Arc::clone(&voice);
+            move || {
+                let _guard = voice.engine.lock().unwrap();
+                locked_tx.send(()).unwrap();
+                // Held "forever" next to the assert, not literally: a
+                // deadlock still fails on time, never hangs the run.
+                let _ = release_rx.recv_timeout(Duration::from_secs(30));
+            }
+        });
+        locked_rx.recv().unwrap();
+        let at = Instant::now();
+        assert!(voice.fits("Take a slow breath.".to_owned()));
+        let took = at.elapsed();
+        eprintln!("fits answered in {took:?} under the engine's lock");
+        assert!(
+            took < Duration::from_millis(500),
+            "fits waited {took:?} — a running speak would hold it for a sentence"
+        );
+        drop(release_tx);
+        holder.join().unwrap();
+    }
 }

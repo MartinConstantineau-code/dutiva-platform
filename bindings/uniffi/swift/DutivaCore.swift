@@ -4484,6 +4484,16 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
     func cancel() 
     
     /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
+     */
+    func fits(sentence: String)  -> Bool
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4604,6 +4614,24 @@ open func cancel()  {try! rustCall() {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
+     */
+open func fits(sentence: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_fits(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sentence),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -8502,6 +8530,11 @@ public struct LocalFacts: Equatable, Hashable {
      * Audio seconds per generation second the warm-up just measured.
      */
     public var warmupSpeed: Double
+    /**
+     * The CPU has the instructions the engine build pins: dotprod and
+     * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+     */
+    public var cpuDotprodFp16: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -8520,12 +8553,17 @@ public struct LocalFacts: Equatable, Hashable {
          */thermal: UInt8, 
         /**
          * Audio seconds per generation second the warm-up just measured.
-         */warmupSpeed: Double) {
+         */warmupSpeed: Double, 
+        /**
+         * The CPU has the instructions the engine build pins: dotprod and
+         * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+         */cpuDotprodFp16: Bool) {
         self.freeMemMb = freeMemMb
         self.abi64 = abi64
         self.powerSaver = powerSaver
         self.thermal = thermal
         self.warmupSpeed = warmupSpeed
+        self.cpuDotprodFp16 = cpuDotprodFp16
     }
 
     
@@ -8548,7 +8586,8 @@ public struct FfiConverterTypeLocalFacts: FfiConverterRustBuffer {
                 abi64: FfiConverterBool.read(from: &buf), 
                 powerSaver: FfiConverterBool.read(from: &buf), 
                 thermal: FfiConverterUInt8.read(from: &buf), 
-                warmupSpeed: FfiConverterDouble.read(from: &buf)
+                warmupSpeed: FfiConverterDouble.read(from: &buf), 
+                cpuDotprodFp16: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -8558,6 +8597,7 @@ public struct FfiConverterTypeLocalFacts: FfiConverterRustBuffer {
         FfiConverterBool.write(value.powerSaver, into: &buf)
         FfiConverterUInt8.write(value.thermal, into: &buf)
         FfiConverterDouble.write(value.warmupSpeed, into: &buf)
+        FfiConverterBool.write(value.cpuDotprodFp16, into: &buf)
     }
 }
 
@@ -13859,6 +13899,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 2848) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_fits() != 56564) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {

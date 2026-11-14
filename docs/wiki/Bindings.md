@@ -188,8 +188,10 @@ plan crosses as records and a plain enum: `SpeakFacts`, `SpeakPlan`,
 with `voice_speak_plan`, `voice_line_source`, `voices_match`,
 `voice_recipe_problems`, `voice_pack_voice` and `lipsync_line_key`.
 `SpeakFacts` carries the call's `lang` and the device's measured
-`LocalFacts` — the core calls `local_voice_ok` itself (a caller's `true`
-cannot pass the check), and `local` is English-only
+`LocalFacts` — free memory, 64-bit ABI, power saver, thermal state,
+warm-up speed, and `cpu_dotprod_fp16` (the CPU the engine's kernels are
+compiled for) — the core calls `local_voice_ok` itself (a caller's
+`true` cannot pass the check), and `local` is English-only
 (`june-pocket@1`).
 
 The device engine crosses as `LocalVoice` — an opaque object
@@ -199,7 +201,10 @@ voice id; the recipe's hashes are compiled into `dutiva-speech`'s
 against). `LocalVoice` exists in every generated binding whether or
 not `local-voice` was on: built without it, `load` fails the typed
 `LocalVoice { code: "missing_asset" }` error, so a watch build
-compiles and refuses honestly.
+compiles and refuses honestly. Two more methods sit beside `speak`:
+`fits(sentence)` — whether the line would run, asked before the model
+(the app's route demotion), and `dispose` — the deterministic release
+callers must make; the RustOpaque/GC path is only the backstop.
 
 `LocalVoice` also carries `tune` (the founder's ending knobs) and
 `cancel`. `tune` applies only in builds with the `voice-tuning` Cargo

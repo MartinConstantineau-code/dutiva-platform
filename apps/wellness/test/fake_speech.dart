@@ -171,8 +171,34 @@ class FakeSpeechDevice extends SpeechDevice {
   /// Gates `june()` until completed — a slow model load.
   Completer<LoadedLocal?>? juneGate;
 
+  /// The facts the device answers [deviceFacts] with (null: no answer).
+  DeviceFacts? factsOut;
+
+  /// How often the app re-read the device's facts.
+  int factsReads = 0;
+
+  /// How often the app asked for the local engine.
+  int juneCalls = 0;
+
+  final _pressure = StreamController<void>.broadcast();
+
+  /// The OS asks for memory back, as Android's `onTrimMemory` reports it.
+  void pressMemory() => _pressure.add(null);
+
   @override
-  Future<LoadedLocal?> june() => juneGate?.future ?? Future.value(juneOut);
+  Stream<void> get memoryPressure => _pressure.stream;
+
+  @override
+  Future<DeviceFacts?> deviceFacts() async {
+    factsReads++;
+    return factsOut;
+  }
+
+  @override
+  Future<LoadedLocal?> june() {
+    juneCalls++;
+    return juneGate?.future ?? Future.value(juneOut);
+  }
 
   @override
   Future<DeviceCaps> caps(String lang) async =>
@@ -661,7 +687,12 @@ class FakeLocalVoice implements LocalVoicePort {
   final _heldSaid = <(Completer<SpeechPart>, String, int, bool)>[];
   Failure? fails;
   int cancels = 0;
+  int disposes = 0;
   (int, int, double, double)? tuned;
+
+  /// Sentences the token budget refuses — `fits` answers false, the way
+  /// the engine's own gate would.
+  final tooLong = <String>{};
 
   @override
   Future<SpeechPart> speak({
@@ -710,6 +741,12 @@ class FakeLocalVoice implements LocalVoicePort {
 
   @override
   void cancel() => cancels++;
+
+  @override
+  bool fits(String sentence) => !tooLong.contains(sentence);
+
+  @override
+  void dispose() => disposes++;
 
   @override
   void tune({

@@ -212,4 +212,119 @@ mod tests {
             "spoken form not weighed: {twenty_four_seven} vs {open_dur}"
         );
     }
+
+    /// Every timed thing stays finite, ordered, and inside the audio
+    /// (the range oracle; `track_problems` is stricter — it also wants
+    /// hearable phones, which degenerate audio cannot give).
+    fn in_range(t: &Track) -> Vec<String> {
+        let mut bad = Vec::new();
+        for (i, w) in t.words.iter().enumerate() {
+            if !(w.t0_ms.is_finite() && w.t1_ms.is_finite()) {
+                bad.push(format!("word {i} not finite"));
+            }
+            if w.t0_ms < -1.0 || w.t1_ms < w.t0_ms || w.t1_ms > t.dur_ms + 1.0 {
+                bad.push(format!("word {i} out of range: {}..{}", w.t0_ms, w.t1_ms));
+            }
+        }
+        let mut last = f64::NEG_INFINITY;
+        for (i, p) in t.phones.iter().enumerate() {
+            if !(p.t0_ms.is_finite() && p.t1_ms.is_finite()) {
+                bad.push(format!("phone {i} not finite"));
+            }
+            if p.t0_ms < -1.0 || p.t1_ms < p.t0_ms || p.t1_ms > t.dur_ms + 1.0 {
+                bad.push(format!("phone {i} out of range: {}..{}", p.t0_ms, p.t1_ms));
+            }
+            if p.t0_ms < last - 1.0 {
+                bad.push(format!("phone {i} backwards"));
+            }
+            last = p.t1_ms;
+        }
+        if let Some(e) = &t.env {
+            if e.levels.iter().any(|&l| l > 15) {
+                bad.push("envelope level over 15".to_owned());
+            }
+            if (crate::ending::f64_of(e.levels.len()) * e.hop_ms - t.dur_ms).abs() > 15.0 {
+                bad.push("envelope length".to_owned());
+            }
+        }
+        if let Some(o) = t.onset_ms
+            && !(0.0..=t.dur_ms + 1.0).contains(&o)
+        {
+            bad.push(format!("onset out of range: {o}"));
+        }
+        bad
+    }
+
+    #[test]
+    fn edge_inputs_never_panic_and_stay_in_range() {
+        let tone: Vec<f32> = (0..24_000_usize)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+                let s = 0.4 * (i as f32 * 0.2).sin();
+                s
+            })
+            .collect();
+        let silence = vec![0.0_f32; 24_000];
+        // The longest caption the speak gate allows.
+        let longest = "word ".repeat(dutiva_core::pronounce::MAX_SPEAK_CHARS / 5);
+        for (name, caption, pcm) in [
+            ("empty pcm", "Walks help you.", &[][..]),
+            ("one sample", "Walks help you.", &[0.5][..]),
+            ("all silence", "Walks help you.", &silence[..]),
+            ("the gate's longest", longest.trim_end(), &tone[..]),
+            (
+                "mixed scripts and combining marks",
+                "Café e\u{301} —  7:30.",
+                &tone[..],
+            ),
+            ("all numbers", "1 2 3 4 5 6 7 8 9 0, 7:30, 24/7.", &tone[..]),
+        ] {
+            let t = build_track(
+                caption,
+                "en",
+                pcm,
+                24_000,
+                crate::ending::PAD_MS,
+                "june-pocket@1",
+            );
+            assert_eq!(in_range(&t), Vec::<String>::new(), "{name}");
+            assert!(t.dur_ms.is_finite() && t.dur_ms >= 0.0, "{name}");
+        }
+    }
+
+    #[test]
+    fn caption_positions_map_through_say_as() {
+        // One replacement "24/7"→"twenty-four seven" style: written 4
+        // at caption 10, said as 20.
+        let reps = [Rep {
+            d: 10,
+            dl: 4,
+            sl: 20,
+        }];
+        assert_eq!(caption_to_spoken(5, &reps), 5.0, "before: unmoved");
+        assert_eq!(caption_to_spoken(10, &reps), 10.0, "its start");
+        assert_eq!(caption_to_spoken(12, &reps), 20.0, "inside: proportional");
+        assert_eq!(
+            caption_to_spoken(14, &reps),
+            30.0,
+            "its end: the spoken end"
+        );
+        assert_eq!(
+            caption_to_spoken(15, &reps),
+            31.0,
+            "after: shifted by sl-dl"
+        );
+        // A zero-length written span cannot divide by zero.
+        let zero = [Rep { d: 3, dl: 0, sl: 8 }];
+        assert_eq!(caption_to_spoken(3, &zero), 3.0);
+        assert_eq!(caption_to_spoken(4, &zero), 12.0);
+        // Two replacements shift cumulatively.
+        let two = [Rep { d: 1, dl: 2, sl: 5 }, Rep { d: 8, dl: 2, sl: 7 }];
+        assert_eq!(
+            caption_to_spoken(8, &two),
+            11.0,
+            "second rep sees the first's shift"
+        );
+        assert_eq!(caption_to_spoken(20, &two), 28.0);
+    }
 }

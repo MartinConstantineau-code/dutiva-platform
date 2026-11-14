@@ -651,6 +651,9 @@ abstract class LocalVoice implements RustOpaqueInterface {
   /// No-op — this build carries no engine to cancel.
   Future<void> cancel();
 
+  /// No engine, nothing fits — always `false` in this build.
+  bool fits({required String sentence});
+
   /// Load the checked assets and prime the voice.
   ///
   /// # Errors
@@ -2354,12 +2357,17 @@ class LocalFacts {
   /// Audio seconds per generation second the warm-up just measured.
   final double warmupSpeed;
 
+  /// The CPU has the instructions the engine build pins: dotprod and
+  /// FP16 on arm64, the x86-64-v2 baseline on x86_64.
+  final bool cpuDotprodFp16;
+
   const LocalFacts({
     required this.freeMemMb,
     required this.abi64,
     required this.powerSaver,
     required this.thermal,
     required this.warmupSpeed,
+    required this.cpuDotprodFp16,
   });
 
   @override
@@ -2368,7 +2376,8 @@ class LocalFacts {
       abi64.hashCode ^
       powerSaver.hashCode ^
       thermal.hashCode ^
-      warmupSpeed.hashCode;
+      warmupSpeed.hashCode ^
+      cpuDotprodFp16.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -2379,7 +2388,8 @@ class LocalFacts {
           abi64 == other.abi64 &&
           powerSaver == other.powerSaver &&
           thermal == other.thermal &&
-          warmupSpeed == other.warmupSpeed;
+          warmupSpeed == other.warmupSpeed &&
+          cpuDotprodFp16 == other.cpuDotprodFp16;
 }
 
 /// The on-device engine's files, each with the hex SHA-256 its recipe

@@ -165,6 +165,11 @@ pub struct LocalFacts {
     /// Audio seconds per generation second the warm-up just measured —
     /// over 1 is faster than real time.
     pub warmup_speed: f64,
+    /// The CPU has the instructions the engine build pins: dotprod and
+    /// FP16 on arm64 (the kernels' `sdot`/fp16 paths compile in
+    /// unconditionally — a core without them would fault, never fall
+    /// back), the x86-64-v2 baseline on `x86_64`.
+    pub cpu_dotprod_fp16: bool,
 }
 
 /// Free memory under which the check refuses ([`LocalFacts`]): the
@@ -198,6 +203,7 @@ pub fn local_voice_ok(f: &LocalFacts) -> bool {
         && !f.power_saver
         && f.thermal <= LOCAL_MAX_THERMAL
         && f.warmup_speed >= LOCAL_MIN_SPEED
+        && f.cpu_dotprod_fp16
 }
 
 /// A call's speaking plan: one voice for the call, and the sources to try
@@ -225,8 +231,11 @@ pub struct SpeakPlan {
 /// voices, so a local call does not list `server`) never falls back to
 /// the platform voice (a line that fails finishes in captions), and its
 /// recorded lines play only when the pack is in the same voice
-/// ([`crate::speech::voices_match`]). A call without June speaks with
-/// the platform voice, or in captions.
+/// ([`crate::speech::voices_match`]). That includes the engine's own
+/// gate: a line `fits` refuses before the model runs ends in captions
+/// like any line June can't say — never another voice (founder,
+/// 2026-11-14: one voice per call stands). A call without June speaks
+/// with the platform voice, or in captions.
 #[must_use]
 pub fn speak_plan(facts: &SpeakFacts) -> SpeakPlan {
     use crate::speech::{VoiceId, voices_match};
@@ -495,6 +504,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         let local = SpeakFacts {
             local_voice: "june-pocket@1".into(),
@@ -503,6 +513,10 @@ mod tests {
         };
         let plan = speak_plan(&local);
         assert_eq!(plan.voice, "june-pocket@1");
+        // One voice per call: a line June can't say — including one the
+        // engine's own `fits` gate refuses before the model runs —
+        // finishes in captions, never the platform voice (founder,
+        // 2026-11-14).
         assert_eq!(plan.sources, [Recorded, Local, Captions]);
         // Two engines are two voices: a local call never lists the server.
         assert!(!plan.sources.contains(&Server));
@@ -548,6 +562,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         for (lang, want_local) in [
             ("en", true),
@@ -588,6 +603,7 @@ mod tests {
             power_saver: false,
             thermal: 0,
             warmup_speed: 2.4,
+            cpu_dotprod_fp16: true,
         };
         assert!(local_voice_ok(&ok));
         for f in [
@@ -606,6 +622,10 @@ mod tests {
             LocalFacts { thermal: 2, ..ok },
             LocalFacts {
                 warmup_speed: 1.19,
+                ..ok
+            },
+            LocalFacts {
+                cpu_dotprod_fp16: false,
                 ..ok
             },
         ] {

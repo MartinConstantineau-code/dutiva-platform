@@ -3,11 +3,15 @@ package ca.dutiva.dutiva_voice
 import android.Manifest
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.ComponentCallbacks2
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.media.AudioAttributes
+import android.media.AudioFocusRequest
 import android.media.AudioFormat
+import android.media.AudioManager
 import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Build
@@ -27,6 +31,7 @@ import io.flutter.embedding.engine.plugins.activity.ActivityPluginBinding
 import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 import io.flutter.plugin.common.PluginRegistry
+import java.io.File
 import java.util.concurrent.LinkedBlockingQueue
 
 /**
@@ -77,17 +82,67 @@ class DutivaVoicePlugin :
 
     private val player = PcmPlayer()
 
+    /**
+     * Her voice takes the audio focus while a line is open — the first
+     * one asks, the last one to end gives it back, so the member's own
+     * audio resumes after a sentence, a stop or the call (never held to
+     * engine teardown). A phone call or another app's media takes the
+     * floor: every open line then ends unfinished through its own
+     * `played`/`spoken` report, the same report a stop sends. A duck
+     * (a notification chime, a prompt) does not stop her — the system
+     * lowers her for it.
+     */
+    private var focusRequest: Any? = null
+    private val focus = FocusLedger(acquire = ::wantFocus, release = ::abandonFocus)
+    private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
+        when (change) {
+            AudioManager.AUDIOFOCUS_LOSS,
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                focus.lost()
+                tts?.stop()
+                player.stopAll()
+            }
+            // AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK: keep playing — since
+            // Android 8 the system ducks her for the other sound.
+        }
+    }
+
+    /**
+     * The OS asking for memory back (`onTrimMemory`). On Android 14+ the
+     * only levels delivered are `UI_HIDDEN` and `BACKGROUND`, so in
+     * practice this fires when the app leaves the screen — releasing
+     * June's engine (about a gigabyte loaded) there is the rule the app
+     * side writes down: `UI_HIDDEN` is only the window going, so it is
+     * the one level not forwarded.
+     */
+    private val trim = object : ComponentCallbacks2 {
+        override fun onConfigurationChanged(newConfig: Configuration) {}
+
+        override fun onLowMemory() {
+            send("memoryPressure", mapOf("level" to ComponentCallbacks2.TRIM_MEMORY_COMPLETE))
+        }
+
+        override fun onTrimMemory(level: Int) {
+            if (level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN) {
+                send("memoryPressure", mapOf("level" to level))
+            }
+        }
+    }
+
     override fun onAttachedToEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context = binding.applicationContext
         channel = MethodChannel(binding.binaryMessenger, CHANNEL).also { it.setMethodCallHandler(this) }
+        binding.applicationContext.registerComponentCallbacks(trim)
     }
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
+        context?.unregisterComponentCallbacks(trim)
         closeEar()
         player.shutdown()
         tts?.shutdown()
         tts = null
         ttsReady = null
+        abandonFocus()
         channel?.setMethodCallHandler(null)
         channel = null
         context = null
@@ -199,7 +254,23 @@ class DutivaVoicePlugin :
             "abi64" to Build.SUPPORTED_64_BIT_ABIS.isNotEmpty(),
             "powerSaver" to pm.isPowerSaveMode,
             "thermal" to thermal,
+            "cpuDotprodFp16" to cpuPinnedFeatures(),
         )
+    }
+
+    /// Whether every online core has the instructions the engine build
+    /// pins (ADR-0004), for the ABI this process actually runs —
+    /// `SUPPORTED_ABIS[0]`: an x86_64 Chromebook or emulator lists
+    /// `arm64-v8a` for translation but runs x86_64, so its check is the
+    /// x86 one. The rule itself is `CpuFeatures.pinned`, unit-tested on
+    /// the JVM.
+    private fun cpuPinnedFeatures(): Boolean {
+        val text = try {
+            File("/proc/cpuinfo").readText()
+        } catch (_: Exception) {
+            return false
+        }
+        return CpuFeatures.pinned(CpuFeatures.primaryAbi(Build.SUPPORTED_ABIS.toList()), text)
     }
 
     // ── the microphone ─────────────────────────────────────────────────
@@ -270,6 +341,49 @@ class DutivaVoicePlugin :
 
     private fun failed(id: Int, failure: String) =
         send("failed", mapOf("session" to id, "failure" to failure))
+
+    // ── the audio focus ────────────────────────────────────────────────
+
+    /**
+     * Asks for the focus before a sound starts. Refused — a call or an
+     * app holding it permanently — the sound does not play: whatever
+     * asked ends unfinished through its own report, never over the other
+     * app's audio.
+     */
+    private fun wantFocus(): Boolean {
+        val am = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return false
+        return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val req = (focusRequest as? AudioFocusRequest)
+                ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT)
+                    .setAudioAttributes(
+                        AudioAttributes.Builder()
+                            .setUsage(AudioAttributes.USAGE_MEDIA)
+                            .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
+                            .build(),
+                    )
+                    .setOnAudioFocusChangeListener(focusListener, main)
+                    .build()
+                    .also { focusRequest = it }
+            am.requestAudioFocus(req) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        } else {
+            @Suppress("DEPRECATION")
+            am.requestAudioFocus(
+                focusListener,
+                AudioManager.STREAM_MUSIC,
+                AudioManager.AUDIOFOCUS_GAIN_TRANSIENT,
+            ) == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        }
+    }
+
+    private fun abandonFocus() {
+        val am = context?.getSystemService(Context.AUDIO_SERVICE) as? AudioManager ?: return
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            (focusRequest as? AudioFocusRequest)?.let { am.abandonAudioFocusRequest(it) }
+        } else {
+            @Suppress("DEPRECATION")
+            am.abandonAudioFocus(focusListener)
+        }
+    }
 
     private inner class Listener(private val id: Int) : RecognitionListener {
         private var heardFinal = false
@@ -365,7 +479,7 @@ class DutivaVoicePlugin :
         withTts { ready ->
             val engine = tts
             val voice = if (ready) localVoice(lang) else null
-            if (engine == null || voice == null) {
+            if (engine == null || voice == null || !focus.opened()) {
                 send("spoken", mapOf("id" to id, "finished" to false))
                 return@withTts
             }
@@ -374,7 +488,10 @@ class DutivaVoicePlugin :
                 putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id.toString())
             }
             val queued = engine.speak(text, TextToSpeech.QUEUE_ADD, params, id.toString())
-            if (queued != TextToSpeech.SUCCESS) send("spoken", mapOf("id" to id, "finished" to false))
+            if (queued != TextToSpeech.SUCCESS) {
+                focus.closed()
+                send("spoken", mapOf("id" to id, "finished" to false))
+            }
         }
     }
 
@@ -395,20 +512,32 @@ class DutivaVoicePlugin :
         }
 
         override fun onDone(utteranceId: String?) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to true)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to true))
+            }
         }
 
         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
 
         @Deprecated("Superseded by onError(String, Int); still called on older engines.")
         override fun onError(utteranceId: String?) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
 
         override fun onError(utteranceId: String?, errorCode: Int) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
     }
 
@@ -460,6 +589,10 @@ class DutivaVoicePlugin :
         private var reporting = false
 
         fun open(id: Int) {
+            if (!focus.opened()) {
+                send("played", mapOf("line" to id, "finished" to false))
+                return
+            }
             val line = Line(id)
             synchronized(byId) { byId[id] = line }
             lines.add(line)
@@ -532,6 +665,7 @@ class DutivaVoicePlugin :
                 synchronized(line) { line.track.also { line.track = null } }?.let { release(it) }
                 current = null
                 synchronized(byId) { byId.remove(line.id) }
+                focus.closed()
                 send("played", mapOf("line" to line.id, "finished" to (finished && !line.cancelled)))
             }
         }

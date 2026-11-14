@@ -129,6 +129,7 @@ dart run tool/gen_mira.dart --check   # Mira's generated art (packages/dutiva_mi
 dart run tool/gen_strings.dart --check
 dart run tool/gen_pronunciation.dart --check  # the core's pronunciation data, exported for the server
 dart run tool/fr_review.dart --check  # the French review list (docs/review/french.md)
+dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
 ```
 
 ## Two binding surfaces

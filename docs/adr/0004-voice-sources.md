@@ -281,6 +281,55 @@ slower kernels for the model; or **(c)** another documented strategy
 that keeps every shipped binary compatible with the CPUs it claims to
 support.
 
+**Evidence for the open decision** (2026-11-14, `voice-hardening`;
+kernel code quoted at `xn-ptts` `7efa269`, `xn = 0.2.11`,
+`xn-gemm-* = 0.20.2`):
+
+- *What already dispatches at run time.* The f16 GEMM picks its
+  kernel per call — `xn-gemm-f16/src/gemm.rs`:
+  `if gemm_common::feature_detected!("fp16") { neonfp16::gemm_basic }
+  else { neon::gemm_basic }` — where `feature_detected!` is
+  `std::arch::is_aarch64_feature_detected!` and each microkernel
+  carries `#[target_feature(enable = "neon,fp16")]`. The SME2 path is
+  detected the same way (`xn/src/quantized/kai.rs`: `getauxval` with
+  `AT_HWCAP2`/`HWCAP2_SME2` on Linux and Android, `sysctlbyname` on
+  Apple). A plain-baseline build loses none of this.
+- *What is compile-time only.* `xn::quantized`'s dot product kernels
+  select by `cfg`, with no run-time branch — `xn/src/quantized/neon.rs`:
+  `#[cfg(all(target_arch = "aarch64", target_feature = "dotprod"))]`
+  on `vdotq_s32` (inline `sdot`; the stable intrinsic is still
+  nightly-only), the same on `sdot` in `repack.rs`, and
+  `xn::with_dotprod()` answers `cfg!(target_feature = "dotprod")`.
+  `half`'s fp16 conversions gate the same way. With the pins on,
+  those functions emit the instructions unconditionally; on a CPU
+  without them the first quantized matmul faults.
+- *Where the pinned instructions land.* The Wellness debug
+  `libdutiva_bridge.so` (arm64, `local-voice`, cargokit's
+  `+dotprod,+fp16`), `llvm-objdump -d`: **85** `sdot`/`udot` and
+  **21** FP16 instructions. Every one sits in an `xn`
+  (`quantized::k_quants`, `repack`, `neon`), `xn_gemm_common`
+  (`vfmaq_laneq_f16`), `half`, or `ptts` symbol — **none** in
+  `dutiva_core`, `dutiva_speech`, `std`, or any other crate. The
+  engine's dependency cone is already a clean cut: a baseline core
+  plus a separately pinned engine library is mechanically possible.
+- *The guard, whatever is chosen.* `LocalFacts.cpuDotprodFp16` now
+  reports whether the build's pinned features exist on the device —
+  arm64 reads `asimddp`+`asimdhp` on every core's line in
+  `/proc/cpuinfo` (the same kernel table `getauxval(AT_HWCAP)`
+  reports; `android.system.Os` exposes no `getauxval`), x86_64 checks
+  the v2 flag set — and `local_voice_ok` refuses `local` without
+  them. Under (a) the build may drop the pins and the fact reports
+  true everywhere the model runs; under (b) or (c) it is the line
+  that keeps an old CPU from ever loading the engine.
+
+**Recommendation, not a decision:** (c) — split the engine into its
+own pinned artifact (or a minimum-CPU release flavour for the feature
+that needs it) — keeps June's speed where the hardware allows it and
+never raises the baseline for the rest of the app; (b) alone makes
+every member's model slower to keep one binary. The disassembly shows
+(c) costs a build change, not an `xn` fork; deciding it is the
+founder's.
+
 ## Amendment (2026-11-14): how June's files reach a phone
 
 **Status of this amendment:** proposed, for the founder's decision; not
@@ -347,6 +396,41 @@ Still to settle when this is built:
 - the measured size of each pack, against Play's limits for on-demand
   packs and the download ceiling (open question 5);
 - whether a member on mobile data can choose to download anyway.
+
+## Amendment (2026-11-14, second review): the engine's own gate, and one voice per call stands
+
+The review found a sentence could pass the app's char gate and still
+fail `model` mid-call: `session_default` primed the KV budget for
+`MAX_FIT_TOKENS` (200 text tokens), so a ~170-token line under
+`MAX_SPEAK_CHARS` (2,000 chars) ran out of room once its frames were
+counted. Two pieces close it:
+
+- **A larger primed budget.** The session is built with
+  `session(opts, seq_budget)` sized for 1,000 text tokens —
+  `PROMPT_SEQ_HEADROOM + 1,000 + frame_budget(1,000, 12.5)` = **5,704
+  slots**, ~270 MB of KV at ~48 KB a slot on the 31M checkpoint
+  (measured `prompt_len` 126 → room 5,578, `max_tokens_for` 1,074).
+  The device-facts policy already requires 2 GB free before the engine
+  loads; 1,000 tokens covers the whole char gate at the tokenizer's
+  densest real input (~2 chars a token — repeated short words run 5).
+- **`fits`: the engine's own pre-check.** `LocalVoice.fits(sentence)`
+  (both bindings) answers whether `speak` would accept the line —
+  `refuse`'s gates plus `prompt_len + tokens + frame_budget ≤
+  seq_budget` on the same prepared text `speak` tokenizes
+  (`prompt_len` is recovered exactly at load: `stream_tokens` reports
+  it through `SeqBudgetExceeded.needed` before any generation). Asked
+  before the model runs, it keeps a too-long line from ever becoming a
+  mid-call `model` failure.
+
+**Decision 3 stands, unchanged** (the founder, 2026-11-14): one voice
+per call — a call in June's voice never switches to the platform voice,
+not even for a sentence `fits` refuses. A refused line ends in
+captions, like any line June can't say; the member reads it instead of
+hearing a second voice. (The review's draft had demoted the refused
+line to the platform voice; the founder ruled that out before it
+shipped. Measured over the listening set and a sample of real
+replies — every English reply at ~0.3 tokens a character — `fits`
+refuses essentially never; the larger budget is the real fix.)
 
 ## Options considered
 

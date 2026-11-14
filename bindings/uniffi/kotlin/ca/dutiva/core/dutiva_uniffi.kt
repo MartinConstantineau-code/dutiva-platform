@@ -1029,6 +1029,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_localvoice_fits(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_speak(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_tune(
@@ -1441,6 +1443,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_fits(`ptr`: Long,`sentence`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_speak(`ptr`: Long,`sentence`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`index`: Int,`safety`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_tune(`ptr`: Long,`framesAfterEos`: Int,`soundLevel`: Byte,`fadeMs`: Double,`padMs`: Double,uniffi_out_err: UniffiRustCallStatus, 
@@ -2127,6 +2131,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 2848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_fits() and 0xFFFF) != 56564) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_speak() and 0xFFFF) != 41678) {
@@ -7666,6 +7673,16 @@ public interface LocalVoiceInterface {
     fun `cancel`()
     
     /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
+     */
+    fun `fits`(`sentence`: kotlin.String): kotlin.Boolean
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -7824,6 +7841,28 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
 }
     }
     
+    
+
+    
+    /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
+     */override fun `fits`(`sentence`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_fits(
+        it,
+        
+        FfiConverterString.lower(`sentence`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -11683,6 +11722,12 @@ data class LocalFacts (
      * Audio seconds per generation second the warm-up just measured.
      */
     var `warmupSpeed`: kotlin.Double
+    , 
+    /**
+     * The CPU has the instructions the engine build pins: dotprod and
+     * FP16 on arm64, the x86-64-v2 baseline on x86_64.
+     */
+    var `cpuDotprodFp16`: kotlin.Boolean
     
 ){
     
@@ -11704,6 +11749,7 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.read(buf),
             FfiConverterUByte.read(buf),
             FfiConverterDouble.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -11712,7 +11758,8 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.allocationSize(value.`abi64`) +
             FfiConverterBoolean.allocationSize(value.`powerSaver`) +
             FfiConverterUByte.allocationSize(value.`thermal`) +
-            FfiConverterDouble.allocationSize(value.`warmupSpeed`)
+            FfiConverterDouble.allocationSize(value.`warmupSpeed`) +
+            FfiConverterBoolean.allocationSize(value.`cpuDotprodFp16`)
     )
 
     override fun write(value: LocalFacts, buf: ByteBuffer) {
@@ -11721,6 +11768,7 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
             FfiConverterBoolean.write(value.`powerSaver`, buf)
             FfiConverterUByte.write(value.`thermal`, buf)
             FfiConverterDouble.write(value.`warmupSpeed`, buf)
+            FfiConverterBoolean.write(value.`cpuDotprodFp16`, buf)
     }
 }
 

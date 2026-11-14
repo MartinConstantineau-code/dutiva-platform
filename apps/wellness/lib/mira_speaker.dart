@@ -83,6 +83,7 @@ class MiraSpeaker extends ChangeNotifier {
     this.voice,
     this.player,
     this.local,
+    this.onDispose,
     VoicePack? pack,
     VoicePace? pace,
     double Function()? clock,
@@ -117,6 +118,11 @@ class MiraSpeaker extends ChangeNotifier {
   /// The on-device engine (June), where the plan may choose `local` —
   /// null without it; the core never sends a marked line here.
   final LocalVoicePort? local;
+
+  /// Runs once, at dispose: the speech layer releases the engine a
+  /// memory-pressure event freed when this speaker was its last user.
+  /// Nulled as it runs — a double-dispose frees nothing twice.
+  VoidCallback? onDispose;
   final VoicePack _pack;
   final VoicePace _pace;
   final double Function() _now;
@@ -247,13 +253,19 @@ class MiraSpeaker extends ChangeNotifier {
     _silence();
     _quiet();
     _lines.clear();
+    onDispose?.call();
+    onDispose = null; // runs once — a double-dispose frees nothing twice
     super.dispose();
   }
 
   // ── where a line is spoken ─────────────────────────────────────────────
 
   /// The core's choice for [text]; what this device cannot do finishes in
-  /// captions, never in another voice.
+  /// captions, never in another voice. One voice per call (ADR-0004):
+  /// a line the local engine's own budget gate refuses *before* the
+  /// model runs is a line June can't say — captions, like any line that
+  /// fails, never a mid-call switch to the platform voice (founder,
+  /// 2026-11-14).
   SpeakSource _sourceOf(String text, {required bool safety}) {
     final s = _core.voiceLineSource(plan, text, _pack.keys(lang), isSafety: safety);
     return switch (s) {
@@ -262,6 +274,10 @@ class MiraSpeaker extends ChangeNotifier {
       // June on the device speaks through the same exact path; without
       // the engine or the player she stays captions — never the server.
       SpeakSource.local when local == null || player == null => SpeakSource.captions,
+      // Over the primed KV budget: the engine would fail the line
+      // `model` mid-call — asked up front so it ends in captions like
+      // any line June can't say.
+      SpeakSource.local when !local!.fits(text) => SpeakSource.captions,
       SpeakSource.local => SpeakSource.local,
       _ => s,
     };

@@ -74,9 +74,21 @@ class _MiraScreenState extends State<MiraScreen> {
   Prefs? _prefs;
   String _lang = 'en';
 
+  late final AppLifecycleListener _lifecycle;
+
   @override
   void initState() {
     super.initState();
+    // The floor goes with the app: backgrounding stops her voice and
+    // closes the mic (nothing plays or listens hidden); returning picks
+    // the call back up where its machine left it.
+    _lifecycle = AppLifecycleListener(
+      onPause: () {
+        _call?.pause();
+        unawaited(widget.speech?.stopReading());
+      },
+      onResume: () => _call?.resume(),
+    );
     mira.draft.addListener(_rebuild);
     mira.onReply = _replied;
   }
@@ -90,6 +102,7 @@ class _MiraScreenState extends State<MiraScreen> {
 
   @override
   void dispose() {
+    _lifecycle.dispose();
     mira.draft.removeListener(_rebuild);
     if (mira.onReply == _replied) mira.onReply = null;
     _call?.dispose();
@@ -137,6 +150,12 @@ class _MiraScreenState extends State<MiraScreen> {
     if (ear == null || mira.status != MiraStatus.idle) return null;
     Feel.commit();
     unawaited(speech.stopReading());
+    // Between calls, never inside one: the facts June's load measured
+    // may be stale (power saver, warmth, free memory), so the stored
+    // plans are re-asked with a fresh read before this call's speaker
+    // is made. The answer lands a moment later — the call after this
+    // one already hears it — unless it arrived in time.
+    unawaited(speech.refreshLocalFacts());
     final call = CallController(
       machine: speech.newCall(),
       mira: mira,
@@ -156,6 +175,10 @@ class _MiraScreenState extends State<MiraScreen> {
     if (call == null) return;
     setState(() => _call = null);
     call.dispose();
+    // Between calls: the device's facts may have moved during this one
+    // (power saver, warmth, memory) — the stored plans hear the new
+    // read before the next call is made.
+    unawaited(widget.speech?.refreshLocalFacts());
   }
 
   /// The conversation has turns: her small figure moves to the app bar.

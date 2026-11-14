@@ -241,4 +241,20 @@ mod tests {
         let out = finish_ending(&vec![0.0; 2400], 24_000);
         assert_eq!(out.len(), samples(PAD_MS, 24_000));
     }
+
+    #[test]
+    fn degenerate_pcm_never_panics_and_stays_finite() {
+        // Nothing at all: the pad, nothing more.
+        let empty = finish_ending(&[], 24_000);
+        assert_eq!(empty.len(), samples(PAD_MS, 24_000));
+        assert!(empty.iter().all(|&s| s == 0.0));
+        // One loud sample: sound is heard (its one hop reaches the
+        // level), the cut lands on it, the pad still follows.
+        let one = finish_ending(&[0.5], 24_000);
+        assert_eq!(one.len(), 1 + samples(PAD_MS, 24_000));
+        assert!(one.iter().all(|s| s.is_finite()));
+        // A zero rate cannot divide.
+        let zero_rate = finish_ending(&[0.5, 0.5], 0);
+        assert!(zero_rate.iter().all(|s| s.is_finite()));
+    }
 }

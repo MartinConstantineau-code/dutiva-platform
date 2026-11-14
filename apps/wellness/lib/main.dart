@@ -192,7 +192,9 @@ class _RootState extends State<_Root> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
+      onPause: widget.vault.speech.appPaused,
       onResume: () {
+        widget.vault.speech.appResumed();
         widget.vault.speech.retryMissing();
         unawaited(widget.vault.sync());
       },

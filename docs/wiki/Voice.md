@@ -79,7 +79,28 @@ warm-up can take minutes on a slow device, so the route lookup never
 waits — until her facts land, `SpeakFacts` reports `localVoice: ''`,
 and when they do, the stored plans are re-asked with them. The plan
 switches only between calls, never inside one (a call keeps the
-speaker its plan gave it). When the plan says `local`, `MiraSpeaker`
+speaker its plan gave it). Facts are re-read between calls, the same
+way (`refreshLocalFacts`, on resume and at each call's end): a device
+that turns on power saver loses `local` at the next call and regains
+it when it turns off; the warm-up speed keeps the value the load
+measured — only the device's answers are re-read. The OS's memory
+pressure (`DeviceSpeech.onMemoryPressure`, Android's `onTrimMemory` —
+on Android 14+ it effectively means the app went to the background)
+drops the ~1 GB engine through `releaseLocal`: the stored plans lose
+her at once, and the `LocalVoice` is `dispose`d deterministically —
+at once between calls, or at the call's end while a speaker still
+holds it — rather than waiting on the Dart GC finalizer. She never
+reloads while the app is in the background (another ~1 GB under the
+low-memory killer is how pressure kills); the reload runs on resume or
+before the next call. A load in flight when the release lands is a
+stale epoch: its result is disposed, never installed, so two engines
+are never live at once; a device whose facts no longer pass never
+returns.
+A call in the background holds the floor for nobody: `CallController`
+pauses it (a `speak` already queued ends unfinished without
+generating, generation stops through `stop()`, and an open mic closes)
+and resumes the mic the machine still wanted when the app returns —
+the interrupted line is not returned to. When the plan says `local`, `MiraSpeaker`
 hands each sentence to `LocalVoicePort.speak` and plays the returned
 `SpeechPart`s through the same player and lip path as a server line; a
 failed line finishes in captions, never the server (two engines are
@@ -115,6 +136,45 @@ is a no-op — and every value is checked (`bad_tune` on a NaN, a
 negative span or an out-of-range number), never panicking in the
 sample math. `tool/install_june.dart` puts the asset set on a device —
 see [Build and toolchain](Build-and-Toolchain.md).
+
+`local_voice_ok` also requires `cpu_dotprod_fp16`: the engine's
+quantized kernels are compiled for arm64 dotprod/FP16 (the x86-64-v2
+baseline on x86), so a device without them is refused before the model
+loads — the app reports the fact and the core decides. On Android the
+check runs on the ABI the process itself runs
+(`Build.SUPPORTED_ABIS[0]`), so an x86_64 Chromebook or emulator that
+also lists arm64 translation is judged on its x86 flags. The flags
+come from `/proc/cpuinfo` — the online cores, not the kernel's
+AT_HWCAP set, which is the right list: only online cores can be
+scheduled, and the engine could land on any of them, so every online
+core's `Features`/`flags` line must carry `asimddp`+`asimdhp` (arm64)
+or the x86-64-v2 set (`ssse3`, `sse4_1`, `sse4_2`, `popcnt`, `cx16`,
+`lahf_lm`, and SSE3 as `pni` or `sse3`).
+
+The session is primed with a 5,704-slot KV budget — room for 1,000
+text tokens (~270 MB at ~48 KB a slot on the 31M checkpoint; measured
+`prompt_len` 126, room 5,578, max 1,074 tokens) — so the whole
+`MAX_SPEAK_CHARS` char gate fits at real token density. Before the
+model runs, `LocalVoicePort.fits` answers whether a line would speak:
+`refuse`'s gates and the session's own `prompt_len + tokens +
+frame_budget ≤ seq_budget` check on the prepared text — asked through
+the `FitGate` the binding holds beside the engine's lock (its own
+tokenizer twin and the session's fixed numbers), so it never waits on
+a running `speak`. A line `fits` refuses ends in captions, like any
+line June can't say — one voice per call, never the platform voice
+mid-call (the founder's 2026-11-14 decision); a line that *fails*
+finishes in captions too (two engines are two voices). Cancel is
+checked once per yielded stream chunk (`SpeechStream`
+is a chunk `Iterator` — `ptts` offers no hook inside prefill or per
+frame, and adding one is out of reach of the pinned revision).
+Measured in WSL on this host **in a release build** against the
+cancelled sentence's own profile: prefill + first chunk 511 ms, 204
+steady chunks median 37 ms, max 196 ms; a cancel mid-run returned
+`cancelled` 220 ms later (~1.1 max chunks; the bound is the in-flight
+chunk plus worker handoff). A debug build inflates the same machine
+to ~6 s prefill, chunks to ~30 s and an ~11 s cancel — the test's doc
+says to run it `--release`, and debug figures read like a regression
+that isn't there.
 
 Measured on an x86_64 emulator (`google_apis_ps16k`): model resident
 ≈ 1 GB native heap, warm-up speed ≈ 0.03–0.06 audio-seconds per
@@ -208,6 +268,21 @@ latency; at most the time still to play, that latency and 2 s.
 `played` (line, finished) ends a line once. Elsewhere `caps` reports no
 player, so the app reports no pack and no June. Nothing it plays is
 written anywhere.
+
+Audio focus is held only while a line is open (`FocusLedger`, pure
+Kotlin, JVM-tested): the first utterance or player line asks for
+`AUDIOFOCUS_GAIN_TRANSIENT`, concurrent lines don't re-ask, and the
+last line's end — or a stop — gives it back, so the member's podcast
+or music resumes between her sentences rather than after the engine
+dies. A refused request opens no line. On `AUDIOFOCUS_LOSS` and
+`LOSS_TRANSIENT` every sound stops (a phone call, another app's media);
+`LOSS_TRANSIENT_CAN_DUCK` keeps playing — since Android 8 the system
+ducks her under a chime itself. Focus lost mid-line clears the open
+set, and a stale completion callback from a pre-loss sound can never
+release the focus a newer sound holds. The ledger's callers are three
+threads (main, the TTS binder, the player writer), so its methods are
+`synchronized` — confining to main was rejected: `opened` needs its
+answer synchronously and the section is a few integer writes.
 
 ## The recorded pack
 

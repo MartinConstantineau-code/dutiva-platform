@@ -1062,6 +1062,11 @@ uint64_t uniffi_dutiva_uniffi_fn_constructor_localvoice_load(RustBuffer assets, 
 void uniffi_dutiva_uniffi_fn_method_localvoice_cancel(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_FITS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_FITS
+int8_t uniffi_dutiva_uniffi_fn_method_localvoice_fits(uint64_t ptr, RustBuffer sentence, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
 RustBuffer uniffi_dutiva_uniffi_fn_method_localvoice_speak(uint64_t ptr, RustBuffer sentence, RustBuffer lang, uint32_t index, int8_t safety, RustCallStatus *_Nonnull out_status
@@ -2511,6 +2516,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_FITS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_FITS
+uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_fits(void
     
 );
 #endif

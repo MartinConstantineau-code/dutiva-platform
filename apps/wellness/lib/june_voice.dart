@@ -29,6 +29,18 @@ abstract interface class LocalVoicePort {
   /// Ends the running line (its next chunk fails cancelled).
   void cancel();
 
+  /// Whether the sentence fits the session's primed KV budget — the
+  /// engine's own check (token count plus the frames it may generate,
+  /// against the prompt's headroom reserve), answered outside the
+  /// engine's lock so it never waits on a running line. `false` ends
+  /// the line in captions, like any line June can't say — asked up
+  /// front, never a mid-call `model` failure.
+  bool fits(String sentence);
+
+  /// Frees the engine (~1 GB loaded) at once, not when the GC gets to
+  /// it. Called only once no speaker holds the port.
+  void dispose();
+
   /// Listening-test tuning — the debug screen changes the ending's
   /// numbers without rebuilding.
   void tune({
@@ -41,6 +53,17 @@ abstract interface class LocalVoicePort {
 
 /// A loaded local engine and the facts the plan reports.
 typedef LoadedLocal = (LocalVoicePort port, LocalFacts facts);
+
+/// The facts the plan reports from the device's answers: [device] plus
+/// the warm-up speed measured at load (not re-measured between calls).
+LocalFacts localFactsOf(DeviceFacts device, double warmupSpeed) => LocalFacts(
+  freeMemMb: device.freeMemMb,
+  abi64: device.abi64,
+  powerSaver: device.powerSaver,
+  thermal: device.thermal,
+  warmupSpeed: warmupSpeed,
+  cpuDotprodFp16: device.cpuDotprodFp16,
+);
 
 /// June installed on this device, voice and measurements.
 class JuneVoice implements LocalVoicePort {
@@ -81,7 +104,10 @@ class JuneVoice implements LocalVoicePort {
     try {
       if (!await installed()) return null;
       final device = await DeviceSpeech.instance.deviceFacts();
-      if (device == null) return null;
+      // The facts are read before the engine ever loads: a CPU without
+      // the pinned instructions runs no model — its kernels would
+      // fault, and the plan's own check refuses it anyway.
+      if (device == null || !device.cpuDotprodFp16) return null;
       final d = await dir();
       final voice = await LocalVoice.load(
         assets: LocalVoiceAssets(
@@ -93,13 +119,7 @@ class JuneVoice implements LocalVoicePort {
         ),
       );
       final speed = await voice.warmup();
-      final facts = LocalFacts(
-        freeMemMb: device.freeMemMb,
-        abi64: device.abi64,
-        powerSaver: device.powerSaver,
-        thermal: device.thermal,
-        warmupSpeed: speed,
-      );
+      final facts = localFactsOf(device, speed);
       return (JuneVoice._(voice, facts), facts);
     } on Object {
       return null; // no engine, no facts, refused assets: the plan hears ''
@@ -116,6 +136,15 @@ class JuneVoice implements LocalVoicePort {
 
   @override
   void cancel() => _voice.cancel();
+
+  @override
+  bool fits(String sentence) => _voice.fits(sentence: sentence);
+
+  /// The binding's `RustOpaque.dispose` drops the Arc — the Rust object
+  /// (the loaded model and its KV buffers) frees at once, in caller
+  /// order, instead of whenever the GC finalizer runs.
+  @override
+  void dispose() => _voice.dispose();
 
   @override
   void tune({
