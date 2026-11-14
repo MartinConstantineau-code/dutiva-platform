@@ -384,7 +384,8 @@ If it is accepted, it replaces the order below.
    listen. The clip's terms are read: CC0, commercial use and cloning
    allowed, no attribution; but it is subject to Kyutai's Acceptable Use
    Policy, which could not be found published (2026-11-12), so its exact
-   terms are unknown (ask unmute@kyutai.org before shipping June); the
+   terms are unknown (asked of unmute@kyutai.org on 2026-11-14, no reply
+   yet; June doesn't ship before the answer); the
    donor may withdraw (so a recurring check is needed); and Kyutai's
    Privacy Policy treats every user of the dataset as an independent
    controller of the donor's voice data, so shipping the clip or an

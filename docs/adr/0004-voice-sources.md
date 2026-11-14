@@ -443,8 +443,11 @@ behind a crate and a feature.
    languages, or the platform voice until then.
 3. A watermark on Mira's synthetic voice, or the disclosure alone.
 4. June's clip: what Kyutai's Acceptable Use Policy says (it could not
-   be found published on 2026-11-12; ask unmute@kyutai.org before
-   shipping June), how often to check for a withdrawal, and the GDPR
+   be found published on 2026-11-12. The founder asked unmute@kyutai.org
+   on 2026-11-14 for the policy, how a donor's withdrawal reaches
+   dataset users, and what the donor agreed to, cloning included; no
+   reply yet. June doesn't ship before the answer; the privacy review's
+   draft is [privacy-june-voice](../drafts/privacy-june-voice.md)), how often to check for a withdrawal, and the GDPR
    review; whether a donor's general consent fits Mira's role in a
    wellness app (nothing forbids it; the donor never specifically agreed
    to it); and confirm by listening the bundle's claim that the clip
