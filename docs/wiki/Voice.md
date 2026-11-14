@@ -79,7 +79,20 @@ warm-up can take minutes on a slow device, so the route lookup never
 waits — until her facts land, `SpeakFacts` reports `localVoice: ''`,
 and when they do, the stored plans are re-asked with them. The plan
 switches only between calls, never inside one (a call keeps the
-speaker its plan gave it). When the plan says `local`, `MiraSpeaker`
+speaker its plan gave it). Facts are re-read between calls, the same
+way (`refreshLocalFacts`, on resume and at each call's end): a device
+that turns on power saver loses `local` at the next call and regains
+it when it turns off; the warm-up speed keeps the value the load
+measured — only the device's answers are re-read. The OS's memory
+pressure (`DeviceSpeech.onMemoryPressure`, Android's `onTrimMemory`)
+drops the ~1 GB engine through `releaseLocal`: the stored plans lose
+her at once and the background load brings her back, the way the
+startup load works; a device whose facts no longer pass never returns.
+A call in the background holds the floor for nobody: `CallController`
+pauses it (a `speak` already queued ends unfinished without
+generating, generation stops through `stop()`, and an open mic closes)
+and resumes the mic the machine still wanted when the app returns —
+the interrupted line is not returned to. When the plan says `local`, `MiraSpeaker`
 hands each sentence to `LocalVoicePort.speak` and plays the returned
 `SpeechPart`s through the same player and lip path as a server line; a
 failed line finishes in captions, never the server (two engines are
@@ -115,6 +128,20 @@ is a no-op — and every value is checked (`bad_tune` on a NaN, a
 negative span or an out-of-range number), never panicking in the
 sample math. `tool/install_june.dart` puts the asset set on a device —
 see [Build and toolchain](Build-and-Toolchain.md).
+
+`local_voice_ok` also requires `cpu_dotprod_fp16`: the engine's
+quantized kernels are compiled for arm64 dotprod/FP16 (the x86-64-v2
+baseline on x86), so a device without them is refused before the model
+loads — the app reports the fact (Android reads `/proc/cpuinfo`: all
+cores need `asimddp`+`asimdhp`; x86 needs the v2 flag set) and the core
+decides. The session is primed with a ~800-token KV budget, so a
+sentence past roughly 800 tokens of prompt fails typed `model` rather
+than speaking — the line then finishes in captions by the plan's own
+rule (found while testing cancel; widening the budget is founder
+work). Cancel is bounded by one stream chunk: measured in WSL on this
+host, a cancelled `speak` returned `cancelled` 2,570 ms after `cancel`,
+against a 2,140 ms chunk (a chunk is several 80 ms frames; the epoch
+check sits between them).
 
 Measured on an x86_64 emulator (`google_apis_ps16k`): model resident
 ≈ 1 GB native heap, warm-up speed ≈ 0.03–0.06 audio-seconds per

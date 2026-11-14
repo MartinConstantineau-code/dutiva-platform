@@ -58,6 +58,14 @@ class SpeechDevice {
   /// the engine accepts her files (a fake in tests).
   Future<LoadedLocal?> june() => JuneVoice.tryLoad();
 
+  /// The device's own facts for the core's local-voice check, re-read on
+  /// demand (ADR-0004 — reported, not decided).
+  Future<DeviceFacts?> deviceFacts() => DeviceSpeech.instance.deviceFacts();
+
+  /// The OS asking for memory back (Android's `onTrimMemory`; an empty
+  /// stream where the platform does not report it).
+  Stream<void> get memoryPressure => DeviceSpeech.instance.onMemoryPressure;
+
   /// Keeps the screen on (during a call only).
   Future<void> keepAwake(bool on) async {
     try {
@@ -76,7 +84,14 @@ typedef _Routes = ({String? listen, SpeakPlan plan, bool serverEar, bool player}
 /// What the app can use to listen and speak, per language, and what is
 /// being read aloud.
 class Speech extends ChangeNotifier {
-  Speech(this._core, {required this.preview});
+  Speech(this._core, {required this.preview}) {
+    // The OS asking for memory back drops the engine (~1 GB loaded):
+    // she is freed, the stored plans re-asked without her, and the
+    // background load brings her back where the device still allows it.
+    _pressure = speechDevice.memoryPressure.listen((_) => releaseLocal());
+  }
+
+  late final StreamSubscription<void> _pressure;
 
   final CorePort _core;
 
@@ -114,17 +129,25 @@ class Speech extends ChangeNotifier {
   void _juneReady() {
     final june = _juneNow;
     if (june == null) return;
+    _setLocal('june-pocket@1', june.$2);
+  }
+
+  /// June's voice and facts in every stored plan: her arrival puts her
+  /// in, her release takes her out, and a facts re-read refreshes them —
+  /// all between calls (a running call keeps the speaker its plan gave
+  /// it). Re-asks only where the stored facts actually differ.
+  void _setLocal(String voice, LocalFacts? facts) {
     var changed = false;
     for (final lang in _inputs.keys.toList()) {
       final base = _inputs[lang]!;
-      if (base.localVoice.isNotEmpty) continue;
+      if (base.localVoice == voice && _sameFacts(base.localFacts, facts)) continue;
       _inputs[lang] = SpeakFacts(
         lang: base.lang,
         packVoice: base.packVoice,
         serverVoice: base.serverVoice,
         platformVoice: base.platformVoice,
-        localVoice: 'june-pocket@1',
-        localFacts: june.$2,
+        localVoice: voice,
+        localFacts: facts,
       );
       final r = _known[lang];
       if (r != null) {
@@ -140,6 +163,44 @@ class Speech extends ChangeNotifier {
     if (changed) notifyListeners();
   }
 
+  static bool _sameFacts(LocalFacts? a, LocalFacts? b) =>
+      a == null && b == null ||
+      a != null &&
+          b != null &&
+          a.freeMemMb == b.freeMemMb &&
+          a.abi64 == b.abi64 &&
+          a.powerSaver == b.powerSaver &&
+          a.thermal == b.thermal &&
+          a.cpuDotprodFp16 == b.cpuDotprodFp16 &&
+          a.warmupSpeed == b.warmupSpeed;
+
+  /// The OS asked for memory back: June's engine (about a gigabyte
+  /// loaded) is dropped, and the stored plans lose her — a call already
+  /// running on her keeps its speaker until it ends. The background
+  /// load brings her back, the way the startup load works; a device
+  /// that stopped qualifying never returns.
+  void releaseLocal() {
+    if (_juneNow == null && _june == null) return;
+    _juneNow = null;
+    _june = null;
+    _setLocal('', null);
+    unawaited(_loadJune());
+  }
+
+  /// The device's facts can change after her load measured them — power
+  /// saver turned on, the phone warm, memory tight. Re-read between
+  /// calls (never inside one: a call keeps the speaker its plan gave
+  /// it); the warm-up speed keeps its loaded value — only the device's
+  /// answers are re-read.
+  Future<void> refreshLocalFacts() async {
+    final june = _juneNow;
+    if (june == null) return;
+    final device = await speechDevice.deviceFacts();
+    if (device == null || !identical(_juneNow, june)) return;
+    _juneNow = (june.$1, localFactsOf(device, june.$2.warmupSpeed));
+    _setLocal('june-pocket@1', _juneNow!.$2);
+  }
+
   /// Finds again where speech goes (the member changed their consent).
   void refresh() {
     _asked.clear();
@@ -150,8 +211,11 @@ class Speech extends ChangeNotifier {
 
   /// Asks again for any language that found no voice or no ear: the
   /// device's speech engine can be slow to start the first time, and a
-  /// miss then must not last until the app restarts. Called on resume.
+  /// miss then must not last until the app restarts. Called on resume —
+  /// when the device's facts may also have changed while the app was
+  /// away.
   void retryMissing() {
+    unawaited(refreshLocalFacts());
     final missing = [
       for (final MapEntry(:key, :value) in _known.entries)
         if (!_sounds(value.plan) || value.listen == null) key,
@@ -323,6 +387,12 @@ class Speech extends ChangeNotifier {
     reading = null;
     notifyListeners();
     await _voice?.stop();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_pressure.cancel());
+    super.dispose();
   }
 }
 
@@ -507,8 +577,37 @@ class CallController extends ChangeNotifier {
 
   bool _disposed = false;
 
+  /// The app has the floor: while [_paused], no mic opens and no
+  /// sentence generates. The ear session the machine asked for is kept,
+  /// so [resume] can re-open it.
+  bool _paused = false;
+  int? _earSession;
+
+  /// The app went to the background (or lost its audio floor to a call):
+  /// generation stops and the mic closes — nothing plays and nothing
+  /// listens while the floor is gone. The call itself stays: a line
+  /// mid-way ends unfinished, the way `stop()` ends it, and the machine
+  /// moves on its own rule.
+  void pause() {
+    if (_disposed || ended || _paused) return;
+    _paused = true;
+    if (_earSession != null) unawaited(ear.cancel());
+    speaker.stop();
+  }
+
+  /// Back in front: the mic the machine wanted open re-opens with its
+  /// session. A sentence skipped or cut while paused is not returned
+  /// to — it already ended unfinished.
+  void resume() {
+    if (!_paused || _disposed || ended) return;
+    _paused = false;
+    final session = _earSession;
+    if (session != null) _openEar(session);
+  }
+
   @override
   void dispose() {
+    if (_disposed) return;
     end();
     _disposed = true;
     speaker.dispose();
@@ -530,21 +629,14 @@ class CallController extends ChangeNotifier {
     switch (a.action) {
       case 'open_mic':
         final session = a.id;
-        micReady = false;
-        unawaited(
-          ear.open(
-            lang,
-            (e) => _run(switch (e) {
-              EarReady() => _ready(),
-              Heard(:final text, :final isFinal) => _heard(session, text, isFinal),
-              EarEnded() => machine.earEnded(session),
-              EarFailed(:final failure) => machine.earFailed(session, failure),
-            }),
-          ),
-        );
+        _earSession = session;
+        if (_paused) return;
+        _openEar(session);
       case 'stop_mic':
+        _earSession = null;
         unawaited(ear.stop());
       case 'cancel_mic':
+        _earSession = null;
         unawaited(ear.cancel());
       case 'arm_silence':
         _arm(a.ms, () => machine.silence(a.id));
@@ -566,6 +658,13 @@ class CallController extends ChangeNotifier {
         unawaited(mira.stop());
       case 'speak':
         final turn = a.id;
+        if (_paused) {
+          // The app has no floor: the line ends unfinished without ever
+          // starting — the same end `stop()` gives one — and the machine
+          // moves on its own rule.
+          _run(machine.speechEnded(turn, finished: false));
+          return;
+        }
         speaker.say(
           a.text,
           // A sentence of a safety reply (the server's mark, the core's
@@ -579,6 +678,30 @@ class CallController extends ChangeNotifier {
       case 'keep_awake':
         unawaited(speechDevice.keepAwake(a.on_));
     }
+  }
+
+  /// Opens the ear for [session] — the machine's open-mic action, and
+  /// again on [resume] for a session it still wants.
+  void _openEar(int session) {
+    micReady = false;
+    unawaited(
+      ear.open(
+        lang,
+        (e) => _run(switch (e) {
+          EarReady() => _ready(),
+          Heard(:final text, :final isFinal) => _heard(session, text, isFinal),
+          EarEnded() => _earGone(session),
+          EarFailed(:final failure) => _earGone(session, failure),
+        }),
+      ),
+    );
+  }
+
+  /// The ear closed for [session], cleanly or failing: the machine
+  /// hears it, and the session is gone either way.
+  List<CallAction> _earGone(int session, [String? failure]) {
+    if (_earSession == session) _earSession = null;
+    return failure == null ? machine.earEnded(session) : machine.earFailed(session, failure);
   }
 
   void _arm(int ms, List<CallAction> Function() fire) {

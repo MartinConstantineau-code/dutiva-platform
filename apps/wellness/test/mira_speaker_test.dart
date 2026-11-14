@@ -6,8 +6,9 @@ import 'dart:async';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
-import 'package:dutiva_voice/dutiva_voice.dart' show Voice;
+import 'package:dutiva_voice/dutiva_voice.dart' show DeviceFacts, Voice;
 import 'package:dutiva_wellness/june_voice.dart';
+import 'package:dutiva_wellness/mira.dart';
 import 'package:dutiva_wellness/mira_speaker.dart';
 import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/voice_pack.dart';
@@ -222,6 +223,7 @@ void main() {
       powerSaver: false,
       thermal: 0,
       warmupSpeed: 3,
+      cpuDotprodFp16: true,
     );
 
     MiraSpeaker june({VoicePack? pack, Voice? withVoice}) {
@@ -641,6 +643,7 @@ void main() {
           powerSaver: false,
           thermal: 0,
           warmupSpeed: 3,
+          cpuDotprodFp16: true,
         );
         final local = FakeLocalVoice();
         final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true)
@@ -674,6 +677,269 @@ void main() {
         expect(after.sources.first, SpeakSource.local);
         expect(after.voice, 'june-pocket@1');
         expect(speech.speaker('en').local, same(local));
+      });
+
+      /// A loaded June on a passing device: [june] is the engine's port,
+      /// [facts] what her load measured.
+      Speech juneSpeech(
+        FakeSpeechDevice d,
+        FakeLocalVoice june, {
+        LocalFacts facts = okDevice,
+        Completer<LoadedLocal?>? gate,
+      }) {
+        d
+          ..juneOut = (june, facts)
+          ..juneGate = gate ?? (Completer<LoadedLocal?>()..complete((june, facts)))
+          ..factsOut = const DeviceFacts(
+            freeMemMb: 4000,
+            abi64: true,
+            powerSaver: false,
+            thermal: 0,
+            cpuDotprodFp16: true,
+          );
+        speechDevice = d;
+        addTearDown(() => speechDevice = const SpeechDevice());
+        core
+          ..voice = const VoiceCaps(stt: false, tts: true)
+          ..serverVoices['en'] = 'june@1';
+        final speech = Speech(core, preview: false);
+        addTearDown(speech.dispose);
+        return speech;
+      }
+
+      Future<void> letHerLoad(Speech speech) async {
+        speech.plan('en');
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+      }
+
+      test('memory pressure frees her; the background load brings her back', () async {
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
+        final speech = juneSpeech(d, local);
+        await letHerLoad(speech);
+        expect(speech.plan('en')!.sources.first, SpeakSource.local);
+
+        // The OS asks for memory back, and this time her reload is slow.
+        d.juneGate = Completer<LoadedLocal?>();
+        d.pressMemory();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        // Dropped, the plans already re-asked: no local until she is
+        // back — and the background load is under way.
+        expect(speech.plan('en')!.sources, isNot(contains(SpeakSource.local)));
+
+        d.juneGate!.complete(d.juneOut);
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(speech.plan('en')!.sources.first, SpeakSource.local);
+        expect(speech.speaker('en').local, same(local));
+      });
+
+      test('facts re-read between calls: power saver loses local, then regains it', () async {
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
+        final speech = juneSpeech(d, local);
+        await letHerLoad(speech);
+        expect(speech.plan('en')!.sources.first, SpeakSource.local);
+
+        // The device turns on power saver after her load measured the
+        // facts: the re-read hears it and the stored plan loses local.
+        d.factsOut = const DeviceFacts(
+          freeMemMb: 4000,
+          abi64: true,
+          powerSaver: true,
+          thermal: 0,
+          cpuDotprodFp16: true,
+        );
+        await speech.refreshLocalFacts();
+        expect(d.factsReads, 1);
+        expect(speech.plan('en')!.sources, isNot(contains(SpeakSource.local)));
+
+        d.factsOut = const DeviceFacts(
+          freeMemMb: 4000,
+          abi64: true,
+          powerSaver: false,
+          thermal: 0,
+          cpuDotprodFp16: true,
+        );
+        await speech.refreshLocalFacts();
+        expect(d.factsReads, 2);
+        expect(speech.plan('en')!.sources.first, SpeakSource.local);
+      });
+
+      test('her files failing their check: the plan never picks local again', () async {
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
+        final speech = juneSpeech(d, local);
+        await letHerLoad(speech);
+        expect(speech.plan('en')!.sources.first, SpeakSource.local);
+
+        // Her files fail their check on reload — the app's `tryLoad`
+        // answers null, never which kind: dropped for the next call's
+        // plan, and the reload does not bring her back.
+        d.juneGate = Completer<LoadedLocal?>()..complete(null);
+        d.pressMemory();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        final plan = speech.plan('en')!;
+        expect(plan.sources, isNot(contains(SpeakSource.local)));
+        expect(speech.speaker('en').local, isNull);
+
+        // The next line is never silence without captions: the plan's
+        // next source — the server's June — takes it.
+        final s = speech.speaker('en');
+        final ends = <bool>[];
+        s.say('Walks help you.', onEnd: ends.add);
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(s.sources, [SpeakSource.server]);
+        expect(core.serverSaid, ['Walks help you.']);
+        expect(local.said, isEmpty);
+        s.stop();
+      });
+    });
+
+    group('interruptions: the call under pressure (H3)', () {
+      MiraSpeaker speakerFor(FakeLocalVoice local) {
+        final s = MiraSpeaker(
+          core,
+          lang: 'en',
+          plan: core.voiceSpeakPlan(
+            const SpeakFacts(
+              lang: 'en',
+              packVoice: '',
+              serverVoice: 'june@1',
+              platformVoice: false,
+              localVoice: 'june-pocket@1',
+              localFacts: okDevice,
+            ),
+          ),
+          player: player,
+          local: local,
+          pack: fakePack(lines: const []),
+          clock: clock,
+        );
+        // The call disposes its speaker.
+        return s;
+      }
+
+      CallController call(FakeCall machine, FakeEar ear, MiraSpeaker speaker) {
+        final c = CallController(
+          machine: machine,
+          mira: MiraConversation(core, preview: false),
+          ear: ear,
+          speaker: speaker,
+          lang: 'en',
+        );
+        addTearDown(c.dispose);
+        return c;
+      }
+
+      test(
+        'backgrounded mid-sentence: she stops unfinished, the mic stays shut until return',
+        () async {
+          final local = FakeLocalVoice()..hold = true;
+          final s = speakerFor(local);
+          final machine = FakeCall();
+          final ear = FakeEar();
+          final c = call(machine, ear, s);
+
+          c.start(greeting: 'Hi.');
+          await _turn();
+          expect(local.asked, [0]);
+
+          c.pause();
+          // The generation's epoch ends it; the queued speak resolves into
+          // a stopped turn, so the machine hears finished:false and asks
+          // to listen — held for the return.
+          local.finishSpeaks();
+          await _turn();
+          await _turn();
+          expect(local.cancels, greaterThan(0));
+          expect(ear.opened, 0);
+          expect(machine.mic, isNotNull);
+          expect(c.ended, isFalse);
+
+          c.resume();
+          await _turn();
+          expect(ear.opened, 1);
+          expect(ear.listening, isTrue);
+        },
+      );
+
+      test('backgrounded with the mic open: it closes, and re-opens on return', () async {
+        final s = speakerFor(FakeLocalVoice());
+        final machine = FakeCall();
+        final ear = FakeEar();
+        final c = call(machine, ear, s);
+
+        c.start();
+        await _turn();
+        expect(ear.listening, isTrue);
+
+        c.pause();
+        await _turn();
+        expect(ear.cancelled, 1);
+        expect(ear.listening, isFalse);
+
+        c.resume();
+        await _turn();
+        expect(ear.opened, 2);
+        expect(ear.listening, isTrue);
+        // And she still hears: a phrase flows as if uninterrupted.
+        ear.say('I slept badly');
+        await _turn();
+        await _turn();
+        expect(machine.heardText.isNotEmpty || machine.turn != null, isTrue);
+      });
+
+      test('a speak asked while backgrounded never generates; it ends unfinished', () async {
+        final local = FakeLocalVoice();
+        final s = speakerFor(local);
+        final machine = FakeCall();
+        final ear = FakeEar();
+        final c = call(machine, ear, s);
+
+        // The app is hidden before the call starts: her greeting's speak
+        // is suppressed — nothing generates, the turn ends unfinished
+        // (the machine's own no-voice rule), and it asks to listen,
+        // which waits for the return.
+        c.pause();
+        c.start(greeting: 'Hi.');
+        await _turn();
+        await _turn();
+        expect(local.asked, isEmpty);
+        expect(local.said, isEmpty);
+        expect(machine.state, 'listening');
+        expect(ear.opened, 0);
+
+        c.resume();
+        await _turn();
+        expect(ear.listening, isTrue);
+      });
+
+      test('the screen closing mid-sentence ends it unfinished and never hangs', () async {
+        final local = FakeLocalVoice()..hold = true;
+        final s = speakerFor(local);
+        final machine = FakeCall();
+        final c = call(machine, FakeEar(), s);
+
+        c.start(greeting: 'Hi.');
+        await _turn();
+        expect(local.asked, [0]);
+
+        c.dispose();
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        expect(local.cancels, greaterThan(0));
+        expect(machine.state, 'ended');
       });
     });
 

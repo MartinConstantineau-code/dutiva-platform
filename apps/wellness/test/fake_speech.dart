@@ -171,6 +171,26 @@ class FakeSpeechDevice extends SpeechDevice {
   /// Gates `june()` until completed — a slow model load.
   Completer<LoadedLocal?>? juneGate;
 
+  /// The facts the device answers [deviceFacts] with (null: no answer).
+  DeviceFacts? factsOut;
+
+  /// How often the app re-read the device's facts.
+  int factsReads = 0;
+
+  final _pressure = StreamController<void>.broadcast();
+
+  /// The OS asks for memory back, as Android's `onTrimMemory` reports it.
+  void pressMemory() => _pressure.add(null);
+
+  @override
+  Stream<void> get memoryPressure => _pressure.stream;
+
+  @override
+  Future<DeviceFacts?> deviceFacts() async {
+    factsReads++;
+    return factsOut;
+  }
+
   @override
   Future<LoadedLocal?> june() => juneGate?.future ?? Future.value(juneOut);
 

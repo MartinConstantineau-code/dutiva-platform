@@ -2335,6 +2335,43 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
     });
+
+    testWidgets('leaving mid-call silences her and closes the mic; returning picks the call up', (
+      tester,
+    ) async {
+      final d = device();
+      final core = FakeCore();
+      await pumpApp(tester, core: core, size: phone);
+      await openMira(tester);
+      await tester.tap(find.byKey(const ValueKey('call-start')));
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isTrue);
+
+      // The app leaves for the background: her voice stops (nothing was
+      // playing here — the speaker stops), the mic closes, and the call
+      // itself stays on the strip.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isFalse);
+      expect(d.mic.cancelled, 1);
+      expect(find.byKey(const ValueKey('call-strip')), findsOneWidget);
+
+      // Back in front the mic the machine wanted re-opens, and the call
+      // hears again.
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(d.mic.listening, isTrue);
+      d.mic.say('I slept badly');
+      await tester.pumpAndSettle();
+      expect(d.voiceOut.said, isNotEmpty);
+
+      await tester.tap(find.byKey(const ValueKey('call-end')));
+      await tester.pumpAndSettle();
+    });
   });
 
   group('June’s voice: the speaking plan and exact speech (C2, ADR-0004)', () {
@@ -2437,6 +2474,7 @@ void main() {
       powerSaver: false,
       thermal: 0,
       warmupSpeed: 3,
+      cpuDotprodFp16: true,
     );
 
     for (final (size, language, theme) in [
