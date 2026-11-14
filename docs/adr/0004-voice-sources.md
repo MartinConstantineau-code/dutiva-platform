@@ -186,13 +186,13 @@ and could reach June on the server. The contract is now:
   each sentence: the recording if the sentence is in an approved pack,
   else the platform voice, else captions; never `server` or `local`.
   The app builds no plan of its own.
-- **Server work, required before June.** `mira-chat` sends no such
-  mark today (it knows a crisis turn before the model answers, and its
-  guard's replacements and appended crisis routes, but records them only
-  in the stored message's `meta`). Adding the mark to every `delta` of a
-  crisis turn, to the appended route, and to a safety `replace` is
-  required work in the Wellness repo, to ship before or with
-  `portal-voice`'s speak action ([Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)).
+- **Server work, required before June.** When this amendment was
+  written, `mira-chat` sent no such mark. It has since been built
+  (Wellness repo, `04c36a5`, 2026-11-13). The mark is on every `delta`
+  of a crisis turn, on the appended crisis route, and on a safety
+  `replace` ([Mira's voice](../wiki/Voice.md#safety-replies-the-servers-mark)).
+  It must be deployed before, or with, any release that speaks in
+  June's voice, on the device or from `portal-voice`.
 
 Also from that review: the recorded pack's voice is reported only when
 the core's recipe check passes (`pack_voice`: an approved recipe for

@@ -123,8 +123,9 @@ browser tests move there as TypeScript (permission given 2026-11-12).
   the safety mark through the core, parts placed on their own
   sentences, the player's drain and heard time, a failed line's note,
   the pack's recipe check. Still to do: the listening test first; then
-  her recorded lines (bundled) with an approved recipe, `mira-chat`'s
-  safety mark (required before June: [Mira's
+  her recorded lines (bundled) with an approved recipe, deploying
+  `mira-chat`'s safety mark (built in the Wellness repo, `04c36a5`;
+  required before June: [Mira's
   voice](../wiki/Voice.md#safety-replies-the-servers-mark)), and the
   streaming `portal-voice` (Wellness repo and the host). Ends with the brief's
   targets measured on a phone: first sound within 1.5 s of the member
@@ -401,9 +402,10 @@ If it is accepted, it replaces the order below.
    words, Mira's reply needs an expression (neutral, smile, joy, empathy,
    thinking, calm, listening), and her fixed safety replies need a line
    id so the app plays its recording. That is a change to the Wellness
-   repo's Mira function. Its first part is required before June: the
-   `"safety": true` mark on a safety reply's `delta` and `replace`
-   events, which the core already reads. Until it lands, the app takes her expression
+   repo's Mira function. Its first part, required before June, is
+   built (`04c36a5`, 2026-11-13): the `"safety": true` mark on a safety
+   reply's `delta` and `replace` events, which the core already reads.
+   The expression and the line id are not. Until they land, the app takes her expression
    from the call's phase (listening, thinking, speaking calmly). I need:
    yes to asking for that change.
 5. **Where exactly on Mira's tab.** C1 puts a small figure at the top of
