@@ -21,7 +21,7 @@ String _ndkVersion(String sdkPath) {
   return versions.last;
 }
 
-Map<String, String> envFor(
+Future<Map<String, String>> envFor(
   Target target,
   String tempDir, {
   required bool localVoice,
@@ -42,8 +42,7 @@ String rustFlags(Map<String, String> env, String rust) =>
     env['CARGO_TARGET_${rust.replaceAll('-', '_').toUpperCase()}_RUSTFLAGS']!;
 
 void main() {
-  final arm64 =
-      Target.all.firstWhere((t) => t.rust == 'aarch64-linux-android');
+  final arm64 = Target.all.firstWhere((t) => t.rust == 'aarch64-linux-android');
   final x64 = Target.all.firstWhere((t) => t.rust == 'x86_64-linux-android');
   final armv7 =
       Target.all.firstWhere((t) => t.rust == 'armv7-linux-androideabi');
@@ -53,10 +52,8 @@ void main() {
     if (_sdkPath() == null) {
       fail('ANDROID_SDK_ROOT must point at an SDK with an NDK installed');
     }
-    tempDir = Directory.systemTemp
-        .createTempSync('cargokit_env_test')
-        .absolute
-        .path;
+    tempDir =
+        Directory.systemTemp.createTempSync('cargokit_env_test').absolute.path;
   });
 
   test('release without local-voice (Wear, Invest) pins no CPU features',
@@ -98,8 +95,7 @@ void main() {
     for (final target in [arm64, x64]) {
       for (final localVoice in [true, false]) {
         final flags = rustFlags(
-          await envFor(target, tempDir,
-              localVoice: localVoice, debug: false),
+          await envFor(target, tempDir, localVoice: localVoice, debug: false),
           target.rust,
         );
         expect(flags, contains('max-page-size=16384'));

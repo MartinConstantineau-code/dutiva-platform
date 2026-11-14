@@ -26,10 +26,8 @@ Future<void> main() async {
       .toList()
     ..sort();
   final latestNdk = ndkVersion.last;
-  final tempDir = Directory.systemTemp
-      .createTempSync('cargokit_env_dry_run')
-      .absolute
-      .path;
+  final tempDir =
+      Directory.systemTemp.createTempSync('cargokit_env_dry_run').absolute.path;
   for (final rust in [
     'armv7-linux-androideabi',
     'aarch64-linux-android',
