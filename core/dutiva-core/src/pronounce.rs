@@ -207,6 +207,18 @@ fn folded(s: &str) -> Vec<u16> {
 /// (ADR-0003): the text exists for the call alone.
 #[must_use]
 pub fn respell_text(text: &str, lang: &str) -> String {
+    respell_full(text, lang)
+        .chars()
+        .take(MAX_SPEAK_CHARS)
+        .collect()
+}
+
+/// `text` with every respelling for `lang` applied, unbounded: what
+/// [`respell_text`] bounds. A caller that must never speak a truncated
+/// line (the on-device engine refuses instead — see its `refuse`)
+/// measures here.
+#[must_use]
+pub fn respell_full(text: &str, lang: &str) -> String {
     let hay: Vec<u16> = text.encode_utf16().collect();
     let hay_folded = folded(text);
     let mut found: Vec<(usize, usize, Vec<u16>)> = Vec::new();
@@ -243,9 +255,6 @@ pub fn respell_text(text: &str, lang: &str) -> String {
         out.splice(*d..d + dl, to.iter().copied()).for_each(drop);
     }
     String::from_utf16_lossy(&out)
-        .chars()
-        .take(MAX_SPEAK_CHARS)
-        .collect()
 }
 
 /// What is wrong with the data, in words; empty when sound. A written form

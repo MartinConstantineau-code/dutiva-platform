@@ -5,7 +5,9 @@
 //! the merge request), the envelope and the onset measured from the
 //! PCM itself, and the engine's voice named.
 
-use dutiva_core::lipsync::{Envelope, Track, estimate_track};
+use dutiva_core::lipsync::{
+    Envelope, Rep, Track, estimate_track, say_as, spoken_form,
+};
 
 use crate::ending::envelope;
 
@@ -27,28 +29,103 @@ fn onset_ms(pcm: &[f32], sample_rate: u32) -> f64 {
     ms
 }
 
-/// The track for one spoken sentence: `estimate_track`'s words and
-/// phones stretched so the last ends where the audio does, `est: true`
-/// (the estimate scaled, not heard), the voice named, the envelope and
-/// onset measured. `caption` stays written — the engine heard
-/// [`crate::text::engine_text`], the member reads this.
+/// A caption position as a spoken-text position: every replacement
+/// before it shifts it by `sl - dl`; inside one it lands proportionally
+/// into the replacement's spoken span (reps map back with
+/// [`dutiva_core::lipsync::to_caption`]; this is the same map, forward).
+#[allow(clippy::cast_precision_loss)] // a caption's worth of positions
+fn caption_to_spoken(pos: u32, reps: &[Rep]) -> f64 {
+    let mut shift = 0.0_f64;
+    let p = pos as f64;
+    for r in reps {
+        let d = r.d as f64;
+        if p < d {
+            break;
+        }
+        let dl = r.dl as f64;
+        if p <= d + dl {
+            return d + shift + (p - d) / dl.max(1.0) * r.sl as f64;
+        }
+        shift += r.sl as f64 - dl;
+    }
+    p + shift
+}
+
+/// The track for one spoken sentence: words spread over the audio that
+/// sounds (the trailing `pad_ms` is the part's ending, not speech —
+/// the lips close when the sound ends), each written word given the
+/// span its spoken form took — estimated on the said text, mapped back
+/// through the say-as replacements the way the platform path's reps do,
+/// so "24/7" is as long as "twenty-four seven", not five characters.
+/// `est: true` (the estimate scaled, not heard); the voice named; the
+/// envelope and onset measured. `caption` stays written — the engine
+/// heard [`crate::text::engine_text`], the member reads this.
 #[must_use]
-pub fn build_track(caption: &str, pcm: &[f32], sample_rate: u32, voice: &str) -> Track {
+pub fn build_track(
+    caption: &str,
+    lang: &str,
+    pcm: &[f32],
+    sample_rate: u32,
+    pad_ms: f64,
+    voice: &str,
+) -> Track {
     #[allow(clippy::cast_precision_loss)] // a sentence's worth of samples
     let dur_ms = pcm.len() as f64 * 1000.0 / f64::from(sample_rate.max(1));
+    let sound_ms = (dur_ms - pad_ms).max(0.0);
     let mut track = estimate_track(caption);
-    let k = if track.dur_ms > 0.0 {
-        dur_ms / track.dur_ms
+    let form = spoken_form(caption, say_as(lang));
+    let spoken = estimate_track(&form.text);
+    // The scale lands the last spoken word's end on the last sound: the
+    // estimate's trailing punctuation pause is not part of the audio.
+    let spoken_end = spoken
+        .words
+        .last()
+        .map(|w| w.t1_ms)
+        .unwrap_or(spoken.dur_ms);
+    let k = if spoken_end > 0.0 {
+        sound_ms / spoken_end
+    } else {
+        1.0
+    };
+    // The spoken words, on the audio clock: index i covers spoken
+    // position s when c0 <= s < the next word's c0 (or the end).
+    let word_at = |s: f64| -> Option<usize> {
+        let mut at = None;
+        for (i, w) in spoken.words.iter().enumerate() {
+            if f64::from(w.c0) <= s {
+                at = Some(i);
+            } else {
+                break;
+            }
+        }
+        at
+    };
+    let caption_end = track
+        .words
+        .last()
+        .map(|w| w.t1_ms)
+        .unwrap_or(track.dur_ms);
+    let k_caption = if caption_end > 0.0 {
+        sound_ms / caption_end
     } else {
         1.0
     };
     for w in &mut track.words {
-        w.t0_ms *= k;
-        w.t1_ms *= k;
+        let s0 = caption_to_spoken(w.c0, &form.reps);
+        let s1 = caption_to_spoken(w.c1, &form.reps);
+        if let (Some(i0), Some(i1)) = (word_at(s0), word_at((s1 - 0.001).max(s0))) {
+            w.t0_ms = spoken.words[i0].t0_ms * k;
+            w.t1_ms = spoken.words[i1].t1_ms * k;
+        } else {
+            // Nothing spoken mapped here — keep the estimate's timing,
+            // scaled to the same sound end.
+            w.t0_ms *= k_caption;
+            w.t1_ms *= k_caption;
+        }
     }
     for p in &mut track.phones {
-        p.t0_ms *= k;
-        p.t1_ms *= k;
+        p.t0_ms *= k_caption;
+        p.t1_ms *= k_caption;
     }
     track.dur_ms = dur_ms;
     track.env = Some(Envelope {
@@ -75,7 +152,14 @@ mod tests {
                 s
             })
             .collect();
-        let t = build_track("Call nine eight eight.", &pcm, 24_000, "june-pocket@1");
+        let t = build_track(
+        "Call nine eight eight.",
+        "en",
+        &pcm,
+        24_000,
+        crate::ending::PAD_MS,
+        "june-pocket@1",
+    );
         assert_eq!(t.text, "Call nine eight eight.");
         assert!(t.estimated);
         assert_eq!(t.voice.as_deref(), Some("june-pocket@1"));
@@ -85,5 +169,46 @@ mod tests {
         assert!(t.words.iter().all(|w| w.t1_ms <= t.dur_ms + 0.001));
         // The envelope heard the second of tone.
         assert_eq!(t.env.as_ref().map(|e| e.levels.len()), Some(100));
+    }
+
+    #[test]
+    fn words_close_when_the_sound_ends_and_weigh_the_spoken_form() {
+        // One second of audio: 800 ms of sound + the 200 ms pad. "24/7"
+        // is written five characters but said "twenty-four seven" — the
+        // lips must give it its spoken length and close at 800 ms, not
+        // run through the silence.
+        let pcm: Vec<f32> = (0..24_000_usize)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+                let s = 0.4 * (i as f32 * 0.2).sin();
+                s
+            })
+            .collect();
+        let t = build_track(
+            "Open 24/7.",
+            "en",
+            &pcm,
+            24_000,
+            crate::ending::PAD_MS,
+            "june-pocket@1",
+        );
+        assert_eq!(track_problems(&t), Vec::<String>::new());
+        let last = t.words.last().expect("words");
+        assert!(
+            (last.t1_ms - 800.0).abs() < 60.0,
+            "the last word closes at the sound, not the pad: {} ms",
+            last.t1_ms
+        );
+        // Spoken weight: the five-character "24"/"7" pair took
+        // "twenty-four seven" — most of the line, not a sliver.
+        let open = &t.words[0];
+        let twenty_four_seven = t.words[1].t1_ms - t.words[1].t0_ms
+            + t.words[2].t1_ms
+            - t.words[2].t0_ms;
+        let open_dur = open.t1_ms - open.t0_ms;
+        assert!(
+            twenty_four_seven > open_dur * 1.5,
+            "spoken form not weighed: {twenty_four_seven} vs {open_dur}"
+        );
     }
 }

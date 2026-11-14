@@ -89,16 +89,18 @@ pub struct SpeakOutcome {
     /// this — audio seconds per generation second is `part.audio_ms()
     /// / gen_ms / 1000`).
     pub gen_ms: f64,
+    /// The silent pad the ending appended, in ms — not speech.
+    pub pad_ms: f64,
 }
 
 impl SpeakOutcome {
     /// Audio seconds per generation second — the device check's speed.
-    /// Counted on the audio that sounds: the silent [`crate::ending::PAD_MS`]
-    /// tail is the part's ending, not speech the engine produced, so a
-    /// slow device cannot pad its way past the check.
+    /// Counted on the audio that sounds: the silent pad tail is the
+    /// part's ending, not speech the engine produced, so a slow device
+    /// cannot pad its way past the check.
     #[must_use]
     pub fn speed(&self) -> f64 {
-        (self.part.audio_ms() - crate::ending::PAD_MS).max(0.0) / self.gen_ms.max(1.0)
+        (self.part.audio_ms() - self.pad_ms).max(0.0) / self.gen_ms.max(1.0)
     }
 }
 
@@ -122,6 +124,14 @@ pub trait Engine {
 
     /// The engine is busy on a line (`Busy` if asked again).
     fn busy(&self) -> bool;
+
+    /// End the running line: the next generated chunk returns
+    /// [`SpeechError::Cancelled`]. No-op when nothing runs.
+    fn cancel(&self);
+
+    /// Tune the ending (the debug surface: change the numbers without
+    /// rebuilding; the defaults stay [`crate::ending::ENDING`]).
+    fn tune(&mut self, ending: crate::ending::Ending);
 }
 
 /// The checks every `speak` answers before the model runs: the safety
@@ -131,14 +141,16 @@ pub trait Engine {
 /// # Errors
 /// [`SpeechError`], per its kinds.
 pub fn refuse(sentence: &str, lang: &str, safety: bool) -> Result<(), SpeechError> {
-    use dutiva_core::lipsync::spoken_text;
     if safety {
         return Err(SpeechError::SafetyMarked);
     }
     if !matches!(lang, "en") {
         return Err(SpeechError::UnsupportedLang(lang.to_owned()));
     }
-    let said = spoken_text(sentence);
+    // The same text generation reads — say-as plus respellings —
+    // measured unbounded: a respelling that lengthens the sentence past
+    // the cap is refused, never cut silently at 2,000 characters.
+    let said = crate::engine_text_full(sentence, lang);
     if said.trim().is_empty() {
         return Err(SpeechError::NothingToSay);
     }
@@ -167,6 +179,12 @@ mod tests {
         assert_eq!(refuse("   ", "en", false), Err(SpeechError::NothingToSay));
         assert_eq!(
             refuse(&"x".repeat(2_001), "en", false),
+            Err(SpeechError::TooLong)
+        );
+        // A respelling that lengthens past the cap is refused, not cut:
+        // 400×"Mira " is 2,000 written but 2,400 as said ("Meera").
+        assert_eq!(
+            refuse(&"Mira ".repeat(400), "en", false),
             Err(SpeechError::TooLong)
         );
         assert_eq!(refuse("Hello.", "en", false), Ok(()));

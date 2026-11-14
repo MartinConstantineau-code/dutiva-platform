@@ -24,6 +24,28 @@ pub const FADE_MS: f64 = 24.0;
 /// player already plays a line's tail in full before the mic opens.
 pub const PAD_MS: f64 = 200.0;
 
+/// The ending's four numbers as one value the debug surface can change
+/// without rebuilding (the constants above stay the approved defaults).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Ending {
+    /// See [`FRAMES_AFTER_EOS`].
+    pub frames_after_eos: u32,
+    /// See [`SOUND_LEVEL`].
+    pub sound_level: u8,
+    /// See [`FADE_MS`].
+    pub fade_ms: f64,
+    /// See [`PAD_MS`].
+    pub pad_ms: f64,
+}
+
+/// The approved ending (the constants above).
+pub const ENDING: Ending = Ending {
+    frames_after_eos: FRAMES_AFTER_EOS,
+    sound_level: SOUND_LEVEL,
+    fade_ms: FADE_MS,
+    pad_ms: PAD_MS,
+};
+
 #[allow(clippy::cast_precision_loss)] // a sentence's worth of samples
 fn f64_of(n: usize) -> f64 {
     n as f64
@@ -57,7 +79,13 @@ pub fn envelope(pcm: &[f32], sample_rate: u32, hop_ms: f64) -> Vec<u8> {
 /// keeps the audio rather than cutting it to nothing.
 #[must_use]
 pub fn last_sound_ms(levels: &[u8], hop_ms: f64) -> Option<f64> {
-    let i = levels.iter().rposition(|&l| l >= SOUND_LEVEL)?;
+    last_sound_at(levels, hop_ms, SOUND_LEVEL)
+}
+
+/// [`last_sound_ms`] at a tunable level (the debug surface's).
+#[must_use]
+pub fn last_sound_at(levels: &[u8], hop_ms: f64, sound_level: u8) -> Option<f64> {
+    let i = levels.iter().rposition(|&l| l >= sound_level)?;
     Some((f64_of(i) + 1.0) * hop_ms)
 }
 
@@ -67,19 +95,29 @@ pub fn last_sound_ms(levels: &[u8], hop_ms: f64) -> Option<f64> {
 /// and a stray tail never follows it.
 #[must_use]
 pub fn finish_ending(pcm: &[f32], sample_rate: u32) -> Vec<f32> {
+    finish_ending_with(pcm, sample_rate, &ENDING)
+}
+
+/// [`finish_ending`] at tunable numbers (the debug surface's).
+#[must_use]
+pub fn finish_ending_with(pcm: &[f32], sample_rate: u32, ending: &Ending) -> Vec<f32> {
     const HOP_MS: f64 = 10.0;
     let levels = envelope(pcm, sample_rate, HOP_MS);
-    let Some(end_ms) = last_sound_ms(&levels, HOP_MS) else {
-        return vec![0.0; samples(PAD_MS, sample_rate)];
+    let Some(end_ms) = last_sound_at(&levels, HOP_MS, ending.sound_level) else {
+        return vec![0.0; samples(ending.pad_ms, sample_rate)];
     };
-    let mut out = pcm[..samples(end_ms, sample_rate).min(pcm.len())].to_vec();
-    let fade = samples(FADE_MS, sample_rate);
+    // Cut at end + FADE_MS and fade over that tail: the last real sound
+    // keeps every sample, and the fade lands on the tail after it — the
+    // consonant is never softened.
+    let cut = samples(end_ms + ending.fade_ms, sample_rate).min(pcm.len());
+    let mut out = pcm[..cut].to_vec();
+    let fade = samples(ending.fade_ms, sample_rate).min(out.len());
     let start = out.len().saturating_sub(fade);
     #[allow(clippy::cast_precision_loss)] // a fade's worth of samples
     for (i, s) in out[start..].iter_mut().enumerate() {
         *s *= 1.0 - (i as f32 + 1.0) / (fade as f32 + 1.0);
     }
-    out.resize(out.len() + samples(PAD_MS, sample_rate), 0.0);
+    out.resize(out.len() + samples(ending.pad_ms, sample_rate), 0.0);
     out
 }
 
@@ -121,8 +159,15 @@ mod tests {
         let mut pcm = tone(500.0, 0.6);
         pcm.extend(tone(400.0, 0.0005));
         let out = finish_ending(&pcm, 24_000);
-        let tail = &out[out.len() - samples(PAD_MS, 24_000) - 1..];
-        assert!(tail.iter().all(|&x| x.abs() < 0.05));
+        let pad = samples(PAD_MS, 24_000);
+        // The pad itself is silence…
+        assert!(out[out.len() - pad..].iter().all(|&x| x == 0.0));
+        // …and the samples just before it are faded out, not sounding.
+        let before = &out[out.len() - pad - 24..out.len() - pad];
+        assert!(
+            before.iter().all(|&x| x.abs() < 0.05),
+            "still sounding before the pad"
+        );
     }
 
     #[test]

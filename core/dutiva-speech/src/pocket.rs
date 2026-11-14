@@ -11,6 +11,7 @@
 //! speech instead of the runtime's one or three — the envelope cut in
 //! [`crate::ending`] then decides where sound really stops.
 
+use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
@@ -19,7 +20,7 @@ use dutiva_core::speech::SpeechPart;
 
 use crate::engine::{Engine, SpeakOutcome, SpeechError, refuse};
 use crate::files::CheckedAssets;
-use crate::{JUNE_POCKET, SAMPLE_RATE, engine_text, finish_ending};
+use crate::{JUNE_POCKET, SAMPLE_RATE, engine_text};
 
 /// The noise the flow LM samples: the runtime's own defaults
 /// (temperature `0.3`, seeded — every call would otherwise draw the
@@ -41,9 +42,15 @@ pub struct PocketEngine {
     /// One `speak` at a time — a session refuses a second run anyway;
     /// the flag makes the refusal ours and typed.
     busy: AtomicBool,
+    /// Set between chunks to end a run `Cancelled`. Shared: a caller
+    /// holds a token so it can cancel while the engine is locked inside
+    /// a `speak`.
+    cancelled: Arc<AtomicBool>,
     /// The seed the recipe approved; sentence `index` derives each
     /// call's noise so two sentences never repeat a draw.
     seed: u64,
+    /// The ending's numbers — the approved ones until `tune`.
+    ending: crate::ending::Ending,
 }
 
 impl PocketEngine {
@@ -71,8 +78,17 @@ impl PocketEngine {
         Ok(Self {
             session,
             busy: AtomicBool::new(false),
+            cancelled: Arc::new(AtomicBool::new(false)),
             seed,
+            ending: crate::ending::ENDING,
         })
+    }
+
+    /// A handle [`Engine::cancel`] toggles — clonable so a binding can
+    /// cancel while `speak` holds the engine's lock.
+    #[must_use]
+    pub fn cancel_token(&self) -> Arc<AtomicBool> {
+        self.cancelled.clone()
     }
 
     /// The synthesis `speak` runs once the gate has passed. The model
@@ -89,16 +105,26 @@ impl PocketEngine {
         );
         let stream = self
             .session
-            .stream_tokens(tokens, crate::ending::FRAMES_AFTER_EOS as usize, rng)
+            .stream_tokens(tokens, self.ending.frames_after_eos as usize, rng)
             .map_err(model)?;
         let mut pcm = Vec::new();
         for chunk in stream {
+            if self.cancelled.load(Ordering::SeqCst) {
+                return Err(SpeechError::Cancelled);
+            }
             pcm.extend_from_slice(&chunk.map_err(model)?);
         }
         // The cut lands after the last real sound, a fade on it, a
         // silence behind it — never mid-sound, never a stray tail.
-        let pcm = finish_ending(&pcm, SAMPLE_RATE);
-        let track = crate::track::build_track(sentence, &pcm, SAMPLE_RATE, JUNE_POCKET);
+        let pcm = crate::ending::finish_ending_with(&pcm, SAMPLE_RATE, &self.ending);
+        let track = crate::track::build_track(
+            sentence,
+            "en",
+            &pcm,
+            SAMPLE_RATE,
+            self.ending.pad_ms,
+            JUNE_POCKET,
+        );
         if let Some(problem) = track_problems(&track).first() {
             return Err(SpeechError::Model(format!(
                 "the track failed its checks: {problem}"
@@ -118,6 +144,7 @@ impl PocketEngine {
         Ok(SpeakOutcome {
             part,
             gen_ms: started.elapsed().as_secs_f64() * 1000.0,
+            pad_ms: self.ending.pad_ms,
         })
     }
 }
@@ -134,6 +161,7 @@ impl Engine for PocketEngine {
         if self.busy.swap(true, Ordering::SeqCst) {
             return Err(SpeechError::Busy);
         }
+        self.cancelled.store(false, Ordering::SeqCst);
         let out = self.generate(sentence, index);
         self.busy.store(false, Ordering::SeqCst);
         out
@@ -141,6 +169,14 @@ impl Engine for PocketEngine {
 
     fn busy(&self) -> bool {
         self.busy.load(Ordering::SeqCst)
+    }
+
+    fn cancel(&self) {
+        self.cancelled.store(true, Ordering::SeqCst);
+    }
+
+    fn tune(&mut self, ending: crate::ending::Ending) {
+        self.ending = ending;
     }
 }
 
