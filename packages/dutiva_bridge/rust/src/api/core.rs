@@ -2925,7 +2925,7 @@ pub struct LocalVoiceAssets {
 /// June on the device (Pocket TTS, `june-pocket@1`), behind `local-voice`:
 /// the checked assets in, [`SpeechPart`]s out, one sentence at a time.
 /// Generation runs off the UI thread; `speak` per sentence lets the app
-/// run a sentence ahead while the previous plays.
+/// pipeline generation ahead of playback, one call at a time.
 /// Built without `local-voice` the object still exists — every app
 /// compiles against it — but `load` always fails `missing_asset`: the
 /// feature is what installs the engine.
