@@ -324,6 +324,11 @@ The Canada host, a Chromebook and first sound are not measured yet.
 
 ### Model delivery (later)
 
+Proposed 2026-11-14: the store's own delivery first, opt-in, and
+Dutiva's own host later
+([ADR-0004's amendment](../adr/0004-voice-sources.md#amendment-2026-11-14-how-junes-files-reach-a-phone)).
+If it is accepted, it replaces the order below.
+
 - **Never in the app itself.** Packs are tens to hundreds of MB
   (estimates; to be measured).
 - **Model and voice download separately,** so a French voice or a
