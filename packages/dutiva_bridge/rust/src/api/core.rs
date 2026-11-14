@@ -2976,8 +2976,7 @@ impl LocalVoice {
     /// No-op without the engine.
     #[cfg(feature = "local-voice")]
     pub fn cancel(&self) {
-        self.cancel
-            .store(true, std::sync::atomic::Ordering::SeqCst);
+        self.cancel.store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
     /// No-op — this build carries no engine to cancel.
@@ -2994,14 +2993,14 @@ impl LocalVoice {
         {
             use dutiva_speech::Engine as _;
             self.engine
-            .lock()
-            .unwrap_or_else(std::sync::PoisonError::into_inner)
-            .tune(dutiva_speech::Ending {
-                frames_after_eos,
-                sound_level,
-                fade_ms,
-                pad_ms,
-            });
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .tune(dutiva_speech::Ending {
+                    frames_after_eos,
+                    sound_level,
+                    fade_ms,
+                    pad_ms,
+                });
         }
     }
 

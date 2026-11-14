@@ -3659,8 +3659,7 @@ impl LocalVoice {
     /// No-op without the engine.
     pub fn cancel(&self) {
         #[cfg(feature = "local-voice")]
-        self.cancel
-            .store(true, std::sync::atomic::Ordering::SeqCst);
+        self.cancel.store(true, std::sync::atomic::Ordering::SeqCst);
     }
 
     /// Tune the ending for listening tests — the extra frames, the

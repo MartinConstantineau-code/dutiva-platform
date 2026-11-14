@@ -5,9 +5,7 @@
 //! the merge request), the envelope and the onset measured from the
 //! PCM itself, and the engine's voice named.
 
-use dutiva_core::lipsync::{
-    Envelope, Rep, Track, estimate_track, say_as, spoken_form,
-};
+use dutiva_core::lipsync::{Envelope, Rep, Track, estimate_track, say_as, spoken_form};
 
 use crate::ending::envelope;
 
@@ -100,11 +98,7 @@ pub fn build_track(
         }
         at
     };
-    let caption_end = track
-        .words
-        .last()
-        .map(|w| w.t1_ms)
-        .unwrap_or(track.dur_ms);
+    let caption_end = track.words.last().map(|w| w.t1_ms).unwrap_or(track.dur_ms);
     let k_caption = if caption_end > 0.0 {
         sound_ms / caption_end
     } else {
@@ -153,13 +147,13 @@ mod tests {
             })
             .collect();
         let t = build_track(
-        "Call nine eight eight.",
-        "en",
-        &pcm,
-        24_000,
-        crate::ending::PAD_MS,
-        "june-pocket@1",
-    );
+            "Call nine eight eight.",
+            "en",
+            &pcm,
+            24_000,
+            crate::ending::PAD_MS,
+            "june-pocket@1",
+        );
         assert_eq!(t.text, "Call nine eight eight.");
         assert!(t.estimated);
         assert_eq!(t.voice.as_deref(), Some("june-pocket@1"));
@@ -202,9 +196,8 @@ mod tests {
         // Spoken weight: the five-character "24"/"7" pair took
         // "twenty-four seven" — most of the line, not a sliver.
         let open = &t.words[0];
-        let twenty_four_seven = t.words[1].t1_ms - t.words[1].t0_ms
-            + t.words[2].t1_ms
-            - t.words[2].t0_ms;
+        let twenty_four_seven =
+            t.words[1].t1_ms - t.words[1].t0_ms + t.words[2].t1_ms - t.words[2].t0_ms;
         let open_dur = open.t1_ms - open.t0_ms;
         assert!(
             twenty_four_seven > open_dur * 1.5,
