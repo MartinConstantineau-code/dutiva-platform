@@ -4,8 +4,19 @@
 # system libsqlcipher that pkg-config might find.
 SQLCIPHER_NO_PKG_CONFIG = "1"
 
-# The x86_64 emulator ABI offers no AVX2 guarantee; pin the v2 baseline so the
-# engine can rely on SSE4.2 without assuming v3. Documented in
-# docs/wiki/Build-and-Toolchain.md.
+# Android: xn's kernels are chosen at compile time, so the CPU features are
+# pinned per ABI instead of detected on the phone (same recipe as
+# xn-ptts/android/build.sh). arm64 gets ARMv8.2 dotprod+fp16 — every phone
+# since ~2019; the x86_64 emulator ABI offers no AVX2 guarantee so it stays
+# at the v2 baseline (SSE4.2). 16 KB page alignment is required by Android 15.
+[target.aarch64-linux-android]
+rustflags = [
+  "-C", "strip=symbols", "-C", "link-arg=-Wl,-z,max-page-size=16384",
+  "-C", "target-cpu=generic", "-C", "target-feature=+dotprod,+fp16",
+]
+
 [target.x86_64-linux-android]
-rustflags = ["-C", "target-cpu=x86-64-v2"]
+rustflags = [
+  "-C", "strip=symbols", "-C", "link-arg=-Wl,-z,max-page-size=16384",
+  "-C", "target-cpu=x86-64-v2",
+]
