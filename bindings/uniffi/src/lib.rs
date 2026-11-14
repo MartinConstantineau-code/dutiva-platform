@@ -3571,6 +3571,10 @@ pub struct LocalVoiceAssets {
 pub struct LocalVoice {
     #[cfg(feature = "local-voice")]
     engine: std::sync::Mutex<dutiva_speech::PocketEngine>,
+    /// Cancels a running line without taking the engine's lock — a
+    /// `speak` holds it while generating, so the flag lives outside.
+    #[cfg(feature = "local-voice")]
+    cancel: std::sync::Arc<std::sync::atomic::AtomicBool>,
 }
 
 #[uniffi::export]
@@ -3599,8 +3603,10 @@ impl LocalVoice {
             .check()
             .map_err(local_failure)?;
             let engine = dutiva_speech::PocketEngine::load(&checked).map_err(local_failure)?;
+            let cancel = engine.cancel_token();
             Ok(Arc::new(Self {
                 engine: std::sync::Mutex::new(engine),
+                cancel,
             }))
         }
     }
@@ -3645,6 +3651,35 @@ impl LocalVoice {
                 .speak_inner(&sentence, &lang, index, safety)?
                 .part
                 .into())
+        }
+    }
+
+    /// End the running line: the next generated chunk fails `cancelled`,
+    /// the `speak` call returns, and the queued sentence never runs.
+    /// No-op without the engine.
+    pub fn cancel(&self) {
+        #[cfg(feature = "local-voice")]
+        self.cancel
+            .store(true, std::sync::atomic::Ordering::SeqCst);
+    }
+
+    /// Tune the ending for listening tests — the extra frames, the
+    /// sound threshold, the fade and the pad — without rebuilding.
+    /// No-op without the engine.
+    #[allow(unused_variables)]
+    pub fn tune(&self, frames_after_eos: u32, sound_level: u8, fade_ms: f64, pad_ms: f64) {
+        #[cfg(feature = "local-voice")]
+        {
+            use dutiva_speech::Engine as _;
+            self.engine
+                .lock()
+                .unwrap_or_else(std::sync::PoisonError::into_inner)
+                .tune(dutiva_speech::Ending {
+                    frames_after_eos,
+                    sound_level,
+                    fade_ms,
+                    pad_ms,
+                });
         }
     }
 }

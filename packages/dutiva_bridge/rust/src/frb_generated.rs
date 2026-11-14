@@ -29,7 +29,7 @@
 
 use crate::api::core::*;
 use flutter_rust_bridge::for_generated::byteorder::{NativeEndian, ReadBytesExt, WriteBytesExt};
-use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
 use flutter_rust_bridge::{Handler, IntoIntoDart};
 
 // Section: boilerplate
@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = 614220232;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -691086244;
 
 // Section: executor
 
@@ -7582,6 +7582,57 @@ fn wire__crate__api__core__LipsyncLine_stop_impl(
         },
     )
 }
+fn wire__crate__api__core__LocalVoice_cancel_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LocalVoice_cancel",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>,
+            >>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::core::LocalVoice::cancel(&*api_that_guard);
+                    })?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
 fn wire__crate__api__core__LocalVoice_load_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -7668,6 +7719,67 @@ fn wire__crate__api__core__LocalVoice_speak_impl(
                         api_index,
                         api_safety,
                     )?;
+                    std::result::Result::Ok(output_ok)
+                })())
+            }
+        },
+    )
+}
+fn wire__crate__api__core__LocalVoice_tune_impl(
+    port_: flutter_rust_bridge::for_generated::MessagePort,
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_normal::<flutter_rust_bridge::for_generated::SseCodec, _, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "LocalVoice_tune",
+            port: Some(port_),
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Normal,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_that = <RustOpaqueMoi<
+                flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>,
+            >>::sse_decode(&mut deserializer);
+            let api_frames_after_eos = <u32>::sse_decode(&mut deserializer);
+            let api_sound_level = <u8>::sse_decode(&mut deserializer);
+            let api_fade_ms = <f64>::sse_decode(&mut deserializer);
+            let api_pad_ms = <f64>::sse_decode(&mut deserializer);
+            deserializer.end();
+            move |context| {
+                transform_result_sse::<_, ()>((move || {
+                    let mut api_that_guard = None;
+                    let decode_indices_ =
+                        flutter_rust_bridge::for_generated::lockable_compute_decode_order(vec![
+                            flutter_rust_bridge::for_generated::LockableOrderInfo::new(
+                                &api_that, 0, false,
+                            ),
+                        ]);
+                    for i in decode_indices_ {
+                        match i {
+                            0 => api_that_guard = Some(api_that.lockable_decode_sync_ref()),
+                            _ => unreachable!(),
+                        }
+                    }
+                    let api_that_guard = api_that_guard.unwrap();
+                    let output_ok = Ok::<_, ()>({
+                        crate::api::core::LocalVoice::tune(
+                            &*api_that_guard,
+                            api_frames_after_eos,
+                            api_sound_level,
+                            api_fade_ms,
+                            api_pad_ms,
+                        );
+                    })?;
                     std::result::Result::Ok(output_ok)
                 })())
             }
@@ -12339,22 +12451,24 @@ fn pde_ffi_dispatcher_primary_impl(
             data_len,
         ),
         132 => wire__crate__api__core__DutivaCore_your_days_impl(port, ptr, rust_vec_len, data_len),
-        146 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
-        147 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
-        148 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
-        152 => {
+        146 => wire__crate__api__core__LocalVoice_cancel_impl(port, ptr, rust_vec_len, data_len),
+        147 => wire__crate__api__core__LocalVoice_load_impl(port, ptr, rust_vec_len, data_len),
+        148 => wire__crate__api__core__LocalVoice_speak_impl(port, ptr, rust_vec_len, data_len),
+        149 => wire__crate__api__core__LocalVoice_tune_impl(port, ptr, rust_vec_len, data_len),
+        150 => wire__crate__api__core__LocalVoice_warmup_impl(port, ptr, rust_vec_len, data_len),
+        154 => {
             wire__crate__api__core__SpeechStream_next_part_impl(port, ptr, rust_vec_len, data_len)
         }
-        153 => {
+        155 => {
             wire__crate__api__core__SpeechStream_push_bytes_impl(port, ptr, rust_vec_len, data_len)
         }
-        154 => {
+        156 => {
             wire__crate__api__core__SpeechStream_push_line_impl(port, ptr, rust_vec_len, data_len)
         }
-        155 => {
+        157 => {
             wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
         }
-        180 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        182 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -12380,43 +12494,43 @@ fn pde_ffi_dispatcher_sync_impl(
         143 => wire__crate__api__core__LipsyncLine_silent_impl(ptr, rust_vec_len, data_len),
         144 => wire__crate__api__core__LipsyncLine_spoken_form_impl(ptr, rust_vec_len, data_len),
         145 => wire__crate__api__core__LipsyncLine_stop_impl(ptr, rust_vec_len, data_len),
-        149 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
-        150 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
-        151 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
-        156 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
-        157 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
-        158 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
-        159 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
-        160 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
-        161 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
-        162 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
-        163 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
-        164 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
-        165 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
-        166 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
-        167 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
-        168 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
-        169 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
-        170 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
-        171 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
-        172 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
-        173 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
-        174 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
-        175 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
-        176 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
-        177 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
-        178 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
-        179 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
-        181 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        182 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        183 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        184 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        185 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        186 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        187 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        188 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        189 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        190 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        151 => wire__crate__api__core__SpeechStream_finish_impl(ptr, rust_vec_len, data_len),
+        152 => wire__crate__api__core__SpeechStream_is_over_impl(ptr, rust_vec_len, data_len),
+        153 => wire__crate__api__core__SpeechStream_new_impl(ptr, rust_vec_len, data_len),
+        158 => wire__crate__api__core__SpeechStream_voice_impl(ptr, rust_vec_len, data_len),
+        159 => wire__crate__api__core__VoiceCall_ear_ended_impl(ptr, rust_vec_len, data_len),
+        160 => wire__crate__api__core__VoiceCall_ear_failed_impl(ptr, rust_vec_len, data_len),
+        161 => wire__crate__api__core__VoiceCall_end_impl(ptr, rust_vec_len, data_len),
+        162 => wire__crate__api__core__VoiceCall_greet_impl(ptr, rust_vec_len, data_len),
+        163 => wire__crate__api__core__VoiceCall_heard_impl(ptr, rust_vec_len, data_len),
+        164 => wire__crate__api__core__VoiceCall_new_impl(ptr, rust_vec_len, data_len),
+        165 => wire__crate__api__core__VoiceCall_reply_busy_impl(ptr, rust_vec_len, data_len),
+        166 => wire__crate__api__core__VoiceCall_reply_deadline_impl(ptr, rust_vec_len, data_len),
+        167 => wire__crate__api__core__VoiceCall_reply_delta_impl(ptr, rust_vec_len, data_len),
+        168 => wire__crate__api__core__VoiceCall_reply_done_impl(ptr, rust_vec_len, data_len),
+        169 => wire__crate__api__core__VoiceCall_silence_impl(ptr, rust_vec_len, data_len),
+        170 => wire__crate__api__core__VoiceCall_speech_ended_impl(ptr, rust_vec_len, data_len),
+        171 => wire__crate__api__core__VoiceCall_speech_started_impl(ptr, rust_vec_len, data_len),
+        172 => wire__crate__api__core__VoiceCall_start_impl(ptr, rust_vec_len, data_len),
+        173 => wire__crate__api__core__VoiceCall_tap_impl(ptr, rust_vec_len, data_len),
+        174 => wire__crate__api__core__VoiceCall_toggle_mute_impl(ptr, rust_vec_len, data_len),
+        175 => wire__crate__api__core__VoiceCall_toggle_quiet_impl(ptr, rust_vec_len, data_len),
+        176 => wire__crate__api__core__VoiceCall_view_impl(ptr, rust_vec_len, data_len),
+        177 => wire__crate__api__core__carried_text_impl(ptr, rust_vec_len, data_len),
+        178 => wire__crate__api__core__core_version_impl(ptr, rust_vec_len, data_len),
+        179 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
+        180 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
+        181 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
+        183 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        184 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        185 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        186 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        187 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        188 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        189 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        190 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        191 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        192 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -15829,7 +15943,7 @@ mod io {
     use flutter_rust_bridge::for_generated::byteorder::{
         NativeEndian, ReadBytesExt, WriteBytesExt,
     };
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate
@@ -15924,7 +16038,7 @@ mod web {
     };
     use flutter_rust_bridge::for_generated::wasm_bindgen;
     use flutter_rust_bridge::for_generated::wasm_bindgen::prelude::*;
-    use flutter_rust_bridge::for_generated::{Lifetimeable, Lockable, transform_result_dco};
+    use flutter_rust_bridge::for_generated::{transform_result_dco, Lifetimeable, Lockable};
     use flutter_rust_bridge::{Handler, IntoIntoDart};
 
     // Section: boilerplate

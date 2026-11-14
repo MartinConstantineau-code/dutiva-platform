@@ -4476,6 +4476,13 @@ public func FfiConverterTypeLiveListener_lower(_ value: LiveListener) -> UInt64 
 public protocol LocalVoiceProtocol: AnyObject, Sendable {
     
     /**
+     * End the running line: the next generated chunk fails `cancelled`,
+     * the `speak` call returns, and the queued sentence never runs.
+     * No-op without the engine.
+     */
+    func cancel() 
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4484,6 +4491,13 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
      * ([`dutiva_speech::SpeechError::code`]).
      */
     func speak(sentence: String, lang: String, index: UInt32, safety: Bool) throws  -> SpeechPart
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * No-op without the engine.
+     */
+    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) 
     
     /**
      * The speed the device check reports: audio seconds per generation
@@ -4572,6 +4586,19 @@ public static func load(assets: LocalVoiceAssets)throws  -> LocalVoice  {
 
     
     /**
+     * End the running line: the next generated chunk fails `cancelled`,
+     * the `speak` call returns, and the queued sentence never runs.
+     * No-op without the engine.
+     */
+open func cancel()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_cancel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4590,6 +4617,23 @@ open func speak(sentence: String, lang: String, index: UInt32, safety: Bool)thro
         FfiConverterBool.lower(safety),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * No-op without the engine.
+     */
+open func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double)  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_tune(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(framesAfterEos),
+        FfiConverterUInt8.lower(soundLevel),
+        FfiConverterDouble.lower(fadeMs),
+        FfiConverterDouble.lower(padMs),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -13800,7 +13844,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 40028) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_tune() != 45698) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() != 46984) {

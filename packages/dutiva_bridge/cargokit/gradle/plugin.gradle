@@ -87,7 +87,7 @@ abstract class CargoKitBuildTask extends DefaultTask {
             environment "CARGOKIT_JAVA_HOME", System.properties['java.home']
             // Ours: a consuming app may pass extra cargo flags per build type
             // (e.g. dutivaBridgeCargoFlags.debug=--features local-voice).
-            environment "CARGOKIT_EXTRA_CARGO_FLAGS", providers.gradleProperty("dutivaBridgeCargoFlags.${buildMode}").getOrElse("")
+            environment "CARGOKIT_EXTRA_CARGO_FLAGS", (project.findProperty("dutivaBridgeCargoFlags.${buildMode}") ?: "")
         }
     }
 }
