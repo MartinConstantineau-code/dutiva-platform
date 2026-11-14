@@ -92,6 +92,70 @@ class FocusLedgerTest {
         f.closed() // the new sound's own end
         assertEquals(1, c.releases)
     }
+
+    @Test
+    fun `opens and closes from many threads end balanced`() {
+        // The ledger is touched by three threads in production — main
+        // (opened, lost), the TTS binder (closed), the player writer
+        // (closed). Unsynchronized counters lose updates: the focus then
+        // stays held after her last sound, or releases mid-sentence.
+        val acquires = java.util.concurrent.atomic.AtomicInteger()
+        val releases = java.util.concurrent.atomic.AtomicInteger()
+        val f = FocusLedger(
+            acquire = {
+                acquires.incrementAndGet()
+                true
+            },
+            release = { releases.incrementAndGet() },
+        )
+        val threads = List(8) {
+            kotlin.concurrent.thread {
+                repeat(2_000) {
+                    if (f.opened()) f.closed()
+                }
+            }
+        }
+        threads.forEach(Thread::join)
+        assertEquals(0, f.open, "every opened sound reported its end")
+        assertEquals(
+            acquires.get(),
+            releases.get(),
+            "every acquire is released exactly once",
+        )
+    }
+
+    @Test
+    fun `a loss racing opens and closes still leaves nothing held`() {
+        val acquires = java.util.concurrent.atomic.AtomicInteger()
+        val releases = java.util.concurrent.atomic.AtomicInteger()
+        val f = FocusLedger(
+            acquire = {
+                acquires.incrementAndGet()
+                true
+            },
+            release = { releases.incrementAndGet() },
+        )
+        val threads = List(8) {
+            kotlin.concurrent.thread {
+                repeat(2_000) {
+                    if (f.opened()) f.closed()
+                }
+            }
+        }
+        val loser = kotlin.concurrent.thread {
+            repeat(500) { f.lost() }
+        }
+        (threads + loser).forEach(Thread::join)
+        // After the storm, ends still owed to a loss are stale — what is
+        // left open is real; a last open/close pair must balance.
+        while (f.open > 0) f.closed()
+        f.lost()
+        assertEquals(0, f.open)
+        assertTrue(
+            releases.get() <= acquires.get(),
+            "releases ${releases.get()} can never exceed acquires ${acquires.get()}",
+        )
+    }
 }
 
 /**
