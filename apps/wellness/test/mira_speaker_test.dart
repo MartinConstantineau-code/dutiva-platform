@@ -552,8 +552,8 @@ void main() {
         local.finishSpeaks();
         await _turn();
         await _turn();
-        // Sentence 2's speak started as 1's returned — while 1 plays,
-        // strictly one ahead; the index order is the queue's, not the
+        // Sentence 2's speak started as 1's returned — one call at a
+        // time, in order; the index order is the queue's, not the
         // lock's.
         expect(local.asked, [0, 1]);
         local.finishSpeaks();
@@ -583,6 +583,54 @@ void main() {
         expect(local.asked, [0]);
         expect(local.cancels, 1);
         expect(ends, [false, false, false, false]);
+      });
+
+      test('after stop she speaks again on the next turn', () async {
+        final local = FakeLocalVoice();
+        final s = speaker(local: local);
+        final ends = <bool>[];
+        s.say('One.', onEnd: ends.add);
+        await _turn();
+        expect(local.said, [('One.', false)]);
+        player.lines.single.finish();
+        // A member's interruption ends the turn — never the queue.
+        s.stop();
+        s.say('Two.', onEnd: ends.add);
+        await _turn();
+        await _turn();
+        // The second line was issued to the engine and plays from local.
+        expect(local.said, [('One.', false), ('Two.', false)]);
+        expect(s.sources.last, SpeakSource.local);
+        final out = player.lines.last;
+        out.heardTo(.5);
+        out.finish();
+        expect(ends, [true, true]);
+      });
+
+      test('a sentence queued before stop never leaks into the next turn', () async {
+        final local = FakeLocalVoice()..hold = true;
+        final s = speaker(local: local);
+        final ends = <bool>[];
+        s.say('One.', onEnd: ends.add);
+        s.say('Two.', onEnd: ends.add);
+        await _turn();
+        expect(local.asked, [0]);
+        s.stop();
+        // A new turn starts at once: 'Two.' was queued under the stopped
+        // turn, so its stale token keeps it out of the engine even while
+        // 'Three.' runs.
+        s.say('Three.', onEnd: ends.add);
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        expect(local.asked, [0, 2]);
+        expect(local.said, [('One.', false), ('Three.', false)]);
+        final out = player.lines.last;
+        out.finish();
+        expect(ends, [false, false, true]);
       });
 
       test('her slow load never delays the plan; she joins between calls', () async {

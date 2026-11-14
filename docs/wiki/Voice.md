@@ -86,11 +86,16 @@ failed line finishes in captions, never the server (two engines are
 two voices). Sentences reach the engine through a serial queue in the
 speaker — at most one `speak` outstanding, in issue order (the
 binding's mutex is not FIFO, so ordering cannot rest on it): sentence
-n+1 generates while n plays, strictly one ahead. `cancel` runs on stop
-or dispose and ends the queue, not only the running chunk: it bumps
-the engine's cancellation epoch, so a `speak` issued before — however
-long it waited on the lock — returns `cancelled` before the model
-runs. A safety line is refused by the engine even if a broken plan
+n+1's call starts when n's returns — one call at a time, in order. On
+a fast device that can run several sentences ahead of the one playing;
+generation starts when the previous `speak` returns, not when its
+playback begins. `cancel` runs on stop or dispose and ends the turn's
+queue, not only the running chunk: it bumps the engine's cancellation
+epoch, so a `speak` issued before — however long it waited on the
+lock — returns `cancelled` before the model runs. A stopped turn never
+leaks into the next: the speaker's queue stamps each call with its
+turn epoch and refuses it once `stop` has moved on, while a `say`
+after `stop` simply starts a fresh turn. A safety line is refused by the engine even if a broken plan
 ever sent one. The engine's warm-up speed excludes the closing pad
 (`SpeakOutcome::speed()`), so a slow phone can't pass the device check
 on silence.

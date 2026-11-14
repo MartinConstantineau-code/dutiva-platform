@@ -126,9 +126,10 @@ class MiraSpeaker extends ChangeNotifier {
   /// Serializes the on-device engine's `speak` calls: the binding
   /// serializes them on a mutex anyway, but a mutex is not FIFO —
   /// ordering them here keeps the sentences in order, keeps at most one
-  /// generation outstanding (sentence n+1 generates while n plays —
-  /// strictly one ahead), and lets `stop` end the whole queue, not only
-  /// the running chunk.
+  /// generation outstanding (sentence n+1's call starts when n's
+  /// returns — one call at a time, in order; on a fast device that can
+  /// run several sentences ahead of the one playing), and lets `stop`
+  /// end the whole turn, not only the running chunk.
   late final _LocalQueue? _localQueue = local == null ? null : _LocalQueue(local!);
 
   /// Lines handed to the voice or the player whose sound has not ended.
@@ -204,10 +205,12 @@ class MiraSpeaker extends ChangeNotifier {
     }
     // After the lines are done, so the sound's own late end changes nothing.
     _silence();
-    // The engine's queue ends first, so nothing not yet issued is ever
-    // issued; then cancel() moves the epoch, so what was issued — the
-    // running chunk and any call still waiting on the binding's lock —
-    // fails cancelled without spending CPU on a turn that ended.
+    // The engine's queue ends this turn first, so nothing not yet
+    // issued is ever issued; then cancel() moves the engine epoch, so
+    // what was issued — the running chunk and any call still waiting on
+    // the binding's lock — fails cancelled without spending CPU on a
+    // turn that ended. The queue itself lives on: the next say() is a
+    // new turn.
     _localQueue?.end();
     local?.cancel();
     if (lines.isEmpty) return;
@@ -239,7 +242,7 @@ class MiraSpeaker extends ChangeNotifier {
       l.done = true;
       l.cancelTimers();
     }
-    _localQueue?.end();
+    _localQueue?.kill();
     local?.cancel();
     _silence();
     _quiet();
@@ -290,9 +293,9 @@ class MiraSpeaker extends ChangeNotifier {
         parts = await _core.recordedSpeech(voice: plan.packVoice, track: entry.track, wav: wav);
       } else if (l.source == SpeakSource.local) {
         // June on the device: one call per sentence through the queue —
-        // at most one generation outstanding, strictly one ahead of the
-        // sentence playing. Her mark goes to the engine — it refuses a
-        // safety line even if one were ever routed here.
+        // at most one generation outstanding, one call at a time, in
+        // order. Her mark goes to the engine — it refuses a safety line
+        // even if one were ever routed here.
         parts = _LocalParts(_localQueue!, l.text, lang, l.said, l.safety);
       } else {
         parts = await _core.serverSpeech(text: l.text, lang: lang, voice: plan.voice);
@@ -655,13 +658,17 @@ class _Stopped implements Exception {}
 /// The on-device engine's serial queue: one `speak` outstanding at a
 /// time, in issue order (the binding's mutex is not FIFO, so ordering
 /// cannot rest on it). Sentence n+1's generation starts as sentence n's
-/// returns — while n still plays, strictly one ahead. `end` refuses the
-/// still-queued sentences before they are ever issued to the engine.
+/// returns — one call at a time, in order. `end` refuses the stopped
+/// turn's still-queued sentences before they are ever issued: each
+/// task carries the turn epoch it was queued under and checks it before
+/// speaking, so a stopped turn's sentence can't leak into the next
+/// turn — while a `say` after `stop` simply starts a fresh one.
 class _LocalQueue {
   _LocalQueue(this._port);
   final LocalVoicePort _port;
   Future<void> _tail = Future.value();
-  bool _ended = false;
+  int _epoch = 0;
+  bool _dead = false;
 
   /// Speaks [sentence] once every earlier one has returned — the port's
   /// own ordering, not the lock's.
@@ -671,21 +678,29 @@ class _LocalQueue {
     required int index,
     required bool safety,
   }) {
-    if (_ended) return Future.error(_Stopped());
+    if (_dead) return Future.error(_Stopped());
+    final turn = _epoch;
     final task = _tail.then((_) {
-      // The turn may have ended while this task waited: check again,
-      // never issue a stopped turn's sentence.
-      if (_ended) throw _Stopped();
+      // The turn may have ended while this task waited: a stale epoch
+      // means this sentence belonged to a turn `stop` already ended.
+      if (_dead || turn != _epoch) throw _Stopped();
       return _port.speak(sentence: sentence, lang: lang, index: index, safety: safety);
     });
     _tail = task.then((_) {}, onError: (_) {});
     return task;
   }
 
-  /// Ends the queue: sentences not yet issued are never issued; the
-  /// running one ends by `cancel`'s epoch, not by this flag.
+  /// Ends the turn: its still-queued sentences are never issued; a
+  /// `speak` after this starts a fresh turn. The running one ends by
+  /// `cancel`'s engine epoch, not by this.
   void end() {
-    _ended = true;
+    _epoch++;
+  }
+
+  /// Ends the queue for good (`dispose`): nothing is ever issued again.
+  void kill() {
+    _dead = true;
+    _epoch++;
   }
 }
 
