@@ -2133,7 +2133,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 2848) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_fits() and 0xFFFF) != 58198) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_fits() and 0xFFFF) != 56564) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_speak() and 0xFFFF) != 41678) {
@@ -7674,9 +7674,11 @@ public interface LocalVoiceInterface {
     
     /**
      * Whether the sentence fits the session's primed KV budget — the
-     * engine's own check, before the model runs. `false` sends the
-     * line to the plan's next source (the platform voice), never to a
-     * mid-call `model` failure. Always `false` without the engine.
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
      */
     fun `fits`(`sentence`: kotlin.String): kotlin.Boolean
     
@@ -7844,9 +7846,11 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     
     /**
      * Whether the sentence fits the session's primed KV budget — the
-     * engine's own check, before the model runs. `false` sends the
-     * line to the plan's next source (the platform voice), never to a
-     * mid-call `model` failure. Always `false` without the engine.
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
      */override fun `fits`(`sentence`: kotlin.String): kotlin.Boolean {
             return FfiConverterBoolean.lift(
     callWithHandle {

@@ -3575,6 +3575,12 @@ pub struct LocalVoiceAssets {
 pub struct LocalVoice {
     #[cfg(feature = "local-voice")]
     engine: std::sync::Mutex<dutiva_speech::PocketEngine>,
+    /// Everything `fits` needs, held outside the lock: `speak` holds
+    /// the engine for a whole generation, so a `fits` through the same
+    /// mutex would stall its caller for a sentence. The gate carries
+    /// its own tokenizer and the session's fixed numbers.
+    #[cfg(feature = "local-voice")]
+    gate: std::sync::Arc<dutiva_speech::FitGate>,
     /// The cancellation epoch, outside the lock: `cancel` moves it, so
     /// a `speak` waiting on the lock while `stop` ran is refused
     /// `cancelled` before the model ever runs.
@@ -3608,9 +3614,11 @@ impl LocalVoice {
             .check()
             .map_err(local_failure)?;
             let engine = dutiva_speech::PocketEngine::load(&checked).map_err(local_failure)?;
+            let gate = engine.fit_gate();
             let generation = engine.generation();
             Ok(Arc::new(Self {
                 engine: std::sync::Mutex::new(engine),
+                gate,
                 generation,
             }))
         }
@@ -3633,16 +3641,15 @@ impl LocalVoice {
     }
 
     /// Whether the sentence fits the session's primed KV budget — the
-    /// engine's own check, before the model runs. `false` sends the
-    /// line to the plan's next source (the platform voice), never to a
-    /// mid-call `model` failure. Always `false` without the engine.
+    /// engine's own check, before the model runs, through the gate
+    /// held beside the lock so it never waits on a running `speak`.
+    /// `false` ends the line in captions, like any line June can't
+    /// say — never a mid-call `model` failure. Always `false` without
+    /// the engine.
     pub fn fits(&self, sentence: String) -> bool {
         #[cfg(feature = "local-voice")]
         {
-            self.engine
-                .lock()
-                .unwrap_or_else(std::sync::PoisonError::into_inner)
-                .fits(&sentence)
+            self.gate.fits(&sentence)
         }
         #[cfg(not(feature = "local-voice"))]
         {

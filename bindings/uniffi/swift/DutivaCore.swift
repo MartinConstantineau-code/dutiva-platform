@@ -4485,9 +4485,11 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
     
     /**
      * Whether the sentence fits the session's primed KV budget — the
-     * engine's own check, before the model runs. `false` sends the
-     * line to the plan's next source (the platform voice), never to a
-     * mid-call `model` failure. Always `false` without the engine.
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
      */
     func fits(sentence: String)  -> Bool
     
@@ -4616,9 +4618,11 @@ open func cancel()  {try! rustCall() {
     
     /**
      * Whether the sentence fits the session's primed KV budget — the
-     * engine's own check, before the model runs. `false` sends the
-     * line to the plan's next source (the platform voice), never to a
-     * mid-call `model` failure. Always `false` without the engine.
+     * engine's own check, before the model runs, through the gate
+     * held beside the lock so it never waits on a running `speak`.
+     * `false` ends the line in captions, like any line June can't
+     * say — never a mid-call `model` failure. Always `false` without
+     * the engine.
      */
 open func fits(sentence: String) -> Bool  {
     return try!  FfiConverterBool.lift(try! rustCall() {
@@ -13897,7 +13901,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 2848) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_localvoice_fits() != 58198) {
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_fits() != 56564) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {

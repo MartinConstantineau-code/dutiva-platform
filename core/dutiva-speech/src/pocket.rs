@@ -50,12 +50,55 @@ pub struct PocketEngine {
     seed: u64,
     /// The ending's numbers — the approved ones until `tune`.
     ending: crate::ending::Ending,
-    /// The KV slots the primed voice prompt occupies, recovered at
-    /// [`Self::load`] — the session's field is private, but its own
-    /// budget check reports it.
+    /// Everything `fits` needs, kept outside the engine's lock so the
+    /// gate can answer while a `speak` runs (see [`FitGate`]).
+    gate: std::sync::Arc<FitGate>,
+}
+
+/// What [`PocketEngine::fits`] needs, held beside the engine rather than
+/// inside it. A `speak` holds the engine's lock for the whole
+/// generation — a `fits` that took the same lock would stall its caller
+/// for a sentence (the Flutter bridge's `#[frb(sync)]` call lands on the
+/// UI thread, and the queue asks about the next line while the last is
+/// still generating). Everything here is read-only and fixed at
+/// [`PocketEngine::load`], so the gate answers without touching the
+/// engine.
+pub struct FitGate {
+    /// A second tokenizer over the same checked `tokenizer.json`: the
+    /// session's own sits behind its lock, and tokenizing is read-only,
+    /// so a twin answers the same ids.
+    tokenizer: ptts::tok::Tok,
+    /// The KV slots the primed voice prompt occupies — the load-time
+    /// probe's `SeqBudgetExceeded.needed` arithmetic.
     prompt_len: usize,
+    /// The session's primed budget, fixed when it was built.
+    seq_budget: usize,
     /// The model's frame rate — `frame_budget`'s second input.
     frame_rate: f64,
+}
+
+impl FitGate {
+    /// Whether [sentence] would actually speak — everything `speak`
+    /// refuses before the model runs, asked up front so the caller can
+    /// end the line in captions instead of letting it fail mid-call.
+    /// Covers `refuse`'s gates (the char limit, an empty line, a marked
+    /// or non-English line by the caller's flags) and the session's own
+    /// KV check (`prompt_len + tokens + frames ≤ seq_budget`) on the
+    /// same prepared text `generate` tokenizes. The tokenizer failing
+    /// counts as not fitting.
+    #[must_use]
+    pub fn fits(&self, sentence: &str) -> bool {
+        use ptts::Tokenizer as _;
+        if refuse(sentence, "en", false).is_err() {
+            return false;
+        }
+        let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
+        let Ok(tokens) = self.tokenizer.encode(&prepared) else {
+            return false;
+        };
+        self.prompt_len + tokens.len() + ptts::plan::frame_budget(tokens.len(), self.frame_rate)
+            <= self.seq_budget
+    }
 }
 
 /// The probe [`PocketEngine::load`] runs once to read `prompt_len`: a
@@ -114,36 +157,36 @@ impl PocketEngine {
                 .saturating_sub(PROBE_TOKENS + ptts::plan::frame_budget(PROBE_TOKENS, frame_rate)),
             _ => return Err(model("the KV-budget probe was not refused")),
         };
+        let seq_budget = session.seq_budget();
         Ok(Self {
             session,
             busy: AtomicBool::new(false),
             generation: Generation::default(),
             seed,
             ending: crate::ending::ENDING,
-            prompt_len,
-            frame_rate,
+            gate: std::sync::Arc::new(FitGate {
+                // The session's own tokenizer stays behind the lock;
+                // the same checked file builds a twin for the gate.
+                tokenizer: ptts::tok::Tok::open(assets.tokenizer.path()).map_err(model)?,
+                prompt_len,
+                seq_budget,
+                frame_rate,
+            }),
         })
     }
 
-    /// Whether [sentence] would actually speak — everything `speak`
-    /// refuses before the model runs, asked up front so the caller can
-    /// demote the line to the plan's next source instead of letting it
-    /// fail mid-call into captions. Covers `refuse`'s gates (the char
-    /// limit, an empty line) and the session's own KV check
-    /// (`prompt_len + tokens + frames ≤ seq_budget`) on the same
-    /// prepared text `generate` tokenizes. The tokenizer failing counts
-    /// as not fitting.
+    /// The gate `fits` answers through, shared so a binding can hold it
+    /// beside the locked engine and never wait on a running `speak`.
+    #[must_use]
+    pub fn fit_gate(&self) -> std::sync::Arc<FitGate> {
+        std::sync::Arc::clone(&self.gate)
+    }
+
+    /// Whether [sentence] would actually speak — the [`FitGate`]'s own
+    /// answer; a caller holding the engine's lock can ask it directly.
     #[must_use]
     pub fn fits(&self, sentence: &str) -> bool {
-        if refuse(sentence, "en", false).is_err() {
-            return false;
-        }
-        let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
-        let Ok(tokens) = self.session.tokenize(&prepared) else {
-            return false;
-        };
-        self.prompt_len + tokens.len() + ptts::plan::frame_budget(tokens.len(), self.frame_rate)
-            <= self.session.seq_budget()
+        self.gate.fits(sentence)
     }
 
     /// The cancellation epoch — clonable so a binding can stamp a
@@ -383,7 +426,13 @@ mod tests {
     /// chunk, and the bound is one *steady-state* chunk (not the first:
     /// it carries the prefill). Opt in with
     /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`; prefill and every
-    /// chunk are timed apart and printed.
+    /// chunk are timed apart and printed, median beside max.
+    ///
+    /// Run it `--release`: the numbers are the model's, and a debug
+    /// build inflates them an order of magnitude — the same machine
+    /// measures ~6 s prefill / ~30 s chunks / ~11 s cancel in debug
+    /// against ~950 ms chunks and a ~400 ms cancel in release. The
+    /// bound (3× the slowest in-flight chunk) holds in either.
     #[test]
     #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
     fn cancel_returns_within_one_chunk() {
@@ -428,9 +477,14 @@ mod tests {
             (times.remove(0), times, sizes)
         };
         let max_ms = steady_ms.iter().copied().fold(0.0, f64::max).max(1.0);
+        let median_ms = {
+            let mut sorted = steady_ms.clone();
+            sorted.sort_by(f64::total_cmp);
+            sorted.get(sorted.len() / 2).copied().unwrap_or(0.0)
+        };
         eprintln!(
-            "prefill+first chunk {first_ms:.1} ms; {} steady chunks max {max_ms:.1} ms \
-             (times {steady_ms:?}; samples {sizes:?})",
+            "prefill+first chunk {first_ms:.1} ms; {} steady chunks median {median_ms:.1} ms, \
+             max {max_ms:.1} ms (times {steady_ms:?}; samples {sizes:?})",
             steady_ms.len()
         );
         let generation = engine.lock().unwrap().generation();
@@ -450,7 +504,10 @@ mod tests {
             matches!(out, Err(SpeechError::Cancelled)),
             "a cancelled run ends Cancelled, not with audio: {out:?}"
         );
-        eprintln!("cancel latency {latency_ms:.1} ms; steady chunk {max_ms:.1} ms");
+        eprintln!(
+            "cancel latency {latency_ms:.1} ms; steady chunk median {median_ms:.1} ms, \
+             max {max_ms:.1} ms"
+        );
         // The in-flight chunk is the bound; 3× leaves room for the
         // scheduler, as the workers' own handoff adds a little.
         assert!(
@@ -461,8 +518,8 @@ mod tests {
 
     /// The budget gate is the session's own check, asked before the
     /// model runs: the longest sentence that fits speaks; one token
-    /// over is refused by `fits` — the plan's next source takes it, so
-    /// it never becomes a mid-call `Model` failure. Opt in with
+    /// over is refused by `fits` and the line ends in captions — it
+    /// never becomes a mid-call `Model` failure. Opt in with
     /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`.
     #[test]
     #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
@@ -478,13 +535,13 @@ mod tests {
         .check()
         .unwrap();
         let engine = PocketEngine::load(&assets).unwrap();
-        let budget = engine.session.seq_budget();
-        let room = budget - engine.prompt_len;
+        let budget = engine.gate.seq_budget;
+        let room = budget - engine.gate.prompt_len;
         eprintln!(
             "seq_budget {budget}, prompt_len {}, room {room}, \
              max tokens {}",
-            engine.prompt_len,
-            ptts::plan::max_tokens_for(room, engine.frame_rate),
+            engine.gate.prompt_len,
+            ptts::plan::max_tokens_for(room, engine.gate.frame_rate),
         );
 
         // `fits` is monotone in length: a word a step, the first refusal
@@ -528,13 +585,161 @@ mod tests {
             ptts::tts_model::prepare_text_prompt(&engine_text(&format!("{dense}."), "en"));
         let tokens = engine.session.tokenize(&prepared).unwrap();
         assert!(
-            engine.prompt_len
+            engine.gate.prompt_len
                 + tokens.len()
-                + ptts::plan::frame_budget(tokens.len(), engine.frame_rate)
+                + ptts::plan::frame_budget(tokens.len(), engine.gate.frame_rate)
                 > engine.session.seq_budget(),
             "the token arm has to fire somewhere: {} tokens",
             tokens.len()
         );
         assert!(!engine.fits(&format!("{dense}.")));
+    }
+
+    /// The gate's arithmetic without the weights: a tokenizer twin,
+    /// the prompt's slots and the fixed budget answer `fits` — and
+    /// `refuse`'s gates run first.
+    #[test]
+    fn the_gate_counts_what_the_session_would() {
+        // The smallest tokenizer `tokenizers` accepts: "abc" → [1, 2].
+        let gate = |seq_budget: usize| FitGate {
+            tokenizer: ptts::tok::Tok::from_bytes(
+                br#"{"version":"1.0","added_tokens":[],
+                    "model":{"type":"Unigram","unk_id":0,
+                    "vocab":[["<unk>",0.0],["ab",-1.0],["c",-2.0]]}}"#,
+            )
+            .unwrap(),
+            prompt_len: 10,
+            seq_budget,
+            frame_rate: 12.5,
+        };
+        // "ab" → [1]: needed = 10 + 1 + frame_budget(1, 12.5) = 41.
+        let needed = 10 + 1 + ptts::plan::frame_budget(1, 12.5);
+        let exact = gate(needed);
+        assert!(exact.fits("ab"), "needed {needed} sits at the budget");
+        assert!(!gate(needed - 1).fits("ab"), "one slot short refuses");
+        // `refuse` runs first: empty and over-cap lines never tokenize.
+        assert!(!exact.fits(""));
+        assert!(!exact.fits(&"a".repeat(2_001)));
+    }
+
+    /// How often `fits` refuses real speech: the listening set and a
+    /// sample of Mira's own English replies (the listening-test corpus,
+    /// `clips/pocket/manifest.json`), tokenized by the gate's twin
+    /// tokenizer. Prints each line's count; asserts nothing refuses —
+    /// the primed budget covers the char gate at real densities, so a
+    /// refusal here means the sizing slipped. Opt in with
+    /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`.
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn the_gate_refuses_no_real_reply() {
+        let dir = std::path::PathBuf::from(std::env::var("DUTIVA_POCKET_ASSETS").unwrap());
+        let assets = crate::files::VoiceAssets {
+            voice_id: "june-pocket@1".into(),
+            config: dir.join("config.json"),
+            weights: dir.join("model.safetensors"),
+            tokenizer: dir.join("tokenizer.json"),
+            voice: dir.join("june-pocket.safetensors"),
+        }
+        .check()
+        .unwrap();
+        let engine = PocketEngine::load(&assets).unwrap();
+        // The English half of the listening-test corpus: real replies
+        // Mira says, longest first. French never reaches the engine —
+        // it plans as if the engine were absent.
+        let replies = [
+            "Whatever today holds, you don’t have to carry it alone. If you need someone now, \
+             call or text 9-8-8 (Canada, 24/7), or 911 in immediate danger.",
+            "When you’re ready, we could look at what made this week feel so full — gently, at \
+             your pace.",
+            "Say hi, tell her about your day, or ask her to explain something — she listens.",
+            "Thank you for talking with me. I’ll be here whenever you want to talk again.",
+            "You set aside CA$1,234.50 for the trip this month — that’s a real step.",
+            "Hi, I’m Mira. I’m here to listen — what’s on your mind today?",
+            "Software, not a therapist — for emergencies call or text 9-8-8.",
+            "That sounds really heavy. It makes sense that you’re tired.",
+            "Would you like me to check in with you at 7:30 tonight?",
+            "It might help to write down one thing that went well today.",
+        ];
+        let mut total_chars = 0usize;
+        let mut total_tokens = 0usize;
+        let mut refused = 0usize;
+        for sentence in crate::ending::LISTENING_SET.iter().chain(replies.iter()) {
+            let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
+            let tokens = engine.session.tokenize(&prepared).unwrap().len();
+            let needed = engine.gate.prompt_len
+                + tokens
+                + ptts::plan::frame_budget(tokens, engine.gate.frame_rate);
+            let fits = engine.fits(sentence);
+            refused += usize::from(!fits);
+            total_chars += sentence.chars().count();
+            total_tokens += tokens;
+            eprintln!(
+                "  {:>4} chars → {:>4} tokens, needed {:>5} of {} — {}",
+                sentence.chars().count(),
+                tokens,
+                needed,
+                engine.gate.seq_budget,
+                if fits { "fits" } else { "REFUSED" },
+            );
+        }
+        eprintln!(
+            "{:.3} tokens a character over {} real sentences; {refused} refused",
+            crate::ending::f64_of(total_tokens) / crate::ending::f64_of(total_chars),
+            5 + replies.len(),
+        );
+        assert_eq!(refused, 0, "a real reply must never refuse");
+    }
+
+    /// `fits` is the queue's question while the previous line is still
+    /// generating: a `speak` holds the engine's lock, so the gate —
+    /// tokenizer twin and fixed numbers, never the lock — must answer
+    /// in milliseconds. The wait a locked `fits` imposes is a whole
+    /// generation, seconds on a phone. Opt in with
+    /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`.
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn fits_answers_while_a_speak_holds_the_engine() {
+        let dir = std::path::PathBuf::from(std::env::var("DUTIVA_POCKET_ASSETS").unwrap());
+        let assets = crate::files::VoiceAssets {
+            voice_id: "june-pocket@1".into(),
+            config: dir.join("config.json"),
+            weights: dir.join("model.safetensors"),
+            tokenizer: dir.join("tokenizer.json"),
+            voice: dir.join("june-pocket.safetensors"),
+        }
+        .check()
+        .unwrap();
+        // The binding's shape: the engine behind one lock, the gate
+        // beside it. The lock held on another thread is the wait
+        // `speak` imposes — for longer than the assert allows.
+        let engine =
+            std::sync::Arc::new(std::sync::Mutex::new(PocketEngine::load(&assets).unwrap()));
+        let gate = engine.lock().unwrap().fit_gate();
+        let (locked_tx, locked_rx) = std::sync::mpsc::channel::<()>();
+        let (release_tx, release_rx) = std::sync::mpsc::channel::<()>();
+        let holder = std::thread::spawn({
+            let engine = std::sync::Arc::clone(&engine);
+            move || {
+                let _guard = engine.lock().unwrap();
+                locked_tx.send(()).unwrap();
+                // Held "forever" next to the assertion, not literally:
+                // a deadlock still fails on time, never hangs the run.
+                let _ = release_rx.recv_timeout(std::time::Duration::from_secs(30));
+            }
+        });
+        locked_rx.recv().unwrap();
+        let at = Instant::now();
+        assert!(gate.fits("Take a slow breath."), "a fitting line fits");
+        let took = at.elapsed();
+        eprintln!(
+            "fits answered in {:.2} ms under the engine's lock",
+            took.as_secs_f64() * 1e3
+        );
+        assert!(
+            took < std::time::Duration::from_millis(500),
+            "fits waited {took:?} — a running speak would hold it for a sentence"
+        );
+        drop(release_tx);
+        holder.join().unwrap();
     }
 }
