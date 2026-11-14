@@ -19,6 +19,9 @@ code in this repository. Read it alongside:
 - [ADR-0004](../adr/0004-voice-sources.md) (proposed): where Mira's
   voice comes from, one contract for every source, the same voice on the
   device before the server. Not built.
+- [ADR-0005](../adr/0005-local-first.md) (proposed): local-first.
+  Offline is whole, safety never needs the network, Mira thinks on the
+  device first, and the server is pay-per-use in Canada. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
