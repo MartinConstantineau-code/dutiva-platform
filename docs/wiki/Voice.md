@@ -157,17 +157,24 @@ text tokens (~270 MB at ~48 KB a slot on the 31M checkpoint; measured
 `MAX_SPEAK_CHARS` char gate fits at real token density. Before the
 model runs, `LocalVoicePort.fits` answers whether a line would speak:
 `refuse`'s gates and the session's own `prompt_len + tokens +
-frame_budget ≤ seq_budget` check on the prepared text. A line `fits`
-refuses takes the plan's next source — the platform voice when the
-call has one, captions when not — instead of failing `model` mid-call;
-a line that *fails* still finishes in captions (two engines are two
-voices). Cancel is checked once per yielded stream chunk (`SpeechStream`
+frame_budget ≤ seq_budget` check on the prepared text — asked through
+the `FitGate` the binding holds beside the engine's lock (its own
+tokenizer twin and the session's fixed numbers), so it never waits on
+a running `speak`. A line `fits` refuses ends in captions, like any
+line June can't say — one voice per call, never the platform voice
+mid-call (the founder's 2026-11-14 decision); a line that *fails*
+finishes in captions too (two engines are two voices). Cancel is
+checked once per yielded stream chunk (`SpeechStream`
 is a chunk `Iterator` — `ptts` offers no hook inside prefill or per
 frame, and adding one is out of reach of the pinned revision).
-Measured in WSL on this host against the cancelled sentence's own
-profile: prefill + first chunk 881 ms, steady chunks to 3,228 ms; a
-cancel mid-run returned `cancelled` 7,619 ms later (~2.4 steady
-chunks; the bound is the in-flight chunk plus worker handoff).
+Measured in WSL on this host **in a release build** against the
+cancelled sentence's own profile: prefill + first chunk 511 ms, 204
+steady chunks median 37 ms, max 196 ms; a cancel mid-run returned
+`cancelled` 220 ms later (~1.1 max chunks; the bound is the in-flight
+chunk plus worker handoff). A debug build inflates the same machine
+to ~6 s prefill, chunks to ~30 s and an ~11 s cancel — the test's doc
+says to run it `--release`, and debug figures read like a regression
+that isn't there.
 
 Measured on an x86_64 emulator (`google_apis_ps16k`): model resident
 ≈ 1 GB native heap, warm-up speed ≈ 0.03–0.06 audio-seconds per
@@ -272,7 +279,10 @@ dies. A refused request opens no line. On `AUDIOFOCUS_LOSS` and
 `LOSS_TRANSIENT_CAN_DUCK` keeps playing — since Android 8 the system
 ducks her under a chime itself. Focus lost mid-line clears the open
 set, and a stale completion callback from a pre-loss sound can never
-release the focus a newer sound holds.
+release the focus a newer sound holds. The ledger's callers are three
+threads (main, the TTS binder, the player writer), so its methods are
+`synchronized` — confining to main was rejected: `opened` needs its
+answer synchronously and the section is a few integer writes.
 
 ## The recorded pack
 

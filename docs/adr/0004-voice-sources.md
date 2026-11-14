@@ -330,7 +330,7 @@ every member's model slower to keep one binary. The disassembly shows
 (c) costs a build change, not an `xn` fork; deciding it is the
 founder's.
 
-## Amendment (2026-11-14, second review): a line the engine cannot hold takes the plan's next source
+## Amendment (2026-11-14, second review): the engine's own gate, and one voice per call stands
 
 The review found a sentence could pass the app's char gate and still
 fail `model` mid-call: `session_default` primed the KV budget for
@@ -351,17 +351,19 @@ counted. Two pieces close it:
   `refuse`'s gates plus `prompt_len + tokens + frame_budget ≤
   seq_budget` on the same prepared text `speak` tokenizes
   (`prompt_len` is recovered exactly at load: `stream_tokens` reports
-  it through `SeqBudgetExceeded.needed` before any generation). In the
-  plan, `platform` now follows `local`: a line `fits` refuses is
-  demoted to the platform voice (or captions without one) instead of
-  becoming a mid-call `model` failure.
+  it through `SeqBudgetExceeded.needed` before any generation). Asked
+  before the model runs, it keeps a too-long line from ever becoming a
+  mid-call `model` failure.
 
-**Decision 3, clarified:** "a line that fails finishes in captions"
-means a line that *spoke and broke* — one voice per call still holds.
-A `fits`-refused line never produced a sample in June's voice, so the
-platform voice reading it is the plan's order, not a mid-call change:
-the member never hears two voices for one sentence, and a safety reply
-still never reaches an engine.
+**Decision 3 stands, unchanged** (the founder, 2026-11-14): one voice
+per call — a call in June's voice never switches to the platform voice,
+not even for a sentence `fits` refuses. A refused line ends in
+captions, like any line June can't say; the member reads it instead of
+hearing a second voice. (The review's draft had demoted the refused
+line to the platform voice; the founder ruled that out before it
+shipped. Measured over the listening set and a sample of real
+replies — every English reply at ~0.3 tokens a character — `fits`
+refuses essentially never; the larger budget is the real fix.)
 
 ## Options considered
 

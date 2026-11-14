@@ -31,9 +31,10 @@ abstract interface class LocalVoicePort {
 
   /// Whether the sentence fits the session's primed KV budget — the
   /// engine's own check (token count plus the frames it may generate,
-  /// against the prompt's headroom reserve). `false` means the plan's
-  /// next source takes the line, before the model ever runs; `speak`
-  /// on it would fail `too_long`.
+  /// against the prompt's headroom reserve), answered outside the
+  /// engine's lock so it never waits on a running line. `false` ends
+  /// the line in captions, like any line June can't say — asked up
+  /// front, never a mid-call `model` failure.
   bool fits(String sentence);
 
   /// Frees the engine (~1 GB loaded) at once, not when the GC gets to

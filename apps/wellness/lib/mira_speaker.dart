@@ -261,10 +261,11 @@ class MiraSpeaker extends ChangeNotifier {
   // ── where a line is spoken ─────────────────────────────────────────────
 
   /// The core's choice for [text]; what this device cannot do finishes in
-  /// captions, never in another voice — except a line the local engine's
-  /// own budget gate refuses *before* the model runs, which takes the
-  /// plan's next source (the platform voice), never a mid-call `model`
-  /// failure into captions.
+  /// captions, never in another voice. One voice per call (ADR-0004):
+  /// a line the local engine's own budget gate refuses *before* the
+  /// model runs is a line June can't say — captions, like any line that
+  /// fails, never a mid-call switch to the platform voice (founder,
+  /// 2026-11-14).
   SpeakSource _sourceOf(String text, {required bool safety}) {
     final s = _core.voiceLineSource(plan, text, _pack.keys(lang), isSafety: safety);
     return switch (s) {
@@ -274,24 +275,12 @@ class MiraSpeaker extends ChangeNotifier {
       // the engine or the player she stays captions — never the server.
       SpeakSource.local when local == null || player == null => SpeakSource.captions,
       // Over the primed KV budget: the engine would fail the line
-      // `model` mid-call — the plan lists the platform voice after
-      // `local` for exactly this (ADR-0004's amendment).
-      SpeakSource.local when !local!.fits(text) => _afterLocal(),
+      // `model` mid-call — asked up front so it ends in captions like
+      // any line June can't say.
+      SpeakSource.local when !local!.fits(text) => SpeakSource.captions,
       SpeakSource.local => SpeakSource.local,
       _ => s,
     };
-  }
-
-  /// The plan's next source once the engine's own gate has refused the
-  /// line — the platform voice, else captions. Only ever reached for an
-  /// ordinary line: `local` never serves a safety reply.
-  SpeakSource _afterLocal() {
-    final i = plan.sources.indexOf(SpeakSource.local);
-    for (final s in plan.sources.skip(i < 0 ? plan.sources.length : i + 1)) {
-      if (s == SpeakSource.platform && voice != null) return s;
-      if (s == SpeakSource.captions) return s;
-    }
-    return SpeakSource.captions;
   }
 
   LipsyncMachine _machine(String text, SpeakSource source) => _core.newLipsyncLine(

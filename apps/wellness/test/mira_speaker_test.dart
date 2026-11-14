@@ -866,23 +866,29 @@ void main() {
         expect(speech.plan('en')!.sources.first, SpeakSource.local);
       });
 
-      test('a sentence over her budget goes to the platform voice, not captions', () async {
+      test('a sentence over her budget is captions, never the platform voice', () async {
         final local = FakeLocalVoice()..tooLong.add('A sentence too long to say.');
         final voice = FakeVoice();
-        // The plan lists the platform voice after local (the ADR-0004
-        // amendment): the engine's own gate refuses before the model
-        // runs, so the line is the platform voice's — never a mid-call
-        // `model` failure into captions.
+        // One voice per call (ADR-0004; the founder's 2026-11-14
+        // decision): the engine's own gate refuses the line before the
+        // model runs, so it ends in captions like any line June can't
+        // say — a mid-call switch to the platform voice never happens.
         final s = speaker(local: local, plan: localPlan(platform: true), voice: voice);
-        expect(s.plan.sources, [SpeakSource.local, SpeakSource.platform, SpeakSource.captions]);
+        expect(s.plan.sources, [SpeakSource.local, SpeakSource.captions]);
+        final tap = s.tap();
         final ends = <bool>[];
         s.say('A sentence too long to say.', onEnd: ends.add);
         s.say('A short one.', onEnd: ends.add);
-        expect(s.sources, [SpeakSource.platform, SpeakSource.local]);
-        await _turn();
-        await _turn();
-        // The long line is the platform voice's; the fitting one is hers.
-        expect(voice.said, ['A sentence too long to say.']);
+        expect(s.sources, [SpeakSource.captions, SpeakSource.local]);
+        // The refused line runs its silent frames to the end; the
+        // fitting line then speaks through the player.
+        for (var i = 0; i < 60 && player.lines.isEmpty; i++) {
+          tap.sample();
+          await _turn();
+        }
+        // The long line is shown, not read: the platform voice never
+        // gets it, and the fitting line is still hers.
+        expect(voice.said, isEmpty);
         expect(local.said, [('A short one.', false)]);
         player.lines.single.finish();
         expect(ends, [true, true]);
