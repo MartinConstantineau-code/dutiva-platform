@@ -58,6 +58,37 @@ pub const ENDING: Ending = Ending {
     pad_ms: PAD_MS,
 };
 
+impl Ending {
+    /// The bound each number stays inside for the ending math to be
+    /// sane: extra frames at most 30 (2.4 s), the level the envelope's
+    /// own 0–15, fade and pad finite, non-negative and modest — never
+    /// NaN, never a negative span, never an allocation bomb.
+    ///
+    /// # Errors
+    /// [`crate::engine::SpeechError::BadTune`], naming the number.
+    pub fn checked(self) -> Result<Self, crate::engine::SpeechError> {
+        use crate::engine::SpeechError;
+        let Self {
+            frames_after_eos,
+            sound_level,
+            fade_ms,
+            pad_ms,
+        } = self;
+        if frames_after_eos > 30 {
+            return Err(SpeechError::BadTune("frames_after_eos".into()));
+        }
+        if sound_level > 15 {
+            return Err(SpeechError::BadTune("sound_level".into()));
+        }
+        for (name, ms) in [("fade_ms", fade_ms), ("pad_ms", pad_ms)] {
+            if !ms.is_finite() || ms < 0.0 || ms > 5_000.0 {
+                return Err(SpeechError::BadTune(name.into()));
+            }
+        }
+        Ok(self)
+    }
+}
+
 #[allow(clippy::cast_precision_loss)] // a sentence's worth of samples
 fn f64_of(n: usize) -> f64 {
     n as f64
@@ -180,6 +211,29 @@ mod tests {
             before.iter().all(|&x| x.abs() < 0.05),
             "still sounding before the pad"
         );
+    }
+
+    #[test]
+    fn the_last_sounding_stretch_is_kept_sample_equal() {
+        // The claim "the consonant keeps its level": everything up to
+        // the last real sound's end must pass through `finish_ending`
+        // untouched — byte-identical to the input, not faded and not
+        // shortened.
+        let mut pcm = tone(900.0, 0.6);
+        pcm.extend(tone(700.0, 0.0005));
+        let out = finish_ending(&pcm, 24_000);
+        let levels = envelope(&pcm, 24_000, 10.0);
+        let end_ms = last_sound_ms(&levels, 10.0).expect("sound found");
+        let keep = samples(end_ms, 24_000);
+        assert!(keep < out.len(), "the kept stretch must end before the pad");
+        assert_eq!(
+            &out[..keep],
+            &pcm[..keep],
+            "the sounding stretch before end_ms must be identical"
+        );
+        // And it still sounds: no silent stretch crept into the keep.
+        let rms = (out[..keep].iter().map(|x| f64::from(x * x)).sum::<f64>() / f64_of(keep)).sqrt();
+        assert!(rms > 0.1, "the kept stretch is not the word: rms {rms}");
     }
 
     #[test]

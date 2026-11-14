@@ -11,14 +11,13 @@
 //! speech instead of the runtime's one or three — the envelope cut in
 //! [`crate::ending`] then decides where sound really stops.
 
-use std::sync::Arc;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
 use dutiva_core::lipsync::track_problems;
 use dutiva_core::speech::SpeechPart;
 
-use crate::engine::{Engine, SpeakOutcome, SpeechError, refuse};
+use crate::engine::{Engine, Generation, SpeakOutcome, SpeechError, refuse};
 use crate::files::CheckedAssets;
 use crate::{JUNE_POCKET, SAMPLE_RATE, engine_text};
 
@@ -42,10 +41,10 @@ pub struct PocketEngine {
     /// One `speak` at a time — a session refuses a second run anyway;
     /// the flag makes the refusal ours and typed.
     busy: AtomicBool,
-    /// Set between chunks to end a run `Cancelled`. Shared: a caller
-    /// holds a token so it can cancel while the engine is locked inside
-    /// a `speak`.
-    cancelled: Arc<AtomicBool>,
+    /// The cancellation epoch, shared with the binding: `cancel` bumps
+    /// it, so a `speak` issued before — however long it waited on the
+    /// binding's lock — is `Cancelled` before the model runs.
+    generation: Generation,
     /// The seed the recipe approved; sentence `index` derives each
     /// call's noise so two sentences never repeat a draw.
     seed: u64,
@@ -78,24 +77,30 @@ impl PocketEngine {
         Ok(Self {
             session,
             busy: AtomicBool::new(false),
-            cancelled: Arc::new(AtomicBool::new(false)),
+            generation: Generation::default(),
             seed,
             ending: crate::ending::ENDING,
         })
     }
 
-    /// A handle [`Engine::cancel`] toggles — clonable so a binding can
-    /// cancel while `speak` holds the engine's lock.
+    /// The cancellation epoch — clonable so a binding can stamp a
+    /// `speak`'s issue and `cancel` while the engine is locked inside
+    /// the previous `speak`.
     #[must_use]
-    pub fn cancel_token(&self) -> Arc<AtomicBool> {
-        self.cancelled.clone()
+    pub fn generation(&self) -> Generation {
+        self.generation.clone()
     }
 
     /// The synthesis `speak` runs once the gate has passed. The model
     /// hears the engine's text ([`engine_text`] — say-as and respell),
     /// prepared as the runtime's own `say` prepares it; the track and
     /// the part's caption keep the written sentence.
-    fn generate(&self, sentence: &str, index: u32) -> Result<SpeakOutcome, SpeechError> {
+    fn generate(
+        &self,
+        sentence: &str,
+        index: u32,
+        issued: u64,
+    ) -> Result<SpeakOutcome, SpeechError> {
         let started = Instant::now();
         let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
         let tokens = self.session.tokenize(&prepared).map_err(model)?;
@@ -109,7 +114,7 @@ impl PocketEngine {
             .map_err(model)?;
         let mut pcm = Vec::new();
         for chunk in stream {
-            if self.cancelled.load(Ordering::SeqCst) {
+            if self.generation.is_stale(issued) {
                 return Err(SpeechError::Cancelled);
             }
             pcm.extend_from_slice(&chunk.map_err(model)?);
@@ -156,13 +161,19 @@ impl Engine for PocketEngine {
         lang: &str,
         index: u32,
         safety: bool,
+        issued: u64,
     ) -> Result<SpeakOutcome, SpeechError> {
         refuse(sentence, lang, safety)?;
+        // Issued before the last cancel() — the caller's turn ended
+        // while this call waited on the binding's lock. Refuse before
+        // the model runs; the turn's result would be thrown away.
+        if self.generation.is_stale(issued) {
+            return Err(SpeechError::Cancelled);
+        }
         if self.busy.swap(true, Ordering::SeqCst) {
             return Err(SpeechError::Busy);
         }
-        self.cancelled.store(false, Ordering::SeqCst);
-        let out = self.generate(sentence, index);
+        let out = self.generate(sentence, index, issued);
         self.busy.store(false, Ordering::SeqCst);
         out
     }
@@ -172,11 +183,12 @@ impl Engine for PocketEngine {
     }
 
     fn cancel(&self) {
-        self.cancelled.store(true, Ordering::SeqCst);
+        self.generation.cancel();
     }
 
-    fn tune(&mut self, ending: crate::ending::Ending) {
-        self.ending = ending;
+    fn tune(&mut self, ending: crate::ending::Ending) -> Result<(), SpeechError> {
+        self.ending = ending.checked()?;
+        Ok(())
     }
 }
 
@@ -211,7 +223,10 @@ mod tests {
         .check()
         .unwrap();
         let mut engine = PocketEngine::load(&assets).unwrap();
-        let out = engine.speak("The time is 7:30.", "en", 0, false).unwrap();
+        let issued = engine.generation().issue();
+        let out = engine
+            .speak("The time is 7:30.", "en", 0, false, issued)
+            .unwrap();
         assert_eq!(out.part.voice, JUNE_POCKET);
         assert_eq!(out.part.sample_rate, 24_000);
         assert!(out.part.pcm.len() > 9_600);
@@ -242,11 +257,38 @@ mod tests {
         let mut engine = PocketEngine::load(&assets).unwrap();
         let out_dir = dir.join("..").join("parity");
         std::fs::create_dir_all(&out_dir).unwrap();
+        let mut meta = String::from("[\n");
         for (index, sentence) in crate::ending::LISTENING_SET.iter().enumerate() {
-            let out = engine.speak(sentence, "en", index as u32, false).unwrap();
+            // A twin stream on the same seed counts the model's own
+            // generated frames, so the report carries rust_eos_frame
+            // beside py_eos_frame — deterministic, since the seed is
+            // fixed per sentence.
+            let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
+            let tokens = engine.session.tokenize(&prepared).unwrap();
+            let rng = Box::new(
+                ptts::flow_lm::NormalRng::new(TEMPERATURE, engine.seed.wrapping_add(index as u64))
+                    .unwrap(),
+            );
+            let stream = engine
+                .session
+                .stream_tokens(tokens, engine.ending.frames_after_eos as usize, rng)
+                .unwrap();
+            let mut raw = 0usize;
+            for chunk in stream {
+                raw += chunk.unwrap().len();
+            }
+            let frames = raw as f64 * 12.5 / f64::from(SAMPLE_RATE);
+            meta += &format!(
+                "  {{\"index\": {index}, \"samples\": {raw}, \"frames\": {frames:.1}, \"eos_frame\": {:.1}}},\n",
+                frames - f64::from(engine.ending.frames_after_eos),
+            );
+            let issued = engine.generation().issue();
+            let out = engine
+                .speak(sentence, "en", u32::try_from(index).unwrap(), false, issued)
+                .unwrap();
             let path = out_dir.join(format!("rust-{index}.wav"));
             let mut w = std::fs::File::create(&path).unwrap();
-            let n = out.part.pcm.len() as u32;
+            let n = u32::try_from(out.part.pcm.len()).unwrap();
             w.write_all(b"RIFF").unwrap();
             w.write_all(&(36 + n).to_le_bytes()).unwrap();
             w.write_all(b"WAVEfmt \x10\0\0\0\x01\0\x01\0").unwrap();
@@ -258,5 +300,9 @@ mod tests {
             w.write_all(&n.to_le_bytes()).unwrap();
             w.write_all(&out.part.pcm).unwrap();
         }
+        meta.pop();
+        meta.pop();
+        meta += "\n]\n";
+        std::fs::write(out_dir.join("rust.json"), meta).unwrap();
     }
 }

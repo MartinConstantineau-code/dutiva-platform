@@ -31,20 +31,19 @@ fn onset_ms(pcm: &[f32], sample_rate: u32) -> f64 {
 /// before it shifts it by `sl - dl`; inside one it lands proportionally
 /// into the replacement's spoken span (reps map back with
 /// [`dutiva_core::lipsync::to_caption`]; this is the same map, forward).
-#[allow(clippy::cast_precision_loss)] // a caption's worth of positions
 fn caption_to_spoken(pos: u32, reps: &[Rep]) -> f64 {
     let mut shift = 0.0_f64;
-    let p = pos as f64;
+    let p = f64::from(pos);
     for r in reps {
-        let d = r.d as f64;
+        let d = f64::from(r.d);
         if p < d {
             break;
         }
-        let dl = r.dl as f64;
+        let dl = f64::from(r.dl);
         if p <= d + dl {
-            return d + shift + (p - d) / dl.max(1.0) * r.sl as f64;
+            return d + shift + (p - d) / dl.max(1.0) * f64::from(r.sl);
         }
-        shift += r.sl as f64 - dl;
+        shift += f64::from(r.sl) - dl;
     }
     p + shift
 }
@@ -75,11 +74,7 @@ pub fn build_track(
     let spoken = estimate_track(&form.text);
     // The scale lands the last spoken word's end on the last sound: the
     // estimate's trailing punctuation pause is not part of the audio.
-    let spoken_end = spoken
-        .words
-        .last()
-        .map(|w| w.t1_ms)
-        .unwrap_or(spoken.dur_ms);
+    let spoken_end = spoken.words.last().map_or(spoken.dur_ms, |w| w.t1_ms);
     let k = if spoken_end > 0.0 {
         sound_ms / spoken_end
     } else {
@@ -98,12 +93,18 @@ pub fn build_track(
         }
         at
     };
-    let caption_end = track.words.last().map(|w| w.t1_ms).unwrap_or(track.dur_ms);
+    let caption_end = track.words.last().map_or(track.dur_ms, |w| w.t1_ms);
     let k_caption = if caption_end > 0.0 {
         sound_ms / caption_end
     } else {
         1.0
     };
+    // The estimate's own word spans, before re-timing: each phone was
+    // emitted inside one of them, so a phone moves with the word its
+    // span holds — a said-longer word ("24/7" → "twenty-four seven")
+    // drags its phones with it instead of leaving them on the written
+    // scale.
+    let estimate_words: Vec<(f64, f64)> = track.words.iter().map(|w| (w.t0_ms, w.t1_ms)).collect();
     for w in &mut track.words {
         let s0 = caption_to_spoken(w.c0, &form.reps);
         let s1 = caption_to_spoken(w.c1, &form.reps);
@@ -117,9 +118,16 @@ pub fn build_track(
             w.t1_ms *= k_caption;
         }
     }
+    let mut wi = 0;
     for p in &mut track.phones {
-        p.t0_ms *= k_caption;
-        p.t1_ms *= k_caption;
+        while wi + 1 < estimate_words.len() && p.t0_ms >= estimate_words[wi].1 {
+            wi += 1;
+        }
+        let (o0, o1) = estimate_words[wi];
+        let (n0, n1) = (track.words[wi].t0_ms, track.words[wi].t1_ms);
+        let k_word = (n1 - n0) / (o1 - o0).max(f64::EPSILON);
+        p.t0_ms = n0 + (p.t0_ms - o0) * k_word;
+        p.t1_ms = n0 + (p.t1_ms - o0) * k_word;
     }
     track.dur_ms = dur_ms;
     track.env = Some(Envelope {

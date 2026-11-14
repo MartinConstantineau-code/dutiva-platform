@@ -31,7 +31,7 @@ pub use ending::{
     ENDING, Ending, FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending,
     finish_ending_with, last_sound_ms,
 };
-pub use engine::{Engine, SpeakOutcome, SpeechError};
+pub use engine::{Engine, Generation, SpeakOutcome, SpeechError};
 pub use files::{CheckedAssets, CheckedFile, VoiceAssets};
 #[cfg(feature = "local-voice")]
 pub use pocket::PocketEngine;

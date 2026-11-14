@@ -9,6 +9,9 @@
 //! backstop), a sentence that is empty or too long, concurrent use, a
 //! cancelled run, a missing or unverifiable asset.
 
+use std::sync::Arc;
+use std::sync::atomic::{AtomicU64, Ordering};
+
 use dutiva_core::speech::SpeechPart;
 
 /// Why the engine would not, or could not, speak.
@@ -36,6 +39,9 @@ pub enum SpeechError {
     Busy,
     /// The caller cancelled the run.
     Cancelled,
+    /// A tuning value outside its bounds (NaN, negative, out of range);
+    /// carries which number was refused.
+    BadTune(String),
     /// The model failed (load or synthesize); the text is not kept.
     Model(String),
 }
@@ -52,6 +58,7 @@ impl std::fmt::Display for SpeechError {
             Self::UnknownVoice(v) => write!(f, "not an approved voice: {v}"),
             Self::Busy => write!(f, "already speaking"),
             Self::Cancelled => write!(f, "cancelled"),
+            Self::BadTune(n) => write!(f, "tuning value out of range: {n}"),
             Self::Model(e) => write!(f, "the model failed: {e}"),
         }
     }
@@ -75,6 +82,7 @@ impl SpeechError {
             Self::UnknownVoice(_) => "unknown_voice",
             Self::Busy => "busy",
             Self::Cancelled => "cancelled",
+            Self::BadTune(_) => "bad_tune",
             Self::Model(_) => "model",
         }
     }
@@ -104,6 +112,35 @@ impl SpeakOutcome {
     }
 }
 
+/// The engine's cancellation epoch, shared with its bindings as a
+/// clonable token. `cancel` bumps it; a `speak` *issued* under an older
+/// epoch returns [`SpeechError::Cancelled`] before the model runs — a
+/// sentence queued on the binding's lock while `stop` ran never spends
+/// CPU on a turn that already ended, however the lock wakes it.
+#[derive(Debug, Clone, Default)]
+pub struct Generation(Arc<AtomicU64>);
+
+impl Generation {
+    /// The epoch a `speak` is issued under — read it before the call
+    /// waits on the engine's lock, not after.
+    #[must_use]
+    pub fn issue(&self) -> u64 {
+        self.0.load(Ordering::SeqCst)
+    }
+
+    /// Ends the queue, not only the running chunk: the epoch moves, so
+    /// every earlier issue is stale and the in-flight chunk fails.
+    pub fn cancel(&self) {
+        self.0.fetch_add(1, Ordering::SeqCst);
+    }
+
+    /// Whether `issued` predates a `cancel` since.
+    #[must_use]
+    pub fn is_stale(&self, issued: u64) -> bool {
+        self.0.load(Ordering::SeqCst) != issued
+    }
+}
+
 /// An on-device voice engine: the contract every local engine answers
 /// to (Pocket TTS today). One `speak` at a time; the caller holds the
 /// engine between lines so a call's voice does not reload.
@@ -111,6 +148,8 @@ pub trait Engine {
     /// One sentence in, one speech part out, in the engine's voice.
     /// `safety` is the server's mark carried by the core — `true`
     /// refuses, always: safety replies never reach a generated voice.
+    /// `issued` is the [`Generation::issue`] the caller stamped before
+    /// it may have waited on a lock — stale means `Cancelled`.
     ///
     /// # Errors
     /// [`SpeechError`], per its kinds.
@@ -120,18 +159,26 @@ pub trait Engine {
         lang: &str,
         index: u32,
         safety: bool,
+        issued: u64,
     ) -> Result<SpeakOutcome, SpeechError>;
 
     /// The engine is busy on a line (`Busy` if asked again).
     fn busy(&self) -> bool;
 
-    /// End the running line: the next generated chunk returns
-    /// [`SpeechError::Cancelled`]. No-op when nothing runs.
+    /// End the running line and every line still queued behind it: the
+    /// next generated chunk returns [`SpeechError::Cancelled`], and so
+    /// does a `speak` issued before this call, however late it starts.
+    /// No-op when nothing runs.
     fn cancel(&self);
 
     /// Tune the ending (the debug surface: change the numbers without
-    /// rebuilding; the defaults stay [`crate::ending::ENDING`]).
-    fn tune(&mut self, ending: crate::ending::Ending);
+    /// rebuilding; the defaults stay [`crate::ending::ENDING`]). The
+    /// value is checked first — [`crate::ending::Ending::checked`] — so
+    /// a NaN or a negative span can never reach the sample math.
+    ///
+    /// # Errors
+    /// [`SpeechError::BadTune`] for a value outside its bounds.
+    fn tune(&mut self, ending: crate::ending::Ending) -> Result<(), SpeechError>;
 }
 
 /// The checks every `speak` answers before the model runs: the safety
@@ -188,5 +235,65 @@ mod tests {
             Err(SpeechError::TooLong)
         );
         assert_eq!(refuse("Hello.", "en", false), Ok(()));
+    }
+
+    #[test]
+    fn a_speak_issued_before_cancel_is_stale() {
+        // The queue case: a sentence waits on the binding's lock while
+        // stop() runs. Its issue epoch predates the cancel, so when the
+        // lock finally wakes it the epoch has moved — Cancelled before
+        // the model runs. A sentence issued after stays fresh.
+        let g = Generation::default();
+        let queued = g.issue();
+        g.cancel();
+        assert!(g.is_stale(queued), "queued before cancel is stale");
+        let next_turn = g.issue();
+        assert!(!g.is_stale(next_turn), "a new turn's speak still runs");
+    }
+
+    #[test]
+    fn tuning_is_bounded_never_panicked() {
+        use crate::ending::Ending;
+        let ok = Ending {
+            frames_after_eos: 6,
+            sound_level: 4,
+            fade_ms: 24.0,
+            pad_ms: 200.0,
+        };
+        assert!(ok.checked().is_ok());
+        for bad in [
+            Ending {
+                fade_ms: f64::NAN,
+                ..ok
+            },
+            Ending {
+                pad_ms: f64::INFINITY,
+                ..ok
+            },
+            Ending {
+                fade_ms: -1.0,
+                ..ok
+            },
+            Ending { pad_ms: -0.5, ..ok },
+            Ending {
+                pad_ms: 60_000.0,
+                ..ok
+            },
+            Ending {
+                sound_level: 200,
+                ..ok
+            },
+            Ending {
+                frames_after_eos: 10_000,
+                ..ok
+            },
+        ] {
+            assert!(
+                matches!(bad.checked(), Err(SpeechError::BadTune(_))),
+                "refused: {bad:?}"
+            );
+        }
+        // The approved ending always passes.
+        assert!(crate::ending::ENDING.checked().is_ok());
     }
 }
