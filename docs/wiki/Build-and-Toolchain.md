@@ -128,7 +128,15 @@ gets an `ndk/` stub since `envFor` only reads the version dir's name)
 on the default `test` stage, and keeps the heavy local-voice matrix —
 clippy and tests for `dutiva-speech`, `dutiva-uniffi` and
 `dutiva_bridge` with `local-voice` and with `voice-tuning` — manual in
-the `voice` stage.
+the `voice` stage, with `allow_failure` on both: a manual job that
+nobody starts must not hold the pipeline open.
+
+`dutiva_voice`'s Kotlin side has a JVM unit suite (`JUnit 5` in the
+plugin's `android/src/test`, run through the app as
+`:dutiva_voice:testDebugUnitTest`): the audio-focus ledger and the
+CPU-feature parse are pure Kotlin for exactly this — what only a
+device can show (the real focus grant, the real `/proc/cpuinfo`) is
+what the tests leave to it.
 
 ## Android builds
 

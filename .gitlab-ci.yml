@@ -34,13 +34,16 @@ build-tool:
 
 # The local-voice matrix: the pinned ptts/xn tree compiles for minutes,
 # so these run manual — before a release decision, not on every push.
-# All three crates that can see the engine, each with local-voice and
-# voice-tuning (which implies it).
+# `allow_failure: true` keeps the pipeline unblocked: a manual job
+# nobody started must not hold the pipeline "running" forever, and a
+# failed optional run doesn't fail the rest. All three crates that can
+# see the engine, each with local-voice and voice-tuning.
 voice-local:
   stage: voice
   image: rust:latest
   rules:
   - when: manual
+    allow_failure: true
   script:
   - cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings
   - cargo test -p dutiva-speech --features local-voice
@@ -54,6 +57,7 @@ voice-tuning:
   image: rust:latest
   rules:
   - when: manual
+    allow_failure: true
   script:
   - cargo clippy -p dutiva-speech --features local-voice,voice-tuning --all-targets -- -D warnings
   - cargo test -p dutiva-speech --features local-voice,voice-tuning
