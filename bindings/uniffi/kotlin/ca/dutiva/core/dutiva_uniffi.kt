@@ -1027,7 +1027,11 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_speak(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_localvoice_tune(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_warmup(
     ): Int
@@ -1435,8 +1439,12 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_constructor_localvoice_load(`assets`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_speak(`ptr`: Long,`sentence`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`index`: Int,`safety`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_tune(`ptr`: Long,`framesAfterEos`: Int,`soundLevel`: Byte,`fadeMs`: Double,`padMs`: Double,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_warmup(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Double
     external fun uniffi_dutiva_uniffi_fn_clone_miralistener(`handle`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2118,7 +2126,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() and 0xFFFF) != 27740) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 2848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_speak() and 0xFFFF) != 41678) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_tune() and 0xFFFF) != 11975) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() and 0xFFFF) != 46984) {
@@ -7644,6 +7658,14 @@ public object FfiConverterTypeLiveListener: FfiConverter<LiveListener, Long> {
 public interface LocalVoiceInterface {
     
     /**
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
+     */
+    fun `cancel`()
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -7652,6 +7674,19 @@ public interface LocalVoiceInterface {
      * ([`dutiva_speech::SpeechError::code`]).
      */
     fun `speak`(`sentence`: kotlin.String, `lang`: kotlin.String, `index`: kotlin.UInt, `safety`: kotlin.Boolean): SpeechPart
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+     */
+    fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
     
     /**
      * The speed the device check reports: audio seconds per generation
@@ -7775,6 +7810,24 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
 
     
     /**
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
+     */override fun `cancel`()
+        = 
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_cancel(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -7797,6 +7850,34 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+     */
+    @Throws(DutivaException::class)override fun `tune`(`framesAfterEos`: kotlin.UInt, `soundLevel`: kotlin.UByte, `fadeMs`: kotlin.Double, `padMs`: kotlin.Double)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_tune(
+        it,
+        
+        FfiConverterUInt.lower(`framesAfterEos`),
+        FfiConverterUByte.lower(`soundLevel`),
+        FfiConverterDouble.lower(`fadeMs`),
+        FfiConverterDouble.lower(`padMs`),_status)
+}
+    }
+    
     
 
     

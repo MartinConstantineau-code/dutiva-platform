@@ -39,6 +39,7 @@ import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'june_voice.dart' show LocalVoicePort;
 import 'voice_pack.dart';
 
 /// The app's one monotonic clock for her voice, in seconds.
@@ -81,6 +82,7 @@ class MiraSpeaker extends ChangeNotifier {
     SpeakPlan? plan,
     this.voice,
     this.player,
+    this.local,
     VoicePack? pack,
     VoicePace? pace,
     double Function()? clock,
@@ -92,7 +94,7 @@ class MiraSpeaker extends ChangeNotifier {
                packVoice: '',
                serverVoice: '',
                platformVoice: voice != null,
-               localVoice: '',
+               localVoice: local == null ? '' : 'june-pocket@1',
                localFacts: null,
              ),
            ),
@@ -111,11 +113,24 @@ class MiraSpeaker extends ChangeNotifier {
 
   /// The player for exact speech, where the device has one.
   final Player? player;
+
+  /// The on-device engine (June), where the plan may choose `local` —
+  /// null without it; the core never sends a marked line here.
+  final LocalVoicePort? local;
   final VoicePack _pack;
   final VoicePace _pace;
   final double Function() _now;
 
   final _lines = <_Line>[];
+
+  /// Serializes the on-device engine's `speak` calls: the binding
+  /// serializes them on a mutex anyway, but a mutex is not FIFO —
+  /// ordering them here keeps the sentences in order, keeps at most one
+  /// generation outstanding (sentence n+1's call starts when n's
+  /// returns — one call at a time, in order; on a fast device that can
+  /// run several sentences ahead of the one playing), and lets `stop`
+  /// end the whole turn, not only the running chunk.
+  late final _LocalQueue? _localQueue = local == null ? null : _LocalQueue(local!);
 
   /// Lines handed to the voice or the player whose sound has not ended.
   final _voicing = <_Line>{};
@@ -160,7 +175,15 @@ class MiraSpeaker extends ChangeNotifier {
   }) {
     if (_disposed) return;
     final source = _sourceOf(text, safety: safety);
-    final line = _Line(text, source, _machine(text, source), onStart, onEnd, sources.length);
+    final line = _Line(
+      text,
+      source,
+      _machine(text, source),
+      onStart,
+      onEnd,
+      sources.length,
+      safety,
+    );
     _lines.add(line);
     sources.add(source);
     if (line.exact) unawaited(_fetch(line));
@@ -182,6 +205,14 @@ class MiraSpeaker extends ChangeNotifier {
     }
     // After the lines are done, so the sound's own late end changes nothing.
     _silence();
+    // The engine's queue ends this turn first, so nothing not yet
+    // issued is ever issued; then cancel() moves the engine epoch, so
+    // what was issued — the running chunk and any call still waiting on
+    // the binding's lock — fails cancelled without spending CPU on a
+    // turn that ended. The queue itself lives on: the next say() is a
+    // new turn.
+    _localQueue?.end();
+    local?.cancel();
     if (lines.isEmpty) return;
     _quiet();
     _frame = null;
@@ -211,6 +242,8 @@ class MiraSpeaker extends ChangeNotifier {
       l.done = true;
       l.cancelTimers();
     }
+    _localQueue?.kill();
+    local?.cancel();
     _silence();
     _quiet();
     _lines.clear();
@@ -226,7 +259,10 @@ class MiraSpeaker extends ChangeNotifier {
     return switch (s) {
       SpeakSource.platform when voice == null => SpeakSource.captions,
       SpeakSource.recorded || SpeakSource.server when player == null => SpeakSource.captions,
-      SpeakSource.local => SpeakSource.captions,
+      // June on the device speaks through the same exact path; without
+      // the engine or the player she stays captions — never the server.
+      SpeakSource.local when local == null || player == null => SpeakSource.captions,
+      SpeakSource.local => SpeakSource.local,
       _ => s,
     };
   }
@@ -236,7 +272,10 @@ class MiraSpeaker extends ChangeNotifier {
     lang: lang,
     pace: _pace.k,
     silent: source == SpeakSource.captions,
-    exact: source == SpeakSource.recorded || source == SpeakSource.server,
+    exact:
+        source == SpeakSource.recorded ||
+        source == SpeakSource.server ||
+        source == SpeakSource.local,
   );
 
   // ── exact speech: parts, the player and the deadlines ────────────────
@@ -252,6 +291,12 @@ class MiraSpeaker extends ChangeNotifier {
         final wav = await _pack.audio(entry);
         if (l.over) return;
         parts = await _core.recordedSpeech(voice: plan.packVoice, track: entry.track, wav: wav);
+      } else if (l.source == SpeakSource.local) {
+        // June on the device: one call per sentence through the queue —
+        // at most one generation outstanding, one call at a time, in
+        // order. Her mark goes to the engine — it refuses a safety line
+        // even if one were ever routed here.
+        parts = _LocalParts(_localQueue!, l.text, lang, l.said, l.safety);
       } else {
         parts = await _core.serverSpeech(text: l.text, lang: lang, voice: plan.voice);
       }
@@ -607,9 +652,89 @@ class SpeakerTap implements MiraVoiceSource {
   }
 }
 
+/// The error a queued `speak` fails with once `stop` ended the turn.
+class _Stopped implements Exception {}
+
+/// The on-device engine's serial queue: one `speak` outstanding at a
+/// time, in issue order (the binding's mutex is not FIFO, so ordering
+/// cannot rest on it). Sentence n+1's generation starts as sentence n's
+/// returns — one call at a time, in order. `end` refuses the stopped
+/// turn's still-queued sentences before they are ever issued: each
+/// task carries the turn epoch it was queued under and checks it before
+/// speaking, so a stopped turn's sentence can't leak into the next
+/// turn — while a `say` after `stop` simply starts a fresh one.
+class _LocalQueue {
+  _LocalQueue(this._port);
+  final LocalVoicePort _port;
+  Future<void> _tail = Future.value();
+  int _epoch = 0;
+  bool _dead = false;
+
+  /// Speaks [sentence] once every earlier one has returned — the port's
+  /// own ordering, not the lock's.
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) {
+    if (_dead) return Future.error(_Stopped());
+    final turn = _epoch;
+    final task = _tail.then((_) {
+      // The turn may have ended while this task waited: a stale epoch
+      // means this sentence belonged to a turn `stop` already ended.
+      if (_dead || turn != _epoch) throw _Stopped();
+      return _port.speak(sentence: sentence, lang: lang, index: index, safety: safety);
+    });
+    _tail = task.then((_) {}, onError: (_) {});
+    return task;
+  }
+
+  /// Ends the turn: its still-queued sentences are never issued; a
+  /// `speak` after this starts a fresh turn. The running one ends by
+  /// `cancel`'s engine epoch, not by this.
+  void end() {
+    _epoch++;
+  }
+
+  /// Ends the queue for good (`dispose`): nothing is ever issued again.
+  void kill() {
+    _dead = true;
+    _epoch++;
+  }
+}
+
+/// A local line's parts: the on-device engine's one call per sentence,
+/// pulled through the same stream the exact path drains — issued
+/// through [_LocalQueue], so generation runs at most one sentence
+/// ahead of the one playing.
+class _LocalParts implements SpeechParts {
+  _LocalParts(this._queue, this._text, this._lang, this._index, this._safety);
+  final _LocalQueue _queue;
+  final String _text;
+  final String _lang;
+  final int _index;
+  final bool _safety;
+  bool _done = false;
+
+  @override
+  Future<SpeechPart?> next() async {
+    if (_done) return null;
+    _done = true;
+    return _queue.speak(sentence: _text, lang: _lang, index: _index, safety: _safety);
+  }
+
+  @override
+  bool get over => _done;
+}
+
 class _Line {
-  _Line(this.text, this.source, this.machine, this.onStart, this.onEnd, this.said);
+  _Line(this.text, this.source, this.machine, this.onStart, this.onEnd, this.said, this.safety);
   final String text;
+
+  /// The server's mark on the reply it came from — the engine refuses
+  /// one even if the core's routing were ever wrong.
+  final bool safety;
 
   /// Its place in [MiraSpeaker.sources].
   final int said;
@@ -620,11 +745,12 @@ class _Line {
   final VoidCallback? onStart;
   final void Function(bool finished) onEnd;
 
-  bool get exact => source == SpeakSource.recorded || source == SpeakSource.server;
+  bool get exact =>
+      source == SpeakSource.recorded || source == SpeakSource.server || source == SpeakSource.local;
 
   _Out get sound => switch (source) {
     SpeakSource.platform => _Out.voice,
-    SpeakSource.recorded || SpeakSource.server => _Out.player,
+    SpeakSource.recorded || SpeakSource.server || SpeakSource.local => _Out.player,
     _ => _Out.none,
   };
 

@@ -3,3 +3,10 @@
 # rusqlite must link the SQLCipher that core/dutiva-sqlcipher builds, never a
 # system libsqlcipher that pkg-config might find.
 SQLCIPHER_NO_PKG_CONFIG = "1"
+
+# Android CPU pins deliberately do NOT live here: cargo-ndk reads this file
+# (it does not inject CARGO_ENCODED_RUSTFLAGS), so a target section would
+# reach every Android build — including the Wear app's release build, whose
+# Cortex-A53 watches lack ARMv8.2 dotprod/fp16. The pins are applied per
+# build by cargokit's android_environment.dart, only when the build carries
+# `--features local-voice`. See docs/adr/0004-voice-sources.md.

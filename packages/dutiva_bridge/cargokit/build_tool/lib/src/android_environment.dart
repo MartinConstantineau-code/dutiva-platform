@@ -81,7 +81,13 @@ class AndroidEnvironment {
     });
   }
 
-  Future<Map<String, String>> buildEnvironment() async {
+  /// [localVoice]: the cargo invocation carries `--features local-voice`
+  /// (Wellness debug today) — only then do xn's CPU/feature pins apply.
+  /// [debug]: debug builds keep symbols for readable native crashes.
+  Future<Map<String, String>> buildEnvironment({
+    required bool localVoice,
+    required bool debug,
+  }) async {
     final hostArch = Platform.isMacOS
         ? "darwin-x86_64"
         : (Platform.isLinux ? "linux-x86_64" : "windows-x86_64");
@@ -128,8 +134,19 @@ class AndroidEnvironment {
     final ranlibValue = path.join(toolchainPath, 'llvm-ranlib$exe');
 
     final ndkVersionParsed = Version.parse(ndkVersion);
-    final rustFlagsKey = 'CARGO_ENCODED_RUSTFLAGS';
-    final rustFlagsValue = _libGccWorkaround(targetTempDir, ndkVersionParsed);
+    // Per-target RUSTFLAGS: CARGO_ENCODED_RUSTFLAGS would override the
+    // repo's .cargo/config.toml for every target at once, while the
+    // target-scoped env var carries this target's own pins (and still
+    // wins over the config file).
+    final rustFlagsKey =
+        'CARGO_TARGET_${target.rust.replaceAll('-', '_').toUpperCase()}_RUSTFLAGS';
+    final rustFlagsValue = _androidRustFlags(
+      targetTempDir,
+      ndkVersionParsed,
+      target,
+      localVoice: localVoice,
+      debug: debug,
+    );
 
     final runRustTool =
         Platform.isWindows ? 'run_build_tool.cmd' : 'run_build_tool.sh';
@@ -166,8 +183,26 @@ class AndroidEnvironment {
     };
   }
 
-  // Workaround for libgcc missing in NDK23, inspired by cargo-ndk
-  String _libGccWorkaround(String buildDir, Version ndkVersion) {
+  // Workaround for libgcc missing in NDK23, inspired by cargo-ndk.
+  //
+  // CPU/feature pins apply ONLY when this build carries
+  // `--features local-voice` (Wellness debug today): xn's kernels are
+  // chosen at compile time (same recipe as xn-ptts/android/build.sh:
+  // ARMv8.2 dotprod+fp16 on arm64, x86-64-v2 on the emulator ABI —
+  // no AVX2 guarantee there). Every other build — Wear, Invest,
+  // Wellness release — stays at the plain target baseline, since
+  // dotprod/fp16 are not in arm64's baseline and watches like the
+  // Snapdragon Wear 4100/W5 (Cortex-A53) would trap with SIGILL.
+  // 16 KB page alignment and --hash-style=both stay on every 64-bit
+  // target; strip=symbols stays out of debug builds so native
+  // backtraces keep names.
+  String _androidRustFlags(
+    String buildDir,
+    Version ndkVersion,
+    Target target, {
+    required bool localVoice,
+    required bool debug,
+  }) {
     final workaroundDir = path.join(
       buildDir,
       'cargokit',
@@ -185,19 +220,23 @@ class AndroidEnvironment {
           .writeAsStringSync('INPUT(-lgcc)');
     }
 
-    var rustFlags = Platform.environment['CARGO_ENCODED_RUSTFLAGS'] ?? '';
-    if (rustFlags.isNotEmpty) {
-      rustFlags = '$rustFlags\x1f';
-    }
+    var rustFlags = (Platform.environment['CARGO_ENCODED_RUSTFLAGS'] ?? '')
+        .replaceAll('\x1f', ' ')
+        .trim();
+    if (rustFlags.isNotEmpty) rustFlags = '$rustFlags ';
+    rustFlags = '$rustFlags-L $workaroundDir';
     if (["arm64-v8a", "x86_64"].contains(target.android)) {
-      rustFlags = '$rustFlags-L\x1f$workaroundDir\x1f';
-
-      const pageSizeArgs = ["-C", "link-arg=-Wl,--hash-style=both", "-C", "link-arg=-Wl,-z,max-page-size=16384"];
-      final pageSizeArgsString = pageSizeArgs.join("\x1f");
-
-      rustFlags = '$rustFlags$pageSizeArgsString';
-    } else {
-      rustFlags = '$rustFlags-L\x1f$workaroundDir';
+      rustFlags = '$rustFlags -C link-arg=-Wl,--hash-style=both'
+          ' -C link-arg=-Wl,-z,max-page-size=16384';
+      if (!debug) rustFlags = '$rustFlags -C strip=symbols';
+    }
+    if (localVoice) {
+      if (target.rust == 'aarch64-linux-android') {
+        rustFlags = '$rustFlags -C target-cpu=generic'
+            ' -C target-feature=+dotprod,+fp16';
+      } else if (target.rust == 'x86_64-linux-android') {
+        rustFlags = '$rustFlags -C target-cpu=x86-64-v2';
+      }
     }
     return rustFlags;
   }

@@ -4476,6 +4476,14 @@ public func FfiConverterTypeLiveListener_lower(_ value: LiveListener) -> UInt64 
 public protocol LocalVoiceProtocol: AnyObject, Sendable {
     
     /**
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
+     */
+    func cancel() 
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4484,6 +4492,19 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
      * ([`dutiva_speech::SpeechError::code`]).
      */
     func speak(sentence: String, lang: String, index: UInt32, safety: Bool) throws  -> SpeechPart
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+     */
+    func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double) throws 
     
     /**
      * The speed the device check reports: audio seconds per generation
@@ -4572,6 +4593,20 @@ public static func load(assets: LocalVoiceAssets)throws  -> LocalVoice  {
 
     
     /**
+     * End the running line and every sentence queued behind it: the
+     * epoch moves, so a `speak` still waiting on the lock fails
+     * `cancelled` before the model runs — no sentence of a stopped
+     * turn spends CPU. No-op without the engine.
+     */
+open func cancel()  {try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_cancel(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4590,6 +4625,29 @@ open func speak(sentence: String, lang: String, index: UInt32, safety: Bool)thro
         FfiConverterBool.lower(safety),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Tune the ending for listening tests — the extra frames, the
+     * sound threshold, the fade and the pad — without rebuilding.
+     * Only a build with `voice-tuning` applies it (Wellness debug);
+     * every other build is a no-op. Values are checked: a NaN or a
+     * negative span returns `bad_tune`, never reaches the sample math.
+     *
+     * # Errors
+     * [`DutivaError::LocalVoice`] — `bad_tune` for a value outside
+     * its bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+     */
+open func tune(framesAfterEos: UInt32, soundLevel: UInt8, fadeMs: Double, padMs: Double)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_tune(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(framesAfterEos),
+        FfiConverterUInt8.lower(soundLevel),
+        FfiConverterDouble.lower(fadeMs),
+        FfiConverterDouble.lower(padMs),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -13800,7 +13858,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_livelistener_on_event() != 27740) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 2848) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_tune() != 11975) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_warmup() != 46984) {

@@ -152,7 +152,12 @@ class RustBuilder {
 
   /// Returns the path of directory containing build artifacts.
   Future<String> build() async {
-    final extraArgs = _buildOptions?.flags ?? [];
+    final extraArgs = [
+      ...?_buildOptions?.flags,
+      ...Environment.extraCargoFlags
+          .split(RegExp(r'\s+'))
+          .where((flag) => flag.isNotEmpty),
+    ];
     final manifestPath = path.join(environment.manifestDir, 'Cargo.toml');
     runCommand(
       'rustup',
@@ -219,7 +224,19 @@ class RustBuilder {
     if (!env.ndkIsInstalled() && environment.javaHome != null) {
       env.installNdk(javaHome: environment.javaHome!);
     }
-    return env.buildEnvironment();
+    // xn's CPU/feature pins reach the target only when this build
+    // carries --features local-voice; every other build keeps the
+    // plain target baseline (Wear watches would SIGILL on dotprod).
+    final localVoice = [
+      ...?_buildOptions?.flags,
+      ...Environment.extraCargoFlags
+          .split(RegExp(r'\s+'))
+          .where((flag) => flag.isNotEmpty),
+    ].any((flag) => flag.contains('local-voice'));
+    return env.buildEnvironment(
+      localVoice: localVoice,
+      debug: environment.configuration.isDebug,
+    );
   }
 
   Map<String, String> _buildOhosEnv() {

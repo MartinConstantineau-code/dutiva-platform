@@ -28,6 +28,7 @@ import 'package:wakelock_plus/wakelock_plus.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
+import 'june_voice.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
 import 'mira_speaker.dart';
@@ -52,6 +53,10 @@ class SpeechDevice {
 
   /// The recorded pack bundled with the app.
   Future<VoicePack> pack() => VoicePack.load(rootBundle);
+
+  /// June on the device, loaded and warmed, where she is installed and
+  /// the engine accepts her files (a fake in tests).
+  Future<LoadedLocal?> june() => JuneVoice.tryLoad();
 
   /// Keeps the screen on (during a call only).
   Future<void> keepAwake(bool on) async {
@@ -85,10 +90,61 @@ class Speech extends ChangeNotifier {
   Future<VoicePack>? _pack;
   VoicePack _packNow = VoicePack.empty;
 
+  /// June on the device: loading and her warm-up run in the background —
+  /// they take minutes on a slow device, so a plan never waits on them.
+  /// Until her facts are in, the plan hears `localVoice: ''`; when they
+  /// land, the stored plans are re-asked — between calls, never inside
+  /// one (a call keeps the speaker its plan gave it).
+  Future<LoadedLocal?>? _june;
+  LoadedLocal? _juneNow;
+
+  /// The facts each language's plan was asked with, so a later June can
+  /// re-ask them — only the local fields change.
+  final _inputs = <String, SpeakFacts>{};
+
+  Future<LoadedLocal?> _loadJune() => _june ??= speechDevice.june().then((j) {
+    _juneNow = j;
+    _juneReady();
+    return j;
+  });
+
+  /// Her facts are in: re-ask every stored plan with them. A call that
+  /// already started keeps its speaker and plan; the next one may hear
+  /// `local`.
+  void _juneReady() {
+    final june = _juneNow;
+    if (june == null) return;
+    var changed = false;
+    for (final lang in _inputs.keys.toList()) {
+      final base = _inputs[lang]!;
+      if (base.localVoice.isNotEmpty) continue;
+      _inputs[lang] = SpeakFacts(
+        lang: base.lang,
+        packVoice: base.packVoice,
+        serverVoice: base.serverVoice,
+        platformVoice: base.platformVoice,
+        localVoice: 'june-pocket@1',
+        localFacts: june.$2,
+      );
+      final r = _known[lang];
+      if (r != null) {
+        _known[lang] = (
+          listen: r.listen,
+          plan: _core.voiceSpeakPlan(_inputs[lang]!),
+          serverEar: r.serverEar,
+          player: r.player,
+        );
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
+  }
+
   /// Finds again where speech goes (the member changed their consent).
   void refresh() {
     _asked.clear();
     _known.clear();
+    _inputs.clear();
     notifyListeners();
   }
 
@@ -103,6 +159,7 @@ class Speech extends ChangeNotifier {
     for (final lang in missing) {
       _asked.remove(lang);
       _known.remove(lang);
+      _inputs.remove(lang);
     }
     if (missing.isNotEmpty) notifyListeners();
   }
@@ -134,6 +191,19 @@ class Speech extends ChangeNotifier {
           }
         }
       }
+      // June on the device loads in the background — her warm-up is
+      // minutes on a slow device, so the route never waits: until the
+      // facts land the plan hears `localVoice: ''`, and `_juneReady`
+      // re-asks between calls.
+      if (device.player && _juneNow == null) unawaited(_loadJune());
+      _inputs[lang] = SpeakFacts(
+        lang: lang,
+        packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
+        serverVoice: serverVoice,
+        platformVoice: device.voice,
+        localVoice: _juneNow == null ? '' : 'june-pocket@1',
+        localFacts: _juneNow?.$2,
+      );
       _known[lang] = (
         listen: _core.voiceListenRoute(
           onDevice: device.onDeviceEar,
@@ -142,17 +212,7 @@ class Speech extends ChangeNotifier {
           consent: consent,
         ),
         // The facts for the language; the core chooses (ADR-0004).
-        plan: _core.voiceSpeakPlan(
-          SpeakFacts(
-            lang: lang,
-            // The pack's voice only with an approved recipe for it.
-            packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
-            serverVoice: serverVoice,
-            platformVoice: device.voice,
-            localVoice: '',
-            localFacts: null,
-          ),
-        ),
+        plan: _core.voiceSpeakPlan(_inputs[lang]!),
         serverEar: caps.stt,
         player: device.player,
       );
@@ -225,6 +285,7 @@ class Speech extends ChangeNotifier {
       plan: r?.plan,
       voice: voice(lang),
       player: r?.player ?? false ? (_player ??= speechDevice.player()) : null,
+      local: _juneNow?.$1,
       pack: _packNow,
       pace: _paces.putIfAbsent(lang, VoicePace.new),
     );

@@ -16,6 +16,8 @@ crate-type = ["cdylib", "staticlib", "lib"]
 # June on the device: the Pocket TTS engine's surface. Off by default —
 # a watch build never compiles the model runtime (ADR-0004).
 local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
+# The ending-tuning method: Wellness debug only, never a release build.
+voice-tuning = ["local-voice", "dutiva-speech/voice-tuning"]
 
 [dependencies]
 # The watch slice: store, sync and the memory record, without on-device AI.

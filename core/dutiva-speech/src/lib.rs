@@ -27,12 +27,15 @@ mod pocket;
 mod text;
 mod track;
 
-pub use ending::{FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending, last_sound_ms};
-pub use engine::{Engine, SpeakOutcome, SpeechError};
+pub use ending::{
+    ENDING, Ending, FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending,
+    finish_ending_with, last_sound_ms,
+};
+pub use engine::{Engine, Generation, SpeakOutcome, SpeechError};
 pub use files::{CheckedAssets, CheckedFile, VoiceAssets};
 #[cfg(feature = "local-voice")]
 pub use pocket::PocketEngine;
-pub use text::engine_text;
+pub use text::{engine_text, engine_text_full};
 pub use track::build_track;
 
 /// The voice Pocket's June speaks with: `june-pocket@1` — a different

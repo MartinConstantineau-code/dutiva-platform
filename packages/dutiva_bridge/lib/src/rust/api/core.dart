@@ -648,6 +648,9 @@ abstract class LipsyncLine implements RustOpaqueInterface {
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<LocalVoice>>
 abstract class LocalVoice implements RustOpaqueInterface {
+  /// No-op — this build carries no engine to cancel.
+  Future<void> cancel();
+
   /// Load the checked assets and prime the voice.
   ///
   /// # Errors
@@ -665,6 +668,24 @@ abstract class LocalVoice implements RustOpaqueInterface {
     required String lang,
     required int index,
     required bool safety,
+  });
+
+  /// Tune the ending for listening tests — the extra frames, the
+  /// sound threshold, the fade and the pad — without rebuilding. The
+  /// approved defaults are the engine's; `warmup` and `speak` use
+  /// whatever was set last. Only a build with `voice-tuning` applies
+  /// it (Wellness debug); every other build is a no-op. Values are
+  /// checked: a NaN or a negative span returns `bad_tune`, never
+  /// reaches the sample math.
+  ///
+  /// # Errors
+  /// [`FailureKind::LocalVoice`] — `bad_tune` for a value outside its
+  /// bounds, or `busy`/`cancelled`/`model` as [`Self::speak`].
+  Future<void> tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
   });
 
   /// The speed the device check reports — always `missing_asset`

@@ -1,0 +1,132 @@
+// June on the device (ADR-0004's local voice): the checked files in
+// app-private storage, loaded through the bridge's LocalVoice once per
+// run, her warm-up measured, and the device's facts for the core's
+// speak_plan — the app reports, the core decides.
+//
+// Nothing synthesized is stored, logged or cached: a part lives in
+// memory until the player has played it. The files arrive only through
+// tool/install_june.dart (debug builds) and the engine hash-checks them
+// against approved.rs before it loads.
+
+import 'dart:io';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_voice/dutiva_voice.dart';
+import 'package:path_provider/path_provider.dart';
+
+/// What the speaker needs of the on-device engine — fakeable in tests.
+abstract interface class LocalVoicePort {
+  /// One sentence in, one part out. The binding runs generation off the
+  /// UI isolate; [safety] is the server's mark (a marked line is refused
+  /// before the model runs).
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  });
+
+  /// Ends the running line (its next chunk fails cancelled).
+  void cancel();
+
+  /// Listening-test tuning — the debug screen changes the ending's
+  /// numbers without rebuilding.
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  });
+}
+
+/// A loaded local engine and the facts the plan reports.
+typedef LoadedLocal = (LocalVoicePort port, LocalFacts facts);
+
+/// June installed on this device, voice and measurements.
+class JuneVoice implements LocalVoicePort {
+  JuneVoice._(this._voice, this.facts);
+
+  final LocalVoice _voice;
+
+  /// The facts the plan reports: the device's, plus the warm-up speed
+  /// measured once when she loaded.
+  final LocalFacts facts;
+
+  /// The voice files the engine's `approved.rs` expects, under the app's
+  /// private files dir.
+  static const files = [
+    'config.json',
+    'model.safetensors',
+    'tokenizer.json',
+    'june-pocket.safetensors',
+  ];
+
+  /// Where `install_june` put her, if it did.
+  static Future<Directory> dir() async =>
+      Directory('${(await getApplicationSupportDirectory()).path}/june-voice');
+
+  /// Whether all four files sit in app-private storage (hashes are the
+  /// engine's check at load — this only says she is worth asking for).
+  static Future<bool> installed() async {
+    final d = await dir();
+    for (final f in files) {
+      if (!await File('${d.path}/$f').exists()) return false;
+    }
+    return true;
+  }
+
+  /// Loads her and runs the one warm-up of the run; null when she is not
+  /// installed, the device reports no facts, or the engine refuses.
+  static Future<LoadedLocal?> tryLoad() async {
+    try {
+      if (!await installed()) return null;
+      final device = await DeviceSpeech.instance.deviceFacts();
+      if (device == null) return null;
+      final d = await dir();
+      final voice = await LocalVoice.load(
+        assets: LocalVoiceAssets(
+          voiceId: 'june-pocket@1',
+          config: '${d.path}/config.json',
+          weights: '${d.path}/model.safetensors',
+          tokenizer: '${d.path}/tokenizer.json',
+          voice: '${d.path}/june-pocket.safetensors',
+        ),
+      );
+      final speed = await voice.warmup();
+      final facts = LocalFacts(
+        freeMemMb: device.freeMemMb,
+        abi64: device.abi64,
+        powerSaver: device.powerSaver,
+        thermal: device.thermal,
+        warmupSpeed: speed,
+      );
+      return (JuneVoice._(voice, facts), facts);
+    } on Object {
+      return null; // no engine, no facts, refused assets: the plan hears ''
+    }
+  }
+
+  @override
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) => _voice.speak(sentence: sentence, lang: lang, index: index, safety: safety);
+
+  @override
+  void cancel() => _voice.cancel();
+
+  @override
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  }) => _voice.tune(
+    framesAfterEos: framesAfterEos,
+    soundLevel: soundLevel,
+    fadeMs: fadeMs,
+    padMs: padMs,
+  );
+}

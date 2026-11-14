@@ -165,10 +165,21 @@ pub const MAX_SPEAK_CHARS: usize = 2_000;
 
 // ── respelling, applied ─────────────────────────────────────────────────
 
-/// A word character for respell boundaries: ASCII letters, digits and
-/// `_`, combining marks (U+0300–U+036F), a UTF-16 surrogate half (part of
-/// some character), or any Unicode letter or number — never an apostrophe
-/// or hyphen, so `Mira's` respells and `Mirage` does not.
+/// A word character for respell boundaries — the one definition every
+/// port follows (this core, the `gen_pronunciation` export check, and the
+/// Wellness server's `findAll`):
+///
+/// a UTF-16 code unit that is ASCII `[0-9A-Za-z_]`, a combining mark in
+/// U+0300–U+036F, a surrogate half (any part of a non-BMP character), or
+/// any other BMP character that is Unicode *alphabetic* or *number* —
+/// `\p{Alphabetic}\p{N}`, which is exactly what `char::is_alphanumeric`
+/// counts. Never an apostrophe or hyphen, so `Mira's` respells and
+/// `Mirage` does not.
+///
+/// Note for ports: `\p{Alphabetic}` — not `\p{L}`. `Other_Alphabetic`
+/// vowel marks (Hebrew points, Arabic vowel signs, Indic vowel marks)
+/// are alphabetic without being letters; `\p{L}\p{N}` would miss them
+/// and wrongly let a respelling start beside one.
 fn word_unit(u: u16) -> bool {
     match u {
         u if u < 0x80 => {
@@ -207,6 +218,18 @@ fn folded(s: &str) -> Vec<u16> {
 /// (ADR-0003): the text exists for the call alone.
 #[must_use]
 pub fn respell_text(text: &str, lang: &str) -> String {
+    respell_full(text, lang)
+        .chars()
+        .take(MAX_SPEAK_CHARS)
+        .collect()
+}
+
+/// `text` with every respelling for `lang` applied, unbounded: what
+/// [`respell_text`] bounds. A caller that must never speak a truncated
+/// line (the on-device engine refuses instead — see its `refuse`)
+/// measures here.
+#[must_use]
+pub fn respell_full(text: &str, lang: &str) -> String {
     let hay: Vec<u16> = text.encode_utf16().collect();
     let hay_folded = folded(text);
     let mut found: Vec<(usize, usize, Vec<u16>)> = Vec::new();
@@ -243,9 +266,6 @@ pub fn respell_text(text: &str, lang: &str) -> String {
         out.splice(*d..d + dl, to.iter().copied()).for_each(drop);
     }
     String::from_utf16_lossy(&out)
-        .chars()
-        .take(MAX_SPEAK_CHARS)
-        .collect()
 }
 
 /// What is wrong with the data, in words; empty when sound. A written form

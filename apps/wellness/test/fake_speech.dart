@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:dutiva_wellness/core_port.dart';
+import 'package:dutiva_wellness/june_voice.dart' show LoadedLocal, LocalVoicePort;
 import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/voice_pack.dart';
 
@@ -163,6 +164,15 @@ class FakeSpeechDevice extends SpeechDevice {
   final voiceOut = FakeVoice();
   final awake = <bool>[];
   final ears = <String>[];
+
+  /// The local engine the device loads (null: June is not installed).
+  LoadedLocal? juneOut;
+
+  /// Gates `june()` until completed — a slow model load.
+  Completer<LoadedLocal?>? juneGate;
+
+  @override
+  Future<LoadedLocal?> june() => juneGate?.future ?? Future.value(juneOut);
 
   @override
   Future<DeviceCaps> caps(String lang) async =>
@@ -632,6 +642,83 @@ VoicePack fakePack({
   ],
   load: (path) async => Uint8List(44),
 );
+
+/// The on-device engine, scripted: `said` records what it was asked (and
+/// with which mark), `asked` the sentence indexes in issue order, a
+/// [Failure] in [fails] is thrown at the call. With [hold], each speak
+/// parks "generating" until [finishSpeaks] — `outstanding` then counts
+/// the speaks under way, which the queue must keep at one.
+class FakeLocalVoice implements LocalVoicePort {
+  final said = <(String, bool)>[];
+
+  /// Every `speak`'s sentence index, in the order the calls arrived.
+  final asked = <int>[];
+
+  /// Holds every speak until [finishSpeaks] resolves it.
+  bool hold = false;
+  int outstanding = 0;
+  int mostOutstanding = 0;
+  final _heldSaid = <(Completer<SpeechPart>, String, int, bool)>[];
+  Failure? fails;
+  int cancels = 0;
+  (int, int, double, double)? tuned;
+
+  @override
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) {
+    asked.add(index);
+    outstanding++;
+    mostOutstanding = math.max(mostOutstanding, outstanding);
+    final c = Completer<SpeechPart>();
+    if (hold) {
+      _heldSaid.add((c, sentence, index, safety));
+    } else {
+      scheduleMicrotask(() => _resolve(c, sentence, index, safety));
+    }
+    return c.future.whenComplete(() => outstanding--);
+  }
+
+  void _resolve(Completer<SpeechPart> c, String sentence, int index, bool safety) {
+    if (fails case final f?) {
+      c.completeError(f);
+      return;
+    }
+    said.add((sentence, safety));
+    c.complete(
+      SpeechPart(
+        index: index,
+        voice: 'june-pocket@1',
+        track: fakeTrack(sentence),
+        pcm: Uint8List(32000),
+        sampleRate: 16000,
+        skew: 0,
+      ),
+    );
+  }
+
+  /// Lets every held speak return (any new one holds too, while [hold]).
+  void finishSpeaks() {
+    for (final (c, sentence, index, safety) in List.of(_heldSaid)) {
+      _heldSaid.remove((c, sentence, index, safety));
+      _resolve(c, sentence, index, safety);
+    }
+  }
+
+  @override
+  void cancel() => cancels++;
+
+  @override
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  }) => tuned = (framesAfterEos, soundLevel, fadeMs, padMs);
+}
 
 /// The player, scripted: each line plays through as soon as it is complete,
 /// unless [hold] is on (the test says when it sounds, how far it was heard,

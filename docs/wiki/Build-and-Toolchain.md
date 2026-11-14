@@ -40,6 +40,39 @@ table, not this page, when a version moves.
   (config, weights, tokenizer, voice state) is produced offline by
   `tool/pocket_voice` and checked by SHA-256 at load; iOS builds may
   use `accelerate` (unverified — report what works).
+- **`local-voice` in a debug Wellness build** is already wired:
+  `apps/wellness/android/gradle.properties` sets
+  `dutivaBridgeCargoFlags.debug=--features local-voice` (release and
+  the Wear app stay without it). Cargokit injects
+  `CARGO_ENCODED_RUSTFLAGS`, which beats `.cargo/config.toml`, so the
+  architecture pins live in `android_environment.dart` as per-target
+  `CARGO_TARGET_*_RUSTFLAGS`, gated on the feature: a build carries
+  arm64 `+dotprod,+fp16` (Pocket TTS's FP16 kernels) and the x86-64-v2
+  baseline only when its cargo flags include `local-voice`. The pins
+  must never reach Wear or Invest builds — Cortex-A53 chips lack
+  dotprod/fp16 and would trap; `build_tool`'s
+  `android_environment_test.dart` and `bin/print_android_env.dart`
+  prove the scope. 16 KB page alignment
+  (`-C link-arg=-Wl,-z,max-page-size=16384`) and
+  `--hash-style=both` stay on every 64-bit Android target;
+  `strip=symbols` is release-only, so debug backtraces keep names.
+  No Android target section exists in `.cargo/config.toml`: cargo-ndk
+  reads it (and sets no `CARGO_ENCODED_RUSTFLAGS` of its own), so
+  flags there would reach the Wear build too.
+- **June's files on a debug device:**
+  `dart run tool/install_june.dart <a tool/pocket_voice --out dir>`
+  adb-pushes them and `run-as` copies them into the app's private
+  `files/june-voice/` — never in the APK, never in git, still
+  hash-checked against `approved.rs` on every load. The founder's
+  listening board is in You → "June voice (debug)" (debug builds
+  only): fixed sentences plus the ending knobs (`framesAfterEos`,
+  sound level, fade, pad) applied live through `LocalVoice.tune`.
+- **One-ABI local builds** (a smaller APK for an emulator):
+  `./gradlew assembleDebug -PwellnessAbis=x86_64` filters the packed
+  `lib/` — Flutter's own tooling ignores it for `flutter build apk`,
+  so for a Flutter-built APK strip and re-sign a copy outside the
+  repo (`.so` files and `resources.arsc` must stay stored
+  uncompressed, aligned 4 / page-aligned 16).
 - **Separate target directories.** When Windows and WSL share the
   checkout, give WSL its own `CARGO_TARGET_DIR` so the two hosts never
   write the same build files.

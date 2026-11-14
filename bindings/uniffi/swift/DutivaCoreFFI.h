@@ -1057,9 +1057,19 @@ void uniffi_dutiva_uniffi_fn_free_localvoice(uint64_t handle, RustCallStatus *_N
 uint64_t uniffi_dutiva_uniffi_fn_constructor_localvoice_load(RustBuffer assets, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_CANCEL
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_CANCEL
+void uniffi_dutiva_uniffi_fn_method_localvoice_cancel(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_SPEAK
 RustBuffer uniffi_dutiva_uniffi_fn_method_localvoice_speak(uint64_t ptr, RustBuffer sentence, RustBuffer lang, uint32_t index, int8_t safety, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_TUNE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_TUNE
+void uniffi_dutiva_uniffi_fn_method_localvoice_tune(uint64_t ptr, uint32_t frames_after_eos, uint8_t sound_level, double fade_ms, double pad_ms, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_LOCALVOICE_WARMUP
@@ -2498,9 +2508,21 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_livelistener_on_event(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_CANCEL
+uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_SPEAK
 uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_speak(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_TUNE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_LOCALVOICE_TUNE
+uint16_t uniffi_dutiva_uniffi_checksum_method_localvoice_tune(void
     
 );
 #endif

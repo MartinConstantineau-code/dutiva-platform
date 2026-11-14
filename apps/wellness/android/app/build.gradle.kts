@@ -30,6 +30,12 @@ android {
         // flag during build.
         versionCode = flutter.versionCode
         versionName = flutter.versionName
+        // Optional local narrowing for emulator/debug work, e.g.
+        // `./gradlew assembleDebug -PwellnessAbis=x86_64`; unset keeps the
+        // shipped set (AGENTS.md: arm64-v8a and x86_64).
+        (project.findProperty("wellnessAbis") as String?)?.let {
+            ndk { abiFilters += it.split(',') }
+        }
     }
 
     buildTypes {
