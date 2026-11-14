@@ -24,6 +24,18 @@ pub const FADE_MS: f64 = 24.0;
 /// player already plays a line's tail in full before the mic opens.
 pub const PAD_MS: f64 = 200.0;
 
+/// The founder's fixed listening set — mirrored by the app's debug
+/// board and the Python parity run: a crisis-style line, a clock line
+/// (respelled to words), a long sentence, a question, one ending in 's'.
+pub const LISTENING_SET: [&str; 5] = [
+    "Call or text 9-8-8.",
+    "The time is 7:30.",
+    "A short walk after lunch can help you feel more settled through \
+     the afternoon and sleep a little better tonight.",
+    "How did you sleep last night?",
+    "She practices mindfulness.",
+];
+
 /// The ending's four numbers as one value the debug surface can change
 /// without rebuilding (the constants above stay the approved defaults).
 #[derive(Debug, Clone, Copy, PartialEq)]

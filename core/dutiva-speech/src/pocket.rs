@@ -189,6 +189,7 @@ fn f32_to_i16(s: f32) -> i16 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::io::Write;
 
     /// Loads the real model and June's voice state and speaks: the
     /// whole pipeline the app runs, proven on the desktop. Opt in with
@@ -219,5 +220,43 @@ mod tests {
         // the pad is real silence.
         let tail = &out.part.pcm[out.part.pcm.len() - 9_600..];
         assert!(tail.iter().all(|&b| b == 0));
+    }
+
+    /// Dumps the five listening-test sentences as PCM16 WAVs under
+    /// `<assets>/../parity/` for the Python pocket-tts 4.0.1 comparison
+    /// (D1). Opt-in like the e2e above; developer-run measurement, the
+    /// files stay on the developer's machine.
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn dumps_listening_set_for_python_parity() {
+        let dir = std::path::PathBuf::from(std::env::var("DUTIVA_POCKET_ASSETS").unwrap());
+        let assets = crate::files::VoiceAssets {
+            voice_id: "june-pocket@1".into(),
+            config: dir.join("config.json"),
+            weights: dir.join("model.safetensors"),
+            tokenizer: dir.join("tokenizer.json"),
+            voice: dir.join("june-pocket.safetensors"),
+        }
+        .check()
+        .unwrap();
+        let mut engine = PocketEngine::load(&assets).unwrap();
+        let out_dir = dir.join("..").join("parity");
+        std::fs::create_dir_all(&out_dir).unwrap();
+        for (index, sentence) in crate::ending::LISTENING_SET.iter().enumerate() {
+            let out = engine.speak(sentence, "en", index as u32, false).unwrap();
+            let path = out_dir.join(format!("rust-{index}.wav"));
+            let mut w = std::fs::File::create(&path).unwrap();
+            let n = out.part.pcm.len() as u32;
+            w.write_all(b"RIFF").unwrap();
+            w.write_all(&(36 + n).to_le_bytes()).unwrap();
+            w.write_all(b"WAVEfmt \x10\0\0\0\x01\0\x01\0").unwrap();
+            w.write_all(&24_000u32.to_le_bytes()).unwrap();
+            w.write_all(&48_000u32.to_le_bytes()).unwrap();
+            w.write_all(&2u16.to_le_bytes()).unwrap();
+            w.write_all(&16u16.to_le_bytes()).unwrap();
+            w.write_all(b"data").unwrap();
+            w.write_all(&n.to_le_bytes()).unwrap();
+            w.write_all(&out.part.pcm).unwrap();
+        }
     }
 }
