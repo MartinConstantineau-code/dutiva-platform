@@ -1,0 +1,63 @@
+# AGENTS.md's gates, for when CI minutes return. The Rust workspace and
+# the Flutter packages are checked on a developer's machine per
+# AGENTS.md today; this file carries the checks that guard June's
+# on-device voice specifically (ADR-0004).
+stages:
+- test
+- voice
+
+# Nothing of June's engine may reach a release, Wear or Invest build
+# (the H2 guard). Pure `dart:io`, no pub resolution — seconds, on the
+# default path.
+voice-builds:
+  stage: test
+  image: dart:stable
+  script:
+  - dart tool/check_voice_builds.dart
+
+# cargokit/build_tool on a standalone Dart — deliberately not Flutter's
+# bundled SDK, which ships only the AOT frontend-server snapshot and
+# cannot run `dart test`. envFor reads the NDK's version from
+# $ANDROID_SDK_ROOT/ndk/<version>; the stub dir is the fixture the unit
+# test needs, not a real toolchain.
+build-tool:
+  stage: test
+  image: dart:stable
+  variables:
+    ANDROID_SDK_ROOT: /tmp/android-sdk-stub
+  script:
+  - mkdir -p "$ANDROID_SDK_ROOT/ndk/26.1.10909125"
+  - cd packages/dutiva_bridge/cargokit/build_tool
+  - dart pub get
+  - dart analyze
+  - dart test
+
+# The local-voice matrix: the pinned ptts/xn tree compiles for minutes,
+# so these run manual — before a release decision, not on every push.
+# All three crates that can see the engine, each with local-voice and
+# voice-tuning (which implies it).
+voice-local:
+  stage: voice
+  image: rust:latest
+  rules:
+  - when: manual
+  script:
+  - cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings
+  - cargo test -p dutiva-speech --features local-voice
+  - cargo clippy -p dutiva-uniffi --features local-voice --all-targets -- -D warnings
+  - cargo test -p dutiva-uniffi --features local-voice
+  - cargo clippy -p dutiva_bridge --features local-voice --all-targets -- -D warnings
+  - cargo test -p dutiva_bridge --features local-voice
+
+voice-tuning:
+  stage: voice
+  image: rust:latest
+  rules:
+  - when: manual
+  script:
+  - cargo clippy -p dutiva-speech --features local-voice,voice-tuning --all-targets -- -D warnings
+  - cargo test -p dutiva-speech --features local-voice,voice-tuning
+  - cargo clippy -p dutiva-uniffi --features local-voice,voice-tuning --all-targets -- -D warnings
+  - cargo test -p dutiva-uniffi --features local-voice,voice-tuning
+  - cargo clippy -p dutiva_bridge --features local-voice,voice-tuning --all-targets -- -D warnings
+  - cargo test -p dutiva_bridge --features local-voice,voice-tuning
