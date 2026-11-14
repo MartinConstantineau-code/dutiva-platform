@@ -1,6 +1,6 @@
 # ADR-0004: Where Mira's voice comes from: one contract for every source
 
-**Status:** Proposed
+**Status:** Proposed (implemented in `hear-june`; pending founder acceptance after the June listening test)
 **Date:** 2026-11-12
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva app that speaks; first Dutiva Wellness

@@ -65,6 +65,45 @@ gone from the core and both bindings: nothing asked it.
 Nothing is recorded or kept. The member starts every listening; the
 microphone is asked for the first time they tap a mic, never at launch.
 
+### June on the device
+
+`apps/wellness/lib/june_voice.dart` holds the app half: `LocalVoicePort`
+(the seam tests fake: `speak` → `SpeechPart`s, `cancel`, `tune`), the
+real `JuneVoice` (verifies the four files, asks `DeviceSpeech` for
+device facts, loads `LocalVoice` through the bridge, warms it once,
+and reports `LocalFacts`), and `SpeechDevice.june()`, which returns the
+loaded engine and its facts — or nothing when the files, the facts or
+the load fail, so the core's plan simply has no local voice.
+`Speech` loads June once per session and passes the voice id and the
+facts into `SpeakFacts`; `local_voice_ok` — the core's own rule —
+decides. When the plan says `local`, `MiraSpeaker` hands each sentence
+to `LocalVoicePort.speak` and plays the returned `SpeechPart`s through
+the same player and lip path as a server line; a failed line finishes
+in captions, never the server (two engines are two voices). `cancel`
+runs on stop or dispose; a safety line is refused by the engine even
+if a broken plan ever sent one. The engine's warm-up speed excludes
+the closing pad (`SpeakOutcome::speed()`), so a slow phone can't pass
+the device check on silence.
+
+Endings (`core/dutiva-speech/src/ending.rs`): the generated tail is cut
+at `end + FADE_MS` and faded there — the last consonant keeps its full
+level (the earlier fade sat on real sound). `track.rs` spreads the
+line's words over the sound without the closing pad, each written word
+weighted by its spoken form through `reps` (`24/7` is many more
+syllables than characters), anchored to the last spoken word's end, so
+her lips close when the sound does. `LocalVoice.tune` adjusts
+`framesAfterEos`, sound level, fade and pad on a live engine for the
+founder's listening board (You → "June voice (debug)", debug builds
+only; `tool/install_june.dart` puts the asset set on a device — see
+[Build and toolchain](Build-and-Toolchain.md)).
+
+Measured on an x86_64 emulator (`google_apis_ps16k`, x86-64-v2
+baseline): model resident ≈ 1 GB native heap, warm-up speed ≈ 0.06
+audio-seconds per generation second — far under real time, so
+`local_voice_ok` correctly declines the device and a call would stay
+on the server there. arm64 device numbers and the 18 M fallback
+comparison are open (a mid-range phone is the real test).
+
 ## The pieces
 
 | Piece | Where | What it does |
