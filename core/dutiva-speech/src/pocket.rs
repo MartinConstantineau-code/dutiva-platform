@@ -312,4 +312,87 @@ mod tests {
         meta += "\n]\n";
         std::fs::write(out_dir.join("rust.json"), meta).unwrap();
     }
+
+    /// Cancel latency, bounded by one chunk. The stream loop checks the
+    /// generation epoch before consuming each chunk, so a `cancel`
+    /// during a run returns after at most the one chunk already in
+    /// flight — never after the whole sentence. Opt in with
+    /// `DUTIVA_POCKET_ASSETS=<dir>` and `--ignored`; the chunk duration
+    /// it measures is printed (a chunk is one 80 ms frame of audio —
+    /// its wall time is the generation speed's).
+    #[test]
+    #[ignore = "needs the real weights: DUTIVA_POCKET_ASSETS=<dir>"]
+    fn cancel_returns_within_one_chunk() {
+        let dir = std::path::PathBuf::from(std::env::var("DUTIVA_POCKET_ASSETS").unwrap());
+        let assets = crate::files::VoiceAssets {
+            voice_id: "june-pocket@1".into(),
+            config: dir.join("config.json"),
+            weights: dir.join("model.safetensors"),
+            tokenizer: dir.join("tokenizer.json"),
+            voice: dir.join("june-pocket.safetensors"),
+        }
+        .check()
+        .unwrap();
+        let engine = std::sync::Mutex::new(PocketEngine::load(&assets).unwrap());
+
+        // One stream chunk's wall-clock time, measured on a warm-up
+        // line spoken through the same stream path `generate` uses: a
+        // chunk is what `stream_tokens` yields, several 80 ms frames —
+        // the epoch is checked once per chunk, so one chunk's wall
+        // time is the cancel bound.
+        let (chunks, warm_ms) = {
+            let engine = engine.lock().unwrap();
+            let (prepared, _) =
+                ptts::tts_model::prepare_text_prompt(&engine_text("A short walk.", "en"));
+            let tokens = engine.session.tokenize(&prepared).unwrap();
+            let rng = Box::new(ptts::flow_lm::NormalRng::new(TEMPERATURE, engine.seed).unwrap());
+            let at = Instant::now();
+            let mut chunks = 0usize;
+            for chunk in engine
+                .session
+                .stream_tokens(tokens, engine.ending.frames_after_eos as usize, rng)
+                .unwrap()
+            {
+                chunk.unwrap();
+                chunks += 1;
+            }
+            (chunks, at.elapsed().as_secs_f64() * 1000.0)
+        };
+        let chunk_ms = warm_ms / crate::ending::f64_of(chunks.max(1));
+        assert!(chunk_ms > 0.0);
+
+        // A long sentence mid-run: cancel from outside while the model
+        // generates. `speak` must return Cancelled after at most the
+        // in-flight chunk. (The session's KV budget is primed at ~800
+        // tokens — a ~1,100-char sentence already overruns it and fails
+        // typed `Model`, so this stays well under: the gate allows
+        // longer sentences than the primed session can hold.)
+        let long = "A short walk after lunch can help you feel more settled \
+                    through the afternoon and sleep a little better tonight. "
+            .repeat(3);
+        let generation = engine.lock().unwrap().generation();
+        let issued = generation.issue();
+        let worker =
+            std::thread::spawn(move || engine.lock().unwrap().speak(&long, "en", 1, false, issued));
+        // Let it reach the stream loop, then cancel.
+        std::thread::sleep(std::time::Duration::from_secs_f64(
+            (chunk_ms * 5.0).clamp(200.0, 5_000.0) / 1_000.0,
+        ));
+        let at = Instant::now();
+        generation.cancel();
+        let out = worker.join().unwrap();
+        let latency_ms = at.elapsed().as_secs_f64() * 1000.0;
+        assert!(
+            matches!(out, Err(SpeechError::Cancelled)),
+            "a cancelled run ends Cancelled, not with audio: {out:?}"
+        );
+        eprintln!(
+            "cancel latency {latency_ms:.1} ms; chunk {chunk_ms:.1} ms \
+             (bound: the in-flight chunk, so ≤ 3× here for scheduler slack)"
+        );
+        assert!(
+            latency_ms <= chunk_ms * 3.0,
+            "cancel waited {latency_ms:.1} ms over a {chunk_ms:.1} ms chunk"
+        );
+    }
 }
