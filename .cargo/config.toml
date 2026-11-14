@@ -4,19 +4,9 @@
 # system libsqlcipher that pkg-config might find.
 SQLCIPHER_NO_PKG_CONFIG = "1"
 
-# Android: xn's kernels are chosen at compile time, so the CPU features are
-# pinned per ABI instead of detected on the phone (same recipe as
-# xn-ptts/android/build.sh). arm64 gets ARMv8.2 dotprod+fp16 — every phone
-# since ~2019; the x86_64 emulator ABI offers no AVX2 guarantee so it stays
-# at the v2 baseline (SSE4.2). 16 KB page alignment is required by Android 15.
-[target.aarch64-linux-android]
-rustflags = [
-  "-C", "strip=symbols", "-C", "link-arg=-Wl,-z,max-page-size=16384",
-  "-C", "target-cpu=generic", "-C", "target-feature=+dotprod,+fp16",
-]
-
-[target.x86_64-linux-android]
-rustflags = [
-  "-C", "strip=symbols", "-C", "link-arg=-Wl,-z,max-page-size=16384",
-  "-C", "target-cpu=x86-64-v2",
-]
+# Android CPU pins deliberately do NOT live here: cargo-ndk reads this file
+# (it does not inject CARGO_ENCODED_RUSTFLAGS), so a target section would
+# reach every Android build — including the Wear app's release build, whose
+# Cortex-A53 watches lack ARMv8.2 dotprod/fp16. The pins are applied per
+# build by cargokit's android_environment.dart, only when the build carries
+# `--features local-voice`. See docs/adr/0004-voice-sources.md.

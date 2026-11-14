@@ -247,6 +247,40 @@ TTS, NeuTTS):
    needs only its voice, its approved recipe, French phones for the
    lips and its pronunciation entries.
 
+## Amendment (2026-11-14): the CPU pins belong to `local-voice` builds only
+
+The second review found the ARMv8.2 pins had leaked into every Android
+build: a `.cargo/config.toml` target section (which cargo-ndk reads —
+it deliberately sets no `CARGO_ENCODED_RUSTFLAGS`) and an unconditional
+block in cargokit's `android_environment.dart` together compiled the
+whole core for ARMv8.2 in the Wear and Invest builds too. Cortex-A53
+watches (Snapdragon Wear 4100, W5) — and budget A53-only phones — lack
+dotprod and fp16; on them the app would die with an illegal-instruction
+error. Cortex-A53 first shipped in 2012 and is still sold; "every phone
+since ~2019" is not a guarantee.
+
+Now: no Android target section exists anywhere in `.cargo/config.toml`.
+cargokit emits `-C target-feature=+dotprod,+fp16` (arm64) and
+`-C target-cpu=x86-64-v2` (x86_64) only when the build carries
+`--features local-voice` — Wellness debug today, through the
+`dutivaBridgeCargoFlags.debug` Gradle property. `build_tool`'s unit test
+(`android_environment_test.dart`) and `bin/print_android_env.dart`
+prove the release builds of Wear and Invest get no `target-feature` or
+`target-cpu`. 16 KB page alignment and `--hash-style=both` stay on
+every 64-bit Android target; `strip=symbols` is release-only, since
+debug builds need names in native crash backtraces.
+
+**Open shipping decision (must close before June reaches release):**
+`+dotprod,+fp16` is not in ARMv8.0's baseline, so a *release* build
+compiled that way cannot run on every arm64 phone. Before June ships,
+pick one: **(a)** dispatch at run time — detect the features and load
+matching kernels, the way `xn` already does per-compile; **(b)** set a
+minimum CPU, refuse `local` below it through the device facts
+(`local_voice_ok`), and ship the core at the plain baseline — accepting
+slower kernels for the model; or **(c)** another documented strategy
+that keeps every shipped binary compatible with the CPUs it claims to
+support.
+
 ## Options considered
 
 ### Option A: Server first, hard-coded (the plan as first written)

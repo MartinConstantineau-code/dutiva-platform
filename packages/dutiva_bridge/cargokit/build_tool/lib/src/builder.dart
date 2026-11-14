@@ -224,7 +224,19 @@ class RustBuilder {
     if (!env.ndkIsInstalled() && environment.javaHome != null) {
       env.installNdk(javaHome: environment.javaHome!);
     }
-    return env.buildEnvironment();
+    // xn's CPU/feature pins reach the target only when this build
+    // carries --features local-voice; every other build keeps the
+    // plain target baseline (Wear watches would SIGILL on dotprod).
+    final localVoice = [
+      ...?_buildOptions?.flags,
+      ...Environment.extraCargoFlags
+          .split(RegExp(r'\s+'))
+          .where((flag) => flag.isNotEmpty),
+    ].any((flag) => flag.contains('local-voice'));
+    return env.buildEnvironment(
+      localVoice: localVoice,
+      debug: environment.configuration.isDebug,
+    );
   }
 
   Map<String, String> _buildOhosEnv() {

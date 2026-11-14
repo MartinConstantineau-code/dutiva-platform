@@ -46,9 +46,19 @@ table, not this page, when a version moves.
   the Wear app stay without it). Cargokit injects
   `CARGO_ENCODED_RUSTFLAGS`, which beats `.cargo/config.toml`, so the
   architecture pins live in `android_environment.dart` as per-target
-  `CARGO_TARGET_*_RUSTFLAGS`: arm64 `+dotprod,+fp16` (Pocket TTS's
-  FP16 kernels) and the x86-64-v2 baseline, each with 16 KB page
-  alignment (`-C link-arg=-Wl,-z,max-page-size=16384`).
+  `CARGO_TARGET_*_RUSTFLAGS`, gated on the feature: a build carries
+  arm64 `+dotprod,+fp16` (Pocket TTS's FP16 kernels) and the x86-64-v2
+  baseline only when its cargo flags include `local-voice`. The pins
+  must never reach Wear or Invest builds — Cortex-A53 chips lack
+  dotprod/fp16 and would trap; `build_tool`'s
+  `android_environment_test.dart` and `bin/print_android_env.dart`
+  prove the scope. 16 KB page alignment
+  (`-C link-arg=-Wl,-z,max-page-size=16384`) and
+  `--hash-style=both` stay on every 64-bit Android target;
+  `strip=symbols` is release-only, so debug backtraces keep names.
+  No Android target section exists in `.cargo/config.toml`: cargo-ndk
+  reads it (and sets no `CARGO_ENCODED_RUSTFLAGS` of its own), so
+  flags there would reach the Wear build too.
 - **June's files on a debug device:**
   `dart run tool/install_june.dart <a tool/pocket_voice --out dir>`
   adb-pushes them and `run-as` copies them into the app's private
