@@ -74,35 +74,62 @@ device facts, loads `LocalVoice` through the bridge, warms it once,
 and reports `LocalFacts`), and `SpeechDevice.june()`, which returns the
 loaded engine and its facts — or nothing when the files, the facts or
 the load fail, so the core's plan simply has no local voice.
-`Speech` loads June once per session and passes the voice id and the
-facts into `SpeakFacts`; `local_voice_ok` — the core's own rule —
-decides. When the plan says `local`, `MiraSpeaker` hands each sentence
-to `LocalVoicePort.speak` and plays the returned `SpeechPart`s through
-the same player and lip path as a server line; a failed line finishes
-in captions, never the server (two engines are two voices). `cancel`
-runs on stop or dispose; a safety line is refused by the engine even
-if a broken plan ever sent one. The engine's warm-up speed excludes
-the closing pad (`SpeakOutcome::speed()`), so a slow phone can't pass
-the device check on silence.
+`Speech` loads June once per session, in the background: load plus
+warm-up can take minutes on a slow device, so the route lookup never
+waits — until her facts land, `SpeakFacts` reports `localVoice: ''`,
+and when they do, the stored plans are re-asked with them. The plan
+switches only between calls, never inside one (a call keeps the
+speaker its plan gave it). When the plan says `local`, `MiraSpeaker`
+hands each sentence to `LocalVoicePort.speak` and plays the returned
+`SpeechPart`s through the same player and lip path as a server line; a
+failed line finishes in captions, never the server (two engines are
+two voices). Sentences reach the engine through a serial queue in the
+speaker — at most one `speak` outstanding, in issue order (the
+binding's mutex is not FIFO, so ordering cannot rest on it): sentence
+n+1 generates while n plays, strictly one ahead. `cancel` runs on stop
+or dispose and ends the queue, not only the running chunk: it bumps
+the engine's cancellation epoch, so a `speak` issued before — however
+long it waited on the lock — returns `cancelled` before the model
+runs. A safety line is refused by the engine even if a broken plan
+ever sent one. The engine's warm-up speed excludes the closing pad
+(`SpeakOutcome::speed()`), so a slow phone can't pass the device check
+on silence.
 
 Endings (`core/dutiva-speech/src/ending.rs`): the generated tail is cut
 at `end + FADE_MS` and faded there — the last consonant keeps its full
 level (the earlier fade sat on real sound). `track.rs` spreads the
 line's words over the sound without the closing pad, each written word
 weighted by its spoken form through `reps` (`24/7` is many more
-syllables than characters), anchored to the last spoken word's end, so
-her lips close when the sound does. `LocalVoice.tune` adjusts
-`framesAfterEos`, sound level, fade and pad on a live engine for the
-founder's listening board (You → "June voice (debug)", debug builds
-only; `tool/install_june.dart` puts the asset set on a device — see
-[Build and toolchain](Build-and-Toolchain.md)).
+syllables than characters), anchored to the last spoken word's end —
+each phone moves with the word its span holds, so a said-longer word
+drags its sounds with it. `LocalVoice.tune` adjusts `framesAfterEos`,
+sound level, fade and pad on a live engine for the founder's listening
+board (You → "June voice (debug)", debug builds only). The method sits
+behind the `voice-tuning` Cargo feature — a release build without it
+is a no-op — and every value is checked (`bad_tune` on a NaN, a
+negative span or an out-of-range number), never panicking in the
+sample math. `tool/install_june.dart` puts the asset set on a device —
+see [Build and toolchain](Build-and-Toolchain.md).
 
-Measured on an x86_64 emulator (`google_apis_ps16k`, x86-64-v2
-baseline): model resident ≈ 1 GB native heap, warm-up speed ≈ 0.06
-audio-seconds per generation second — far under real time, so
-`local_voice_ok` correctly declines the device and a call would stay
-on the server there. arm64 device numbers and the 18 M fallback
-comparison are open (a mid-range phone is the real test).
+Measured on an x86_64 emulator (`google_apis_ps16k`): model resident
+≈ 1 GB native heap, warm-up speed ≈ 0.03–0.06 audio-seconds per
+generation second — far under real time, so `local_voice_ok`
+correctly declines the device and a call would stay on the server
+there. Time from `speak` to the first played sample (x86-64-v2, the
+five listening sentences, in order): 69 s, 51 s, 136 s, 57 s, 64 s —
+nearly all generation; the player starts as soon as the part lands.
+Rebuilt once with `target-cpu=x86-64-v3` on the same emulator (the
+host has AVX2): warm-up ≈ 0.05 and the same-sentence first-sound
+46 s vs 51 s — within the run-to-run band, so the deficit is the
+emulator's translation, not the missing ISA level. Release-profile
+`libdutiva_bridge.so` (stripped): arm64 6.1 MB without local-voice,
+10.5 MB with; x86_64 6.9 MB / 12.1 MB. The 18 M checkpoint
+(`english_18m_2026-10`) cannot load in the pinned engine — its mimi
+decoder is asymmetric (`decoder_seanet`, its own transformer), which
+`ptts`'s flat `MimiConfig` has no fields for — and in the same
+Python harness on this host it runs 4.66× real time vs the shipped
+config's 2.26×, so even if it loaded it would land ≈ 0.1× on this
+emulator. arm64 device numbers remain the real test.
 
 ## The pieces
 
