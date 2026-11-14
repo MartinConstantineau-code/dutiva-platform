@@ -2,6 +2,7 @@ package ca.dutiva.dutiva_voice
 
 import android.Manifest
 import android.app.Activity
+import android.app.ActivityManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -13,6 +14,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.PowerManager
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
@@ -160,6 +162,9 @@ class DutivaVoicePlugin :
                 player.stopAll()
                 result.success(null)
             }
+            "deviceFacts" -> {
+                result.success(deviceFacts())
+            }
             else -> result.notImplemented()
         }
     }
@@ -177,6 +182,24 @@ class DutivaVoicePlugin :
                 mapOf("onDevice" to onDevice, "platform" to platform, "voice" to voice, "player" to true),
             )
         }
+    }
+
+    /// The facts the core's local-voice check reads (ADR-0004): free RAM
+    /// in MB, a 64-bit ABI, power save on, the OS thermal state (0–3,
+    /// -1 below API 29). Reported, not decided — the core decides.
+    private fun deviceFacts(): Map<String, Any> {
+        val ctx = context ?: return mapOf()
+        val mem = ActivityManager.MemoryInfo()
+        (ctx.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager).getMemoryInfo(mem)
+        val pm = ctx.getSystemService(Context.POWER_SERVICE) as PowerManager
+        val thermal =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) pm.currentThermalStatus else -1
+        return mapOf(
+            "freeMemMb" to (mem.availMem / (1024 * 1024)).toInt(),
+            "abi64" to Build.SUPPORTED_64_BIT_ABIS.isNotEmpty(),
+            "powerSaver" to pm.isPowerSaveMode,
+            "thermal" to thermal,
+        )
     }
 
     // ── the microphone ─────────────────────────────────────────────────

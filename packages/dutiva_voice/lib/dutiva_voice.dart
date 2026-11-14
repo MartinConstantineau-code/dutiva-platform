@@ -119,6 +119,30 @@ class DeviceCaps {
   final bool player;
 }
 
+/// What the device reports for the core's local-voice check
+/// (ADR-0004 — the app reports, the core decides).
+class DeviceFacts {
+  const DeviceFacts({
+    required this.freeMemMb,
+    required this.abi64,
+    required this.powerSaver,
+    required this.thermal,
+  });
+
+  /// Free RAM the OS reports, in MB.
+  final int freeMemMb;
+
+  /// A 64-bit ABI.
+  final bool abi64;
+
+  /// The OS is power-saving.
+  final bool powerSaver;
+
+  /// The OS's thermal state: 0 nominal, 1 fair, 2 serious, 3 critical;
+  /// -1 where the OS does not report one.
+  final int thermal;
+}
+
 /// The platform side (Android): one channel for the ear and the voice.
 class DeviceSpeech {
   DeviceSpeech._() {
@@ -153,6 +177,26 @@ class DeviceSpeech {
       return const DeviceCaps();
     } on PlatformException {
       return const DeviceCaps();
+    }
+  }
+
+  /// The device's own facts the core's local-voice check reads
+  /// (ADR-0004: reported, not decided). Null where the platform has no
+  /// answer (Linux, tests).
+  Future<DeviceFacts?> deviceFacts() async {
+    try {
+      final m = await _channel.invokeMapMethod<String, Object>('deviceFacts') ?? {};
+      if (m.isEmpty) return null;
+      return DeviceFacts(
+        freeMemMb: (m['freeMemMb'] as int?) ?? 0,
+        abi64: (m['abi64'] as bool?) ?? true,
+        powerSaver: (m['powerSaver'] as bool?) ?? false,
+        thermal: (m['thermal'] as int?) ?? -1,
+      );
+    } on MissingPluginException {
+      return null;
+    } on PlatformException {
+      return null;
     }
   }
 
