@@ -59,6 +59,13 @@ table, not this page, when a version moves.
   No Android target section exists in `.cargo/config.toml`: cargo-ndk
   reads it (and sets no `CARGO_ENCODED_RUSTFLAGS` of its own), so
   flags there would reach the Wear build too.
+  `dart run tool/check_voice_builds.dart` guards the whole rule: it
+  fails when `local-voice` or `voice-tuning` appears in a release or
+  Wear/Invest build setting, when a Cargo `default` feature list turns
+  either on, or when `.cargo/config.toml` grows an Android target
+  section. `cargo test -p dutiva_bridge --release -- --ignored` adds
+  the symbol-level proof: a release `libdutiva_bridge.so` is built and
+  scanned for ptts/xn symbols (run by hand — a full release build).
 - **June's files on a debug device:**
   `dart run tool/install_june.dart <a tool/pocket_voice --out dir>`
   adb-pushes them and `run-as` copies them into the app's private
@@ -111,6 +118,17 @@ cd apps/invest && flutter build linux --release
 
 The binding and Wear commands are in [Bindings](Bindings.md) and
 [Wear OS](Wear-OS.md).
+
+## CI
+
+`.gitlab-ci.yml` (out of minutes today) runs `voice-builds`
+(`check_voice_builds`) and `build-tool` (`dart pub get`, `dart analyze`,
+`dart test` on `dart:stable` — the standalone SDK; `ANDROID_SDK_ROOT`
+gets an `ndk/` stub since `envFor` only reads the version dir's name)
+on the default `test` stage, and keeps the heavy local-voice matrix —
+clippy and tests for `dutiva-speech`, `dutiva-uniffi` and
+`dutiva_bridge` with `local-voice` and with `voice-tuning` — manual in
+the `voice` stage.
 
 ## Android builds
 
