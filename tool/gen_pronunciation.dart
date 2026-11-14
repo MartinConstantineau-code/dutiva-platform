@@ -78,8 +78,11 @@ List<String> problemsOf(Map<String, dynamic> data) {
 
 /// A word unit for respell boundaries (the core's `word_unit`): ASCII
 /// letters, digits and `_`, combining marks U+0300–U+036F, a surrogate
-/// half (part of some character), or any Unicode letter or number —
-/// never an apostrophe or hyphen.
+/// half (part of some character), or any Unicode *alphabetic* or
+/// *number* character — `\p{Alphabetic}\p{N}`, which is what Rust's
+/// `char::is_alphanumeric` counts; never an apostrophe or hyphen.
+/// `\p{L}\p{N}` would undercount: `Other_Alphabetic` vowel marks
+/// (Hebrew points, Arabic vowels, Indic signs) bound a word too.
 bool _wordUnit(int u) {
   if (u < 0x80) {
     final c = String.fromCharCode(u);
@@ -87,7 +90,7 @@ bool _wordUnit(int u) {
   }
   if (u >= 0x300 && u <= 0x36f) return true;
   if (u >= 0xd800 && u <= 0xdfff) return true;
-  return RegExp(r'[\p{L}\p{N}]', unicode: true).hasMatch(String.fromCharCode(u));
+  return RegExp(r'[\p{Alphabetic}\p{N}]', unicode: true).hasMatch(String.fromCharCode(u));
 }
 
 List<int> _folded(String s) => [
@@ -148,6 +151,18 @@ List<List<String>> _respellCases(List<List<String>> respell) {
     'ask mira or MIRA',
     '(Mira), then…',
     'plain text',
+    // An accented or other Unicode letter beside the word still bounds
+    // it (é and Ω are \p{Alphabetic}), so these stay written.
+    'éMira',
+    'ΩMira',
+    'Mira2',
+    // Apostrophes and hyphens never bound a word.
+    "Mira's",
+    'Mira-chan',
+    'MIRA',
+    // A mark that \p{Alphabetic} counts but \p{L} misses (Hebrew
+    // sheva, U+05B0, is Other_Alphabetic): it still bounds the word.
+    'Miraְ', // 'Mira' + U+05B0 HEBREW POINT SHEVA — stays written
   ];
   return [for (final i in inputs) [i, _respellText(i, respell)]];
 }
