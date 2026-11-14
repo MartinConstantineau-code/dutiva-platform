@@ -64,6 +64,9 @@ class FakeCore implements CorePort {
       if (local && pack && f.packVoice == f.localVoice) SpeakSource.recorded,
       if (!local && server && pack && f.packVoice == f.serverVoice) SpeakSource.recorded,
       if (local) SpeakSource.local,
+      // After local: the platform voice takes a line the engine's own
+      // budget gate refuses before the model runs (ADR-0004 amendment).
+      if (local && f.platformVoice) SpeakSource.platform,
       if (!local && server) SpeakSource.server,
       if (!local && !server && f.platformVoice) SpeakSource.platform,
       SpeakSource.captions,

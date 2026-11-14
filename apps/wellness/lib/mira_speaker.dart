@@ -83,6 +83,7 @@ class MiraSpeaker extends ChangeNotifier {
     this.voice,
     this.player,
     this.local,
+    this.onDispose,
     VoicePack? pack,
     VoicePace? pace,
     double Function()? clock,
@@ -117,6 +118,11 @@ class MiraSpeaker extends ChangeNotifier {
   /// The on-device engine (June), where the plan may choose `local` —
   /// null without it; the core never sends a marked line here.
   final LocalVoicePort? local;
+
+  /// Runs once, at dispose: the speech layer releases the engine a
+  /// memory-pressure event freed when this speaker was its last user.
+  /// Nulled as it runs — a double-dispose frees nothing twice.
+  VoidCallback? onDispose;
   final VoicePack _pack;
   final VoicePace _pace;
   final double Function() _now;
@@ -247,13 +253,18 @@ class MiraSpeaker extends ChangeNotifier {
     _silence();
     _quiet();
     _lines.clear();
+    onDispose?.call();
+    onDispose = null; // runs once — a double-dispose frees nothing twice
     super.dispose();
   }
 
   // ── where a line is spoken ─────────────────────────────────────────────
 
   /// The core's choice for [text]; what this device cannot do finishes in
-  /// captions, never in another voice.
+  /// captions, never in another voice — except a line the local engine's
+  /// own budget gate refuses *before* the model runs, which takes the
+  /// plan's next source (the platform voice), never a mid-call `model`
+  /// failure into captions.
   SpeakSource _sourceOf(String text, {required bool safety}) {
     final s = _core.voiceLineSource(plan, text, _pack.keys(lang), isSafety: safety);
     return switch (s) {
@@ -262,9 +273,25 @@ class MiraSpeaker extends ChangeNotifier {
       // June on the device speaks through the same exact path; without
       // the engine or the player she stays captions — never the server.
       SpeakSource.local when local == null || player == null => SpeakSource.captions,
+      // Over the primed KV budget: the engine would fail the line
+      // `model` mid-call — the plan lists the platform voice after
+      // `local` for exactly this (ADR-0004's amendment).
+      SpeakSource.local when !local!.fits(text) => _afterLocal(),
       SpeakSource.local => SpeakSource.local,
       _ => s,
     };
+  }
+
+  /// The plan's next source once the engine's own gate has refused the
+  /// line — the platform voice, else captions. Only ever reached for an
+  /// ordinary line: `local` never serves a safety reply.
+  SpeakSource _afterLocal() {
+    final i = plan.sources.indexOf(SpeakSource.local);
+    for (final s in plan.sources.skip(i < 0 ? plan.sources.length : i + 1)) {
+      if (s == SpeakSource.platform && voice != null) return s;
+      if (s == SpeakSource.captions) return s;
+    }
+    return SpeakSource.captions;
   }
 
   LipsyncMachine _machine(String text, SpeakSource source) => _core.newLipsyncLine(

@@ -651,6 +651,9 @@ abstract class LocalVoice implements RustOpaqueInterface {
   /// No-op — this build carries no engine to cancel.
   Future<void> cancel();
 
+  /// No engine, nothing fits — always `false` in this build.
+  bool fits({required String sentence});
+
   /// Load the checked assets and prime the voice.
   ///
   /// # Errors

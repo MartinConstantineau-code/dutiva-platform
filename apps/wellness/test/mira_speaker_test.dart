@@ -451,12 +451,14 @@ void main() {
         required FakeLocalVoice local,
         SpeakPlan? plan,
         String lang = 'en',
+        Voice? voice,
         VoicePack? pack,
       }) {
         final s = MiraSpeaker(
           core,
           lang: lang,
           plan: plan ?? localPlan(),
+          voice: voice,
           player: player,
           local: local,
           pack: pack ?? fakePack(lines: const []),
@@ -714,29 +716,122 @@ void main() {
         }
       }
 
-      test('memory pressure frees her; the background load brings her back', () async {
+      test('memory pressure frees her once; she returns only on resume', () async {
         final local = FakeLocalVoice();
         final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
         final speech = juneSpeech(d, local);
         await letHerLoad(speech);
         expect(speech.plan('en')!.sources.first, SpeakSource.local);
+        expect(d.juneCalls, 1);
 
-        // The OS asks for memory back, and this time her reload is slow.
-        d.juneGate = Completer<LoadedLocal?>();
+        // The trim rule (on Android 14+ `onTrimMemory` only delivers
+        // UI_HIDDEN and BACKGROUND — the app going away IS the signal):
+        // the engine is disposed at once, the plans re-asked, and NO
+        // reload starts while the app is away — spending ~1 GB under
+        // pressure invites the low-memory killer.
+        speech.appPaused();
         d.pressMemory();
         for (var i = 0; i < 10; i++) {
           await _turn();
         }
-        // Dropped, the plans already re-asked: no local until she is
-        // back — and the background load is under way.
+        expect(local.disposes, 1, reason: 'the port is disposed, not left to the GC');
         expect(speech.plan('en')!.sources, isNot(contains(SpeakSource.local)));
+        expect(d.juneCalls, 1, reason: 'no reload while the app is away');
 
-        d.juneGate!.complete(d.juneOut);
+        // Asking for her under the same backgrounded state does not
+        // reload either — a speaker built now plans without her, and a
+        // fresh language's first plan (the `_find` load kick) stays shut.
+        expect(speech.speaker('en').local, isNull);
+        speech.plan('fr');
         for (var i = 0; i < 10; i++) {
           await _turn();
         }
+        expect(d.juneCalls, 1, reason: 'a new plan while away must not start the load either');
+
+        // Back in front, the engine reloads in the background, as the
+        // startup load does.
+        final fresh = FakeLocalVoice();
+        d.juneOut = (fresh, okDevice);
+        d.juneGate = null;
+        speech.appResumed();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(d.juneCalls, 2);
         expect(speech.plan('en')!.sources.first, SpeakSource.local);
-        expect(speech.speaker('en').local, same(local));
+        // A speaker holds its port until disposed — make this one brief.
+        final brief = speech.speaker('en');
+        expect(brief.local, same(fresh));
+        brief.dispose();
+
+        // And she is not double-freed: a second pressure event without
+        // a new engine disposes nothing more.
+        d.pressMemory();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(fresh.disposes, 1);
+        expect(local.disposes, 1);
+      });
+
+      test('a call holding her port defers the release to the call\'s end', () async {
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
+        final speech = juneSpeech(d, local);
+        await letHerLoad(speech);
+
+        final speaker = speech.speaker('en');
+        speech.appPaused();
+        d.pressMemory();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        // Freed from the plans, but a running call still speaks with
+        // her — the ~1 GB is returned when it ends, not mid-sentence.
+        expect(speech.plan('en')!.sources, isNot(contains(SpeakSource.local)));
+        expect(local.disposes, 0, reason: 'the call still holds the port');
+
+        speaker.dispose();
+        expect(local.disposes, 1, reason: 'the call ended: the port goes');
+      });
+
+      test('a release during her slow load: the stale engine is disposed', () async {
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true);
+        final gate = Completer<LoadedLocal?>();
+        final speech = juneSpeech(d, local, gate: gate);
+        speech.plan('en');
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(d.juneCalls, 1, reason: 'the load is still in flight');
+
+        // The pressure lands mid-load: the epoch moves, so the arriving
+        // engine is nobody's — disposed on arrival, never installed.
+        speech.appPaused();
+        d.pressMemory();
+        final stale = FakeLocalVoice();
+        gate.complete((stale, okDevice));
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(stale.disposes, 1);
+        expect(speech.plan('en')!.sources, isNot(contains(SpeakSource.local)));
+
+        // The resume's reload is a fresh engine — exactly one is live.
+        final fresh = FakeLocalVoice();
+        d.juneOut = (fresh, okDevice);
+        d.juneGate = null;
+        speech.appResumed();
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        expect(d.juneCalls, 2);
+        final brief = speech.speaker('en');
+        expect(brief.local, same(fresh));
+        brief.dispose();
+        expect(fresh.disposes, 0);
+        expect(local.disposes, 0, reason: 'the first load never arrived');
       });
 
       test('facts re-read between calls: power saver loses local, then regains it', () async {
@@ -769,6 +864,36 @@ void main() {
         await speech.refreshLocalFacts();
         expect(d.factsReads, 2);
         expect(speech.plan('en')!.sources.first, SpeakSource.local);
+      });
+
+      test('a sentence over her budget goes to the platform voice, not captions', () async {
+        final local = FakeLocalVoice()..tooLong.add('A sentence too long to say.');
+        final voice = FakeVoice();
+        // The plan lists the platform voice after local (the ADR-0004
+        // amendment): the engine's own gate refuses before the model
+        // runs, so the line is the platform voice's — never a mid-call
+        // `model` failure into captions.
+        final s = speaker(local: local, plan: localPlan(platform: true), voice: voice);
+        expect(s.plan.sources, [SpeakSource.local, SpeakSource.platform, SpeakSource.captions]);
+        final ends = <bool>[];
+        s.say('A sentence too long to say.', onEnd: ends.add);
+        s.say('A short one.', onEnd: ends.add);
+        expect(s.sources, [SpeakSource.platform, SpeakSource.local]);
+        await _turn();
+        await _turn();
+        // The long line is the platform voice's; the fitting one is hers.
+        expect(voice.said, ['A sentence too long to say.']);
+        expect(local.said, [('A short one.', false)]);
+        player.lines.single.finish();
+        expect(ends, [true, true]);
+      });
+
+      test('over her budget without a platform voice, the line is captions', () async {
+        final local = FakeLocalVoice()..tooLong.add('A sentence too long to say.');
+        final s = speaker(local: local);
+        s.say('A sentence too long to say.', onEnd: (_) {});
+        expect(s.sources, [SpeakSource.captions]);
+        expect(local.said, isEmpty);
       });
 
       test('her files failing their check: the plan never picks local again', () async {

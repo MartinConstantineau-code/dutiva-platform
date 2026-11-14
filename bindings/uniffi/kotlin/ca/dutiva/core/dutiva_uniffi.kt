@@ -1029,6 +1029,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_cancel(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_localvoice_fits(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_speak(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_localvoice_tune(
@@ -1441,6 +1443,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_cancel(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_localvoice_fits(`ptr`: Long,`sentence`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_speak(`ptr`: Long,`sentence`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`index`: Int,`safety`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_localvoice_tune(`ptr`: Long,`framesAfterEos`: Int,`soundLevel`: Byte,`fadeMs`: Double,`padMs`: Double,uniffi_out_err: UniffiRustCallStatus, 
@@ -2127,6 +2131,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() and 0xFFFF) != 2848) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_fits() and 0xFFFF) != 58198) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_localvoice_speak() and 0xFFFF) != 41678) {
@@ -7666,6 +7673,14 @@ public interface LocalVoiceInterface {
     fun `cancel`()
     
     /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs. `false` sends the
+     * line to the plan's next source (the platform voice), never to a
+     * mid-call `model` failure. Always `false` without the engine.
+     */
+    fun `fits`(`sentence`: kotlin.String): kotlin.Boolean
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -7824,6 +7839,26 @@ open class LocalVoice: Disposable, AutoCloseable, LocalVoiceInterface
 }
     }
     
+    
+
+    
+    /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs. `false` sends the
+     * line to the plan's next source (the platform voice), never to a
+     * mid-call `model` failure. Always `false` without the engine.
+     */override fun `fits`(`sentence`: kotlin.String): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_localvoice_fits(
+        it,
+        
+        FfiConverterString.lower(`sentence`),_status)
+}
+    }
+    )
+    }
     
 
     

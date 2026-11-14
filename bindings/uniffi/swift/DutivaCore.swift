@@ -4484,6 +4484,14 @@ public protocol LocalVoiceProtocol: AnyObject, Sendable {
     func cancel() 
     
     /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs. `false` sends the
+     * line to the plan's next source (the platform voice), never to a
+     * mid-call `model` failure. Always `false` without the engine.
+     */
+    func fits(sentence: String)  -> Bool
+    
+    /**
      * One sentence in, one part out, in `june-pocket@1`. `safety` is the
      * server's mark: a marked line is refused before the model runs.
      *
@@ -4604,6 +4612,22 @@ open func cancel()  {try! rustCall() {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Whether the sentence fits the session's primed KV budget — the
+     * engine's own check, before the model runs. `false` sends the
+     * line to the plan's next source (the platform voice), never to a
+     * mid-call `model` failure. Always `false` without the engine.
+     */
+open func fits(sentence: String) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_localvoice_fits(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(sentence),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -13871,6 +13895,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_cancel() != 2848) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_localvoice_fits() != 58198) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_localvoice_speak() != 41678) {

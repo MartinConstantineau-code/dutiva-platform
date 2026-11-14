@@ -3049,6 +3049,28 @@ impl LocalVoice {
         Err(local_disabled())
     }
 
+    /// Whether the sentence fits the session's primed KV budget — the
+    /// engine's own check, before the model runs. `false` sends the
+    /// line to the plan's next source (the platform voice), never to a
+    /// mid-call `model` failure; `speak` on it would fail `too_long`'s
+    /// budget equivalent.
+    #[cfg(feature = "local-voice")]
+    #[frb(sync)]
+    pub fn fits(&self, sentence: String) -> bool {
+        self.engine
+            .lock()
+            .unwrap_or_else(std::sync::PoisonError::into_inner)
+            .fits(&sentence)
+    }
+
+    /// No engine, nothing fits — always `false` in this build.
+    #[cfg(not(feature = "local-voice"))]
+    #[frb(sync)]
+    pub fn fits(&self, sentence: String) -> bool {
+        let _ = sentence;
+        false
+    }
+
     /// One sentence in, one part out, in `june-pocket@1`. `safety` is the
     /// server's mark: a marked line is refused before the model runs.
     ///

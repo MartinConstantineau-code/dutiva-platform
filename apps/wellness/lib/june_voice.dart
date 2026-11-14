@@ -29,6 +29,17 @@ abstract interface class LocalVoicePort {
   /// Ends the running line (its next chunk fails cancelled).
   void cancel();
 
+  /// Whether the sentence fits the session's primed KV budget — the
+  /// engine's own check (token count plus the frames it may generate,
+  /// against the prompt's headroom reserve). `false` means the plan's
+  /// next source takes the line, before the model ever runs; `speak`
+  /// on it would fail `too_long`.
+  bool fits(String sentence);
+
+  /// Frees the engine (~1 GB loaded) at once, not when the GC gets to
+  /// it. Called only once no speaker holds the port.
+  void dispose();
+
   /// Listening-test tuning — the debug screen changes the ending's
   /// numbers without rebuilding.
   void tune({
@@ -124,6 +135,15 @@ class JuneVoice implements LocalVoicePort {
 
   @override
   void cancel() => _voice.cancel();
+
+  @override
+  bool fits(String sentence) => _voice.fits(sentence: sentence);
+
+  /// The binding's `RustOpaque.dispose` drops the Arc — the Rust object
+  /// (the loaded model and its KV buffers) frees at once, in caller
+  /// order, instead of whenever the GC finalizer runs.
+  @override
+  void dispose() => _voice.dispose();
 
   @override
   void tune({

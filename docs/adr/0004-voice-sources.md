@@ -330,6 +330,39 @@ every member's model slower to keep one binary. The disassembly shows
 (c) costs a build change, not an `xn` fork; deciding it is the
 founder's.
 
+## Amendment (2026-11-14, second review): a line the engine cannot hold takes the plan's next source
+
+The review found a sentence could pass the app's char gate and still
+fail `model` mid-call: `session_default` primed the KV budget for
+`MAX_FIT_TOKENS` (200 text tokens), so a ~170-token line under
+`MAX_SPEAK_CHARS` (2,000 chars) ran out of room once its frames were
+counted. Two pieces close it:
+
+- **A larger primed budget.** The session is built with
+  `session(opts, seq_budget)` sized for 1,000 text tokens —
+  `PROMPT_SEQ_HEADROOM + 1,000 + frame_budget(1,000, 12.5)` = **5,704
+  slots**, ~270 MB of KV at ~48 KB a slot on the 31M checkpoint
+  (measured `prompt_len` 126 → room 5,578, `max_tokens_for` 1,074).
+  The device-facts policy already requires 2 GB free before the engine
+  loads; 1,000 tokens covers the whole char gate at the tokenizer's
+  densest real input (~2 chars a token — repeated short words run 5).
+- **`fits`: the engine's own pre-check.** `LocalVoice.fits(sentence)`
+  (both bindings) answers whether `speak` would accept the line —
+  `refuse`'s gates plus `prompt_len + tokens + frame_budget ≤
+  seq_budget` on the same prepared text `speak` tokenizes
+  (`prompt_len` is recovered exactly at load: `stream_tokens` reports
+  it through `SeqBudgetExceeded.needed` before any generation). In the
+  plan, `platform` now follows `local`: a line `fits` refuses is
+  demoted to the platform voice (or captions without one) instead of
+  becoming a mid-call `model` failure.
+
+**Decision 3, clarified:** "a line that fails finishes in captions"
+means a line that *spoke and broke* — one voice per call still holds.
+A `fits`-refused line never produced a sample in June's voice, so the
+platform voice reading it is the plan's order, not a mid-call change:
+the member never hears two voices for one sentence, and a safety reply
+still never reaches an engine.
+
 ## Options considered
 
 ### Option A: Server first, hard-coded (the plan as first written)

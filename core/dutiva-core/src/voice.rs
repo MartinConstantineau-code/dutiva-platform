@@ -229,10 +229,13 @@ pub struct SpeakPlan {
 /// (`server`, or `local` when the device engine may speak — the same
 /// voice on the device before the server, and the two engines are two
 /// voices, so a local call does not list `server`) never falls back to
-/// the platform voice (a line that fails finishes in captions), and its
-/// recorded lines play only when the pack is in the same voice
-/// ([`crate::speech::voices_match`]). A call without June speaks with
-/// the platform voice, or in captions.
+/// another voice *mid-line* — a line its source fails finishes in
+/// captions. The one exception is the engine's own gate: a line the
+/// local engine's primed KV budget refuses *before* the model runs was
+/// never June's to say, so the plan lists the platform voice after
+/// `local` for it. A call without June speaks with the platform voice,
+/// or in captions, and recorded lines play only when the pack is in the
+/// call's voice ([`crate::speech::voices_match`]).
 #[must_use]
 pub fn speak_plan(facts: &SpeakFacts) -> SpeakPlan {
     use crate::speech::{VoiceId, voices_match};
@@ -250,6 +253,12 @@ pub fn speak_plan(facts: &SpeakFacts) -> SpeakPlan {
             sources.push(SpeakSource::Recorded);
         }
         sources.push(SpeakSource::Local);
+        // The engine's gate (`fits`) is asked before the model runs; a
+        // sentence over the primed KV budget goes to the platform voice
+        // rather than failing `Model` mid-call into captions.
+        if facts.platform_voice {
+            sources.push(SpeakSource::Platform);
+        }
         facts.local_voice.clone()
     } else if server {
         if voices_match(&facts.pack_voice, &facts.server_voice) {
@@ -510,7 +519,16 @@ mod tests {
         };
         let plan = speak_plan(&local);
         assert_eq!(plan.voice, "june-pocket@1");
-        assert_eq!(plan.sources, [Recorded, Local, Captions]);
+        // The platform voice follows `local`: a line the engine's own
+        // budget gate refuses before the model runs is demoted to it,
+        // never left to a mid-call `Model` failure into captions. A
+        // line that *fails* still ends in captions — one voice per call.
+        assert_eq!(plan.sources, [Recorded, Local, Platform, Captions]);
+        assert_eq!(
+            line_source(&plan, "Any line.", &[], false),
+            Local,
+            "local answers first; the demotion is the caller's `fits` check"
+        );
         // Two engines are two voices: a local call never lists the server.
         assert!(!plan.sources.contains(&Server));
         // A safety reply still never reaches it.

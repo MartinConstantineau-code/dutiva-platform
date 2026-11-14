@@ -113,15 +113,42 @@ class Speech extends ChangeNotifier {
   Future<LoadedLocal?>? _june;
   LoadedLocal? _juneNow;
 
+  /// The load epoch: `releaseLocal` bumps it, so a load that was in
+  /// flight when the engine was freed is disposed on arrival — never
+  /// installed beside its replacement (two engines would be ~2 GB).
+  int _juneEpoch = 0;
+
+  /// Live speakers holding each port, so a released engine is freed
+  /// only once no call still uses it — at once between calls, at the
+  /// call's end during one.
+  final _localUsers = <LocalVoicePort, int>{};
+  final _releasing = <LocalVoicePort>{};
+
+  /// The app is away: no load starts while the OS may be reclaiming
+  /// memory (spending ~1 GB under pressure invites the low-memory
+  /// killer). The engine wanted again once the app is back in front.
+  bool _inBackground = false;
+  bool _localDropped = false;
+
   /// The facts each language's plan was asked with, so a later June can
   /// re-ask them — only the local fields change.
   final _inputs = <String, SpeakFacts>{};
 
-  Future<LoadedLocal?> _loadJune() => _june ??= speechDevice.june().then((j) {
-    _juneNow = j;
-    _juneReady();
-    return j;
-  });
+  Future<LoadedLocal?> _loadJune() {
+    _localDropped = false;
+    final epoch = _juneEpoch;
+    return _june ??= speechDevice.june().then((j) {
+      if (epoch != _juneEpoch) {
+        // Released while it loaded: the result is nobody's — freed at
+        // once, never installed.
+        j?.$1.dispose();
+        return null;
+      }
+      _juneNow = j;
+      _juneReady();
+      return j;
+    });
+  }
 
   /// Her facts are in: re-ask every stored plan with them. A call that
   /// already started keeps its speaker and plan; the next one may hear
@@ -174,17 +201,62 @@ class Speech extends ChangeNotifier {
           a.cpuDotprodFp16 == b.cpuDotprodFp16 &&
           a.warmupSpeed == b.warmupSpeed;
 
-  /// The OS asked for memory back: June's engine (about a gigabyte
-  /// loaded) is dropped, and the stored plans lose her — a call already
-  /// running on her keeps its speaker until it ends. The background
-  /// load brings her back, the way the startup load works; a device
-  /// that stopped qualifying never returns.
+  /// The OS asked for memory back (on Android 14+ `onTrimMemory` only
+  /// delivers `UI_HIDDEN` and `BACKGROUND`, so in practice this fires
+  /// when the app leaves the screen — releasing her there is the rule):
+  /// June's engine, about a gigabyte loaded, is disposed the moment no
+  /// speaker holds it, and the stored plans lose her — a call already
+  /// running on her keeps its speaker until it ends. She is NOT
+  /// reloaded here: spending ~1 GB under memory pressure invites the
+  /// low-memory killer, so the load waits for the app's return to the
+  /// front, or for the next plan that wants her.
   void releaseLocal() {
     if (_juneNow == null && _june == null) return;
+    _juneEpoch++; // a load in flight now lands stale: disposed, never installed
+    _releasePort(_juneNow);
     _juneNow = null;
     _june = null;
+    _localDropped = true;
     _setLocal('', null);
-    unawaited(_loadJune());
+  }
+
+  /// Frees [old]'s port at once where no speaker uses it, else marks it
+  /// for the call's end (`_speakerDone` disposes when its count runs
+  /// out). The engine's memory is returned deterministically, not when
+  /// the GC's finalizer gets to it.
+  void _releasePort(LoadedLocal? old) {
+    final port = old?.$1;
+    if (port == null) return;
+    if ((_localUsers[port] ?? 0) == 0) {
+      port.dispose();
+    } else {
+      _releasing.add(port);
+    }
+  }
+
+  void _speakerDone(LocalVoicePort? port) {
+    if (port == null) return;
+    final left = (_localUsers[port] ?? 0) - 1;
+    if (left > 0) {
+      _localUsers[port] = left;
+      return;
+    }
+    _localUsers.remove(port);
+    if (_releasing.remove(port)) port.dispose();
+  }
+
+  /// The app left the screen: no engine load starts while away (the
+  /// trim rule is what backgrounded means on Android 14+).
+  void appPaused() {
+    _inBackground = true;
+  }
+
+  /// Back in front: an engine the trim rule dropped reloads in the
+  /// background, the way the startup load works; a device that stopped
+  /// qualifying never returns.
+  void appResumed() {
+    _inBackground = false;
+    if (_localDropped && _june == null) unawaited(_loadJune());
   }
 
   /// The device's facts can change after her load measured them — power
@@ -258,8 +330,10 @@ class Speech extends ChangeNotifier {
       // June on the device loads in the background — her warm-up is
       // minutes on a slow device, so the route never waits: until the
       // facts land the plan hears `localVoice: ''`, and `_juneReady`
-      // re-asks between calls.
-      if (device.player && _juneNow == null) unawaited(_loadJune());
+      // re-asks between calls. Never while the app is away — the trim
+      // rule dropped her under pressure; reloading under the same
+      // pressure invites the low-memory killer.
+      if (device.player && _juneNow == null && !_inBackground) unawaited(_loadJune());
       _inputs[lang] = SpeakFacts(
         lang: lang,
         packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
@@ -341,15 +415,26 @@ class Speech extends ChangeNotifier {
 
   /// Her voice in [lang] with her lips, by the call's plan: her recorded
   /// lines and June through the player, the platform voice, or captions.
+  /// The local port is counted as in use until the speaker is disposed,
+  /// so a released engine is freed at the call's end, not mid-sentence.
+  /// A call built while the trim rule dropped her is the other reload
+  /// trigger (the first is [appResumed]): the load starts before the
+  /// call, this call still plans without her — the next may hear local.
   MiraSpeaker speaker(String lang) {
     final r = _known[lang];
+    final local = _juneNow?.$1;
+    if (local == null && _june == null && !_inBackground && (r?.player ?? false)) {
+      unawaited(_loadJune());
+    }
+    if (local != null) _localUsers[local] = (_localUsers[local] ?? 0) + 1;
     return MiraSpeaker(
       _core,
       lang: lang,
       plan: r?.plan,
       voice: voice(lang),
       player: r?.player ?? false ? (_player ??= speechDevice.player()) : null,
-      local: _juneNow?.$1,
+      local: local,
+      onDispose: () => _speakerDone(local),
       pack: _packNow,
       pace: _paces.putIfAbsent(lang, VoicePace.new),
     );
@@ -392,6 +477,10 @@ class Speech extends ChangeNotifier {
   @override
   void dispose() {
     unawaited(_pressure.cancel());
+    _juneEpoch++; // a load still in flight lands stale: disposed on arrival
+    _releasePort(_juneNow);
+    _juneNow = null;
+    _june = null;
     super.dispose();
   }
 }
