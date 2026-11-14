@@ -20,6 +20,59 @@ Dutiva turns that clip into a small "voice state" once, on a
 developer's machine. The app then speaks any sentence in that voice on
 the member's phone.
 
+## What Kyutai's documents say
+
+Read on 2026-11-14: the donation project's Privacy Policy ("v1",
+undated) and its Terms of Use (effective 26 June 2025), both on
+kyutai.org, linked from unmute.sh/voice-donation. Paraphrased, with
+their section numbers:
+
+- **What donors agreed to.**
+  - Donors gave express consent to two purposes: training Kyutai's TTS
+    models and making them public; and releasing an open dataset of
+    their recordings and voice embeddings (Privacy Policy §§2 and 4).
+  - Donors licensed the contribution so that anyone may download,
+    modify and use it for any purpose, commercial or not, subject to
+    Kyutai's Acceptable Use Policy (Terms §5, the licence; CC0 named as
+    the example).
+  - Donors were told plainly that others may replicate their voice and
+    make it say things they never said, and they accepted that
+    (Privacy Policy, introduction; Terms §7). Donors are 18 or older
+    (Terms §6).
+- **What the voice data is.** Kyutai treats the recording, the voice
+  embedding and any synthetic recording as the donor's personal data.
+  It says an embedding captures the voice's distinctive
+  characteristics and can be used to identify, mimic or tell speakers
+  apart (Privacy Policy §3). It doesn't call any of it biometric or
+  special-category data.
+- **Our role.** Anyone using the dataset is a separate, independent
+  controller. Kyutai takes no responsibility for their processing
+  (Privacy Policy §6). Users must process the data under every
+  applicable data protection and privacy law (Privacy Policy §7, Terms
+  §7), including when they take it outside the EU.
+- **The Acceptable Use Policy.** It is referred to several times. The
+  Privacy Policy says it forbids using a donor's voice in any unlawful
+  way. It also obliges users to review the dataset's updates regularly,
+  to spot withdrawals and deletion requests (§8). Neither document
+  links to it or gives its text. It still isn't found published.
+- **Withdrawal.**
+  - A donor may withdraw at any time, by email to unmute@kyutai.org.
+  - Kyutai then deletes the donor from its own database, and from the
+    published datasets on Hugging Face and Freesound, on a best-effort
+    basis.
+  - Kyutai says it can't guarantee that earlier users stop. There is no
+    notice to users and no deadline: a user learns of a withdrawal only
+    by watching the dataset (Privacy Policy §8).
+- **Retention.** Kyutai keeps the data for as long as the dataset is
+  public, and its own records for 15 years (Privacy Policy §5).
+- **Law.** The donor's terms are governed by French law, with the
+  courts of Paris (Terms §9).
+
+**Not addressed:** wellness or health uses, named characters,
+impersonation as such, a rule against re-identifying donors (donors are
+only asked not to say anything that identifies them, Terms §4), and the
+Acceptable Use Policy's own text.
+
 ## 2. What we hold, where, and for how long
 
 | Item | What it is | Personal data? | Where it is | How long |
@@ -58,7 +111,8 @@ it ships: the host, its contract, and the consent wording.
 ### 4.1 Is the donor's voice personal data for us?
 
 Probably yes. A voice can identify a person, and the voice state lets
-anyone reproduce it. The donor is anonymous to us (only an id, 3973),
+anyone reproduce it. Kyutai's own policy treats the embedding as the
+donor's personal data, one that can identify the speaker. The donor is anonymous to us (only an id, 3973),
 but anonymity to us may not be enough if the voice itself can identify
 them to people who know them.
 
@@ -85,19 +139,32 @@ special category. **For counsel to confirm.**
 
 ### 4.3 What is our lawful basis?
 
-The donor gave consent to Kyutai. Three things are open:
-- whether that consent covers a named assistant's voice in a
-  commercial wellness app (nothing we've read forbids it; the donor
-  never specifically agreed to it either);
-- whether cloning was explicitly covered. The dataset bundle says the
-  clip opens with the donor's consent to cloning; nobody has confirmed
-  that by listening yet;
-- if consent doesn't stretch that far, whether another basis works,
-  such as legitimate interest under the GDPR.
+The donor gave express consent to Kyutai, and Kyutai's documents now
+answer most of what was open (see "What Kyutai's documents say"):
+- **Commercial use, by anyone: covered.** The licence lets anyone use
+  the contribution for any purpose, commercial or not, subject to the
+  Acceptable Use Policy.
+- **Cloning: covered.** Donors were warned that others may replicate
+  their voice to say things they never said, and they accepted it.
+  The bundle's claim that the clip opens with the donor's consent to
+  cloning still hasn't been confirmed by listening; it now matters
+  less.
+- **Still open:**
+  - The Acceptable Use Policy's text, which the licence is subject to.
+  - Whether Kyutai's consent covers our own processing, or whether we
+    need our own basis as an independent controller. Kyutai's consent
+    was given to Kyutai, for Kyutai's purposes. A reasonable reading is
+    that we need our own basis, such as legitimate interest, informed
+    by what the donor accepted. **For counsel.**
+  - Whether a donor's general acceptance fits a named assistant in a
+    wellness app. Nothing forbids it; the donor never specifically
+    agreed to it.
 
 The founder asked Kyutai on 2026-11-14 for their Acceptable Use Policy,
 how a donor's withdrawal reaches dataset users, and what the donor
-agreed to. No reply yet. **June doesn't ship before the answer.**
+agreed to. The published documents answer the last two in part; no
+reply yet, and the Acceptable Use Policy is still missing. **June
+doesn't ship before the answer.**
 
 ### 4.4 CC0 doesn't settle this
 
@@ -111,10 +178,14 @@ anonymous donor's voice used under their consent to Kyutai.
 
 This is the case we must be ready for before shipping.
 
-1. **Finding out.** We need a channel: Kyutai's answer tells us which.
-   Until then, a scheduled check of the dataset (the file still there,
-   at the same revision, and no withdrawal notice) every month, by a
-   named person.
+1. **Finding out.** Kyutai sends no notice: users must watch the
+   dataset's updates, and the Acceptable Use Policy obliges them to
+   (Privacy Policy §8). So we need a scheduled check of
+   `kyutai/tts-voices`, by a named person: the clip still there, and no
+   newer revision that removes or changes it. Weekly is a safe start,
+   since "regularly" isn't defined. The check could be automated: a job
+   that compares the latest revision with the pinned one and alerts
+   when the clip changes or disappears.
 2. **Stopping new installs.** Remove the voice pack from the Play
    release. New members can no longer get June.
 3. **Stopping existing phones.** An app update that withdraws
@@ -147,7 +218,8 @@ the notice to a release, should be agreed with counsel.
 
 ## 7. Recommendations
 
-1. **Wait for Kyutai's answer** before any release with June.
+1. **Wait for Kyutai's answer,** above all the Acceptable Use Policy's
+   text, before any release with June.
 2. **Get counsel's view** on sections 4.1, 4.2 and 4.4, in that order.
 3. **Keep the clip in one place.** The app doesn't need it: only the
    voice state ships. Keep one copy, with its hash, in a controlled
@@ -167,8 +239,9 @@ the notice to a release, should be agreed with counsel.
    category) when used only to speak?
 2. Does Quebec's biometric database declaration apply?
 3. Are we a controller under the GDPR for the donor's data?
-4. Does the donor's consent to Kyutai cover this use? If not, what
-   basis do we rely on?
+4. Kyutai's donors consented to Kyutai, and licensed any use subject
+   to the Acceptable Use Policy. As an independent controller, can we
+   rely on that, or do we need our own basis (legitimate interest)?
 5. Does Quebec's protection of a person's voice reach an anonymous
    donor's voice used this way?
 6. What withdrawal timeline is reasonable?
