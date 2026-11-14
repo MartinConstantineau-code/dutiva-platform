@@ -261,19 +261,14 @@ travels with the reply:
    platform voice, else captions; never the server or a device engine.
    The app builds no plan of its own for it.
 
-**Required server work (Wellness repo, not built).** `mira-chat` sends
-no such mark today: it decides a crisis turn before the model answers
-(`detectCrisis` on the member's words) and its guard may replace a
-reply with a safe fallback or append the 9-8-8 route, but it records
-these only in the stored message's `meta` (`crisis`, `safety`), never on
-the stream. It must add `"safety": true` to every `delta` of a crisis
-turn, to the `delta` that appends the crisis route, and to a `replace`
-whose text is a safety fallback; and it must ship before, or with,
-`portal-voice`'s speak action (until then no call is in June's voice).
-A `replace` in a call is not spoken again today (the call speaks the
-deltas); that is unchanged.
-
-## Exact lines in the app
+**The server's half (Wellness repo, built 2026-11-13, `04c36a5` on its
+`main`).** `mira-chat`'s `safetyMark` (`supabase/functions/mira-chat/safety.ts`)
+marks the stream: `"safety": true` on every `delta` of a crisis turn
+(`detectCrisis` on the member's words, decided before the model
+answers), on the `delta` that appends the crisis route, and on a
+`replace` whose text is a safety fallback (`stream.ts`). Whether that
+version is deployed is not recorded here. A `replace` in a call is not
+spoken again today (the call speaks the deltas); that is unchanged.
 
 ## Exact lines in the app
 
