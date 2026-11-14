@@ -90,7 +90,7 @@ impl Ending {
 }
 
 #[allow(clippy::cast_precision_loss)] // a sentence's worth of samples
-fn f64_of(n: usize) -> f64 {
+pub(crate) fn f64_of(n: usize) -> f64 {
     n as f64
 }
 

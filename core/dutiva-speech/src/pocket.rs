@@ -201,6 +201,7 @@ fn f32_to_i16(s: f32) -> i16 {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::fmt::Write as _;
     use std::io::Write;
 
     /// Loads the real model and June's voice state and speaks: the
@@ -277,11 +278,17 @@ mod tests {
             for chunk in stream {
                 raw += chunk.unwrap().len();
             }
-            let frames = raw as f64 * 12.5 / f64::from(SAMPLE_RATE);
-            meta += &format!(
-                "  {{\"index\": {index}, \"samples\": {raw}, \"frames\": {frames:.1}, \"eos_frame\": {:.1}}},\n",
+            let frames = crate::ending::f64_of(raw) * 12.5 / f64::from(SAMPLE_RATE);
+            // The said form goes into the report too: the listening
+            // checks (WER, last word) compare the transcript against
+            // what the engine was asked, never the written caption.
+            let said = crate::engine_text_full(sentence, "en");
+            writeln!(
+                meta,
+                "  {{\"index\": {index}, \"engine_text\": {said:?}, \"samples\": {raw}, \"frames\": {frames:.1}, \"eos_frame\": {:.1}}},",
                 frames - f64::from(engine.ending.frames_after_eos),
-            );
+            )
+            .unwrap();
             let issued = engine.generation().issue();
             let out = engine
                 .speak(sentence, "en", u32::try_from(index).unwrap(), false, issued)
