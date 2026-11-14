@@ -9,9 +9,16 @@ publish.workspace = true
 [lib]
 crate-type = ["cdylib", "staticlib"]
 
+[features]
+# June on the device: the Pocket TTS engine's surface, off by default so
+# a watch or laptop build never compiles the model runtime (ADR-0004).
+local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
+
 [dependencies]
 # preview: the seeded offline book, for demos and previews (same as the UniFFI adapter).
 dutiva-core = { path = "../../../core/dutiva-core", features = ["preview"] }
+# The on-device voice engines; only `local-voice` builds pulls it in.
+dutiva-speech = { path = "../../../core/dutiva-speech", optional = true }
 # Pinned exactly: the Dart package must match the Rust crate's version.
 flutter_rust_bridge = "=2.13.0"
 

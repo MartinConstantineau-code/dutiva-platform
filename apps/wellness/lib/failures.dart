@@ -22,7 +22,7 @@ Msg failureMessage(Failure f) => switch (f.kind) {
   FailureKind.invalidGuide => WellnessGuide.loadingError,
   FailureKind.invalidPractice || FailureKind.invalidPost => WellnessCommunity.errGeneric,
   FailureKind.invalidPhoto => WellnessCommunity.photoErrType,
-  FailureKind.invalidSpeech => WellnessVoice.noVoice,
+  FailureKind.invalidSpeech || FailureKind.localVoice => WellnessVoice.noVoice,
   // Ledger failures cannot happen here: Wellness has no ledger.
   FailureKind.invalidAmount ||
   FailureKind.overdraft ||

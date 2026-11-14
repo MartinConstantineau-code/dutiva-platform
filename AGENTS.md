@@ -120,6 +120,7 @@ dependency, take the current stable and state why it is needed.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice   # the on-device engine — never skip when local-voice code moved
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
 dart run tool/check_docs.dart     # from the repo root

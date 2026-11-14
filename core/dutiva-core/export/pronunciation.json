@@ -7,6 +7,7 @@
     "respell": "word, respelling: given to a generated voice in place of the word; never shown.",
     "lexicon": "word, IPA: the word's sounds, for a track builder that times phones."
   },
+  "respell_cases": "[in, out]: respell_text(text, lang) — whole words only, ASCII case ignored, punctuation preserved, longest match first, earlier match wins on overlap.",
   "en": {
     "say_as": [
       [
@@ -29,6 +30,32 @@
         "Mira",
         "ˈmiːɹə"
       ]
+    ],
+    "respell_cases": [
+      [
+        "Ask Mira.",
+        "Ask Meera."
+      ],
+      [
+        "Mirage is not Mira.",
+        "Mirage is not Meera."
+      ],
+      [
+        "Mira's voice",
+        "Meera's voice"
+      ],
+      [
+        "ask mira or MIRA",
+        "ask Meera or Meera"
+      ],
+      [
+        "(Mira), then…",
+        "(Meera), then…"
+      ],
+      [
+        "plain text",
+        "plain text"
+      ]
     ]
   },
   "fr": {
@@ -47,6 +74,32 @@
       [
         "Mira",
         "miʁa"
+      ]
+    ],
+    "respell_cases": [
+      [
+        "Ask Mira.",
+        "Ask Mira."
+      ],
+      [
+        "Mirage is not Mira.",
+        "Mirage is not Mira."
+      ],
+      [
+        "Mira's voice",
+        "Mira's voice"
+      ],
+      [
+        "ask mira or MIRA",
+        "ask mira or MIRA"
+      ],
+      [
+        "(Mira), then…",
+        "(Mira), then…"
+      ],
+      [
+        "plain text",
+        "plain text"
       ]
     ]
   }

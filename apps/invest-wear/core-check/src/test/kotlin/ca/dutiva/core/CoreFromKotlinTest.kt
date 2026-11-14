@@ -232,7 +232,7 @@ class CoreFromKotlinTest {
 
     @Test
     fun `the core plans where Mira speaks, one voice per call`() {
-        val june = voiceSpeakPlan(SpeakFacts("june@1", "june@1", true, "", false))
+        val june = voiceSpeakPlan(SpeakFacts("en", "june@1", "june@1", true, "", null))
         assertEquals("june@1", june.voice)
         assertEquals(listOf(SpeakSource.RECORDED, SpeakSource.SERVER, SpeakSource.CAPTIONS), june.sources)
         assertEquals(listOf(SpeakSource.RECORDED, SpeakSource.PLATFORM, SpeakSource.CAPTIONS), june.safety)
@@ -240,8 +240,20 @@ class CoreFromKotlinTest {
         assertEquals(SpeakSource.RECORDED, voiceLineSource(june, " Call 9-8-8.", keys, false))
         assertEquals(SpeakSource.SERVER, voiceLineSource(june, "Something new.", keys, false))
         assertEquals(SpeakSource.PLATFORM, voiceLineSource(june, "Not recorded.", keys, true), "never the server")
-        val local = voiceSpeakPlan(SpeakFacts("", "", true, "june@1", true))
-        assertEquals(listOf(SpeakSource.PLATFORM, SpeakSource.CAPTIONS), local.sources, "local is reserved")
+        // An unapproved id never makes a local voice.
+        val local = voiceSpeakPlan(SpeakFacts("en", "", "", true, "june@1", null))
+        assertEquals(listOf(SpeakSource.PLATFORM, SpeakSource.CAPTIONS), local.sources, "only the approved voice can be local")
+        // The approved voice on a passing device, in English only.
+        val fast = LocalFacts(2_000u, abi64 = true, powerSaver = false, thermal = 0u.toUByte(), warmupSpeed = 2.4)
+        val pocket = voiceSpeakPlan(SpeakFacts("en-CA", "", "", true, "june-pocket@1", fast))
+        assertEquals("june-pocket@1", pocket.voice)
+        assertTrue(pocket.sources.contains(SpeakSource.LOCAL), "the device engine speaks first")
+        val french = voiceSpeakPlan(SpeakFacts("fr-CA", "", "", true, "june-pocket@1", fast))
+        assertFalse(french.sources.contains(SpeakSource.LOCAL), "june-pocket is English only")
+        // Facts the app reports; the core decides — a slow device fails.
+        val slow = LocalFacts(2_000u, abi64 = true, powerSaver = false, thermal = 0u.toUByte(), warmupSpeed = 0.4)
+        val refused = voiceSpeakPlan(SpeakFacts("en", "", "", true, "june-pocket@1", slow))
+        assertFalse(refused.sources.contains(SpeakSource.LOCAL), "the check is the core's, not the caller's")
         assertTrue(voicesMatch("june@1", "june@1"))
         assertFalse(voicesMatch("june@1", "june@2"))
         assertEquals("Call 9-8-8.", lipsyncLineKey("  Call  9-8-8. "))
@@ -466,5 +478,21 @@ class CoreFromKotlinTest {
     @Test
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
+    }
+
+    @Test
+    fun `LocalVoice exists without the feature and refuses honestly`() {
+        // Built without local-voice the object is still in the bindings —
+        // load() fails the typed missing_asset error, never a missing
+        // symbol or a swallowed null.
+        val assets = LocalVoiceAssets(
+            voiceId = "june-pocket@1",
+            config = "config.json",
+            weights = "model.safetensors",
+            tokenizer = "tokenizer.json",
+            voice = "june-pocket.safetensors",
+        )
+        val e = assertFailsWith<DutivaException.LocalVoice> { LocalVoice.load(assets) }
+        assertEquals("missing_asset", e.code)
     }
 }

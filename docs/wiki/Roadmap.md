@@ -8,6 +8,7 @@ section records the measurements. This page says where each one stands.
 
 | When | What |
 |---|---|
+| 2026-11 | June on the device: `core/dutiva-speech` behind `local-voice` — Pocket TTS `english_2026-10` (`xn-ptts` @ `7efa269`, `xn` 0.2.11), hash-checked app-private assets, `june-pocket@1`, safety refused before the model, English only, no clipped endings, v1 tracks on the written sentence; the device check and `local` in `speak_plan`; both bindings; `tool/pocket_voice` builds the asset set offline. |
 | 2026-11-08 | The `dutiva-platform` repository, with ADR-0001 (item 1), and the Android build set up for Googlebook OS and Chromebooks (arm64-v8a and x86_64). |
 | 2026-11-09 | The Rust core: the encrypted store (SQLCipher with libtomcrypt, no OpenSSL), money, the cash ledger, offline-first sync with Supabase. |
 | 2026-11-09 | The Flutter Invest app over the core: sign-in, accounts, totals, recording, adaptive phone and laptop layouts, en/fr, light and dark. |

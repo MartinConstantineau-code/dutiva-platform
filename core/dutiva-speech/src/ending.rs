@@ -1,0 +1,133 @@
+//! No clipped endings (ADR-0004 amendment, rule 4). Pocket stops a few
+//! 80 ms frames after it predicts the end of speech — too early: it
+//! ended a French clip mid-sound. The engine asks for
+//! [`FRAMES_AFTER_EOS`] extra frames past the predicted end, then cuts
+//! the audio at the last real sound its envelope finds, lands a short
+//! fade, and leaves a short silence so the player hears a finished
+//! line, never a cut one. The numbers live here so the founder's ear
+//! can tune them.
+
+/// Extra 80 ms frames requested past Pocket's predicted end of speech
+/// (its `frames_after_eos`). The Python default is about 3 for a long
+/// sentence; we ask for more and let the envelope cut decide.
+pub const FRAMES_AFTER_EOS: u32 = 6;
+
+/// An envelope level at or above this is real sound: level `l` is
+/// `-60 + 3.6·l` dB below full scale, so 4 ≈ −45.6 dBFS — the breath
+/// and room floor under it stay tail, the word's tail over it stays.
+pub const SOUND_LEVEL: u8 = 4;
+
+/// The fade landing on the cut, in ms (chosen between 20 and 30).
+pub const FADE_MS: f64 = 24.0;
+
+/// The silence left after it, in ms (chosen between 150 and 250): the
+/// player already plays a line's tail in full before the mic opens.
+pub const PAD_MS: f64 = 200.0;
+
+#[allow(clippy::cast_precision_loss)] // a sentence's worth of samples
+fn f64_of(n: usize) -> f64 {
+    n as f64
+}
+
+#[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+fn samples(ms: f64, sample_rate: u32) -> usize {
+    (ms * f64::from(sample_rate) / 1000.0).round().max(0.0) as usize
+}
+
+/// The loudness profile of `pcm`: RMS per `hop_ms`, each hop an envelope
+/// level 0–15 (`-60 + 3.6·level` dBFS).
+#[must_use]
+pub fn envelope(pcm: &[f32], sample_rate: u32, hop_ms: f64) -> Vec<u8> {
+    let hop = samples(hop_ms, sample_rate).max(1);
+    pcm.chunks(hop)
+        .map(|c| {
+            let rms = (c.iter().map(|x| f64::from(x * x)).sum::<f64>() / f64_of(c.len())).sqrt();
+            if rms <= 0.0 {
+                return 0;
+            }
+            let level = ((20.0 * rms.log10() + 60.0) / 3.6).round().clamp(0.0, 15.0);
+            #[allow(clippy::cast_possible_truncation)] // clamped to 0..=15 just above
+            return u8::try_from(level as i64).unwrap_or(0);
+        })
+        .collect()
+}
+
+/// When the last real sound ends, in ms: the end of the last hop at or
+/// above [`SOUND_LEVEL`]. `None` when nothing reached it — the caller
+/// keeps the audio rather than cutting it to nothing.
+#[must_use]
+pub fn last_sound_ms(levels: &[u8], hop_ms: f64) -> Option<f64> {
+    let i = levels.iter().rposition(|&l| l >= SOUND_LEVEL)?;
+    Some((f64_of(i) + 1.0) * hop_ms)
+}
+
+/// The audio the player hears: `pcm` (with the extra end frames already
+/// in) cut at the last real sound, a [`FADE_MS`] fade landed, [`PAD_MS`]
+/// of silence left. Silence in, silence out; a cut never ends mid-sound
+/// and a stray tail never follows it.
+#[must_use]
+pub fn finish_ending(pcm: &[f32], sample_rate: u32) -> Vec<f32> {
+    const HOP_MS: f64 = 10.0;
+    let levels = envelope(pcm, sample_rate, HOP_MS);
+    let Some(end_ms) = last_sound_ms(&levels, HOP_MS) else {
+        return vec![0.0; samples(PAD_MS, sample_rate)];
+    };
+    let mut out = pcm[..samples(end_ms, sample_rate).min(pcm.len())].to_vec();
+    let fade = samples(FADE_MS, sample_rate);
+    let start = out.len().saturating_sub(fade);
+    #[allow(clippy::cast_precision_loss)] // a fade's worth of samples
+    for (i, s) in out[start..].iter_mut().enumerate() {
+        *s *= 1.0 - (i as f32 + 1.0) / (fade as f32 + 1.0);
+    }
+    out.resize(out.len() + samples(PAD_MS, sample_rate), 0.0);
+    out
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn tone(ms: f64, amp: f32) -> Vec<f32> {
+        let n = samples(ms, 24_000);
+        (0..n)
+            .map(|i| {
+                #[allow(clippy::cast_precision_loss, clippy::cast_possible_truncation)]
+                let s = amp * (i as f32 * 0.3).sin();
+                s
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_cut_lands_after_the_last_sound_not_on_it() {
+        // Speech for 900 ms, then 700 ms of tail the model kept talking
+        // through — the cut must end right after the sound.
+        let mut pcm = tone(900.0, 0.5);
+        pcm.extend(tone(700.0, 0.001));
+        let out = finish_ending(&pcm, 24_000);
+        let ms = f64_of(out.len()) / 24.0;
+        assert!(ms > 900.0, "cut mid-sound: {ms} ms");
+        assert!(
+            ms < 900.0 + FADE_MS + PAD_MS + 20.0,
+            "stray tail kept: {ms} ms"
+        );
+    }
+
+    #[test]
+    fn no_part_ends_while_still_sounding() {
+        // A hard stop: "9-8-8"-like cadence — sound, then the tail the
+        // extra frames bought. The fade must bring it to zero, not the
+        // cut.
+        let mut pcm = tone(500.0, 0.6);
+        pcm.extend(tone(400.0, 0.0005));
+        let out = finish_ending(&pcm, 24_000);
+        let tail = &out[out.len() - samples(PAD_MS, 24_000) - 1..];
+        assert!(tail.iter().all(|&x| x.abs() < 0.05));
+    }
+
+    #[test]
+    fn silence_becomes_the_pad() {
+        let out = finish_ending(&vec![0.0; 2400], 24_000);
+        assert_eq!(out.len(), samples(PAD_MS, 24_000));
+    }
+}

@@ -12,10 +12,17 @@ name = "dutiva_uniffi"
 # platforms (watchOS, visionOS) link it into the app; lib: the bindgen.
 crate-type = ["cdylib", "staticlib", "lib"]
 
+[features]
+# June on the device: the Pocket TTS engine's surface. Off by default —
+# a watch build never compiles the model runtime (ADR-0004).
+local-voice = ["dep:dutiva-speech", "dutiva-speech/local-voice"]
+
 [dependencies]
 # The watch slice: store, sync and the memory record, without on-device AI.
 # memory: both binding surfaces expose the same API (AGENTS.md).
 # preview: the seeded offline book for SwiftUI / Compose previews.
 dutiva-core = { path = "../../core/dutiva-core", default-features = false, features = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "preview"] }
+# The on-device voice engines; only `local-voice` builds pulls it in.
+dutiva-speech = { path = "../../core/dutiva-speech", optional = true }
 uniffi = "0.32.2"
 thiserror = "2.0.21"

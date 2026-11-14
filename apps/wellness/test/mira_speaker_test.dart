@@ -202,11 +202,12 @@ void main() {
     SpeakPlan plan({String pack = '', String server = '', bool platform = false}) =>
         core.voiceSpeakPlan(
           SpeakFacts(
+            lang: 'en',
             packVoice: pack,
             serverVoice: server,
             platformVoice: platform,
             localVoice: '',
-            localOk: false,
+            localFacts: null,
           ),
         );
 

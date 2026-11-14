@@ -29,6 +29,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LipsyncLinePtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine;
 
+  CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_LocalVoicePtr => wire
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice;
+
   CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_SpeechStreamPtr => wire
       .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream;
 
@@ -47,6 +50,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   LipsyncLine
   dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  );
+
+  @protected
+  LocalVoice
+  dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
     dynamic raw,
   );
 
@@ -75,6 +84,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocalVoice
+  dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    dynamic raw,
+  );
+
+  @protected
   SpeechStream
   dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     dynamic raw,
@@ -93,6 +108,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LipsyncLine dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    dynamic raw,
+  );
+
+  @protected
+  LocalVoice dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
     dynamic raw,
   );
 
@@ -142,6 +162,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate dco_decode_box_autoadd_link_candidate(dynamic raw);
+
+  @protected
+  LocalFacts dco_decode_box_autoadd_local_facts(dynamic raw);
+
+  @protected
+  LocalVoiceAssets dco_decode_box_autoadd_local_voice_assets(dynamic raw);
 
   @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
@@ -411,6 +437,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveEvent dco_decode_live_event(dynamic raw);
 
   @protected
+  LocalFacts dco_decode_local_facts(dynamic raw);
+
+  @protected
+  LocalVoiceAssets dco_decode_local_voice_assets(dynamic raw);
+
+  @protected
   Memory dco_decode_memory(dynamic raw);
 
   @protected
@@ -475,6 +507,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate? dco_decode_opt_box_autoadd_link_candidate(dynamic raw);
+
+  @protected
+  LocalFacts? dco_decode_opt_box_autoadd_local_facts(dynamic raw);
 
   @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
@@ -567,6 +602,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocalVoice
+  sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SpeechStream
   sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     SseDeserializer deserializer,
@@ -591,6 +632,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  LocalVoice
+  sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    SseDeserializer deserializer,
+  );
+
+  @protected
   SpeechStream
   sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     SseDeserializer deserializer,
@@ -609,6 +656,11 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LipsyncLine sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    SseDeserializer deserializer,
+  );
+
+  @protected
+  LocalVoice sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
     SseDeserializer deserializer,
   );
 
@@ -658,6 +710,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate sse_decode_box_autoadd_link_candidate(SseDeserializer deserializer);
+
+  @protected
+  LocalFacts sse_decode_box_autoadd_local_facts(SseDeserializer deserializer);
+
+  @protected
+  LocalVoiceAssets sse_decode_box_autoadd_local_voice_assets(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
@@ -927,6 +985,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
 
   @protected
+  LocalFacts sse_decode_local_facts(SseDeserializer deserializer);
+
+  @protected
+  LocalVoiceAssets sse_decode_local_voice_assets(SseDeserializer deserializer);
+
+  @protected
   Memory sse_decode_memory(SseDeserializer deserializer);
 
   @protected
@@ -991,6 +1055,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LinkCandidate? sse_decode_opt_box_autoadd_link_candidate(SseDeserializer deserializer);
+
+  @protected
+  LocalFacts? sse_decode_opt_box_autoadd_local_facts(SseDeserializer deserializer);
 
   @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
@@ -1086,6 +1153,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void
+  sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    LocalVoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void
   sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     SpeechStream self,
     SseSerializer serializer,
@@ -1112,6 +1186,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   );
 
   @protected
+  void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    LocalVoice self,
+    SseSerializer serializer,
+  );
+
+  @protected
   void
   sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     SpeechStream self,
@@ -1133,6 +1213,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   @protected
   void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
     LipsyncLine self,
+    SseSerializer serializer,
+  );
+
+  @protected
+  void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    LocalVoice self,
     SseSerializer serializer,
   );
 
@@ -1189,6 +1275,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_link_candidate(LinkCandidate self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_local_facts(LocalFacts self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_local_voice_assets(LocalVoiceAssets self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
@@ -1461,6 +1553,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
 
   @protected
+  void sse_encode_local_facts(LocalFacts self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_local_voice_assets(LocalVoiceAssets self, SseSerializer serializer);
+
+  @protected
   void sse_encode_memory(Memory self, SseSerializer serializer);
 
   @protected
@@ -1525,6 +1623,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_link_candidate(LinkCandidate? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_local_facts(LocalFacts? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
@@ -1640,6 +1741,22 @@ class RustLibWire implements BaseWire {
       );
 
   void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr,
+      );
+
+  void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    int ptr,
+  ) => wasmModule
+      .rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+        ptr,
+      );
+
+  void
   rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerSpeechStream(
     int ptr,
   ) => wasmModule
@@ -1695,6 +1812,16 @@ extension type RustLibWasmModule._(JSObject _) implements JSObject {
 
   external void
   rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLipsyncLine(
+    int ptr,
+  );
+
+  external void
+  rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
+    int ptr,
+  );
+
+  external void
+  rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerLocalVoice(
     int ptr,
   );
 

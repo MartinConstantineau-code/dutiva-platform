@@ -144,12 +144,13 @@ class Speech extends ChangeNotifier {
         // The facts for the language; the core chooses (ADR-0004).
         plan: _core.voiceSpeakPlan(
           SpeakFacts(
+            lang: lang,
             // The pack's voice only with an approved recipe for it.
             packVoice: device.player ? _core.voicePackVoice(pack.voiceFor(lang), pack.recipe) : '',
             serverVoice: serverVoice,
             platformVoice: device.voice,
             localVoice: '',
-            localOk: false,
+            localFacts: null,
           ),
         ),
         serverEar: caps.stt,

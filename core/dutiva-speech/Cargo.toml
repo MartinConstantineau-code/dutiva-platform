@@ -1,0 +1,35 @@
+[package]
+name = "dutiva-speech"
+description = "Mira's on-device voice engines (ADR-0004): Pocket TTS first, behind local-voice."
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[features]
+# The on-device voice engine: model runtime and weights handling, behind
+# `local-voice` so a watch build never sees it (ADR-0004, decision 6).
+local-voice = ["dep:ptts"]
+# Apple's Accelerate for the f32 matmuls, on macOS/iOS builds only.
+accelerate = ["local-voice", "ptts/accelerate"]
+
+[dependencies]
+# The rules the engine answers to: speech parts, tracks, pronunciation.
+# dutiva-core never depends on this crate.
+dutiva-core = { path = "../dutiva-core", default-features = false, features = ["lipsync", "voice"] }
+# The model runtime, at the exact revision Kyutai's own Rust CLI
+# (pocket-tts 4.0.1) pins: Gradium's xn-ptts through the fork that adds
+# what pocket-tts models need. MIT OR Apache-2.0. `hf` is the JSON
+# tokenizer support the checkpoint needs; `hub` — the runtime
+# downloader — stays off, so the app never downloads at runtime.
+ptts = { git = "https://github.com/gabrieldemarmiesse/xn-ptts", rev = "7efa26973f81bba42cf2ace8da2c1eb9b605d54d", default-features = false, features = ["hf"], optional = true }
+# Must stay the version ptts uses — its tensors cross the boundary.
+xn = "=0.2.11"
+# The voice state and config arrive as .safetensors / JSON files.
+safetensors = "0.7"
+serde_json = "1"
+# The model and voice files are verified by hash before they load.
+sha2 = "0.10"
+
+[lints]
+workspace = true
