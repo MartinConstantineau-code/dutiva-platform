@@ -12085,6 +12085,12 @@ data class MiraMessage (
      * Photos the member's message carried (never the photos).
      */
     var `imageCount`: kotlin.UInt
+    , 
+    /**
+     * The knowledge a knowledge-backed reply named — only a `mira`
+     * message's.
+     */
+    var `sources`: List<MiraSource>
     
 ){
     
@@ -12107,6 +12113,7 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.read(buf),
             FfiConverterSequenceTypeMiraProposal.read(buf),
             FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeMiraSource.read(buf),
         )
     }
 
@@ -12116,7 +12123,8 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.allocationSize(value.`content`) +
             FfiConverterString.allocationSize(value.`createdAt`) +
             FfiConverterSequenceTypeMiraProposal.allocationSize(value.`proposals`) +
-            FfiConverterUInt.allocationSize(value.`imageCount`)
+            FfiConverterUInt.allocationSize(value.`imageCount`) +
+            FfiConverterSequenceTypeMiraSource.allocationSize(value.`sources`)
     )
 
     override fun write(value: MiraMessage, buf: ByteBuffer) {
@@ -12126,6 +12134,7 @@ public object FfiConverterTypeMiraMessage: FfiConverterRustBuffer<MiraMessage> {
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterSequenceTypeMiraProposal.write(value.`proposals`, buf)
             FfiConverterUInt.write(value.`imageCount`, buf)
+            FfiConverterSequenceTypeMiraSource.write(value.`sources`, buf)
     }
 }
 
@@ -12270,6 +12279,78 @@ public object FfiConverterTypeMiraProposal: FfiConverterRustBuffer<MiraProposal>
             FfiConverterOptionalString.write(value.`pathSlug`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`scope`, buf)
+    }
+}
+
+
+
+/**
+ * One knowledge entry a reply cited: a member read (the library), a
+ * topic (the Knowledge Centre) or a corpus source (its original).
+ */
+data class MiraSource (
+    /**
+     * The read's, chunk's or topic page's slug.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * Its title, shown to the member.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * `member`, `corpus` or `topic`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Who published it (corpus sources).
+     */
+    var `sourceLabel`: kotlin.String?
+    , 
+    /**
+     * Where the original lives (corpus sources).
+     */
+    var `sourceUrl`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMiraSource: FfiConverterRustBuffer<MiraSource> {
+    override fun read(buf: ByteBuffer): MiraSource {
+        return MiraSource(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MiraSource) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceLabel`) +
+            FfiConverterOptionalString.allocationSize(value.`sourceUrl`)
+    )
+
+    override fun write(value: MiraSource, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`sourceLabel`, buf)
+            FfiConverterOptionalString.write(value.`sourceUrl`, buf)
     }
 }
 
@@ -15650,6 +15731,34 @@ public object FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeMiraProposal.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeMiraSource: FfiConverterRustBuffer<List<MiraSource>> {
+    override fun read(buf: ByteBuffer): List<MiraSource> {
+        val len = buf.getInt()
+        return List<MiraSource>(len) {
+            FfiConverterTypeMiraSource.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<MiraSource>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeMiraSource.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<MiraSource>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeMiraSource.write(it, buf)
         }
     }
 }

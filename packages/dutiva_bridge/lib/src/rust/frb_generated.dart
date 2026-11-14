@@ -7251,6 +7251,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<MiraSource> dco_decode_list_mira_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return (raw as List<dynamic>).map(dco_decode_mira_source).toList();
+  }
+
+  @protected
   List<MiraThreadSummary> dco_decode_list_mira_thread_summary(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return (raw as List<dynamic>).map(dco_decode_mira_thread_summary).toList();
@@ -7442,7 +7448,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   MiraMessage dco_decode_mira_message(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
+    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
     return MiraMessage(
       id: dco_decode_String(arr[0]),
       role: dco_decode_String(arr[1]),
@@ -7450,6 +7456,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       createdAt: dco_decode_String(arr[3]),
       proposals: dco_decode_list_mira_proposal(arr[4]),
       imageCount: dco_decode_u_32(arr[5]),
+      sources: dco_decode_list_mira_source(arr[6]),
     );
   }
 
@@ -7479,6 +7486,20 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pathSlug: dco_decode_opt_String(arr[6]),
       status: dco_decode_String(arr[7]),
       scope: dco_decode_opt_String(arr[8]),
+    );
+  }
+
+  @protected
+  MiraSource dco_decode_mira_source(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    return MiraSource(
+      slug: dco_decode_String(arr[0]),
+      title: dco_decode_String(arr[1]),
+      kind: dco_decode_String(arr[2]),
+      sourceLabel: dco_decode_opt_String(arr[3]),
+      sourceUrl: dco_decode_opt_String(arr[4]),
     );
   }
 
@@ -9246,6 +9267,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  List<MiraSource> sse_decode_list_mira_source(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    var len_ = sse_decode_i_32(deserializer);
+    var ans_ = <MiraSource>[];
+    for (var idx_ = 0; idx_ < len_; ++idx_) {
+      ans_.add(sse_decode_mira_source(deserializer));
+    }
+    return ans_;
+  }
+
+  @protected
   List<MiraThreadSummary> sse_decode_list_mira_thread_summary(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -9553,6 +9586,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_createdAt = sse_decode_String(deserializer);
     var var_proposals = sse_decode_list_mira_proposal(deserializer);
     var var_imageCount = sse_decode_u_32(deserializer);
+    var var_sources = sse_decode_list_mira_source(deserializer);
     return MiraMessage(
       id: var_id,
       role: var_role,
@@ -9560,6 +9594,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       createdAt: var_createdAt,
       proposals: var_proposals,
       imageCount: var_imageCount,
+      sources: var_sources,
     );
   }
 
@@ -9593,6 +9628,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       pathSlug: var_pathSlug,
       status: var_status,
       scope: var_scope,
+    );
+  }
+
+  @protected
+  MiraSource sse_decode_mira_source(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_slug = sse_decode_String(deserializer);
+    var var_title = sse_decode_String(deserializer);
+    var var_kind = sse_decode_String(deserializer);
+    var var_sourceLabel = sse_decode_opt_String(deserializer);
+    var var_sourceUrl = sse_decode_opt_String(deserializer);
+    return MiraSource(
+      slug: var_slug,
+      title: var_title,
+      kind: var_kind,
+      sourceLabel: var_sourceLabel,
+      sourceUrl: var_sourceUrl,
     );
   }
 
@@ -11128,6 +11180,15 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_list_mira_source(List<MiraSource> self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_i_32(self.length, serializer);
+    for (final item in self) {
+      sse_encode_mira_source(item, serializer);
+    }
+  }
+
+  @protected
   void sse_encode_list_mira_thread_summary(List<MiraThreadSummary> self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_32(self.length, serializer);
@@ -11352,6 +11413,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.createdAt, serializer);
     sse_encode_list_mira_proposal(self.proposals, serializer);
     sse_encode_u_32(self.imageCount, serializer);
+    sse_encode_list_mira_source(self.sources, serializer);
   }
 
   @protected
@@ -11373,6 +11435,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.pathSlug, serializer);
     sse_encode_String(self.status, serializer);
     sse_encode_opt_String(self.scope, serializer);
+  }
+
+  @protected
+  void sse_encode_mira_source(MiraSource self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.slug, serializer);
+    sse_encode_String(self.title, serializer);
+    sse_encode_String(self.kind, serializer);
+    sse_encode_opt_String(self.sourceLabel, serializer);
+    sse_encode_opt_String(self.sourceUrl, serializer);
   }
 
   @protected

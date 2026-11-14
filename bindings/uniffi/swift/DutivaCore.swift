@@ -9002,6 +9002,11 @@ public struct MiraMessage: Equatable, Hashable {
      * Photos the member's message carried (never the photos).
      */
     public var imageCount: UInt32
+    /**
+     * The knowledge a knowledge-backed reply named — only a `mira`
+     * message's.
+     */
+    public var sources: [MiraSource]
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -9011,13 +9016,18 @@ public struct MiraMessage: Equatable, Hashable {
          */role: String, content: String, createdAt: String, proposals: [MiraProposal], 
         /**
          * Photos the member's message carried (never the photos).
-         */imageCount: UInt32) {
+         */imageCount: UInt32, 
+        /**
+         * The knowledge a knowledge-backed reply named — only a `mira`
+         * message's.
+         */sources: [MiraSource]) {
         self.id = id
         self.role = role
         self.content = content
         self.createdAt = createdAt
         self.proposals = proposals
         self.imageCount = imageCount
+        self.sources = sources
     }
 
     
@@ -9041,7 +9051,8 @@ public struct FfiConverterTypeMiraMessage: FfiConverterRustBuffer {
                 content: FfiConverterString.read(from: &buf), 
                 createdAt: FfiConverterString.read(from: &buf), 
                 proposals: FfiConverterSequenceTypeMiraProposal.read(from: &buf), 
-                imageCount: FfiConverterUInt32.read(from: &buf)
+                imageCount: FfiConverterUInt32.read(from: &buf), 
+                sources: FfiConverterSequenceTypeMiraSource.read(from: &buf)
         )
     }
 
@@ -9052,6 +9063,7 @@ public struct FfiConverterTypeMiraMessage: FfiConverterRustBuffer {
         FfiConverterString.write(value.createdAt, into: &buf)
         FfiConverterSequenceTypeMiraProposal.write(value.proposals, into: &buf)
         FfiConverterUInt32.write(value.imageCount, into: &buf)
+        FfiConverterSequenceTypeMiraSource.write(value.sources, into: &buf)
     }
 }
 
@@ -9264,6 +9276,106 @@ public func FfiConverterTypeMiraProposal_lift(_ buf: RustBuffer) throws -> MiraP
 #endif
 public func FfiConverterTypeMiraProposal_lower(_ value: MiraProposal) -> RustBuffer {
     return FfiConverterTypeMiraProposal.lower(value)
+}
+
+
+/**
+ * One knowledge entry a reply cited: a member read (the library), a
+ * topic (the Knowledge Centre) or a corpus source (its original).
+ */
+public struct MiraSource: Equatable, Hashable {
+    /**
+     * The read's, chunk's or topic page's slug.
+     */
+    public var slug: String
+    /**
+     * Its title, shown to the member.
+     */
+    public var title: String
+    /**
+     * `member`, `corpus` or `topic`.
+     */
+    public var kind: String
+    /**
+     * Who published it (corpus sources).
+     */
+    public var sourceLabel: String?
+    /**
+     * Where the original lives (corpus sources).
+     */
+    public var sourceUrl: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The read's, chunk's or topic page's slug.
+         */slug: String, 
+        /**
+         * Its title, shown to the member.
+         */title: String, 
+        /**
+         * `member`, `corpus` or `topic`.
+         */kind: String, 
+        /**
+         * Who published it (corpus sources).
+         */sourceLabel: String?, 
+        /**
+         * Where the original lives (corpus sources).
+         */sourceUrl: String?) {
+        self.slug = slug
+        self.title = title
+        self.kind = kind
+        self.sourceLabel = sourceLabel
+        self.sourceUrl = sourceUrl
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraSource: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraSource {
+        return
+            try MiraSource(
+                slug: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                sourceLabel: FfiConverterOptionString.read(from: &buf), 
+                sourceUrl: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraSource, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.sourceLabel, into: &buf)
+        FfiConverterOptionString.write(value.sourceUrl, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraSource_lift(_ buf: RustBuffer) throws -> MiraSource {
+    return try FfiConverterTypeMiraSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraSource_lower(_ value: MiraSource) -> RustBuffer {
+    return FfiConverterTypeMiraSource.lower(value)
 }
 
 
@@ -12877,6 +12989,31 @@ fileprivate struct FfiConverterSequenceTypeMiraProposal: FfiConverterRustBuffer 
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeMiraProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeMiraSource: FfiConverterRustBuffer {
+    typealias SwiftType = [MiraSource]
+
+    public static func write(_ value: [MiraSource], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeMiraSource.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [MiraSource] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [MiraSource]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeMiraSource.read(from: &buf))
         }
         return seq
     }

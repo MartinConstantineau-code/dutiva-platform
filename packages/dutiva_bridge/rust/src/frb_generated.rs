@@ -10951,6 +10951,18 @@ impl SseDecode for Vec<crate::api::core::MiraProposal> {
     }
 }
 
+impl SseDecode for Vec<crate::api::core::MiraSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut len_ = <i32>::sse_decode(deserializer);
+        let mut ans_ = Vec::with_capacity(len_ as usize);
+        for idx_ in 0..len_ {
+            ans_.push(<crate::api::core::MiraSource>::sse_decode(deserializer));
+        }
+        return ans_;
+    }
+}
+
 impl SseDecode for Vec<crate::api::core::MiraThreadSummary> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -11289,6 +11301,7 @@ impl SseDecode for crate::api::core::MiraMessage {
         let mut var_createdAt = <String>::sse_decode(deserializer);
         let mut var_proposals = <Vec<crate::api::core::MiraProposal>>::sse_decode(deserializer);
         let mut var_imageCount = <u32>::sse_decode(deserializer);
+        let mut var_sources = <Vec<crate::api::core::MiraSource>>::sse_decode(deserializer);
         return crate::api::core::MiraMessage {
             id: var_id,
             role: var_role,
@@ -11296,6 +11309,7 @@ impl SseDecode for crate::api::core::MiraMessage {
             created_at: var_createdAt,
             proposals: var_proposals,
             image_count: var_imageCount,
+            sources: var_sources,
         };
     }
 }
@@ -11334,6 +11348,24 @@ impl SseDecode for crate::api::core::MiraProposal {
             path_slug: var_pathSlug,
             status: var_status,
             scope: var_scope,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::MiraSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_slug = <String>::sse_decode(deserializer);
+        let mut var_title = <String>::sse_decode(deserializer);
+        let mut var_kind = <String>::sse_decode(deserializer);
+        let mut var_sourceLabel = <Option<String>>::sse_decode(deserializer);
+        let mut var_sourceUrl = <Option<String>>::sse_decode(deserializer);
+        return crate::api::core::MiraSource {
+            slug: var_slug,
+            title: var_title,
+            kind: var_kind,
+            source_label: var_sourceLabel,
+            source_url: var_sourceUrl,
         };
     }
 }
@@ -13682,6 +13714,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::MiraMessage {
             self.created_at.into_into_dart().into_dart(),
             self.proposals.into_into_dart().into_dart(),
             self.image_count.into_into_dart().into_dart(),
+            self.sources.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -13735,6 +13768,27 @@ impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraProposal>
     for crate::api::core::MiraProposal
 {
     fn into_into_dart(self) -> crate::api::core::MiraProposal {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::MiraSource {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.slug.into_into_dart().into_dart(),
+            self.title.into_into_dart().into_dart(),
+            self.kind.into_into_dart().into_dart(),
+            self.source_label.into_into_dart().into_dart(),
+            self.source_url.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::MiraSource {}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::MiraSource>
+    for crate::api::core::MiraSource
+{
+    fn into_into_dart(self) -> crate::api::core::MiraSource {
         self
     }
 }
@@ -15246,6 +15300,16 @@ impl SseEncode for Vec<crate::api::core::MiraProposal> {
     }
 }
 
+impl SseEncode for Vec<crate::api::core::MiraSource> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <i32>::sse_encode(self.len() as _, serializer);
+        for item in self {
+            <crate::api::core::MiraSource>::sse_encode(item, serializer);
+        }
+    }
+}
+
 impl SseEncode for Vec<crate::api::core::MiraThreadSummary> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -15514,6 +15578,7 @@ impl SseEncode for crate::api::core::MiraMessage {
         <String>::sse_encode(self.created_at, serializer);
         <Vec<crate::api::core::MiraProposal>>::sse_encode(self.proposals, serializer);
         <u32>::sse_encode(self.image_count, serializer);
+        <Vec<crate::api::core::MiraSource>>::sse_encode(self.sources, serializer);
     }
 }
 
@@ -15537,6 +15602,17 @@ impl SseEncode for crate::api::core::MiraProposal {
         <Option<String>>::sse_encode(self.path_slug, serializer);
         <String>::sse_encode(self.status, serializer);
         <Option<String>>::sse_encode(self.scope, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::MiraSource {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.slug, serializer);
+        <String>::sse_encode(self.title, serializer);
+        <String>::sse_encode(self.kind, serializer);
+        <Option<String>>::sse_encode(self.source_label, serializer);
+        <Option<String>>::sse_encode(self.source_url, serializer);
     }
 }
 

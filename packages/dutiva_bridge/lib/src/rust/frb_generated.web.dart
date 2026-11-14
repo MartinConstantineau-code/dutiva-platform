@@ -383,6 +383,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MiraProposal> dco_decode_list_mira_proposal(dynamic raw);
 
   @protected
+  List<MiraSource> dco_decode_list_mira_source(dynamic raw);
+
+  @protected
   List<MiraThreadSummary> dco_decode_list_mira_thread_summary(dynamic raw);
 
   @protected
@@ -462,6 +465,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraProposal dco_decode_mira_proposal(dynamic raw);
+
+  @protected
+  MiraSource dco_decode_mira_source(dynamic raw);
 
   @protected
   MiraThreadSummary dco_decode_mira_thread_summary(dynamic raw);
@@ -931,6 +937,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<MiraProposal> sse_decode_list_mira_proposal(SseDeserializer deserializer);
 
   @protected
+  List<MiraSource> sse_decode_list_mira_source(SseDeserializer deserializer);
+
+  @protected
   List<MiraThreadSummary> sse_decode_list_mira_thread_summary(SseDeserializer deserializer);
 
   @protected
@@ -1010,6 +1019,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   MiraProposal sse_decode_mira_proposal(SseDeserializer deserializer);
+
+  @protected
+  MiraSource sse_decode_mira_source(SseDeserializer deserializer);
 
   @protected
   MiraThreadSummary sse_decode_mira_thread_summary(SseDeserializer deserializer);
@@ -1499,6 +1511,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_mira_proposal(List<MiraProposal> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_mira_source(List<MiraSource> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_mira_thread_summary(List<MiraThreadSummary> self, SseSerializer serializer);
 
   @protected
@@ -1578,6 +1593,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_mira_proposal(MiraProposal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_source(MiraSource self, SseSerializer serializer);
 
   @protected
   void sse_encode_mira_thread_summary(MiraThreadSummary self, SseSerializer serializer);
