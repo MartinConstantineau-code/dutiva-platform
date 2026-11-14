@@ -2443,52 +2443,49 @@ void main() {
       (phone, 'en', ThemeMode.light),
       (laptop, 'fr', ThemeMode.dark),
     ]) {
-      testWidgets(
-        'a video call with June on the device: English through the local engine, '
-        'French never ($language, ${theme.name})',
-        (tester) async {
-          final local = FakeLocalVoice();
-          final d = device(voice: true)..juneOut = (local, deviceFacts);
-          final core = june(language);
-          final fr = language == 'fr';
-          await pumpApp(tester, core: core, size: size, language: language, theme: theme);
-          await openMira(tester, french: fr);
-          expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
-          await tester.tap(find.byKey(const ValueKey('video-start')));
-          await tester.pumpAndSettle();
-          final greeting = fr ? WellnessVoice.greeting.fr : WellnessVoice.greeting.en;
-          if (fr) {
-            // The local engine is English-only: French keeps the server
-            // plan — greeting from the june@1 recording, replies via
-            // the server. The local engine is never asked.
-            expect(local.said, isEmpty);
-            expect(core.serverSaid, isEmpty);
-            expect(core.recordedSaid, [greeting]);
-          } else {
-            expect(local.said, [(greeting, false)]);
-            expect(core.serverSaid, isEmpty);
-          }
-          expect(d.playerOut.lines.single.ended, isTrue);
-          expect(
-            find.text(fr ? WellnessVoice.captionsOnly.fr : WellnessVoice.captionsOnly.en),
-            findsNothing,
-          );
+      testWidgets('a video call with June on the device: English through the local engine, '
+          'French never ($language, ${theme.name})', (tester) async {
+        final local = FakeLocalVoice();
+        final d = device(voice: true)..juneOut = (local, deviceFacts);
+        final core = june(language);
+        final fr = language == 'fr';
+        await pumpApp(tester, core: core, size: size, language: language, theme: theme);
+        await openMira(tester, french: fr);
+        expect(find.byKey(const ValueKey('call-start')), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('video-start')));
+        await tester.pumpAndSettle();
+        final greeting = fr ? WellnessVoice.greeting.fr : WellnessVoice.greeting.en;
+        if (fr) {
+          // The local engine is English-only: French keeps the server
+          // plan — greeting from the june@1 recording, replies via
+          // the server. The local engine is never asked.
+          expect(local.said, isEmpty);
+          expect(core.serverSaid, isEmpty);
+          expect(core.recordedSaid, [greeting]);
+        } else {
+          expect(local.said, [(greeting, false)]);
+          expect(core.serverSaid, isEmpty);
+        }
+        expect(d.playerOut.lines.single.ended, isTrue);
+        expect(
+          find.text(fr ? WellnessVoice.captionsOnly.fr : WellnessVoice.captionsOnly.en),
+          findsNothing,
+        );
 
-          d.mic.say('I slept badly');
-          await tester.pumpAndSettle();
-          if (fr) {
-            expect(core.serverSaid, ['Noted.', 'Walks help you.']);
-            expect(local.said, isEmpty);
-          } else {
-            expect(core.serverSaid, isEmpty);
-            expect(local.said.map((s) => s.$1), [greeting, 'Noted.', 'Walks help you.']);
-            expect(local.said.every((s) => !s.$2), isTrue);
-          }
-          await tester.tap(find.byKey(const ValueKey('video-end')));
-          await tester.pumpAndSettle();
-          if (!fr) expect(local.cancels, greaterThan(0));
-        },
-      );
+        d.mic.say('I slept badly');
+        await tester.pumpAndSettle();
+        if (fr) {
+          expect(core.serverSaid, ['Noted.', 'Walks help you.']);
+          expect(local.said, isEmpty);
+        } else {
+          expect(core.serverSaid, isEmpty);
+          expect(local.said.map((s) => s.$1), [greeting, 'Noted.', 'Walks help you.']);
+          expect(local.said.every((s) => !s.$2), isTrue);
+        }
+        await tester.tap(find.byKey(const ValueKey('video-end')));
+        await tester.pumpAndSettle();
+        if (!fr) expect(local.cancels, greaterThan(0));
+      });
     }
 
     testWidgets('a line June cannot say finishes in captions; the call goes on in her voice', (

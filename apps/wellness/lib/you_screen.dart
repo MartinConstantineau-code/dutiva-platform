@@ -135,9 +135,10 @@ class YouScreen extends StatelessWidget {
                       OutlinedButton.icon(
                         icon: const Icon(Icons.graphic_eq),
                         label: const Text('June voice (debug)'),
-                        onPressed: () => Navigator.of(context, rootNavigator: true).push(
-                          MaterialPageRoute<void>(builder: (_) => const JuneDebugScreen()),
-                        ),
+                        onPressed: () => Navigator.of(
+                          context,
+                          rootNavigator: true,
+                        ).push(MaterialPageRoute<void>(builder: (_) => const JuneDebugScreen())),
                       ),
                     ],
                     const SizedBox(height: WellnessSpace.lg),

@@ -49,9 +49,9 @@ class _JuneDebugScreenState extends State<JuneDebugScreen> {
         _status = j == null
             ? 'June is not installed on this device.'
             : 'june-pocket@1 loaded — '
-                'freeMem ${j.$2.freeMemMb} MB, abi64 ${j.$2.abi64}, '
-                'powerSaver ${j.$2.powerSaver}, thermal ${j.$2.thermal}, '
-                'warmup speed ${j.$2.warmupSpeed.toStringAsFixed(2)}';
+                  'freeMem ${j.$2.freeMemMb} MB, abi64 ${j.$2.abi64}, '
+                  'powerSaver ${j.$2.powerSaver}, thermal ${j.$2.thermal}, '
+                  'warmup speed ${j.$2.warmupSpeed.toStringAsFixed(2)}';
       });
     });
   }
@@ -74,8 +74,10 @@ class _JuneDebugScreenState extends State<JuneDebugScreen> {
       fadeMs: double.tryParse(_fade.text) ?? 24,
       padMs: double.tryParse(_pad.text) ?? 200,
     );
-    setState(() => _status =
-        'tuned: frames=${_frames.text} level=${_level.text} fade=${_fade.text} pad=${_pad.text}');
+    setState(
+      () => _status =
+          'tuned: frames=${_frames.text} level=${_level.text} fade=${_fade.text} pad=${_pad.text}',
+    );
   }
 
   Future<void> _speak(int i) async {
@@ -87,22 +89,36 @@ class _JuneDebugScreenState extends State<JuneDebugScreen> {
     });
     final started = DateTime.now();
     try {
-      final part = await local.$1
-          .speak(sentence: _sentences[i], lang: 'en', index: _index++, safety: false);
+      final part = await local.$1.speak(
+        sentence: _sentences[i],
+        lang: 'en',
+        index: _index++,
+        safety: false,
+      );
       final genMs = DateTime.now().difference(started).inMilliseconds;
       final seconds = part.pcm.length / 2 / part.sampleRate;
       final line = speechDevice.player().open(
         onStart: () {
-          if (mounted) setState(() => _status = 'playing…');
+          final firstSound = DateTime.now().difference(started).inMilliseconds;
+          debugPrint('june first-sound $i: ${firstSound}ms after speak');
+          if (mounted) {
+            setState(
+              () => _status =
+                  'first sound ${(firstSound / 1000).toStringAsFixed(1)} s after speak — playing',
+            );
+          }
         },
         onEnd: (_) {},
       );
       line.add(part.pcm, part.sampleRate);
       line.complete();
       if (mounted) {
-        setState(() => _status = '${seconds.toStringAsFixed(2)} s of audio in '
-            '${(genMs / 1000).toStringAsFixed(1)} s '
-            '(×${(seconds * 1000 / genMs).toStringAsFixed(2)}) — playing');
+        setState(
+          () => _status =
+              '${seconds.toStringAsFixed(2)} s of audio in '
+              '${(genMs / 1000).toStringAsFixed(1)} s '
+              '(×${(seconds * 1000 / genMs).toStringAsFixed(2)}) — playing',
+        );
       }
     } on Object catch (e) {
       if (mounted) setState(() => _status = 'refused/failed: ${e.runtimeType}');
@@ -143,14 +159,21 @@ class _JuneDebugScreenState extends State<JuneDebugScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          FilledButton.tonal(onPressed: _loaded == null ? null : _applyTune, child: const Text('Apply ending')),
+          FilledButton.tonal(
+            onPressed: _loaded == null ? null : _applyTune,
+            child: const Text('Apply ending'),
+          ),
           const Divider(height: 32),
           for (var i = 0; i < _sentences.length; i++)
             ListTile(
               dense: true,
               title: Text(_sentences[i]),
               trailing: _busy == i
-                  ? const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                  ? const SizedBox(
+                      width: 20,
+                      height: 20,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
                   : IconButton(
                       icon: const Icon(Icons.play_arrow),
                       onPressed: _loaded == null ? null : () => _speak(i),

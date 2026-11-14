@@ -2,10 +2,14 @@
 // said (the widget tests draw still figures, which never sample a voice),
 // and the signals it carries between the voice and the core's lines.
 
+import 'dart:async';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_voice/dutiva_voice.dart' show Voice;
+import 'package:dutiva_wellness/june_voice.dart';
 import 'package:dutiva_wellness/mira_speaker.dart';
+import 'package:dutiva_wellness/voice.dart';
 import 'package:dutiva_wellness/voice_pack.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -480,7 +484,11 @@ void main() {
 
       test('French never picks the local engine', () async {
         final local = FakeLocalVoice();
-        final s = speaker(local: local, lang: 'fr', plan: localPlan(lang: 'fr', platform: true));
+        final s = speaker(
+          local: local,
+          lang: 'fr',
+          plan: localPlan(lang: 'fr', platform: true),
+        );
         expect(s.plan.sources.contains(SpeakSource.local), isFalse);
         s.say('Bonjour.', onEnd: (_) {});
         // The call's voice is the server's French June — the local
@@ -508,11 +516,12 @@ void main() {
 
       test('a safety reply never reaches the local engine', () async {
         final local = FakeLocalVoice();
-        final pack = fakePack(
-          voice: 'june-pocket@1',
-          lines: [(safety, 'en', true)],
+        final pack = fakePack(voice: 'june-pocket@1', lines: [(safety, 'en', true)]);
+        final s = speaker(
+          local: local,
+          plan: localPlan(pack: pack.voice),
+          pack: pack,
         );
-        final s = speaker(local: local, plan: localPlan(pack: pack.voice), pack: pack);
         // The pack is in June's own voice: its safety line is recorded,
         // and no safety sentence is ever generated.
         s.say('Walks help you.', onEnd: (_) {});
@@ -527,6 +536,96 @@ void main() {
         expect(player.lines, hasLength(2));
         s.stop();
         expect(local.cancels, greaterThan(0));
+      });
+
+      test('sentences generate one at a time, in order', () async {
+        final local = FakeLocalVoice()..hold = true;
+        final s = speaker(local: local);
+        for (final text in ['One.', 'Two.', 'Three.', 'Four.']) {
+          s.say(text, onEnd: (_) {});
+        }
+        await _turn();
+        // All four were queued, but only the first was issued: the
+        // queue serializes speaks — at most one outstanding, in order.
+        expect(local.asked, [0]);
+        expect(local.mostOutstanding, 1);
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        // Sentence 2's speak started as 1's returned — while 1 plays,
+        // strictly one ahead; the index order is the queue's, not the
+        // lock's.
+        expect(local.asked, [0, 1]);
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        expect(local.asked, [0, 1, 2]);
+        expect(local.mostOutstanding, 1);
+        s.stop();
+      });
+
+      test('stop ends the queue: no queued sentence is issued', () async {
+        final local = FakeLocalVoice()..hold = true;
+        final s = speaker(local: local);
+        final ends = <bool>[];
+        for (final text in ['One.', 'Two.', 'Three.', 'Four.']) {
+          s.say(text, onEnd: ends.add);
+        }
+        await _turn();
+        expect(local.asked, [0]);
+        s.stop();
+        // The held first speak resolves after stop — the three queued
+        // behind it are never issued, and cancel() ran so the real
+        // engine's epoch would refuse them too.
+        local.finishSpeaks();
+        await _turn();
+        await _turn();
+        expect(local.asked, [0]);
+        expect(local.cancels, 1);
+        expect(ends, [false, false, false, false]);
+      });
+
+      test('her slow load never delays the plan; she joins between calls', () async {
+        // A device that passes the core's local check once her facts land.
+        const facts = LocalFacts(
+          freeMemMb: 4000,
+          abi64: true,
+          powerSaver: false,
+          thermal: 0,
+          warmupSpeed: 3,
+        );
+        final local = FakeLocalVoice();
+        final d = FakeSpeechDevice(hasVoice: true, hasPlayer: true)
+          ..juneOut = (local, facts)
+          ..juneGate = Completer<LoadedLocal?>();
+        speechDevice = d;
+        addTearDown(() => speechDevice = const SpeechDevice());
+        core
+          ..voice = const VoiceCaps(stt: false, tts: true)
+          ..serverVoices['en'] = 'june@1';
+        final speech = Speech(core, preview: false);
+        addTearDown(speech.dispose);
+
+        // The route lookup finishes while her load is still running —
+        // the plan hears `localVoice: ''`, so the server voice speaks.
+        speech.plan('en');
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        final before = speech.plan('en')!;
+        expect(before.sources, isNot(contains(SpeakSource.local)));
+        expect(before.voice, 'june@1');
+
+        // Her facts land between calls: the stored plan is re-asked
+        // with them, and the next call's speaker gets the engine.
+        d.juneGate!.complete(d.juneOut);
+        for (var i = 0; i < 10; i++) {
+          await _turn();
+        }
+        final after = speech.plan('en')!;
+        expect(after.sources.first, SpeakSource.local);
+        expect(after.voice, 'june-pocket@1');
+        expect(speech.speaker('en').local, same(local));
       });
     });
 

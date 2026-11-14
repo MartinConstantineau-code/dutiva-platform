@@ -123,6 +123,14 @@ class MiraSpeaker extends ChangeNotifier {
 
   final _lines = <_Line>[];
 
+  /// Serializes the on-device engine's `speak` calls: the binding
+  /// serializes them on a mutex anyway, but a mutex is not FIFO —
+  /// ordering them here keeps the sentences in order, keeps at most one
+  /// generation outstanding (sentence n+1 generates while n plays —
+  /// strictly one ahead), and lets `stop` end the whole queue, not only
+  /// the running chunk.
+  late final _LocalQueue? _localQueue = local == null ? null : _LocalQueue(local!);
+
   /// Lines handed to the voice or the player whose sound has not ended.
   final _voicing = <_Line>{};
   final _taps = <SpeakerTap>[];
@@ -196,8 +204,11 @@ class MiraSpeaker extends ChangeNotifier {
     }
     // After the lines are done, so the sound's own late end changes nothing.
     _silence();
-    // A sentence generating on the device stops too: the next chunk
-    // fails cancelled and never reaches the player.
+    // The engine's queue ends first, so nothing not yet issued is ever
+    // issued; then cancel() moves the epoch, so what was issued — the
+    // running chunk and any call still waiting on the binding's lock —
+    // fails cancelled without spending CPU on a turn that ended.
+    _localQueue?.end();
     local?.cancel();
     if (lines.isEmpty) return;
     _quiet();
@@ -228,6 +239,8 @@ class MiraSpeaker extends ChangeNotifier {
       l.done = true;
       l.cancelTimers();
     }
+    _localQueue?.end();
+    local?.cancel();
     _silence();
     _quiet();
     _lines.clear();
@@ -256,7 +269,10 @@ class MiraSpeaker extends ChangeNotifier {
     lang: lang,
     pace: _pace.k,
     silent: source == SpeakSource.captions,
-    exact: source == SpeakSource.recorded || source == SpeakSource.server || source == SpeakSource.local,
+    exact:
+        source == SpeakSource.recorded ||
+        source == SpeakSource.server ||
+        source == SpeakSource.local,
   );
 
   // ── exact speech: parts, the player and the deadlines ────────────────
@@ -273,11 +289,11 @@ class MiraSpeaker extends ChangeNotifier {
         if (l.over) return;
         parts = await _core.recordedSpeech(voice: plan.packVoice, track: entry.track, wav: wav);
       } else if (l.source == SpeakSource.local) {
-        // June on the device: one call per sentence, a sentence ahead by
-        // construction (this fetch starts when the line is queued, while
-        // the one before it plays). Her mark goes to the engine — it
-        // refuses a safety line even if one were ever routed here.
-        parts = _LocalParts(local!, l.text, lang, l.said, l.safety);
+        // June on the device: one call per sentence through the queue —
+        // at most one generation outstanding, strictly one ahead of the
+        // sentence playing. Her mark goes to the engine — it refuses a
+        // safety line even if one were ever routed here.
+        parts = _LocalParts(_localQueue!, l.text, lang, l.said, l.safety);
       } else {
         parts = await _core.serverSpeech(text: l.text, lang: lang, voice: plan.voice);
       }
@@ -633,12 +649,53 @@ class SpeakerTap implements MiraVoiceSource {
   }
 }
 
+/// The error a queued `speak` fails with once `stop` ended the turn.
+class _Stopped implements Exception {}
+
+/// The on-device engine's serial queue: one `speak` outstanding at a
+/// time, in issue order (the binding's mutex is not FIFO, so ordering
+/// cannot rest on it). Sentence n+1's generation starts as sentence n's
+/// returns — while n still plays, strictly one ahead. `end` refuses the
+/// still-queued sentences before they are ever issued to the engine.
+class _LocalQueue {
+  _LocalQueue(this._port);
+  final LocalVoicePort _port;
+  Future<void> _tail = Future.value();
+  bool _ended = false;
+
+  /// Speaks [sentence] once every earlier one has returned — the port's
+  /// own ordering, not the lock's.
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) {
+    if (_ended) return Future.error(_Stopped());
+    final task = _tail.then((_) {
+      // The turn may have ended while this task waited: check again,
+      // never issue a stopped turn's sentence.
+      if (_ended) throw _Stopped();
+      return _port.speak(sentence: sentence, lang: lang, index: index, safety: safety);
+    });
+    _tail = task.then((_) {}, onError: (_) {});
+    return task;
+  }
+
+  /// Ends the queue: sentences not yet issued are never issued; the
+  /// running one ends by `cancel`'s epoch, not by this flag.
+  void end() {
+    _ended = true;
+  }
+}
+
 /// A local line's parts: the on-device engine's one call per sentence,
-/// pulled through the same stream the exact path drains — generation
-/// begins when the line is queued, a sentence before it plays.
+/// pulled through the same stream the exact path drains — issued
+/// through [_LocalQueue], so generation runs at most one sentence
+/// ahead of the one playing.
 class _LocalParts implements SpeechParts {
-  _LocalParts(this._local, this._text, this._lang, this._index, this._safety);
-  final LocalVoicePort _local;
+  _LocalParts(this._queue, this._text, this._lang, this._index, this._safety);
+  final _LocalQueue _queue;
   final String _text;
   final String _lang;
   final int _index;
@@ -649,12 +706,7 @@ class _LocalParts implements SpeechParts {
   Future<SpeechPart?> next() async {
     if (_done) return null;
     _done = true;
-    return _local.speak(
-      sentence: _text,
-      lang: _lang,
-      index: _index,
-      safety: _safety,
-    );
+    return _queue.speak(sentence: _text, lang: _lang, index: _index, safety: _safety);
   }
 
   @override

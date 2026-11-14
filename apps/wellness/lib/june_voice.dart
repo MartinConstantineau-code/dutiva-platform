@@ -31,7 +31,12 @@ abstract interface class LocalVoicePort {
 
   /// Listening-test tuning — the debug screen changes the ending's
   /// numbers without rebuilding.
-  void tune({required int framesAfterEos, required int soundLevel, required double fadeMs, required double padMs});
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  });
 }
 
 /// A loaded local engine and the facts the plan reports.
