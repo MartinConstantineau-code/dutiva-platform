@@ -83,28 +83,37 @@ class DutivaVoicePlugin :
     private val player = PcmPlayer()
 
     /**
-     * Her voice takes the audio focus while it speaks or plays: a phone
-     * call, another app's media or a navigation prompt ends it — every
-     * open line then ends unfinished through its own `played`/`spoken`
-     * report, the same report a stop sends.
+     * Her voice takes the audio focus while a line is open — the first
+     * one asks, the last one to end gives it back, so the member's own
+     * audio resumes after a sentence, a stop or the call (never held to
+     * engine teardown). A phone call or another app's media takes the
+     * floor: every open line then ends unfinished through its own
+     * `played`/`spoken` report, the same report a stop sends. A duck
+     * (a notification chime, a prompt) does not stop her — the system
+     * lowers her for it.
      */
     private var focusRequest: Any? = null
+    private val focus = FocusLedger(acquire = ::wantFocus, release = ::abandonFocus)
     private val focusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
             AudioManager.AUDIOFOCUS_LOSS,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
-            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> {
+            AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> {
+                focus.lost()
                 tts?.stop()
                 player.stopAll()
             }
+            // AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK: keep playing — since
+            // Android 8 the system ducks her for the other sound.
         }
     }
 
     /**
-     * The OS asking for memory back (`onTrimMemory`): every level but
-     * `UI_HIDDEN` — the app merely leaving the screen is not pressure —
-     * goes to the app, which drops what it can reload (June's engine,
-     * about a gigabyte loaded).
+     * The OS asking for memory back (`onTrimMemory`). On Android 14+ the
+     * only levels delivered are `UI_HIDDEN` and `BACKGROUND`, so in
+     * practice this fires when the app leaves the screen — releasing
+     * June's engine (about a gigabyte loaded) there is the rule the app
+     * side writes down: `UI_HIDDEN` is only the window going, so it is
+     * the one level not forwarded.
      */
     private val trim = object : ComponentCallbacks2 {
         override fun onConfigurationChanged(newConfig: Configuration) {}
@@ -249,44 +258,19 @@ class DutivaVoicePlugin :
         )
     }
 
-    /// Whether every core has the instructions the engine build pins
-    /// (ADR-0004): arm64 needs dotprod (asimddp) and FP16 (asimdhp);
-    /// x86_64 needs the v2 baseline. Read from /proc/cpuinfo — the same
-    /// kernel table getauxval(AT_HWCAP) reports. Every line must match:
-    /// a big.LITTLE mix where one core lacks a flag would still fault a
-    /// migrated thread.
+    /// Whether every online core has the instructions the engine build
+    /// pins (ADR-0004), for the ABI this process actually runs —
+    /// `SUPPORTED_ABIS[0]`: an x86_64 Chromebook or emulator lists
+    /// `arm64-v8a` for translation but runs x86_64, so its check is the
+    /// x86 one. The rule itself is `CpuFeatures.pinned`, unit-tested on
+    /// the JVM.
     private fun cpuPinnedFeatures(): Boolean {
-        val lines = try {
-            File("/proc/cpuinfo").readLines()
+        val text = try {
+            File("/proc/cpuinfo").readText()
         } catch (_: Exception) {
             return false
         }
-        val sets = lines.asSequence()
-            .filter {
-                it.startsWith("Features", ignoreCase = true) ||
-                    it.startsWith("flags", ignoreCase = true)
-            }
-            .map {
-                it.substringAfter(':')
-                    .lowercase()
-                    .split(Regex("\\s+"))
-                    .filter { f -> f.isNotEmpty() }
-                    .toSet()
-            }
-            .toList()
-        if (sets.isEmpty()) return false
-        return if (Build.SUPPORTED_64_BIT_ABIS.any { it.startsWith("arm64") }) {
-            sets.all { it.containsAll(setOf("asimddp", "asimdhp")) }
-        } else {
-            // The x86-64-v2 baseline the release flags pin: SSE3 (Linux
-            // reports it as pni), SSSE3, SSE4.1, SSE4.2, POPCNT,
-            // CMPXCHG16B and LAHF/SAHF.
-            sets.all {
-                it.containsAll(
-                    setOf("ssse3", "sse4_1", "sse4_2", "popcnt", "cx16", "lahf_lm"),
-                ) && (it.contains("sse3") || it.contains("pni"))
-            }
-        }
+        return CpuFeatures.pinned(CpuFeatures.primaryAbi(Build.SUPPORTED_ABIS.toList()), text)
     }
 
     // ── the microphone ─────────────────────────────────────────────────
@@ -495,7 +479,7 @@ class DutivaVoicePlugin :
         withTts { ready ->
             val engine = tts
             val voice = if (ready) localVoice(lang) else null
-            if (engine == null || voice == null || !wantFocus()) {
+            if (engine == null || voice == null || !focus.opened()) {
                 send("spoken", mapOf("id" to id, "finished" to false))
                 return@withTts
             }
@@ -504,7 +488,10 @@ class DutivaVoicePlugin :
                 putString(TextToSpeech.Engine.KEY_PARAM_UTTERANCE_ID, id.toString())
             }
             val queued = engine.speak(text, TextToSpeech.QUEUE_ADD, params, id.toString())
-            if (queued != TextToSpeech.SUCCESS) send("spoken", mapOf("id" to id, "finished" to false))
+            if (queued != TextToSpeech.SUCCESS) {
+                focus.closed()
+                send("spoken", mapOf("id" to id, "finished" to false))
+            }
         }
     }
 
@@ -525,20 +512,32 @@ class DutivaVoicePlugin :
         }
 
         override fun onDone(utteranceId: String?) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to true)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to true))
+            }
         }
 
         override fun onStop(utteranceId: String?, interrupted: Boolean) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
 
         @Deprecated("Superseded by onError(String, Int); still called on older engines.")
         override fun onError(utteranceId: String?) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
 
         override fun onError(utteranceId: String?, errorCode: Int) {
-            utteranceId?.toIntOrNull()?.let { send("spoken", mapOf("id" to it, "finished" to false)) }
+            utteranceId?.toIntOrNull()?.let {
+                focus.closed()
+                send("spoken", mapOf("id" to it, "finished" to false))
+            }
         }
     }
 
@@ -590,7 +589,7 @@ class DutivaVoicePlugin :
         private var reporting = false
 
         fun open(id: Int) {
-            if (!wantFocus()) {
+            if (!focus.opened()) {
                 send("played", mapOf("line" to id, "finished" to false))
                 return
             }
@@ -666,6 +665,7 @@ class DutivaVoicePlugin :
                 synchronized(line) { line.track.also { line.track = null } }?.let { release(it) }
                 current = null
                 synchronized(byId) { byId.remove(line.id) }
+                focus.closed()
                 send("played", mapOf("line" to line.id, "finished" to (finished && !line.cancelled)))
             }
         }
