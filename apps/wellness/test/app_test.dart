@@ -19,6 +19,10 @@ import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/vault.dart';
 import 'package:dutiva_wellness/video_call_screen.dart';
 import 'package:dutiva_wellness/voice.dart';
+import 'package:dutiva_wellness/knowledge_screen.dart';
+import 'package:url_launcher_platform_interface/link.dart';
+import 'package:url_launcher_platform_interface/method_channel_url_launcher.dart';
+import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:dutiva_wellness/your_data.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -413,6 +417,146 @@ void main() {
       await openMira(tester);
       expect(find.text(WellnessMira.error.en), findsOneWidget);
       expect(find.text(WellnessMira.tellInstead.en), findsNothing);
+    });
+  });
+
+  group('Mira sources', () {
+    const read = MiraSource(slug: 'sleep-well', title: 'Sleep well', kind: 'member');
+    const topicSrc = MiraSource(slug: 'sleep-hygiene', title: 'Sleep hygiene', kind: 'topic');
+    const paper = MiraSource(
+      slug: 'paper-1',
+      title: 'A paper',
+      kind: 'corpus',
+      sourceLabel: 'Sleep Foundation',
+      sourceUrl: 'https://example.org/paper',
+    );
+    const topic = KnowledgeTopic(
+      slug: 'sleep-hygiene',
+      area: 'sleep',
+      titleEn: 'Sleep hygiene',
+      titleFr: 'L’hygiène du sommeil',
+      summaryEn: 's',
+      summaryFr: 's',
+      bodyEn: 'b',
+      bodyFr: 'b',
+      surenessEn: 'su',
+      surenessFr: 'su',
+      draft: false,
+      sources: [],
+    );
+
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    Future<void> send(WidgetTester tester, {bool french = false}) async {
+      await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Rough morning.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(french ? WellnessMira.send.fr : WellnessMira.send.en));
+      await tester.pumpAndSettle();
+    }
+
+    Finder linked(String title) =>
+        find.ancestor(of: find.text(title), matching: find.byType(InkWell));
+
+    testWidgets('a knowledge-backed reply ends in its sources; each title opens what it names', (
+      tester,
+    ) async {
+      final launcher = _RecordingLauncher();
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
+      final core = FakeCore()
+        ..miraSources = const [read, topicSrc, paper]
+        ..topics = const [topic]
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+
+      expect(find.text('Sources:'), findsOneWidget);
+      expect(linked('Sleep well'), findsOneWidget);
+      expect(linked('Sleep hygiene'), findsOneWidget);
+      expect(linked('A paper'), findsOneWidget);
+      // Each link is announced as one with its own title; the line is a
+      // single group beside it.
+      final link = tester
+          .widgetList<Semantics>(
+            find.ancestor(of: find.text('Sleep well'), matching: find.byType(Semantics)),
+          )
+          .firstWhere((s) => s.properties.link == true);
+      expect(link.properties.label, 'Sleep well');
+
+      await tester.tap(find.text('Sleep well'));
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('Sleep hygiene'));
+      await tester.pumpAndSettle();
+      expect(find.byType(KnowledgeTopicScreen), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text('A paper'));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, ['https://example.org/paper']);
+    });
+
+    testWidgets('a reply with no sources shows no line', (tester) async {
+      final core = FakeCore()..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+      expect(find.text('Sources:'), findsNothing);
+    });
+
+    testWidgets('a member message’s meta sources never show a line', (tester) async {
+      // Whatever a member row's meta holds, the line is Mira's alone —
+      // the screen's guard stands even over the fake's seed.
+      final core = FakeCore()
+        ..memberSources = const [read, paper]
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      expect(find.text('Rough morning.'), findsOneWidget);
+      expect(find.text('Sources:'), findsNothing);
+      expect(find.text('Sleep well'), findsNothing);
+      expect(find.text('A paper'), findsNothing);
+    });
+
+    testWidgets('a topic that cannot be found is plain text, and a corpus with no URL too', (
+      tester,
+    ) async {
+      const gone = MiraSource(slug: 'gone', title: 'A withdrawn topic', kind: 'topic');
+      const pamphlet = MiraSource(slug: 'c1', title: 'A pamphlet', kind: 'corpus');
+      final core = FakeCore()
+        ..miraSources = const [gone, pamphlet]
+        ..topics = const []
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      expect(find.text('Sources:'), findsOneWidget);
+      expect(find.text('A withdrawn topic'), findsOneWidget);
+      expect(find.text('A pamphlet'), findsOneWidget);
+      // Plain, never a dead link.
+      expect(linked('A withdrawn topic'), findsNothing);
+      expect(linked('A pamphlet'), findsNothing);
+    });
+
+    testWidgets('the same line in French, dark, on a laptop', (tester) async {
+      final core = FakeCore()
+        ..miraSources = const [read]
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core, size: laptop, language: 'fr', theme: ThemeMode.dark);
+      await openMira(tester, french: true);
+      await send(tester, french: true);
+      expect(find.text('Sources:'), findsOneWidget);
+      expect(linked('Sleep well'), findsOneWidget);
     });
   });
 
@@ -3262,3 +3406,17 @@ void main() {
 /// A rectangle that wholly holds another.
 Matcher _contains(Rect inner) =>
     predicate<Rect>((outer) => outer.intersect(inner) == inner, 'holds $inner');
+
+/// Records what the app asked the browser to open.
+class _RecordingLauncher extends UrlLauncherPlatform {
+  final urls = <String>[];
+
+  @override
+  LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> launchUrl(String url, LaunchOptions options) async {
+    urls.add(url);
+    return true;
+  }
+}

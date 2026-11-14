@@ -194,6 +194,12 @@ class FakeCore implements CorePort {
   /// Mira's side: the conversation, what the next reply streams, and how
   /// the next send fails (the core takes the member's message back).
   final List<MiraMessage> miraLog = [];
+
+  /// The sources the next reply carries (`meta.sources` on the wire);
+  /// [memberSources] simulates a member row whose meta held them — the
+  /// screen must still never show the line on a member's message.
+  List<MiraSource> miraSources = const [];
+  List<MiraSource> memberSources = const [];
   List<MiraEvent> miraReply = [
     _event(MiraEventKind.delta, text: 'Noted. '),
     _event(MiraEventKind.delta, text: 'Walks help you.'),
@@ -541,6 +547,7 @@ class FakeCore implements CorePort {
         content: message,
         createdAt: '2026-11-10T09:0$n:00Z',
         proposals: const [],
+        sources: memberSources,
       ),
     );
     yield MiraEvent(
@@ -565,6 +572,7 @@ class FakeCore implements CorePort {
         content: text.toString(),
         createdAt: '2026-11-10T09:0$n:30Z',
         proposals: miraProposals,
+        sources: miraSources,
       ),
     );
     yield MiraEvent(
@@ -589,6 +597,7 @@ class FakeCore implements CorePort {
       role: m.role,
       content: m.content,
       createdAt: m.createdAt,
+      sources: m.sources,
       proposals: [
         for (final q in m.proposals)
           q.index == index

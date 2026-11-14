@@ -34,10 +34,15 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:image_picker/image_picker.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import 'adaptive.dart';
+import 'knowledge_screen.dart';
+import 'library_screen.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
 import 'settings.dart';
+import 'vault.dart';
 import 'video_call_screen.dart';
 import 'voice.dart';
 
@@ -45,11 +50,16 @@ class MiraScreen extends StatefulWidget {
   const MiraScreen({
     super.key,
     required this.mira,
+    required this.vault,
     this.speech,
     this.openPractices,
     this.onExercise,
   });
   final MiraConversation mira;
+
+  /// The member's vault: a source's title opens the read in its library
+  /// or the topic in its Knowledge Centre.
+  final Vault vault;
 
   /// Listening and speaking, where the app has them.
   final Speech? speech;
@@ -369,6 +379,8 @@ class _MiraScreenState extends State<MiraScreen> {
             ),
           ),
         if (m.role != 'member') _Thumbs(mira: mira, message: m, speech: widget.speech),
+        if (m.role == 'mira' && m.sources.isNotEmpty)
+          _Sources(vault: widget.vault, sources: m.sources),
         for (final p in m.proposals.where((p) => p.kind == 'memory'))
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
@@ -487,6 +499,108 @@ class _Thumbs extends StatelessWidget {
             },
           ),
       ],
+    );
+  }
+}
+
+/// "Sources: A · B" under a knowledge-backed reply — quiet, the web's
+/// own line under MiraChat's bubbles: what she read, each title opening
+/// what it names. A member read opens the library (the French shelf
+/// when the app is in French); a topic its Knowledge Centre page —
+/// plain text when it can't be found (withdrawn, or not yet visible),
+/// never a dead link; a corpus source its original in the browser —
+/// plain text without a URL. A member's message never gets the line,
+/// whatever its meta holds (the core only fills `mira`'s).
+class _Sources extends StatefulWidget {
+  const _Sources({required this.vault, required this.sources});
+  final Vault vault;
+  final List<MiraSource> sources;
+
+  @override
+  State<_Sources> createState() => _SourcesState();
+}
+
+class _SourcesState extends State<_Sources> {
+  /// The Knowledge Centre's topics, for turning a topic source's slug
+  /// into its page — or deciding the title stays plain text.
+  List<KnowledgeTopic>? _topics;
+
+  @override
+  void initState() {
+    super.initState();
+    if (!widget.sources.any((s) => s.kind == 'topic')) return;
+    widget.vault.core.knowledgeTopics().catchError((_) => <KnowledgeTopic>[]).then((topics) {
+      if (mounted) setState(() => _topics = topics);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final fr = context.isFrench;
+    final style = TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.5);
+    final linkStyle = style.copyWith(
+      decoration: TextDecoration.underline,
+      decorationStyle: TextDecorationStyle.dotted,
+      decorationColor: t.text3,
+    );
+
+    void open(MiraSource s) {
+      switch (s.kind) {
+        case 'member':
+          Navigator.of(context).push(
+            MaterialPageRoute<void>(
+              builder: (_) =>
+                  LibraryScreen(vault: widget.vault, openRead: fr ? '${s.slug}-fr' : s.slug),
+            ),
+          );
+        case 'topic':
+          final topic = _topics?.where((x) => x.slug == s.slug).firstOrNull;
+          if (topic != null) openTopic(context, widget.vault, topic);
+        case 'corpus':
+          final url = s.sourceUrl;
+          if (url != null && url.isNotEmpty) launchUrl(Uri.parse(url));
+        default:
+      }
+    }
+
+    bool linked(MiraSource s) => switch (s.kind) {
+      'member' => true,
+      'topic' => _topics?.where((x) => x.slug == s.slug).firstOrNull != null,
+      'corpus' => s.sourceUrl?.isNotEmpty == true,
+      _ => false,
+    };
+
+    Widget title(MiraSource s) => linked(s)
+        ? Semantics(
+            link: true,
+            label: s.title,
+            child: InkWell(
+              onTap: () {
+                Feel.selection();
+                open(s);
+              },
+              child: Text(s.title, style: linkStyle),
+            ),
+          )
+        : ExcludeSemantics(child: Text(s.title, style: style));
+
+    return Semantics(
+      container: true,
+      label: '${context.t(WellnessMira.sources)}: ${widget.sources.map((s) => s.title).join(', ')}',
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: WellnessSpace.xs,
+        runSpacing: 2,
+        children: [
+          Icon(LucideIcons.bookOpen, size: 11, color: t.text3),
+          ExcludeSemantics(child: Text('${context.t(WellnessMira.sources)}:', style: style)),
+          for (final (i, s) in widget.sources.indexed) ...[
+            if (i > 0) ExcludeSemantics(child: Text('·', style: style)),
+            title(s),
+          ],
+        ],
+      ),
     );
   }
 }

@@ -135,6 +135,7 @@ class _HomeShellState extends State<HomeShell> {
                     1,
                     MiraScreen(
                       mira: vault.mira,
+                      vault: vault,
                       speech: vault.speech,
                       openPractices: () => _stacks[1].currentState?.push(
                         MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
