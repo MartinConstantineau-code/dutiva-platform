@@ -25,7 +25,9 @@ import 'package:url_launcher_platform_interface/link.dart';
 import 'package:url_launcher_platform_interface/method_channel_url_launcher.dart';
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:dutiva_wellness/your_data.dart';
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';
@@ -770,6 +772,59 @@ void main() {
       expect(core.knowledgeTopicsCalls, 2);
       // Nothing answered: the title stays plain text, never a dead link.
       expect(linked('Sleep hygiene'), findsNothing);
+    });
+
+    testWidgets('Tab reaches a link in the open — the ring shows, and Enter opens it', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..miraSources = const [read, topicSrc, paper]
+        ..reads = const [enRead]
+        ..topics = const [topic]
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core, size: laptop);
+      await openMira(tester);
+      await send(tester);
+      // Tab walks the focus order until the first link wears its ring.
+      RenderFatTitle room() => tester.renderObject<RenderFatTitle>(linked('Sleep well'));
+      for (var i = 0; i < 40 && !room().focused; i++) {
+        await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+        await tester.pump();
+      }
+      expect(room().focused, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      await tester.pumpAndSettle();
+      expect(find.byType(LibraryScreen), findsOneWidget);
+      expect(find.byType(SelectableText), findsOneWidget);
+    });
+
+    testWidgets('a mouse hover sets the link hot: solid underline, one step darker', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..miraSources = const [read, topicSrc, paper]
+        ..reads = const [enRead]
+        ..topics = const [topic]
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core, size: laptop);
+      await openMira(tester);
+      await send(tester);
+      Text words() => tester.widget<Text>(find.text('Sleep well'));
+      expect(words().style!.decorationStyle, TextDecorationStyle.dotted);
+      // A mouse on a real machine puts the focus manager in the
+      // traditional mode — a test stays in touch mode unless told.
+      FocusManager.instance.highlightStrategy = FocusHighlightStrategy.alwaysTraditional;
+      addTearDown(() => FocusManager.instance.highlightStrategy = FocusHighlightStrategy.automatic);
+      final mouse = await tester.createGesture(kind: PointerDeviceKind.mouse);
+      addTearDown(mouse.removePointer);
+      await mouse.addPointer(location: Offset.zero);
+      await mouse.moveTo(tester.getCenter(linked('Sleep well')));
+      await tester.pump();
+      expect(words().style!.decorationStyle, TextDecorationStyle.solid);
+      expect(words().style!.color, WellnessTokens.light.text2);
+      await mouse.moveTo(Offset.zero);
+      await tester.pump();
+      expect(words().style!.decorationStyle, TextDecorationStyle.dotted);
     });
   });
 

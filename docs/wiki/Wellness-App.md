@@ -117,7 +117,10 @@ commit `c04af9f`), over the core's `mira_*` calls:
   smallest size in `text3`, each linked title a full 48 dp target —
   its room reaches past the line's own box (a standard box is only
   hit where it was laid out), so the row's render claims the band
-  and the words keep the line's spacing.
+  and the words keep the line's spacing. Keyboard and mouse get the
+  manners a link owes: Tab wears an `accent` ring drawn around the
+  words, a hover or a press turns the underline solid one shade
+  stronger, and Enter opens the target — all painted, never laid out.
   Each title opens what it names: a member read in the library — the
   slug arrives in the reply's own language (the server's French reads
   end `-fr`), so it is used as given; when the app's language has

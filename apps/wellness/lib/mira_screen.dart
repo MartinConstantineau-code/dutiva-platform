@@ -645,33 +645,12 @@ class _Sources extends StatelessWidget {
     }
 
     Widget title(MiraSource s) => _target(s, fr: fr) != null
-        // The title's own render stays the row's direct child — the
-        // band's hits are dispatched to it, past the widgets inside.
-        ? FatTitle(
-            onTap: () {
-              Feel.selection();
-              open(s);
-            },
-            child: FocusableActionDetector(
-              mouseCursor: SystemMouseCursors.click,
-              actions: {
-                ActivateIntent: CallbackAction<ActivateIntent>(
-                  onInvoke: (_) {
-                    open(s);
-                    return null;
-                  },
-                ),
-              },
-              child: Semantics(
-                link: true,
-                label: s.title,
-                onTap: () {
-                  Feel.selection();
-                  open(s);
-                },
-                child: ExcludeSemantics(child: Text(s.title, style: linkStyle)),
-              ),
-            ),
+        ? _LinkTitle(
+            title: s.title,
+            onOpen: () => open(s),
+            style: linkStyle,
+            hotColor: t.text2,
+            focusColor: t.accent,
           )
         : ExcludeSemantics(child: Text(s.title, style: style));
 
@@ -689,26 +668,137 @@ class _Sources extends StatelessWidget {
   }
 }
 
+/// A linked title and its manners: the quiet words turn solid and one
+/// step darker under a mouse or a press, and a focused title wears a
+/// ring drawn around the words — feedback that paints, never lays out.
+class _LinkTitle extends StatefulWidget {
+  const _LinkTitle({
+    required this.title,
+    required this.onOpen,
+    required this.style,
+    required this.hotColor,
+    required this.focusColor,
+  });
+  final String title;
+  final VoidCallback onOpen;
+  final TextStyle style;
+  final Color hotColor;
+  final Color focusColor;
+
+  @override
+  State<_LinkTitle> createState() => _LinkTitleState();
+}
+
+class _LinkTitleState extends State<_LinkTitle> {
+  bool _focused = false;
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    // A hover or a press: the same treatment — a solid underline and
+    // the colour one step stronger.
+    final hot = _hovered || _pressed;
+    final style = widget.style.copyWith(
+      color: hot ? widget.hotColor : null,
+      decorationStyle: hot ? TextDecorationStyle.solid : null,
+      decorationColor: hot ? widget.hotColor : null,
+    );
+    // The title's own render stays the row's direct child — the
+    // band's hits are dispatched to it, past the widgets inside.
+    return FatTitle(
+      onTap: () {
+        Feel.selection();
+        widget.onOpen();
+      },
+      onPressedChanged: (v) => setState(() => _pressed = v),
+      focused: _focused,
+      focusColor: widget.focusColor,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onOpen();
+              return null;
+            },
+          ),
+        },
+        child: Semantics(
+          link: true,
+          label: widget.title,
+          onTap: () {
+            Feel.selection();
+            widget.onOpen();
+          },
+          child: ExcludeSemantics(child: Text(widget.title, style: style)),
+        ),
+      ),
+    );
+  }
+}
+
 /// One linked title's tap room: the words keep their own box, so the
 /// line's spacing is untouched, and the tap counts anywhere in a 48 dp
 /// square that reaches down from the words' top edge, centred on their
 /// width. Padding can't lend the room — a box is only ever hit where it
 /// was laid out — so the render claims it here.
 class FatTitle extends SingleChildRenderObjectWidget {
-  const FatTitle({super.key, required this.onTap, required super.child});
+  const FatTitle({
+    super.key,
+    required this.onTap,
+    this.onPressedChanged,
+    this.focused = false,
+    this.focusColor = const Color(0x00000000),
+    required super.child,
+  });
   final VoidCallback onTap;
+  final ValueChanged<bool>? onPressedChanged;
+  final bool focused;
+  final Color focusColor;
 
   @override
-  RenderObject createRenderObject(BuildContext context) => RenderFatTitle(onTap);
+  RenderObject createRenderObject(BuildContext context) => RenderFatTitle(
+    onTap,
+    onPressedChanged: onPressedChanged,
+    focused: focused,
+    focusColor: focusColor,
+  );
 
   @override
-  void updateRenderObject(BuildContext context, RenderFatTitle renderObject) =>
-      renderObject.onTap = onTap;
+  void updateRenderObject(BuildContext context, RenderFatTitle renderObject) {
+    renderObject
+      ..onTap = onTap
+      ..onPressedChanged = onPressedChanged;
+    if (renderObject.focused != focused || renderObject.focusColor != focusColor) {
+      renderObject
+        ..focused = focused
+        ..focusColor = focusColor
+        ..markNeedsPaint();
+    }
+  }
 }
 
 class RenderFatTitle extends RenderProxyBox {
-  RenderFatTitle(this._onTap) : _tap = TapGestureRecognizer() {
-    _tap.onTap = _fire;
+  RenderFatTitle(
+    this._onTap, {
+    this.onPressedChanged,
+    this.focused = false,
+    this.focusColor = const Color(0x00000000),
+  }) : _tap = TapGestureRecognizer() {
+    _tap
+      ..onTap = _fire
+      ..onTapDown = (_) {
+        onPressedChanged?.call(true);
+      }
+      ..onTapUp = (_) {
+        onPressedChanged?.call(false);
+      }
+      ..onTapCancel = () {
+        onPressedChanged?.call(false);
+      };
   }
 
   /// The side of a finger's square.
@@ -718,6 +808,15 @@ class RenderFatTitle extends RenderProxyBox {
   set onTap(VoidCallback v) => _onTap = v;
   void _fire() => _onTap();
   final TapGestureRecognizer _tap;
+
+  /// The pressed state, mirrored to the widget so the words can
+  /// answer with the hover's own treatment.
+  ValueChanged<bool>? onPressedChanged;
+
+  /// Keyboard focus, drawn by the render as an overlay ring — the
+  /// words' box stays untouched, so the line's spacing never moves.
+  bool focused;
+  Color focusColor;
 
   /// The words' own box grown to the square — from their top edge down,
   /// so the room spends the spacing under the line, never the row
@@ -742,6 +841,22 @@ class RenderFatTitle extends RenderProxyBox {
   @override
   void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
     if (event is PointerDownEvent) _tap.addPointer(event);
+  }
+
+  /// The focus ring hugs the words from just outside their box — an
+  /// overlay, so it changes nothing the Wrap laid out.
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    if (focused) {
+      context.canvas.drawRRect(
+        RRect.fromRectAndRadius((offset & size).inflate(2), const Radius.circular(3)),
+        Paint()
+          ..color = focusColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
   }
 
   @override
