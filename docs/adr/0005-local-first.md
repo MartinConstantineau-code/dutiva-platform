@@ -77,12 +77,18 @@ before any choice:
   Supabase's Canada region wasn't confirmed.
 - A GPU server in Canada costs about CA$0.78 to 1.54 an hour, about
   CA$570 to 1,150 a month always on.
-- Pay-per-use estimate: at Haiku-class regional prices (the previous
-  Haiku's, about US$1.10 per million input tokens and US$5.50 per
-  million output tokens; Haiku 5.5's price wasn't found), a deep turn
-  with its context costs about half a cent. That's about US$150 a month
-  at 1,000 deep turns a day, against CA$570 to 1,150 for a GPU server
-  that never sleeps.
+- Pay-per-use estimate (corrected 2026-11-14): Claude Haiku 5.5 through
+  Bedrock's Canada profile costs US$0.11 per million input tokens and
+  US$0.55 per million output tokens. That's 1.1 times the global price,
+  as seeded in Wellness's `portal_ai_prices` from AWS's `ca-central-1`
+  price file. Prompts over 100K tokens cost five times more; Mira's
+  don't come close.
+  - A deep turn, assumed at about 3,000 input and 300 output tokens,
+    costs about US$0.0005, a twentieth of a cent.
+  - That's about US$15 a month at 1,000 deep turns a day, against
+    CA$570 to 1,150 for a GPU server that never sleeps.
+  - The first draft of this ADR used the previous Haiku's price (about
+    US$1.10 and US$5.50) and overstated the cost about tenfold.
 - No service is free, hosted in Canada and fit for sensitive health
   data. Free tiers are hosted elsewhere, and many keep or train on what
   they receive.
@@ -252,8 +258,9 @@ are tuned for power. Only recent devices have them.
 - **Privacy:** a managed provider is a processor for Wellness: a
   privacy review and its contract terms come before the switch. A
   device turn sends nothing.
-- **Cost:** no fixed server in Phase 1. Spend scales with use; a rough
-  half-cent a deep turn at Haiku-class prices, to be confirmed.
+- **Cost:** no fixed server in Phase 1. Spend scales with use: about a
+  twentieth of a cent a deep turn at Haiku 5.5's Canada price. The
+  cost logging gives the real figure.
 
 ## Rules for code (binding once accepted)
 
