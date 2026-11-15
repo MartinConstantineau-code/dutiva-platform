@@ -22,11 +22,19 @@ product, nothing joined across products).
   - the store, the library, the exercises and the field guide;
   - June;
   - in Phase 2, Mira's light turns on the platform's own model.
-- **A rough cost, to confirm:** at Haiku-class regional prices, a deep
-  turn with its context is about half a cent. That puts ten deep turns
-  a day at about US$1.50 an active member a month, and thirty a day at
-  about US$4.50. The per-turn cost logging that ADR-0005 adds to the
-  Wellness provider chain will give the real figures.
+- **A rough cost, to confirm** (corrected 2026-11-14):
+  - At Claude Haiku 5.5's Canada price (US$0.11 and US$0.55 per million
+    input and output tokens; see ADR-0005), a deep turn of about 3,000
+    input and 300 output tokens costs about US$0.0005, a twentieth of a
+    cent.
+  - Ten deep turns a day is about US$0.15 an active member a month;
+    thirty a day, about US$0.45.
+  - The first draft used the previous Haiku's price and overstated the
+    cost about tenfold.
+  - The per-turn cost logging now in the Wellness provider chain will
+    give the real figures.
+  - At these prices the store's commission and the fixed costs of
+    running the product weigh more in the price than the model does.
 - **Store rules.** Inside an app, Google Play and the App Store
   generally require their own billing for digital services, take a
   commission (commonly 15% for a small developer), handle payment and
