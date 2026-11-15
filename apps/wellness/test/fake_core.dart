@@ -1319,7 +1319,10 @@ class FakeCore implements CorePort {
   @override
   Future<String> photoUrl(String path) async => 'https://example.invalid/$path';
   @override
-  Future<List<LibraryRead>> libraryReads(String lang) async => reads;
+  Future<List<LibraryRead>> libraryReads(String lang) async =>
+      // The server's French reads are the `-fr` rows: a shelf in French
+      // holds them alone, and an English shelf holds none.
+      reads.where((r) => (lang == 'fr') == r.slug.endsWith('-fr')).toList();
 
   List<KnowledgeTopic> topics = const [];
   @override

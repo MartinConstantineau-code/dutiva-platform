@@ -180,7 +180,7 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `WellnessMira.photoOne` | photo attached | photo jointe | Wellness: Mira |
 | `WellnessMira.photoMany` | {n} photos attached | {n} photos jointes | Wellness: Mira |
 | `WellnessMira.rename` | Rename | Renommer | Wellness: Mira |
-| `WellnessMira.sources` | Sources | Sources | Wellness: Mira |
+| `WellnessMira.sources` | Sources: | Sources : | Wellness: Mira |
 | `WellnessMemoryText.proposeRemember` | Remember this | Retenir ceci | Wellness: Mira; Wellness: What Mira knows |
 | `WellnessMemoryText.yes` | Yes | Oui | Wellness: Mira; Wellness: What Mira knows |
 | `WellnessMemoryText.yesThisDevice` | Just this device | Cet appareil seulement | Wellness: Mira |

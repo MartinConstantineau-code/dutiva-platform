@@ -84,6 +84,13 @@ class _MiraScreenState extends State<MiraScreen> {
   Prefs? _prefs;
   String _lang = 'en';
 
+  /// What a source line can name, asked of the core once for the
+  /// screen, never once per reply: the Knowledge Centre's topics, and
+  /// the shelf's reads in the app's language (re-asked when it turns).
+  List<KnowledgeTopic>? _topics;
+  List<LibraryRead>? _reads;
+  String? _readsLang;
+
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -101,6 +108,8 @@ class _MiraScreenState extends State<MiraScreen> {
     );
     mira.draft.addListener(_rebuild);
     mira.onReply = _replied;
+    mira.addListener(_sourceLookups);
+    _sourceLookups();
   }
 
   @override
@@ -108,12 +117,15 @@ class _MiraScreenState extends State<MiraScreen> {
     super.didChangeDependencies();
     _prefs = PrefsScope.maybeOf(context);
     _lang = context.isFrench ? 'fr' : 'en';
+    // A language turn asks the shelf again, in the other language.
+    _sourceLookups();
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     mira.draft.removeListener(_rebuild);
+    mira.removeListener(_sourceLookups);
     if (mira.onReply == _replied) mira.onReply = null;
     _call?.dispose();
     _scroll.dispose();
@@ -121,6 +133,27 @@ class _MiraScreenState extends State<MiraScreen> {
   }
 
   void _rebuild() => setState(() {});
+
+  /// Asks the core for what the visible source lines could open, once
+  /// each. A reply can arrive after the screen opens, so the check runs
+  /// on every build but each list is fetched at most once (reads: once
+  /// per language).
+  void _sourceLookups() {
+    final core = widget.vault.core;
+    final sources = mira.messages.expand((m) => m.sources);
+    if (_topics == null && sources.any((s) => s.kind == 'topic')) {
+      core.knowledgeTopics().catchError((_) => <KnowledgeTopic>[]).then((topics) {
+        if (mounted) setState(() => _topics = topics);
+      });
+    }
+    if ((_reads == null || _readsLang != _lang) && sources.any((s) => s.kind == 'member')) {
+      final lang = _lang;
+      _readsLang = lang;
+      core.libraryReads(lang).catchError((_) => <LibraryRead>[]).then((reads) {
+        if (mounted && _readsLang == lang) setState(() => _reads = reads);
+      });
+    }
+  }
 
   /// Voice replies: her new reply, read aloud (a call speaks for itself).
   void _replied(MiraMessage reply) {
@@ -380,7 +413,12 @@ class _MiraScreenState extends State<MiraScreen> {
           ),
         if (m.role != 'member') _Thumbs(mira: mira, message: m, speech: widget.speech),
         if (m.role == 'mira' && m.sources.isNotEmpty)
-          _Sources(vault: widget.vault, sources: m.sources),
+          _Sources(
+            vault: widget.vault,
+            sources: m.sources,
+            topics: _topics,
+            reads: _readsLang == _lang ? _reads : null,
+          ),
         for (final p in m.proposals.where((p) => p.kind == 'memory'))
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
@@ -505,33 +543,57 @@ class _Thumbs extends StatelessWidget {
 
 /// "Sources: A · B" under a knowledge-backed reply — quiet, the web's
 /// own line under MiraChat's bubbles: what she read, each title opening
-/// what it names. A member read opens the library (the French shelf
-/// when the app is in French); a topic its Knowledge Centre page —
-/// plain text when it can't be found (withdrawn, or not yet visible),
-/// never a dead link; a corpus source its original in the browser —
-/// plain text without a URL. A member's message never gets the line,
-/// whatever its meta holds (the core only fills `mira`'s).
-class _Sources extends StatefulWidget {
-  const _Sources({required this.vault, required this.sources});
+/// what it names. A member read opens in the library; a topic its
+/// Knowledge Centre page — plain text when it can't be found
+/// (withdrawn, or not yet visible), never a dead link; a corpus source
+/// its original in the browser — plain text without an https URL. A
+/// member's message never gets the line, whatever its meta holds (the
+/// core only fills `mira`'s).
+class _Sources extends StatelessWidget {
+  const _Sources({required this.vault, required this.sources, this.topics, this.reads});
   final Vault vault;
   final List<MiraSource> sources;
 
-  @override
-  State<_Sources> createState() => _SourcesState();
-}
+  /// The screen's once-fetched lookup lists, shared by every line.
+  final List<KnowledgeTopic>? topics;
+  final List<LibraryRead>? reads;
 
-class _SourcesState extends State<_Sources> {
-  /// The Knowledge Centre's topics, for turning a topic source's slug
-  /// into its page — or deciding the title stays plain text.
-  List<KnowledgeTopic>? _topics;
+  /// What a source's title opens, or `null` for plain text. A member
+  /// read's slug arrives in the reply's own language (the server names
+  /// French reads `-fr` already); if the app's language has drifted
+  /// from the reply's since, the other variant gets one try — add or
+  /// strip `-fr`, never twice — else the shelf resolves it and opens
+  /// alone. A corpus source opens only an https original: any other
+  /// scheme, or a URL that won't parse, stays plain text.
+  ({String? read, KnowledgeTopic? topic, Uri? url})? _target(MiraSource s, {required bool fr}) =>
+      switch (s.kind) {
+        'member' => (read: _readSlug(s.slug, fr), topic: null, url: null),
+        'topic' => switch (topics?.where((t) => t.slug == s.slug).firstOrNull) {
+          final t? => (read: null, topic: t, url: null),
+          null => null,
+        },
+        'corpus' => switch (_httpsUrl(s.sourceUrl)) {
+          final u? => (read: null, topic: null, url: u),
+          null => null,
+        },
+        _ => null,
+      };
 
-  @override
-  void initState() {
-    super.initState();
-    if (!widget.sources.any((s) => s.kind == 'topic')) return;
-    widget.vault.core.knowledgeTopics().catchError((_) => <KnowledgeTopic>[]).then((topics) {
-      if (mounted) setState(() => _topics = topics);
-    });
+  /// The slug as it came, or the other language's variant once, when it
+  /// is the one the shelf has. The shelf itself answers for anything
+  /// else (an unknown slug opens it without a read).
+  String _readSlug(String slug, bool fr) {
+    final slugs = reads?.map((r) => r.slug).toSet();
+    if (slugs == null || slugs.contains(slug)) return slug;
+    final other = fr
+        ? (slug.endsWith('-fr') ? slug : '$slug-fr')
+        : (slug.endsWith('-fr') ? slug.substring(0, slug.length - 3) : slug);
+    return slugs.contains(other) ? other : slug;
+  }
+
+  static Uri? _httpsUrl(String? url) {
+    final uri = url == null ? null : Uri.tryParse(url);
+    return uri != null && uri.scheme == 'https' ? uri : null;
   }
 
   @override
@@ -546,32 +608,21 @@ class _SourcesState extends State<_Sources> {
     );
 
     void open(MiraSource s) {
-      switch (s.kind) {
-        case 'member':
-          Navigator.of(context).push(
-            MaterialPageRoute<void>(
-              builder: (_) =>
-                  LibraryScreen(vault: widget.vault, openRead: fr ? '${s.slug}-fr' : s.slug),
-            ),
-          );
-        case 'topic':
-          final topic = _topics?.where((x) => x.slug == s.slug).firstOrNull;
-          if (topic != null) openTopic(context, widget.vault, topic);
-        case 'corpus':
-          final url = s.sourceUrl;
-          if (url != null && url.isNotEmpty) launchUrl(Uri.parse(url));
-        default:
+      final target = _target(s, fr: fr);
+      if (target?.read case final read?) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LibraryScreen(vault: vault, openRead: read),
+          ),
+        );
+      } else if (target?.topic case final topic?) {
+        openTopic(context, vault, topic);
+      } else if (target?.url case final url?) {
+        launchUrl(url);
       }
     }
 
-    bool linked(MiraSource s) => switch (s.kind) {
-      'member' => true,
-      'topic' => _topics?.where((x) => x.slug == s.slug).firstOrNull != null,
-      'corpus' => s.sourceUrl?.isNotEmpty == true,
-      _ => false,
-    };
-
-    Widget title(MiraSource s) => linked(s)
+    Widget title(MiraSource s) => _target(s, fr: fr) != null
         ? Semantics(
             link: true,
             label: s.title,
@@ -580,22 +631,32 @@ class _SourcesState extends State<_Sources> {
                 Feel.selection();
                 open(s);
               },
-              child: Text(s.title, style: linkStyle),
+              // A title is a few words of quiet text — too small to tap
+              // alone — so its link carries a full-size target, text
+              // centred, looking the same.
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
+                child: Align(
+                  widthFactor: 1,
+                  heightFactor: 1,
+                  child: Text(s.title, style: linkStyle),
+                ),
+              ),
             ),
           )
         : ExcludeSemantics(child: Text(s.title, style: style));
 
     return Semantics(
       container: true,
-      label: '${context.t(WellnessMira.sources)}: ${widget.sources.map((s) => s.title).join(', ')}',
+      label: '${context.t(WellnessMira.sources)} ${sources.map((s) => s.title).join(', ')}',
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: WellnessSpace.xs,
         runSpacing: 2,
         children: [
           Icon(LucideIcons.bookOpen, size: 11, color: t.text3),
-          ExcludeSemantics(child: Text('${context.t(WellnessMira.sources)}:', style: style)),
-          for (final (i, s) in widget.sources.indexed) ...[
+          ExcludeSemantics(child: Text(context.t(WellnessMira.sources), style: style)),
+          for (final (i, s) in sources.indexed) ...[
             if (i > 0) ExcludeSemantics(child: Text('·', style: style)),
             title(s),
           ],
