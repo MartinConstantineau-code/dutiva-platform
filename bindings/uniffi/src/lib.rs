@@ -227,6 +227,25 @@ pub struct MiraMessage {
     pub proposals: Vec<MiraProposal>,
     /// Photos the member's message carried (never the photos).
     pub image_count: u32,
+    /// The knowledge a knowledge-backed reply named — only a `mira`
+    /// message's.
+    pub sources: Vec<MiraSource>,
+}
+
+/// One knowledge entry a reply cited: a member read (the library), a
+/// topic (the Knowledge Centre) or a corpus source (its original).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct MiraSource {
+    /// The read's, chunk's or topic page's slug.
+    pub slug: String,
+    /// Its title, shown to the member.
+    pub title: String,
+    /// `member`, `corpus` or `topic`.
+    pub kind: String,
+    /// Who published it (corpus sources).
+    pub source_label: Option<String>,
+    /// Where the original lives (corpus sources).
+    pub source_url: Option<String>,
 }
 
 /// A page of the conversation, oldest first.
@@ -305,6 +324,17 @@ fn mira_page(p: dutiva_core::MiraPage) -> MiraPage {
                 created_at: m.created_at,
                 image_count: m.image_count,
                 proposals: m.proposals.into_iter().map(proposal).collect(),
+                sources: m
+                    .sources
+                    .into_iter()
+                    .map(|s| MiraSource {
+                        slug: s.slug,
+                        title: s.title,
+                        kind: s.kind,
+                        source_label: s.source_label,
+                        source_url: s.source_url,
+                    })
+                    .collect(),
             })
             .collect(),
         has_more: p.has_more,

@@ -111,6 +111,29 @@ commit `c04af9f`), over the core's `mira_*` calls:
   keeps the memory in the native vault; "A line for your guide" can be
   edited, then added to its section. Others (exercises, screeners, paths)
   wait for their screens.
+- **Sources:** under a knowledge-backed reply, the web's quiet line —
+  a book icon, "Sources:" (French sets "Sources :", a narrow no-break
+  space before the colon), the titles a middle dot apart, at the
+  smallest size in `text3`, each linked title a full 48 dp target —
+  its room reaches past the line's own box (a standard box is only
+  hit where it was laid out), so the row's render claims the band
+  and the words keep the line's spacing. Keyboard and mouse get the
+  manners a link owes: Tab wears an `accent` ring drawn around the
+  words, a hover or a press turns the underline solid one shade
+  stronger, and Enter opens the target — all painted, never laid out.
+  Each title opens what it names: a member read in the library — the
+  slug arrives in the reply's own language (the server's French reads
+  end `-fr`), so it is used as given; when the app's language has
+  switched since the reply, the other variant gets one try — add or
+  strip `-fr`, never twice — and anything unknown opens the shelf
+  alone — a topic its Knowledge Centre page, plain text when the topic
+  can't be found, never a dead link; and a corpus source its original
+  in the browser (`url_launcher`), only for `https` — any other scheme,
+  or a URL that won't parse, is plain text. The screen asks the core
+  for the topic list and the shelf's reads once, not once per reply.
+  Only her replies carry it: the core drops sources from a member's
+  message whatever its meta holds, and the speaker never reads the
+  line — it reads only the reply's words.
 - "Tell Mira instead" on the check-in, and "Build my guide with Mira" on
   a section, open her with the web's starting line in the composer.
   They never send.

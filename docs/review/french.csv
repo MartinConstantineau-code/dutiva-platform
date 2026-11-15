@@ -169,6 +169,7 @@ product,string,english,french,where,reviewed,suggestion
 "Dutiva Wellness","WellnessMira.photoOne","photo attached","photo jointe","Wellness: Mira",,
 "Dutiva Wellness","WellnessMira.photoMany","{n} photos attached","{n} photos jointes","Wellness: Mira",,
 "Dutiva Wellness","WellnessMira.rename","Rename","Renommer","Wellness: Mira",,
+"Dutiva Wellness","WellnessMira.sources","Sources:","Sources :","Wellness: Mira",,
 "Dutiva Wellness","WellnessMemoryText.proposeRemember","Remember this","Retenir ceci","Wellness: Mira; Wellness: What Mira knows",,
 "Dutiva Wellness","WellnessMemoryText.yes","Yes","Oui","Wellness: Mira; Wellness: What Mira knows",,
 "Dutiva Wellness","WellnessMemoryText.yesThisDevice","Just this device","Cet appareil seulement","Wellness: Mira",,

@@ -540,6 +540,12 @@ safety guard and the crisis routing; the core never decides any of it.
   member keeps it (`model_proposed`, confirmed now, with the message as
   provenance); a guide line only in the member's final words. The
   message's `meta` records the answer.
+- **Sources** (`meta.sources`): the knowledge a knowledge-backed reply
+  named, as `MiraSource`s on the message (slug, title, `member`,
+  `corpus` or `topic`, and the corpus's `sourceLabel`/`sourceUrl` under
+  the wire's camelCase). A member's message never carries them,
+  whatever its meta holds; an entry of another kind, or with no slug or
+  title, is dropped and the rest keep the reply's order.
 - **Her greeting** (`mira_greeting`) is one guarded line for the member
   arriving, asked each time Today opens and never stored. She mentions
   only today's or yesterday's check-in, and is gentle after a heavy

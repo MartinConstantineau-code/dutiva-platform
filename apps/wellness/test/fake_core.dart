@@ -194,6 +194,12 @@ class FakeCore implements CorePort {
   /// Mira's side: the conversation, what the next reply streams, and how
   /// the next send fails (the core takes the member's message back).
   final List<MiraMessage> miraLog = [];
+
+  /// The sources the next reply carries (`meta.sources` on the wire);
+  /// [memberSources] simulates a member row whose meta held them — the
+  /// screen must still never show the line on a member's message.
+  List<MiraSource> miraSources = const [];
+  List<MiraSource> memberSources = const [];
   List<MiraEvent> miraReply = [
     _event(MiraEventKind.delta, text: 'Noted. '),
     _event(MiraEventKind.delta, text: 'Walks help you.'),
@@ -541,6 +547,7 @@ class FakeCore implements CorePort {
         content: message,
         createdAt: '2026-11-10T09:0$n:00Z',
         proposals: const [],
+        sources: memberSources,
       ),
     );
     yield MiraEvent(
@@ -565,6 +572,7 @@ class FakeCore implements CorePort {
         content: text.toString(),
         createdAt: '2026-11-10T09:0$n:30Z',
         proposals: miraProposals,
+        sources: miraSources,
       ),
     );
     yield MiraEvent(
@@ -589,6 +597,7 @@ class FakeCore implements CorePort {
       role: m.role,
       content: m.content,
       createdAt: m.createdAt,
+      sources: m.sources,
       proposals: [
         for (final q in m.proposals)
           q.index == index
@@ -1310,11 +1319,27 @@ class FakeCore implements CorePort {
   @override
   Future<String> photoUrl(String path) async => 'https://example.invalid/$path';
   @override
-  Future<List<LibraryRead>> libraryReads(String lang) async => reads;
+  Future<List<LibraryRead>> libraryReads(String lang) async =>
+      // The server's French reads are the `-fr` rows: a shelf in French
+      // holds them alone, and an English shelf holds none.
+      reads.where((r) => (lang == 'fr') == r.slug.endsWith('-fr')).toList();
 
   List<KnowledgeTopic> topics = const [];
+
+  /// Counted, held open, or failed for the once-per-screen fetch tests.
+  int knowledgeTopicsCalls = 0;
+  Completer<List<KnowledgeTopic>>? knowledgeTopicsHold;
+  int knowledgeTopicsFailures = 0;
   @override
-  Future<List<KnowledgeTopic>> knowledgeTopics() async => topics;
+  Future<List<KnowledgeTopic>> knowledgeTopics() {
+    knowledgeTopicsCalls++;
+    if (knowledgeTopicsFailures > 0) {
+      knowledgeTopicsFailures--;
+      return Future.error(StateError('offline'));
+    }
+    final hold = knowledgeTopicsHold;
+    return hold != null ? hold.future : Future.value(topics);
+  }
 
   bool staff = false;
   ReviewDesk desk = const ReviewDesk(appraisals: [], topics: []);

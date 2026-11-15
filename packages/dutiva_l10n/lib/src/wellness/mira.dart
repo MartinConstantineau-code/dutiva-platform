@@ -116,6 +116,12 @@ abstract final class WellnessMira {
   static const photoOne = Msg('photo attached', 'photo jointe'); // mira_photo_one
   static const photoMany = Msg('{n} photos attached', '{n} photos jointes'); // mira_photo_many
   static const rename = Msg('Rename', 'Renommer'); // mira_rename
+
+  /// The quiet line under a knowledge-backed reply, before its titles
+  /// (the web's `mira_sources` under MiraChat's bubbles). The colon is
+  /// in the pair — French sets a narrow no-break space before it, where
+  /// the web's pair holds the word alone. [FR self-authored]
+  static const sources = Msg('Sources:', 'Sources :'); // mira_sources [FR self-authored]
 }
 
 /// The web's busy line for the tools Mira is using (busyLabel.ts).

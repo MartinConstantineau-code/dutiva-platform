@@ -148,6 +148,29 @@ pub struct MiraMessage {
     /// Photos the member's message carried (the server keeps the count,
     /// never the photos).
     pub image_count: u32,
+    /// The knowledge a knowledge-backed reply named at its end — only a
+    /// `mira` message carries them, whatever a member's `meta` holds.
+    pub sources: Vec<MiraSource>,
+}
+
+/// One knowledge entry a reply cited (`meta.sources`): what the reply
+/// drew on, so the member can read it too. A member read opens the
+/// library, a topic its Knowledge Centre page, and a corpus source the
+/// original it names.
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct MiraSource {
+    /// The read's, chunk's or topic page's slug.
+    pub slug: String,
+    /// Its title, shown to the member.
+    pub title: String,
+    /// `member`, `corpus` or `topic` — anything else is dropped.
+    pub kind: String,
+    /// Who published it (corpus sources); the wire's `sourceLabel`.
+    #[serde(default, rename = "sourceLabel")]
+    pub source_label: Option<String>,
+    /// Where the original lives (corpus sources); `sourceUrl`.
+    #[serde(default, rename = "sourceUrl")]
+    pub source_url: Option<String>,
 }
 
 /// Something Mira proposed. Only `memory` proposals can be kept natively
@@ -263,12 +286,36 @@ impl ServerMiraMessage {
                 .as_u64()
                 .and_then(|n| u32::try_from(n).ok())
                 .unwrap_or(0),
+            sources: sources_of(&self.meta, &self.role),
             id: self.id,
             role: self.role,
             content: self.content.unwrap_or_default(),
             created_at: self.created_at,
         }
     }
+}
+
+/// The sources in a message's `meta`, in the reply's own order. Only
+/// Mira's messages carry them; an entry that is not one of the three
+/// kinds, or that has no slug or title to show, is dropped and the
+/// rest are kept.
+fn sources_of(meta: &Value, role: &str) -> Vec<MiraSource> {
+    if role != "mira" {
+        return Vec::new();
+    }
+    meta.get("sources")
+        .and_then(Value::as_array)
+        .map(|list| {
+            list.iter()
+                .filter_map(|s| serde_json::from_value::<MiraSource>(s.clone()).ok())
+                .filter(|s| {
+                    matches!(s.kind.as_str(), "member" | "corpus" | "topic")
+                        && !s.slug.is_empty()
+                        && !s.title.is_empty()
+                })
+                .collect()
+        })
+        .unwrap_or_default()
 }
 
 /// The proposals in a message's `meta`, numbered.
@@ -1142,5 +1189,56 @@ mod tests {
             (2, "pending", Some("s2"))
         );
         assert_eq!(proposals_of(&json!({})), vec![]);
+    }
+
+    #[test]
+    fn only_miras_messages_carry_sources() {
+        let meta = || {
+            json!({ "sources": [
+                { "slug": "sleep-hygiene", "title": "Sleep hygiene",
+                  "kind": "topic", "sourceLabel": null, "sourceUrl": null },
+            ]})
+        };
+        assert_eq!(sources_of(&meta(), "mira").len(), 1);
+        // Whatever a member's meta holds, the line is never theirs.
+        assert_eq!(sources_of(&meta(), "member"), vec![]);
+        assert_eq!(sources_of(&json!({}), "mira"), vec![]);
+        assert_eq!(sources_of(&json!({ "sources": [] }), "mira"), vec![]);
+        assert_eq!(sources_of(&json!({ "sources": "x" }), "mira"), vec![]);
+    }
+
+    #[test]
+    fn sources_keep_order_and_drop_what_cannot_be_named() {
+        let meta = json!({ "sources": [
+            { "slug": "a-read", "title": "A read", "kind": "member",
+              "sourceLabel": null, "sourceUrl": null },
+            { "slug": "odd", "title": "Odd", "kind": "web" },
+            { "slug": "", "title": "No slug", "kind": "member" },
+            { "slug": "no-title", "kind": "member" },
+            "garbage",
+            { "slug": "a-topic", "title": "A topic", "kind": "topic" },
+            { "slug": "a-paper", "title": "A paper", "kind": "corpus",
+              "sourceLabel": "Sleep Foundation", "sourceUrl": "https://x.example/p" },
+        ]});
+        let s = sources_of(&meta, "mira");
+        assert_eq!(
+            s.iter().map(|x| x.slug.as_str()).collect::<Vec<_>>(),
+            ["a-read", "a-topic", "a-paper"]
+        );
+        assert_eq!(s[2].source_label.as_deref(), Some("Sleep Foundation"));
+        assert_eq!(s[2].source_url.as_deref(), Some("https://x.example/p"));
+        // The wire's own camelCase names are what deserializes.
+        let camel = sources_of(
+            &json!({ "sources": [{ "slug": "k", "title": "T", "kind": "corpus",
+                "sourceLabel": "L", "sourceUrl": "u", "key": "K4" }]}),
+            "mira",
+        );
+        assert_eq!(
+            (
+                camel[0].source_label.as_deref(),
+                camel[0].source_url.as_deref()
+            ),
+            (Some("L"), Some("u"))
+        );
     }
 }

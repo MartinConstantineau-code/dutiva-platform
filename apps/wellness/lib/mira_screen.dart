@@ -23,21 +23,29 @@
 // Not native yet: the screener proposal.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:image_picker/image_picker.dart';
 
+import 'package:url_launcher/url_launcher.dart';
+
 import 'adaptive.dart';
+import 'knowledge_screen.dart';
+import 'library_screen.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
 import 'settings.dart';
+import 'vault.dart';
 import 'video_call_screen.dart';
 import 'voice.dart';
 
@@ -45,11 +53,16 @@ class MiraScreen extends StatefulWidget {
   const MiraScreen({
     super.key,
     required this.mira,
+    required this.vault,
     this.speech,
     this.openPractices,
     this.onExercise,
   });
   final MiraConversation mira;
+
+  /// The member's vault: a source's title opens the read in its library
+  /// or the topic in its Knowledge Centre.
+  final Vault vault;
 
   /// Listening and speaking, where the app has them.
   final Speech? speech;
@@ -74,6 +87,18 @@ class _MiraScreenState extends State<MiraScreen> {
   Prefs? _prefs;
   String _lang = 'en';
 
+  /// What a source line can name, asked of the core once for the
+  /// screen, never once per reply: the Knowledge Centre's topics, and
+  /// the shelf's reads in the app's language (re-asked when it turns).
+  /// `_topicsAsked` marks the request out the way `_readsLang` does —
+  /// a streaming reply notices many times before the answer lands —
+  /// and a failure leaves room for one retry at the next notice.
+  List<KnowledgeTopic>? _topics;
+  bool _topicsAsked = false;
+  int _topicsTries = 0;
+  List<LibraryRead>? _reads;
+  String? _readsLang;
+
   late final AppLifecycleListener _lifecycle;
 
   @override
@@ -91,6 +116,8 @@ class _MiraScreenState extends State<MiraScreen> {
     );
     mira.draft.addListener(_rebuild);
     mira.onReply = _replied;
+    mira.addListener(_sourceLookups);
+    _sourceLookups();
   }
 
   @override
@@ -98,12 +125,15 @@ class _MiraScreenState extends State<MiraScreen> {
     super.didChangeDependencies();
     _prefs = PrefsScope.maybeOf(context);
     _lang = context.isFrench ? 'fr' : 'en';
+    // A language turn asks the shelf again, in the other language.
+    _sourceLookups();
   }
 
   @override
   void dispose() {
     _lifecycle.dispose();
     mira.draft.removeListener(_rebuild);
+    mira.removeListener(_sourceLookups);
     if (mira.onReply == _replied) mira.onReply = null;
     _call?.dispose();
     _scroll.dispose();
@@ -111,6 +141,37 @@ class _MiraScreenState extends State<MiraScreen> {
   }
 
   void _rebuild() => setState(() {});
+
+  /// Asks the core for what the visible source lines could open, once
+  /// each. A reply can arrive after the screen opens, so the check runs
+  /// on every build and notice but each list is fetched at most twice
+  /// (once, and once more if it failed; reads: once per language).
+  void _sourceLookups() {
+    final core = widget.vault.core;
+    final sources = mira.messages.expand((m) => m.sources);
+    if (_topics == null &&
+        !_topicsAsked &&
+        _topicsTries < 2 &&
+        sources.any((s) => s.kind == 'topic')) {
+      _topicsAsked = true;
+      _topicsTries++;
+      core
+          .knowledgeTopics()
+          .then((topics) {
+            if (mounted) setState(() => _topics = topics);
+          })
+          .catchError((_) {
+            _topicsAsked = false;
+          });
+    }
+    if ((_reads == null || _readsLang != _lang) && sources.any((s) => s.kind == 'member')) {
+      final lang = _lang;
+      _readsLang = lang;
+      core.libraryReads(lang).catchError((_) => <LibraryRead>[]).then((reads) {
+        if (mounted && _readsLang == lang) setState(() => _reads = reads);
+      });
+    }
+  }
 
   /// Voice replies: her new reply, read aloud (a call speaks for itself).
   void _replied(MiraMessage reply) {
@@ -369,6 +430,13 @@ class _MiraScreenState extends State<MiraScreen> {
             ),
           ),
         if (m.role != 'member') _Thumbs(mira: mira, message: m, speech: widget.speech),
+        if (m.role == 'mira' && m.sources.isNotEmpty)
+          _Sources(
+            vault: widget.vault,
+            sources: m.sources,
+            topics: _topics,
+            reads: _readsLang == _lang ? _reads : null,
+          ),
         for (final p in m.proposals.where((p) => p.kind == 'memory'))
           _MemoryProposal(mira: mira, message: m, proposal: p),
         for (final p in m.proposals.where((p) => p.kind == 'guide_line' && p.guideSection != 's6'))
@@ -422,10 +490,14 @@ class _MiraScreenState extends State<MiraScreen> {
       ),
       children: children.reversed
           .map(
-            (w) => Padding(
-              padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-              child: w,
-            ),
+            // A sources row carries the same gap inside its own box —
+            // padding here would clip the band its titles' room lives in.
+            (w) => w is _Sources
+                ? w
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                    child: w,
+                  ),
           )
           .toList(),
     );
@@ -488,6 +560,390 @@ class _Thumbs extends StatelessWidget {
           ),
       ],
     );
+  }
+}
+
+/// "Sources: A · B" under a knowledge-backed reply — quiet, the web's
+/// own line under MiraChat's bubbles: what she read, each title opening
+/// what it names. A member read opens in the library; a topic its
+/// Knowledge Centre page — plain text when it can't be found
+/// (withdrawn, or not yet visible), never a dead link; a corpus source
+/// its original in the browser — plain text without an https URL. A
+/// member's message never gets the line, whatever its meta holds (the
+/// core only fills `mira`'s).
+class _Sources extends StatelessWidget {
+  const _Sources({required this.vault, required this.sources, this.topics, this.reads});
+  final Vault vault;
+  final List<MiraSource> sources;
+
+  /// The screen's once-fetched lookup lists, shared by every line.
+  final List<KnowledgeTopic>? topics;
+  final List<LibraryRead>? reads;
+
+  /// What a source's title opens, or `null` for plain text. A member
+  /// read's slug arrives in the reply's own language (the server names
+  /// French reads `-fr` already); if the app's language has drifted
+  /// from the reply's since, the other variant gets one try — add or
+  /// strip `-fr`, never twice — else the shelf resolves it and opens
+  /// alone. A corpus source opens only an https original: any other
+  /// scheme, or a URL that won't parse, stays plain text.
+  ({String? read, KnowledgeTopic? topic, Uri? url})? _target(MiraSource s, {required bool fr}) =>
+      switch (s.kind) {
+        'member' => (read: _readSlug(s.slug, fr), topic: null, url: null),
+        'topic' => switch (topics?.where((t) => t.slug == s.slug).firstOrNull) {
+          final t? => (read: null, topic: t, url: null),
+          null => null,
+        },
+        'corpus' => switch (_httpsUrl(s.sourceUrl)) {
+          final u? => (read: null, topic: null, url: u),
+          null => null,
+        },
+        _ => null,
+      };
+
+  /// The slug as it came, or the other language's variant once, when it
+  /// is the one the shelf has. The shelf itself answers for anything
+  /// else (an unknown slug opens it without a read).
+  String _readSlug(String slug, bool fr) {
+    final slugs = reads?.map((r) => r.slug).toSet();
+    if (slugs == null || slugs.contains(slug)) return slug;
+    final other = fr
+        ? (slug.endsWith('-fr') ? slug : '$slug-fr')
+        : (slug.endsWith('-fr') ? slug.substring(0, slug.length - 3) : slug);
+    return slugs.contains(other) ? other : slug;
+  }
+
+  static Uri? _httpsUrl(String? url) {
+    final uri = url == null ? null : Uri.tryParse(url);
+    return uri != null && uri.scheme == 'https' ? uri : null;
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final fr = context.isFrench;
+    final style = TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.5);
+    final linkStyle = style.copyWith(
+      decoration: TextDecoration.underline,
+      decorationStyle: TextDecorationStyle.dotted,
+      decorationColor: t.text3,
+    );
+
+    void open(MiraSource s) {
+      final target = _target(s, fr: fr);
+      if (target?.read case final read?) {
+        Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (_) => LibraryScreen(vault: vault, openRead: read),
+          ),
+        );
+      } else if (target?.topic case final topic?) {
+        openTopic(context, vault, topic);
+      } else if (target?.url case final url?) {
+        launchUrl(url);
+      }
+    }
+
+    Widget title(MiraSource s) => _target(s, fr: fr) != null
+        ? _LinkTitle(
+            title: s.title,
+            onOpen: () => open(s),
+            style: linkStyle,
+            hotColor: t.text2,
+            focusColor: t.accent,
+          )
+        : ExcludeSemantics(child: Text(s.title, style: style));
+
+    return SourcesRow(
+      label: '${context.t(WellnessMira.sources)} ${sources.map((s) => s.title).join(', ')}',
+      children: [
+        Icon(LucideIcons.bookOpen, size: 11, color: t.text3),
+        ExcludeSemantics(child: Text(context.t(WellnessMira.sources), style: style)),
+        for (final (i, s) in sources.indexed) ...[
+          if (i > 0) ExcludeSemantics(child: Text('·', style: style)),
+          title(s),
+        ],
+      ],
+    );
+  }
+}
+
+/// A linked title and its manners: the quiet words turn solid and one
+/// step darker under a mouse or a press, and a focused title wears a
+/// ring drawn around the words — feedback that paints, never lays out.
+class _LinkTitle extends StatefulWidget {
+  const _LinkTitle({
+    required this.title,
+    required this.onOpen,
+    required this.style,
+    required this.hotColor,
+    required this.focusColor,
+  });
+  final String title;
+  final VoidCallback onOpen;
+  final TextStyle style;
+  final Color hotColor;
+  final Color focusColor;
+
+  @override
+  State<_LinkTitle> createState() => _LinkTitleState();
+}
+
+class _LinkTitleState extends State<_LinkTitle> {
+  bool _focused = false;
+  bool _hovered = false;
+  bool _pressed = false;
+
+  @override
+  Widget build(BuildContext context) {
+    // A hover or a press: the same treatment — a solid underline and
+    // the colour one step stronger.
+    final hot = _hovered || _pressed;
+    final style = widget.style.copyWith(
+      color: hot ? widget.hotColor : null,
+      decorationStyle: hot ? TextDecorationStyle.solid : null,
+      decorationColor: hot ? widget.hotColor : null,
+    );
+    // The title's own render stays the row's direct child — the
+    // band's hits are dispatched to it, past the widgets inside.
+    return FatTitle(
+      onTap: () {
+        Feel.selection();
+        widget.onOpen();
+      },
+      onPressedChanged: (v) => setState(() => _pressed = v),
+      focused: _focused,
+      focusColor: widget.focusColor,
+      child: FocusableActionDetector(
+        mouseCursor: SystemMouseCursors.click,
+        onShowFocusHighlight: (v) => setState(() => _focused = v),
+        onShowHoverHighlight: (v) => setState(() => _hovered = v),
+        actions: {
+          ActivateIntent: CallbackAction<ActivateIntent>(
+            onInvoke: (_) {
+              widget.onOpen();
+              return null;
+            },
+          ),
+        },
+        child: Semantics(
+          link: true,
+          label: widget.title,
+          onTap: () {
+            Feel.selection();
+            widget.onOpen();
+          },
+          child: ExcludeSemantics(child: Text(widget.title, style: style)),
+        ),
+      ),
+    );
+  }
+}
+
+/// One linked title's tap room: the words keep their own box, so the
+/// line's spacing is untouched, and the tap counts anywhere in a 48 dp
+/// square that reaches down from the words' top edge, centred on their
+/// width. Padding can't lend the room — a box is only ever hit where it
+/// was laid out — so the render claims it here.
+class FatTitle extends SingleChildRenderObjectWidget {
+  const FatTitle({
+    super.key,
+    required this.onTap,
+    this.onPressedChanged,
+    this.focused = false,
+    this.focusColor = const Color(0x00000000),
+    required super.child,
+  });
+  final VoidCallback onTap;
+  final ValueChanged<bool>? onPressedChanged;
+  final bool focused;
+  final Color focusColor;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderFatTitle(
+    onTap,
+    onPressedChanged: onPressedChanged,
+    focused: focused,
+    focusColor: focusColor,
+  );
+
+  @override
+  void updateRenderObject(BuildContext context, RenderFatTitle renderObject) {
+    renderObject
+      ..onTap = onTap
+      ..onPressedChanged = onPressedChanged;
+    if (renderObject.focused != focused || renderObject.focusColor != focusColor) {
+      renderObject
+        ..focused = focused
+        ..focusColor = focusColor
+        ..markNeedsPaint();
+    }
+  }
+}
+
+class RenderFatTitle extends RenderProxyBox {
+  RenderFatTitle(
+    this._onTap, {
+    this.onPressedChanged,
+    this.focused = false,
+    this.focusColor = const Color(0x00000000),
+  }) : _tap = TapGestureRecognizer() {
+    _tap
+      ..onTap = _fire
+      ..onTapDown = (_) {
+        onPressedChanged?.call(true);
+      }
+      ..onTapUp = (_) {
+        onPressedChanged?.call(false);
+      }
+      ..onTapCancel = () {
+        onPressedChanged?.call(false);
+      };
+  }
+
+  /// The side of a finger's square.
+  static const target = 48.0;
+
+  VoidCallback _onTap;
+  set onTap(VoidCallback v) => _onTap = v;
+  void _fire() => _onTap();
+  final TapGestureRecognizer _tap;
+
+  /// The pressed state, mirrored to the widget so the words can
+  /// answer with the hover's own treatment.
+  ValueChanged<bool>? onPressedChanged;
+
+  /// Keyboard focus, drawn by the render as an overlay ring — the
+  /// words' box stays untouched, so the line's spacing never moves.
+  bool focused;
+  Color focusColor;
+
+  /// The words' own box grown to the square — from their top edge down,
+  /// so the room spends the spacing under the line, never the row
+  /// above's.
+  Rect get hitRect => Rect.fromLTWH(
+    size.center(Offset.zero).dx - math.max(size.width, target) / 2,
+    0,
+    math.max(size.width, target),
+    math.max(size.height, target),
+  );
+
+  /// Claims what its square covers — the position can sit outside the
+  /// words' box. The child is asked too: the words keep their hover.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!hitRect.contains(position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    hitTestChildren(result, position: position);
+    return true;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent) _tap.addPointer(event);
+  }
+
+  /// The focus ring hugs the words from just outside their box — an
+  /// overlay, so it changes nothing the Wrap laid out.
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    super.paint(context, offset);
+    if (focused) {
+      context.canvas.drawRRect(
+        RRect.fromRectAndRadius((offset & size).inflate(2), const Radius.circular(3)),
+        Paint()
+          ..color = focusColor
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.5,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+}
+
+/// The line itself: a Wrap that answers for the whole band its titles'
+/// rooms reach — under the line's own box, where a widget's bounds alone
+/// could not send a tap. In the band it asks only the titles' rooms;
+/// dots and the label stay inert, and whatever sits under the band still
+/// gets its taps. The room reaches down, into the spacing before the
+/// next block, so the row above keeps every one of its own.
+class SourcesRow extends MultiChildRenderObjectWidget {
+  const SourcesRow({super.key, required this.label, required super.children});
+  final String label;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderSourcesRow(label: label, textDirection: Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderSourcesRow renderObject) {
+    if (renderObject.label != label) {
+      renderObject.label = label;
+      renderObject.markNeedsSemanticsUpdate();
+    }
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class RenderSourcesRow extends RenderWrap {
+  RenderSourcesRow({required this.label, super.textDirection})
+    : super(
+        spacing: WellnessSpace.xs,
+        runSpacing: 2,
+        crossAxisAlignment: WrapCrossAlignment.center,
+      );
+
+  /// The group's own words for screen readers — set on the render: an
+  /// ancestor widget's box would clip the band's taps before they
+  /// arrived.
+  String label;
+
+  /// The gap to the next block is part of this box, so a title's room
+  /// under the line overlaps it instead of pushing the neighbours apart.
+  @override
+  void performLayout() {
+    super.performLayout();
+    size = constraints.constrain(Size(size.width, size.height + WellnessSpace.sm));
+  }
+
+  /// The band the row answers for: every title's square sits inside it —
+  /// the line's own box, a little to either side, and far enough below
+  /// that a last-line title's 48 dp still fits.
+  Rect get _band => Rect.fromLTRB(-24, 0, size.width + 24, size.height + 24);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!_band.contains(position)) return false;
+    for (RenderBox? child = lastChild; child != null;) {
+      final pd = child.parentData! as WrapParentData;
+      final c = child;
+      if (c is RenderFatTitle) {
+        final hit = result.addWithPaintOffset(
+          offset: pd.offset,
+          position: position,
+          hitTest: (result, transformed) => c.hitTest(result, position: transformed),
+        );
+        if (hit) return true;
+      }
+      child = pd.previousSibling;
+    }
+    return false;
+  }
+
+  /// The group — "Sources: A, B" — set on the render: an ancestor
+  /// widget's box would clip the band's taps before they arrived.
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..isSemanticBoundary = true
+      ..label = label;
+    if (textDirection != null) config.textDirection = textDirection;
   }
 }
 
