@@ -1325,8 +1325,21 @@ class FakeCore implements CorePort {
       reads.where((r) => (lang == 'fr') == r.slug.endsWith('-fr')).toList();
 
   List<KnowledgeTopic> topics = const [];
+
+  /// Counted, held open, or failed for the once-per-screen fetch tests.
+  int knowledgeTopicsCalls = 0;
+  Completer<List<KnowledgeTopic>>? knowledgeTopicsHold;
+  int knowledgeTopicsFailures = 0;
   @override
-  Future<List<KnowledgeTopic>> knowledgeTopics() async => topics;
+  Future<List<KnowledgeTopic>> knowledgeTopics() {
+    knowledgeTopicsCalls++;
+    if (knowledgeTopicsFailures > 0) {
+      knowledgeTopicsFailures--;
+      return Future.error(StateError('offline'));
+    }
+    final hold = knowledgeTopicsHold;
+    return hold != null ? hold.future : Future.value(topics);
+  }
 
   bool staff = false;
   ReviewDesk desk = const ReviewDesk(appraisals: [], topics: []);

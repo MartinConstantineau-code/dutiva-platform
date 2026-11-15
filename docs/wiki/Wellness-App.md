@@ -114,7 +114,10 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - **Sources:** under a knowledge-backed reply, the web's quiet line —
   a book icon, "Sources:" (French sets "Sources :", a narrow no-break
   space before the colon), the titles a middle dot apart, at the
-  smallest size in `text3`, each linked title a full 48 dp target.
+  smallest size in `text3`, each linked title a full 48 dp target —
+  its room reaches past the line's own box (a standard box is only
+  hit where it was laid out), so the row's render claims the band
+  and the words keep the line's spacing.
   Each title opens what it names: a member read in the library — the
   slug arrives in the reply's own language (the server's French reads
   end `-fr`), so it is used as given; when the app's language has

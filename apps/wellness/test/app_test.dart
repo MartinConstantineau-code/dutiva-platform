@@ -12,6 +12,7 @@ import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
 import 'package:dutiva_wellness/main.dart';
+import 'package:dutiva_wellness/mira_screen.dart';
 import 'package:dutiva_wellness/record_screen.dart';
 import 'package:dutiva_wellness/review_desk.dart';
 import 'package:dutiva_wellness/settings.dart';
@@ -473,7 +474,7 @@ void main() {
     }
 
     Finder linked(String title) =>
-        find.ancestor(of: find.text(title), matching: find.byType(InkWell));
+        find.ancestor(of: find.text(title), matching: find.byType(FatTitle));
 
     testWidgets('a knowledge-backed reply ends in its sources; each title opens what it names', (
       tester,
@@ -486,7 +487,9 @@ void main() {
         ..reads = const [enRead]
         ..topics = const [topic]
         ..miraProposals = const [];
-      await pumpApp(tester, core: core);
+      // A laptop, so the three titles hold one line and its spacing
+      // can be measured straight across.
+      await pumpApp(tester, core: core, size: laptop);
       await openMira(tester);
       await send(tester);
 
@@ -494,12 +497,29 @@ void main() {
       expect(linked('Sleep well'), findsOneWidget);
       expect(linked('Sleep hygiene'), findsOneWidget);
       expect(linked('A paper'), findsOneWidget);
-      // A quiet title is still a full-size target for a finger.
+      // A quiet title is still a full-size target for a finger — the
+      // square its render claims, not the words' own box.
       for (final title in ['Sleep well', 'Sleep hygiene', 'A paper']) {
-        final size = tester.getSize(linked(title));
-        expect(size.height, greaterThanOrEqualTo(48));
-        expect(size.width, greaterThanOrEqualTo(48));
+        final room = tester.renderObject<RenderFatTitle>(linked(title)).hitRect;
+        expect(room.height, greaterThanOrEqualTo(48));
+        expect(room.width, greaterThanOrEqualTo(48));
       }
+      // ...while the words themselves keep the line's own spacing: the
+      // "·" sits midway between its neighbours whatever their length,
+      // and the row is no taller than its words plus the usual gap.
+      final dots = find.text('·');
+      expect(dots, findsNWidgets(2));
+      const pairs = [('Sleep well', 'Sleep hygiene'), ('Sleep hygiene', 'A paper')];
+      for (var i = 0; i < 2; i++) {
+        final before =
+            tester.getTopLeft(dots.at(i)).dx - tester.getBottomRight(find.text(pairs[i].$1)).dx;
+        final after =
+            tester.getTopLeft(find.text(pairs[i].$2)).dx - tester.getBottomRight(dots.at(i)).dx;
+        expect((before - after).abs(), lessThanOrEqualTo(1));
+      }
+      final line = tester.getSize(find.byType(SourcesRow)).height;
+      final words = tester.getSize(find.text('Sources:')).height;
+      expect(line - words, lessThanOrEqualTo(WellnessSpace.sm + 4));
       // Each link is announced as one with its own title; the line is a
       // single group beside it.
       final link = tester
@@ -693,6 +713,63 @@ void main() {
       expect(launcher.urls, isEmpty);
       await tester.tap(find.text('A paper'));
       expect(launcher.urls, ['https://example.org/paper']);
+    });
+
+    testWidgets('the topics are asked once while replies stream', (tester) async {
+      // A reply's stream notices the screen many times before the ask's
+      // answer lands — it is marked when it leaves, not when it returns.
+      final core = FakeCore()
+        ..miraSources = const [topicSrc]
+        ..topics = const [topic]
+        ..knowledgeTopicsHold = Completer<List<KnowledgeTopic>>()
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 1);
+      // The answer is still out when the next turn's notices arrive —
+      // member, each delta, done — and none may send the ask again.
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 1);
+      core.knowledgeTopicsHold!.complete(const [topic]);
+      await tester.pumpAndSettle();
+      expect(core.knowledgeTopicsCalls, 1);
+    });
+
+    testWidgets('a failed ask retries once at the next notice, never in a loop', (tester) async {
+      final core = FakeCore()
+        ..miraSources = const [topicSrc]
+        ..topics = const [topic]
+        ..knowledgeTopicsFailures = 1
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 1);
+      // The failure freed the mark, so the next turn's notices retry —
+      // once — and this answer lands: the title is a link again.
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 2);
+      await tester.tap(linked('Sleep hygiene').first);
+      await tester.pumpAndSettle();
+      expect(find.byType(KnowledgeTopicScreen), findsOneWidget);
+    });
+
+    testWidgets('a second failure asks no more', (tester) async {
+      final core = FakeCore()
+        ..miraSources = const [topicSrc]
+        ..topics = const [topic]
+        ..knowledgeTopicsFailures = 2
+        ..miraProposals = const [];
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await send(tester);
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 2);
+      await send(tester);
+      expect(core.knowledgeTopicsCalls, 2);
+      // Nothing answered: the title stays plain text, never a dead link.
+      expect(linked('Sleep hygiene'), findsNothing);
     });
   });
 

@@ -23,13 +23,16 @@
 // Not native yet: the screener proposal.
 
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
+import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'package:image_picker/image_picker.dart';
@@ -87,7 +90,12 @@ class _MiraScreenState extends State<MiraScreen> {
   /// What a source line can name, asked of the core once for the
   /// screen, never once per reply: the Knowledge Centre's topics, and
   /// the shelf's reads in the app's language (re-asked when it turns).
+  /// `_topicsAsked` marks the request out the way `_readsLang` does —
+  /// a streaming reply notices many times before the answer lands —
+  /// and a failure leaves room for one retry at the next notice.
   List<KnowledgeTopic>? _topics;
+  bool _topicsAsked = false;
+  int _topicsTries = 0;
   List<LibraryRead>? _reads;
   String? _readsLang;
 
@@ -136,15 +144,25 @@ class _MiraScreenState extends State<MiraScreen> {
 
   /// Asks the core for what the visible source lines could open, once
   /// each. A reply can arrive after the screen opens, so the check runs
-  /// on every build but each list is fetched at most once (reads: once
-  /// per language).
+  /// on every build and notice but each list is fetched at most twice
+  /// (once, and once more if it failed; reads: once per language).
   void _sourceLookups() {
     final core = widget.vault.core;
     final sources = mira.messages.expand((m) => m.sources);
-    if (_topics == null && sources.any((s) => s.kind == 'topic')) {
-      core.knowledgeTopics().catchError((_) => <KnowledgeTopic>[]).then((topics) {
-        if (mounted) setState(() => _topics = topics);
-      });
+    if (_topics == null &&
+        !_topicsAsked &&
+        _topicsTries < 2 &&
+        sources.any((s) => s.kind == 'topic')) {
+      _topicsAsked = true;
+      _topicsTries++;
+      core
+          .knowledgeTopics()
+          .then((topics) {
+            if (mounted) setState(() => _topics = topics);
+          })
+          .catchError((_) {
+            _topicsAsked = false;
+          });
     }
     if ((_reads == null || _readsLang != _lang) && sources.any((s) => s.kind == 'member')) {
       final lang = _lang;
@@ -472,10 +490,14 @@ class _MiraScreenState extends State<MiraScreen> {
       ),
       children: children.reversed
           .map(
-            (w) => Padding(
-              padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-              child: w,
-            ),
+            // A sources row carries the same gap inside its own box —
+            // padding here would clip the band its titles' room lives in.
+            (w) => w is _Sources
+                ? w
+                : Padding(
+                    padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                    child: w,
+                  ),
           )
           .toList(),
     );
@@ -623,46 +645,190 @@ class _Sources extends StatelessWidget {
     }
 
     Widget title(MiraSource s) => _target(s, fr: fr) != null
-        ? Semantics(
-            link: true,
-            label: s.title,
-            child: InkWell(
-              onTap: () {
-                Feel.selection();
-                open(s);
-              },
-              // A title is a few words of quiet text — too small to tap
-              // alone — so its link carries a full-size target, text
-              // centred, looking the same.
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 48, minWidth: 48),
-                child: Align(
-                  widthFactor: 1,
-                  heightFactor: 1,
-                  child: Text(s.title, style: linkStyle),
+        // The title's own render stays the row's direct child — the
+        // band's hits are dispatched to it, past the widgets inside.
+        ? FatTitle(
+            onTap: () {
+              Feel.selection();
+              open(s);
+            },
+            child: FocusableActionDetector(
+              mouseCursor: SystemMouseCursors.click,
+              actions: {
+                ActivateIntent: CallbackAction<ActivateIntent>(
+                  onInvoke: (_) {
+                    open(s);
+                    return null;
+                  },
                 ),
+              },
+              child: Semantics(
+                link: true,
+                label: s.title,
+                onTap: () {
+                  Feel.selection();
+                  open(s);
+                },
+                child: ExcludeSemantics(child: Text(s.title, style: linkStyle)),
               ),
             ),
           )
         : ExcludeSemantics(child: Text(s.title, style: style));
 
-    return Semantics(
-      container: true,
+    return SourcesRow(
       label: '${context.t(WellnessMira.sources)} ${sources.map((s) => s.title).join(', ')}',
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
+      children: [
+        Icon(LucideIcons.bookOpen, size: 11, color: t.text3),
+        ExcludeSemantics(child: Text(context.t(WellnessMira.sources), style: style)),
+        for (final (i, s) in sources.indexed) ...[
+          if (i > 0) ExcludeSemantics(child: Text('·', style: style)),
+          title(s),
+        ],
+      ],
+    );
+  }
+}
+
+/// One linked title's tap room: the words keep their own box, so the
+/// line's spacing is untouched, and the tap counts anywhere in a 48 dp
+/// square that reaches down from the words' top edge, centred on their
+/// width. Padding can't lend the room — a box is only ever hit where it
+/// was laid out — so the render claims it here.
+class FatTitle extends SingleChildRenderObjectWidget {
+  const FatTitle({super.key, required this.onTap, required super.child});
+  final VoidCallback onTap;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) => RenderFatTitle(onTap);
+
+  @override
+  void updateRenderObject(BuildContext context, RenderFatTitle renderObject) =>
+      renderObject.onTap = onTap;
+}
+
+class RenderFatTitle extends RenderProxyBox {
+  RenderFatTitle(this._onTap) : _tap = TapGestureRecognizer() {
+    _tap.onTap = _fire;
+  }
+
+  /// The side of a finger's square.
+  static const target = 48.0;
+
+  VoidCallback _onTap;
+  set onTap(VoidCallback v) => _onTap = v;
+  void _fire() => _onTap();
+  final TapGestureRecognizer _tap;
+
+  /// The words' own box grown to the square — from their top edge down,
+  /// so the room spends the spacing under the line, never the row
+  /// above's.
+  Rect get hitRect => Rect.fromLTWH(
+    size.center(Offset.zero).dx - math.max(size.width, target) / 2,
+    0,
+    math.max(size.width, target),
+    math.max(size.height, target),
+  );
+
+  /// Claims what its square covers — the position can sit outside the
+  /// words' box. The child is asked too: the words keep their hover.
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!hitRect.contains(position)) return false;
+    result.add(BoxHitTestEntry(this, position));
+    hitTestChildren(result, position: position);
+    return true;
+  }
+
+  @override
+  void handleEvent(PointerEvent event, BoxHitTestEntry entry) {
+    if (event is PointerDownEvent) _tap.addPointer(event);
+  }
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+}
+
+/// The line itself: a Wrap that answers for the whole band its titles'
+/// rooms reach — under the line's own box, where a widget's bounds alone
+/// could not send a tap. In the band it asks only the titles' rooms;
+/// dots and the label stay inert, and whatever sits under the band still
+/// gets its taps. The room reaches down, into the spacing before the
+/// next block, so the row above keeps every one of its own.
+class SourcesRow extends MultiChildRenderObjectWidget {
+  const SourcesRow({super.key, required this.label, required super.children});
+  final String label;
+
+  @override
+  RenderObject createRenderObject(BuildContext context) =>
+      RenderSourcesRow(label: label, textDirection: Directionality.of(context));
+
+  @override
+  void updateRenderObject(BuildContext context, RenderSourcesRow renderObject) {
+    if (renderObject.label != label) {
+      renderObject.label = label;
+      renderObject.markNeedsSemanticsUpdate();
+    }
+    renderObject.textDirection = Directionality.of(context);
+  }
+}
+
+class RenderSourcesRow extends RenderWrap {
+  RenderSourcesRow({required this.label, super.textDirection})
+    : super(
         spacing: WellnessSpace.xs,
         runSpacing: 2,
-        children: [
-          Icon(LucideIcons.bookOpen, size: 11, color: t.text3),
-          ExcludeSemantics(child: Text(context.t(WellnessMira.sources), style: style)),
-          for (final (i, s) in sources.indexed) ...[
-            if (i > 0) ExcludeSemantics(child: Text('·', style: style)),
-            title(s),
-          ],
-        ],
-      ),
-    );
+        crossAxisAlignment: WrapCrossAlignment.center,
+      );
+
+  /// The group's own words for screen readers — set on the render: an
+  /// ancestor widget's box would clip the band's taps before they
+  /// arrived.
+  String label;
+
+  /// The gap to the next block is part of this box, so a title's room
+  /// under the line overlaps it instead of pushing the neighbours apart.
+  @override
+  void performLayout() {
+    super.performLayout();
+    size = constraints.constrain(Size(size.width, size.height + WellnessSpace.sm));
+  }
+
+  /// The band the row answers for: every title's square sits inside it —
+  /// the line's own box, a little to either side, and far enough below
+  /// that a last-line title's 48 dp still fits.
+  Rect get _band => Rect.fromLTRB(-24, 0, size.width + 24, size.height + 24);
+
+  @override
+  bool hitTest(BoxHitTestResult result, {required Offset position}) {
+    if (!_band.contains(position)) return false;
+    for (RenderBox? child = lastChild; child != null;) {
+      final pd = child.parentData! as WrapParentData;
+      final c = child;
+      if (c is RenderFatTitle) {
+        final hit = result.addWithPaintOffset(
+          offset: pd.offset,
+          position: position,
+          hitTest: (result, transformed) => c.hitTest(result, position: transformed),
+        );
+        if (hit) return true;
+      }
+      child = pd.previousSibling;
+    }
+    return false;
+  }
+
+  /// The group — "Sources: A, B" — set on the render: an ancestor
+  /// widget's box would clip the band's taps before they arrived.
+  @override
+  void describeSemanticsConfiguration(SemanticsConfiguration config) {
+    super.describeSemanticsConfiguration(config);
+    config
+      ..isSemanticBoundary = true
+      ..label = label;
+    if (textDirection != null) config.textDirection = textDirection;
   }
 }
 
