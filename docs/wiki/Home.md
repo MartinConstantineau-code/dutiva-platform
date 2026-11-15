@@ -22,6 +22,9 @@ code in this repository. Read it alongside:
 - [ADR-0005](../adr/0005-local-first.md) (proposed): local-first.
   Offline is whole, safety never needs the network, Mira thinks on the
   device first, and the server is pay-per-use in Canada. Not built.
+- [ADR-0006](../adr/0006-who-pays.md) (proposed): who pays. Free on
+  the device with a small daily server allowance, a paid subscription
+  for heavy server use, and safety never paid for. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
