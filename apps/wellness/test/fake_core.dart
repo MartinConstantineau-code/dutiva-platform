@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 // An in-memory stand-in for the Rust core, with the memory rules the
@@ -124,6 +125,75 @@ class FakeCore implements CorePort {
 
   @override
   String lipsyncLineKey(String text) => lineKey(text);
+
+  // Crisis detection (ADR-0005): the core's own rule, read from its data
+  // — the patterns are ECMA regexes, which Dart's RegExp reads alike.
+  // NFKC has no Dart spelling; the cases the screens send don't need it.
+  Map<String, Object?>? _crisisData;
+  Map<String, Object?> get _crisis => _crisisData ??= jsonDecode(
+    File('../../core/dutiva-core/src/data/crisis.json').readAsStringSync(),
+  ) as Map<String, Object?>;
+
+  List<RegExp> _crisisPats(String kind) => [
+    for (final p in _crisis[kind]! as List) RegExp(p as String, caseSensitive: false),
+  ];
+
+  static const _leet = {
+    '0': 'o',
+    '1': 'i',
+    '3': 'e',
+    '4': 'a',
+    '5': 's',
+    '7': 't',
+    '@': 'a',
+    r'$': 's',
+  };
+
+  String _crisisNormalize(String text) {
+    var t = text
+        .replaceAll(RegExp('[\u200b-\u200d\u2060\ufeff\u00ad]'), '')
+        .replaceAll(RegExp('[‘’ʼ′]'), "'");
+    t = t.replaceAllMapped(RegExp(r'\S+'), (m) {
+      final tok = m[0]!;
+      if (!RegExp('[a-zà-ÿ]', caseSensitive: false).hasMatch(tok) ||
+          !RegExp('[013457@\$]').hasMatch(tok)) {
+        return tok;
+      }
+      return tok.replaceAllMapped(RegExp('[013457@\$]'), (c) => _leet[c[0]] ?? c[0]!);
+    });
+    return t.replaceAllMapped(
+      RegExp(r'\b(?:[a-zà-ÿ] ){3,}[a-zà-ÿ]\b', caseSensitive: false),
+      (m) => m[0]!.replaceAll(' ', ''),
+    );
+  }
+
+  @override
+  CrisisSignal crisisSignal(String text) {
+    final norm = _crisisNormalize(text);
+    bool hit(String kind) => _crisisPats(kind).any((re) => re.hasMatch(text) || re.hasMatch(norm));
+    return CrisisSignal(selfHarm: hit('self'), others: hit('others'));
+  }
+
+  @override
+  int crisisWindow() => _crisis['window']! as int;
+
+  @override
+  bool threadCrisis(List<String> recent) => recent.reversed
+      .take(crisisWindow())
+      .any((t) => crisisSignal(t).selfHarm || crisisSignal(t).others);
+
+  @override
+  ThinkSource thinkSource({
+    required CrisisSignal signal,
+    required bool deviceOk,
+    required bool online,
+  }) => (signal.selfHarm || signal.others)
+      ? ThinkSource.crisis
+      : deviceOk
+      ? ThinkSource.device
+      : online
+      ? ThinkSource.server
+      : ThinkSource.offline;
 
   /// What June was asked to say on the server, and the recorded lines
   /// turned into parts (their tracks' text), in order.

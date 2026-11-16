@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -108,6 +108,31 @@ String lipsyncLineKey({required String text}) =>
 /// `9-8-8` said in words); the caption keeps the written form.
 String lipsyncSpokenForm({required String caption, required String lang}) =>
     RustLib.instance.api.crateApiCoreLipsyncSpokenForm(caption: caption, lang: lang);
+
+/// The member's words before they go: a crisis signal never waits on the
+/// network and never reaches a model, so the app asks before sending.
+CrisisSignal crisisSignal({required String text}) =>
+    RustLib.instance.api.crateApiCoreCrisisSignal(text: text);
+
+/// The thread window for a crisis mark (`CRISIS_MARK_WINDOW`): the
+/// core's data, so a client slices the same span.
+int crisisWindow() => RustLib.instance.api.crateApiCoreCrisisWindow();
+
+/// A crisis anywhere in the thread's last messages (the window is the
+/// core's data) marks the turn: the fixed route line and card show even
+/// when the send never leaves the device.
+bool threadCrisis({required List<String> recent}) =>
+    RustLib.instance.api.crateApiCoreThreadCrisis(recent: recent);
+
+ThinkSource thinkSource({
+  required CrisisSignal signal,
+  required bool deviceOk,
+  required bool online,
+}) => RustLib.instance.api.crateApiCoreThinkSource(
+  signal: signal,
+  deviceOk: deviceOk,
+  online: online,
+);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -1307,6 +1332,29 @@ class CommunityThread {
           runtimeType == other.runtimeType &&
           first == other.first &&
           replies == other.replies;
+}
+
+/// What a text carries (feature `safety`, ADR-0005): the core's port of
+/// the server's crisis rule — self-harm and harm-to-others.
+class CrisisSignal {
+  /// Self-harm / suicide signal (direct or passive).
+  final bool selfHarm;
+
+  /// Harm-to-others signal.
+  final bool others;
+
+  const CrisisSignal({required this.selfHarm, required this.others});
+
+  @override
+  int get hashCode => selfHarm.hashCode ^ others.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CrisisSignal &&
+          runtimeType == other.runtimeType &&
+          selfHarm == other.selfHarm &&
+          others == other.others;
 }
 
 /// One past day, for "Your days".
@@ -3723,6 +3771,23 @@ class SyncResult {
           rejected == other.rejected &&
           accounts == other.accounts &&
           events == other.events;
+}
+
+/// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports
+/// what the device can do — today `device_ok` is always false, no model
+/// ships — and the core answers; a crisis turn is never a model's.
+enum ThinkSource {
+  /// The fixed route line and card.
+  crisis,
+
+  /// A later device model, only ever on a non-crisis turn.
+  device,
+
+  /// The server's Mira, as today.
+  server,
+
+  /// Nothing reachable and nothing to say: the app's own words.
+  offline,
 }
 
 /// What the product's speech service can do.

@@ -146,8 +146,8 @@ The library path is the Linux one; on macOS it is `libdutiva_uniffi.dylib`.
 | Binding | Check | Where |
 |---|---|---|
 | Dart | 35 app tests over a fake `CorePort`; the app on Android and Linux over the real core | `apps/invest/test`, [Invest app](Invest-App.md); 16 more in `apps/wellness/test`, [Wellness app](Wellness-App.md) |
-| Kotlin | 16 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide, Mira's lips, the speaking plan, exact speech and the exact lip line, and the refusals of Mira, practices and the community included) | `apps/invest-wear/core-check` |
-| Swift | 16 Swift Testing tests on Linux against the real core (the speaking plan, exact speech and an exact lip line of one and two sentences included; written against the generated API, not yet run on a machine with Swift) | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
+| Kotlin | 17 JUnit 5 tests on the JVM against the real core, the preview book and the Wellness preview vault (its check-in, field guide, Mira's lips, the crisis rule, the speaking plan, exact speech and the exact lip line, and the refusals of Mira, practices and the community included) | `apps/invest-wear/core-check` |
+| Swift | 17 Swift Testing tests on Linux against the real core (the crisis rule, the speaking plan, exact speech and an exact lip line of one and two sentences included; written against the generated API, not yet run on a machine with Swift) | `bindings/uniffi/swift-check` (which also runs the 6 design token tests, [Design system](Design-System.md)) |
 
 The Kotlin and Swift checks cover the same ground: every local rule on
 the preview book, typed errors, French amounts and exact decimals, an
@@ -163,6 +163,16 @@ to stop). `MiraEvent` is one record with a plain `kind` enum, so no
 language needs a sealed-class generator; its `safety` flag is the
 server's mark of a safety reply, which the client passes to the call's
 `reply_delta`.
+
+**The crisis rule** crosses both bindings as free functions and plain
+data (feature `safety`, ADR-0005): `crisis_signal(text)` →
+`CrisisSignal` (`self_harm`, `others`), `crisis_window()` (the thread
+window, held in the data — 4 today), `thread_crisis(recent)` and
+`think_source(signal, device_ok, online)` → `ThinkSource` (`crisis`,
+`device`, `server`, `offline`), the seam a later device model enters
+through. Neither adapter holds a pattern; the rule is the core's
+alone, and `tool/gen_crisis.dart --check` keeps the server's export in
+step.
 
 **Mira's lips** cross both bindings as `LipsyncLine`, an object whose
 calls are all synchronous (`#[frb(sync)]` in the bridge), so a frame

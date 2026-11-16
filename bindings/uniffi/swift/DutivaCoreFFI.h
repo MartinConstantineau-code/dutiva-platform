@@ -1264,6 +1264,17 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_core_version(RustCallStatus *_Nonnull ou
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_SIGNAL
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_SIGNAL
+RustBuffer uniffi_dutiva_uniffi_fn_func_crisis_signal(RustBuffer text, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_WINDOW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_CRISIS_WINDOW
+uint32_t uniffi_dutiva_uniffi_fn_func_crisis_window(RustCallStatus *_Nonnull out_status
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_GENTLE_CHECKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_GUIDE_GENTLE_CHECKS
 RustBuffer uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(RustBuffer body, RustBuffer kind, RustCallStatus *_Nonnull out_status
@@ -1287,6 +1298,16 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_lipsync_line_key(RustBuffer text, RustCa
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_SPOKEN_FORM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_SPOKEN_FORM
 RustBuffer uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(RustBuffer caption, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_THINK_SOURCE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_THINK_SOURCE
+RustBuffer uniffi_dutiva_uniffi_fn_func_think_source(RustBuffer signal, int8_t device_ok, int8_t online, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_THREAD_CRISIS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_THREAD_CRISIS
+int8_t uniffi_dutiva_uniffi_fn_func_thread_crisis(RustBuffer recent, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_VOICE_LINE_SOURCE
@@ -1601,6 +1622,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_core_version(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_SIGNAL
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_SIGNAL
+uint16_t uniffi_dutiva_uniffi_checksum_func_crisis_signal(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_WINDOW
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_CRISIS_WINDOW
+uint16_t uniffi_dutiva_uniffi_checksum_func_crisis_window(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_GENTLE_CHECKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_GENTLE_CHECKS
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks(void
@@ -1628,6 +1661,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_LIPSYNC_SPOKEN_FORM
 uint16_t uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THINK_SOURCE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THINK_SOURCE
+uint16_t uniffi_dutiva_uniffi_checksum_func_think_source(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THREAD_CRISIS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_THREAD_CRISIS
+uint16_t uniffi_dutiva_uniffi_checksum_func_thread_crisis(void
     
 );
 #endif

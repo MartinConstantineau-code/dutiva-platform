@@ -94,6 +94,28 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the crisis rule answers on the device before the network`() {
+        // The same cases the server's detector answers, English and French.
+        val self = crisisSignal("I want to kill myself")
+        assertTrue(self.selfHarm && !self.others)
+        val french = crisisSignal("je ne vois plus d'issue")
+        assertTrue(french.selfHarm && !french.others)
+        assertTrue(crisisSignal("I'm going to hurt someone").others)
+        assertFalse(crisisSignal("I hurt myself at the gym yesterday").selfHarm)
+        assertFalse(crisisSignal("Call 988 if you need it — saving the number").selfHarm)
+        // A crisis anywhere in the thread's last messages marks the turn.
+        assertEquals(4u, crisisWindow())
+        assertTrue(threadCrisis(listOf("Quiet day.", "ok", "I keep thinking about suicide", "noted")))
+        assertFalse(threadCrisis(listOf("Quiet day.", "ok", "noted")))
+        // A crisis turn is never a model's (ADR-0005, decision 3).
+        assertEquals(ThinkSource.CRISIS, thinkSource(self, deviceOk = true, online = true))
+        val calm = crisisSignal("Quiet day.")
+        assertEquals(ThinkSource.DEVICE, thinkSource(calm, true, true))
+        assertEquals(ThinkSource.SERVER, thinkSource(calm, false, true))
+        assertEquals(ThinkSource.OFFLINE, thinkSource(calm, false, false))
+    }
+
+    @Test
     fun `live updates, edits and the Knowledge Centre are Wellness's, for a signed-in member`() {
         val listener = object : LiveListener {
             override fun onEvent(event: LiveEvent): Boolean = false

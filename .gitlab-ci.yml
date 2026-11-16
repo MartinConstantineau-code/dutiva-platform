@@ -15,6 +15,21 @@ voice-builds:
   script:
   - dart tool/check_voice_builds.dart
 
+# The core's exported data: what the products' servers are checked
+# against. A stale export means the server and the core disagree, so the
+# --check gates run here. gen_crisis asks the Rust rule itself for the
+# case answers, so the job needs cargo as well as Dart; both are pure
+# dart:io apart from that one `cargo run`.
+core-exports:
+  stage: test
+  image: rust:latest
+  script:
+  - apt-get update -qq && apt-get install -y -qq unzip > /dev/null
+  - curl -fsSL https://storage.googleapis.com/dart-archive/channels/stable/release/latest/sdk/dartsdk-linux-x64-release.zip -o /tmp/dart.zip
+  - unzip -q /tmp/dart.zip -d /opt && ln -sf /opt/dart-sdk/bin/dart /usr/local/bin/dart
+  - dart tool/gen_pronunciation.dart --check
+  - dart tool/gen_crisis.dart --check
+
 # cargokit/build_tool on a standalone Dart — deliberately not Flutter's
 # bundled SDK, which ships only the AOT frontend-server snapshot and
 # cannot run `dart test`. envFor reads the NDK's version from

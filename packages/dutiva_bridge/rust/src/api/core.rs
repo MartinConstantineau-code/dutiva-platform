@@ -3504,6 +3504,80 @@ pub fn lipsync_spoken_form(caption: String, lang: String) -> String {
     dutiva_core::lipsync::spoken(&caption, &lang)
 }
 
+/// What a text carries (feature `safety`, ADR-0005): the core's port of
+/// the server's crisis rule — self-harm and harm-to-others.
+#[derive(Debug, Clone)]
+pub struct CrisisSignal {
+    /// Self-harm / suicide signal (direct or passive).
+    pub self_harm: bool,
+    /// Harm-to-others signal.
+    pub others: bool,
+}
+
+/// The member's words before they go: a crisis signal never waits on the
+/// network and never reaches a model, so the app asks before sending.
+#[frb(sync)]
+#[must_use]
+pub fn crisis_signal(text: String) -> CrisisSignal {
+    let s = dutiva_core::crisis_signal(&text);
+    CrisisSignal {
+        self_harm: s.self_harm,
+        others: s.others,
+    }
+}
+
+/// The thread window for a crisis mark (`CRISIS_MARK_WINDOW`): the
+/// core's data, so a client slices the same span.
+#[frb(sync)]
+#[must_use]
+pub fn crisis_window() -> u32 {
+    dutiva_core::crisis_window() as u32
+}
+
+/// A crisis anywhere in the thread's last messages (the window is the
+/// core's data) marks the turn: the fixed route line and card show even
+/// when the send never leaves the device.
+#[frb(sync)]
+#[must_use]
+pub fn thread_crisis(recent: Vec<String>) -> bool {
+    let texts: Vec<&str> = recent.iter().map(String::as_str).collect();
+    dutiva_core::thread_crisis(&texts)
+}
+
+/// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports
+/// what the device can do — today `device_ok` is always false, no model
+/// ships — and the core answers; a crisis turn is never a model's.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ThinkSource {
+    /// The fixed route line and card.
+    Crisis,
+    /// A later device model, only ever on a non-crisis turn.
+    Device,
+    /// The server's Mira, as today.
+    Server,
+    /// Nothing reachable and nothing to say: the app's own words.
+    Offline,
+}
+
+#[frb(sync)]
+#[must_use]
+pub fn think_source(signal: CrisisSignal, device_ok: bool, online: bool) -> ThinkSource {
+    use dutiva_core::ThinkSource as S;
+    match dutiva_core::think_source(
+        dutiva_core::CrisisSignal {
+            self_harm: signal.self_harm,
+            others: signal.others,
+        },
+        device_ok,
+        online,
+    ) {
+        S::Crisis => ThinkSource::Crisis,
+        S::Device => ThinkSource::Device,
+        S::Server => ThinkSource::Server,
+        S::Offline => ThinkSource::Offline,
+    }
+}
+
 #[cfg(all(test, feature = "local-voice"))]
 mod fits_lock_tests {
     use super::{LocalVoice, LocalVoiceAssets};

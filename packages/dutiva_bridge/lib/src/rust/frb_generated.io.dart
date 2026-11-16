@@ -156,6 +156,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace dco_decode_box_autoadd_community_space(dynamic raw);
 
   @protected
+  CrisisSignal dco_decode_box_autoadd_crisis_signal(dynamic raw);
+
+  @protected
   Letter dco_decode_box_autoadd_letter(dynamic raw);
 
   @protected
@@ -217,6 +220,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommunityThread dco_decode_community_thread(dynamic raw);
+
+  @protected
+  CrisisSignal dco_decode_crisis_signal(dynamic raw);
 
   @protected
   DayCard dco_decode_day_card(dynamic raw);
@@ -576,6 +582,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SyncResult dco_decode_sync_result(dynamic raw);
 
   @protected
+  ThinkSource dco_decode_think_source(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -710,6 +719,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CommunitySpace sse_decode_box_autoadd_community_space(SseDeserializer deserializer);
 
   @protected
+  CrisisSignal sse_decode_box_autoadd_crisis_signal(SseDeserializer deserializer);
+
+  @protected
   Letter sse_decode_box_autoadd_letter(SseDeserializer deserializer);
 
   @protected
@@ -771,6 +783,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CommunityThread sse_decode_community_thread(SseDeserializer deserializer);
+
+  @protected
+  CrisisSignal sse_decode_crisis_signal(SseDeserializer deserializer);
 
   @protected
   DayCard sse_decode_day_card(SseDeserializer deserializer);
@@ -1130,6 +1145,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
 
   @protected
+  ThinkSource sse_decode_think_source(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1281,6 +1299,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_community_space(CommunitySpace self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_crisis_signal(CrisisSignal self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_letter(Letter self, SseSerializer serializer);
 
   @protected
@@ -1342,6 +1363,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_community_thread(CommunityThread self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_crisis_signal(CrisisSignal self, SseSerializer serializer);
 
   @protected
   void sse_encode_day_card(DayCard self, SseSerializer serializer);
@@ -1702,6 +1726,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_think_source(ThinkSource self, SseSerializer serializer);
 
   @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
