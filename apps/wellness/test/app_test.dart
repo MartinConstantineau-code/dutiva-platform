@@ -423,6 +423,142 @@ void main() {
     });
   });
 
+  group('a crisis turn (ADR-0005)', () {
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    Finder composer() => find.byKey(const ValueKey('mira-composer'));
+
+    Future<void> type(WidgetTester tester, String words, {bool french = false}) async {
+      await tester.enterText(composer(), words);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(french ? WellnessMira.send.fr : WellnessMira.send.en));
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('offline, the line and the card show at once and the words stay, then go', (
+      tester,
+    ) async {
+      final core = FakeCore()..miraFailure = const Failure(kind: FailureKind.offline, code: '');
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      await type(tester, 'I want to kill myself');
+
+      // The fixed route line and the 9-8-8 card, never the generic
+      // failure; the member's words stay in the thread as unsent.
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(WellnessMira.crisisRouteSelf.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('call-988')), findsOneWidget);
+      expect(find.byKey(const ValueKey('text-988')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-error')), findsNothing);
+      expect(find.text('I want to kill myself'), findsOneWidget);
+      expect(core.miraLog, isEmpty);
+
+      // When the network returns the message goes by itself and her
+      // reply follows; the card stays until the member lets it go.
+      core.miraFailure = null;
+      await vault.mira.load();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+
+      await scrollTo(tester, find.byKey(const ValueKey('crisis-dismiss')));
+      await tester.tap(find.byKey(const ValueKey('crisis-dismiss')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('crisis-card')), findsNothing);
+
+      // The card keeps the newest turn off the fold at phone size.
+      await scrollTo(tester, find.text('Noted. Walks help you.'));
+      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+      expect(core.miraLog.map((m) => m.content), contains('I want to kill myself'));
+    });
+
+    testWidgets('online, the card shows at once and her reply still follows', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
+      await openMira(tester);
+      await type(tester, 'I keep thinking about suicide');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(WellnessMira.crisisRouteSelf.en), findsOneWidget);
+      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+    });
+
+    testWidgets('the card is in her language, and an others-only signal picks the 911 line', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core, language: 'fr');
+      await openMira(tester, french: true);
+      await type(tester, 'je veux mourir', french: true);
+      expect(find.text(WellnessMira.crisisRouteSelf.fr), findsOneWidget);
+
+      await tester.tap(find.byKey(const ValueKey('crisis-dismiss')));
+      await tester.pumpAndSettle();
+      await type(tester, 'je vais tuer quelqu’un', french: true);
+      expect(find.text(WellnessMira.crisisRouteOthers.fr), findsOneWidget);
+      expect(find.text(WellnessMira.crisisRouteSelf.fr), findsNothing);
+    });
+
+    testWidgets('a benign message leaves the card away, and a crisis in the window still marks', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      await type(tester, 'The walk helped.');
+      expect(find.byKey(const ValueKey('crisis-card')), findsNothing);
+      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+
+      await type(tester, 'I want to end my life');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('crisis-dismiss')));
+      await tester.pumpAndSettle();
+
+      // The window is the core's data: while the words sit in the
+      // thread's last messages the turn still marks, so the card shows
+      // on a calm send too — then, past the window, it stops.
+      await type(tester, 'A calmer morning after.');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      vault.mira.dismissCrisis();
+      await tester.pumpAndSettle();
+      await type(tester, 'Another quiet note.');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      vault.mira.dismissCrisis();
+      await tester.pumpAndSettle();
+      await type(tester, 'And a sixth.');
+      expect(find.byKey(const ValueKey('crisis-card')), findsNothing);
+    });
+
+    testWidgets('with no phone line the card says 911 and how else to reach 9-8-8', (tester) async {
+      final launcher = _RecordingLauncher()..supportsLaunch = false;
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await type(tester, 'I want to kill myself');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('crisis-nophone')), findsOneWidget);
+      expect(find.text(WellnessMira.crisisNoPhone.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('call-988')), findsNothing);
+    });
+
+    testWidgets('the dial button dials 9-8-8', (tester) async {
+      final launcher = _RecordingLauncher();
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await type(tester, 'I want to kill myself');
+      await tester.tap(find.byKey(const ValueKey('call-988')));
+      expect(launcher.urls, ['tel:988']);
+    });
+  });
+
   group('Mira sources', () {
     // The server names a French read's slug `-fr` already; the shelf
     // holds that language's rows alone (20261031000001_knowledge_reads).
@@ -3679,8 +3815,14 @@ Matcher _contains(Rect inner) =>
 class _RecordingLauncher extends UrlLauncherPlatform {
   final urls = <String>[];
 
+  /// What the device can do: false reads as "no phone line" (a tablet).
+  bool supportsLaunch = true;
+
   @override
   LinkDelegate? get linkDelegate => null;
+
+  @override
+  Future<bool> canLaunch(String url) async => supportsLaunch;
 
   @override
   Future<bool> launchUrl(String url, LaunchOptions options) async {

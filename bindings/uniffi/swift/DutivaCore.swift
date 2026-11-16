@@ -6663,6 +6663,76 @@ public func FfiConverterTypeCommunityThread_lower(_ value: CommunityThread) -> R
 
 
 /**
+ * What a text carries (feature `safety`, ADR-0005): the core's port of
+ * the server's crisis rule — self-harm and harm-to-others.
+ */
+public struct CrisisSignal: Equatable, Hashable {
+    /**
+     * Self-harm / suicide signal (direct or passive).
+     */
+    public var selfHarm: Bool
+    /**
+     * Harm-to-others signal.
+     */
+    public var others: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Self-harm / suicide signal (direct or passive).
+         */selfHarm: Bool, 
+        /**
+         * Harm-to-others signal.
+         */others: Bool) {
+        self.selfHarm = selfHarm
+        self.others = others
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension CrisisSignal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeCrisisSignal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> CrisisSignal {
+        return
+            try CrisisSignal(
+                selfHarm: FfiConverterBool.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: CrisisSignal, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.selfHarm, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCrisisSignal_lift(_ buf: RustBuffer) throws -> CrisisSignal {
+    return try FfiConverterTypeCrisisSignal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeCrisisSignal_lower(_ value: CrisisSignal) -> RustBuffer {
+    return FfiConverterTypeCrisisSignal.lower(value)
+}
+
+
+/**
  * One past day, for "Your days".
  */
 public struct DayCard: Equatable, Hashable {
@@ -12004,6 +12074,103 @@ public func FfiConverterTypeSpeakSource_lower(_ value: SpeakSource) -> RustBuffe
 }
 
 
+
+/**
+ * Where a turn of Mira's goes (ADR-0005, decision 3): the app reports
+ * what the device can do — today `device_ok` is always false, no model
+ * ships — and the core answers; a crisis turn is never a model's.
+ */
+
+public enum ThinkSource: Equatable, Hashable {
+    
+    /**
+     * The fixed route line and card.
+     */
+    case crisis
+    /**
+     * A later device model, only ever on a non-crisis turn.
+     */
+    case device
+    /**
+     * The server's Mira, as today.
+     */
+    case server
+    /**
+     * Nothing reachable and nothing to say: the app's own words.
+     */
+    case offline
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension ThinkSource: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeThinkSource: FfiConverterRustBuffer {
+    typealias SwiftType = ThinkSource
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ThinkSource {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .crisis
+        
+        case 2: return .device
+        
+        case 3: return .server
+        
+        case 4: return .offline
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: ThinkSource, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .crisis:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .device:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .server:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .offline:
+            writeInt(&buf, Int32(4))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeThinkSource_lift(_ buf: RustBuffer) throws -> ThinkSource {
+    return try FfiConverterTypeThinkSource.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeThinkSource_lower(_ value: ThinkSource) -> RustBuffer {
+    return FfiConverterTypeThinkSource.lower(value)
+}
+
+
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
@@ -13391,6 +13558,29 @@ public func coreVersion() -> String  {
 })
 }
 /**
+ * The member's words before they go: a crisis signal never waits on the
+ * network and never reaches a model, so the app asks before sending.
+ */
+public func crisisSignal(text: String) -> CrisisSignal  {
+    return try!  FfiConverterTypeCrisisSignal_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_crisis_signal(
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+/**
+ * The thread window for a crisis mark (`CRISIS_MARK_WINDOW`): the
+ * core's data, so a client slices the same span.
+ */
+public func crisisWindow() -> UInt32  {
+    return try!  FfiConverterUInt32.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_crisis_window(uniffiCallStatus
+    )
+})
+}
+/**
  * The gentle checks for a guide line of `kind` being written.
  */
 public func guideGentleChecks(body: String, kind: String) -> GentleChecks  {
@@ -13451,6 +13641,29 @@ public func lipsyncSpokenForm(caption: String, lang: String) -> String  {
     uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(
         FfiConverterString.lower(caption),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+public func thinkSource(signal: CrisisSignal, deviceOk: Bool, online: Bool) -> ThinkSource  {
+    return try!  FfiConverterTypeThinkSource_lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_think_source(
+        FfiConverterTypeCrisisSignal_lower(signal),
+        FfiConverterBool.lower(deviceOk),
+        FfiConverterBool.lower(online),uniffiCallStatus
+    )
+})
+}
+/**
+ * A crisis anywhere in the thread's last messages (the window is the
+ * core's data) marks the turn: the fixed route line and card show even
+ * when the send never leaves the device.
+ */
+public func threadCrisis(recent: [String]) -> Bool  {
+    return try!  FfiConverterBool.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_thread_crisis(
+        FfiConverterSequenceString.lower(recent),uniffiCallStatus
     )
 })
 }
@@ -13579,6 +13792,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_core_version() != 15204) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_crisis_signal() != 1948) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_crisis_window() != 3147) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks() != 25727) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -13592,6 +13811,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() != 2327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_think_source() != 3643) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_thread_crisis() != 55348) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voice_line_source() != 58859) {

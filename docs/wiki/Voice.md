@@ -345,6 +345,13 @@ answers), on the `delta` that appends the crisis route, and on a
 version is deployed is not recorded here. A `replace` in a call is not
 spoken again today (the call speaks the deltas); that is unchanged.
 
+The same `detectCrisis` also runs in the core now (`safety.rs`,
+ADR-0005, decision 3), a pure rule over `src/data/crisis.json` whose
+recall set is checked against the server's answers. The app asks it
+before the network, so a crisis turn never waits; online, the server's
+mark above still wins. `tool/gen_crisis.dart` exports the data for the
+server to load in its own round.
+
 ## Exact lines in the app
 
 A `recorded` line's parts come from the pack (`recordedSpeech`: its

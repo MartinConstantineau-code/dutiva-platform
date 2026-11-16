@@ -60,6 +60,8 @@ mod preview;
 pub mod pronounce;
 #[cfg(feature = "sync")]
 pub mod remote;
+#[cfg(feature = "safety")]
+pub mod safety;
 #[cfg(feature = "voice")]
 pub mod speech;
 #[cfg(feature = "sync")]
@@ -81,6 +83,10 @@ pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
+#[cfg(feature = "safety")]
+pub use safety::{
+    CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,
+};
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

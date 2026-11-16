@@ -101,9 +101,16 @@ class _MiraScreenState extends State<MiraScreen> {
 
   late final AppLifecycleListener _lifecycle;
 
+  /// Whether this device can place the call (a tablet or laptop often
+  /// cannot): the crisis card then says how to reach 9-8-8 another way.
+  bool _canDial = true;
+
   @override
   void initState() {
     super.initState();
+    canLaunchUrl(Uri(scheme: 'tel', path: '988')).then((v) {
+      if (mounted && _canDial != v) setState(() => _canDial = v);
+    }).ignore();
     // The floor goes with the app: backgrounding stops her voice and
     // closes the mic (nothing plays or listens hidden); returning picks
     // the call back up where its machine left it.
@@ -477,6 +484,23 @@ class _MiraScreenState extends State<MiraScreen> {
             ],
           ),
         ),
+      if (mira.unsentText case final unsent?) ...[
+        _Bubble(mine: true, text: unsent),
+        Align(
+          alignment: AlignmentDirectional.centerEnd,
+          child: Text(
+            context.t(WellnessMira.unsentNote),
+            key: const ValueKey('mira-unsent'),
+            style: TextStyle(
+              color: t.text3,
+              fontSize: WellnessTypeScale.label,
+              fontStyle: FontStyle.italic,
+            ),
+          ),
+        ),
+      ],
+      if (mira.crisis case final signal?)
+        _CrisisCard(signal: signal, canDial: _canDial, onDismiss: mira.dismissCrisis),
     ];
     // Newest at the bottom, where the eye and the composer are.
     return ListView(
@@ -1562,6 +1586,86 @@ class _Composer extends StatelessWidget {
             style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
           ),
         ],
+      ),
+    );
+  }
+}
+
+/// The fixed route line and the 9-8-8 card on a crisis turn (ADR-0005):
+/// the core's signal picked it — a send that never left the device still
+/// shows it, and it stays until the member sets it aside. No telephony
+/// adds 911 and another way to reach 9-8-8.
+class _CrisisCard extends StatelessWidget {
+  const _CrisisCard({required this.signal, required this.canDial, required this.onDismiss});
+  final CrisisSignal signal;
+  final bool canDial;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    // The self route covers a turn that carries both flags; only an
+    // others-only signal gets the 911-first line — the server's
+    // crisisRouteLine picks the same way.
+    final self = signal.selfHarm || !signal.others;
+    return Card(
+      key: const ValueKey('crisis-card'),
+      color: t.accentSoft,
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.xl),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Semantics(
+              liveRegion: true,
+              child: Text(
+                context.t(self ? WellnessMira.crisisRouteSelf : WellnessMira.crisisRouteOthers),
+                key: const ValueKey('crisis-route'),
+                style: TextStyle(color: t.text, height: 1.6),
+              ),
+            ),
+            if (!canDial) ...[
+              const SizedBox(height: WellnessSpace.sm),
+              Text(
+                context.t(WellnessMira.crisisNoPhone),
+                key: const ValueKey('crisis-nophone'),
+                style: TextStyle(color: t.text2, height: 1.6),
+              ),
+            ],
+            const SizedBox(height: WellnessSpace.md),
+            Wrap(
+              spacing: WellnessSpace.sm,
+              runSpacing: WellnessSpace.sm,
+              children: [
+                if (canDial) ...[
+                  FilledButton.icon(
+                    key: const ValueKey('call-988'),
+                    onPressed: () {
+                      Feel.commit();
+                      launchUrl(Uri(scheme: 'tel', path: '988'));
+                    },
+                    icon: const Icon(LucideIcons.phone, size: 16),
+                    label: Text(context.t(WellnessCommunity.call988)),
+                  ),
+                  FilledButton.tonalIcon(
+                    key: const ValueKey('text-988'),
+                    onPressed: () {
+                      Feel.selection();
+                      launchUrl(Uri(scheme: 'sms', path: '988'));
+                    },
+                    icon: const Icon(LucideIcons.messageSquare, size: 16),
+                    label: Text(context.t(WellnessMira.crisisText)),
+                  ),
+                ],
+                TextButton(
+                  key: const ValueKey('crisis-dismiss'),
+                  onPressed: onDismiss,
+                  child: Text(context.t(WellnessMira.crisisDismiss)),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

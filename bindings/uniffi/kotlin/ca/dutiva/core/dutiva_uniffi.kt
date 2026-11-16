@@ -723,6 +723,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_core_version(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_crisis_signal(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_crisis_window(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(
@@ -732,6 +736,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_think_source(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_thread_crisis(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voice_line_source(
     ): Int
@@ -1523,6 +1531,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_core_version(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_crisis_signal(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_crisis_window(uniffi_out_err: UniffiRustCallStatus, 
+    ): Int
     external fun uniffi_dutiva_uniffi_fn_func_guide_gentle_checks(`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_section_kinds(`section`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1533,6 +1545,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_think_source(`signal`: RustBuffer.ByValue,`deviceOk`: Byte,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_thread_crisis(`recent`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_func_voice_line_source(`plan`: RustBuffer.ByValue,`caption`: RustBuffer.ByValue,`packKeys`: RustBuffer.ByValue,`isSafety`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_voice_listen_route(`onDevice`: Byte,`server`: Byte,`platform`: Byte,`consent`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1674,6 +1690,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_core_version() and 0xFFFF) != 15204) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_crisis_signal() and 0xFFFF) != 1948) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_crisis_window() and 0xFFFF) != 3147) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_gentle_checks() and 0xFFFF) != 25727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1687,6 +1709,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() and 0xFFFF) != 2327) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_think_source() and 0xFFFF) != 3643) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_thread_crisis() and 0xFFFF) != 55348) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voice_line_source() and 0xFFFF) != 58859) {
@@ -10208,6 +10236,54 @@ public object FfiConverterTypeCommunityThread: FfiConverterRustBuffer<CommunityT
 
 
 /**
+ * What a text carries (feature `safety`, ADR-0005): the core's port of
+ * the server's crisis rule — self-harm and harm-to-others.
+ */
+data class CrisisSignal (
+    /**
+     * Self-harm / suicide signal (direct or passive).
+     */
+    var `selfHarm`: kotlin.Boolean
+    , 
+    /**
+     * Harm-to-others signal.
+     */
+    var `others`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCrisisSignal: FfiConverterRustBuffer<CrisisSignal> {
+    override fun read(buf: ByteBuffer): CrisisSignal {
+        return CrisisSignal(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CrisisSignal) = (
+            FfiConverterBoolean.allocationSize(value.`selfHarm`) +
+            FfiConverterBoolean.allocationSize(value.`others`)
+    )
+
+    override fun write(value: CrisisSignal, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`selfHarm`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+    }
+}
+
+
+
+/**
  * One past day, for "Your days".
  */
 data class DayCard (
@@ -14577,6 +14653,59 @@ public object FfiConverterTypeSpeakSource: FfiConverterRustBuffer<SpeakSource> {
 
 
 
+/**
+ * Where a turn of Mira's goes (ADR-0005, decision 3): the app reports
+ * what the device can do — today `device_ok` is always false, no model
+ * ships — and the core answers; a crisis turn is never a model's.
+ */
+
+enum class ThinkSource {
+    
+    /**
+     * The fixed route line and card.
+     */
+    CRISIS,
+    /**
+     * A later device model, only ever on a non-crisis turn.
+     */
+    DEVICE,
+    /**
+     * The server's Mira, as today.
+     */
+    SERVER,
+    /**
+     * Nothing reachable and nothing to say: the app's own words.
+     */
+    OFFLINE;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeThinkSource: FfiConverterRustBuffer<ThinkSource> {
+    override fun read(buf: ByteBuffer) = try {
+        ThinkSource.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: ThinkSource) = 4UL
+
+    override fun write(value: ThinkSource, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
 
 /**
  * @suppress
@@ -16183,6 +16312,35 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
     
 
         /**
+         * The member's words before they go: a crisis signal never waits on the
+         * network and never reaches a model, so the app asks before sending.
+         */ fun `crisisSignal`(`text`: kotlin.String): CrisisSignal {
+            return FfiConverterTypeCrisisSignal.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_crisis_signal(
+    
+        
+        FfiConverterString.lower(`text`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The thread window for a crisis mark (`CRISIS_MARK_WINDOW`): the
+         * core's data, so a client slices the same span.
+         */ fun `crisisWindow`(): kotlin.UInt {
+            return FfiConverterUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_crisis_window(
+    
+        _status)
+}
+    )
+    }
+    
+
+        /**
          * The gentle checks for a guide line of `kind` being written.
          */ fun `guideGentleChecks`(`body`: kotlin.String, `kind`: kotlin.String): GentleChecks {
             return FfiConverterTypeGentleChecks.lift(
@@ -16256,6 +16414,35 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         
         FfiConverterString.lower(`caption`),
         FfiConverterString.lower(`lang`),_status)
+}
+    )
+    }
+    
+ fun `thinkSource`(`signal`: CrisisSignal, `deviceOk`: kotlin.Boolean, `online`: kotlin.Boolean): ThinkSource {
+            return FfiConverterTypeThinkSource.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_think_source(
+    
+        
+        FfiConverterTypeCrisisSignal.lower(`signal`),
+        FfiConverterBoolean.lower(`deviceOk`),
+        FfiConverterBoolean.lower(`online`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A crisis anywhere in the thread's last messages (the window is the
+         * core's data) marks the turn: the fixed route line and card show even
+         * when the send never leaves the device.
+         */ fun `threadCrisis`(`recent`: List<kotlin.String>): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_thread_crisis(
+    
+        
+        FfiConverterSequenceString.lower(`recent`),_status)
 }
     )
     }

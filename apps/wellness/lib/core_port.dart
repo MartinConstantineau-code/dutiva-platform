@@ -135,6 +135,17 @@ abstract interface class CorePort {
   Future<void> reportNote(String messageId, String reason, String? note);
 
   // Mira's conversation (online only; the server keeps it).
+  // Crisis detection on the member's words is the core's (ADR-0005,
+  // decision 3): no network, no model — the send path asks first, and
+  // `thinkSource` is the seam a later device model enters through.
+  CrisisSignal crisisSignal(String text);
+  int crisisWindow();
+  bool threadCrisis(List<String> recent);
+  ThinkSource thinkSource({
+    required CrisisSignal signal,
+    required bool deviceOk,
+    required bool online,
+  });
   Future<String> miraThread();
   Future<List<MiraThreadSummary>> miraThreads();
   Future<String> miraNewThread();
@@ -454,6 +465,19 @@ class RustCore implements CorePort {
       _core.keepMiraGuideLine(messageId: messageId, index: index, body: body);
 
   @override
+  CrisisSignal crisisSignal(String text) => _signal(text);
+  @override
+  int crisisWindow() => _crisisSpan();
+  @override
+  bool threadCrisis(List<String> recent) => _marked(recent);
+  @override
+  ThinkSource thinkSource({
+    required CrisisSignal signal,
+    required bool deviceOk,
+    required bool online,
+  }) => _think(signal, deviceOk, online);
+
+  @override
   Future<String?> miraGreeting(String lang) => _core.miraGreeting(lang: lang);
   @override
   Future<List<Exercise>> exercises() => _core.exercises();
@@ -761,6 +785,11 @@ class _RustCall implements CallMachine {
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
 String? _carried(String raw) => carriedText(raw: raw);
+CrisisSignal _signal(String text) => crisisSignal(text: text);
+int _crisisSpan() => crisisWindow();
+bool _marked(List<String> recent) => threadCrisis(recent: recent);
+ThinkSource _think(CrisisSignal signal, bool deviceOk, bool online) =>
+    thinkSource(signal: signal, deviceOk: deviceOk, online: online);
 String? _listenRoute(bool onDevice, bool server, bool platform, bool consent) =>
     voiceListenRoute(onDevice: onDevice, server: server, platform: platform, consent: consent);
 SpeakPlan _plan(SpeakFacts facts) => voiceSpeakPlan(facts: facts);

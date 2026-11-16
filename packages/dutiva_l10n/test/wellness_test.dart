@@ -47,7 +47,7 @@ void main() {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(79)); // portal.ts, the check-in on Today
-    expect(files['mira'], hasLength(45)); // portal.ts, Mira's conversation
+    expect(files['mira'], hasLength(52)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005)
     expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],

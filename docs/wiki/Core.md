@@ -30,6 +30,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `lipsync.rs` | `lipsync` (in `voice`) | Mira's lips, ported from the prototype's `voice-engine.js` 1.0.0: speech tracks, mouth curves per rig channel, the caption revealed word by word, a guessed track and a learned pace for the device voice, and `LipsyncLine`, one line and its frame; a reply as said aloud (`spoken_text`), its sentences (`next_sentence`, `sentence_starts`) and where a speech part sits on its line (`place_part`). Pure: no audio, no clock. See [Mira's voice](#miras-voice). |
 | `speech.rs` | `voice` | Exact speech (ADR-0004): voice ids (`june@1`) and recipes (`recipe_problems`, `pack_voice`: a recorded pack plays only with an approved recipe for its voice), `voices_match`, `SpeechPart` (one sentence: its track, 16-bit mono PCM, sample rate and voice), the WAV reader, and `SpeechStream`, the pull stream of parts read from `portal-voice`'s answer (NDJSON, defined in the module) or made on the device. Pure. See [Mira's voice](#miras-voice). |
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
+| `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
@@ -481,8 +482,9 @@ edge function, as the web does.
   reason. The core never publishes; an answer it does not understand
   reads as held.
 - **A crisis hold** comes back `crisis: true`. The app meets it with
-  support (9-8-8, Mira), never a refusal. The server's detector decides;
-  the core does not run one.
+  support (9-8-8, Mira), never a refusal. The server's mark decides a
+  post; the core's own port of the detector (below, under Mira) marks a
+  Mira turn before the network is asked.
 - **Handles:** 3 to 24 characters, letters, numbers, spaces and `. _ -`,
   starting and ending with a letter, number or `_`; never a reserved word
   (`mira`, `dutiva`, `911`…), an email or a phone number. Checked here
@@ -520,7 +522,10 @@ edge function, as the web does.
 `mira.rs` reaches Mira through Wellness's `mira-chat` edge function, as
 the web does. The server holds the conversation
 (`portal_chat_threads`, `portal_chat_messages`), the model keys, the
-safety guard and the crisis routing; the core never decides any of it.
+safety guard and the crisis routing. One part of safety no longer
+waits on it (ADR-0005, decision 3): `safety.rs` detects a crisis in
+the member's words on the device, before the network is asked. Online,
+the server's reply and its safety mark still win.
 
 - **A message** is the member's words, trimmed, at most 4,000
   characters, in `en` or `fr`. Nothing else is sent: no consent flag,
@@ -546,6 +551,27 @@ safety guard and the crisis routing; the core never decides any of it.
   the wire's camelCase). A member's message never carries them,
   whatever its meta holds; an entry of another kind, or with no slug or
   title, is dropped and the rest keep the reply's order.
+- **A crisis turn never waits on the network** (`safety.rs`, feature
+  `safety`, pure): `crisis_signal(text)` is the core's port of the
+  server's `detectCrisis` — self-harm and harm-to-others, English and
+  French — checked on the device before the words are sent. Every
+  pattern tests the raw text and a normalized form (NFKC; zero-width
+  characters and soft hyphens stripped; curly apostrophes
+  straightened; leetspeak only inside tokens that also carry a letter,
+  so `988` stays as it is; spaced single letters collapsed). The
+  patterns are ECMAScript syntax; Rust's `regex` reads them after a
+  documented character-class widening (the letter class comes from the
+  data, counting accented letters as letters where JavaScript's `\w`
+  would not), and the French right-boundary check is done in code —
+  the same answers, case for case. `thread_crisis(recent)` marks the
+  turn when a signal sits anywhere in the thread's last `window`
+  messages (the data holds 4). `think_source(signal, device_ok,
+  online)` is the seam a later device model enters through; a crisis
+  turn is never a model's. Free functions in both adapters:
+  `crisis_signal`, `crisis_window`, `thread_crisis`, `think_source`.
+  `tool/gen_crisis.dart` writes `export/crisis.json` for the server —
+  self-describing, with the contract cases answered by the Rust rule
+  itself — and `--check` fails on a stale export.
 - **Her greeting** (`mira_greeting`) is one guarded line for the member
   arriving, asked each time Today opens and never stored. She mentions
   only today's or yesterday's check-in, and is gentle after a heavy

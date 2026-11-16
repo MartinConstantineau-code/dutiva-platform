@@ -8,18 +8,18 @@ languages that use them.
 
 | Layer | Tests | Against |
 |---|---|---|
-| `dutiva-core` | 231 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
+| `dutiva-core` | 244 Rust tests | A fake `Remote`, an encrypted in-memory store, and temporary files |
 | `dutiva-speech` | 8 Rust tests | The engine's text, ending and track without the model; `DUTIVA_POCKET_ASSETS=<dir> cargo test -p dutiva-speech --features local-voice -- --ignored` runs the real model and June's voice state through the whole contract |
 | Store migration 2 | `core/dutiva-core/src/migrations/check_0002.py` | SQLite: every memory constraint accepts and refuses what it should |
 | Invest app | 38 Flutter tests (`apps/invest/test`) | `FakeCore`, an in-memory `CorePort` |
-| Wellness app | 149 Flutter tests (`apps/wellness/test`) | Its own `FakeCore` and a scripted ear, voice, player, speech parts, call and lip line (`fake_speech.dart`): sign-in, memories and carrying them, Mira's voice (dictation, read aloud, voice replies, the call; June's voice: her recording, the server, a line that fails to captions with its note, a safety reply never on the server (the server's mark; with no recording, the platform voice or captions), a pack with no approved recipe, the pace), her figure and the video call (its greeting, captions, layouts at large text, reduced motion), `MiraSpeaker` on its own (`mira_speaker_test.dart`: each source, the deadlines, the pace), the recorded pack's index over a tiny fixture (`voice_pack_test.dart`), the check-in, the journal and the Sunday letter, Your record, Your data, Mira, the field guide, pauses, practices, paths, the community with notes, photos, edits, appeals and live updates, the library and the Knowledge Centre, and the app lock, no ledger |
+| Wellness app | 186 Flutter tests (`apps/wellness/test`) | Its own `FakeCore` and a scripted ear, voice, player, speech parts, call and lip line (`fake_speech.dart`): sign-in, memories and carrying them, Mira's voice (dictation, read aloud, voice replies, the call; June's voice: her recording, the server, a line that fails to captions with its note, a safety reply never on the server (the server's mark; with no recording, the platform voice or captions), a pack with no approved recipe, the pace), her figure and the video call (its greeting, captions, layouts at large text, reduced motion), `MiraSpeaker` on its own (`mira_speaker_test.dart`: each source, the deadlines, the pace), the recorded pack's index over a tiny fixture (`voice_pack_test.dart`), a crisis turn (the fixed line and the 9-8-8 card at once, offline and on, the unsent message and its resend, the thread window, the 911 variant, the dial), the check-in, the journal and the Sunday letter, Your record, Your data, Mira, the field guide, pauses, practices, paths, the community with notes, photos, edits, appeals and live updates, the library and the Knowledge Centre, and the app lock, no ledger |
 | `dutiva_carry` | 1 test (`test/dutiva_carry_test.dart`) | The inbox over a stand-in channel: what arrives waits until taken, once |
 | `dutiva_voice` | 11 tests (`test/dutiva_voice_test.dart`) | The voice detector (a phrase, a click, the length limit), the fallback ear, and the channel to the device (word starts and the PCM player included: parts, heard time, cancel and stop, caps) |
 | `dutiva_design` | 34 tests (`test/tokens_test.dart`, `test/wellness_tokens_test.dart`, `test/mira_tokens_test.dart`) | Both products' generated tokens, Mira's palette (day and evening rooms), and Invest's theme |
 | `dutiva_mira` | 188 tests (`packages/dutiva_mira/test`) | The rig against goldens recorded from the prototype's `rig.js` (`test/goldens`), the generated art, the painter, and the figure at phone and laptop sizes, both rooms, under reduced motion, small boxes and a keyboard |
 | `dutiva_l10n` | 30 tests (`test/invest_test.dart`, `test/wellness_test.dart`, `test/carry_test.dart`, `test/format_test.dart`) | Both ported catalogues (Wellness's check-in, Mira, field guide, practices and community included), Invest's native ledger strings, and the formatters |
-| Kotlin bindings | 16 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM, the speaking plan, the safety mark on a call, the pack's recipe check, exact speech (the fixture stream, a WAV made on the device, refusals) and exact lip lines of one and two sentences included |
-| Swift bindings | 16 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux; the same speaking plan, safety mark, recipe check, exact speech and exact lip lines as Kotlin (written against the generated API; not yet run, no Swift toolchain on the machine that wrote them) |
+| Kotlin bindings | 17 JUnit 5 tests (`apps/invest-wear/core-check`) | The real core and its preview book, on the JVM, the crisis rule (self, others and benign cases, the thread window, `think_source`), the speaking plan, the safety mark on a call, the pack's recipe check, exact speech (the fixture stream, a WAV made on the device, refusals) and exact lip lines of one and two sentences included |
+| Swift bindings | 17 Swift Testing tests (`bindings/uniffi/swift-check`) | The real core, on Linux; the same crisis rule, speaking plan, safety mark, recipe check, exact speech and exact lip lines as Kotlin (written against the generated API; not yet run, no Swift toolchain on the machine that wrote them) |
 | Swift tokens | 6 Swift Testing tests (`swift-check`, `DesignTokenTests`) | Both products' generated Swift tokens against their JSON |
 | Wear app | 4 unit tests (`MoneyTest.kt`) | Plain Kotlin |
 | Docs | `tool/check_docs.dart` | The wiki and the code |
@@ -28,6 +28,7 @@ languages that use them.
 | French to review | `tool/fr_review.dart --check` | The list of French a reviewer still has to approve (`docs/review/french.md` and `.csv`) is current with the catalogues and the apps |
 | Generated strings | `tool/gen_strings.dart --check` | The catalogue and the native string resources; each entry's placeholders match its declared arguments in both languages |
 | Pronunciation export | `tool/gen_pronunciation.dart --check` | The core's pronunciation data (`core/dutiva-core/src/data/pronunciation.json`) and the export the server reads (`core/dutiva-core/export/pronunciation.json`); a Rust test compares them too |
+| Crisis export | `tool/gen_crisis.dart --check` | The core's crisis data (`core/dutiva-core/src/data/crisis.json`) and the export the server will read (`core/dutiva-core/export/crisis.json`); the cases' answers come from the Rust rule itself (the `crisis_cases` example) and a Rust test reads the export back |
 | Exact speech fixtures | `speech::tests` in `dutiva-core` | `src/fixtures/speech_tracks.json` and `speech_stream.ndjson`: tracks and stream lines the server must produce and the core accepts, and lines the core refuses, each with its code; `speech_line.json`: the stream's two parts placed on one line of two sentences (each sentence's start, each part's words on the line, the caption revealed in order) |
 
 ## The core
@@ -87,6 +88,16 @@ The Rust tests are named for the rule they hold:
   The fake follows the Invest draft's rules: duplicate creates ignored,
   tombstones final, consent only on confirmed memories, a server clock
   on every write.
+- **Safety** (`safety.rs`, 10): the whole recall set the server's
+  `detectCrisis` answers — self-harm and harm-to-others, English and
+  French, and the benign cases — through `crisis_signal`; the
+  obfuscations (zero-width characters, leetspeak, spaced letters, curly
+  apostrophes; `988` left alone); the normalization steps one by one,
+  including where JavaScript's `\S` and Rust's whitespace split differ
+  (NEL, Unicode separators); the French right-boundary rule in code;
+  `thread_crisis`'s window; `think_source` never giving a model a
+  crisis turn; empty and very long input and a fuzz pass over arbitrary
+  UTF-8; and the export read back, case for case.
 - **Preview:** the preview book runs every local rule and stays offline.
 
 The fake server in `api.rs` keeps a real balance and applies each
@@ -238,5 +249,6 @@ dart run tool/check_docs.dart
 dart run tool/gen_tokens.dart --check
 dart run tool/gen_strings.dart --check
 dart run tool/gen_pronunciation.dart --check
+dart run tool/gen_crisis.dart --check
 dart run tool/fr_review.dart --check
 ```

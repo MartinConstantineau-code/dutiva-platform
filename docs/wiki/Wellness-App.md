@@ -107,6 +107,18 @@ commit `c04af9f`), over the core's `mira_*` calls:
 - **A failure** says so in the web's words (rate limited, not set up, or
   not reachable) and puts the member's text back in the composer; the
   core has taken their message back.
+- **A crisis turn never waits on the network** (ADR-0005): before the
+  words go out, the core's `crisis_signal` checks them — and
+  `thread_crisis` the thread's last four messages — on the device. On a
+  signal the fixed route line and the 9-8-8 support card show at once,
+  whatever the network says. Online the message still goes to the
+  server, whose reply and safety mark win; offline the member's words
+  stay in the thread as unsent — never the generic failure — and go by
+  themselves when the network returns. The card calls or texts 9-8-8
+  where the device can place a call, and says 911 and how else to reach
+  the line where it can't; it stays until the member lets it go, in
+  their language, either theme, any size. `think_source` is the seam a
+  later device model enters through: a crisis turn is never a model's.
 - **Proposals:** "Remember this" (Yes, Just this device, No thanks)
   keeps the memory in the native vault; "A line for your guide" can be
   edited, then added to its section. Others (exercises, screeners, paths)
@@ -401,6 +413,13 @@ unapplied draft does not hold them back.
   streaming in and a memory she proposes kept on the device; a failure
   in her words (French, dark) with the text given back; "Tell Mira
   instead"; the preview with no Mira.
+- A crisis turn (ADR-0005): offline, the fixed line and the 9-8-8 card
+  at once and the member's words unsent, then going when the network
+  returns; online, the card at once and her reply after; the line and
+  card in the member's language, an others-only signal's 911 line; a
+  benign turn unmarked, and a crisis three messages back still marked;
+  the 911 variant where no call can be placed; the dial button dialling
+  9-8-8.
 - The field guide: nine sections and the empty count, the hard-day
   card unshared, a starter filling the field, a line added and the
   count, a section shared; "Still true?" and a removal that asks first;

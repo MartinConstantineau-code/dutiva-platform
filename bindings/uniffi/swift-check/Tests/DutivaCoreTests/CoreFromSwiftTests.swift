@@ -69,6 +69,27 @@ import Testing
         #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
+    @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {
+        // The same cases the server's detector answers, English and French.
+        let selfHarm = crisisSignal(text: "I want to kill myself")
+        #expect(selfHarm.selfHarm && !selfHarm.others)
+        let french = crisisSignal(text: "je ne vois plus d'issue")
+        #expect(french.selfHarm && !french.others)
+        #expect(crisisSignal(text: "I'm going to hurt someone").others)
+        #expect(!crisisSignal(text: "I hurt myself at the gym yesterday").selfHarm)
+        #expect(!crisisSignal(text: "Call 988 if you need it — saving the number").selfHarm)
+        // A crisis anywhere in the thread's last messages marks the turn.
+        #expect(crisisWindow() == 4)
+        #expect(threadCrisis(recent: ["Quiet day.", "ok", "I keep thinking about suicide", "noted"]))
+        #expect(!threadCrisis(recent: ["Quiet day.", "ok", "noted"]))
+        // A crisis turn is never a model's (ADR-0005, decision 3).
+        #expect(thinkSource(signal: selfHarm, deviceOk: true, online: true) == .crisis)
+        let calm = crisisSignal(text: "Quiet day.")
+        #expect(thinkSource(signal: calm, deviceOk: true, online: true) == .device)
+        #expect(thinkSource(signal: calm, deviceOk: false, online: true) == .server)
+        #expect(thinkSource(signal: calm, deviceOk: false, online: false) == .offline)
+    }
+
     @Test func liveUpdatesEditsAndTheKnowledgeCentreAreWellnesss() throws {
         final class Ignore: LiveListener, @unchecked Sendable {
             func onEvent(event: LiveEvent) -> Bool { false }

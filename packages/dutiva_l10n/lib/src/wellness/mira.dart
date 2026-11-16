@@ -122,6 +122,52 @@ abstract final class WellnessMira {
   /// in the pair — French sets a narrow no-break space before it, where
   /// the web's pair holds the word alone. [FR self-authored]
   static const sources = Msg('Sources:', 'Sources :'); // mira_sources [FR self-authored]
+
+  // A crisis turn's fixed words (ADR-0005): the route line and the
+  // card, ported from the server's `crisisRouteLine` — the core's
+  // signal picks the variant, never the network and never a model.
+
+  /// The fixed route line on a self-harm signal (or one that carries
+  /// both flags): 9-8-8 first, 911 for immediate danger. The server's
+  /// line speaks to the member in "tu"; the catalogue's own crisis card
+  /// says "vous", so the app does too. [FR self-authored]
+  static const crisisRouteSelf = Msg(
+    'If you’re thinking about hurting yourself, please call or text 9‑8‑8 — someone answers, it’s free, any time. If you’re in immediate danger, call 911.',
+    'Si vous pensez à vous faire du mal, appelez ou textez le 9‑8‑8 — quelqu’un répond, c’est gratuit, à toute heure. En danger immédiat, le 911.',
+  ); // mira_crisis_route_self [FR self-authored]
+
+  /// The route line on a harm-to-others-only signal: 911 first.
+  /// [FR self-authored]
+  static const crisisRouteOthers = Msg(
+    'If someone could be hurt right now, call 911. To talk to someone right away, 9‑8‑8 answers any time (call or text).',
+    'Si quelqu’un risque d’être blessé maintenant, appelez le 911. Pour parler à quelqu’un tout de suite, le 9‑8‑8 répond à toute heure (appel ou texto).',
+  ); // mira_crisis_route_others [FR self-authored]
+
+  /// The card's text button: texting 9-8-8 reaches the same line.
+  /// [FR self-authored]
+  static const crisisText = Msg('Text 9-8-8', 'Texto 9-8-8'); // mira_crisis_text [FR self-authored]
+
+  /// When the device has no phone line: 911, and another way to reach
+  /// 9-8-8 — calls and texts go over the phone network, not the
+  /// internet. [FR self-authored]
+  static const crisisNoPhone = Msg(
+    'No phone line on this device: any phone — a friend’s, a neighbour’s — calls or texts 9‑8‑8. In danger right now, call 911.',
+    'Pas de ligne téléphonique sur cet appareil : un proche ou un voisin peut appeler ou texter le 9‑8‑8 pour vous. En danger immédiat, le 911.',
+  ); // mira_crisis_nophone [FR self-authored]
+
+  /// Lets the member set the card aside; the turn's words stay.
+  /// [FR self-authored]
+  static const crisisDismiss = Msg(
+    'Thanks, I have it',
+    'Merci, je l’ai',
+  ); // mira_crisis_dismiss [FR self-authored]
+
+  /// Under a member's words kept on the device: they go by themselves
+  /// when the network answers again. [FR self-authored]
+  static const unsentNote = Msg(
+    'Not sent yet — it goes when the network returns.',
+    'Pas encore envoyé — il part quand le réseau revient.',
+  ); // mira_unsent [FR self-authored]
 }
 
 /// The web's busy line for the tools Mira is using (busyLabel.ts).

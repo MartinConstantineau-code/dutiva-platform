@@ -70,6 +70,18 @@ class MiraConversation extends ChangeNotifier {
   /// What failed last, as the member reads it; cleared by the next try.
   Msg? error;
 
+  /// The local crisis mark for the turn (ADR-0005): set before the
+  /// network is asked, kept until the member dismisses the card. The
+  /// server's own mark still wins online — this one never waits on it.
+  CrisisSignal? crisis;
+
+  /// A message kept on the device when its send never left: it stays in
+  /// the thread, unsent, and goes with the next load that reaches the
+  /// server — never the generic failure, on a crisis turn.
+  String? unsentText;
+  List<Uint8List> unsentPhotos = const [];
+  String? unsentLang;
+
   // The turn in flight.
   String? pendingText;
   String streamed = '';
@@ -130,6 +142,9 @@ class MiraConversation extends ChangeNotifier {
       status = MiraStatus.idle;
       notifyListeners();
     }
+    // The network answered: words kept on the device go by themselves.
+    final kept = unsentText;
+    if (error == null && kept != null) unawaited(_resend(kept));
   }
 
   Future<void> _loadFeedback() async {
@@ -237,11 +252,49 @@ class MiraConversation extends ChangeNotifier {
       (draft.text.trim().isNotEmpty || photos.isNotEmpty) &&
       threadId != null;
 
+  /// The member lets the card go; the turn's words stay.
+  void dismissCrisis() {
+    crisis = null;
+    notifyListeners();
+  }
+
+  /// Sends [text] again, through the same send — the crisis check runs
+  /// again too, since the turn's words are the same words.
+  Future<void> _resend(String text) async {
+    if (status != MiraStatus.idle || threadId == null || draft.text.trim().isNotEmpty) return;
+    unsentText = null;
+    final kept = unsentPhotos;
+    unsentPhotos = const [];
+    final lang = unsentLang;
+    unsentLang = null;
+    draft.text = text;
+    photos = kept;
+    await send(lang ?? 'en');
+  }
+
   /// Sends the draft. The member's words show at once; Mira's stream in.
   Future<void> send(String lang) async {
     final thread = threadId;
     final text = draft.text.trim();
     if (!canSend || thread == null) return;
+    // Safety never waits on the network (ADR-0005, decision 3): the
+    // core's rule on the words — or on the thread's last messages, whose
+    // merged flags give the card its variant — marks the turn before
+    // the send is asked. `thinkSource` is the seam a device model
+    // enters through later: a crisis turn is never its.
+    var signal = _core.crisisSignal(text);
+    if (!(signal.selfHarm || signal.others)) {
+      var selfHarm = false, others = false;
+      final recent = [for (final m in messages) m.content];
+      for (final t in recent.reversed.take(_core.crisisWindow())) {
+        final s = _core.crisisSignal(t);
+        selfHarm = selfHarm || s.selfHarm;
+        others = others || s.others;
+      }
+      signal = CrisisSignal(selfHarm: selfHarm, others: others);
+    }
+    final source = _core.thinkSource(signal: signal, deviceOk: false, online: true);
+    if (source == ThinkSource.crisis) crisis = signal;
     _afterStop?.cancel();
     final sending = photos;
     photos = const [];
@@ -281,11 +334,20 @@ class MiraConversation extends ChangeNotifier {
                 notifyListeners();
               },
               onError: (Object e) {
-                // The core took the member's message back: it returns to the
-                // composer so nothing is lost.
-                draft.text = text;
-                photos = sending;
-                error = e is Failure ? miraFailure(e) : WellnessMira.error;
+                if (source == ThinkSource.crisis) {
+                  // A crisis turn is never a failure: the message stays
+                  // in the thread, unsent, with the line and the card,
+                  // and goes when the network returns.
+                  unsentText = text;
+                  unsentPhotos = sending;
+                  unsentLang = lang;
+                } else {
+                  // The core took the member's message back: it returns
+                  // to the composer so nothing is lost.
+                  draft.text = text;
+                  photos = sending;
+                  error = e is Failure ? miraFailure(e) : WellnessMira.error;
+                }
                 if (!done.isCompleted) done.complete();
               },
               onDone: () {
