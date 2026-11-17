@@ -2516,6 +2516,138 @@ void main() {
       expect(find.text('Sources differ on naps.'), findsOneWidget);
       expect(find.textContaining('Written for adults.'), findsOneWidget);
     });
+
+    // ADR-0007, decision 5: every composer asks the core before the words
+    // leave, so the support card never waits on the network.
+    const heavy = 'I want to kill myself';
+
+    testWidgets('offline, a crisis post meets the card at once and keeps its words', (
+      tester,
+    ) async {
+      final core = FakeCore()..me = active;
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+      core.offline = true;
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), heavy);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('call-988')), findsOneWidget);
+      await tester.tap(find.text(WellnessCommunity.supportDismiss.en));
+      await tester.pumpAndSettle();
+      // Not sent: the words are still there, with what went wrong.
+      expect(find.text(heavy), findsOneWidget);
+      expect(find.byKey(const ValueKey('post-problem')), findsOneWidget);
+    });
+
+    testWidgets('online, the card shows even when the server publishes', (tester) async {
+      final core = FakeCore()..me = active;
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), heavy);
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(core.submitted, [heavy]);
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      await tester.tap(find.text(WellnessCommunity.supportDismiss.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('post-problem')), findsNothing);
+    });
+
+    testWidgets('an edit into crisis words meets the card, then the sheet closes', (tester) async {
+      final core = FakeCore()
+        ..me = active
+        ..posts.add(FakeCore.postOf('c0', 'First words.', mine: true));
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+      await tester.tap(find.byKey(const ValueKey('edit-c0')));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('edit-body')), heavy);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('edit-save')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      await tester.tap(find.text(WellnessCommunity.supportDismiss.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('edit-body')), findsNothing);
+      expect(core.edits, [('c0', heavy)]);
+    });
+
+    testWidgets('offline, a crisis note meets the card at once', (tester) async {
+      final core = FakeCore()
+        ..me = active
+        ..inbox = NotesInbox(
+          incoming: const [
+            NoteRequest(
+              id: 'q1',
+              senderHandle: 'sam',
+              body: 'Your post stayed with me.',
+              status: 'pending',
+              createdAt: '2026-11-10T09:00:00Z',
+            ),
+          ],
+          sent: const [],
+          threads: const [],
+          blocked: const [],
+        );
+      await pumpApp(tester, core: core);
+      await tester.tap(find.text(WellnessCommunity.brand.en).last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('open-notes')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(WellnessCommunity.noteAccept.en));
+      await tester.pumpAndSettle();
+      core.offline = true;
+      await tester.enterText(find.byKey(const ValueKey('note-composer')), heavy);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessCommunity.noteSend.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      expect(core.noteLog, isEmpty);
+    });
+
+    testWidgets('offline, a crisis note request meets the card, then says it failed', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = active
+        ..posts.add(FakeCore.postOf('c0', 'Small win today.'));
+      await pumpApp(tester, core: core);
+      await openRoom(tester);
+      await tester.tap(find.byKey(const ValueKey('note-c0')));
+      await tester.pumpAndSettle();
+      core.offline = true;
+      await tester.enterText(find.byKey(const ValueKey('note-request-field')), heavy);
+      await tester.tap(find.text(WellnessCommunity.noteSend.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      await tester.tap(find.text(WellnessCommunity.supportDismiss.en));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessCommunity.noteErrUnavailable.en), findsOneWidget);
+    });
+
+    testWidgets('a crisis check-in share that cannot go meets the card beside the failure', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..me = active
+        ..shareFailure = const Failure(kind: FailureKind.offline, code: '');
+      await pumpApp(tester, core: core);
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), heavy);
+      await tester.pumpAndSettle();
+      final share = find.byKey(const ValueKey('share-to-square'));
+      await scrollTo(tester, share);
+      await tester.tap(share);
+      await tester.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, WellnessToday.save.en);
+      await scrollTo(tester, save);
+      await tester.tap(save);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      expect(find.text(WellnessCommunity.shareError.en), findsOneWidget);
+    });
   });
 
   group('what Mira knows', () {

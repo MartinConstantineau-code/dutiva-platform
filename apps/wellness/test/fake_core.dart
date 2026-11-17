@@ -1411,6 +1411,7 @@ class FakeCore implements CorePort {
     String? parentId,
     String? mediaPath,
   }) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     submitted.add(body.trim());
     final o = nextOutcome;
     if (o.status == 'published' && !o.crisis) {
@@ -1432,6 +1433,7 @@ class FakeCore implements CorePort {
 
   @override
   Future<PostOutcome> editPost(String postId, String body) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (editFailure case final f?) throw f;
     edits.add((postId, body.trim()));
     final i = posts.indexWhere((p) => p.id == postId);
@@ -1451,6 +1453,10 @@ class FakeCore implements CorePort {
   final List<String> shared = [];
   PostOutcome shareOutcome = const PostOutcome(status: 'published', crisis: false);
 
+  /// Thrown by [shareToSquare] while set: the share's network failing while
+  /// the check-in itself saves (the vault is local-first).
+  Failure? shareFailure;
+
   @override
   Future<List<CommunityPost>> searchRoom(String spaceId, String query) async =>
       query.trim().length < 2
@@ -1459,6 +1465,8 @@ class FakeCore implements CorePort {
 
   @override
   Future<PostOutcome> shareToSquare(String note) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (shareFailure case final f?) throw f;
     shared.add(note.trim());
     return shareOutcome;
   }
@@ -1488,6 +1496,7 @@ class FakeCore implements CorePort {
   );
   @override
   Future<NoteRequestOutcome> requestNote(String postId, String body, {String? mediaPath}) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (me.tier != 'established') {
       throw const Failure(kind: FailureKind.rejected, code: 'tier_gate');
     }
@@ -1503,6 +1512,7 @@ class FakeCore implements CorePort {
 
   @override
   Future<PostOutcome> sendNote(String threadId, String body, {String? mediaPath}) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     noteLog.add(
       NoteMessage(
         id: 'n${noteLog.length}',
