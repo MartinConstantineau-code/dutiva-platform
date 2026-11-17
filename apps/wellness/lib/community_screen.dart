@@ -725,7 +725,8 @@ class _PostCardState extends State<PostCard> {
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
-      builder: (c) => _EditSheet(core: widget.core, post: widget.post),
+      builder: (c) =>
+          _EditSheet(core: widget.core, post: widget.post, onMira: widget.onMira ?? () {}),
     );
     if (changed == true) await widget.onChange();
   }
@@ -899,9 +900,10 @@ class _PostCardState extends State<PostCard> {
 
 /// Changing the words of the member's own post: the server decides again.
 class _EditSheet extends StatefulWidget {
-  const _EditSheet({required this.core, required this.post});
+  const _EditSheet({required this.core, required this.post, required this.onMira});
   final CorePort core;
   final CommunityPost post;
+  final VoidCallback onMira;
 
   @override
   State<_EditSheet> createState() => _EditSheetState();
@@ -911,6 +913,8 @@ class _EditSheetState extends State<_EditSheet> {
   static const _max = 1200;
   late final _body = TextEditingController(text: widget.post.body);
   bool _busy = false;
+  bool _support = false;
+  bool _saved = false;
   String? _problem;
 
   @override
@@ -926,18 +930,29 @@ class _EditSheetState extends State<_EditSheet> {
   }
 
   Future<void> _save() async {
+    final crisis = wordsInCrisis(widget.core, _body.text);
     setState(() {
       _busy = true;
       _problem = null;
+      if (crisis) _support = true;
     });
     try {
       final o = await widget.core.editPost(widget.post.id, _body.text);
       if (!mounted) return;
+      if (o.crisis) {
+        setState(() {
+          _support = true;
+          _saved = true;
+        });
+        return;
+      }
       if (o.status == 'rejected') {
         setState(() => _problem = o.reason ?? context.t(WellnessCommunity.status['rejected']!));
         return;
       }
       Feel.commit();
+      // The card stays until the member lets it go; then the sheet closes.
+      if (_support) return setState(() => _saved = true);
       Navigator.of(context).pop(true);
     } on Failure catch (f) {
       final msg = switch (f.code) {
@@ -958,13 +973,29 @@ class _EditSheetState extends State<_EditSheet> {
     final t = WellnessTokens.of(context);
     final left = _max - _body.text.characters.length;
     final changed = _body.text.trim() != widget.post.body.trim();
+    final pad = EdgeInsets.fromLTRB(
+      WellnessSpace.lg,
+      0,
+      WellnessSpace.lg,
+      MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
+    );
+    if (_support) {
+      return Padding(
+        padding: pad,
+        child: SupportCard(
+          onMira: () {
+            Navigator.of(context).pop(_saved);
+            widget.onMira();
+          },
+          // Saved: the sheet closes. Not saved (failed, or still going): the
+          // member's words stay, with what went wrong.
+          onDismiss: () =>
+              _saved ? Navigator.of(context).pop(true) : setState(() => _support = false),
+        ),
+      );
+    }
     return Padding(
-      padding: EdgeInsets.fromLTRB(
-        WellnessSpace.lg,
-        0,
-        WellnessSpace.lg,
-        MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
-      ),
+      padding: pad,
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1118,9 +1149,11 @@ class _ComposerState extends State<Composer> {
   }
 
   Future<void> _send() async {
+    final crisis = wordsInCrisis(widget.core, _body.text);
     setState(() {
       _busy = true;
       _problem = null;
+      if (crisis) _support = true;
     });
     try {
       final o = await widget.core.post(
@@ -1167,10 +1200,13 @@ class _ComposerState extends State<Composer> {
     if (_support) {
       return SupportCard(
         onMira: widget.onMira,
+        // A send that failed keeps the member's words, with what went wrong.
         onDismiss: () => setState(() {
           _support = false;
-          _body.clear();
-          widget.onPosted();
+          if (_problem == null) {
+            _body.clear();
+            widget.onPosted();
+          }
         }),
       );
     }
@@ -1262,8 +1298,17 @@ class Call988Button extends StatelessWidget {
   );
 }
 
-/// When the server holds a post for crisis: support, not a refusal. Calm,
-/// with 9-8-8 and Mira.
+/// The core's crisis check on the member's own words, on the device, before
+/// they leave (ADR-0007, decision 5; ADR-0005, decision 3): every composer
+/// shows the support card at once on a signal, whatever the network says.
+/// The server's crisis lane still decides what is published.
+bool wordsInCrisis(CorePort core, String text) {
+  final s = core.crisisSignal(text);
+  return s.selfHarm || s.others;
+}
+
+/// When the member's words carry a crisis signal, or the server holds a post
+/// for crisis: support, not a refusal. Calm, with 9-8-8 and Mira.
 class SupportCard extends StatelessWidget {
   const SupportCard({super.key, required this.onDismiss, required this.onMira});
   final VoidCallback onDismiss;

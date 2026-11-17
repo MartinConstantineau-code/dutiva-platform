@@ -252,7 +252,8 @@ That's held by these rules, not taste alone.
   claims only for what's built: no claim about listeners until listeners
   exist, and no member counts or outcomes.
 - **Design comes first.** Before any of this is built:
-  - the design specs for the four places and the cross-place flows;
+  - the design specs for the four places and the cross-place flows
+    (the first is [Wellness: the four places](../specs/wellness-four-places.md));
   - the shared components (decision 8).
 - **The native app reorganizes from four tabs to the four places.**
   Today becomes the top of Home; Community moves into Home and Talk;

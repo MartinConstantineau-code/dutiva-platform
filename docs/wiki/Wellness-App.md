@@ -9,7 +9,8 @@ project, its own encrypted database and key, and no cash ledger
 
 Where it is going: [ADR-0007](../adr/0007-wellness-social-first.md)
 (accepted 2026-11-17) makes Wellness one therapeutic social product,
-organized in four places (Home, Talk, Story, You). This page describes
+organized in four places (Home, Talk, Story, You), designed in
+[the four places spec](../specs/wellness-four-places.md). This page describes
 the app as built, which still has the four tabs below.
 
 ## What it is today
@@ -251,6 +252,15 @@ The web's `/community`, in its words (`WellnessCommunity`):
   the core, reviewed by a person before anyone else sees them.
 - **The support card** dials 9-8-8 (it opens the dialer; the member
   calls).
+- **The crisis check in every composer** ([ADR-0007](../adr/0007-wellness-social-first.md),
+  decision 5): a post, a reply, an edit, a private note, a note request
+  and a check-in shared to the square ask the core's `crisis_signal`
+  on the device before the words leave (`wordsInCrisis`), and on a
+  signal the support card shows at once, whatever the network says.
+  The server's crisis lane still decides what is published. A send
+  that fails keeps the member's words and says what went wrong once the
+  card is let go; one that went closes as usual. A check-in share says
+  "saved" before the share's answer, so its card is never late.
 - **Sharing a check-in** to the public square, from the check-in card:
   off every time, never remembered, only with an active handle.
 - **Bot replies:** a switch at the foot of the rooms, on by default; off

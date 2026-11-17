@@ -92,10 +92,13 @@ class _CheckinCardState extends State<CheckinCard> {
 
   Future<void> _shareNote(String note) async {
     Msg said;
-    var crisis = false;
+    // The core's check on the device first (ADR-0007, decision 5): the card
+    // shows at once, whatever the network says.
+    var crisis = wordsInCrisis(widget.vault.core, note);
+    if (crisis && mounted) setState(() => _shareCrisis = true);
     try {
       final o = await widget.vault.core.shareToSquare(note);
-      crisis = o.crisis;
+      crisis = crisis || o.crisis;
       said = switch (o.status) {
         'published' => WellnessCommunity.sharePublished,
         'rejected' => Msg(
@@ -109,7 +112,8 @@ class _CheckinCardState extends State<CheckinCard> {
     }
     if (mounted) {
       setState(() {
-        _shareSaid = crisis ? null : said;
+        // A failed share says so, beside the card if there is one.
+        _shareSaid = crisis && !identical(said, WellnessCommunity.shareError) ? null : said;
         _shareCrisis = crisis;
       });
     }
@@ -164,6 +168,14 @@ class _CheckinCardState extends State<CheckinCard> {
       Feel.commit();
       // Never remembered: the next save starts unshared.
       _share = false;
+      // Saved: say so now, so a crisis card on the share shows at once,
+      // before the network answers.
+      if (mounted) {
+        setState(() {
+          _ack = _Ack.saved;
+          _savedMood = mood;
+        });
+      }
       if (share != null) await _shareNote(share);
       if (!mounted) return;
       setState(() {

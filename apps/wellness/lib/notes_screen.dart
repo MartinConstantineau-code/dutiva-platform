@@ -317,9 +317,11 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
   }
 
   Future<void> _send() async {
+    final crisis = wordsInCrisis(widget.core, _body.text);
     setState(() {
       _busy = true;
       _problem = null;
+      if (crisis) _support = true;
     });
     try {
       final o = await widget.core.sendNote(widget.threadId, _body.text, mediaPath: _photo);
@@ -564,10 +566,12 @@ class _RequestSheetState extends State<_RequestSheet> {
   }
 
   Future<void> _send() async {
+    if (wordsInCrisis(widget.core, _body.text)) setState(() => _support = true);
     try {
       final o = await widget.core.requestNote(widget.post.id, _body.text);
+      if (!mounted) return;
       setState(() {
-        _support = o.crisis;
+        _support = _support || o.crisis;
         _said = o.crisis
             ? null
             : switch (o.status) {
@@ -609,7 +613,12 @@ class _RequestSheetState extends State<_RequestSheet> {
           ),
           Text(context.t(WellnessCommunity.noteRequestHint), style: TextStyle(color: t.text2)),
           if (_support)
-            SupportCard(onMira: widget.onMira, onDismiss: () => Navigator.of(context).pop())
+            SupportCard(
+              onMira: widget.onMira,
+              // What the server said, if anything, shows once the card goes.
+              onDismiss: () =>
+                  _said == null ? Navigator.of(context).pop() : setState(() => _support = false),
+            )
           else if (_said case final s?)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
