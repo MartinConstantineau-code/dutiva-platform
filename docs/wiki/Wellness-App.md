@@ -125,7 +125,12 @@ commit `c04af9f`), over the core's `mira_*` calls:
   goes twice, and the crisis check runs again on the resend. Past the
   core's day limit the hold goes quiet instead — the bubble offers
   "Send now" and "Remove", the member's own choice, with the route
-  line and the card unchanged either way. The card calls or texts
+  line and the card unchanged either way. Opened with no network, Mira
+  has no thread yet, and Send still works: a crisis turn shows the line
+  and the card at once and holds under no thread (the core's empty id),
+  then the core moves it onto the thread the network names and it goes
+  as any held turn; an ordinary turn keeps its words in the composer
+  and asks for the thread again. The card calls or texts
   9-8-8 where the device can place a call, and says 911 and how else
   to reach the line where it can't; it stays until the member lets it
   go, in their language, either theme, any size. `think_source` is the
@@ -436,8 +441,11 @@ unapplied draft does not hold them back.
   the bubble and the card before any network call; the network's
   return, the foreground and the connectivity stream each sending it
   once; a lost response never sending twice; a day-old hold waiting on
-  "Send now" and "Remove"; the hold gone with the thread's delete —
-  each at phone and laptop, English and French, light and dark.
+  "Send now" and "Remove"; the hold gone with the thread's delete;
+  Mira opened offline holding a crisis turn under no thread, showing the
+  card, and sending it once on the thread's arrival —
+  each at phone and laptop, English and French, light and dark — and an
+  ordinary turn opened offline keeping its words and holding nothing.
 - The field guide: nine sections and the empty count, the hard-day
   card unshared, a starter filling the field, a line added and the
   count, a section shared; "Still true?" and a removal that asks first;

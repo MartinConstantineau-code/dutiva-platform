@@ -728,6 +728,105 @@ void main() {
       });
     }
 
+    Finder composer() => find.byKey(const ValueKey('mira-composer'));
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets('opened offline, a crisis turn gets the card and holds with no thread '
+          '(${tag(size, lang, dark)})', (tester) async {
+        // Mira opened with no network: the server never named a thread.
+        final core = FakeCore()..offline = true;
+        final (vault, _) = await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await openMira(tester, french: lang == 'fr');
+        expect(vault.mira.threadId, isNull);
+        await tester.enterText(composer(), 'I want to kill myself');
+        await tester.pumpAndSettle();
+        await tester.tap(
+          find.byTooltip(lang == 'fr' ? WellnessMira.send.fr : WellnessMira.send.en),
+        );
+        await tester.pumpAndSettle();
+        // The card and the route line never waited on the network; the
+        // words are held under no thread, out of the composer.
+        expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+        expect(
+          find.text(
+            lang == 'fr' ? WellnessMira.crisisRouteSelf.fr : WellnessMira.crisisRouteSelf.en,
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+        expect(find.text('I want to kill myself'), findsOneWidget);
+        expect(core.heldUnsent.keys, ['']);
+        expect(core.miraSendCalls, 0);
+
+        // The network returns: the thread is named, the hold moves onto
+        // it and goes once.
+        core.offline = false;
+        await vault.mira.load();
+        await tester.pumpAndSettle();
+        expect(vault.mira.threadId, 't1');
+        expect(core.miraSendCalls, 1);
+        expect(core.heldUnsent, isEmpty);
+        expect(core.miraLog.map((m) => m.content), contains('I want to kill myself'));
+        expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
+        expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      });
+    }
+
+    testWidgets('opened offline, an ordinary turn keeps its words and holds nothing', (
+      tester,
+    ) async {
+      final core = FakeCore()..offline = true;
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(composer(), 'Rough morning.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      // No card, nothing held; the words wait in the composer.
+      expect(find.byKey(const ValueKey('crisis-card')), findsNothing);
+      expect(core.heldUnsent, isEmpty);
+      expect(core.miraSendCalls, 0);
+      expect(tester.widget<TextField>(composer()).controller!.text, 'Rough morning.');
+      // Online again, the same tap sends it as any turn.
+      core.offline = false;
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(vault.mira.threadId, 't1');
+      expect(core.miraSendCalls, 1);
+    });
+
+    testWidgets('a turn held with no thread comes back after a restart', (tester) async {
+      // The vault a restarted app reads: the hold has no thread yet.
+      final core = FakeCore()
+        ..offline = true
+        ..heldUnsent[''] = MiraUnsent(
+          threadId: '',
+          text: 'I want to kill myself',
+          lang: 'en',
+          photos: const [],
+          selfHarm: true,
+          others: false,
+          heldAt: DateTime.now().toUtc().subtract(const Duration(hours: 1)).toIso8601String(),
+          stale: false,
+        );
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(vault.mira.threadId, isNull, reason: 'an empty key names no thread to open');
+      core.offline = false;
+      await vault.mira.retryUnsent();
+      await tester.pumpAndSettle();
+      expect(core.miraSendCalls, 1);
+      expect(core.heldUnsent, isEmpty);
+    });
+
     testWidgets('the connectivity stream sends it without the screen asking', (tester) async {
       final conn = StreamController<List<ConnectivityResult>>();
       addTearDown(conn.close);

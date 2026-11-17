@@ -594,6 +594,14 @@ the server's reply and its safety mark still win.
   hold: on the send landing, on the member's "Remove", and on the
   thread's own delete — and `Store::wipe` takes every hold with
   everything else on sign-out and on erasure. Holds never sync.
+  Mira opened offline has no thread — the server names it — so a
+  crisis turn then holds under `UNSENT_NO_THREAD` (the empty id), which
+  hold, read, clear and retry all accept: the card never waits on a
+  thread. `mira_thread` adopts it: once the server names the thread the
+  hold moves onto it with its photos and its original `held_at` (the
+  day limit counts from the writing), keeping the newer hold if the
+  thread already had one; a retry on the empty id asks for the thread
+  first, then goes on there.
 - **Her greeting** (`mira_greeting`) is one guarded line for the member
   arriving, asked each time Today opens and never stored. She mentions
   only today's or yesterday's check-in, and is gentle after a heavy

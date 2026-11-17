@@ -137,8 +137,9 @@ class MiraConversation extends ChangeNotifier {
     openRequests.value++;
   }
 
-  /// Loads the conversation's newest page.
-  Future<void> load() async {
+  /// Loads the conversation's newest page. `retry: false` is the held
+  /// turn's own call ([retryUnsent]), which goes on by itself after.
+  Future<void> load({bool retry = true}) async {
     if (preview || status == MiraStatus.sending) return;
     status = MiraStatus.loading;
     error = null;
@@ -147,8 +148,12 @@ class MiraConversation extends ChangeNotifier {
     await refreshUnsent();
     notifyListeners();
     try {
-      final thread = threadId ?? await _core.miraThread();
-      threadId = thread;
+      // The core's `miraThread` names the thread and moves a turn held
+      // before any thread existed onto it — asked whenever one waits,
+      // even with a thread already open.
+      final orphan = threadId != null && await _heldWithoutThread();
+      final thread = threadId == null || orphan ? await _core.miraThread() : threadId!;
+      threadId ??= thread;
       final page = await _core.miraMessages(thread);
       messages = page.messages;
       hasMore = page.hasMore;
@@ -160,7 +165,19 @@ class MiraConversation extends ChangeNotifier {
       notifyListeners();
     }
     // The network answered: words kept on the device go by themselves.
-    if (error == null) unawaited(retryUnsent());
+    if (error == null && retry) unawaited(retryUnsent());
+  }
+
+  /// The core's key for a turn held before any thread could be had
+  /// (`UNSENT_NO_THREAD`): Mira opened offline.
+  static const noThread = '';
+
+  Future<bool> _heldWithoutThread() async {
+    try {
+      return await _core.miraUnsent(threadId: noThread) != null;
+    } on Failure {
+      return false;
+    }
   }
 
   /// Refreshes the render copy of the vault's held crisis turn — local
@@ -173,7 +190,8 @@ class MiraConversation extends ChangeNotifier {
         unsent = null;
         _dismissedHeld = null;
       } else {
-        threadId ??= held.threadId;
+        // A turn held before any thread existed names none to open.
+        if (held.threadId != noThread) threadId ??= held.threadId;
         unsent = held;
         // The card comes back with the words — once, unless the member
         // set it aside for this same hold.
@@ -291,10 +309,7 @@ class MiraConversation extends ChangeNotifier {
   }
 
   bool get canSend =>
-      !preview &&
-      status == MiraStatus.idle &&
-      (draft.text.trim().isNotEmpty || photos.isNotEmpty) &&
-      threadId != null;
+      !preview && status == MiraStatus.idle && (draft.text.trim().isNotEmpty || photos.isNotEmpty);
 
   /// The member lets the card go; the turn's words stay.
   void dismissCrisis() {
@@ -319,12 +334,20 @@ class MiraConversation extends ChangeNotifier {
       }
       return;
     }
-    threadId ??= held.threadId;
     unsent = held;
     if (held.stale && !force) {
       notifyListeners();
       return;
     }
+    if (held.threadId == noThread) {
+      // Held before any thread existed: the load asks the core for one,
+      // which moves the hold onto it — then the retry goes on there.
+      notifyListeners();
+      await load(retry: false);
+      if (threadId == null || error != null) return;
+      return retryUnsent(force: force);
+    }
+    threadId ??= held.threadId;
     // The crisis check runs again on the resend, as a fresh send's does;
     // the hold's stored flags keep it a crisis either way.
     final again = _core.crisisSignal(held.text);
@@ -438,7 +461,7 @@ class MiraConversation extends ChangeNotifier {
   Future<void> send(String lang) async {
     final thread = threadId;
     final text = draft.text.trim();
-    if (!canSend || thread == null) return;
+    if (!canSend) return;
     // Safety never waits on the network (ADR-0005, decision 3): the
     // core's rule on the words — or on the thread's last messages, whose
     // merged flags give the card its variant — marks the turn before
@@ -459,6 +482,38 @@ class MiraConversation extends ChangeNotifier {
     _afterStop?.cancel();
     final sending = photos;
     photos = const [];
+    if (thread == null) {
+      // Mira opened with no network, so no thread exists yet.
+      if (source == ThinkSource.crisis) {
+        // The card never waits on the network: the route line and the
+        // card show now, the words hold in the vault under no thread,
+        // and the core moves them onto the thread the network names.
+        crisis = signal;
+        try {
+          await _core.miraHoldUnsent(
+            threadId: noThread,
+            message: text,
+            lang: lang,
+            photos: sending,
+            signal: signal,
+          );
+          draft.clear();
+        } on Failure {
+          // The words stay in the composer: nothing is lost.
+          photos = sending;
+        }
+        await refreshUnsent();
+        notifyListeners();
+        unawaited(load());
+        return;
+      }
+      // An ordinary turn keeps its words and asks for the thread again;
+      // with one, it goes as any send does.
+      photos = sending;
+      await load();
+      if (threadId != null && error == null) return send(lang);
+      return;
+    }
     if (source == ThinkSource.crisis) {
       crisis = signal;
       // Held before the send is tried (ADR-0005, decision 3): the words

@@ -560,6 +560,24 @@ class FakeCore implements CorePort {
   @override
   Future<String> miraThread() async {
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    // As the core: a turn held before any thread existed ('') moves onto
+    // the thread, its time kept; the newer hold wins if both exist.
+    final orphan = heldUnsent.remove('');
+    if (orphan != null) {
+      final mine = heldUnsent['t1'];
+      if (mine == null || orphan.heldAt.compareTo(mine.heldAt) > 0) {
+        heldUnsent['t1'] = MiraUnsent(
+          threadId: 't1',
+          text: orphan.text,
+          lang: orphan.lang,
+          photos: orphan.photos,
+          selfHarm: orphan.selfHarm,
+          others: orphan.others,
+          heldAt: orphan.heldAt,
+          stale: false,
+        );
+      }
+    }
     return 't1';
   }
 
@@ -671,10 +689,16 @@ class FakeCore implements CorePort {
   @override
   Stream<MiraEvent> miraRetryUnsent(String threadId, {bool force = false}) async* {
     miraRetries++;
-    final held = heldUnsent[threadId];
+    var held = heldUnsent[threadId];
     if (held == null) return;
     if (_stale(held.heldAt) && !force) return;
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (threadId == '') {
+      // As the core: no thread yet — the server names one first.
+      threadId = await miraThread();
+      held = heldUnsent[threadId];
+      if (held == null) return;
+    }
     // No double send (the core's newest-page check): the last member
     // message being the held text, written after the hold, means a
     // response was lost — clear instead of sending again.

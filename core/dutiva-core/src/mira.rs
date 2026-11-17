@@ -238,7 +238,9 @@ pub struct MiraPage {
 /// restart loses neither the member's words nor the route it took.
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct MiraUnsent {
-    /// The thread the turn belongs to.
+    /// The thread the turn belongs to — empty when the member wrote it
+    /// before any thread could be had (Mira opened offline); the next
+    /// [`Core::mira_thread`] moves it onto the real one.
     pub thread_id: String,
     /// The member's words, trimmed (may be empty when photos carry it).
     pub text: String,
@@ -255,6 +257,21 @@ pub struct MiraUnsent {
     /// Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
     /// itself — the bubble offers "Send now" and "Remove" instead.
     pub stale: bool,
+}
+
+/// The key a held turn takes when no thread could be had: Mira opened
+/// with no network, so the server never named one. A crisis turn still
+/// holds — the card never waits on the network — and the next
+/// [`Core::mira_thread`] adopts it onto the real thread.
+pub const UNSENT_NO_THREAD: &str = "";
+
+/// A held turn's key: a thread id, or [`UNSENT_NO_THREAD`].
+fn unsent_key(thread_id: &str) -> Result<&str> {
+    if thread_id == UNSENT_NO_THREAD {
+        Ok(UNSENT_NO_THREAD)
+    } else {
+        plain_id(thread_id)
+    }
 }
 
 /// Whether a turn held at `held_at` has aged past [`UNSENT_MAX_AGE_SECS`]
@@ -605,13 +622,24 @@ impl Core {
 
     /// The member's conversation with Mira: the newest one, or a new one.
     ///
+    /// A crisis turn held before any thread could be had
+    /// ([`UNSENT_NO_THREAD`]) moves onto this one, so it goes with the
+    /// thread's next retry; when this thread already holds a turn, the
+    /// newer of the two is kept.
+    ///
     /// # Errors
     /// [`CoreError::SignedOut`], [`CoreError::Offline`],
     /// [`CoreError::Server`]; [`CoreError::InvalidMessage`] for a product
     /// without Mira.
     pub fn mira_thread(&self) -> Result<String> {
         self.wellness_only()?;
-        self.online(|t| self.remote.mira_thread(t))
+        let id = self.online(|t| self.remote.mira_thread(t))?;
+        // A vault write failing here leaves the hold where it was: the
+        // next call adopts it. The thread itself is still the answer.
+        if plain_id(&id).is_ok() {
+            let _ = self.db().mira_adopt_unsent(&id);
+        }
+        Ok(id)
     }
 
     /// The member's conversations, most recently active first, each with a
@@ -905,6 +933,8 @@ impl Core {
     /// (ADR-0005, decision 3): the member's words survive a restart, and
     /// the turn goes when the network returns. One hold per thread; a new
     /// one replaces the old. Local only — nothing reaches the server.
+    /// `thread_id` may be [`UNSENT_NO_THREAD`] when Mira opened offline
+    /// and no thread could be had; [`Core::mira_thread`] adopts it.
     ///
     /// # Errors
     /// [`CoreError::InvalidMessage`] when `signal` is not a crisis — only
@@ -925,7 +955,9 @@ impl Core {
         if !signal.any() {
             return Err(CoreError::InvalidMessage);
         }
-        let id = plain_id(thread_id)?;
+        // An empty id is a turn written before any thread could be had
+        // (Mira opened offline): it still holds, and `mira_thread` adopts it.
+        let id = unsent_key(thread_id)?;
         let lang = check_lang(lang)?;
         if photos.len() > MAX_PHOTOS {
             return Err(CoreError::InvalidPhoto("count".into()));
@@ -953,7 +985,7 @@ impl Core {
     /// without Mira; `Store` failures.
     pub fn mira_unsent(&self, thread_id: Option<&str>) -> Result<Option<MiraUnsent>> {
         self.wellness_only()?;
-        let id = thread_id.map(plain_id).transpose()?;
+        let id = thread_id.map(unsent_key).transpose()?;
         let Some(mut held) = self.db().mira_unsent(id)? else {
             return Ok(None);
         };
@@ -968,7 +1000,7 @@ impl Core {
     /// without Mira; `Store` failures.
     pub fn mira_clear_unsent(&self, thread_id: &str) -> Result<()> {
         self.wellness_only()?;
-        self.db().mira_clear_unsent(plain_id(thread_id)?)
+        self.db().mira_clear_unsent(unsent_key(thread_id)?)
     }
 
     /// Sends the held turn, when it still needs sending: the app's call
@@ -990,13 +1022,26 @@ impl Core {
         on_event: &mut dyn FnMut(MiraEvent) -> bool,
     ) -> Result<MiraRetry> {
         self.wellness_only()?;
-        let id = plain_id(thread_id)?;
-        let Some(held) = self.db().mira_unsent(Some(id))? else {
+        let key = unsent_key(thread_id)?;
+        let Some(held) = self.db().mira_unsent(Some(key))? else {
             return Ok(MiraRetry::NotHeld);
         };
         if !force && unsent_stale(&held.held_at, &now_rfc3339()) {
             return Ok(MiraRetry::Stale);
         }
+        // Held before any thread could be had: the server names one now,
+        // and `mira_thread` moves the hold onto it (keeping the newer if
+        // that thread held one too) — the retry goes on with whichever.
+        let (thread, held) = if key == UNSENT_NO_THREAD {
+            let thread = self.mira_thread()?;
+            let Some(held) = self.db().mira_unsent(Some(&thread))? else {
+                return Ok(MiraRetry::NotHeld);
+            };
+            (thread, held)
+        } else {
+            (key.to_owned(), held)
+        };
+        let id = thread.as_str();
         if self.unsent_landed(id, &held)? {
             self.db().mira_clear_unsent(id)?;
             return Ok(MiraRetry::AlreadySent);
@@ -1358,6 +1403,58 @@ impl Store {
             .execute("DELETE FROM mira_unsent WHERE thread_id = ?1", [thread_id])?;
         Ok(())
     }
+
+    /// Moves a turn held before any thread could be had
+    /// ([`UNSENT_NO_THREAD`]) onto `thread_id`, with its photos and its
+    /// original `held_at` (the age limit keeps counting from when the
+    /// member wrote it). When `thread_id` already holds a turn, the newer
+    /// of the two stays — one hold per thread. True when one was adopted.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn mira_adopt_unsent(&self, thread_id: &str) -> Result<bool> {
+        let held_at = |tx: &rusqlite::Transaction<'_>, id: &str| {
+            tx.query_row(
+                "SELECT held_at FROM mira_unsent WHERE thread_id = ?1",
+                [id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()
+        };
+        let parse = |s: &str| OffsetDateTime::parse(s, &Rfc3339).ok();
+        let tx = self.conn.unchecked_transaction()?;
+        let Some(orphan) = held_at(&tx, UNSENT_NO_THREAD)? else {
+            return Ok(false);
+        };
+        if let Some(existing) = held_at(&tx, thread_id)? {
+            // Newest wins, as a second hold on one thread does.
+            if parse(&existing) >= parse(&orphan) {
+                tx.execute(
+                    "DELETE FROM mira_unsent WHERE thread_id = ?1",
+                    [UNSENT_NO_THREAD],
+                )?;
+                tx.commit()?;
+                return Ok(false);
+            }
+            tx.execute("DELETE FROM mira_unsent WHERE thread_id = ?1", [thread_id])?;
+        }
+        tx.execute(
+            "INSERT INTO mira_unsent (thread_id, text, lang, self_harm, others, held_at)
+             SELECT ?1, text, lang, self_harm, others, held_at
+             FROM mira_unsent WHERE thread_id = ?2",
+            params![thread_id, UNSENT_NO_THREAD],
+        )?;
+        tx.execute(
+            "UPDATE mira_unsent_photos SET thread_id = ?1 WHERE thread_id = ?2",
+            params![thread_id, UNSENT_NO_THREAD],
+        )?;
+        tx.execute(
+            "DELETE FROM mira_unsent WHERE thread_id = ?1",
+            [UNSENT_NO_THREAD],
+        )?;
+        tx.commit()?;
+        Ok(true)
+    }
 }
 
 #[cfg(test)]
@@ -1661,6 +1758,15 @@ mod tests {
         #[cfg(feature = "checkin")]
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             Err(CoreError::Offline)
+        }
+
+        /// The member's one thread, `t1`, while the network is up.
+        fn mira_thread(&self, _: &str) -> Result<String> {
+            if self.mira.lock().unwrap().2 {
+                Ok("t1".into())
+            } else {
+                Err(CoreError::Offline)
+            }
         }
 
         fn mira_messages(
@@ -1978,5 +2084,126 @@ mod tests {
         // Nothing held at all reads so, without asking the network.
         let did = core.mira_retry_unsent("t2", false, &mut |_| true).unwrap();
         assert_eq!(did, MiraRetry::NotHeld);
+    }
+
+    // ── Mira opened offline: no thread yet ────────────────────────────
+
+    #[test]
+    fn a_crisis_turn_holds_before_any_thread_exists() {
+        // Mira opened with no network: the server never named a thread,
+        // and the card must not wait on it — the turn holds all the same.
+        let core = core("wellness");
+        core.mira_hold_unsent(
+            UNSENT_NO_THREAD,
+            "I want to kill myself",
+            "en",
+            &[vec![1, 2, 3]],
+            signal(),
+        )
+        .unwrap();
+        let held = core.mira_unsent(None).unwrap().unwrap();
+        assert_eq!(held.thread_id, UNSENT_NO_THREAD);
+        assert_eq!(held.text, "I want to kill myself");
+        assert_eq!(held.photos, vec![vec![1, 2, 3]]);
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        // Still only a crisis turn: an ordinary one never holds.
+        let calm = CrisisSignal {
+            self_harm: false,
+            others: false,
+        };
+        assert!(matches!(
+            core.mira_hold_unsent(UNSENT_NO_THREAD, "hello", "en", &[], calm),
+            Err(CoreError::InvalidMessage)
+        ));
+        // The member's "Remove" reaches it too.
+        core.mira_clear_unsent(UNSENT_NO_THREAD).unwrap();
+        assert!(core.mira_unsent(None).unwrap().is_none());
+    }
+
+    #[test]
+    fn the_thread_adopts_a_turn_held_before_it_existed() {
+        let (core, mira) = online_core();
+        mira.lock().unwrap().2 = false;
+        core.mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "fr", &[vec![9]], signal())
+            .unwrap();
+        let before = core.mira_unsent(None).unwrap().unwrap().held_at;
+        // Offline, no thread comes back, and the hold stays where it is.
+        assert!(matches!(core.mira_thread(), Err(CoreError::Offline)));
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        // The network returns: the thread is named and the hold moves
+        // onto it — words, language, photo, flags and the original time.
+        mira.lock().unwrap().2 = true;
+        assert_eq!(core.mira_thread().unwrap(), "t1");
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
+        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        assert_eq!(held.text, "crisis words");
+        assert_eq!(held.lang, "fr");
+        assert_eq!(held.photos, vec![vec![9]]);
+        assert!(held.self_harm);
+        assert_eq!(
+            held.held_at, before,
+            "the age limit counts from the writing"
+        );
+        // Nothing was sent by the adoption itself.
+        assert_eq!(mira.lock().unwrap().1, 0);
+    }
+
+    #[test]
+    fn adopting_keeps_the_newer_hold_when_the_thread_had_one() {
+        let (core, _) = online_core();
+        core.db()
+            .mira_hold_unsent("t1", "older", "en", &[], signal(), "2026-11-17T09:00:00Z")
+            .unwrap();
+        core.db()
+            .mira_hold_unsent(
+                UNSENT_NO_THREAD,
+                "newer",
+                "en",
+                &[],
+                signal(),
+                "2026-11-17T10:00:00.5Z",
+            )
+            .unwrap();
+        core.mira_thread().unwrap();
+        assert_eq!(core.mira_unsent(Some("t1")).unwrap().unwrap().text, "newer");
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
+
+        // And the other way round: the thread's own newer hold stays.
+        core.db()
+            .mira_hold_unsent(
+                UNSENT_NO_THREAD,
+                "old orphan",
+                "en",
+                &[],
+                signal(),
+                "2026-11-17T08:00:00Z",
+            )
+            .unwrap();
+        core.mira_thread().unwrap();
+        assert_eq!(core.mira_unsent(Some("t1")).unwrap().unwrap().text, "newer");
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_retry_with_no_thread_finds_one_then_sends_once() {
+        let (core, mira) = online_core();
+        mira.lock().unwrap().2 = false;
+        core.mira_hold_unsent(UNSENT_NO_THREAD, "crisis words", "en", &[], signal())
+            .unwrap();
+        // Still offline: the retry fails and the hold stays, unadopted.
+        assert!(matches!(
+            core.mira_retry_unsent(UNSENT_NO_THREAD, false, &mut |_| true),
+            Err(CoreError::Offline)
+        ));
+        assert!(core.mira_unsent(Some(UNSENT_NO_THREAD)).unwrap().is_some());
+        // Back online: the thread is named, the hold moves, the turn goes
+        // once and the hold clears.
+        mira.lock().unwrap().2 = true;
+        let did = core
+            .mira_retry_unsent(UNSENT_NO_THREAD, false, &mut |_| true)
+            .unwrap();
+        assert_eq!(did, MiraRetry::Sent);
+        assert_eq!(mira.lock().unwrap().1, 1);
+        assert!(core.mira_unsent(None).unwrap().is_none());
     }
 }
