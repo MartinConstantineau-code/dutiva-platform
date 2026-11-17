@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -328,6 +328,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<Memory> memory({required String id});
 
+  /// Forgets the held turn: the send landed, or the member removed it.
+  Future<void> miraClearUnsent({required String threadId});
+
   /// `helpful` or `unhelpful` on one of Mira's replies.
   Future<void> miraFeedback({required String messageId, required String signal});
 
@@ -337,11 +340,30 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Mira's greeting for the member arriving, or `None`.
   Future<String?> miraGreeting({required String lang});
 
+  /// Holds a crisis turn in the vault before its send is tried
+  /// (ADR-0005, decision 3), so the words survive a restart. One per
+  /// thread; a new one replaces the old. `InvalidMessage` when the
+  /// signal is not a crisis.
+  Future<void> miraHoldUnsent({
+    required String threadId,
+    required String message,
+    required String lang,
+    required List<Uint8List> photos,
+    required CrisisSignal signal,
+  });
+
   /// A page of the conversation, oldest first.
   Future<MiraPage> miraMessages({required String threadId, String? before});
 
   /// A new conversation (the newest is reused while empty); its id.
   Future<String> miraNewThread();
+
+  /// Sends the held turn when it still needs sending — on the
+  /// network's return, a foreground or a backoff, and on the member's
+  /// "Send now" (`force`). No double send: a newest page already
+  /// holding the words clears the hold instead. Streams like
+  /// `mira_send`.
+  Stream<MiraEvent> miraRetryUnsent({required String threadId, required bool force});
 
   /// Sends the member's message; Mira's answer arrives on the stream.
   /// Cancelling the stream stops reading (the server still saves the
@@ -369,6 +391,11 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The member's conversations, most recently active first.
   Future<List<MiraThreadSummary>> miraThreads();
+
+  /// The unsent crisis turn the device holds: the thread's, or the
+  /// newest held one when none is named. Local — reads before any
+  /// network call, so the words and the route come back offline.
+  Future<MiraUnsent?> miraUnsent({String? threadId});
 
   /// A thread's notes, oldest first; older with `before`.
   Future<NoteThreadView> noteThread({required String threadId, String? before});
@@ -2784,6 +2811,25 @@ class MiraProposal {
           scope == other.scope;
 }
 
+/// What `mira_retry_unsent` did.
+enum MiraRetry {
+  /// The send ran to its end; the hold is cleared.
+  sent,
+
+  /// The member stopped the stream; the hold stays.
+  stopped,
+
+  /// The newest page already held the words (a lost response): the
+  /// hold cleared without a second send.
+  alreadySent,
+
+  /// Past the age limit and not forced: it waits for the member.
+  stale,
+
+  /// Nothing is held for the thread.
+  notHeld,
+}
+
 /// One knowledge entry a reply cited: a member read (the library), a
 /// topic (the Knowledge Centre) or a corpus source (its original).
 class MiraSource {
@@ -2870,6 +2916,71 @@ class MiraThreadSummary {
           previewRole == other.previewRole &&
           hasPhoto == other.hasPhoto &&
           lastAt == other.lastAt;
+}
+
+/// A crisis turn the device still holds unsent (ADR-0005, decision 3),
+/// in the encrypted vault: it survives a restart and goes when the
+/// network returns, until it is stale.
+class MiraUnsent {
+  /// The thread the turn belongs to.
+  final String threadId;
+
+  /// The member's words, trimmed (may be empty when photos carry it).
+  final String text;
+
+  /// `en` or `fr`.
+  final String lang;
+
+  /// The photos as picked, at most three.
+  final List<Uint8List> photos;
+
+  /// The crisis flags the device's rule found in the words.
+  final bool selfHarm;
+
+  /// Harm-to-others flag.
+  final bool others;
+
+  /// When it was held (RFC 3339).
+  final String heldAt;
+
+  /// Past the core's age limit: it no longer sends by itself.
+  final bool stale;
+
+  const MiraUnsent({
+    required this.threadId,
+    required this.text,
+    required this.lang,
+    required this.photos,
+    required this.selfHarm,
+    required this.others,
+    required this.heldAt,
+    required this.stale,
+  });
+
+  @override
+  int get hashCode =>
+      threadId.hashCode ^
+      text.hashCode ^
+      lang.hashCode ^
+      photos.hashCode ^
+      selfHarm.hashCode ^
+      others.hashCode ^
+      heldAt.hashCode ^
+      stale.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is MiraUnsent &&
+          runtimeType == other.runtimeType &&
+          threadId == other.threadId &&
+          text == other.text &&
+          lang == other.lang &&
+          photos == other.photos &&
+          selfHarm == other.selfHarm &&
+          others == other.others &&
+          heldAt == other.heldAt &&
+          stale == other.stale;
 }
 
 /// A memory the member writes, or carries in from another Dutiva app.

@@ -125,6 +125,8 @@ class _MiraScreenState extends State<MiraScreen> {
     mira.onReply = _replied;
     mira.addListener(_sourceLookups);
     _sourceLookups();
+    // While her screen is open a held turn retries on a backoff.
+    mira.watchUnsent();
   }
 
   @override
@@ -141,6 +143,7 @@ class _MiraScreenState extends State<MiraScreen> {
     _lifecycle.dispose();
     mira.draft.removeListener(_rebuild);
     mira.removeListener(_sourceLookups);
+    mira.unwatchUnsent();
     if (mira.onReply == _replied) mira.onReply = null;
     _call?.dispose();
     _scroll.dispose();
@@ -484,8 +487,15 @@ class _MiraScreenState extends State<MiraScreen> {
             ],
           ),
         ),
-      if (mira.unsentText case final unsent?) ...[
-        _Bubble(mine: true, text: unsent),
+      // A held turn retrying shows as the pending bubble instead.
+      if (mira.unsent case final held? when mira.pendingText == null) ...[
+        _Bubble(
+          mine: true,
+          text: [
+            if (held.text.isNotEmpty) held.text,
+            if (held.photos.isNotEmpty) _photoLine(context, held.photos.length),
+          ].join('\n'),
+        ),
         Align(
           alignment: AlignmentDirectional.centerEnd,
           child: Text(
@@ -498,6 +508,33 @@ class _MiraScreenState extends State<MiraScreen> {
             ),
           ),
         ),
+        // A day old, it waits on the member instead of going by itself
+        // (the core's age limit) — the route line and the card stay.
+        if (held.stale)
+          Align(
+            alignment: AlignmentDirectional.centerEnd,
+            child: Wrap(
+              spacing: WellnessSpace.xs,
+              children: [
+                TextButton(
+                  key: const ValueKey('unsent-send-now'),
+                  onPressed: () {
+                    Feel.commit();
+                    unawaited(mira.sendNow());
+                  },
+                  child: Text(context.t(WellnessMira.unsentSendNow)),
+                ),
+                TextButton(
+                  key: const ValueKey('unsent-remove'),
+                  onPressed: () {
+                    Feel.commit();
+                    unawaited(mira.removeUnsent());
+                  },
+                  child: Text(context.t(WellnessMira.unsentRemove)),
+                ),
+              ],
+            ),
+          ),
       ],
       if (mira.crisis case final signal?)
         _CrisisCard(signal: signal, canDial: _canDial, onDismiss: mira.dismissCrisis),

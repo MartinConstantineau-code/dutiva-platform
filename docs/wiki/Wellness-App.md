@@ -111,14 +111,31 @@ commit `c04af9f`), over the core's `mira_*` calls:
   words go out, the core's `crisis_signal` checks them — and
   `thread_crisis` the thread's last four messages — on the device. On a
   signal the fixed route line and the 9-8-8 support card show at once,
-  whatever the network says. Online the message still goes to the
-  server, whose reply and safety mark win; offline the member's words
-  stay in the thread as unsent — never the generic failure — and go by
-  themselves when the network returns. The card calls or texts 9-8-8
-  where the device can place a call, and says 911 and how else to reach
-  the line where it can't; it stays until the member lets it go, in
-  their language, either theme, any size. `think_source` is the seam a
-  later device model enters through: a crisis turn is never a model's.
+  whatever the network says, and the turn is held in the vault
+  (`mira_hold_unsent`) before the send is tried — so a close, a
+  force-stop or a restart loses neither the words nor the card, both
+  back from `mira_unsent` before any network call. Online the message
+  still goes to the server, whose reply and safety mark win; offline
+  the member's words stay in the thread as unsent — never the generic
+  failure — and go by themselves when the network returns:
+  `connectivity_plus` names the return, a successful sync does for the
+  foreground, and while her screen is open a backoff retries (30 s,
+  doubling to 5 min). The core's `mira_retry_unsent` re-reads the
+  thread's newest page first, so a send whose response was lost never
+  goes twice, and the crisis check runs again on the resend. Past the
+  core's day limit the hold goes quiet instead — the bubble offers
+  "Send now" and "Remove", the member's own choice, with the route
+  line and the card unchanged either way. Opened with no network, Mira
+  has no thread yet, and Send still works: a crisis turn shows the line
+  and the card at once and holds under no thread (the core's empty id),
+  then the core moves it onto the thread the network names and it goes
+  as any held turn; an ordinary turn keeps its words in the composer
+  and asks for the thread again. The card calls or texts
+  9-8-8 where the device can place a call, and says 911 and how else
+  to reach the line where it can't; it stays until the member lets it
+  go, in their language, either theme, any size. `think_source` is the
+  seam a later device model enters through: a crisis turn is never a
+  model's.
 - **Proposals:** "Remember this" (Yes, Just this device, No thanks)
   keeps the memory in the native vault; "A line for your guide" can be
   edited, then added to its section. Others (exercises, screeners, paths)
@@ -420,6 +437,15 @@ unapplied draft does not hold them back.
   benign turn unmarked, and a crisis three messages back still marked;
   the 911 variant where no call can be placed; the dial button dialling
   9-8-8.
+- A held crisis turn (ADR-0005, decision 3): a restarted app showing
+  the bubble and the card before any network call; the network's
+  return, the foreground and the connectivity stream each sending it
+  once; a lost response never sending twice; a day-old hold waiting on
+  "Send now" and "Remove"; the hold gone with the thread's delete;
+  Mira opened offline holding a crisis turn under no thread, showing the
+  card, and sending it once on the thread's arrival —
+  each at phone and laptop, English and French, light and dark — and an
+  ordinary turn opened offline keeping its words and holding nothing.
 - The field guide: nine sections and the empty count, the hard-day
   card unshared, a starter filling the field, a line added and the
   count, a section shared; "Still true?" and a removal that asks first;

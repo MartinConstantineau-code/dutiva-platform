@@ -452,7 +452,7 @@ fn save_session(db: &Store, session: Option<&Session>) -> Result<()> {
     db.meta_set(SESSION_KEY, json.as_deref())
 }
 
-fn now_rfc3339() -> String {
+pub(crate) fn now_rfc3339() -> String {
     OffsetDateTime::now_utc()
         .format(&time::format_description::well_known::Rfc3339)
         .unwrap_or_default()

@@ -267,6 +267,45 @@ pub struct MiraPage {
     pub has_more: bool,
 }
 
+/// A crisis turn the device still holds unsent (ADR-0005, decision 3),
+/// in the encrypted vault: it survives a restart and goes when the
+/// network returns, until it is stale.
+#[derive(Debug, Clone)]
+pub struct MiraUnsent {
+    /// The thread the turn belongs to.
+    pub thread_id: String,
+    /// The member's words, trimmed (may be empty when photos carry it).
+    pub text: String,
+    /// `en` or `fr`.
+    pub lang: String,
+    /// The photos as picked, at most three.
+    pub photos: Vec<Vec<u8>>,
+    /// The crisis flags the device's rule found in the words.
+    pub self_harm: bool,
+    /// Harm-to-others flag.
+    pub others: bool,
+    /// When it was held (RFC 3339).
+    pub held_at: String,
+    /// Past the core's age limit: it no longer sends by itself.
+    pub stale: bool,
+}
+
+/// What `mira_retry_unsent` did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MiraRetry {
+    /// The send ran to its end; the hold is cleared.
+    Sent,
+    /// The member stopped the stream; the hold stays.
+    Stopped,
+    /// The newest page already held the words (a lost response): the
+    /// hold cleared without a second send.
+    AlreadySent,
+    /// Past the age limit and not forced: it waits for the member.
+    Stale,
+    /// Nothing is held for the thread.
+    NotHeld,
+}
+
 fn proposal(p: dutiva_core::MiraProposal) -> MiraProposal {
     MiraProposal {
         index: p.index,
@@ -2427,6 +2466,79 @@ impl DutivaCore {
     /// Gives a conversation the member's own title; empty resets it.
     pub fn rename_mira_thread(&self, thread_id: String, title: String) -> Result<(), Failure> {
         Ok(self.0.rename_mira_thread(&thread_id, &title)?)
+    }
+
+    /// Holds a crisis turn in the vault before its send is tried
+    /// (ADR-0005, decision 3), so the words survive a restart. One per
+    /// thread; a new one replaces the old. `InvalidMessage` when the
+    /// signal is not a crisis.
+    pub fn mira_hold_unsent(
+        &self,
+        thread_id: String,
+        message: String,
+        lang: String,
+        photos: Vec<Vec<u8>>,
+        signal: CrisisSignal,
+    ) -> Result<(), Failure> {
+        Ok(self.0.mira_hold_unsent(
+            &thread_id,
+            &message,
+            &lang,
+            &photos,
+            dutiva_core::CrisisSignal {
+                self_harm: signal.self_harm,
+                others: signal.others,
+            },
+        )?)
+    }
+
+    /// The unsent crisis turn the device holds: the thread's, or the
+    /// newest held one when none is named. Local — reads before any
+    /// network call, so the words and the route come back offline.
+    pub fn mira_unsent(&self, thread_id: Option<String>) -> Result<Option<MiraUnsent>, Failure> {
+        Ok(self
+            .0
+            .mira_unsent(thread_id.as_deref())?
+            .map(|u| MiraUnsent {
+                thread_id: u.thread_id,
+                text: u.text,
+                lang: u.lang,
+                photos: u.photos,
+                self_harm: u.self_harm,
+                others: u.others,
+                held_at: u.held_at,
+                stale: u.stale,
+            }))
+    }
+
+    /// Forgets the held turn: the send landed, or the member removed it.
+    pub fn mira_clear_unsent(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.mira_clear_unsent(&thread_id)?)
+    }
+
+    /// Sends the held turn when it still needs sending — on the
+    /// network's return, a foreground or a backoff, and on the member's
+    /// "Send now" (`force`). No double send: a newest page already
+    /// holding the words clears the hold instead. Streams like
+    /// `mira_send`.
+    pub fn mira_retry_unsent(
+        &self,
+        thread_id: String,
+        force: bool,
+        sink: StreamSink<MiraEvent>,
+    ) -> Result<MiraRetry, Failure> {
+        Ok(
+            match self
+                .0
+                .mira_retry_unsent(&thread_id, force, &mut |e| sink.add(mira_event(e)).is_ok())?
+            {
+                dutiva_core::mira::MiraRetry::Sent => MiraRetry::Sent,
+                dutiva_core::mira::MiraRetry::Stopped => MiraRetry::Stopped,
+                dutiva_core::mira::MiraRetry::AlreadySent => MiraRetry::AlreadySent,
+                dutiva_core::mira::MiraRetry::Stale => MiraRetry::Stale,
+                dutiva_core::mira::MiraRetry::NotHeld => MiraRetry::NotHeld,
+            },
+        )
     }
 
     /// Keeps a memory Mira proposed; returns the memory's id.

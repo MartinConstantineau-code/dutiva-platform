@@ -572,6 +572,36 @@ the server's reply and its safety mark still win.
   `tool/gen_crisis.dart` writes `export/crisis.json` for the server —
   self-describing, with the contract cases answered by the Rust rule
   itself — and `--check` fails on a stale export.
+- **An unsent crisis turn is held in the vault** (`mira_unsent`,
+  `mira_unsent_photos`, migration 9; Wellness only): the app holds the
+  turn with `mira_hold_unsent(thread, text, lang, photos, signal)`
+  *before* the send is tried, so the member's words, their language,
+  up to `MAX_PHOTOS` photos as blobs and the crisis flags survive a
+  close, a force-stop and a restart in the encrypted store, beside
+  everything else the vault keeps. One hold per thread (`thread_id`
+  the key); a new hold replaces the old. Only a crisis turn is held —
+  `mira_hold_unsent` refuses a signal that is none, and an ordinary
+  failed send still goes back to the composer. `mira_unsent(thread)`
+  reads it — the thread's, or the newest held one with none named —
+  and the app reads it before any network call. `mira_retry_unsent`
+  owns the resend: the thread's newest page is read first, and when
+  its last member message is the held text written after `held_at` —
+  a send whose response was lost — the hold clears instead of going
+  twice; a sent or confirmed hold clears, a failed or stopped one
+  stays. Past `UNSENT_MAX_AGE_SECS` (one day, the core's named limit)
+  nothing goes by itself — `stale` on the read, `force` (the member's
+  "Send now") the one way through. `mira_clear_unsent` forgets the
+  hold: on the send landing, on the member's "Remove", and on the
+  thread's own delete — and `Store::wipe` takes every hold with
+  everything else on sign-out and on erasure. Holds never sync.
+  Mira opened offline has no thread — the server names it — so a
+  crisis turn then holds under `UNSENT_NO_THREAD` (the empty id), which
+  hold, read, clear and retry all accept: the card never waits on a
+  thread. `mira_thread` adopts it: once the server names the thread the
+  hold moves onto it with its photos and its original `held_at` (the
+  day limit counts from the writing), keeping the newer hold if the
+  thread already had one; a retry on the empty id asks for the thread
+  first, then goes on there.
 - **Her greeting** (`mira_greeting`) is one guarded line for the member
   arriving, asked each time Today opens and never stored. She mentions
   only today's or yesterday's check-in, and is gentle after a heavy

@@ -350,7 +350,10 @@ ADR-0005, decision 3), a pure rule over `src/data/crisis.json` whose
 recall set is checked against the server's answers. The app asks it
 before the network, so a crisis turn never waits; online, the server's
 mark above still wins. `tool/gen_crisis.dart` exports the data for the
-server to load in its own round.
+server to load in its own round. A crisis turn the vault held unsent
+([Core](Core.md#mira)) streams through the same `send_turn` on its
+resend, so its reply carries the mark the same way — and the app
+re-runs the local check on the resend too.
 
 ## Exact lines in the app
 

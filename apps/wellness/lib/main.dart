@@ -5,6 +5,7 @@ import 'background_sync.dart';
 
 import 'dart:math';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -107,7 +108,10 @@ Future<Vault> _boot() async {
     supabaseUrl: _supabaseUrl,
     anonKey: _anonKey,
   );
-  final vault = Vault(RustCore(core));
+  // The held crisis turn goes the moment the network returns
+  // (ADR-0005, decision 3) — connectivity_plus is the platform's word
+  // for that return.
+  final vault = Vault(RustCore(core), connectivity: Connectivity().onConnectivityChanged);
   await vault.load();
   return vault;
 }

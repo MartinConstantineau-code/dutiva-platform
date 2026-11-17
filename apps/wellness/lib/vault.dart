@@ -3,6 +3,7 @@
 
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
@@ -11,7 +12,20 @@ import 'mira.dart';
 import 'voice.dart';
 
 class Vault extends ChangeNotifier {
-  Vault(this._core, {this.preview = false, DateTime Function()? now}) : _now = now ?? DateTime.now;
+  Vault(
+    this._core, {
+    this.preview = false,
+    DateTime Function()? now,
+    Stream<List<ConnectivityResult>>? connectivity,
+  }) : _now = now ?? DateTime.now {
+    // The network's return sends the held crisis turn (ADR-0005,
+    // decision 3) — it never waits for the next sync.
+    _connSub = connectivity?.listen((results) {
+      if (results.any((r) => r != ConnectivityResult.none)) unawaited(mira.retryUnsent());
+    });
+  }
+
+  StreamSubscription<List<ConnectivityResult>>? _connSub;
 
   final CorePort _core;
   final DateTime Function() _now;
@@ -89,6 +103,7 @@ class Vault extends ChangeNotifier {
     mira
       ..threadId = null
       ..messages = const []
+      ..unsent = null
       ..draft.clear();
     email = null;
     syncFailure = null;
@@ -191,6 +206,7 @@ class Vault extends ChangeNotifier {
     mira
       ..threadId = null
       ..messages = const []
+      ..unsent = null
       ..draft.clear();
     email = null;
     syncFailure = null;
@@ -306,6 +322,8 @@ class Vault extends ChangeNotifier {
     try {
       await _core.sync();
       syncFailure = null;
+      // A sync that landed proves the network: the held crisis turn goes.
+      unawaited(mira.retryUnsent());
     } on Failure catch (f) {
       syncFailure = f;
       if (f.kind == FailureKind.signedOut) {
@@ -320,6 +338,7 @@ class Vault extends ChangeNotifier {
 
   Future<void> _reload() async {
     lastSyncAt = await _core.lastSyncAt();
+    unawaited(mira.refreshUnsent());
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     today = await _core.checkin(todayKey);
@@ -330,5 +349,11 @@ class Vault extends ChangeNotifier {
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
     notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    unawaited(_connSub?.cancel());
+    super.dispose();
   }
 }

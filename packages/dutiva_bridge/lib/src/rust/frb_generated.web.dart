@@ -173,6 +173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   LocalVoiceAssets dco_decode_box_autoadd_local_voice_assets(dynamic raw);
 
   @protected
+  MiraUnsent dco_decode_box_autoadd_mira_unsent(dynamic raw);
+
+  @protected
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
@@ -473,10 +476,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraProposal dco_decode_mira_proposal(dynamic raw);
 
   @protected
+  MiraRetry dco_decode_mira_retry(dynamic raw);
+
+  @protected
   MiraSource dco_decode_mira_source(dynamic raw);
 
   @protected
   MiraThreadSummary dco_decode_mira_thread_summary(dynamic raw);
+
+  @protected
+  MiraUnsent dco_decode_mira_unsent(dynamic raw);
 
   @protected
   NewMemory dco_decode_new_memory(dynamic raw);
@@ -522,6 +531,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LocalFacts? dco_decode_opt_box_autoadd_local_facts(dynamic raw);
+
+  @protected
+  MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
 
   @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
@@ -734,6 +746,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LocalVoiceAssets sse_decode_box_autoadd_local_voice_assets(SseDeserializer deserializer);
+
+  @protected
+  MiraUnsent sse_decode_box_autoadd_mira_unsent(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
@@ -1036,10 +1051,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraProposal sse_decode_mira_proposal(SseDeserializer deserializer);
 
   @protected
+  MiraRetry sse_decode_mira_retry(SseDeserializer deserializer);
+
+  @protected
   MiraSource sse_decode_mira_source(SseDeserializer deserializer);
 
   @protected
   MiraThreadSummary sse_decode_mira_thread_summary(SseDeserializer deserializer);
+
+  @protected
+  MiraUnsent sse_decode_mira_unsent(SseDeserializer deserializer);
 
   @protected
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
@@ -1085,6 +1106,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LocalFacts? sse_decode_opt_box_autoadd_local_facts(SseDeserializer deserializer);
+
+  @protected
+  MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(SseDeserializer deserializer);
 
   @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
@@ -1314,6 +1338,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_local_voice_assets(LocalVoiceAssets self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_mira_unsent(MiraUnsent self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
@@ -1619,10 +1646,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_mira_proposal(MiraProposal self, SseSerializer serializer);
 
   @protected
+  void sse_encode_mira_retry(MiraRetry self, SseSerializer serializer);
+
+  @protected
   void sse_encode_mira_source(MiraSource self, SseSerializer serializer);
 
   @protected
   void sse_encode_mira_thread_summary(MiraThreadSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_mira_unsent(MiraUnsent self, SseSerializer serializer);
 
   @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
@@ -1668,6 +1701,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_local_facts(LocalFacts? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_mira_unsent(MiraUnsent? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);

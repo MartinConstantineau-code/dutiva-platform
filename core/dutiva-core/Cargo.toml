@@ -28,8 +28,9 @@ memory = ["store"]
 # Syncs through `sync`.
 checkin = ["store"]
 # Mira's conversation (Wellness), through the product's `mira-chat` edge
-# function. Online only.
-mira = ["sync"]
+# function. Online only — except a held crisis turn (`mira_unsent`),
+# which needs the device rule that produced the signal (`safety`).
+mira = ["sync", "safety"]
 # The field guide (Wellness): the member's lines in nine sections, which
 # sections Mira may read, and the day's mode on the check-in.
 guide = ["checkin"]
