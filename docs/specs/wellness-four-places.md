@@ -1,6 +1,7 @@
 # Wellness: the four places, design spec
 
-**Status:** Draft (2026-11-17), for the founder's sign-off before code
+**Status:** Signed off by the founder (2026-11-17), with the open
+questions taken at their defaults (section 10)
 ([ADR-0007](../adr/0007-wellness-social-first.md), decision 8).
 **Covers:** the structure of the whole product. That is the four places
 (Home, Talk, Story, You), the components they share, and the flows
@@ -210,7 +211,7 @@ when a second app needs it). Each has a golden test in both themes.
 | Mira tab | Talk, pinned first |
 | You: What Mira knows, the field guide, Your record, Your days, the hard-day card | Story's shelves and timeline |
 | You: settings, Your data, the account | You |
-| The library, practices, pauses | Home's caught-up end and Mira's suggestions, plus a "Library" shelf in Story (open question 3) |
+| The library, practices, pauses | A "Library" shelf in Story, Home's caught-up end, and Mira's suggestions |
 
 ## 9. Done means
 
@@ -223,13 +224,16 @@ when a second app needs it). Each has a golden test in both themes.
   3:1 for control borders).
 - No screen beyond the four places and their stacks.
 
-## 10. Open questions for the founder
+## 10. Settled at sign-off
 
-1. **Names.** Are "Home, Talk, Story, You" right in English? In French
-   they'd be "Accueil, Échanges, Mon parcours, Vous" [FR
-   self-authored].
-2. **"Held".** Is it the only gesture, or is there a second ("me too")?
-3. **The library.** Is it a shelf in Story, or part of Home's
-   caught-up end only?
-4. **The stream's reach.** Does it show joined rooms plus the square,
-   or the square only until the member joins a room?
+The founder signed off without answering these, so each takes the
+default proposed here. Any of them can be reopened.
+
+1. **Names:** Home, Talk, Story, You. In French: Accueil, Échanges, Mon
+   parcours, Vous [FR self-authored].
+2. **"Held"** is the only gesture, as `docs/DECISIONS.md` in the
+   Wellness repo agreed. Its build waits on the server, so the stream
+   ships without it first.
+3. **The library** is a shelf in Story, and is also offered at Home's
+   caught-up end.
+4. **The stream** shows joined rooms plus the square.
