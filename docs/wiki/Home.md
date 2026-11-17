@@ -25,6 +25,12 @@ code in this repository. Read it alongside:
 - [ADR-0006](../adr/0006-who-pays.md) (proposed): who pays. Free on
   the device with a small daily server allowance, a paid subscription
   for heavy server use, and safety never paid for. Not built.
+- [ADR-0007](../adr/0007-wellness-social-first.md) (accepted
+  2026-11-17): Wellness is one therapeutic social product. One person
+  with a private face and a handle; four places (Home, Talk, Story,
+  You) the same on every surface; trained listeners; the crisis check
+  in every composer; the record as the member's whole history; and a
+  design bar every screen is held to. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
