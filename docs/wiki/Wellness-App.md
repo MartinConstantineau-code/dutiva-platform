@@ -7,6 +7,11 @@ identity (`ca.dutiva.wellness`), its own account on Wellness's Supabase
 project, its own encrypted database and key, and no cash ledger
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)).
 
+Where it is going: [ADR-0007](../adr/0007-wellness-social-first.md)
+(accepted 2026-11-17) makes Wellness one therapeutic social product,
+organized in four places (Home, Talk, Story, You). This page describes
+the app as built, which still has the four tabs below.
+
 ## What it is today
 
 It holds what is real in the core: sign-in, the day's welcome and
