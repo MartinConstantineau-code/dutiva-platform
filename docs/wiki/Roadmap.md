@@ -79,7 +79,7 @@ section records the measurements. This page says where each one stands.
 | Item 7: the Law 25 privacy impact assessment | A legal review |
 | Separate accounts in each product's privacy notice (ADR-0002 item 5) | Legal review (item 6); the wording is drafted in both languages: [privacy-separate-accounts](../drafts/privacy-separate-accounts.md) |
 | Applying the memory schemas | Supabase work and a run on a scratch schema (the spec's questions are answered) |
-| Wellness's `detectCrisis` on the core's export (`export/crisis.json`) | A round in the Wellness repo: load the export, check its cases hold against a TypeScript matcher built from it |
+| Wellness's `detectCrisis` on the core's export (`export/crisis.json`) | Merging the Wellness MR (branch `crisis-export`): the server vendors the export byte for byte (10d7803, sha256 d3b27264…) with a `check:crisis` hash gate, builds its matcher from it and fails closed; the export's 54 cases and the EN/FR recall set pass, no core gaps |
 | iOS, watchOS and visionOS builds | A macOS machine or hosted runner |
 | The Wear OS app on a watch or emulator | A machine with more free memory, or a real watch |
 | Cold start and memory on real hardware | A real phone |
