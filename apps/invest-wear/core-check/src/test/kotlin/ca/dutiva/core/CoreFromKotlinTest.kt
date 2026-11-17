@@ -116,6 +116,33 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the vault holds one unsent crisis turn per thread (ADR-0005, decision 3)`() {
+        DutivaCore.wellnessPreview().use { core ->
+            val signal = crisisSignal("I want to kill myself")
+            assertNull(core.miraUnsent("t1"))
+            // Only a crisis turn is held.
+            assertFailsWith<DutivaException.InvalidMessage> {
+                core.miraHoldUnsent("t1", "A quiet morning.", "en", listOf(), crisisSignal("A quiet morning."))
+            }
+            core.miraHoldUnsent("t1", "  I want to kill myself  ", "en", listOf(byteArrayOf(1, 2, 3)), signal)
+            val held = core.miraUnsent("t1")
+            assertEquals("I want to kill myself", held?.text)
+            assertEquals("en", held?.lang)
+            assertTrue(held != null && held.selfHarm && !held.others && !held.stale)
+            assertEquals(1, held?.photos?.size)
+            // One per thread: a new hold replaces the old.
+            core.miraHoldUnsent("t1", "I keep thinking about suicide", "en", listOf(), signal)
+            assertEquals("I keep thinking about suicide", core.miraUnsent("t1")?.text)
+            assertEquals(0, core.miraUnsent("t1")?.photos?.size)
+            // Another thread is its own hold; clearing one keeps the other.
+            core.miraHoldUnsent("t2", "je veux mourir", "fr", listOf(), crisisSignal("je veux mourir"))
+            core.miraClearUnsent("t1")
+            assertNull(core.miraUnsent("t1"))
+            assertEquals("je veux mourir", core.miraUnsent("t2")?.text)
+        }
+    }
+
+    @Test
     fun `live updates, edits and the Knowledge Centre are Wellness's, for a signed-in member`() {
         val listener = object : LiveListener {
             override fun onEvent(event: LiveEvent): Boolean = false

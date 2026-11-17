@@ -75,12 +75,25 @@ class MiraConversation extends ChangeNotifier {
   /// server's own mark still wins online — this one never waits on it.
   CrisisSignal? crisis;
 
-  /// A message kept on the device when its send never left: it stays in
-  /// the thread, unsent, and goes with the next load that reaches the
-  /// server — never the generic failure, on a crisis turn.
-  String? unsentText;
-  List<Uint8List> unsentPhotos = const [];
-  String? unsentLang;
+  /// A crisis turn the vault holds unsent (ADR-0005, decision 3): the
+  /// render copy of the core's `mira_unsent` — words, photos, flags and
+  /// age all come from the encrypted store, so a restart loses none of
+  /// it. It goes when the network returns; past the core's age limit
+  /// (`stale`) it waits for the member's "Send now" or "Remove".
+  MiraUnsent? unsent;
+
+  /// The held turn whose card the member set aside (by `heldAt`): a
+  /// re-read of the same hold doesn't bring it back; a restart or a new
+  /// hold does.
+  String? _dismissedHeld;
+
+  /// A retry is already running: the several triggers share it.
+  bool _retrying = false;
+
+  /// The backoff while her screen is open.
+  Timer? _unsentTimer;
+  Duration _unsentWait = const Duration(seconds: 30);
+  bool _watching = false;
 
   // The turn in flight.
   String? pendingText;
@@ -106,6 +119,7 @@ class MiraConversation extends ChangeNotifier {
     unawaited(_turn?.cancel());
     _slowTimer?.cancel();
     _afterStop?.cancel();
+    _unsentTimer?.cancel();
     draft.dispose();
     openRequests.dispose();
     super.dispose();
@@ -128,6 +142,9 @@ class MiraConversation extends ChangeNotifier {
     if (preview || status == MiraStatus.sending) return;
     status = MiraStatus.loading;
     error = null;
+    // Local before any network call: a held crisis turn's words and card
+    // come back offline, so a restart loses neither.
+    await refreshUnsent();
     notifyListeners();
     try {
       final thread = threadId ?? await _core.miraThread();
@@ -143,8 +160,32 @@ class MiraConversation extends ChangeNotifier {
       notifyListeners();
     }
     // The network answered: words kept on the device go by themselves.
-    final kept = unsentText;
-    if (error == null && kept != null) unawaited(_resend(kept));
+    if (error == null) unawaited(retryUnsent());
+  }
+
+  /// Refreshes the render copy of the vault's held crisis turn — local
+  /// only, so the bubble and the card are back before any network call.
+  Future<void> refreshUnsent() async {
+    if (preview) return;
+    try {
+      final held = await _core.miraUnsent(threadId: threadId);
+      if (held == null) {
+        unsent = null;
+        _dismissedHeld = null;
+      } else {
+        threadId ??= held.threadId;
+        unsent = held;
+        // The card comes back with the words — once, unless the member
+        // set it aside for this same hold.
+        if (held.heldAt != _dismissedHeld) {
+          crisis ??= CrisisSignal(selfHarm: held.selfHarm, others: held.others);
+        }
+        _armUnsentTimer();
+      }
+    } on Failure {
+      unsent = null;
+    }
+    notifyListeners();
   }
 
   Future<void> _loadFeedback() async {
@@ -184,12 +225,15 @@ class MiraConversation extends ChangeNotifier {
     }
   }
 
-  /// Deletes a conversation; deleting the open one opens the newest.
+  /// Deletes a conversation; deleting the open one opens the newest. A
+  /// hold on it goes too — the member removed the thread.
   Future<void> deleteThread(String id) async {
     await _core.deleteMiraThread(id);
+    unawaited(_core.miraClearUnsent(id));
     if (id == threadId) {
       threadId = null;
       messages = const [];
+      unsent = null;
       await load();
     }
   }
@@ -255,21 +299,139 @@ class MiraConversation extends ChangeNotifier {
   /// The member lets the card go; the turn's words stay.
   void dismissCrisis() {
     crisis = null;
+    _dismissedHeld = unsent?.heldAt;
     notifyListeners();
   }
 
-  /// Sends [text] again, through the same send — the crisis check runs
-  /// again too, since the turn's words are the same words.
-  Future<void> _resend(String text) async {
-    if (status != MiraStatus.idle || threadId == null || draft.text.trim().isNotEmpty) return;
-    unsentText = null;
-    final kept = unsentPhotos;
-    unsentPhotos = const [];
-    final lang = unsentLang;
-    unsentLang = null;
-    draft.text = text;
-    photos = kept;
-    await send(lang ?? 'en');
+  /// Sends the held turn again — the core's retry (ADR-0005, decision
+  /// 3): it reads the thread's newest page first, so a send whose
+  /// response was lost clears the hold instead of going twice, and it
+  /// clears the hold once the turn lands. `force` is the member's "Send
+  /// now" on a stale hold — the only way one goes.
+  Future<void> retryUnsent({bool force = false}) async {
+    if (preview || _retrying || status != MiraStatus.idle) return;
+    final held = await _core.miraUnsent(threadId: threadId);
+    if (held == null) {
+      if (unsent != null) {
+        unsent = null;
+        _dismissedHeld = null;
+        notifyListeners();
+      }
+      return;
+    }
+    threadId ??= held.threadId;
+    unsent = held;
+    if (held.stale && !force) {
+      notifyListeners();
+      return;
+    }
+    // The crisis check runs again on the resend, as a fresh send's does;
+    // the hold's stored flags keep it a crisis either way.
+    final again = _core.crisisSignal(held.text);
+    crisis = CrisisSignal(
+      selfHarm: held.selfHarm || again.selfHarm,
+      others: held.others || again.others,
+    );
+    _retrying = true;
+    _afterStop?.cancel();
+    pendingText = held.text;
+    pendingPhotos = held.photos.length;
+    streamed = '';
+    busyTools = const [];
+    slow = false;
+    error = null;
+    status = MiraStatus.sending;
+    notifyListeners();
+    _slowTimer = Timer(const Duration(seconds: 45), () {
+      slow = true;
+      notifyListeners();
+    });
+    final done = Completer<void>();
+    _turn = _core
+        .miraRetryUnsent(held.threadId, force: force)
+        .listen(
+          _onTurnEvent,
+          // A held crisis turn is never the generic failure: the hold
+          // stays, the bubble keeps the words.
+          onError: (_) {
+            if (!done.isCompleted) done.complete();
+          },
+          onDone: () {
+            if (!done.isCompleted) done.complete();
+          },
+          cancelOnError: true,
+        );
+    await done.future;
+    _retrying = false;
+    // Sent, deduplicated or still held: the vault's copy is the truth.
+    await refreshUnsent();
+    await _finish();
+  }
+
+  /// The member's "Send now" on a stale hold: it goes despite the age.
+  Future<void> sendNow() => retryUnsent(force: true);
+
+  /// The member's "Remove": the vault forgets the held turn. The route
+  /// line and the card stay.
+  Future<void> removeUnsent() async {
+    final held = unsent;
+    if (held == null) return;
+    try {
+      await _core.miraClearUnsent(held.threadId);
+    } on Failure {
+      return;
+    }
+    if (unsent?.heldAt == held.heldAt) {
+      unsent = null;
+      _dismissedHeld = null;
+      notifyListeners();
+    }
+  }
+
+  /// Her screen is open: a held turn retries on a backoff — half a
+  /// minute, doubling to five minutes — until it goes or waits on the
+  /// member (a stale hold stops it).
+  void watchUnsent() {
+    _watching = true;
+    _unsentWait = const Duration(seconds: 30);
+    _armUnsentTimer();
+  }
+
+  /// The screen is gone: the backoff rests until it opens again.
+  void unwatchUnsent() {
+    _watching = false;
+    _unsentTimer?.cancel();
+    _unsentTimer = null;
+  }
+
+  void _armUnsentTimer() {
+    if (!_watching || _unsentTimer != null || _retrying) return;
+    final held = unsent;
+    if (held == null || held.stale) return;
+    _unsentTimer = Timer(_unsentWait, () {
+      _unsentTimer = null;
+      _unsentWait = _unsentWait * 2 > const Duration(minutes: 5)
+          ? const Duration(minutes: 5)
+          : _unsentWait * 2;
+      unawaited(retryUnsent().whenComplete(_armUnsentTimer));
+    });
+  }
+
+  void _onTurnEvent(MiraEvent e) {
+    switch (e.kind) {
+      case MiraEventKind.delta:
+        streamed += e.text;
+      case MiraEventKind.restart:
+        streamed = '';
+      case MiraEventKind.replace:
+        streamed = e.text;
+      case MiraEventKind.busy:
+        busyTools = e.tools;
+      case MiraEventKind.member || MiraEventKind.done:
+        break;
+    }
+    turnListener?.event(e);
+    notifyListeners();
   }
 
   /// Sends the draft. The member's words show at once; Mira's stream in.
@@ -294,10 +456,27 @@ class MiraConversation extends ChangeNotifier {
       signal = CrisisSignal(selfHarm: selfHarm, others: others);
     }
     final source = _core.thinkSource(signal: signal, deviceOk: false, online: true);
-    if (source == ThinkSource.crisis) crisis = signal;
     _afterStop?.cancel();
     final sending = photos;
     photos = const [];
+    if (source == ThinkSource.crisis) {
+      crisis = signal;
+      // Held before the send is tried (ADR-0005, decision 3): the words
+      // survive a restart — even one mid-send, where the retry's
+      // newest-page check keeps a landed turn from going twice. A hold
+      // that fails to write never holds the send up.
+      try {
+        await _core.miraHoldUnsent(
+          threadId: thread,
+          message: text,
+          lang: lang,
+          photos: sending,
+          signal: signal,
+        );
+      } on Failure {
+        // The send still goes; the vault write failing is the rarer loss.
+      }
+    }
     pendingPhotos = sending.length;
     pendingText = text;
     streamed = '';
@@ -312,35 +491,26 @@ class MiraConversation extends ChangeNotifier {
       notifyListeners();
     });
     final done = Completer<void>();
+    var failed = false;
+    var landed = false;
     _turn =
         (sending.isEmpty
                 ? _core.miraSend(thread, text, lang)
                 : _core.miraSendWithPhotos(thread, text, lang, sending))
             .listen(
               (e) {
-                switch (e.kind) {
-                  case MiraEventKind.delta:
-                    streamed += e.text;
-                  case MiraEventKind.restart:
-                    streamed = '';
-                  case MiraEventKind.replace:
-                    streamed = e.text;
-                  case MiraEventKind.busy:
-                    busyTools = e.tools;
-                  case MiraEventKind.member || MiraEventKind.done:
-                    break;
-                }
-                turnListener?.event(e);
-                notifyListeners();
+                // The member's words reached the server: the hold has
+                // served its purpose whatever happens to the reply now.
+                if (e.kind == MiraEventKind.member) landed = true;
+                _onTurnEvent(e);
               },
               onError: (Object e) {
+                failed = true;
                 if (source == ThinkSource.crisis) {
                   // A crisis turn is never a failure: the message stays
                   // in the thread, unsent, with the line and the card,
                   // and goes when the network returns.
-                  unsentText = text;
-                  unsentPhotos = sending;
-                  unsentLang = lang;
+                  unawaited(refreshUnsent());
                 } else {
                   // The core took the member's message back: it returns
                   // to the composer so nothing is lost.
@@ -356,6 +526,17 @@ class MiraConversation extends ChangeNotifier {
               cancelOnError: true,
             );
     await done.future;
+    if (source == ThinkSource.crisis) {
+      if (!failed && landed) {
+        // On the server: the vault's hold clears.
+        unawaited(_core.miraClearUnsent(thread).then((_) => refreshUnsent()));
+      } else if (!failed) {
+        // Stopped before the words were stored: the hold stands. (A
+        // failed turn already refreshed it — the core took the stored
+        // copy back, so the device still holds the only one.)
+        unawaited(refreshUnsent());
+      }
+    }
     turnListener?.done(error == null);
     final before = messages.lastOrNull?.id;
     await _finish();

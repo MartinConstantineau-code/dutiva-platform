@@ -1099,6 +1099,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func memory(id: String) throws  -> Memory
     
     /**
+     * Forgets the held turn: the send landed, or the member removed it.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    func miraClearUnsent(threadId: String) throws 
+    
+    /**
      * `helpful` or `unhelpful` on one of Mira's replies.
      *
      * # Errors
@@ -1123,6 +1131,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func miraGreeting(lang: String) throws  -> String?
     
     /**
+     * Holds a crisis turn in the vault before its send is tried
+     * (ADR-0005, decision 3), so the words survive a restart. One per
+     * thread; a new one replaces the old.
+     *
+     * # Errors
+     * `InvalidMessage` when the signal is not a crisis, or as
+     * `mira_send`'s message rules; `InvalidPhoto` past three photos.
+     */
+    func miraHoldUnsent(threadId: String, message: String, lang: String, photos: [Data], signal: CrisisSignal) throws 
+    
+    /**
      * A page of the conversation, oldest first.
      *
      * # Errors
@@ -1137,6 +1156,18 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     func miraNewThread() throws  -> String
+    
+    /**
+     * Sends the held turn when it still needs sending — on the
+     * network's return, a foreground or a backoff, and on the member's
+     * "Send now" (`force`). No double send: a newest page already
+     * holding the words clears the hold instead. Streams like
+     * `mira_send`.
+     *
+     * # Errors
+     * As `mira_send`; the hold stays on any of them.
+     */
+    func miraRetryUnsent(threadId: String, force: Bool, listener: MiraListener) throws  -> MiraRetry
     
     /**
      * Sends the member's message and streams Mira's answer to `listener`.
@@ -1179,6 +1210,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     func miraThreads() throws  -> [MiraThreadSummary]
+    
+    /**
+     * The unsent crisis turn the device holds: the thread's, or the
+     * newest held one when none is named. Local — reads before any
+     * network call, so the words and the route come back offline.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    func miraUnsent(threadId: String?) throws  -> MiraUnsent?
     
     /**
      * A thread's notes, oldest first; older with `before`.
@@ -2712,6 +2753,21 @@ open func memory(id: String)throws  -> Memory  {
 }
     
     /**
+     * Forgets the held turn: the send landed, or the member removed it.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+open func miraClearUnsent(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_clear_unsent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * `helpful` or `unhelpful` on one of Mira's replies.
      *
      * # Errors
@@ -2760,6 +2816,28 @@ open func miraGreeting(lang: String)throws  -> String?  {
 }
     
     /**
+     * Holds a crisis turn in the vault before its send is tried
+     * (ADR-0005, decision 3), so the words survive a restart. One per
+     * thread; a new one replaces the old.
+     *
+     * # Errors
+     * `InvalidMessage` when the signal is not a crisis, or as
+     * `mira_send`'s message rules; `InvalidPhoto` past three photos.
+     */
+open func miraHoldUnsent(threadId: String, message: String, lang: String, photos: [Data], signal: CrisisSignal)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_hold_unsent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(message),
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceData.lower(photos),
+        FfiConverterTypeCrisisSignal_lower(signal),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * A page of the conversation, oldest first.
      *
      * # Errors
@@ -2787,6 +2865,28 @@ open func miraNewThread()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_mira_new_thread(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the held turn when it still needs sending — on the
+     * network's return, a foreground or a backoff, and on the member's
+     * "Send now" (`force`). No double send: a newest page already
+     * holding the words clears the hold instead. Streams like
+     * `mira_send`.
+     *
+     * # Errors
+     * As `mira_send`; the hold stays on any of them.
+     */
+open func miraRetryUnsent(threadId: String, force: Bool, listener: MiraListener)throws  -> MiraRetry  {
+    return try  FfiConverterTypeMiraRetry_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_retry_unsent(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterBool.lower(force),
+        FfiConverterTypeMiraListener_lower(listener),uniffiCallStatus
     )
 })
 }
@@ -2875,6 +2975,24 @@ open func miraThreads()throws  -> [MiraThreadSummary]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The unsent crisis turn the device holds: the thread's, or the
+     * newest held one when none is named. Local — reads before any
+     * network call, so the words and the route come back offline.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+open func miraUnsent(threadId: String?)throws  -> MiraUnsent?  {
+    return try  FfiConverterOptionTypeMiraUnsent.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),uniffiCallStatus
     )
 })
 }
@@ -9541,6 +9659,137 @@ public func FfiConverterTypeMiraThreadSummary_lower(_ value: MiraThreadSummary) 
 
 
 /**
+ * A crisis turn the device still holds unsent (ADR-0005, decision 3),
+ * in the encrypted vault: it survives a restart and goes when the
+ * network returns, until it is stale.
+ */
+public struct MiraUnsent: Equatable, Hashable {
+    /**
+     * The thread the turn belongs to.
+     */
+    public var threadId: String
+    /**
+     * The member's words, trimmed (may be empty when photos carry it).
+     */
+    public var text: String
+    /**
+     * `en` or `fr`.
+     */
+    public var lang: String
+    /**
+     * The photos as picked, at most three.
+     */
+    public var photos: [Data]
+    /**
+     * The crisis flags the device's rule found in the words.
+     */
+    public var selfHarm: Bool
+    /**
+     * Harm-to-others flag.
+     */
+    public var others: Bool
+    /**
+     * When it was held (RFC 3339).
+     */
+    public var heldAt: String
+    /**
+     * Past the core's age limit: it no longer sends by itself.
+     */
+    public var stale: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The thread the turn belongs to.
+         */threadId: String, 
+        /**
+         * The member's words, trimmed (may be empty when photos carry it).
+         */text: String, 
+        /**
+         * `en` or `fr`.
+         */lang: String, 
+        /**
+         * The photos as picked, at most three.
+         */photos: [Data], 
+        /**
+         * The crisis flags the device's rule found in the words.
+         */selfHarm: Bool, 
+        /**
+         * Harm-to-others flag.
+         */others: Bool, 
+        /**
+         * When it was held (RFC 3339).
+         */heldAt: String, 
+        /**
+         * Past the core's age limit: it no longer sends by itself.
+         */stale: Bool) {
+        self.threadId = threadId
+        self.text = text
+        self.lang = lang
+        self.photos = photos
+        self.selfHarm = selfHarm
+        self.others = others
+        self.heldAt = heldAt
+        self.stale = stale
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension MiraUnsent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraUnsent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraUnsent {
+        return
+            try MiraUnsent(
+                threadId: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                lang: FfiConverterString.read(from: &buf), 
+                photos: FfiConverterSequenceData.read(from: &buf), 
+                selfHarm: FfiConverterBool.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                heldAt: FfiConverterString.read(from: &buf), 
+                stale: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: MiraUnsent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterString.write(value.lang, into: &buf)
+        FfiConverterSequenceData.write(value.photos, into: &buf)
+        FfiConverterBool.write(value.selfHarm, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterString.write(value.heldAt, into: &buf)
+        FfiConverterBool.write(value.stale, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraUnsent_lift(_ buf: RustBuffer) throws -> MiraUnsent {
+    return try FfiConverterTypeMiraUnsent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraUnsent_lower(_ value: MiraUnsent) -> RustBuffer {
+    return FfiConverterTypeMiraUnsent.lower(value)
+}
+
+
+/**
  * A memory the member writes, or carries in from another Dutiva app.
  */
 public struct NewMemory: Equatable, Hashable {
@@ -11970,6 +12219,112 @@ public func FfiConverterTypeMiraEventKind_lower(_ value: MiraEventKind) -> RustB
 
 
 /**
+ * What `mira_retry_unsent` did.
+ */
+
+public enum MiraRetry: Equatable, Hashable {
+    
+    /**
+     * The send ran to its end; the hold is cleared.
+     */
+    case sent
+    /**
+     * The member stopped the stream; the hold stays.
+     */
+    case stopped
+    /**
+     * The newest page already held the words (a lost response): the
+     * hold cleared without a second send.
+     */
+    case alreadySent
+    /**
+     * Past the age limit and not forced: it waits for the member.
+     */
+    case stale
+    /**
+     * Nothing is held for the thread.
+     */
+    case notHeld
+
+
+
+
+
+}
+
+#if compiler(>=6)
+extension MiraRetry: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeMiraRetry: FfiConverterRustBuffer {
+    typealias SwiftType = MiraRetry
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> MiraRetry {
+        let variant: Int32 = try readInt(&buf)
+        switch variant {
+        
+        case 1: return .sent
+        
+        case 2: return .stopped
+        
+        case 3: return .alreadySent
+        
+        case 4: return .stale
+        
+        case 5: return .notHeld
+        
+        default: throw UniffiInternalError.unexpectedEnumCase
+        }
+    }
+
+    public static func write(_ value: MiraRetry, into buf: inout [UInt8]) {
+        switch value {
+        
+        
+        case .sent:
+            writeInt(&buf, Int32(1))
+        
+        
+        case .stopped:
+            writeInt(&buf, Int32(2))
+        
+        
+        case .alreadySent:
+            writeInt(&buf, Int32(3))
+        
+        
+        case .stale:
+            writeInt(&buf, Int32(4))
+        
+        
+        case .notHeld:
+            writeInt(&buf, Int32(5))
+        
+        }
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraRetry_lift(_ buf: RustBuffer) throws -> MiraRetry {
+    return try FfiConverterTypeMiraRetry.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeMiraRetry_lower(_ value: MiraRetry) -> RustBuffer {
+    return FfiConverterTypeMiraRetry.lower(value)
+}
+
+
+
+/**
  * Where a line's sound comes from (ADR-0004), by stable names, in the
  * speaking order. `Local` is reserved: the core never chooses it yet.
  */
@@ -12382,6 +12737,30 @@ fileprivate struct FfiConverterOptionTypeLocalFacts: FfiConverterRustBuffer {
         switch try readInt(&buf) as Int8 {
         case 0: return nil
         case 1: return try FfiConverterTypeLocalFacts.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
+    typealias SwiftType = MiraUnsent?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeMiraUnsent.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeMiraUnsent.read(from: &buf)
         default: throw UniffiInternalError.unexpectedOptionalTag
         }
     }
@@ -14017,6 +14396,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent() != 23307) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback() != 15991) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14026,10 +14408,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting() != 57538) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_hold_unsent() != 7204) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages() != 30330) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread() != 25326) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_retry_unsent() != 20926) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send() != 51655) {
@@ -14045,6 +14433,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads() != 19242) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() != 48966) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() != 12234) {

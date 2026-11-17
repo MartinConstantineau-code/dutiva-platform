@@ -176,6 +176,8 @@ product,string,english,french,where,reviewed,suggestion
 "Dutiva Wellness","WellnessMira.crisisNoPhone","No phone line on this device: any phone — a friend’s, a neighbour’s — calls or texts 9‑8‑8. In danger right now, call 911.","Pas de ligne téléphonique sur cet appareil : un proche ou un voisin peut appeler ou texter le 9‑8‑8 pour vous. En danger immédiat, le 911.","Wellness: Mira",,
 "Dutiva Wellness","WellnessMira.crisisDismiss","Thanks, I have it","Merci, je l’ai","Wellness: Mira",,
 "Dutiva Wellness","WellnessMira.unsentNote","Not sent yet — it goes when the network returns.","Pas encore envoyé — il part quand le réseau revient.","Wellness: Mira",,
+"Dutiva Wellness","WellnessMira.unsentSendNow","Send now","Envoyer maintenant","Wellness: Mira",,
+"Dutiva Wellness","WellnessMira.unsentRemove","Remove","Retirer","Wellness: Mira",,
 "Dutiva Wellness","WellnessMemoryText.proposeRemember","Remember this","Retenir ceci","Wellness: Mira; Wellness: What Mira knows",,
 "Dutiva Wellness","WellnessMemoryText.yes","Yes","Oui","Wellness: Mira; Wellness: What Mira knows",,
 "Dutiva Wellness","WellnessMemoryText.yesThisDevice","Just this device","Cet appareil seulement","Wellness: Mira",,

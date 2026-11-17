@@ -90,6 +90,39 @@ import Testing
         #expect(thinkSource(signal: calm, deviceOk: false, online: false) == .offline)
     }
 
+    @Test func theVaultHoldsOneUnsentCrisisTurnPerThread() throws {
+        // ADR-0005, decision 3: the words survive a restart; only a
+        // crisis turn is held.
+        let wellness = try DutivaCore.wellnessPreview()
+        let signal = crisisSignal(text: "I want to kill myself")
+        #expect(try wellness.miraUnsent(threadId: "t1") == nil)
+        #expect(throws: DutivaError.InvalidMessage) {
+            try wellness.miraHoldUnsent(
+                threadId: "t1", message: "A quiet morning.", lang: "en",
+                photos: [], signal: crisisSignal(text: "A quiet morning."))
+        }
+        try wellness.miraHoldUnsent(
+            threadId: "t1", message: "  I want to kill myself  ", lang: "en",
+            photos: [Data([1, 2, 3])], signal: signal)
+        let held = try wellness.miraUnsent(threadId: "t1")
+        #expect(held?.text == "I want to kill myself")
+        #expect(held?.lang == "en")
+        #expect(held?.selfHarm == true && held?.others == false && held?.stale == false)
+        #expect(held?.photos.count == 1)
+        // One per thread: a new hold replaces the old.
+        try wellness.miraHoldUnsent(
+            threadId: "t1", message: "I keep thinking about suicide", lang: "en",
+            photos: [], signal: signal)
+        #expect(try wellness.miraUnsent(threadId: "t1")?.text == "I keep thinking about suicide")
+        // Another thread is its own hold; clearing one keeps the other.
+        try wellness.miraHoldUnsent(
+            threadId: "t2", message: "je veux mourir", lang: "fr",
+            photos: [], signal: crisisSignal(text: "je veux mourir"))
+        try wellness.miraClearUnsent(threadId: "t1")
+        #expect(try wellness.miraUnsent(threadId: "t1") == nil)
+        #expect(try wellness.miraUnsent(threadId: "t2")?.text == "je veux mourir")
+    }
+
     @Test func liveUpdatesEditsAndTheKnowledgeCentreAreWellnesss() throws {
         final class Ignore: LiveListener, @unchecked Sendable {
             func onEvent(event: LiveEvent) -> Bool { false }
@@ -215,19 +248,43 @@ import Testing
 
     @Test func theCorePlansWhereMiraSpeaksOneVoicePerCall() {
         let june = voiceSpeakPlan(facts: SpeakFacts(
-            packVoice: "june@1", serverVoice: "june@1", platformVoice: true, localVoice: "", localOk: false))
+            lang: "en", packVoice: "june@1", serverVoice: "june@1", platformVoice: true,
+            localVoice: "", localFacts: nil))
         #expect(june.voice == "june@1")
-        #expect(june.sources == [.recorded, .server, .captions])
-        #expect(june.safety == [.recorded, .platform, .captions])
+        #expect(june.sources == [SpeakSource.recorded, .server, .captions])
+        #expect(june.safety == [SpeakSource.recorded, .platform, .captions])
         let keys = ["Call 9-8-8."]
         #expect(voiceLineSource(plan: june, caption: " Call 9-8-8.", packKeys: keys, isSafety: false) == .recorded)
         #expect(voiceLineSource(plan: june, caption: "Something new.", packKeys: keys, isSafety: false) == .server)
         #expect(
             voiceLineSource(plan: june, caption: "Not recorded.", packKeys: keys, isSafety: true) == .platform,
             "never the server")
+        // An unapproved id never makes a local voice.
         let local = voiceSpeakPlan(facts: SpeakFacts(
-            packVoice: "", serverVoice: "", platformVoice: true, localVoice: "june@1", localOk: true))
-        #expect(local.sources == [.platform, .captions], "local is reserved")
+            lang: "en", packVoice: "", serverVoice: "", platformVoice: true,
+            localVoice: "june@1", localFacts: nil))
+        #expect(local.sources == [SpeakSource.platform, .captions], "only the approved voice can be local")
+        // The approved voice on a passing device, in English only.
+        let fast = LocalFacts(
+            freeMemMb: 2_000, abi64: true, powerSaver: false, thermal: 0, warmupSpeed: 2.4,
+            cpuDotprodFp16: true)
+        let pocket = voiceSpeakPlan(facts: SpeakFacts(
+            lang: "en-CA", packVoice: "", serverVoice: "", platformVoice: true,
+            localVoice: "june-pocket@1", localFacts: fast))
+        #expect(pocket.voice == "june-pocket@1")
+        #expect(pocket.sources.contains(SpeakSource.local), "the device engine speaks first")
+        let french = voiceSpeakPlan(facts: SpeakFacts(
+            lang: "fr-CA", packVoice: "", serverVoice: "", platformVoice: true,
+            localVoice: "june-pocket@1", localFacts: fast))
+        #expect(!french.sources.contains(SpeakSource.local), "june-pocket is English only")
+        // Facts the app reports; the core decides — a slow device fails.
+        let slow = LocalFacts(
+            freeMemMb: 2_000, abi64: true, powerSaver: false, thermal: 0, warmupSpeed: 0.4,
+            cpuDotprodFp16: true)
+        let refused = voiceSpeakPlan(facts: SpeakFacts(
+            lang: "en", packVoice: "", serverVoice: "", platformVoice: true,
+            localVoice: "june-pocket@1", localFacts: slow))
+        #expect(!refused.sources.contains(SpeakSource.local), "the check is the core's, not the caller's")
         #expect(voicesMatch(a: "june@1", b: "june@1"))
         #expect(!voicesMatch(a: "june@1", b: "june@2"))
         #expect(lipsyncLineKey(text: "  Call  9-8-8. ") == "Call 9-8-8.")

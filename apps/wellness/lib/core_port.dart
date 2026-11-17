@@ -161,6 +161,20 @@ abstract interface class CorePort {
     String lang,
     List<Uint8List> photos,
   );
+
+  // A held crisis turn (ADR-0005, decision 3): the vault keeps at most
+  // one unsent message per thread, so the words survive a restart and go
+  // when the network returns. The app reads it before any network call.
+  Future<void> miraHoldUnsent({
+    required String threadId,
+    required String message,
+    required String lang,
+    required List<Uint8List> photos,
+    required CrisisSignal signal,
+  });
+  Future<MiraUnsent?> miraUnsent({String? threadId});
+  Future<void> miraClearUnsent(String threadId);
+  Stream<MiraEvent> miraRetryUnsent(String threadId, {bool force = false});
   Future<void> renameMiraThread(String threadId, String title);
   Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly});
   Future<void> declineMiraProposal(String messageId, int index);
@@ -613,6 +627,27 @@ class RustCore implements CorePort {
   @override
   Stream<MiraEvent> miraSend(String threadId, String message, String lang) =>
       _core.miraSend(threadId: threadId, message: message, lang: lang);
+  @override
+  Future<void> miraHoldUnsent({
+    required String threadId,
+    required String message,
+    required String lang,
+    required List<Uint8List> photos,
+    required CrisisSignal signal,
+  }) => _core.miraHoldUnsent(
+    threadId: threadId,
+    message: message,
+    lang: lang,
+    photos: photos,
+    signal: signal,
+  );
+  @override
+  Future<MiraUnsent?> miraUnsent({String? threadId}) => _core.miraUnsent(threadId: threadId);
+  @override
+  Future<void> miraClearUnsent(String threadId) => _core.miraClearUnsent(threadId: threadId);
+  @override
+  Stream<MiraEvent> miraRetryUnsent(String threadId, {bool force = false}) =>
+      _core.miraRetryUnsent(threadId: threadId, force: force);
   @override
   Future<String> keepMiraProposal(String messageId, int index, {required bool deviceOnly}) =>
       _core.keepMiraProposal(messageId: messageId, index: index, deviceOnly: deviceOnly);

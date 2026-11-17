@@ -265,6 +265,27 @@ class FakeCore implements CorePort {
   /// the next send fails (the core takes the member's message back).
   final List<MiraMessage> miraLog = [];
 
+  /// The vault's held crisis turns (ADR-0005, decision 3), as the core
+  /// keeps them: one per thread, a new one replacing the old. Tests seed
+  /// it directly (with the `heldAt` they need) or through
+  /// [miraHoldUnsent] — it is the "same vault" a restarted app reads.
+  final Map<String, MiraUnsent> heldUnsent = {};
+
+  /// The clock `heldAt` is stamped with (`null` is "now"): set it back
+  /// to age a hold past the core's day.
+  DateTime? heldClock;
+
+  /// Everything network-bound answers Offline while set — the fake's
+  /// airplane mode.
+  bool offline = false;
+
+  /// How many sends ran (each `miraSend`/`miraSendWithPhotos`): the
+  /// "sent once" check counts them.
+  int miraSendCalls = 0;
+
+  /// How many `miraRetryUnsent` streams ran.
+  int miraRetries = 0;
+
   /// The sources the next reply carries (`meta.sources` on the wire);
   /// [memberSources] simulates a member row whose meta held them — the
   /// screen must still never show the line on a member's message.
@@ -411,6 +432,7 @@ class FakeCore implements CorePort {
   @override
   Future<void> sync() async {
     syncs++;
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (syncFailure != null) throw syncFailure!;
   }
 
@@ -536,7 +558,10 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<String> miraThread() async => 't1';
+  Future<String> miraThread() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return 't1';
+  }
 
   /// Other conversations, besides the open one ('t1').
   final List<MiraThreadSummary> miraThreadList = [];
@@ -576,8 +601,99 @@ class FakeCore implements CorePort {
   ];
 
   @override
-  Future<MiraPage> miraMessages(String threadId, {String? before}) async =>
-      MiraPage(messages: List.of(miraLog), hasMore: false);
+  Future<MiraPage> miraMessages(String threadId, {String? before}) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return MiraPage(messages: List.of(miraLog), hasMore: false);
+  }
+
+  // The held crisis turn (ADR-0005, decision 3), as the core holds it.
+
+  /// A `heldAt` older than a day makes the hold `stale` — the core's
+  /// named 24-hour limit.
+  static const staleAfter = Duration(hours: 24);
+
+  bool _stale(String heldAt) =>
+      DateTime.now().toUtc().difference(DateTime.parse(heldAt).toUtc()) > staleAfter;
+
+  @override
+  Future<void> miraHoldUnsent({
+    required String threadId,
+    required String message,
+    required String lang,
+    required List<Uint8List> photos,
+    required CrisisSignal signal,
+  }) async {
+    // Only a crisis turn is held; an ordinary failed send is refused.
+    if (!(signal.selfHarm || signal.others)) {
+      throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    }
+    final text = message.trim();
+    if ((text.isEmpty && photos.isEmpty) || text.length > 4000 || (lang != 'en' && lang != 'fr')) {
+      throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    }
+    if (photos.length > 3) throw const Failure(kind: FailureKind.invalidPhoto, code: 'count');
+    heldUnsent[threadId] = MiraUnsent(
+      threadId: threadId,
+      text: text,
+      lang: lang,
+      photos: List.of(photos),
+      selfHarm: signal.selfHarm,
+      others: signal.others,
+      heldAt: (heldClock ?? DateTime.now().toUtc()).toIso8601String(),
+      stale: false,
+    );
+  }
+
+  @override
+  Future<MiraUnsent?> miraUnsent({String? threadId}) async {
+    final held = threadId == null
+        ? heldUnsent.values.fold<MiraUnsent?>(
+            null,
+            (a, b) => a == null || b.heldAt.compareTo(a.heldAt) > 0 ? b : a,
+          )
+        : heldUnsent[threadId];
+    if (held == null) return null;
+    return MiraUnsent(
+      threadId: held.threadId,
+      text: held.text,
+      lang: held.lang,
+      photos: held.photos,
+      selfHarm: held.selfHarm,
+      others: held.others,
+      heldAt: held.heldAt,
+      stale: _stale(held.heldAt),
+    );
+  }
+
+  @override
+  Future<void> miraClearUnsent(String threadId) async => heldUnsent.remove(threadId);
+
+  @override
+  Stream<MiraEvent> miraRetryUnsent(String threadId, {bool force = false}) async* {
+    miraRetries++;
+    final held = heldUnsent[threadId];
+    if (held == null) return;
+    if (_stale(held.heldAt) && !force) return;
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    // No double send (the core's newest-page check): the last member
+    // message being the held text, written after the hold, means a
+    // response was lost — clear instead of sending again.
+    final member = miraLog.where((m) => m.role == 'member').lastOrNull;
+    if (member != null &&
+        member.content.trim() == held.text &&
+        DateTime.parse(member.createdAt).isAfter(DateTime.parse(held.heldAt))) {
+      heldUnsent.remove(threadId);
+      return;
+    }
+    try {
+      yield* held.photos.isEmpty
+          ? miraSend(threadId, held.text, held.lang)
+          : miraSendWithPhotos(threadId, held.text, held.lang, held.photos);
+      heldUnsent.remove(threadId);
+    } on Object {
+      rethrow; // the hold stays
+    }
+  }
 
   /// How many photos each turn with photos carried.
   final List<int> miraPhotoCounts = [];
@@ -607,6 +723,8 @@ class FakeCore implements CorePort {
 
   @override
   Stream<MiraEvent> miraSend(String threadId, String message, String lang) async* {
+    miraSendCalls++;
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (miraFailure != null) throw miraFailure!;
     final n = miraLog.length;
     miraLog.add(

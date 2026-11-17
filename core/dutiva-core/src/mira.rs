@@ -24,13 +24,22 @@
 //! - feedback on a reply is `helpful` or `unhelpful`, one per reply (a
 //!   second answer replaces the first).
 //!
-//! Online only: the conversation lives on the server.
+//! Online only: the conversation lives on the server. One part does
+//! not: a crisis turn whose send never reached the server is held in
+//! the encrypted vault ([`MiraUnsent`], store migration 9), so a restart
+//! loses neither the member's words nor the route the turn took, and the
+//! turn can go when the network returns (ADR-0005, decision 3).
 
+use rusqlite::{OptionalExtension, params};
 use serde::Deserialize;
 use serde_json::{Value, json};
+use time::OffsetDateTime;
+use time::format_description::well_known::Rfc3339;
 
-use crate::api::Core;
+use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
+use crate::safety::CrisisSignal;
+use crate::store::Store;
 
 /// The longest message the member can send (the web's composer limit).
 pub const MAX_MESSAGE: usize = 4000;
@@ -40,6 +49,11 @@ pub const MAX_PHOTOS: usize = 3;
 pub const MAX_TITLE: usize = 80;
 /// Messages loaded per page, as the web does.
 pub(crate) const PAGE: u32 = 50;
+/// Seconds the device may hold an unsent crisis turn before it waits for
+/// the member instead of going by itself: a day. Sending someone's words
+/// a day later, unprompted, could arrive after the moment has moved on —
+/// so past it, the bubble offers the member the send instead.
+pub const UNSENT_MAX_AGE_SECS: i64 = 24 * 60 * 60;
 
 /// One conversation, for the list of them.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -216,6 +230,64 @@ pub struct MiraPage {
     pub messages: Vec<MiraMessage>,
     /// Earlier messages exist: ask again with `before` = the first one's time.
     pub has_more: bool,
+}
+
+/// A crisis turn the device still holds unsent (ADR-0005, decision 3):
+/// written before the send is tried, cleared when the turn lands or the
+/// member removes it. One per thread, in the encrypted vault, so a
+/// restart loses neither the member's words nor the route it took.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct MiraUnsent {
+    /// The thread the turn belongs to.
+    pub thread_id: String,
+    /// The member's words, trimmed (may be empty when photos carry it).
+    pub text: String,
+    /// `en` or `fr`.
+    pub lang: String,
+    /// The photos as picked, at most [`MAX_PHOTOS`].
+    pub photos: Vec<Vec<u8>>,
+    /// The crisis flags the device's rule found in the words.
+    pub self_harm: bool,
+    /// Harm-to-others flag.
+    pub others: bool,
+    /// When it was held (RFC 3339).
+    pub held_at: String,
+    /// Held longer than [`UNSENT_MAX_AGE_SECS`]: it no longer sends by
+    /// itself — the bubble offers "Send now" and "Remove" instead.
+    pub stale: bool,
+}
+
+/// Whether a turn held at `held_at` has aged past [`UNSENT_MAX_AGE_SECS`]
+/// by `now` (both RFC 3339). A time that will not parse reads as fresh,
+/// so the turn still goes.
+#[must_use]
+pub fn unsent_stale(held_at: &str, now: &str) -> bool {
+    let (Ok(held), Ok(at)) = (
+        OffsetDateTime::parse(held_at, &Rfc3339),
+        OffsetDateTime::parse(now, &Rfc3339),
+    ) else {
+        return false;
+    };
+    (at - held).whole_seconds() > UNSENT_MAX_AGE_SECS
+}
+
+/// What [`Core::mira_retry_unsent`] did.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum MiraRetry {
+    /// The send ran to its end; the hold is cleared.
+    Sent,
+    /// The member stopped the stream; the hold stays (a later retry's
+    /// newest-page check settles whether the words still landed).
+    Stopped,
+    /// The newest page already held the member's words — a response was
+    /// lost after the send reached the server — so the hold cleared
+    /// without a second send.
+    AlreadySent,
+    /// Older than [`UNSENT_MAX_AGE_SECS`] and not forced: it waits for
+    /// the member's "Send now" or "Remove".
+    Stale,
+    /// Nothing is held for the thread.
+    NotHeld,
 }
 
 /// What arrives while Mira answers, in order.
@@ -829,6 +901,154 @@ impl Core {
         })
     }
 
+    /// Holds a crisis turn in the vault before its send is tried
+    /// (ADR-0005, decision 3): the member's words survive a restart, and
+    /// the turn goes when the network returns. One hold per thread; a new
+    /// one replaces the old. Local only — nothing reaches the server.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] when `signal` is not a crisis — only
+    /// a crisis turn is held; an ordinary failed send still goes back to
+    /// the composer — or for an empty (without photos) or long message,
+    /// an unknown language or a malformed id; [`CoreError::InvalidPhoto`]
+    /// for more than [`MAX_PHOTOS`]; `Store` failures; a product without
+    /// Mira reads [`CoreError::InvalidMessage`].
+    pub fn mira_hold_unsent(
+        &self,
+        thread_id: &str,
+        message: &str,
+        lang: &str,
+        photos: &[Vec<u8>],
+        signal: CrisisSignal,
+    ) -> Result<()> {
+        self.wellness_only()?;
+        if !signal.any() {
+            return Err(CoreError::InvalidMessage);
+        }
+        let id = plain_id(thread_id)?;
+        let lang = check_lang(lang)?;
+        if photos.len() > MAX_PHOTOS {
+            return Err(CoreError::InvalidPhoto("count".into()));
+        }
+        // With photos the words may be empty, as `mira_send_with_photos`.
+        let text = check_message(message).or_else(|e| {
+            if photos.is_empty() || message.trim().chars().count() > MAX_MESSAGE {
+                Err(e)
+            } else {
+                Ok(message.trim().to_owned())
+            }
+        })?;
+        self.db()
+            .mira_hold_unsent(id, &text, lang, photos, signal, &now_rfc3339())
+    }
+
+    /// The unsent crisis turn the device holds: `thread_id`'s, or the
+    /// newest held one when none is named. Local only — the app reads it
+    /// before any network call, so the bubble, the route line and the
+    /// card come back offline. `stale` (past [`UNSENT_MAX_AGE_SECS`])
+    /// means it no longer sends by itself.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a malformed id or a product
+    /// without Mira; `Store` failures.
+    pub fn mira_unsent(&self, thread_id: Option<&str>) -> Result<Option<MiraUnsent>> {
+        self.wellness_only()?;
+        let id = thread_id.map(plain_id).transpose()?;
+        let Some(mut held) = self.db().mira_unsent(id)? else {
+            return Ok(None);
+        };
+        held.stale = unsent_stale(&held.held_at, &now_rfc3339());
+        Ok(Some(held))
+    }
+
+    /// Forgets the held turn: the send landed, or the member removed it.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a malformed id or a product
+    /// without Mira; `Store` failures.
+    pub fn mira_clear_unsent(&self, thread_id: &str) -> Result<()> {
+        self.wellness_only()?;
+        self.db().mira_clear_unsent(plain_id(thread_id)?)
+    }
+
+    /// Sends the held turn, when it still needs sending: the app's call
+    /// when the network returns, on a foreground or a backoff — and on
+    /// the member's "Send now" (`force`), which is the one way a stale
+    /// hold goes.
+    ///
+    /// No double send: the thread's newest page is read first, and when
+    /// its last member message is the held text written after the hold —
+    /// a send whose response was lost — the hold clears instead. A hold
+    /// past [`UNSENT_MAX_AGE_SECS`] goes only with `force`.
+    ///
+    /// # Errors
+    /// As [`Core::mira_send`]; the hold stays on any of them.
+    pub fn mira_retry_unsent(
+        &self,
+        thread_id: &str,
+        force: bool,
+        on_event: &mut dyn FnMut(MiraEvent) -> bool,
+    ) -> Result<MiraRetry> {
+        self.wellness_only()?;
+        let id = plain_id(thread_id)?;
+        let Some(held) = self.db().mira_unsent(Some(id))? else {
+            return Ok(MiraRetry::NotHeld);
+        };
+        if !force && unsent_stale(&held.held_at, &now_rfc3339()) {
+            return Ok(MiraRetry::Stale);
+        }
+        if self.unsent_landed(id, &held)? {
+            self.db().mira_clear_unsent(id)?;
+            return Ok(MiraRetry::AlreadySent);
+        }
+        #[cfg(feature = "photo")]
+        let images = held
+            .photos
+            .iter()
+            .map(|p| {
+                crate::media::chat_photo(p).map_err(|e| {
+                    CoreError::InvalidPhoto(match e {
+                        crate::media::PhotoProblem::Size => "size".into(),
+                        crate::media::PhotoProblem::Type => "type".into(),
+                    })
+                })
+            })
+            .collect::<Result<Vec<_>>>()?;
+        // A build without photos cannot carry them; the member's words
+        // still go.
+        #[cfg(not(feature = "photo"))]
+        let images: Vec<String> = Vec::new();
+        match self.send_turn(id, &held.text, &images, &held.lang, on_event) {
+            Ok(true) => {
+                self.db().mira_clear_unsent(id)?;
+                Ok(MiraRetry::Sent)
+            }
+            Ok(false) => Ok(MiraRetry::Stopped),
+            Err(e) => Err(e),
+        }
+    }
+
+    /// Whether the thread's newest page shows the held turn already
+    /// landed: its last member message is the held text and was written
+    /// after the hold (a response lost after the send reached the
+    /// server). A time that will not parse cannot prove it, so it sends.
+    fn unsent_landed(&self, thread_id: &str, held: &MiraUnsent) -> Result<bool> {
+        let page = self.mira_messages(thread_id, None)?;
+        let Some(last) = page.messages.iter().rev().find(|m| m.role == "member") else {
+            return Ok(false);
+        };
+        if last.content.trim() != held.text {
+            return Ok(false);
+        }
+        let (Ok(at), Ok(held_at)) = (
+            OffsetDateTime::parse(&last.created_at, &Rfc3339),
+            OffsetDateTime::parse(&held.held_at, &Rfc3339),
+        ) else {
+            return Ok(false);
+        };
+        Ok(at > held_at)
+    }
+
     fn send_turn(
         &self,
         thread_id: &str,
@@ -1022,6 +1242,121 @@ impl Core {
             }
         }
         self.online(|t| self.remote.mira_set_meta(t, message_id, &meta))
+    }
+}
+
+// ── the held turn, in the vault ──────────────────────────────────────────
+
+impl Store {
+    /// Writes (or replaces) the thread's held crisis turn.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn mira_hold_unsent(
+        &self,
+        thread_id: &str,
+        text: &str,
+        lang: &str,
+        photos: &[Vec<u8>],
+        signal: CrisisSignal,
+        held_at: &str,
+    ) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "INSERT INTO mira_unsent (thread_id, text, lang, self_harm, others, held_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+             ON CONFLICT (thread_id) DO UPDATE SET
+               text = excluded.text, lang = excluded.lang,
+               self_harm = excluded.self_harm, others = excluded.others,
+               held_at = excluded.held_at",
+            params![
+                thread_id,
+                text,
+                lang,
+                signal.self_harm,
+                signal.others,
+                held_at
+            ],
+        )?;
+        tx.execute(
+            "DELETE FROM mira_unsent_photos WHERE thread_id = ?1",
+            [thread_id],
+        )?;
+        for (i, photo) in photos.iter().enumerate() {
+            tx.execute(
+                "INSERT INTO mira_unsent_photos (thread_id, position, photo)
+                 VALUES (?1, ?2, ?3)",
+                params![thread_id, i64::try_from(i).unwrap_or(i64::MAX), photo],
+            )?;
+        }
+        Ok(tx.commit()?)
+    }
+
+    /// The held turn: `thread_id`'s, or the newest held one when `None`.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn mira_unsent(&self, thread_id: Option<&str>) -> Result<Option<MiraUnsent>> {
+        let row = |r: &rusqlite::Row<'_>| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, bool>(3)?,
+                r.get::<_, bool>(4)?,
+                r.get::<_, String>(5)?,
+            ))
+        };
+        let found = match thread_id {
+            Some(id) => self
+                .conn
+                .query_row(
+                    "SELECT thread_id, text, lang, self_harm, others, held_at
+                     FROM mira_unsent WHERE thread_id = ?1",
+                    [id],
+                    row,
+                )
+                .optional()?,
+            None => self
+                .conn
+                .query_row(
+                    "SELECT thread_id, text, lang, self_harm, others, held_at
+                     FROM mira_unsent ORDER BY held_at DESC, thread_id DESC LIMIT 1",
+                    [],
+                    row,
+                )
+                .optional()?,
+        };
+        let Some((thread_id, text, lang, self_harm, others, held_at)) = found else {
+            return Ok(None);
+        };
+        let mut st = self.conn.prepare(
+            "SELECT photo FROM mira_unsent_photos WHERE thread_id = ?1 ORDER BY position",
+        )?;
+        let photos = st
+            .query_map([&thread_id], |r| r.get::<_, Vec<u8>>(0))?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(Some(MiraUnsent {
+            thread_id,
+            text,
+            lang,
+            photos,
+            self_harm,
+            others,
+            held_at,
+            // Filled by the caller (`Core::mira_unsent`), which owns the rule.
+            stale: false,
+        }))
+    }
+
+    /// Forgets the thread's held turn, if it has one.
+    ///
+    /// # Errors
+    /// Any SQLite failure.
+    pub fn mira_clear_unsent(&self, thread_id: &str) -> Result<()> {
+        self.conn
+            .execute("DELETE FROM mira_unsent WHERE thread_id = ?1", [thread_id])?;
+        Ok(())
     }
 }
 
@@ -1240,5 +1575,408 @@ mod tests {
             ),
             (Some("L"), Some("u"))
         );
+    }
+
+    // ── the held crisis turn (ADR-0005, decision 3) ──────────────────
+
+    /// What the fake conversation serves and records: the newest-first
+    /// rows `mira_messages` answers, the `mira_send` count, and whether
+    /// the network is up. One lock, so a test reads a consistent story.
+    type FakeMira = std::sync::Arc<std::sync::Mutex<(Vec<ServerMiraMessage>, u32, bool)>>;
+
+    struct TestRemote {
+        domain: &'static str,
+        mira: FakeMira,
+    }
+
+    impl TestRemote {
+        fn new(domain: &'static str) -> Self {
+            Self {
+                domain,
+                mira: std::sync::Arc::new(std::sync::Mutex::new((Vec::new(), 0, true))),
+            }
+        }
+
+        fn member_row(content: &str, created_at: &str) -> ServerMiraMessage {
+            ServerMiraMessage {
+                id: "m1".into(),
+                role: "member".into(),
+                content: Some(content.into()),
+                meta: Value::Null,
+                created_at: created_at.into(),
+            }
+        }
+    }
+
+    impl crate::remote::Remote for TestRemote {
+        fn domain(&self) -> &'static str {
+            self.domain
+        }
+        fn request_code(&self, _: &str) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        fn verify_code(&self, _: &str, _: &str) -> Result<crate::remote::Session> {
+            Ok(crate::remote::Session {
+                access_token: "t".into(),
+                refresh_token: "r".into(),
+                expires_at: OffsetDateTime::now_utc().unix_timestamp() + 3600,
+                user_id: "u1".into(),
+                email: "m@example.ca".into(),
+            })
+        }
+        fn refresh(&self, _: &str) -> Result<crate::remote::Session> {
+            Err(CoreError::Offline)
+        }
+        fn record_cash(&self, _: &str, _: &crate::ledger::PendingCash) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<crate::ledger::ServerAccount>> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_cash_events(
+            &self,
+            _: &str,
+            _: u32,
+        ) -> Result<Vec<crate::ledger::ServerCashEvent>> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "memory")]
+        fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: Option<&str>,
+            _: Option<&str>,
+            _: u32,
+        ) -> Result<Vec<crate::memory::ServerMemory>> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            Err(CoreError::Offline)
+        }
+
+        fn mira_messages(
+            &self,
+            _: &str,
+            _: &str,
+            _: u32,
+            _: Option<&str>,
+        ) -> Result<Vec<ServerMiraMessage>> {
+            let state = self.mira.lock().unwrap();
+            if state.2 {
+                Ok(state.0.clone())
+            } else {
+                Err(CoreError::Offline)
+            }
+        }
+
+        fn mira_send(
+            &self,
+            _: &str,
+            _: &str,
+            message: &str,
+            _: &[String],
+            _: &str,
+            report: &mut SendReport,
+            on_event: &mut dyn FnMut(MiraEvent) -> bool,
+        ) -> Result<SendEnd> {
+            let mut state = self.mira.lock().unwrap();
+            if !state.2 {
+                return Err(CoreError::Offline);
+            }
+            state.1 += 1;
+            report.member_id = Some(format!("srv-{}", state.1));
+            let at = OffsetDateTime::now_utc()
+                .format(&Rfc3339)
+                .unwrap_or_default();
+            state.0.insert(0, Self::member_row(message, &at));
+            drop(state);
+            on_event(MiraEvent::Member {
+                message_id: "srv-1".into(),
+            });
+            on_event(MiraEvent::Done {
+                message_id: "r-1".into(),
+                proposals: vec![],
+            });
+            Ok(SendEnd::Done)
+        }
+    }
+
+    fn core(domain: &'static str) -> Core {
+        Core::with_store(
+            Store::open_in_memory(&[7; 32]).unwrap(),
+            Box::new(TestRemote::new(domain)),
+        )
+    }
+
+    /// A core signed in over a fake remote the test still scripts.
+    fn online_core() -> (Core, FakeMira) {
+        let remote = TestRemote::new("wellness");
+        let mira = remote.mira.clone();
+        let core = Core::with_store(Store::open_in_memory(&[7; 32]).unwrap(), Box::new(remote));
+        core.verify_code("m@example.ca", "000000").unwrap();
+        (core, mira)
+    }
+
+    fn signal() -> CrisisSignal {
+        CrisisSignal {
+            self_harm: true,
+            others: false,
+        }
+    }
+
+    #[test]
+    fn a_held_crisis_turn_reads_back_and_clears() {
+        let core = core("wellness");
+        core.mira_hold_unsent(
+            "t1",
+            "  I want to kill myself  ",
+            "en",
+            &[vec![1, 2, 3], vec![4, 5]],
+            signal(),
+        )
+        .unwrap();
+        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        assert_eq!(held.text, "I want to kill myself");
+        assert_eq!(held.lang, "en");
+        assert_eq!(held.photos, [vec![1, 2, 3], vec![4, 5]]);
+        assert_eq!((held.self_harm, held.others), (true, false));
+        assert_ne!(held.held_at, "");
+        assert!(!held.stale);
+        // No thread named: the newest hold answers.
+        assert_eq!(core.mira_unsent(None).unwrap().unwrap().thread_id, "t1");
+        // Another thread reads nothing.
+        assert!(core.mira_unsent(Some("t2")).unwrap().is_none());
+        core.mira_clear_unsent("t1").unwrap();
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        // Clearing what is not there is quiet.
+        core.mira_clear_unsent("t1").unwrap();
+    }
+
+    #[test]
+    fn only_a_crisis_turn_is_held() {
+        let wellness = core("wellness");
+        assert!(matches!(
+            wellness.mira_hold_unsent("t1", "a quiet day", "en", &[], CrisisSignal::default()),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(wellness.mira_unsent(Some("t1")).unwrap().is_none());
+        // The message rules apply to what is held.
+        assert!(matches!(
+            wellness.mira_hold_unsent("t1", "   ", "en", &[], signal()),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            wellness.mira_hold_unsent("t1", "words", "de", &[], signal()),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            wellness.mira_hold_unsent("bad;id", "words", "en", &[], signal()),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            wellness.mira_hold_unsent(
+                "t1",
+                "words",
+                "en",
+                &[vec![0], vec![0], vec![0], vec![0]],
+                signal(),
+            ),
+            Err(CoreError::InvalidPhoto(c)) if c == "count"
+        ));
+        // With photos the words may be empty, as a send with photos.
+        wellness
+            .mira_hold_unsent("t1", "", "fr", &[vec![9]], signal())
+            .unwrap();
+        // Invest has no Mira.
+        let invest = core("invest");
+        assert!(matches!(
+            invest.mira_hold_unsent("t1", "words", "en", &[], signal()),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            invest.mira_unsent(Some("t1")),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[test]
+    fn one_hold_per_thread_and_the_newest_wins() {
+        let core = core("wellness");
+        core.mira_hold_unsent("t1", "first words", "en", &[vec![1]], signal())
+            .unwrap();
+        core.mira_hold_unsent(
+            "t1",
+            "second words",
+            "fr",
+            &[vec![2], vec![3]],
+            CrisisSignal {
+                self_harm: false,
+                others: true,
+            },
+        )
+        .unwrap();
+        let held = core.mira_unsent(Some("t1")).unwrap().unwrap();
+        assert_eq!(held.text, "second words");
+        assert_eq!(held.lang, "fr");
+        assert_eq!(held.photos, [vec![2], vec![3]]);
+        assert_eq!((held.self_harm, held.others), (false, true));
+        // Another thread keeps its own.
+        core.mira_hold_unsent("t2", "other thread", "en", &[], signal())
+            .unwrap();
+        assert_eq!(
+            core.mira_unsent(Some("t1")).unwrap().unwrap().text,
+            "second words"
+        );
+        assert_eq!(
+            core.mira_unsent(Some("t2")).unwrap().unwrap().text,
+            "other thread"
+        );
+    }
+
+    #[test]
+    fn erasure_and_sign_out_forget_the_held_turn() {
+        let core = core("wellness");
+        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+            .unwrap();
+        core.sign_out().unwrap();
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        assert!(core.mira_unsent(None).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_hold_older_than_a_day_reads_stale() {
+        // The rule's boundary: a day old still goes; a second past waits.
+        assert!(!unsent_stale(
+            "2026-11-10T00:00:00Z",
+            "2026-11-11T00:00:00Z"
+        ));
+        assert!(unsent_stale("2026-11-10T00:00:00Z", "2026-11-11T00:00:01Z"));
+        // An unparseable time reads as fresh, so the turn still goes.
+        assert!(!unsent_stale("not a time", "2026-11-11T00:00:01Z"));
+        let core = core("wellness");
+        core.db()
+            .mira_hold_unsent(
+                "t1",
+                "old words",
+                "en",
+                &[],
+                CrisisSignal {
+                    self_harm: true,
+                    others: false,
+                },
+                "2020-01-01T00:00:00Z",
+            )
+            .unwrap();
+        assert!(core.mira_unsent(Some("t1")).unwrap().unwrap().stale);
+    }
+
+    #[test]
+    fn a_retry_sends_once_and_clears_the_hold() {
+        let (core, mira) = online_core();
+        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+            .unwrap();
+        let mut events = Vec::new();
+        let did = core
+            .mira_retry_unsent("t1", false, &mut |e| {
+                events.push(e);
+                true
+            })
+            .unwrap();
+        assert_eq!(did, MiraRetry::Sent);
+        assert_eq!(mira.lock().unwrap().1, 1);
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        // The stream ran like a fresh send's.
+        assert!(matches!(events.first(), Some(MiraEvent::Member { .. })));
+        assert!(matches!(events.last(), Some(MiraEvent::Done { .. })));
+    }
+
+    #[test]
+    fn a_lost_response_sends_no_second_time() {
+        let (core, mira) = online_core();
+        core.db()
+            .mira_hold_unsent(
+                "t1",
+                "crisis words",
+                "en",
+                &[],
+                CrisisSignal {
+                    self_harm: true,
+                    others: false,
+                },
+                "2020-01-01T00:00:00Z",
+            )
+            .unwrap();
+        // The send reached the server after the hold; the response was
+        // lost. The newest page already carries the member's words.
+        mira.lock().unwrap().0 = vec![TestRemote::member_row(
+            "crisis words",
+            "2021-06-01T12:00:00+00:00",
+        )];
+        let did = core.mira_retry_unsent("t1", true, &mut |_| true).unwrap();
+        assert_eq!(did, MiraRetry::AlreadySent);
+        assert_eq!(mira.lock().unwrap().1, 0);
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+        // The same words written before the hold is another turn: send.
+        core.mira_hold_unsent("t1", "older words", "en", &[], signal())
+            .unwrap();
+        mira.lock().unwrap().0 = vec![TestRemote::member_row(
+            "older words",
+            "2020-01-01T00:00:00+00:00",
+        )];
+        let did = core.mira_retry_unsent("t1", false, &mut |_| true).unwrap();
+        assert_eq!(did, MiraRetry::Sent);
+        assert_eq!(mira.lock().unwrap().1, 1);
+    }
+
+    #[test]
+    fn a_stale_hold_waits_for_the_member() {
+        let (core, mira) = online_core();
+        core.db()
+            .mira_hold_unsent(
+                "t1",
+                "old crisis",
+                "en",
+                &[],
+                CrisisSignal {
+                    self_harm: true,
+                    others: false,
+                },
+                "2020-01-01T00:00:00Z",
+            )
+            .unwrap();
+        let did = core.mira_retry_unsent("t1", false, &mut |_| true).unwrap();
+        assert_eq!(did, MiraRetry::Stale);
+        assert_eq!(mira.lock().unwrap().1, 0);
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_some());
+        // "Send now" is the member's call: it goes despite the age.
+        let did = core.mira_retry_unsent("t1", true, &mut |_| true).unwrap();
+        assert_eq!(did, MiraRetry::Sent);
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_none());
+    }
+
+    #[test]
+    fn an_offline_retry_keeps_the_hold() {
+        let (core, mira) = online_core();
+        core.mira_hold_unsent("t1", "crisis words", "en", &[], signal())
+            .unwrap();
+        mira.lock().unwrap().2 = false;
+        assert!(matches!(
+            core.mira_retry_unsent("t1", false, &mut |_| true),
+            Err(CoreError::Offline)
+        ));
+        assert_eq!(mira.lock().unwrap().1, 0);
+        assert!(core.mira_unsent(Some("t1")).unwrap().is_some());
+        // Nothing held at all reads so, without asking the network.
+        let did = core.mira_retry_unsent("t2", false, &mut |_| true).unwrap();
+        assert_eq!(did, MiraRetry::NotHeld);
     }
 }

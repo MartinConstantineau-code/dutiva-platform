@@ -168,6 +168,14 @@ abstract final class WellnessMira {
     'Not sent yet — it goes when the network returns.',
     'Pas encore envoyé — il part quand le réseau revient.',
   ); // mira_unsent [FR self-authored]
+
+  /// On a held turn past the core's age limit: it no longer goes by
+  /// itself — "Send now" sends it anyway. [FR self-authored]
+  static const unsentSendNow = Msg('Send now', 'Envoyer maintenant'); // [FR self-authored]
+
+  /// The held turn's other choice: the vault forgets it (the route line
+  /// and the card stay). [FR self-authored]
+  static const unsentRemove = Msg('Remove', 'Retirer'); // [FR self-authored]
 }
 
 /// The web's busy line for the tools Mira is using (busyLabel.ts).

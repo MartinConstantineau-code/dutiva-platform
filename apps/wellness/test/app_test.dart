@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:convert';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart' show CarryText;
@@ -556,6 +557,245 @@ void main() {
       await type(tester, 'I want to kill myself');
       await tester.tap(find.byKey(const ValueKey('call-988')));
       expect(launcher.urls, ['tel:988']);
+    });
+  });
+
+  group('a held crisis turn (ADR-0005, decision 3)', () {
+    Future<void> openMira(WidgetTester tester, {bool french = false}) async {
+      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
+      await tester.pumpAndSettle();
+    }
+
+    /// The vault's copy of a held turn, [age] old.
+    MiraUnsent hold({required Duration age, String text = 'I want to kill myself'}) => MiraUnsent(
+      threadId: 't1',
+      text: text,
+      lang: 'en',
+      photos: const [],
+      selfHarm: true,
+      others: false,
+      heldAt: DateTime.now().toUtc().subtract(age).toIso8601String(),
+      stale: false,
+    );
+
+    // Every scenario at phone and laptop, English and French, light and
+    // dark.
+    const matrix = [
+      (phone, 'en', false),
+      (phone, 'en', true),
+      (phone, 'fr', false),
+      (phone, 'fr', true),
+      (laptop, 'en', false),
+      (laptop, 'en', true),
+      (laptop, 'fr', false),
+      (laptop, 'fr', true),
+    ];
+    String tag(Size size, String lang, bool dark) =>
+        '${size == phone ? 'phone' : 'laptop'}/$lang/${dark ? 'dark' : 'light'}';
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets(
+        'a restarted app shows the bubble and the card offline (${tag(size, lang, dark)})',
+        (tester) async {
+          // The same vault a new app reads: the hold outlived the close.
+          final core = FakeCore()
+            ..offline = true
+            ..heldUnsent['t1'] = hold(age: const Duration(hours: 1));
+          await pumpApp(
+            tester,
+            core: core,
+            size: size,
+            language: lang,
+            theme: dark ? ThemeMode.dark : ThemeMode.light,
+          );
+          await openMira(tester, french: lang == 'fr');
+          // No network call answered, yet the words, the unsent note, the
+          // route line and the card are all back.
+          expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+          expect(find.text('I want to kill myself'), findsOneWidget);
+          expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+          expect(
+            find.text(
+              lang == 'fr' ? WellnessMira.crisisRouteSelf.fr : WellnessMira.crisisRouteSelf.en,
+            ),
+            findsOneWidget,
+          );
+          expect(core.miraSendCalls, 0);
+        },
+      );
+    }
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets('the network returning sends it once (${tag(size, lang, dark)})', (tester) async {
+        final core = FakeCore()
+          ..offline = true
+          ..heldUnsent['t1'] = hold(age: const Duration(hours: 1));
+        final (vault, _) = await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await openMira(tester, french: lang == 'fr');
+        expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+
+        core.offline = false;
+        await vault.mira.load();
+        await tester.pumpAndSettle();
+        expect(core.miraSendCalls, 1);
+        expect(core.heldUnsent, isEmpty);
+        expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
+        expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+        expect(core.miraLog.map((m) => m.content), contains('I want to kill myself'));
+      });
+    }
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets('a lost response does not send twice (${tag(size, lang, dark)})', (tester) async {
+        // The send landed but the response never arrived: the newest
+        // member message is the held text, newer than the hold.
+        final core = FakeCore()
+          ..heldUnsent['t1'] = hold(age: const Duration(hours: 1))
+          ..miraLog.add(
+            MiraMessage(
+              imageCount: 0,
+              id: 'm0',
+              role: 'member',
+              content: 'I want to kill myself',
+              createdAt: DateTime.now().toUtc().toIso8601String(),
+              proposals: const [],
+              sources: const [],
+            ),
+          );
+        final (vault, _) = await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await openMira(tester, french: lang == 'fr');
+        await vault.mira.load();
+        await tester.pumpAndSettle();
+        // Cleared instead of sent: the member's words land exactly once.
+        expect(core.miraSendCalls, 0);
+        expect(core.heldUnsent, isEmpty);
+        expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
+        expect(find.byKey(const ValueKey('mira-edit-m0')), findsOneWidget);
+      });
+    }
+
+    for (final (i, (size, lang, dark)) in matrix.indexed) {
+      testWidgets('a day old it waits on Send now or Remove (${tag(size, lang, dark)})', (
+        tester,
+      ) async {
+        final core = FakeCore()..heldUnsent['t1'] = hold(age: const Duration(hours: 25));
+        await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await openMira(tester, french: lang == 'fr');
+        // Past the core's age limit nothing goes by itself; both
+        // choices are offered, and the line and card stay either way.
+        expect(core.miraSendCalls, 0);
+        expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+        expect(find.byKey(const ValueKey('unsent-send-now')), findsOneWidget);
+        expect(find.byKey(const ValueKey('unsent-remove')), findsOneWidget);
+        expect(
+          find.text(lang == 'fr' ? WellnessMira.unsentSendNow.fr : WellnessMira.unsentSendNow.en),
+          findsOneWidget,
+        );
+        expect(
+          find.text(lang == 'fr' ? WellnessMira.unsentRemove.fr : WellnessMira.unsentRemove.en),
+          findsOneWidget,
+        );
+        if (i.isEven) {
+          await tester.tap(find.byKey(const ValueKey('unsent-send-now')));
+          await tester.pumpAndSettle();
+          expect(core.miraSendCalls, 1);
+        } else {
+          await tester.tap(find.byKey(const ValueKey('unsent-remove')));
+          await tester.pumpAndSettle();
+          expect(core.miraSendCalls, 0);
+        }
+        expect(core.heldUnsent, isEmpty);
+        expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
+        expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      });
+    }
+
+    testWidgets('the connectivity stream sends it without the screen asking', (tester) async {
+      final conn = StreamController<List<ConnectivityResult>>();
+      addTearDown(conn.close);
+      final core = FakeCore()
+        ..offline = true
+        ..heldUnsent['t1'] = hold(age: const Duration(hours: 1));
+      final vault = Vault(core, now: morning, connectivity: conn.stream);
+      await vault.load();
+      await tester.pumpWidget(
+        WellnessApp(
+          boot: Future.value(vault),
+          prefs: Prefs(write: (_, _) async {}),
+          now: morning,
+        ),
+      );
+      await tester.pumpAndSettle();
+      core.offline = false;
+      conn.add([ConnectivityResult.wifi]);
+      await tester.pumpAndSettle();
+      expect(core.miraSendCalls, 1);
+      expect(core.heldUnsent, isEmpty);
+    });
+
+    testWidgets('coming back to the foreground sends it', (tester) async {
+      final core = FakeCore()
+        ..offline = true
+        ..heldUnsent['t1'] = hold(age: const Duration(hours: 1));
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+      final syncs = core.syncs;
+      core.offline = false;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      // The resume sync reached the network: the held turn went.
+      expect(core.syncs, greaterThan(syncs));
+      expect(core.miraSendCalls, 1);
+      expect(core.heldUnsent, isEmpty);
+      expect(vault.mira.unsent, isNull);
+    });
+
+    testWidgets('a hold on the open thread goes when the thread is deleted', (tester) async {
+      final core = FakeCore()
+        ..offline = true
+        ..heldUnsent['t1'] = hold(age: const Duration(hours: 1))
+        ..miraThreadList.add(
+          const MiraThreadSummary(
+            id: 't1',
+            title: 'Hard day',
+            preview: 'unsent',
+            previewRole: 'member',
+            hasPhoto: false,
+            lastAt: '2026-11-10T08:00:00Z',
+          ),
+        );
+      final (vault, _) = await pumpApp(tester, core: core);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+      await vault.mira.deleteThread('t1');
+      await tester.pumpAndSettle();
+      expect(core.heldUnsent, isEmpty);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsNothing);
     });
   });
 

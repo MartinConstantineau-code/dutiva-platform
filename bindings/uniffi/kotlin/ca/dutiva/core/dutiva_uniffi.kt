@@ -873,15 +873,21 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback_for(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_hold_unsent(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_retry_unsent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send(
     ): Int
@@ -892,6 +898,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread(
     ): Int
@@ -1265,15 +1273,21 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_clear_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback(`ptr`: Long,`messageId`: RustBuffer.ByValue,`signal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_feedback_for(`ptr`: Long,`messageIds`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_greeting(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_hold_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`photos`: RustBuffer.ByValue,`signal`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_new_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_retry_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,`force`: Byte,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`message`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
@@ -1284,6 +1298,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_thread(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1915,6 +1931,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent() and 0xFFFF) != 23307) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback() and 0xFFFF) != 15991) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1924,10 +1943,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_greeting() and 0xFFFF) != 57538) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_hold_unsent() and 0xFFFF) != 7204) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_messages() and 0xFFFF) != 30330) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_new_thread() and 0xFFFF) != 25326) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_retry_unsent() and 0xFFFF) != 20926) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_send() and 0xFFFF) != 51655) {
@@ -1943,6 +1968,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_threads() and 0xFFFF) != 19242) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_unsent() and 0xFFFF) != 48966) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_note_thread() and 0xFFFF) != 12234) {
@@ -3233,6 +3261,14 @@ public interface DutivaCoreInterface {
     fun `memory`(`id`: kotlin.String): Memory
     
     /**
+     * Forgets the held turn: the send landed, or the member removed it.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    fun `miraClearUnsent`(`threadId`: kotlin.String)
+    
+    /**
      * `helpful` or `unhelpful` on one of Mira's replies.
      *
      * # Errors
@@ -3257,6 +3293,17 @@ public interface DutivaCoreInterface {
     fun `miraGreeting`(`lang`: kotlin.String): kotlin.String?
     
     /**
+     * Holds a crisis turn in the vault before its send is tried
+     * (ADR-0005, decision 3), so the words survive a restart. One per
+     * thread; a new one replaces the old.
+     *
+     * # Errors
+     * `InvalidMessage` when the signal is not a crisis, or as
+     * `mira_send`'s message rules; `InvalidPhoto` past three photos.
+     */
+    fun `miraHoldUnsent`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `signal`: CrisisSignal)
+    
+    /**
      * A page of the conversation, oldest first.
      *
      * # Errors
@@ -3271,6 +3318,18 @@ public interface DutivaCoreInterface {
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     fun `miraNewThread`(): kotlin.String
+    
+    /**
+     * Sends the held turn when it still needs sending — on the
+     * network's return, a foreground or a backoff, and on the member's
+     * "Send now" (`force`). No double send: a newest page already
+     * holding the words clears the hold instead. Streams like
+     * `mira_send`.
+     *
+     * # Errors
+     * As `mira_send`; the hold stays on any of them.
+     */
+    fun `miraRetryUnsent`(`threadId`: kotlin.String, `force`: kotlin.Boolean, `listener`: MiraListener): MiraRetry
     
     /**
      * Sends the member's message and streams Mira's answer to `listener`.
@@ -3313,6 +3372,16 @@ public interface DutivaCoreInterface {
      * `InvalidMessage`, `SignedOut`, `Offline`, `Server`.
      */
     fun `miraThreads`(): List<MiraThreadSummary>
+    
+    /**
+     * The unsent crisis turn the device holds: the thread's, or the
+     * newest held one when none is named. Local — reads before any
+     * network call, so the words and the route come back offline.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    fun `miraUnsent`(`threadId`: kotlin.String?): MiraUnsent?
     
     /**
      * A thread's notes, oldest first; older with `before`.
@@ -5119,6 +5188,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets the held turn: the send landed, or the member removed it.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    @Throws(DutivaException::class)override fun `miraClearUnsent`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_clear_unsent(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * `helpful` or `unhelpful` on one of Mira's replies.
      *
      * # Errors
@@ -5182,6 +5271,33 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Holds a crisis turn in the vault before its send is tried
+     * (ADR-0005, decision 3), so the words survive a restart. One per
+     * thread; a new one replaces the old.
+     *
+     * # Errors
+     * `InvalidMessage` when the signal is not a crisis, or as
+     * `mira_send`'s message rules; `InvalidPhoto` past three photos.
+     */
+    @Throws(DutivaException::class)override fun `miraHoldUnsent`(`threadId`: kotlin.String, `message`: kotlin.String, `lang`: kotlin.String, `photos`: List<kotlin.ByteArray>, `signal`: CrisisSignal)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_hold_unsent(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`message`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterSequenceByteArray.lower(`photos`),
+        FfiConverterTypeCrisisSignal.lower(`signal`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * A page of the conversation, oldest first.
      *
      * # Errors
@@ -5216,6 +5332,33 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_new_thread(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends the held turn when it still needs sending — on the
+     * network's return, a foreground or a backoff, and on the member's
+     * "Send now" (`force`). No double send: a newest page already
+     * holding the words clears the hold instead. Streams like
+     * `mira_send`.
+     *
+     * # Errors
+     * As `mira_send`; the hold stays on any of them.
+     */
+    @Throws(DutivaException::class)override fun `miraRetryUnsent`(`threadId`: kotlin.String, `force`: kotlin.Boolean, `listener`: MiraListener): MiraRetry {
+            return FfiConverterTypeMiraRetry.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_retry_unsent(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterBoolean.lower(`force`),
+        FfiConverterTypeMiraListener.lower(`listener`),_status)
 }
     }
     )
@@ -5329,6 +5472,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_threads(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The unsent crisis turn the device holds: the thread's, or the
+     * newest held one when none is named. Local — reads before any
+     * network call, so the words and the route come back offline.
+     *
+     * # Errors
+     * `InvalidMessage` for a malformed id or a product without Mira.
+     */
+    @Throws(DutivaException::class)override fun `miraUnsent`(`threadId`: kotlin.String?): MiraUnsent? {
+            return FfiConverterOptionalTypeMiraUnsent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_unsent(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),_status)
 }
     }
     )
@@ -12503,6 +12669,103 @@ public object FfiConverterTypeMiraThreadSummary: FfiConverterRustBuffer<MiraThre
 
 
 /**
+ * A crisis turn the device still holds unsent (ADR-0005, decision 3),
+ * in the encrypted vault: it survives a restart and goes when the
+ * network returns, until it is stale.
+ */
+data class MiraUnsent (
+    /**
+     * The thread the turn belongs to.
+     */
+    var `threadId`: kotlin.String
+    , 
+    /**
+     * The member's words, trimmed (may be empty when photos carry it).
+     */
+    var `text`: kotlin.String
+    , 
+    /**
+     * `en` or `fr`.
+     */
+    var `lang`: kotlin.String
+    , 
+    /**
+     * The photos as picked, at most three.
+     */
+    var `photos`: List<kotlin.ByteArray>
+    , 
+    /**
+     * The crisis flags the device's rule found in the words.
+     */
+    var `selfHarm`: kotlin.Boolean
+    , 
+    /**
+     * Harm-to-others flag.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * When it was held (RFC 3339).
+     */
+    var `heldAt`: kotlin.String
+    , 
+    /**
+     * Past the core's age limit: it no longer sends by itself.
+     */
+    var `stale`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMiraUnsent: FfiConverterRustBuffer<MiraUnsent> {
+    override fun read(buf: ByteBuffer): MiraUnsent {
+        return MiraUnsent(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceByteArray.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: MiraUnsent) = (
+            FfiConverterString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`lang`) +
+            FfiConverterSequenceByteArray.allocationSize(value.`photos`) +
+            FfiConverterBoolean.allocationSize(value.`selfHarm`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterString.allocationSize(value.`heldAt`) +
+            FfiConverterBoolean.allocationSize(value.`stale`)
+    )
+
+    override fun write(value: MiraUnsent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`lang`, buf)
+            FfiConverterSequenceByteArray.write(value.`photos`, buf)
+            FfiConverterBoolean.write(value.`selfHarm`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterString.write(value.`heldAt`, buf)
+            FfiConverterBoolean.write(value.`stale`, buf)
+    }
+}
+
+
+
+/**
  * A memory the member writes, or carries in from another Dutiva app.
  */
 data class NewMemory (
@@ -14598,6 +14861,62 @@ public object FfiConverterTypeMiraEventKind: FfiConverterRustBuffer<MiraEventKin
 
 
 /**
+ * What `mira_retry_unsent` did.
+ */
+
+enum class MiraRetry {
+    
+    /**
+     * The send ran to its end; the hold is cleared.
+     */
+    SENT,
+    /**
+     * The member stopped the stream; the hold stays.
+     */
+    STOPPED,
+    /**
+     * The newest page already held the words (a lost response): the
+     * hold cleared without a second send.
+     */
+    ALREADY_SENT,
+    /**
+     * Past the age limit and not forced: it waits for the member.
+     */
+    STALE,
+    /**
+     * Nothing is held for the thread.
+     */
+    NOT_HELD;
+
+    
+
+
+    companion object
+}
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeMiraRetry: FfiConverterRustBuffer<MiraRetry> {
+    override fun read(buf: ByteBuffer) = try {
+        MiraRetry.values()[buf.getInt() - 1]
+    } catch (e: IndexOutOfBoundsException) {
+        throw RuntimeException("invalid enum value, something is very wrong!!", e)
+    }
+
+    override fun allocationSize(value: MiraRetry) = 4UL
+
+    override fun write(value: MiraRetry, buf: ByteBuffer) {
+        buf.putInt(value.ordinal + 1)
+    }
+}
+
+
+
+
+
+/**
  * Where a line's sound comes from (ADR-0004), by stable names, in the
  * speaking order. `Local` is reserved: the core never chooses it yet.
  */
@@ -14988,6 +15307,38 @@ public object FfiConverterOptionalTypeLocalFacts: FfiConverterRustBuffer<LocalFa
         } else {
             buf.put(1)
             FfiConverterTypeLocalFacts.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUnsent?> {
+    override fun read(buf: ByteBuffer): MiraUnsent? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeMiraUnsent.read(buf)
+    }
+
+    override fun allocationSize(value: MiraUnsent?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeMiraUnsent.allocationSize(value)
+        }
+    }
+
+    override fun write(value: MiraUnsent?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeMiraUnsent.write(value, buf)
         }
     }
 }
