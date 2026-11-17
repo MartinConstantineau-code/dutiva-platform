@@ -9,7 +9,8 @@ project, its own encrypted database and key, and no cash ledger
 
 Where it is going: [ADR-0007](../adr/0007-wellness-social-first.md)
 (accepted 2026-11-17) makes Wellness one therapeutic social product,
-organized in four places (Home, Talk, Story, You). This page describes
+organized in four places (Home, Talk, Story, You), designed in
+[the four places spec](../specs/wellness-four-places.md). This page describes
 the app as built, which still has the four tabs below.
 
 ## What it is today
