@@ -470,6 +470,7 @@ impl Remote for Supabase {
                 "day": checkin.day,
                 "mood": checkin.mood,
                 "energy": checkin.energy,
+                "sensory_load": checkin.sensory_load,
                 "note": checkin.note,
             }),
             Some("resolution=merge-duplicates,return=representation"),
@@ -1415,7 +1416,7 @@ impl Remote for Supabase {
     ) -> Result<Vec<crate::checkin::ServerCheckin>> {
         self.get(
             &format!(
-                "/rest/v1/portal_checkins?select=day,mood,energy,note,day_mode,updated_at&order=day.desc&limit={limit}"
+                "/rest/v1/portal_checkins?select=day,mood,energy,sensory_load,note,day_mode,updated_at&order=day.desc&limit={limit}"
             ),
             access_token,
         )

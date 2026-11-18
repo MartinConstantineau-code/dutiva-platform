@@ -99,9 +99,9 @@ pub trait Remote: Send + Sync {
         limit: u32,
     ) -> Result<Vec<crate::memory::ServerMemory>>;
 
-    /// Saves one day's check-in (Wellness), replacing its mood, energy and
-    /// note and keeping its day mode. One row per member per day, so a
-    /// resend is safe.
+    /// Saves one day's check-in (Wellness), replacing its mood, energy,
+    /// sensory load and note and keeping its day mode. One row per member
+    /// per day, so a resend is safe.
     ///
     /// # Errors
     /// See the trait's error contract.

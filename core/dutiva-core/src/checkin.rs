@@ -5,10 +5,10 @@
 //! The rules live here, not in the apps:
 //! - one check-in per calendar day, the member's own day as the device
 //!   reads it (the web app does the same);
-//! - mood and energy are 1 to 5, each optional; the note is trimmed and an
-//!   empty one is no note; something must be said;
-//! - saving replaces mood, energy and note, as the web's Save does, and
-//!   keeps the day's mode (picked elsewhere);
+//! - mood, energy and sensory load are 1 to 5, each optional; the note is
+//!   trimmed and an empty one is no note; something must be said;
+//! - saving replaces mood, energy, sensory load and note, as the web's Save
+//!   does, and keeps the day's mode (picked elsewhere);
 //! - the device keeps the last [`KEPT`] days. A save is queued by revision
 //!   and sent by [`crate::Core::sync`]; a save made while one is sending
 //!   stays queued, so the latest words always reach the server;
@@ -40,6 +40,8 @@ pub struct CheckinView {
     pub mood: Option<u8>,
     /// 1 (drained) to 5 (full).
     pub energy: Option<u8>,
+    /// 1 (quiet) to 5 (too much); the app shows words, never the number.
+    pub sensory_load: Option<u8>,
     /// In the member's words; Mira may read it (the web says so where it
     /// is written).
     pub note: Option<String>,
@@ -60,6 +62,8 @@ pub struct CheckinPush {
     pub mood: Option<u8>,
     /// 1 to 5, or none.
     pub energy: Option<u8>,
+    /// 1 to 5, or none.
+    pub sensory_load: Option<u8>,
     /// Trimmed; none when empty.
     pub note: Option<String>,
 }
@@ -73,6 +77,8 @@ pub struct ServerCheckin {
     pub mood: Option<u8>,
     /// 1 to 5, or none.
     pub energy: Option<u8>,
+    /// 1 to 5, or none.
+    pub sensory_load: Option<u8>,
     /// The member's note.
     pub note: Option<String>,
     /// `full`, `steady` or `low`.
@@ -123,7 +129,7 @@ impl Store {
         Ok(self
             .conn
             .query_row(
-                "SELECT day, mood, energy, note, day_mode,
+                "SELECT day, mood, energy, sensory_load, note, day_mode,
                         (revision > sent AND error IS NULL) OR mode_revision > mode_sent, error
                  FROM checkins WHERE day = ?1",
                 [day],
@@ -132,10 +138,11 @@ impl Store {
                         day: r.get(0)?,
                         mood: r.get(1)?,
                         energy: r.get(2)?,
-                        note: r.get(3)?,
-                        day_mode: r.get(4)?,
-                        pending_sync: r.get(5)?,
-                        refused: r.get(6)?,
+                        sensory_load: r.get(3)?,
+                        note: r.get(4)?,
+                        day_mode: r.get(5)?,
+                        pending_sync: r.get(6)?,
+                        refused: r.get(7)?,
                     })
                 },
             )
@@ -155,12 +162,20 @@ impl Store {
 
     fn save_checkin(&self, push: &CheckinPush) -> Result<()> {
         self.conn.execute(
-            "INSERT INTO checkins (day, mood, energy, note, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, 1)
+            "INSERT INTO checkins (day, mood, energy, sensory_load, note, updated_at, revision)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
              ON CONFLICT (day) DO UPDATE SET
-               mood = excluded.mood, energy = excluded.energy, note = excluded.note,
+               mood = excluded.mood, energy = excluded.energy,
+               sensory_load = excluded.sensory_load, note = excluded.note,
                updated_at = excluded.updated_at, revision = revision + 1, error = NULL",
-            params![push.day, push.mood, push.energy, push.note, now()],
+            params![
+                push.day,
+                push.mood,
+                push.energy,
+                push.sensory_load,
+                push.note,
+                now()
+            ],
         )?;
         Ok(())
     }
@@ -168,7 +183,7 @@ impl Store {
     fn queued_checkins(&self) -> Result<Vec<Queued>> {
         self.conn
             .prepare(
-                "SELECT revision, day, mood, energy, note FROM checkins
+                "SELECT revision, day, mood, energy, sensory_load, note FROM checkins
                  WHERE revision > sent AND error IS NULL ORDER BY day",
             )?
             .query_map([], |r| {
@@ -178,7 +193,8 @@ impl Store {
                         day: r.get(1)?,
                         mood: r.get(2)?,
                         energy: r.get(3)?,
-                        note: r.get(4)?,
+                        sensory_load: r.get(4)?,
+                        note: r.get(5)?,
                     },
                 })
             })?
@@ -248,8 +264,8 @@ impl Store {
         for row in rows.iter().filter(|r| valid_day(&r.day)) {
             let mode = row.day_mode.as_deref().filter(|m| DAY_MODES.contains(m));
             tx.execute(
-                "INSERT INTO checkins (day, mood, energy, note, day_mode, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+                "INSERT INTO checkins (day, mood, energy, sensory_load, note, day_mode, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
                  ON CONFLICT (day) DO UPDATE SET
                    day_mode = CASE WHEN mode_revision > mode_sent THEN day_mode
                                    ELSE excluded.day_mode END,
@@ -257,12 +273,15 @@ impl Store {
                                ELSE excluded.mood END,
                    energy = CASE WHEN revision > sent OR error IS NOT NULL THEN energy
                                  ELSE excluded.energy END,
+                   sensory_load = CASE WHEN revision > sent OR error IS NOT NULL THEN sensory_load
+                                       ELSE excluded.sensory_load END,
                    note = CASE WHEN revision > sent OR error IS NOT NULL THEN note
                                ELSE excluded.note END",
                 params![
                     row.day,
                     row.mood.filter(|n| (1..=5).contains(n)),
                     row.energy.filter(|n| (1..=5).contains(n)),
+                    row.sensory_load.filter(|n| (1..=5).contains(n)),
                     row.note,
                     mode,
                     row.updated_at,
@@ -301,38 +320,46 @@ impl Core {
         self.db().recent_checkins()
     }
 
-    /// Saves the check-in for `day`, replacing its mood, energy and note.
-    /// It lands on the device at once and syncs with the next
-    /// [`Core::sync`].
+    /// Saves the check-in for `day`, replacing its mood, energy, sensory
+    /// load and note. It lands on the device at once and syncs with the
+    /// next [`Core::sync`].
     ///
     /// # Errors
-    /// [`CoreError::InvalidCheckin`] for a malformed day, a mood or energy
-    /// outside 1 to 5, or nothing said at all (no mood, energy, note or
-    /// day mode); any store failure.
+    /// [`CoreError::InvalidCheckin`] for a malformed day, a mood, energy or
+    /// sensory load outside 1 to 5, or nothing said at all (no mood,
+    /// energy, sensory load, note or day mode); any store failure.
     pub fn save_checkin(
         &self,
         day: &str,
         mood: Option<u8>,
         energy: Option<u8>,
         note: Option<&str>,
+        sensory_load: Option<u8>,
     ) -> Result<CheckinView> {
         if self.remote.domain() != "wellness"
             || !valid_day(day)
             || !valid_scale(mood)
             || !valid_scale(energy)
+            || !valid_scale(sensory_load)
         {
             return Err(CoreError::InvalidCheckin);
         }
         let note = note.map(str::trim).filter(|n| !n.is_empty());
         let db = self.db();
         let has_mode = db.checkin(day)?.is_some_and(|c| c.day_mode.is_some());
-        if mood.is_none() && energy.is_none() && note.is_none() && !has_mode {
+        if mood.is_none()
+            && energy.is_none()
+            && sensory_load.is_none()
+            && note.is_none()
+            && !has_mode
+        {
             return Err(CoreError::InvalidCheckin);
         }
         db.save_checkin(&CheckinPush {
             day: day.to_owned(),
             mood,
             energy,
+            sensory_load,
             note: note.map(str::to_owned),
         })?;
         db.checkin(day)?
@@ -428,6 +455,7 @@ mod tests {
             day: day.into(),
             mood,
             energy: None,
+            sensory_load: None,
             note: note.map(Into::into),
         }
     }
@@ -437,6 +465,7 @@ mod tests {
             day: day.into(),
             mood,
             energy: Some(3),
+            sensory_load: None,
             note: None,
             day_mode: mode.map(Into::into),
             updated_at: "2026-11-10T12:00:00Z".into(),
@@ -456,6 +485,24 @@ mod tests {
         ] {
             assert!(!valid_day(bad), "{bad}");
         }
+    }
+
+    #[test]
+    fn the_server_pull_brings_sensory_load_and_drops_a_wild_one() {
+        let db = store();
+        let mut row = server("2026-11-11", Some(3), None);
+        row.sensory_load = Some(4);
+        let mut wild = server("2026-11-10", Some(3), None);
+        wild.sensory_load = Some(9);
+        db.apply_checkins(&[row, wild]).unwrap();
+        assert_eq!(
+            db.checkin("2026-11-11").unwrap().unwrap().sensory_load,
+            Some(4)
+        );
+        assert_eq!(
+            db.checkin("2026-11-10").unwrap().unwrap().sensory_load,
+            None
+        );
     }
 
     #[test]
@@ -489,24 +536,95 @@ mod tests {
     }
 
     #[test]
+    fn sensory_load_round_trips_and_old_rows_have_none() {
+        let db = store();
+        // A save carrying sensory load, and one from before it existed.
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: Some(3),
+            energy: None,
+            sensory_load: Some(4),
+            note: None,
+        })
+        .unwrap();
+        db.save_checkin(&push("2026-11-10", Some(2), None)).unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!(c.sensory_load, Some(4));
+        assert_eq!(
+            db.checkin("2026-11-10").unwrap().unwrap().sensory_load,
+            None
+        );
+        // Saving again replaces it, as the web's Save does; clearing it
+        // is a save with none.
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: Some(3),
+            energy: None,
+            sensory_load: Some(2),
+            note: None,
+        })
+        .unwrap();
+        assert_eq!(
+            db.checkin("2026-11-11").unwrap().unwrap().sensory_load,
+            Some(2)
+        );
+        db.save_checkin(&push("2026-11-11", Some(3), None)).unwrap();
+        assert_eq!(
+            db.checkin("2026-11-11").unwrap().unwrap().sensory_load,
+            None
+        );
+        // The queue carries the latest version: the cleared load.
+        let queued = db.queued_checkins().unwrap();
+        assert_eq!(queued.len(), 2);
+        let today = queued.iter().find(|q| q.push.day == "2026-11-11").unwrap();
+        assert_eq!(today.push.sensory_load, None);
+    }
+
+    #[test]
+    fn a_save_carries_sensory_load_in_its_queue() {
+        let db = store();
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: None,
+            energy: None,
+            sensory_load: Some(5),
+            note: None,
+        })
+        .unwrap();
+        let queued = db.queued_checkins().unwrap();
+        assert_eq!(queued.len(), 1);
+        assert_eq!(queued[0].push.sensory_load, Some(5));
+    }
+
+    #[test]
     fn the_server_replaces_synced_days_but_never_a_queued_one() {
         let db = store();
         db.save_checkin(&push("2026-11-10", Some(1), None)).unwrap();
         db.checkin_sent("2026-11-10", 1, None).unwrap();
-        db.save_checkin(&push("2026-11-11", Some(5), Some("mine")))
-            .unwrap();
-        db.apply_checkins(&[
-            server("2026-11-11", Some(2), Some("low")),
-            server("2026-11-10", Some(4), None),
-        ])
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: Some(5),
+            energy: None,
+            sensory_load: Some(5),
+            note: Some("mine".into()),
+        })
         .unwrap();
+        let mut server_today = server("2026-11-11", Some(2), Some("low"));
+        server_today.sensory_load = Some(2);
+        db.apply_checkins(&[server_today, server("2026-11-10", Some(4), None)])
+            .unwrap();
         // The synced day takes the server's words.
         assert_eq!(db.checkin("2026-11-10").unwrap().unwrap().mood, Some(4));
         // The queued day keeps the member's, and takes the day's mode.
         let today = db.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(
-            (today.mood, today.note.as_deref(), today.day_mode.as_deref()),
-            (Some(5), Some("mine"), Some("low"))
+            (
+                today.mood,
+                today.note.as_deref(),
+                today.day_mode.as_deref(),
+                today.sensory_load
+            ),
+            (Some(5), Some("mine"), Some("low"), Some(5))
         );
         assert!(today.pending_sync);
     }

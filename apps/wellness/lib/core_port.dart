@@ -61,7 +61,7 @@ abstract interface class CorePort {
   Future<void> setHabitDone(String id, String day, bool done);
   Future<void> setHabitSmallVersion(String id, String text);
   Future<void> removeHabit(String id);
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note});
+  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note, int? sensoryLoad});
 
   // The day's mode (picked on Today) and the field guide.
   Future<Checkin> setDayMode(String day, String? mode);
@@ -430,8 +430,14 @@ class RustCore implements CorePort {
   @override
   Future<void> removeHabit(String id) => _core.removeHabit(id: id);
   @override
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) =>
-      _core.saveCheckin(day: day, mood: mood, energy: energy, note: note);
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+  }) =>
+      _core.saveCheckin(day: day, mood: mood, energy: energy, note: note, sensoryLoad: sensoryLoad);
 
   @override
   Future<Checkin> setDayMode(String day, String? mode) => _core.setDayMode(day: day, mode: mode);

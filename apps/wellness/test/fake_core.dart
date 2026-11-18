@@ -540,18 +540,28 @@ class FakeCore implements CorePort {
 
   /// The core's rules: the scales, something said, the note trimmed.
   @override
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) async {
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+  }) async {
     if (saveFailure != null) throw saveFailure!;
     final n = note?.trim();
     final text = n == null || n.isEmpty ? null : n;
     bool bad(int? v) => v != null && (v < 1 || v > 5);
-    if (bad(mood) || bad(energy) || (mood == null && energy == null && text == null)) {
+    if (bad(mood) ||
+        bad(energy) ||
+        bad(sensoryLoad) ||
+        (mood == null && energy == null && sensoryLoad == null && text == null)) {
       throw const Failure(kind: FailureKind.invalidCheckin, code: '');
     }
     return checkins[day] = Checkin(
       day: day,
       mood: mood,
       energy: energy,
+      sensoryLoad: sensoryLoad,
       note: text,
       pendingSync: true,
     );
@@ -843,6 +853,7 @@ class FakeCore implements CorePort {
       day: day,
       mood: c?.mood,
       energy: c?.energy,
+      sensoryLoad: c?.sensoryLoad,
       note: c?.note,
       dayMode: mode,
       pendingSync: true,

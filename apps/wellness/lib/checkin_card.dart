@@ -18,8 +18,8 @@
 //
 // "Not sure yet" sits under the mood words, apart from the scale: an
 // explicit choice that leaves the mood null. Sensory load is words along
-// a slider, never numbers; the pick lives in the card's state only until
-// S2b persists it, so it never enables Save on its own.
+// a slider, never numbers; the pick is saved with the check-in (S2b) and
+// the vault fills it back, so it never enables Save on its own.
 
 import 'dart:async';
 
@@ -53,8 +53,8 @@ class _CheckinCardState extends State<CheckinCard> {
   int? _mood;
   int? _energy;
 
-  /// Sensory load, 1 to 5, held in the card's state only: nothing
-  /// persists it yet (S2b), so the vault has nothing to fill it from.
+  /// Sensory load, 1 to 5, saved with the check-in; the vault fills it
+  /// back, so the card shows what the member saved.
   int? _sensory;
 
   /// The member said "Not sure yet" about the mood: an explicit choice
@@ -140,23 +140,24 @@ class _CheckinCardState extends State<CheckinCard> {
     super.dispose();
   }
 
-  /// The calendar day the card's sensory pick and "Not sure yet" choice
-  /// belong to: a new day starts them fresh.
+  /// The calendar day the card's "Not sure yet" choice belongs to: a new
+  /// day starts it fresh.
   String? _shownDay;
 
   void _fill(Checkin? c) {
-    // A new day starts the card fresh; the same day keeps the sensory
-    // pick and the "Not sure yet" choice, which the vault holds no
-    // record of — a save must not silently drop them.
+    // A new day starts the card fresh; the same day keeps the
+    // "Not sure yet" choice, which the vault holds no record of — a save
+    // must not silently drop it. The sensory pick comes from the vault,
+    // which holds it since S2b.
     final day = widget.vault.todayKey;
     final newDay = _shownDay != null && _shownDay != day;
     _shownDay = day;
     _shown = c;
     _mood = c?.mood;
     _energy = c?.energy;
+    _sensory = c?.sensoryLoad;
     _note.text = c?.note ?? '';
     if (newDay) {
-      _sensory = null;
       _moodUncertain = false;
     } else if (_mood != null) {
       _moodUncertain = false;
@@ -194,7 +195,12 @@ class _CheckinCardState extends State<CheckinCard> {
     final mood = _mood;
     final share = _share && _note.text.trim().isNotEmpty ? _note.text : null;
     try {
-      await widget.vault.saveCheckin(mood: _mood, energy: _energy, note: _note.text);
+      await widget.vault.saveCheckin(
+        mood: _mood,
+        energy: _energy,
+        note: _note.text,
+        sensoryLoad: _sensory,
+      );
       Feel.commit();
       // Never remembered: the next save starts unshared.
       _share = false;

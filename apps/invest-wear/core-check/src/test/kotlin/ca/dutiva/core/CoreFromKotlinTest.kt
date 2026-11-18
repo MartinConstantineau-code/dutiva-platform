@@ -55,24 +55,28 @@ class CoreFromKotlinTest {
     @Test
     fun `a check-in lands on the device with its rules`() {
         DutivaCore.wellnessPreview().use { core ->
-            val saved = core.saveCheckin("2026-11-11", 2u, null, "  A slow start.  ")
+            val saved = core.saveCheckin("2026-11-11", 2u, null, "  A slow start.  ", 4u)
             assertEquals(2u.toUByte(), saved.mood)
             assertNull(saved.energy)
+            assertEquals(4u.toUByte(), saved.sensoryLoad)
             assertEquals("A slow start.", saved.note)
             assertTrue(saved.pendingSync)
             assertEquals(2u.toUByte(), core.checkin("2026-11-11")?.mood)
             assertEquals(1, core.recentCheckins().size)
             assertFailsWith<DutivaException.InvalidCheckin> {
-                core.saveCheckin("2026-11-11", 6u, null, null)
+                core.saveCheckin("2026-11-11", 6u, null, null, null)
             }
             assertFailsWith<DutivaException.InvalidCheckin> {
-                core.saveCheckin("2026-11-11", null, null, " ")
+                core.saveCheckin("2026-11-11", null, null, " ", null)
+            }
+            assertFailsWith<DutivaException.InvalidCheckin> {
+                core.saveCheckin("2026-11-11", null, null, null, 6u)
             }
         }
         // Invest has no check-ins.
         DutivaCore.preview().use { core ->
             assertFailsWith<DutivaException.InvalidCheckin> {
-                core.saveCheckin("2026-11-11", 3u, null, null)
+                core.saveCheckin("2026-11-11", 3u, null, null, null)
             }
         }
     }

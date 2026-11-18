@@ -1,8 +1,7 @@
 // The check-in's "Not sure yet" mood affordance and the sensory-load
-// slider (S2a): the first clears any mood word and saves with the mood
-// null; the second shows words, never numbers, and holds its pick in the
-// card's state only — nothing persists it yet, so it never enables Save
-// on its own.
+// slider (S2a, persisted in S2b): the first clears any mood word and saves
+// with the mood null; the second shows words, never numbers, and its pick
+// is saved with the check-in, so it never enables Save on its own.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -176,7 +175,23 @@ void main() {
       await tap(tester, saveButton(WellnessToday.save.en));
       expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
       expect(core.checkins['2026-11-10']!.mood, 3);
+      // The pick is saved with the check-in, not only held in the card.
+      expect(core.checkins['2026-11-10']!.sensoryLoad, 2);
       expect(sliderValue(tester), 2.0);
+    });
+
+    testWidgets('a saved pick fills the card when it opens', (tester) async {
+      final core = FakeCore();
+      core.checkins['2026-11-10'] = const Checkin(
+        day: '2026-11-10',
+        mood: 3,
+        energy: 3,
+        sensoryLoad: 4,
+        pendingSync: false,
+      );
+      await pumpCard(tester, core);
+      expect(sliderValue(tester), 4.0);
+      expect(find.text('A lot'), findsNWidgets(2));
     });
   });
 

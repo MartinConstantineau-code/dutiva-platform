@@ -302,9 +302,16 @@ class Vault extends ChangeNotifier {
   Future<String> keepMiraGuideLine(String messageId, int index, String body) =>
       _guide(() => _core.keepMiraGuideLine(messageId, index, body));
 
-  /// Saves today's check-in, replacing its mood, energy and note.
-  Future<Checkin> saveCheckin({int? mood, int? energy, String? note}) =>
-      _change(() => _core.saveCheckin(todayKey, mood: mood, energy: energy, note: note));
+  /// Saves today's check-in, replacing its mood, energy, sensory load and note.
+  Future<Checkin> saveCheckin({int? mood, int? energy, String? note, int? sensoryLoad}) => _change(
+    () => _core.saveCheckin(
+      todayKey,
+      mood: mood,
+      energy: energy,
+      note: note,
+      sensoryLoad: sensoryLoad,
+    ),
+  );
 
   Future<T> _change<T>(Future<T> Function() call) async {
     try {

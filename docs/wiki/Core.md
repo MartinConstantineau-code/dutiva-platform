@@ -152,7 +152,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `keep_mira_proposal(message_id, index, device_only)` | Keeps a memory Mira proposed: `model_proposed`, confirmed now, with the message as provenance; on this device only or with Mira. | `InvalidMessage`, `InvalidMemory` |
 | `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
 | `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
-| `save_checkin(day, mood, energy, note)` | Saves the day's check-in, replacing its mood, energy and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
+| `save_checkin(day, mood, energy, note, sensory_load)` | Saves the day's check-in, replacing its mood, energy, sensory load and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
 | `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
@@ -253,7 +253,7 @@ a secret, a token or row content.
 | `AccountNotFound` | The account is not on this device. | Generic message. |
 | `InvalidMemory` | A memory breaks the record's rules: blank or over 4,000 characters, an unknown kind, half a subject, a bad date, or a change its state does not allow (consent on a draft or a device-only memory). | Says so where it was typed. |
 | `MemoryNotFound` | The memory is not on this device, or it was deleted. | Refreshes the list. |
-| `InvalidCheckin` | A check-in breaks its rules: a malformed day, a mood or energy outside 1 to 5, nothing said at all, or a product without check-ins (Invest). | The card offers Save only once something is said; otherwise "That didn't save". |
+| `InvalidCheckin` | A check-in breaks its rules: a malformed day, a mood, energy or sensory load outside 1 to 5, nothing said at all, or a product without check-ins (Invest). | The card offers Save only once something is said; otherwise "That didn't save". |
 | `InvalidMessage` | A message to Mira that cannot be sent (empty, over 4,000 characters, an unknown language), a proposal that is not pending, or a product without Mira. | The composer offers Send only for words; otherwise Mira's "isn't reachable" line. |
 | `InvalidGuide` | A field-guide change that breaks its rules: an unknown section, a kind the section does not take, blank or long words, a mode outside s4, sharing s6, a line that is gone, or a product without a guide. | The guide offers only what the core accepts. |
 | `InvalidPractice` | An exercise or path change the rules refuse: a second active path, a step the path does not have, a path that is not active, or a product without them. | Generic message; the card shows what the server holds. |
@@ -326,13 +326,14 @@ in Wellness's project, one row per member per day.
 - **The day is the member's own**, as the device's local calendar reads
   it (`YYYY-MM-DD`). The web decides the day the same way. The app
   passes it; the core checks it is a real date.
-- **What a check-in holds:** mood and energy, each 1 to 5 and optional
-  (the app shows words, never the number), and a note, trimmed, where
-  an empty note is no note. Something must be said: a mood, an energy,
-  a note, or a day mode already picked for the day.
-- **Saving replaces** mood, energy and note, as the web's Save does, so
-  clearing a scale clears it on the server too. The day's mode (picked
-  in the field guide, not native yet) is never touched.
+- **What a check-in holds:** mood, energy and sensory load, each 1 to 5
+  and optional (the app shows words, never the number), and a note,
+  trimmed, where an empty note is no note. Something must be said: a
+  mood, an energy, a sensory load, a note, or a day mode already picked
+  for the day.
+- **Saving replaces** mood, energy, sensory load and note, as the web's
+  Save does, so clearing a scale clears it on the server too. The day's
+  mode (picked in the field guide, not native yet) is never touched.
 - **Queued by revision.** Each save bumps the day's `revision`; the sync
   sends the latest and records the revision the server confirmed. A
   save made while one is in flight stays queued, so the member's last

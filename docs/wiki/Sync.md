@@ -159,7 +159,7 @@ must not hold a check-in back.
 
 - **Push:** one PostgREST upsert per day on `portal_checkins`
   (`on_conflict=user_id,day`, `Prefer: resolution=merge-duplicates`),
-  with `day`, `mood`, `energy` and `note`; `user_id` defaults to the
+  with `day`, `mood`, `energy`, `sensory_load` and `note`; `user_id` defaults to the
   caller on the server. A merge writes only the columns sent, so the
   day's mode stays as the member picked it. One row per day makes a
   resend safe. The queue stops at the first day that cannot be

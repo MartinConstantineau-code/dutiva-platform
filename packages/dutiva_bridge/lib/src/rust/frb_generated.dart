@@ -523,6 +523,7 @@ abstract class RustLibApi extends BaseApi {
     int? mood,
     int? energy,
     String? note,
+    int? sensoryLoad,
   });
 
   Future<void> crateApiCoreDutivaCoreSaveGuideVersion({required DutivaCore that});
@@ -3893,6 +3894,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     int? mood,
     int? energy,
     String? note,
+    int? sensoryLoad,
   }) {
     return handler.executeNormal(
       NormalTask(
@@ -3906,11 +3908,12 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_opt_box_autoadd_u_8(mood, serializer);
           sse_encode_opt_box_autoadd_u_8(energy, serializer);
           sse_encode_opt_String(note, serializer);
+          sse_encode_opt_box_autoadd_u_8(sensoryLoad, serializer);
           pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 102, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_checkin, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCoreDutivaCoreSaveCheckinConstMeta,
-        argValues: [that, day, mood, energy, note],
+        argValues: [that, day, mood, energy, note, sensoryLoad],
         apiImpl: this,
       ),
     );
@@ -3918,7 +3921,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
 
   TaskConstMeta get kCrateApiCoreDutivaCoreSaveCheckinConstMeta => const TaskConstMeta(
     debugName: "DutivaCore_save_checkin",
-    argNames: ["that", "day", "mood", "energy", "note"],
+    argNames: ["that", "day", "mood", "energy", "note", "sensoryLoad"],
   );
 
   @override
@@ -7121,15 +7124,16 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   Checkin dco_decode_checkin(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 7) throw Exception('unexpected arr length: expect 7 but see ${arr.length}');
+    if (arr.length != 8) throw Exception('unexpected arr length: expect 8 but see ${arr.length}');
     return Checkin(
       day: dco_decode_String(arr[0]),
       mood: dco_decode_opt_box_autoadd_u_8(arr[1]),
       energy: dco_decode_opt_box_autoadd_u_8(arr[2]),
-      note: dco_decode_opt_String(arr[3]),
-      dayMode: dco_decode_opt_String(arr[4]),
-      pendingSync: dco_decode_bool(arr[5]),
-      refused: dco_decode_opt_String(arr[6]),
+      sensoryLoad: dco_decode_opt_box_autoadd_u_8(arr[3]),
+      note: dco_decode_opt_String(arr[4]),
+      dayMode: dco_decode_opt_String(arr[5]),
+      pendingSync: dco_decode_bool(arr[6]),
+      refused: dco_decode_opt_String(arr[7]),
     );
   }
 
@@ -8926,6 +8930,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_day = sse_decode_String(deserializer);
     var var_mood = sse_decode_opt_box_autoadd_u_8(deserializer);
     var var_energy = sse_decode_opt_box_autoadd_u_8(deserializer);
+    var var_sensoryLoad = sse_decode_opt_box_autoadd_u_8(deserializer);
     var var_note = sse_decode_opt_String(deserializer);
     var var_dayMode = sse_decode_opt_String(deserializer);
     var var_pendingSync = sse_decode_bool(deserializer);
@@ -8934,6 +8939,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       day: var_day,
       mood: var_mood,
       energy: var_energy,
+      sensoryLoad: var_sensoryLoad,
       note: var_note,
       dayMode: var_dayMode,
       pendingSync: var_pendingSync,
@@ -11238,6 +11244,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.day, serializer);
     sse_encode_opt_box_autoadd_u_8(self.mood, serializer);
     sse_encode_opt_box_autoadd_u_8(self.energy, serializer);
+    sse_encode_opt_box_autoadd_u_8(self.sensoryLoad, serializer);
     sse_encode_opt_String(self.note, serializer);
     sse_encode_opt_String(self.dayMode, serializer);
     sse_encode_bool(self.pendingSync, serializer);
@@ -13132,15 +13139,21 @@ class DutivaCoreImpl extends RustOpaque implements DutivaCore {
   Future<void> revokeAllMemoryConsent() =>
       RustLib.instance.api.crateApiCoreDutivaCoreRevokeAllMemoryConsent(that: this);
 
-  /// Saves `day`'s check-in, replacing its mood, energy and note.
-  Future<Checkin> saveCheckin({required String day, int? mood, int? energy, String? note}) =>
-      RustLib.instance.api.crateApiCoreDutivaCoreSaveCheckin(
-        that: this,
-        day: day,
-        mood: mood,
-        energy: energy,
-        note: note,
-      );
+  /// Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+  Future<Checkin> saveCheckin({
+    required String day,
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+  }) => RustLib.instance.api.crateApiCoreDutivaCoreSaveCheckin(
+    that: this,
+    day: day,
+    mood: mood,
+    energy: energy,
+    note: note,
+    sensoryLoad: sensoryLoad,
+  );
 
   /// Keeps a version of the guide as it is now.
   Future<void> saveGuideVersion() =>

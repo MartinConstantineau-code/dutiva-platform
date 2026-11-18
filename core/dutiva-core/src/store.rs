@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 9;
+const SCHEMA_VERSION: i64 = 10;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -75,6 +75,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0008_journal.sql"),
     // 9 — a held crisis turn for Mira, one per thread (mira.rs)
     include_str!("migrations/0009_mira_unsent.sql"),
+    // 10 — sensory load on the daily check-in (checkin.rs)
+    include_str!("migrations/0010_checkin_sensory.sql"),
 ];
 
 /// An open, unlocked database.

@@ -1359,7 +1359,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2064,7 +2064,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 4669) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 12693) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
@@ -3613,13 +3613,13 @@ public interface DutivaCoreInterface {
     fun `revokeAllMemoryConsent`()
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin
+    fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?): Checkin
     
     /**
      * Keeps a version of the guide as it is now.
@@ -6094,13 +6094,13 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    @Throws(DutivaException::class)override fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?): Checkin {
+    @Throws(DutivaException::class)override fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?): Checkin {
             return FfiConverterTypeCheckin.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -6110,7 +6110,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterString.lower(`day`),
         FfiConverterOptionalUByte.lower(`mood`),
         FfiConverterOptionalUByte.lower(`energy`),
-        FfiConverterOptionalString.lower(`note`),_status)
+        FfiConverterOptionalString.lower(`note`),
+        FfiConverterOptionalUByte.lower(`sensoryLoad`),_status)
 }
     }
     )
@@ -10091,6 +10092,11 @@ data class Checkin (
     , 
     var `energy`: kotlin.UByte?
     , 
+    /**
+     * 1 (quiet) to 5 (too much); the app shows words, never the number.
+     */
+    var `sensoryLoad`: kotlin.UByte?
+    , 
     var `note`: kotlin.String?
     , 
     /**
@@ -10126,6 +10132,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterString.read(buf),
             FfiConverterOptionalUByte.read(buf),
             FfiConverterOptionalUByte.read(buf),
+            FfiConverterOptionalUByte.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
@@ -10137,6 +10144,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterString.allocationSize(value.`day`) +
             FfiConverterOptionalUByte.allocationSize(value.`mood`) +
             FfiConverterOptionalUByte.allocationSize(value.`energy`) +
+            FfiConverterOptionalUByte.allocationSize(value.`sensoryLoad`) +
             FfiConverterOptionalString.allocationSize(value.`note`) +
             FfiConverterOptionalString.allocationSize(value.`dayMode`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
@@ -10147,6 +10155,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterString.write(value.`day`, buf)
             FfiConverterOptionalUByte.write(value.`mood`, buf)
             FfiConverterOptionalUByte.write(value.`energy`, buf)
+            FfiConverterOptionalUByte.write(value.`sensoryLoad`, buf)
             FfiConverterOptionalString.write(value.`note`, buf)
             FfiConverterOptionalString.write(value.`dayMode`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)

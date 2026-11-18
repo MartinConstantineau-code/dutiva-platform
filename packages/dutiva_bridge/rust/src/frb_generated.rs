@@ -5385,6 +5385,7 @@ fn wire__crate__api__core__DutivaCore_save_checkin_impl(
             let api_mood = <Option<u8>>::sse_decode(&mut deserializer);
             let api_energy = <Option<u8>>::sse_decode(&mut deserializer);
             let api_note = <Option<String>>::sse_decode(&mut deserializer);
+            let api_sensory_load = <Option<u8>>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5408,6 +5409,7 @@ fn wire__crate__api__core__DutivaCore_save_checkin_impl(
                         api_mood,
                         api_energy,
                         api_note,
+                        api_sensory_load,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -10673,6 +10675,7 @@ impl SseDecode for crate::api::core::Checkin {
         let mut var_day = <String>::sse_decode(deserializer);
         let mut var_mood = <Option<u8>>::sse_decode(deserializer);
         let mut var_energy = <Option<u8>>::sse_decode(deserializer);
+        let mut var_sensoryLoad = <Option<u8>>::sse_decode(deserializer);
         let mut var_note = <Option<String>>::sse_decode(deserializer);
         let mut var_dayMode = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
@@ -10681,6 +10684,7 @@ impl SseDecode for crate::api::core::Checkin {
             day: var_day,
             mood: var_mood,
             energy: var_energy,
+            sensory_load: var_sensoryLoad,
             note: var_note,
             day_mode: var_dayMode,
             pending_sync: var_pendingSync,
@@ -13730,6 +13734,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Checkin {
             self.day.into_into_dart().into_dart(),
             self.mood.into_into_dart().into_dart(),
             self.energy.into_into_dart().into_dart(),
+            self.sensory_load.into_into_dart().into_dart(),
             self.note.into_into_dart().into_dart(),
             self.day_mode.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
@@ -15604,6 +15609,7 @@ impl SseEncode for crate::api::core::Checkin {
         <String>::sse_encode(self.day, serializer);
         <Option<u8>>::sse_encode(self.mood, serializer);
         <Option<u8>>::sse_encode(self.energy, serializer);
+        <Option<u8>>::sse_encode(self.sensory_load, serializer);
         <Option<String>>::sse_encode(self.note, serializer);
         <Option<String>>::sse_encode(self.day_mode, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);
