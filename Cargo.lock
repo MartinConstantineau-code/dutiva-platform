@@ -751,18 +751,22 @@ version = "0.1.0"
 dependencies = [
  "dutiva-sqlcipher",
  "image",
+ "js-sys",
  "libsqlite3-sys",
  "regex",
  "rusqlite",
  "rust_decimal",
  "serde",
  "serde_json",
+ "sqlite-wasm-rs",
  "thiserror 2.0.21",
  "time",
  "tungstenite",
  "unicode-normalization",
  "ureq",
  "uuid",
+ "wasm-bindgen",
+ "web-sys",
 ]
 
 [[package]]
@@ -782,7 +786,7 @@ name = "dutiva-sqlcipher"
 version = "0.1.0"
 dependencies = [
  "cc",
- "sqlcipher-src",
+ "sqlcipher-src 419.0.6+sqlcipher-4.19.0-sqlite-3.53.4-libtomcrypt-1.18.2",
 ]
 
 [[package]]
@@ -2370,13 +2374,20 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ab732d48ebf2a1449e94d071b26544f99845834c75c3c210e927ace097b49aa4"
 
 [[package]]
-name = "sqlite-wasm-rs"
-version = "0.6.2"
+name = "sqlcipher-src"
+version = "420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "36bd8e29bf08189a005b2df1df99823aa0861cabe9044e5f31ed54ca292ee618"
+checksum = "fd6b5280ed2593d07b2816ec531821c15c306903bcca224716f1fbcc2bbfedfe"
+
+[[package]]
+name = "sqlite-wasm-rs"
+version = "0.6.3"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a6cd504cecbfe7eef649988840f9a6cb768d11085efec138f8e99f160632d867"
 dependencies = [
  "cc",
  "rsqlite-vfs",
+ "sqlcipher-src 420.0.0+sqlcipher-4.20.0-sqlite-3.54.1-libtomcrypt-1.18.2",
 ]
 
 [[package]]
@@ -2538,6 +2549,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "cdb87b95ec50ddfa440816d227a17b2ccbdda963a316a727fda0fc4334f7d134"
 dependencies = [
  "deranged",
+ "js-sys",
  "num-conv",
  "powerfmt",
  "serde_core",

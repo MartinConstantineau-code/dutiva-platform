@@ -18,12 +18,23 @@
 //! [`Core::live_watch`] checks the topic and the session and returns a
 //! [`LiveWatch`]; [`LiveWatch::run`] connects and blocks until the watch
 //! ends, so each adapter runs it on a thread of its own.
+//!
+//! In the browser (ADR-0008) the core cannot block on a socket. There the
+//! adapter carries the bytes over the page's own WebSocket and asks the
+//! watch what to send and what each frame means ([`LiveWatch::url`],
+//! [`LiveWatch::join`], [`LiveWatch::heartbeat`], [`LiveWatch::read`]);
+//! the rules stay here. [`LiveWatch::run`] there ends at once.
 
+#[cfg(not(target_arch = "wasm32"))]
 use std::net::TcpStream;
-use std::time::{Duration, Instant};
+use std::time::Duration;
+#[cfg(not(target_arch = "wasm32"))]
+use std::time::Instant;
 
 use serde_json::{Value, json};
+#[cfg(not(target_arch = "wasm32"))]
 use tungstenite::stream::MaybeTlsStream;
+#[cfg(not(target_arch = "wasm32"))]
 use tungstenite::{Message, WebSocket};
 
 use crate::api::Core;
@@ -177,6 +188,7 @@ fn classify(text: &str, topic: &str) -> Frame {
     }
 }
 
+#[cfg(not(target_arch = "wasm32"))]
 fn set_read_timeout(ws: &mut WebSocket<MaybeTlsStream<TcpStream>>, d: Duration) {
     let tcp: &TcpStream = match ws.get_mut() {
         MaybeTlsStream::Plain(s) => s,
@@ -193,6 +205,40 @@ impl LiveWatch {
         &self.topic
     }
 
+    /// The socket to open (driving a watch over a socket the core does not
+    /// own, as the browser's).
+    #[must_use]
+    pub fn url(&self) -> &str {
+        &self.url
+    }
+
+    /// The first frame to send once the socket is open.
+    #[must_use]
+    pub fn join(&self) -> String {
+        join_frame(&self.topic, &self.token, &self.listens)
+    }
+
+    /// The `n`th frame to send every [`HEARTBEAT`] (the join is the first,
+    /// so `n` starts at 2).
+    #[must_use]
+    pub fn heartbeat(&self, n: u64) -> String {
+        heartbeat_frame(n)
+    }
+
+    /// What a text frame from the server means: `Live` once joined,
+    /// `Changed` to fetch again, `Ended` to close; `None` to ignore. After
+    /// `Ended`, or a close or a lost socket, the adapter reports `Ended`
+    /// and stops.
+    #[must_use]
+    pub fn read(&self, text: &str) -> Option<LiveEvent> {
+        match classify(text, &self.topic) {
+            Frame::Joined => Some(LiveEvent::Live),
+            Frame::Changed => Some(LiveEvent::Changed),
+            Frame::Ended => Some(LiveEvent::Ended),
+            Frame::Other => None,
+        }
+    }
+
     /// Connects, joins and reports until the watch ends. `on_event`
     /// returns false to stop. The last event is always
     /// [`LiveEvent::Ended`] (its answer is not read).
@@ -201,38 +247,28 @@ impl LiveWatch {
         on_event(LiveEvent::Ended);
     }
 
+    /// In the browser: the adapter drives the page's socket instead.
+    #[cfg(target_arch = "wasm32")]
+    #[allow(clippy::unused_self)] // the device version's signature
+    fn listen(&self, _on_event: &mut dyn FnMut(LiveEvent) -> bool) {}
+
+    #[cfg(not(target_arch = "wasm32"))]
     fn listen(&self, on_event: &mut dyn FnMut(LiveEvent) -> bool) {
         let Ok((mut ws, _)) = tungstenite::connect(self.url.as_str()) else {
             return;
         };
         set_read_timeout(&mut ws, Duration::from_secs(1));
-        if ws
-            .send(Message::text(join_frame(
-                &self.topic,
-                &self.token,
-                &self.listens,
-            )))
-            .is_err()
-        {
+        if ws.send(Message::text(self.join())).is_err() {
             return;
         }
         let mut beat = Instant::now();
         let mut n = 1_u64;
         loop {
             match ws.read() {
-                Ok(Message::Text(t)) => match classify(t.as_str(), &self.topic) {
-                    Frame::Joined => {
-                        if !on_event(LiveEvent::Live) {
-                            break;
-                        }
-                    }
-                    Frame::Changed => {
-                        if !on_event(LiveEvent::Changed) {
-                            break;
-                        }
-                    }
-                    Frame::Ended => break,
-                    Frame::Other => {}
+                Ok(Message::Text(t)) => match self.read(t.as_str()) {
+                    Some(LiveEvent::Ended) => break,
+                    Some(e) if !on_event(e) => break,
+                    Some(_) | None => {}
                 },
                 Ok(Message::Close(_)) => break,
                 Ok(_) => {}
@@ -245,7 +281,7 @@ impl LiveWatch {
             }
             if beat.elapsed() >= HEARTBEAT {
                 n += 1;
-                if ws.send(Message::text(heartbeat_frame(n))).is_err() || !on_event(LiveEvent::Live)
+                if ws.send(Message::text(self.heartbeat(n))).is_err() || !on_event(LiveEvent::Live)
                 {
                     break;
                 }
@@ -349,6 +385,45 @@ mod tests {
             Frame::Other
         );
         assert_eq!(classify("not json", t), Frame::Other);
+    }
+
+    #[test]
+    fn a_watch_driven_over_another_socket_says_what_to_send_and_what_frames_mean() {
+        let (topic, listens) = channel("space", Some("s1"), "m1").unwrap();
+        let watch = LiveWatch {
+            url: "wss://x/realtime/v1/websocket".into(),
+            topic,
+            token: "tok".into(),
+            listens,
+        };
+        assert_eq!(watch.url(), "wss://x/realtime/v1/websocket");
+        let join: Value = serde_json::from_str(&watch.join()).unwrap();
+        assert_eq!(join["event"], "phx_join");
+        assert_eq!(join["payload"]["access_token"], "tok");
+        let beat: Value = serde_json::from_str(&watch.heartbeat(2)).unwrap();
+        assert_eq!(
+            (beat["event"].as_str(), beat["ref"].as_str()),
+            (Some("heartbeat"), Some("2"))
+        );
+        let frame = |v: Value| watch.read(&v.to_string());
+        assert_eq!(
+            frame(
+                json!({"topic":"realtime:space:s1","event":"phx_reply","ref":"1","payload":{"status":"ok"}})
+            ),
+            Some(LiveEvent::Live)
+        );
+        assert_eq!(
+            frame(json!({"topic":"realtime:space:s1","event":"postgres_changes"})),
+            Some(LiveEvent::Changed)
+        );
+        assert_eq!(
+            frame(json!({"topic":"realtime:space:s1","event":"phx_close"})),
+            Some(LiveEvent::Ended)
+        );
+        assert_eq!(
+            frame(json!({"topic":"phoenix","event":"phx_reply","ref":"2"})),
+            None
+        );
     }
 
     /// Against a local socket server: joined, one change, then the server

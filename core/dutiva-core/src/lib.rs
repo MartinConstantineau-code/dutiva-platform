@@ -40,6 +40,8 @@ pub mod store;
 pub mod api;
 #[cfg(feature = "community")]
 pub mod community;
+#[cfg(feature = "sync")]
+mod http;
 #[cfg(feature = "practice")]
 pub mod library;
 #[cfg(feature = "live")]

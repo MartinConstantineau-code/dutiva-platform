@@ -16,9 +16,9 @@ crate-type = ["rlib"]
 # only the libraries it needs.
 default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety"]
 # Encrypted on-device database (SQLCipher).
-store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher"]
+store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
-sync = ["store", "dep:ureq"]
+sync = ["store", "dep:ureq", "dep:wasm-bindgen", "dep:web-sys", "dep:js-sys"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
@@ -78,19 +78,35 @@ serde_json = "1.0.154"
 thiserror = "2.0.21"
 time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 uuid = { version = "1.29.2", features = ["v4", "serde"] }
-# SQLCipher with libtomcrypt (no OpenSSL): rusqlite links `sqlcipher`, which
-# dutiva-sqlcipher builds. bundled_bindings: no bindgen at build time.
 rusqlite = { version = "0.41.1", features = ["sqlcipher"], optional = true }
-libsqlite3-sys = { version = "0.39.1", features = ["bundled_bindings"], optional = true }
-dutiva-sqlcipher = { path = "../dutiva-sqlcipher", optional = true }
-ureq = { version = "3.5.1", features = ["json"], optional = true }
-# Realtime's WebSocket; rustls with the ring provider ureq already uses.
-tungstenite = { version = "0.30.0", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
 # The stored crisis patterns are ECMA regexes; regex has no lookahead,
 # so safety.rs spells the boundary checks itself (see the module docs).
 regex = { version = "1.13.1", optional = true }
 unicode-normalization = { version = "0.1.24", optional = true }
+
+# On a device: SQLCipher with libtomcrypt (no OpenSSL): rusqlite links
+# `sqlcipher`, which dutiva-sqlcipher builds. bundled_bindings: no bindgen
+# at build time.
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+# HTTP on a device (src/http.rs); in the browser, the page's own.
+ureq = { version = "3.5.1", features = ["json"], optional = true }
+# Realtime's WebSocket; rustls with the ring provider ureq already uses.
+tungstenite = { version = "0.30.0", default-features = false, features = ["handshake", "rustls-tls-webpki-roots"], optional = true }
+libsqlite3-sys = { version = "0.39.1", features = ["bundled_bindings"], optional = true }
+dutiva-sqlcipher = { path = "../dutiva-sqlcipher", optional = true }
+
+# The web app (ADR-0008): in the browser, randomness and the clock come
+# from the page (crypto.getRandomValues, Date.now), and rusqlite runs on
+# sqlite-wasm-rs's SQLCipher build (the same v4 format, also libtomcrypt).
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+uuid = { version = "1.29.2", features = ["js"] }
+time = { version = "0.3.55", features = ["wasm-bindgen"] }
+sqlite-wasm-rs = { version = "0.6.3", features = ["sqlcipher"], optional = true }
+# HTTP through the page's XMLHttpRequest (src/http.rs), in a worker.
+wasm-bindgen = { version = "0.2.128", optional = true }
+js-sys = { version = "0.3.105", optional = true }
+web-sys = { version = "0.3.105", features = ["XmlHttpRequest", "XmlHttpRequestResponseType"], optional = true }
 
 [[example]]
 # Emits the recall set's expected signals for tool/gen_crisis.dart.

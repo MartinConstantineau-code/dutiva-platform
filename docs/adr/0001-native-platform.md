@@ -381,8 +381,10 @@ time to do it.
 - On-device model size and quality once mid-range phones can serve
   conversation-grade models.
 - End-to-end encryption for specific memory categories.
-- Whether Flutter web is good enough for the signed-in web app, or the
-  web needs its own thin client over `dutiva-core` (Wasm).
+- ~~Whether Flutter web is good enough for the signed-in web app, or the
+  web needs its own thin client over `dutiva-core` (Wasm).~~ Settled by
+  [ADR-0008](0008-web-apps.md): the same Flutter app, built for the web,
+  over the same core in Wasm.
 - Whether Flutter gains watchOS or visionOS targets; until then those
   devices are native clients over UniFFI (section 6).
 

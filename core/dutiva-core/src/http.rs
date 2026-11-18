@@ -1,0 +1,221 @@
+//! The core's one HTTP client, so [`crate::supabase`] speaks to the server
+//! the same way on every platform (ADR-0008). On a device it is `ureq`; in
+//! the browser (`wasm32`) it is the page's own HTTP stack, through a
+//! synchronous `XMLHttpRequest` — allowed only off the main thread, which
+//! is where the web app runs the core (a worker).
+//!
+//! A transport failure is `Err(())`: the caller maps it to
+//! [`crate::CoreError::Offline`], since the request may or may not have
+//! arrived. An HTTP error status is a response, never an error here.
+
+use std::io::Read;
+use std::time::Duration;
+
+/// The verbs the core uses.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Method {
+    Get,
+    Post,
+    Patch,
+    Delete,
+}
+
+/// One request: everything the server needs, nothing else.
+pub(crate) struct Request {
+    method: Method,
+    url: String,
+    headers: Vec<(&'static str, String)>,
+    body: Option<Vec<u8>>,
+}
+
+impl Request {
+    pub(crate) fn new(method: Method, url: impl Into<String>) -> Self {
+        Self {
+            method,
+            url: url.into(),
+            headers: Vec::new(),
+            body: None,
+        }
+    }
+
+    pub(crate) fn header(mut self, name: &'static str, value: impl Into<String>) -> Self {
+        self.headers.push((name, value.into()));
+        self
+    }
+
+    /// A JSON body (sets `Content-Type`).
+    pub(crate) fn json(self, body: &serde_json::Value) -> Self {
+        let mut req = self.header("Content-Type", "application/json");
+        req.body = Some(serde_json::to_vec(body).unwrap_or_default());
+        req
+    }
+
+    /// A raw body; the caller sets its `Content-Type`.
+    pub(crate) fn bytes(mut self, body: &[u8]) -> Self {
+        self.body = Some(body.to_vec());
+        self
+    }
+}
+
+/// A response: its status, its headers, and its body to read once.
+pub(crate) struct Response {
+    pub(crate) status: u16,
+    headers: Vec<(String, String)>,
+    body: Box<dyn Read + Send>,
+}
+
+impl Response {
+    /// A header's value, by case-insensitive name.
+    pub(crate) fn header(&self, name: &str) -> Option<&str> {
+        self.headers
+            .iter()
+            .find(|(n, _)| n.eq_ignore_ascii_case(name))
+            .map(|(_, v)| v.as_str())
+    }
+
+    /// The body as JSON; `Null` when it is empty or not JSON.
+    pub(crate) fn json_value(self) -> serde_json::Value {
+        self.read_json().unwrap_or(serde_json::Value::Null)
+    }
+
+    /// The body as `T`.
+    pub(crate) fn read_json<T: serde::de::DeserializeOwned>(self) -> Result<T, ()> {
+        let bytes = self.bytes(16 * 1024 * 1024)?;
+        serde_json::from_slice(&bytes).map_err(|_| ())
+    }
+
+    /// The whole body, up to `limit` bytes.
+    pub(crate) fn bytes(mut self, limit: u64) -> Result<Vec<u8>, ()> {
+        let mut out = Vec::new();
+        (&mut self.body)
+            .take(limit)
+            .read_to_end(&mut out)
+            .map_err(|_| ())?;
+        Ok(out)
+    }
+
+    /// Reads and drops the body, so the connection can be reused.
+    pub(crate) fn discard(self) {
+        let _ = self.bytes(16 * 1024 * 1024);
+    }
+
+    /// The body as a reader, for a stream read as it arrives.
+    pub(crate) fn into_reader(self) -> Box<dyn Read + Send> {
+        self.body
+    }
+}
+
+/// The client: one for ordinary calls, and one with the long timeout a
+/// streamed Mira turn needs.
+pub(crate) struct Client {
+    #[cfg(not(target_arch = "wasm32"))]
+    agent: ureq::Agent,
+    timeout: Duration,
+}
+
+impl Client {
+    pub(crate) fn new(timeout: Duration) -> Self {
+        Self {
+            #[cfg(not(target_arch = "wasm32"))]
+            agent: ureq::Agent::config_builder()
+                .timeout_global(Some(timeout))
+                .http_status_as_error(false)
+                .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
+                .build()
+                .into(),
+            timeout,
+        }
+    }
+
+    /// Sends `req`. `Err(())` is a transport failure (see the module docs).
+    #[cfg(not(target_arch = "wasm32"))]
+    pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
+        let _ = self.timeout;
+        let mut builder = ureq::http::Request::builder()
+            .method(match req.method {
+                Method::Get => "GET",
+                Method::Post => "POST",
+                Method::Patch => "PATCH",
+                Method::Delete => "DELETE",
+            })
+            .uri(&req.url);
+        for (name, value) in &req.headers {
+            builder = builder.header(*name, value);
+        }
+        let resp = match req.body {
+            Some(body) => self
+                .agent
+                .run(builder.body(body).map_err(|_| ())?)
+                .map_err(|_| ())?,
+            None => self
+                .agent
+                .run(builder.body(()).map_err(|_| ())?)
+                .map_err(|_| ())?,
+        };
+        let status = resp.status().as_u16();
+        let headers = resp
+            .headers()
+            .iter()
+            .filter_map(|(n, v)| Some((n.as_str().to_owned(), v.to_str().ok()?.to_owned())))
+            .collect();
+        Ok(Response {
+            status,
+            headers,
+            body: Box::new(resp.into_body().into_reader()),
+        })
+    }
+
+    /// Sends `req` through the page's `XMLHttpRequest`, synchronously (a
+    /// worker only). The body arrives whole, so a streamed reply is read
+    /// once it is complete.
+    #[cfg(target_arch = "wasm32")]
+    #[allow(clippy::needless_pass_by_value)] // one signature on every target
+    pub(crate) fn send(&self, req: Request) -> Result<Response, ()> {
+        use wasm_bindgen::JsCast;
+        let xhr = web_sys::XmlHttpRequest::new().map_err(|_| ())?;
+        let method = match req.method {
+            Method::Get => "GET",
+            Method::Post => "POST",
+            Method::Patch => "PATCH",
+            Method::Delete => "DELETE",
+        };
+        xhr.open_with_async(method, &req.url, false)
+            .map_err(|_| ())?;
+        xhr.set_response_type(web_sys::XmlHttpRequestResponseType::Arraybuffer);
+        // Whole milliseconds; a timeout is a transport failure.
+        xhr.set_timeout(u32::try_from(self.timeout.as_millis()).unwrap_or(u32::MAX));
+        for (name, value) in &req.headers {
+            xhr.set_request_header(name, value).map_err(|_| ())?;
+        }
+        match &req.body {
+            Some(body) => xhr
+                .send_with_opt_u8_array(Some(body.as_slice()))
+                .map_err(|_| ())?,
+            None => xhr.send().map_err(|_| ())?,
+        }
+        let status = xhr.status().map_err(|_| ())?;
+        if status == 0 {
+            return Err(());
+        }
+        let headers = xhr
+            .get_all_response_headers()
+            .unwrap_or_default()
+            .lines()
+            .filter_map(|l| {
+                let (n, v) = l.split_once(':')?;
+                Some((n.trim().to_owned(), v.trim().to_owned()))
+            })
+            .collect();
+        let body = xhr
+            .response()
+            .ok()
+            .and_then(|r| r.dyn_into::<js_sys::ArrayBuffer>().ok())
+            .map(|b| js_sys::Uint8Array::new(&b).to_vec())
+            .unwrap_or_default();
+        Ok(Response {
+            status,
+            headers,
+            body: Box::new(std::io::Cursor::new(body)),
+        })
+    }
+}

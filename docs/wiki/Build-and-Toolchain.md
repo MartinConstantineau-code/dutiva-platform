@@ -13,6 +13,7 @@ table, not this page, when a version moves.
 | Flutter tests and analyze | Linux or Windows | Widget tests use the fake core, not the native library. |
 | Android and Googlebook OS builds | Windows or Linux | SQLCipher compiles from C with the NDK alone. |
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
+| The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS, watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
@@ -28,6 +29,11 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
+- **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
+  The core's check (`cargo clippy -p dutiva-core --target
+  wasm32-unknown-unknown --features preview -- -D warnings`) needs
+  nothing else. The web build itself will also need a nightly toolchain
+  with `rust-src`, for flutter_rust_bridge's shared-memory workers.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is

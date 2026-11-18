@@ -37,8 +37,10 @@ apps. Invest is the first product. Backends live in the product repos.
    product's server-side AI gateway and its provider chain.
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
-7. **Every screen is adaptive.** Phone, tablet, and a resizable laptop
-   window (Googlebook OS, Chromebook, Linux desktop) are all first-class;
+7. **Every screen is adaptive.** Phone, tablet, a resizable laptop
+   window (Googlebook OS, Chromebook, Linux desktop) and the browser, as
+   an installed web app ([ADR-0008](docs/adr/0008-web-apps.md)), are all
+   first-class;
    keyboard, mouse and trackpad work everywhere; nothing assumes touch.
    Android builds ship arm64-v8a and x86_64.
 8. **Every screen feels native on the device it runs on.** Mobile form
@@ -120,6 +122,7 @@ dependency, take the current stable and state why it is needed.
 
 ```bash
 cargo fmt --check && cargo clippy --all-targets -- -D warnings && cargo test
+cargo clippy -p dutiva-core --target wasm32-unknown-unknown --features preview -- -D warnings   # the core in the browser (ADR-0008)
 cargo clippy -p dutiva-speech --features local-voice --all-targets -- -D warnings && cargo test -p dutiva-speech --features local-voice   # the on-device engine — never skip when local-voice code moved
 dart format --set-exit-if-changed lib test   # per app/package; width 100, set in analysis_options.yaml
 flutter analyze && flutter test   # per app/package
