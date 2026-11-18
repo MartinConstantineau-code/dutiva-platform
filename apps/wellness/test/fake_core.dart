@@ -1289,6 +1289,7 @@ class FakeCore implements CorePort {
     String? parent,
     bool mine = false,
     String status = 'published',
+    String createdAt = '2026-11-10T09:00:00Z',
   }) => CommunityPost(
     editable: mine && const {'published', 'rejected', 'expired'}.contains(status),
     id: id,
@@ -1301,7 +1302,7 @@ class FakeCore implements CorePort {
     isPrompt: false,
     pinned: false,
     mine: mine,
-    createdAt: '2026-11-10T09:00:00Z',
+    createdAt: createdAt,
   );
 
   @override
@@ -1365,7 +1366,15 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<CommunityMe> communityMe() async => me;
+  Future<CommunityMe> communityMe() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (communityFailure case final f?) throw f;
+    return me;
+  }
+
+  /// Thrown by [communityMe] while set: the community out of reach while
+  /// the rest of the app works.
+  Failure? communityFailure;
 
   bool botsHidden = false;
   @override

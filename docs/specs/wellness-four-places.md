@@ -157,7 +157,7 @@ when a second app needs it). Each has a golden test in both themes.
 
 | # | Component | Used in | The rules |
 |---|---|---|---|
-| 4.1 | **Card** | Everywhere | `surface` on the page, `radius.panel` (16), `space.lg` padding, one idea per card, no shadow in dark mode, a hairline border at 3:1 |
+| 4.1 | **Card** | Everywhere | `surface` on the page, the card theme's radius, `space.lg` padding, one idea per card, no shadow in dark mode, a hairline border at 3:1 |
 | 4.2 | **PersonMark** | Posts, conversations, You | The handle's initial on a soft tint picked from the handle (never a photo of the member), or Mira's figure; the "Listener" or "Bot" label beside the name, never on the mark |
 | 4.3 | **Composer** | Home, Talk, edit and note sheets | A field that starts at one line and grows; photo and mic actions on the leading side, Send on the trailing side; `wordsInCrisis` before every send; the support card replaces the field on a signal; the words stay on any failure |
 | 4.4 | **Conversation view** | Mira, notes, listeners | Bubbles: the member's in `accentSoft`, others' on `surface`; time shown on the day's first message and after 20 minutes of quiet; held, unsent and failed shown under the bubble in `text2` with the action ("Send now", "Remove") |

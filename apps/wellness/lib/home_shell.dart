@@ -1,25 +1,30 @@
-// The signed-in app: Today, Mira, the community and You, the way a native
-// app navigates. A
-// bottom bar on phones (the Cupertino tab bar on iOS), a rail on wide
-// windows. Each tab keeps its own stack, so back pops within the tab
-// first. The ambient light sits behind both.
+// The signed-in app, in its four places (ADR-0007;
+// docs/specs/wellness-four-places.md): Home, Talk, Story and You, the same
+// on every surface. A bottom bar on phones (the Cupertino tab bar on iOS),
+// a rail on wide windows, labels always shown and no badges. Each place
+// keeps its own stack, so back pops within the place first; Mira opens in
+// Talk's. Switching places fades over the fast motion token (instant with
+// reduced motion); Ctrl+1 to Ctrl+4 switch on a keyboard. The ambient light
+// sits behind all four.
 
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'atmosphere.dart';
 import 'carry_screens.dart';
-import 'community_screen.dart';
+import 'home_screen.dart';
 import 'mira.dart';
 import 'mira_screen.dart';
 import 'practices_screen.dart';
+import 'story_screen.dart';
 import 'strings.dart';
-import 'today_screen.dart';
+import 'talk_screen.dart';
 import 'vault.dart';
 import 'voice.dart';
 import 'you_screen.dart';
@@ -35,8 +40,15 @@ class HomeShell extends StatefulWidget {
   State<HomeShell> createState() => _HomeShellState();
 }
 
-class _HomeShellState extends State<HomeShell> {
+class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   int _tab = 0;
+
+  /// The focus scope for Ctrl+1 to Ctrl+4. Hiding a place drops its focus
+  /// to the nearest scope; this one keeps that inside the shortcuts.
+  final _keys = FocusScopeNode(debugLabel: 'places');
+
+  /// The fade into a place.
+  late final _fade = AnimationController(vsync: this, duration: WellnessMotion.fast, value: 1);
   final _stacks = [
     GlobalKey<NavigatorState>(),
     GlobalKey<NavigatorState>(),
@@ -44,8 +56,10 @@ class _HomeShellState extends State<HomeShell> {
     GlobalKey<NavigatorState>(),
   ];
 
-  /// Mira's tab, opened from anywhere (the web's drawer).
-  static const _miraTab = 1;
+  /// Talk, where Mira opens from anywhere (her conversation, pushed on
+  /// Talk's stack above the inbox).
+  static const _talk = 1;
+  static const _miraRoute = 'mira';
 
   @override
   void initState() {
@@ -60,6 +74,8 @@ class _HomeShellState extends State<HomeShell> {
   void dispose() {
     widget.vault.mira.openRequests.removeListener(_openMira);
     CarryInbox.instance.removeListener(_carried);
+    _fade.dispose();
+    _keys.dispose();
     super.dispose();
   }
 
@@ -77,18 +93,56 @@ class _HomeShellState extends State<HomeShell> {
     );
   }
 
+  /// Mira, from anywhere: Talk, with her conversation on top. Her
+  /// conversation loads the first time it opens, as the web's drawer did.
   void _openMira() {
-    if (_tab != _miraTab) setState(() => _tab = _miraTab);
-    _arrive(_miraTab);
+    if (_tab != _talk) _show(_talk);
+    final stack = _stacks[_talk].currentState;
+    if (stack == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openMira());
+      return;
+    }
+    String? top;
+    stack.popUntil((r) {
+      top = r.settings.name;
+      return true;
+    });
+    if (top != _miraRoute) {
+      stack.popUntil((r) => r.isFirst);
+      stack.push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: _miraRoute),
+          builder: (_) => _mira(),
+        ),
+      );
+    }
+    final mira = widget.vault.mira;
+    if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
   }
 
-  /// Mira's conversation loads the first time her tab opens, as the web's
-  /// drawer does on open.
-  void _arrive(int i) {
-    final mira = widget.vault.mira;
-    if (i == _miraTab && mira.threadId == null && mira.status == MiraStatus.idle) {
-      mira.load();
-    }
+  Widget _mira() {
+    final vault = widget.vault;
+    final stack = _stacks[_talk];
+    return MiraScreen(
+      mira: vault.mira,
+      vault: vault,
+      speech: vault.speech,
+      openPractices: () => stack.currentState?.push(
+        MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
+      ),
+      onExercise: (run) => stack.currentState?.push(
+        MaterialPageRoute<void>(
+          builder: (_) =>
+              ExerciseFlowScreen(vault: vault, exercise: run.exercise, runId: run.runId),
+        ),
+      ),
+    );
+  }
+
+  void _show(int i) {
+    setState(() => _tab = i);
+    if (MediaQuery.disableAnimationsOf(context)) return;
+    _fade.forward(from: 0);
   }
 
   void _select(int i) {
@@ -97,8 +151,7 @@ class _HomeShellState extends State<HomeShell> {
       return;
     }
     Feel.selection();
-    setState(() => _tab = i);
-    _arrive(i);
+    _show(i);
   }
 
   Widget _stack(int i, Widget first) => NavigatorPopHandler(
@@ -113,120 +166,112 @@ class _HomeShellState extends State<HomeShell> {
   @override
   Widget build(BuildContext context) {
     final vault = widget.vault;
-    // Back on another tab's first screen returns to Today, as Android apps
-    // with a bottom bar do; Back on Today leaves the app.
+    // Back on another place's first screen returns Home, as Android apps
+    // with a bottom bar do; Back on Home leaves the app.
     return SpeechScope(
       speech: vault.speech,
-      child: PopScope(
-        canPop: _tab == 0,
-        onPopInvokedWithResult: (didPop, _) {
-          if (!didPop && _tab != 0) _select(0);
+      child: CallbackShortcuts(
+        bindings: {
+          for (var i = 0; i < 4; i++)
+            SingleActivator(
+              LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+              control: true,
+            ): () =>
+                _select(i),
         },
-        child: ListenableBuilder(
-          listenable: vault,
-          builder: (context, _) {
-            final t = WellnessTokens.of(context);
-            final pages = Atmosphere(
-              child: IndexedStack(
-                index: _tab,
-                children: [
-                  _stack(0, TodayScreen(vault: vault, now: widget.now)),
-                  _stack(
-                    1,
-                    MiraScreen(
-                      mira: vault.mira,
-                      vault: vault,
-                      speech: vault.speech,
-                      openPractices: () => _stacks[1].currentState?.push(
-                        MaterialPageRoute<void>(builder: (_) => PracticesScreen(vault: vault)),
-                      ),
-                      onExercise: (run) => _stacks[1].currentState?.push(
-                        MaterialPageRoute<void>(
-                          builder: (_) => ExerciseFlowScreen(
-                            vault: vault,
-                            exercise: run.exercise,
-                            runId: run.runId,
-                          ),
-                        ),
-                      ),
+        // A focus scope inside the shortcuts, so they work before any field
+        // is touched and after a place hides the one that was.
+        child: FocusScope(
+          node: _keys,
+          autofocus: true,
+          child: PopScope(
+            canPop: _tab == 0,
+            // A page open in the place goes back first (its stack's own
+            // handler pops it); only at a place's root does Back go Home.
+            onPopInvokedWithResult: (didPop, _) {
+              if (didPop || _tab == 0) return;
+              if (_stacks[_tab].currentState?.canPop() ?? false) return;
+              _select(0);
+            },
+            child: ListenableBuilder(
+              listenable: vault,
+              builder: (context, _) {
+                final t = WellnessTokens.of(context);
+                final pages = Atmosphere(
+                  child: FadeTransition(
+                    opacity: _fade,
+                    child: IndexedStack(
+                      index: _tab,
+                      children: [
+                        _stack(0, HomeScreen(vault: vault, now: widget.now)),
+                        _stack(1, TalkScreen(vault: vault)),
+                        _stack(2, StoryScreen(vault: vault, now: widget.now)),
+                        _stack(3, YouScreen(vault: vault)),
+                      ],
                     ),
                   ),
-                  _stack(2, CommunityScreen(vault: vault)),
-                  _stack(3, YouScreen(vault: vault)),
-                ],
-              ),
-            );
-            Widget youIcon(IconData icon) => Badge(
-              isLabelVisible: vault.waiting > 0,
-              backgroundColor: t.clay,
-              label: Text('${vault.waiting}'),
-              child: Icon(icon),
-            );
-            final labels = [
-              context.t(WellnessCommon.today),
-              context.t(WellnessCommon.mira),
-              context.t(WellnessCommunity.brand),
-              context.t(WellnessCommon.you),
-            ];
-            const todayIcon = Icon(LucideIcons.sunrise);
-            const miraIcon = Icon(LucideIcons.sparkles);
-            const communityIcon = Icon(LucideIcons.users);
+                );
+                final labels = [
+                  context.t(S.placeHome),
+                  context.t(S.placeTalk),
+                  context.t(S.placeStory),
+                  context.t(WellnessCommon.you),
+                ];
+                const icons = [
+                  Icon(LucideIcons.house),
+                  Icon(LucideIcons.messagesSquare),
+                  Icon(LucideIcons.bookOpen),
+                  Icon(LucideIcons.circleUser),
+                ];
 
-            if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
-              return Scaffold(
-                body: SafeArea(
-                  right: false,
-                  child: Row(
-                    children: [
-                      NavigationRail(
-                        selectedIndex: _tab,
-                        onDestinationSelected: _select,
-                        labelType: NavigationRailLabelType.all,
-                        destinations: [
-                          NavigationRailDestination(icon: todayIcon, label: Text(labels[0])),
-                          NavigationRailDestination(icon: miraIcon, label: Text(labels[1])),
-                          NavigationRailDestination(icon: communityIcon, label: Text(labels[2])),
-                          NavigationRailDestination(
-                            icon: youIcon(LucideIcons.user),
-                            label: Text(labels[3]),
+                if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
+                  return Scaffold(
+                    body: SafeArea(
+                      right: false,
+                      child: Row(
+                        children: [
+                          NavigationRail(
+                            selectedIndex: _tab,
+                            onDestinationSelected: _select,
+                            labelType: NavigationRailLabelType.all,
+                            destinations: [
+                              for (var i = 0; i < 4; i++)
+                                NavigationRailDestination(icon: icons[i], label: Text(labels[i])),
+                            ],
                           ),
+                          VerticalDivider(width: 1, color: t.border),
+                          Expanded(child: pages),
                         ],
                       ),
-                      VerticalDivider(width: 1, color: t.border),
-                      Expanded(child: pages),
-                    ],
-                  ),
-                ),
-              );
-            }
-
-            return Scaffold(
-              body: pages,
-              bottomNavigationBar: isCupertino(context)
-                  ? CupertinoTabBar(
-                      currentIndex: _tab,
-                      onTap: _select,
-                      activeColor: t.accentStrong,
-                      backgroundColor: t.surface,
-                      items: [
-                        BottomNavigationBarItem(icon: todayIcon, label: labels[0]),
-                        BottomNavigationBarItem(icon: miraIcon, label: labels[1]),
-                        BottomNavigationBarItem(icon: communityIcon, label: labels[2]),
-                        BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[3]),
-                      ],
-                    )
-                  : NavigationBar(
-                      selectedIndex: _tab,
-                      onDestinationSelected: _select,
-                      destinations: [
-                        NavigationDestination(icon: todayIcon, label: labels[0]),
-                        NavigationDestination(icon: miraIcon, label: labels[1]),
-                        NavigationDestination(icon: communityIcon, label: labels[2]),
-                        NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[3]),
-                      ],
                     ),
-            );
-          },
+                  );
+                }
+
+                return Scaffold(
+                  body: pages,
+                  bottomNavigationBar: isCupertino(context)
+                      ? CupertinoTabBar(
+                          currentIndex: _tab,
+                          onTap: _select,
+                          activeColor: t.accentStrong,
+                          backgroundColor: t.surface,
+                          items: [
+                            for (var i = 0; i < 4; i++)
+                              BottomNavigationBarItem(icon: icons[i], label: labels[i]),
+                          ],
+                        )
+                      : NavigationBar(
+                          selectedIndex: _tab,
+                          onDestinationSelected: _select,
+                          destinations: [
+                            for (var i = 0; i < 4; i++)
+                              NavigationDestination(icon: icons[i], label: labels[i]),
+                          ],
+                        ),
+                );
+              },
+            ),
+          ),
         ),
       ),
     );

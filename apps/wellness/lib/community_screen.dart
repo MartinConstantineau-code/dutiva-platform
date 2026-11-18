@@ -9,10 +9,11 @@
 // A room refreshes every 45 seconds while it is open (the web's fallback
 // to live updates) and offers search once it has eight threads.
 //
-// Private notes open from the Notes button; posts and notes may carry a
-// photo, reviewed by a person before anyone else sees it.
-//
-// Not native yet: editing, appeals, the pulse on Today.
+// Since ADR-0007 this screen is the rooms directory ("All rooms", from
+// Home's stream): joining, the rooms' prompts, choosing a handle, and the
+// bot switch. The stream itself is Home's (`community_stream.dart`), and
+// private notes are Talk's. Posts and notes may carry a photo, reviewed by
+// a person before anyone else sees it.
 
 import 'dart:async';
 
@@ -30,6 +31,7 @@ import 'live.dart';
 import 'failures.dart';
 import 'notes_screen.dart';
 import 'photo.dart';
+import 'strings.dart' show S;
 import 'vault.dart';
 
 String _name(BuildContext context, CommunitySpace s) => context.isFrench ? s.nameFr : s.nameEn;
@@ -146,23 +148,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        title: Text(context.t(WellnessCommunity.brand)),
-        actions: [
-          if (me?.handleStatus == 'active')
-            TextButton.icon(
-              key: const ValueKey('open-notes'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(
-                  builder: (_) => NotesScreen(core: core, onMira: () => widget.vault.mira.open()),
-                ),
-              ),
-              icon: const Icon(LucideIcons.mail, size: 16),
-              label: Text(context.t(WellnessCommunity.notes)),
-            ),
-        ],
-      ),
+      appBar: AppBar(backgroundColor: Colors.transparent, title: Text(context.t(S.streamRooms))),
       body: SafeArea(top: false, child: body),
     );
   }
@@ -701,10 +687,14 @@ class PostCard extends StatefulWidget {
     required this.post,
     this.onOpen,
     required this.onChange,
+    this.room,
   });
   final CorePort core;
   final CommunityPost post;
   final VoidCallback? onOpen;
+
+  /// The room's name, where posts from several rooms share one stream.
+  final String? room;
   final Future<void> Function() onChange;
 
   /// The member, to offer "Private note" (established members only).
@@ -783,6 +773,15 @@ class _PostCardState extends State<PostCard> {
                   Flexible(
                     child: Text(who, style: const TextStyle(fontWeight: FontWeight.w600)),
                   ),
+                  if (widget.room case final room?)
+                    Flexible(
+                      child: Text(
+                        ' · $room',
+                        key: ValueKey('post-room-${p.id}'),
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
+                      ),
+                    ),
                   if (p.isBot) ...[
                     const SizedBox(width: WellnessSpace.xs),
                     Text(
