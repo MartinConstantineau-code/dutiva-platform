@@ -510,7 +510,20 @@ receiving uses the manifest's share target, which opens the installed
 app with the text in its address; `CarryInbox` reads it once and clears
 the address, and the app shows it in full to keep or let go. Seen in
 Chrome: "Keep this?" with the shared words, and the address cleared.
-The release core is 5.4 MB (1.9 MB gzipped). Seen in Chrome: the
+The release core goes through `wasm-opt -O3` (Binaryen, when
+installed): 5.2 MB, 1.9 MB gzipped.
+
+**Speed (measured 2026-11-18, Chrome, this laptop under load,
+localhost so download time is out):** the page preloads the core, the
+compiled app and the renderer together, so the core's download no
+longer waits for Dart to start; the core starts after the first frame,
+so the opening screen paints at once. First frame 320–440 ms and the
+vault ready 570–740 ms on a warm start (the offline shell), against
+470–590 ms for the first frame before. On a real network the download
+adds about 5 MB gzipped in all, once. The page notes both times
+(`dutivaFirstFrameMs`, `dutivaVaultReadyMs`), sent nowhere. Not done:
+fewer of flutter_rust_bridge's workers at start (one per CPU thread;
+its generated code sets the pool), and the same pass on a device. Seen in Chrome: the
 worker in control, the renderer from the app, and the app opened with
 its server stopped. The install prompt itself wasn't seen: the embedded
 browser used for checks doesn't offer one.

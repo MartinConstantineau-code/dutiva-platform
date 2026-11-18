@@ -50,4 +50,13 @@ export CFLAGS_wasm32_unknown_unknown="-matomics -mbulk-memory"
 mkdir -p "$out"
 wasm-bindgen --target no-modules --out-dir "$out" --out-name dutiva_bridge \
   "$target/wasm32-unknown-unknown/$profile/dutiva_bridge.wasm"
-echo "build_web_core: wrote $out"
+
+# Release only: Binaryen's optimizer (C++; `cargo install wasm-opt
+# --locked`) after Rust's own LTO, for speed first (-O3), with the
+# features the shared-memory build uses. About 8% off the raw size.
+if [[ "$profile" == release ]] && command -v wasm-opt >/dev/null; then
+  wasm-opt -O3 --enable-threads --enable-bulk-memory --enable-mutable-globals \
+    --enable-sign-ext --enable-nontrapping-float-to-int --enable-reference-types \
+    --enable-multivalue "$out/dutiva_bridge_bg.wasm" -o "$out/dutiva_bridge_bg.wasm"
+fi
+echo "build_web_core: wrote $out ($(wc -c <"$out/dutiva_bridge_bg.wasm") bytes)"

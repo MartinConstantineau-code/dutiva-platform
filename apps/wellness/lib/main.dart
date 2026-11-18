@@ -25,6 +25,7 @@ import 'home_shell.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
+import 'perf_mark.dart';
 import 'vault.dart';
 import 'web_core.dart';
 
@@ -46,7 +47,6 @@ Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
   registerWellnessFontLicenses();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
-  await RustLib.init();
   // Text shared into the app waits here until the signed-in app shows it.
   unawaited(CarryInbox.instance.start());
   final store = SharedPreferencesAsync();
@@ -87,6 +87,15 @@ Future<void> main() async {
 /// lives only in the platform's secure store; losing it means a fresh
 /// sync, never lost account data.
 Future<Vault> _boot() async {
+  // The core starts here, after the first frame: the opening screen shows
+  // at once instead of waiting on it.
+  await RustLib.init();
+  final vault = await _open();
+  markVaultReady();
+  return vault;
+}
+
+Future<Vault> _open() async {
   if (_preview) {
     final vault = Vault(RustCore(await DutivaCore.wellnessPreview()), preview: true);
     await vault.load();
