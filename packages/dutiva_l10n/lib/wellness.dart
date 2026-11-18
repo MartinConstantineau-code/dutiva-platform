@@ -21,6 +21,7 @@ part 'src/wellness/mira.dart';
 part 'src/wellness/practice.dart';
 part 'src/wellness/record.dart';
 part 'src/wellness/reminders.dart';
+part 'src/wellness/story.dart';
 part 'src/wellness/today.dart';
 part 'src/wellness/vocabulary.dart';
 part 'src/wellness/voice.dart';

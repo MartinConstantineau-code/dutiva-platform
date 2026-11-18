@@ -77,6 +77,10 @@ class Vault extends ChangeNotifier {
   List<DayCard> days = const [];
   int dayCount = 7;
 
+  /// The check-ins the device keeps (twelve weeks, S3a): what Story's
+  /// mood chart reads, newest first.
+  List<Checkin> history = const [];
+
   /// "Earlier days": fourteen more.
   Future<void> moreDays() async {
     dayCount += 14;
@@ -356,6 +360,7 @@ class Vault extends ChangeNotifier {
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     today = await _core.checkin(todayKey);
+    history = await _core.recentCheckins();
     guide = await _core.guide();
     habits = await _core.habits(todayKey);
     glance = await _core.glance(todayKey);

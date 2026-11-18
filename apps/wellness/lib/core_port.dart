@@ -33,6 +33,11 @@ abstract interface class CorePort {
 
   // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
   Future<Checkin?> checkin(String day);
+
+  /// The check-ins the device keeps, newest first (twelve weeks, S3a):
+  /// what Story's mood chart reads.
+  Future<List<Checkin>> recentCheckins();
+
   Future<List<Habit>> habits(String day);
   Future<Glance> glance(String today);
   Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes);
@@ -392,6 +397,8 @@ class RustCore implements CorePort {
 
   @override
   Future<Checkin?> checkin(String day) => _core.checkin(day: day);
+  @override
+  Future<List<Checkin>> recentCheckins() => _core.recentCheckins();
   @override
   Future<List<Habit>> habits(String day) => _core.habits(day: day);
   @override

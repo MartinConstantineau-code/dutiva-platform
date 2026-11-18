@@ -2,8 +2,9 @@
 // history, only theirs. Said once at the top: only they see it, and Mira
 // reads what they let her (the eye opens Your data's sharing). Then the
 // shelves (what Mira knows, the field guide, Your record, the hard-day
-// card, the library), the path in progress, the week at a glance, and
-// their days, newest first. Story is the vault's: offline changes nothing.
+// card, the library), the path in progress, the week at a glance, the
+// twelve-week mood river, and their days, newest first. Story is the
+// vault's: offline changes nothing.
 // One filled Add asks what to add: a page in Your days, something for the
 // record, or a line for the field guide.
 
@@ -18,6 +19,7 @@ import 'guide_screen.dart';
 import 'hard_day_screen.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
+import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
 import 'strings.dart';
@@ -230,6 +232,8 @@ class _StoryScreenState extends State<StoryScreen> {
                     ],
                     const SizedBox(height: WellnessSpace.lg),
                     GlanceCard(vault: vault),
+                    const SizedBox(height: WellnessSpace.lg),
+                    MoodChartCard(vault: vault),
                     const SizedBox(height: WellnessSpace.xl),
                     YourDays(vault: vault, write: _write),
                   ],

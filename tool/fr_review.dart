@@ -30,6 +30,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/community.dart',
   'packages/dutiva_l10n/lib/src/wellness/record.dart',
   'packages/dutiva_l10n/lib/src/wellness/reminders.dart',
+  'packages/dutiva_l10n/lib/src/wellness/story.dart',
   'packages/dutiva_l10n/lib/src/wellness/voice.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
@@ -55,6 +56,8 @@ const _screens = {
     'guide_links': 'Field guide: links',
     'hard_day_screen': 'Field guide: hard-day card',
     'memories_screen': 'What Mira knows',
+    'mood_chart': 'Story: twelve weeks',
+    'story_screen': 'Story',
     'you_screen': 'You',
     'settings': 'You: preferences',
     'app_lock': 'App lock',
@@ -165,6 +168,11 @@ int _skip(String s, int i) {
   return i;
 }
 
+/// A catalogue list and the members it holds (`Class.list` to the
+/// `Class.member` names inside it): naming the list in an app shows
+/// each member, as naming the list's name does for indexed entries.
+final _lists = <String, List<String>>{};
+
 List<Item> _read(String path) {
   final s = File(path).readAsStringSync();
   final items = <Item>[];
@@ -172,6 +180,12 @@ List<Item> _read(String path) {
     r'^\s*(?:abstract\s+final\s+)?class\s+(\w+)',
     multiLine: true,
   ).allMatches(s).toList();
+  for (final m in RegExp(r'static\s+const\s+(\w+)\s*=\s*\[([^\]]*)\]').allMatches(s)) {
+    final cls = classes.lastWhere((c) => c.start < m.start, orElse: () => classes.first).group(1)!;
+    _lists['$cls.${m.group(1)}'] = [
+      for (final member in RegExp(r'\b(\w+)\b').allMatches(m.group(2)!)) '$cls.${member.group(1)}',
+    ];
+  }
   final members = RegExp(r'static\s+const\s+(\w+)\s*=').allMatches(s).toList();
   final unnamed = <String, int>{};
   for (final m in RegExp(r'(?<![\w.])Msg\(').allMatches(s)) {
@@ -216,6 +230,10 @@ void _place(List<Item> items) {
       if (item.source.startsWith('apps/') && !item.source.startsWith('apps/$app/')) continue;
       final ref = item.id.split('[').first;
       final names = <String>{ref};
+      // An entry held in a catalogue list: naming the list shows it.
+      for (final MapEntry(key: list, value: members) in _lists.entries) {
+        if (members.contains(ref)) names.add(list);
+      }
       // An `S` entry that points at a catalogue entry.
       for (final a in RegExp(
         'static\\s+const\\s+(\\w+)\\s*=\\s*${RegExp.escape(ref)}\\b',

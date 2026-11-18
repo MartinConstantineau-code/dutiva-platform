@@ -538,6 +538,12 @@ class FakeCore implements CorePort {
   @override
   Future<Checkin?> checkin(String day) async => checkins[day];
 
+  /// What Story's mood chart reads; empty by default. Tests set the
+  /// twelve weeks they want to see.
+  List<Checkin> historyCheckins = const [];
+  @override
+  Future<List<Checkin>> recentCheckins() async => List.of(historyCheckins);
+
   /// The core's rules: the scales, something said, the note trimmed.
   @override
   Future<Checkin> saveCheckin(
