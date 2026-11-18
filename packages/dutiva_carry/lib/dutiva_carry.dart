@@ -9,12 +9,16 @@
 ///
 /// - [carry] hands plain text, and nothing else, to the share sheet.
 /// - [CarryInbox] holds text shared into the app until the app takes it.
-///   Android only for now: iOS needs a share extension.
+///   Android, and an installed web app (ADR-0008: the manifest's share
+///   target opens the app with the text in its address, which is read
+///   once and cleared). iOS needs a share extension.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:share_plus/share_plus.dart';
+
+import 'src/address.dart';
 
 /// Hands [text] to the share sheet, as plain text only: no subject, no
 /// title, no file. [origin] anchors the sheet on tablets.
@@ -43,6 +47,10 @@ class CarryInbox extends ChangeNotifier {
   Future<void> start() async {
     if (_started) return;
     _started = true;
+    if (kIsWeb) {
+      if (sharedIntoPage(Uri.base) case final text?) arrive(text);
+      return;
+    }
     _channel.setMethodCallHandler((call) async {
       if (call.method == 'arrived') await _take();
     });
@@ -73,4 +81,19 @@ class CarryInbox extends ChangeNotifier {
     _waiting = null;
     return text;
   }
+}
+
+/// What the web app's share target brought (`?text=…`, or `?url=…` when a
+/// page was shared): plain text only, nothing when empty. The address is
+/// cleared once read, so a reload never brings it back.
+@visibleForTesting
+String? sharedIntoPage(Uri address, {void Function() clear = clearAddressQuery}) {
+  final q = address.queryParameters;
+  final text = [
+    q['text'],
+    q['url'],
+  ].map((v) => v?.trim() ?? '').firstWhere((v) => v.isNotEmpty, orElse: () => '');
+  if (!q.containsKey('text') && !q.containsKey('url')) return null;
+  clear();
+  return text.isEmpty ? null : text;
 }

@@ -2,7 +2,9 @@
 // fingerprint or the device's own passcode on launch and whenever it comes
 // back from the background, before anything shows. The device decides who
 // may unlock it; the app never sees a fingerprint or a passcode. Offered
-// only where the device supports it (not on Linux, for one).
+// only where the device supports it (not on Linux, for one). In the browser
+// (ADR-0008) the same check is a passkey on the device's own authenticator
+// (web_lock.dart).
 //
 // The same file sits in each app (apps/invest/lib, apps/wellness/lib);
 // change both together.
@@ -12,6 +14,8 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:local_auth/local_auth.dart';
 
+import 'web_lock.dart';
+
 /// Asks the device to confirm it is the member; true when it does.
 typedef Unlocker = Future<bool> Function(String reason);
 
@@ -20,6 +24,7 @@ typedef LockSupport = Future<bool> Function();
 
 /// The device's own check.
 Future<bool> deviceUnlock(String reason) async {
+  if (inBrowser) return browserUnlock();
   try {
     return await LocalAuthentication().authenticate(
       localizedReason: reason,
@@ -35,6 +40,7 @@ Future<bool> deviceUnlock(String reason) async {
 }
 
 Future<bool> deviceLockSupported() async {
+  if (inBrowser) return browserLockSupported();
   try {
     return await LocalAuthentication().isDeviceSupported();
   } on Object {

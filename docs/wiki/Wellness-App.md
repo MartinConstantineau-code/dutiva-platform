@@ -480,6 +480,20 @@ the web's fixed reminder, one at a time and silent. You offers "Install
 Dutiva Wellness" where the browser has an install prompt
 (`web/install.js`), and on iPhone or iPad says how to add it from
 Safari's Share menu; background sync's switch is hidden in the browser.
+
+**The app lock in the browser** (`web/passkey_lock.js`, `web_lock*.dart`,
+the same files in Invest): a passkey on the device's own authenticator
+(Face ID, Touch ID, Windows Hello, a fingerprint), user verification
+required, made when the lock is turned on and asked for at each unlock.
+Offered only where the browser has such an authenticator. Like the lock
+on a phone it covers the app; the vault's key is kept apart.
+
+**Carrying a memory** (ADR-0002) in the browser: sending uses the
+browser's share sheet (`navigator.share`, through `share_plus`);
+receiving uses the manifest's share target, which opens the installed
+app with the text in its address; `CarryInbox` reads it once and clears
+the address, and the app shows it in full to keep or let go. Seen in
+Chrome: "Keep this?" with the shared words, and the address cleared.
 The release core is 5.4 MB (1.9 MB gzipped). Seen in Chrome: the
 worker in control, the renderer from the app, and the app opened with
 its server stopped. The install prompt itself wasn't seen: the embedded

@@ -64,6 +64,7 @@ void main(List<String> args) {
         'favicon.png',
         'vault_store.js',
         'install.js',
+        'passkey_lock.js',
         'pkg/dutiva_bridge.js',
         'pkg/dutiva_bridge_bg.wasm',
         'canvaskit/skwasm.js',

@@ -65,7 +65,7 @@ on-device engine never ships in a web build),
    | On a device | In the web app |
    |---|---|
    | Keychain / Keystore / libsecret holds the database key | A non-extractable WebCrypto key, kept in IndexedDB, wraps the database key (see 5) |
-   | Face ID / fingerprint app lock | A passkey (WebAuthn, platform authenticator) unlocks the app |
+   | Face ID / fingerprint app lock | A passkey (WebAuthn, platform authenticator, user verification required) unlocks the app; like the device lock it covers the app, and the vault's key is kept apart |
    | APNs / FCM push | Web Push (VAPID), which the products' servers already send |
    | The OS share sheet carries a memory (ADR-0002) | The Web Share API to send; the manifest's share target to receive, shown in full and kept only if the member says so |
    | June's on-device voice (ADR-0004) | Not in the web build; the server's voice, as on a laptop without the engine |

@@ -10,6 +10,14 @@
     "description": "Dutiva Wellness",
     "lang": "en-CA",
     "prefer_related_applications": false,
+    "share_target": {
+        "action": "./",
+        "method": "GET",
+        "params": {
+            "text": "text",
+            "url": "url"
+        }
+    },
     "icons": [
         {
             "src": "icons/Icon-192.png",
