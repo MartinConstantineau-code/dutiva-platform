@@ -1,9 +1,11 @@
 // A pause (the web's PauseSheet): breathe, ground or soften. Pick one,
 // stop whenever. Breathe is one slow minute, six breaths of four seconds
-// in and six out, following a circle; ground and soften are five steps,
-// one line at a time. The member's first two hard-day "what helps" lines
-// show on the list, and the 9-8-8 line is always at the bottom. Nothing
-// here is ever stored or counted.
+// in and six out, following a circle; box breathing is four rounds of
+// four counts in, hold, out, hold — its own practice, with its own words,
+// not a second speed of the same breath; ground and soften are five
+// steps, one line at a time. The member's first two hard-day "what helps"
+// lines show on the list, and the 9-8-8 line is always at the bottom.
+// Nothing here is ever stored or counted.
 
 import 'dart:async';
 
@@ -31,15 +33,82 @@ const breathIn = Duration(seconds: 4);
 const breathOut = Duration(seconds: 6);
 const breathRounds = 6;
 
+/// The box breath: in 4 s, hold 4 s, out 4 s, hold 4 s, four rounds.
+const boxPhase = Duration(seconds: 4);
+const boxRounds = 4;
+
+/// Where a repeating pattern of phases is after [elapsed]: the round
+/// (1-based), the phase index, or done.
+(int round, int phase, bool done) patternAt(List<Duration> phases, int rounds, Duration elapsed) {
+  final cycle = phases.fold(Duration.zero, (a, b) => a + b);
+  if (elapsed >= cycle * rounds) return (rounds, phases.length - 1, true);
+  final round = elapsed.inMilliseconds ~/ cycle.inMilliseconds;
+  var within = elapsed - cycle * round;
+  for (var i = 0; i < phases.length; i++) {
+    if (within < phases[i]) return (round + 1, i, false);
+    within -= phases[i];
+  }
+  return (round + 1, phases.length - 1, false);
+}
+
 /// Where a breath is after [elapsed]: the round (1-based), in or out, or
 /// done.
 (int round, bool breathingIn, bool done) breathAt(Duration elapsed) {
-  final cycle = breathIn + breathOut;
-  if (elapsed >= cycle * breathRounds) return (breathRounds, false, true);
-  final round = elapsed.inMilliseconds ~/ cycle.inMilliseconds;
-  final within = elapsed - cycle * round;
-  return (round + 1, within < breathIn, false);
+  final (round, phase, done) = patternAt([breathIn, breathOut], breathRounds, elapsed);
+  return (round, phase == 0, done);
 }
+
+/// Where a box breath is after [elapsed]: the round (1-based), the phase
+/// (0 in, 1 hold, 2 out, 3 hold), or done.
+(int round, int phase, bool done) boxAt(Duration elapsed) =>
+    patternAt(const [boxPhase, boxPhase, boxPhase, boxPhase], boxRounds, elapsed);
+
+/// One timed breathing practice: its phases in order, repeated [rounds]
+/// times, one word per phase, and the circle's size per phase — it grows
+/// on the inhale, holds through the holds, and settles on the exhale.
+class _BreathSpec {
+  const _BreathSpec({
+    required this.phases,
+    required this.rounds,
+    required this.words,
+    required this.sizes,
+    required this.count,
+    required this.done,
+    required this.again,
+  });
+  final List<Duration> phases;
+  final int rounds;
+  final List<Msg> words;
+  final List<double> sizes;
+  final Msg count;
+  final Msg done;
+  final Msg again;
+}
+
+const _breatheSpec = _BreathSpec(
+  phases: [breathIn, breathOut],
+  rounds: breathRounds,
+  words: [WellnessPause.breatheIn, WellnessPause.breatheOut],
+  sizes: [200, 120],
+  count: WellnessPause.breatheCount,
+  done: WellnessPause.breatheDone,
+  again: WellnessPause.breatheAgain,
+);
+
+const _boxSpec = _BreathSpec(
+  phases: [boxPhase, boxPhase, boxPhase, boxPhase],
+  rounds: boxRounds,
+  words: [
+    WellnessPause.boxInhale,
+    WellnessPause.boxHold,
+    WellnessPause.boxExhale,
+    WellnessPause.boxHold,
+  ],
+  sizes: [200, 200, 120, 120],
+  count: WellnessPause.boxRound,
+  done: WellnessPause.boxDone,
+  again: WellnessPause.boxAgain,
+);
 
 class PauseScreen extends StatefulWidget {
   const PauseScreen({super.key, required this.vault, this.practice});
@@ -82,7 +151,8 @@ class _PauseScreenState extends State<PauseScreen> {
                 Expanded(
                   child: switch (p) {
                     null => _list(context),
-                    'breathe' => const _Breathe(key: ValueKey('breathe')),
+                    'breathe' => const _TimedBreath(key: ValueKey('breathe'), spec: _breatheSpec),
+                    'box' => const _TimedBreath(key: ValueKey('box'), spec: _boxSpec),
                     _ => _Steps(key: ValueKey(p), practice: p),
                   },
                 ),
@@ -108,6 +178,7 @@ class _PauseScreenState extends State<PauseScreen> {
     final yours = widget.vault.linesIn('s6').where((l) => l.kind == 'move').take(2).toList();
     const icons = {
       'breathe': LucideIcons.wind,
+      'box': LucideIcons.square,
       'ground': LucideIcons.ear,
       'soften': LucideIcons.feather,
     };
@@ -140,7 +211,7 @@ class _PauseScreenState extends State<PauseScreen> {
           ),
         ],
         const SizedBox(height: WellnessSpace.lg),
-        for (final id in ['breathe', 'ground', 'soften'])
+        for (final id in ['breathe', 'box', 'ground', 'soften'])
           Card(
             clipBehavior: Clip.antiAlias,
             child: ListTile(
@@ -159,17 +230,25 @@ class _PauseScreenState extends State<PauseScreen> {
   }
 }
 
-/// One slow minute: a circle that grows breathing in and settles breathing
-/// out. Reduced motion keeps the words and the count, without the motion.
-class _Breathe extends StatefulWidget {
-  const _Breathe({super.key});
+/// One timed breath: a circle that grows breathing in, holds its size
+/// through the holds, and settles breathing out. Reduced motion — the
+/// device's or the member's own (S5), which the root folds into the same
+/// media query — keeps the words and the count, without the motion. Low
+/// stimulation (S5) quiets the circle to an outline. Stoppable any time
+/// with the back button or the close button; nothing here plays sound or
+/// haptics beyond the tap that opened it.
+class _TimedBreath extends StatefulWidget {
+  const _TimedBreath({super.key, required this.spec});
+  final _BreathSpec spec;
 
   @override
-  State<_Breathe> createState() => _BreatheState();
+  State<_TimedBreath> createState() => _TimedBreathState();
 }
 
-class _BreatheState extends State<_Breathe> {
-  final _clock = Stopwatch();
+class _TimedBreathState extends State<_TimedBreath> {
+  /// Elapsed time, counted from the timer's own ticks — not a Stopwatch,
+  /// so the phases follow fake async in tests and real time on device.
+  var _elapsed = Duration.zero;
   Timer? _tick;
 
   @override
@@ -179,16 +258,14 @@ class _BreatheState extends State<_Breathe> {
   }
 
   void _start() {
-    _clock
-      ..reset()
-      ..start();
+    _elapsed = Duration.zero;
     _tick?.cancel();
     _tick = Timer.periodic(const Duration(milliseconds: 250), (_) {
       if (!mounted) return;
+      _elapsed += const Duration(milliseconds: 250);
       setState(() {});
-      if (breathAt(_clock.elapsed).$3) {
+      if (patternAt(widget.spec.phases, widget.spec.rounds, _elapsed).$3) {
         _tick?.cancel();
-        _clock.stop();
       }
     });
   }
@@ -202,44 +279,45 @@ class _BreatheState extends State<_Breathe> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final (round, breathingIn, done) = breathAt(_clock.elapsed);
+    final spec = widget.spec;
+    final (round, phase, done) = patternAt(spec.phases, spec.rounds, _elapsed);
     final still = MediaQuery.disableAnimationsOf(context);
+    final quiet = PrefsScope.maybeOf(context)?.lowStimulation ?? false;
     if (done) {
       return _Centered(
         children: [
           Text(
-            context.t(WellnessPause.breatheDone),
+            context.t(spec.done),
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.titleMedium?.copyWith(height: 1.5),
           ),
           const SizedBox(height: WellnessSpace.lg),
-          OutlinedButton(
-            onPressed: () => setState(_start),
-            child: Text(context.t(WellnessPause.breatheAgain)),
-          ),
+          OutlinedButton(onPressed: () => setState(_start), child: Text(context.t(spec.again))),
         ],
       );
     }
     return _Centered(
       children: [
         AnimatedContainer(
-          duration: still ? Duration.zero : (breathingIn ? breathIn : breathOut),
+          duration: still ? Duration.zero : spec.phases[phase],
           curve: Curves.easeInOut,
-          width: breathingIn ? 200 : 120,
-          height: breathingIn ? 200 : 120,
-          decoration: BoxDecoration(color: t.accentSoft, shape: BoxShape.circle),
+          width: spec.sizes[phase],
+          height: spec.sizes[phase],
+          decoration: quiet
+              ? BoxDecoration(
+                  shape: BoxShape.circle,
+                  border: Border.all(color: t.accentStrong, width: 2),
+                )
+              : BoxDecoration(color: t.accentSoft, shape: BoxShape.circle),
         ),
         const SizedBox(height: WellnessSpace.xl),
-        Text(
-          context.t(breathingIn ? WellnessPause.breatheIn : WellnessPause.breatheOut),
-          style: Theme.of(context).textTheme.titleLarge,
-        ),
+        Text(context.t(spec.words[phase]), style: Theme.of(context).textTheme.titleLarge),
         const SizedBox(height: WellnessSpace.sm),
         // Hide all counts (S5): the round is counted only while the
         // member wants numbers; the words stay either way.
         if (!(PrefsScope.maybeOf(context)?.hideCounts ?? false))
           Text(
-            context.tf(WellnessPause.breatheCount, {'n': '$round', 'total': '$breathRounds'}),
+            context.tf(spec.count, {'n': '$round', 'total': '${spec.rounds}'}),
             style: TextStyle(color: t.text3),
           ),
       ],
