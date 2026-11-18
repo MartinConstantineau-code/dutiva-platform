@@ -188,8 +188,11 @@ impl Client {
             xhr.set_request_header(name, value).map_err(|_| ())?;
         }
         match &req.body {
+            // A copy in the page's own memory: the core's memory is shared
+            // between workers, and a browser refuses to send a view of
+            // shared memory (it failed every request with a body).
             Some(body) => xhr
-                .send_with_opt_u8_array(Some(body.as_slice()))
+                .send_with_opt_buffer_source(Some(&js_sys::Uint8Array::from(body.as_slice())))
                 .map_err(|_| ())?,
             None => xhr.send().map_err(|_| ())?,
         }

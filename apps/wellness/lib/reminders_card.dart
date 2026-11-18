@@ -114,7 +114,7 @@ class _RemindersCardState extends State<RemindersCard> {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     if (!widget.offer.supported) {
-      if (!widget.inBrowser) return const SizedBox.shrink();
+      if (!widget.inBrowser || !widget.offer.configured) return const SizedBox.shrink();
       return _frame(context, [
         Text(
           context.t(WellnessReminders.unsupported),

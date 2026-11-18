@@ -22,6 +22,9 @@ class _Push implements PushOffer {
   int unsubscribed = 0;
 
   @override
+  bool get configured => true;
+
+  @override
   bool get denied => !allow;
 
   @override

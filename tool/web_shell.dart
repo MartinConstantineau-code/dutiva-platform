@@ -66,6 +66,7 @@ void main(List<String> args) {
         'install.js',
         'passkey_lock.js',
         'push.js',
+        'boot.js',
         'pkg/dutiva_bridge.js',
         'pkg/dutiva_bridge_bg.wasm',
         'canvaskit/skwasm.js',
