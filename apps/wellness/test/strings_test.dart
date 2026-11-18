@@ -23,7 +23,10 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(56));
+    expect(
+      pairs,
+      hasLength(55),
+    ); // S4 drops Talk's static Mira hint: her row shows her last line now
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);

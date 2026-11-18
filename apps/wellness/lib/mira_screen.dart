@@ -144,6 +144,9 @@ class _MiraScreenState extends State<MiraScreen> {
     mira.draft.removeListener(_rebuild);
     mira.removeListener(_sourceLookups);
     mira.unwatchUnsent();
+    // A call asked for but never started does not wait for the next
+    // time she opens: the member asked once, in Talk, for now.
+    mira.callRequested = false;
     if (mira.onReply == _replied) mira.onReply = null;
     _call?.dispose();
     _scroll.dispose();
@@ -244,6 +247,9 @@ class _MiraScreenState extends State<MiraScreen> {
   void _endCall() {
     final call = _call;
     if (call == null) return;
+    // A call asked for while this one ran waits no longer: ending a
+    // call never starts another.
+    mira.callRequested = false;
     setState(() => _call = null);
     call.dispose();
     // Between calls: the device's facts may have moved during this one
@@ -261,103 +267,123 @@ class _MiraScreenState extends State<MiraScreen> {
     final text = Theme.of(context).textTheme;
     return ListenableBuilder(
       listenable: Listenable.merge([mira, ?widget.speech]),
-      builder: (context, _) => Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(
+      builder: (context, _) {
+        // A voice call asked for from Talk's row: start it once she can
+        // take one. The flag stays until then — her thread still
+        // loading, say — and a notice after the load tries again. This
+        // sits in the builder, not the state's build: her notices
+        // rebuild this closure, and on a wide window she is already
+        // open beside the inbox, so no fresh build comes to notice it.
+        if (mira.callRequested && _call == null) {
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            if (!mounted || !mira.callRequested || _call != null) return;
+            if (_canCall && mira.status == MiraStatus.idle) {
+              mira.callRequested = false;
+              _startCall();
+            }
+          });
+        }
+        return Scaffold(
           backgroundColor: Colors.transparent,
-          actions: [
-            if (_call == null && _canVideo)
-              IconButton(
-                key: const ValueKey('video-start'),
-                tooltip: context.t(WellnessVoice.videoStart),
-                icon: const Icon(LucideIcons.video),
-                onPressed: mira.status == MiraStatus.idle ? _startVideo : null,
-              ),
-            if (_call == null && _canCall)
-              IconButton(
-                key: const ValueKey('call-start'),
-                tooltip: context.t(WellnessVoice.callStart),
-                icon: const Icon(LucideIcons.phone),
-                onPressed: mira.status == MiraStatus.idle ? _startCall : null,
-              ),
-            if (!mira.preview)
-              IconButton(
-                key: const ValueKey('mira-threads'),
-                tooltip: context.t(WellnessMira.threads),
-                icon: const Icon(LucideIcons.messagesSquare),
-                onPressed: () => _showThreads(context),
-              ),
-            if (widget.openPractices != null && !mira.preview)
-              // On a phone the words would crowd her name and presence line
-              // out of the bar; an icon with the same name, as the others.
-              if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint)
-                TextButton(
-                  key: const ValueKey('mira-practices'),
-                  onPressed: widget.openPractices,
-                  child: Text(context.t(WellnessExercise.practices)),
-                )
-              else
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            actions: [
+              if (_call == null && _canVideo)
                 IconButton(
-                  key: const ValueKey('mira-practices'),
-                  tooltip: context.t(WellnessExercise.practices),
-                  icon: const Icon(LucideIcons.wind),
-                  onPressed: widget.openPractices,
+                  key: const ValueKey('video-start'),
+                  tooltip: context.t(WellnessVoice.videoStart),
+                  icon: const Icon(LucideIcons.video),
+                  onPressed: mira.status == MiraStatus.idle ? _startVideo : null,
                 ),
-          ],
-          title: Row(
-            children: [
-              // Her small figure, once the conversation has turns (in a
-              // call, her face is on the strip instead).
-              if (_call == null && _turns && !mira.preview) ...[
-                ClipOval(
-                  child: SizedBox.square(
-                    dimension: 40,
-                    child: TabFigure(
-                      key: const ValueKey('mira-figure-bar'),
-                      mira: mira,
-                      view: MiraView.close,
-                      room: true,
+              if (_call == null && _canCall)
+                IconButton(
+                  key: const ValueKey('call-start'),
+                  tooltip: context.t(WellnessVoice.callStart),
+                  icon: const Icon(LucideIcons.phone),
+                  onPressed: mira.status == MiraStatus.idle ? _startCall : null,
+                ),
+              if (!mira.preview)
+                IconButton(
+                  key: const ValueKey('mira-threads'),
+                  tooltip: context.t(WellnessMira.threads),
+                  icon: const Icon(LucideIcons.messagesSquare),
+                  onPressed: () => _showThreads(context),
+                ),
+              if (widget.openPractices != null && !mira.preview)
+                // On a phone the words would crowd her name and presence line
+                // out of the bar; an icon with the same name, as the others.
+                if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint)
+                  TextButton(
+                    key: const ValueKey('mira-practices'),
+                    onPressed: widget.openPractices,
+                    child: Text(context.t(WellnessExercise.practices)),
+                  )
+                else
+                  IconButton(
+                    key: const ValueKey('mira-practices'),
+                    tooltip: context.t(WellnessExercise.practices),
+                    icon: const Icon(LucideIcons.wind),
+                    onPressed: widget.openPractices,
+                  ),
+            ],
+            title: Row(
+              children: [
+                // Her small figure, once the conversation has turns (in a
+                // call, her face is on the strip instead).
+                if (_call == null && _turns && !mira.preview) ...[
+                  ClipOval(
+                    child: SizedBox.square(
+                      dimension: 40,
+                      child: TabFigure(
+                        key: const ValueKey('mira-figure-bar'),
+                        mira: mira,
+                        view: MiraView.close,
+                        room: true,
+                      ),
                     ),
                   ),
+                  const SizedBox(width: WellnessSpace.md),
+                ],
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(context.t(WellnessCommon.mira), style: text.titleLarge),
+                      Text(
+                        context.t(WellnessMira.presence),
+                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                      ),
+                    ],
+                  ),
                 ),
-                const SizedBox(width: WellnessSpace.md),
               ],
-              Expanded(
+            ),
+          ),
+          body: SafeArea(
+            top: false,
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
                 child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(context.t(WellnessCommon.mira), style: text.titleLarge),
-                    Text(
-                      context.t(WellnessMira.presence),
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                    Expanded(
+                      child: Semantics(
+                        label: context.t(WellnessMira.logLabel),
+                        child: _log(context),
+                      ),
                     ),
+                    if (_call case final call?)
+                      CallStrip(call: call, onEnd: _endCall, onVideo: () => _openVideo(call))
+                    else
+                      _Composer(mira: mira, speech: widget.speech),
                   ],
                 ),
               ),
-            ],
-          ),
-        ),
-        body: SafeArea(
-          top: false,
-          child: Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-              child: Column(
-                children: [
-                  Expanded(
-                    child: Semantics(label: context.t(WellnessMira.logLabel), child: _log(context)),
-                  ),
-                  if (_call case final call?)
-                    CallStrip(call: call, onEnd: _endCall, onVideo: () => _openVideo(call))
-                  else
-                    _Composer(mira: mira, speech: widget.speech),
-                ],
-              ),
             ),
           ),
-        ),
-      ),
+        );
+      },
     );
   }
 

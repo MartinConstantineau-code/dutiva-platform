@@ -49,7 +49,7 @@ void main() {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(94)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label; S2d adds the per-entry visibility choice
-    expect(files['mira'], hasLength(56)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds
+    expect(files['mira'], hasLength(57)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds; S4 adds the reflection's seed
     expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],

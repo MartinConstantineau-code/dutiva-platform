@@ -49,6 +49,14 @@ abstract final class WellnessMira {
     'Can we talk about “{quote}”?',
     'On peut parler de « {quote} » ?',
   ); // [FR self-authored]
+
+  /// A check-in reflection's seed, quoting Mira's own words back to
+  /// her — so the member reads the reflection in the composer and
+  /// chooses to talk it over. The seed never sends by itself.
+  static const discussReflectionSeed = Msg(
+    'Can we talk about what you noticed? “{quote}”',
+    'On peut parler de ce que tu as remarqué ? « {quote} »',
+  ); // [FR self-authored]
   static const seedDay = Msg(
     'Let me tell you about my day.',
     'Laisse-moi te raconter ma journée.',

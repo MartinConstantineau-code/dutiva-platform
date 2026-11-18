@@ -127,10 +127,6 @@ abstract final class S {
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
 
   // Talk [FR self-authored].
-  static const talkMiraHint = Msg(
-    'Here whenever you want to talk.',
-    'Là quand vous voulez parler.',
-  );
   static const talkNoHandle = Msg(
     'Private notes with people open once you choose a community name.',
     'Les notes privées avec d’autres s’ouvrent quand vous choisissez un nom pour la communauté.',

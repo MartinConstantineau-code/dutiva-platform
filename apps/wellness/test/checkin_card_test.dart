@@ -5,6 +5,8 @@
 // Mira's reflection beside the check-in (S2c): one short line in her own
 // words, from the saved check-in, after the save — never blocking it,
 // never shown for a crisis note, and quietly absent when it fails.
+// "Discuss with Mira" on the reflection (S4) quotes her words into her
+// composer in Talk; it never sends.
 // The per-entry visibility choice (S2d): "Just me" or "Mira may read"
 // on the check-in, the same two states as a journal page; "Just me"
 // means no reflection is requested and the choice is saved with the
@@ -285,6 +287,47 @@ void main() {
       expect(core.reflectionCalls, hasLength(1));
       expect(find.text(WellnessToday.saveFailed.en), findsNothing);
     });
+
+    // S4: the reflection can be talked over with Mira, from Talk's
+    // conversation — her words quoted in the composer, never sent.
+    for (final (size, lang, dark) in [
+      (phone, 'en', false),
+      (phone, 'fr', true),
+      (laptop, 'en', true),
+      (laptop, 'fr', false),
+    ]) {
+      testWidgets('the reflection can be talked over with Mira, quoted, never sent '
+          '(${size == phone ? 'phone' : 'laptop'}/$lang/${dark ? 'dark' : 'light'})', (
+        tester,
+      ) async {
+        final fr = lang == 'fr';
+        final core = FakeCore();
+        core.reflectionText = 'A steady day, noticed.';
+        final vault = await pumpCard(
+          tester,
+          core,
+          size: size,
+          lang: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await tap(tester, find.text(fr ? 'Correcte' : 'Okay'));
+        await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped.');
+        await tap(tester, saveButton(fr ? WellnessToday.save.fr : WellnessToday.save.en));
+
+        expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
+        expect(find.byKey(const ValueKey('checkin-reflection-discuss')), findsOneWidget);
+        await tap(tester, find.byKey(const ValueKey('checkin-reflection-discuss')));
+        // Her words, quoted in the composer: the member reads them
+        // and chooses whether to send them. Nothing goes until then.
+        expect(
+          vault.mira.draft.text,
+          fr
+              ? 'On peut parler de ce que tu as remarqué ? « A steady day, noticed. »'
+              : 'Can we talk about what you noticed? “A steady day, noticed.”',
+        );
+        expect(core.miraSendCalls, 0);
+      });
+    }
   });
 
   group('the per-entry visibility choice', () {
