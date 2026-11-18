@@ -89,6 +89,15 @@ apps. Invest is the first product. Backends live in the product repos.
 
 ## Product non-negotiables (carried from the product repos)
 
+- **Self-serve, every product, business-to-business included** (the
+  founder's direction, 2026-11-17). A person, or an organization in
+  Dutiva Web, can find the product, sign up, set it up, use it, pay,
+  get help, export their data and leave without talking to anyone at
+  Dutiva. A flow that needs a person today (an invite, a manual
+  approval, a sales call, a ticket to change a setting) is a gap to
+  close, not a design. Human help is offered, never required. Safety
+  review by people (moderation, supervising listeners) stays, but it is
+  never a gate someone waits on to start.
 - **Bilingual everything.** Every user-facing string is an `{ en, fr }`
   pair (`Msg`). Never upgrade a hedge; EN and FR carry the same hedge
   strength. Where the product's web catalogue already says it, use the
