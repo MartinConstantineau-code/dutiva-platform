@@ -15,6 +15,8 @@ import 'adaptive.dart';
 import 'hard_day_screen.dart';
 import 'install_offer.dart';
 import 'june_debug_screen.dart';
+import 'push_offer.dart';
+import 'reminders_card.dart';
 import 'your_data.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -24,8 +26,11 @@ import 'vault.dart';
 final appInstallOffer = InstallOffer();
 
 class YouScreen extends StatelessWidget {
-  const YouScreen({super.key, required this.vault, this.install});
+  const YouScreen({super.key, required this.vault, this.install, this.push = const PushOffer()});
   final Vault vault;
+
+  /// Where reminders arrive (the browser's push; a test gives its own).
+  final PushOffer push;
 
   /// The web app's install offer (the app's own unless a test gives one).
   final InstallOffer? install;
@@ -90,6 +95,7 @@ class YouScreen extends StatelessWidget {
                     if (!vault.preview) LockSwitch(prefs: prefs),
                     // The browser has no background sync to switch.
                     if (!vault.preview && !kIsWeb) BackgroundSyncSwitch(prefs: prefs),
+                    if (!vault.preview) RemindersCard(core: vault.core, offer: push),
                     if (kDebugMode) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       OutlinedButton.icon(

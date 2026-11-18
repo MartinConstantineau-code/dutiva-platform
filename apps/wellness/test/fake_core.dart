@@ -1540,6 +1540,40 @@ class FakeCore implements CorePort {
   Future<void> blockInThread(String threadId) async => blocked = true;
   @override
   Future<void> unblock(String key) async => blocked = false;
+
+  /// Reminders as the server keeps them, and the push addresses kept.
+  ReminderPrefs reminders = const ReminderPrefs(
+    checkin: false,
+    habits: false,
+    timeLocal: '19:30',
+    days: 127,
+  );
+  final pushEndpoints = <String>[];
+
+  @override
+  Future<ReminderPrefs> reminderPrefs() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return reminders;
+  }
+
+  @override
+  Future<void> saveReminderPrefs(ReminderPrefs prefs) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    reminders = prefs;
+  }
+
+  @override
+  Future<void> savePushEndpoint(String endpoint, String p256dh, String auth) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (!pushEndpoints.contains(endpoint)) pushEndpoints.add(endpoint);
+  }
+
+  @override
+  Future<void> dropPushEndpoint(String endpoint) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    pushEndpoints.remove(endpoint);
+  }
+
   @override
   Future<String> uploadPhoto(Uint8List bytes) async {
     final path = 'member/u1/p${uploads.length}.jpg';

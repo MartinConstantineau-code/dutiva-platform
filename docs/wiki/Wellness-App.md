@@ -488,6 +488,18 @@ required, made when the lock is turned on and asked for at each unlock.
 Offered only where the browser has such an authenticator. Like the lock
 on a phone it covers the app; the vault's key is kept apart.
 
+**Reminders** (`reminders_card.dart`, on You; `web/push.js`;
+`reminders.rs` in the core): the web's rhythm for one quiet daily push,
+in the web's words. The first switch turned on asks the browser's
+permission and subscribes it (with the product's public key,
+`--dart-define=VAPID_PUBLIC=...`, the web's `VITE_VAPID_PUBLIC`); the
+address and keys go to the server through the core. While on: the time,
+the days (one always stays) and a quiet week. Both off unsubscribe and
+forget the address. Notifications blocked, a browser that can't (on
+iPhone, before the app is installed) and a failed save each read as the
+web's line. Shown only where a push can arrive: no device has push yet
+(ADR-0001, APNs and FCM). 6 tests.
+
 **Carrying a memory** (ADR-0002) in the browser: sending uses the
 browser's share sheet (`navigator.share`, through `share_plus`);
 receiving uses the manifest's share target, which opens the installed
@@ -511,8 +523,7 @@ reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.
 
 Not built yet: signing in against the real project from the browser
-(not tried), the service worker's offline shell, and the browser's
-equivalents (a passkey lock, Web Push, Web Share). `mira-chat` already
+(not tried). `mira-chat` already
 exposes its `x-mira-member-id` header to browsers on both of its
 streamed answers, so the core reads it in the browser as on a device.
 
