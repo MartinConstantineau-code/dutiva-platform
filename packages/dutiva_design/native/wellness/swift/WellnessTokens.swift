@@ -131,6 +131,8 @@ public enum WellnessTokens {
         public static let minTarget: Double = 44.0
         /// The one reading column: the widest a page of prose grows.
         public static let readingColumn: Double = 720.0
+        /// Width at which a list and what it opens sit side by side (a desktop window).
+        public static let twoPanes: Double = 1200.0
     }
 
     /// Type faces, by family name.

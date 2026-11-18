@@ -31,6 +31,11 @@ code in this repository. Read it alongside:
   You) the same on every surface; trained listeners; the crisis check
   in every composer; the record as the member's whole history; and a
   design bar every screen is held to. Not built.
+- [ADR-0008](../adr/0008-web-apps.md) (accepted 2026-11-17): each app
+  is also a web app, a progressive web app built from the same Flutter
+  app and the same core compiled to Wasm, with parity as the rule and
+  the browser's limits as the only exceptions. Wellness first, then
+  Invest. The core compiles for Wasm; the web build itself is not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:

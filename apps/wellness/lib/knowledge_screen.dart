@@ -14,6 +14,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'adaptive.dart';
 import 'library_screen.dart';
 import 'review_desk.dart';
 import 'vault.dart';
@@ -135,47 +136,52 @@ class _KnowledgeCentreScreenState extends State<KnowledgeCentreScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(WellnessSpace.lg),
-          children: [
-            Text(context.t(WellnessKnowledge.intro), style: TextStyle(color: t.text2, height: 1.6)),
-            const SizedBox(height: WellnessSpace.lg),
-            if (_failed)
-              Text(context.t(WellnessKnowledge.error), style: TextStyle(color: t.text3))
-            else if (topics == null)
-              const Center(child: CircularProgressIndicator.adaptive())
-            else if (topics.isEmpty)
-              Text(context.t(WellnessKnowledge.empty), style: TextStyle(color: t.text3))
-            else
-              for (final area in areas) ...[
-                const SizedBox(height: WellnessSpace.md),
-                Text(context.t(_area(area)), style: text.titleMedium),
-                const SizedBox(height: WellnessSpace.sm),
-                for (final x in topics.where((x) => x.area == area))
-                  Card(
-                    key: ValueKey('topic-${x.slug}'),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      title: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (x.draft)
-                            const Padding(
-                              padding: EdgeInsets.only(bottom: WellnessSpace.xs),
-                              child: _Draft(),
-                            ),
-                          Text(fr ? x.titleFr : x.titleEn),
-                        ],
+      body: ReadingColumn(
+        SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(
+                context.t(WellnessKnowledge.intro),
+                style: TextStyle(color: t.text2, height: 1.6),
+              ),
+              const SizedBox(height: WellnessSpace.lg),
+              if (_failed)
+                Text(context.t(WellnessKnowledge.error), style: TextStyle(color: t.text3))
+              else if (topics == null)
+                const Center(child: CircularProgressIndicator.adaptive())
+              else if (topics.isEmpty)
+                Text(context.t(WellnessKnowledge.empty), style: TextStyle(color: t.text3))
+              else
+                for (final area in areas) ...[
+                  const SizedBox(height: WellnessSpace.md),
+                  Text(context.t(_area(area)), style: text.titleMedium),
+                  const SizedBox(height: WellnessSpace.sm),
+                  for (final x in topics.where((x) => x.area == area))
+                    Card(
+                      key: ValueKey('topic-${x.slug}'),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        title: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            if (x.draft)
+                              const Padding(
+                                padding: EdgeInsets.only(bottom: WellnessSpace.xs),
+                                child: _Draft(),
+                              ),
+                            Text(fr ? x.titleFr : x.titleEn),
+                          ],
+                        ),
+                        subtitle: Text(fr ? x.summaryFr : x.summaryEn),
+                        trailing: const Icon(Icons.chevron_right),
+                        onTap: () => openTopic(context, widget.vault, x),
                       ),
-                      subtitle: Text(fr ? x.summaryFr : x.summaryEn),
-                      trailing: const Icon(Icons.chevron_right),
-                      onTap: () => openTopic(context, widget.vault, x),
                     ),
-                  ),
-              ],
-            const _Footnote(),
-          ],
+                ],
+              const _Footnote(),
+            ],
+          ),
         ),
       ),
     );
@@ -211,71 +217,82 @@ class KnowledgeTopicScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessKnowledge.title))),
-      body: SafeArea(
-        child: ListView(
-          key: const ValueKey('topic-page'),
-          padding: const EdgeInsets.all(WellnessSpace.lg),
-          children: [
-            Text(context.t(_area(x.area)), style: TextStyle(color: t.text3)),
-            if (x.draft)
-              Padding(
-                padding: const EdgeInsets.only(top: WellnessSpace.sm),
-                child: Wrap(
-                  spacing: WellnessSpace.sm,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    const _Draft(),
-                    Text(context.t(WellnessKnowledge.draftNote), style: TextStyle(color: t.text2)),
-                  ],
-                ),
-              ),
-            const SizedBox(height: WellnessSpace.sm),
-            Text(
-              title,
-              style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
-            ),
-            const SizedBox(height: WellnessSpace.sm),
-            Text(fr ? x.summaryFr : x.summaryEn, style: TextStyle(color: t.text2, height: 1.6)),
-            for (final para in (fr ? x.bodyFr : x.bodyEn).split(RegExp(r'\n\s*\n')))
-              if (para.trim().isNotEmpty)
+      body: ReadingColumn(
+        SafeArea(
+          child: ListView(
+            key: const ValueKey('topic-page'),
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(context.t(_area(x.area)), style: TextStyle(color: t.text3)),
+              if (x.draft)
                 Padding(
-                  padding: const EdgeInsets.only(top: WellnessSpace.md),
-                  child: SelectableText(para.trim(), style: TextStyle(color: t.text, height: 1.75)),
-                ),
-            const SizedBox(height: WellnessSpace.md),
-            Wrap(
-              spacing: WellnessSpace.sm,
-              runSpacing: WellnessSpace.sm,
-              children: [
-                if (!vault.preview)
-                  OutlinedButton(
-                    onPressed: () =>
-                        vault.mira.open(context.tf(WellnessLibrary.talkSeed, {'title': title})),
-                    child: Text(context.t(WellnessLibrary.talkMira)),
-                  ),
-                if (x.readSlug case final slug?)
-                  OutlinedButton(
-                    key: const ValueKey('topic-read'),
-                    onPressed: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) =>
-                            LibraryScreen(vault: vault, openRead: fr ? '$slug-fr' : slug),
+                  padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                  child: Wrap(
+                    spacing: WellnessSpace.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      const _Draft(),
+                      Text(
+                        context.t(WellnessKnowledge.draftNote),
+                        style: TextStyle(color: t.text2),
                       ),
-                    ),
-                    child: Text(context.t(WellnessKnowledge.relatedRead)),
+                    ],
                   ),
-              ],
-            ),
-            block(WellnessKnowledge.sureness, [
-              Text(fr ? x.surenessFr : x.surenessEn, style: TextStyle(color: t.text2, height: 1.6)),
-            ]),
-            if (differences case final d? when d.isNotEmpty)
-              block(WellnessKnowledge.differences, [
-                Text(d, style: TextStyle(color: t.text2, height: 1.6)),
+                ),
+              const SizedBox(height: WellnessSpace.sm),
+              Text(
+                title,
+                style: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
+              ),
+              const SizedBox(height: WellnessSpace.sm),
+              Text(fr ? x.summaryFr : x.summaryEn, style: TextStyle(color: t.text2, height: 1.6)),
+              for (final para in (fr ? x.bodyFr : x.bodyEn).split(RegExp(r'\n\s*\n')))
+                if (para.trim().isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.only(top: WellnessSpace.md),
+                    child: SelectableText(
+                      para.trim(),
+                      style: TextStyle(color: t.text, height: 1.75),
+                    ),
+                  ),
+              const SizedBox(height: WellnessSpace.md),
+              Wrap(
+                spacing: WellnessSpace.sm,
+                runSpacing: WellnessSpace.sm,
+                children: [
+                  if (!vault.preview)
+                    OutlinedButton(
+                      onPressed: () =>
+                          vault.mira.open(context.tf(WellnessLibrary.talkSeed, {'title': title})),
+                      child: Text(context.t(WellnessLibrary.talkMira)),
+                    ),
+                  if (x.readSlug case final slug?)
+                    OutlinedButton(
+                      key: const ValueKey('topic-read'),
+                      onPressed: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) =>
+                              LibraryScreen(vault: vault, openRead: fr ? '$slug-fr' : slug),
+                        ),
+                      ),
+                      child: Text(context.t(WellnessKnowledge.relatedRead)),
+                    ),
+                ],
+              ),
+              block(WellnessKnowledge.sureness, [
+                Text(
+                  fr ? x.surenessFr : x.surenessEn,
+                  style: TextStyle(color: t.text2, height: 1.6),
+                ),
               ]),
-            block(WellnessKnowledge.sources, [for (final s in x.sources) _SourceRow(source: s)]),
-            const _Footnote(),
-          ],
+              if (differences case final d? when d.isNotEmpty)
+                block(WellnessKnowledge.differences, [
+                  Text(d, style: TextStyle(color: t.text2, height: 1.6)),
+                ]),
+              block(WellnessKnowledge.sources, [for (final s in x.sources) _SourceRow(source: s)]),
+              const _Footnote(),
+            ],
+          ),
         ),
       ),
     );

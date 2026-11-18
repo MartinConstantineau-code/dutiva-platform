@@ -10,6 +10,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
@@ -25,6 +26,7 @@ import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
 import 'vault.dart';
+import 'web_core.dart';
 
 /// Wellness's own Supabase project, from the build, never from source:
 /// `flutter run --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…`.
@@ -91,6 +93,13 @@ Future<Vault> _boot() async {
     return vault;
   }
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
+  if (kIsWeb) {
+    // The browser keeps the vault and its key its own way (ADR-0008).
+    final core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
+    final vault = Vault(RustCore(core), connectivity: Connectivity().onConnectivityChanged);
+    await vault.load();
+    return vault;
+  }
   const storage = FlutterSecureStorage();
   var hex = await storage.read(key: _keyName);
   if (hex == null || hex.length != 64) {

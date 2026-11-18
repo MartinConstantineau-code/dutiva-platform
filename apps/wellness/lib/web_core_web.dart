@@ -1,0 +1,114 @@
+// The real core in the browser, its vault kept between visits (ADR-0008,
+// decision 5). The core runs the encrypted database in memory; the page's
+// `dutivaVault` (web/vault_store.js) keeps its bytes in the site's private
+// file system and its key wrapped by a non-extractable WebCrypto key.
+//
+// - Opening: the saved bytes go back to the core first, then the vault
+//   opens with the key, as a file does on a device.
+// - Keeping: whenever the core's change count moves (checked every
+//   second) and whenever the tab is hidden, the bytes are saved again.
+//   They are still encrypted; nothing here reads them.
+// - A saved vault the key doesn't open (the key was cleared on its own)
+//   is forgotten and the vault starts fresh, as a lost phone's key means
+//   a fresh sync: the server keeps what was synced.
+
+import 'dart:async';
+import 'dart:js_interop';
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:flutter/foundation.dart';
+
+/// The vault's name in the core's memory; one per product.
+const _dbPath = '/wellness.db';
+
+@JS('dutivaVault')
+external _Store _vault(String name);
+
+extension type _Store(JSObject _) implements JSObject {
+  external JSPromise<JSUint8Array> key();
+  external JSPromise<JSUint8Array?> load();
+  external JSPromise<JSAny?> save(JSUint8Array bytes);
+  external JSPromise<JSAny?> forget();
+  external JSPromise<JSAny?> persist();
+}
+
+@JS('document')
+external _Document get _document;
+
+extension type _Document(JSObject _) implements JSObject {
+  external String get visibilityState;
+  external void addEventListener(String type, JSFunction listener);
+}
+
+@JS('location')
+external _Location get _location;
+
+extension type _Location(JSObject _) implements JSObject {
+  external void reload();
+}
+
+/// Opens Wellness's core in the browser, with its vault as the member
+/// left it.
+Future<DutivaCore> openWebCore({required String supabaseUrl, required String anonKey}) async {
+  final store = _vault('wellness');
+  final key = (await store.key().toDart).toDart;
+  final saved = (await store.load().toDart)?.toDart;
+  if (saved != null && saved.isNotEmpty) {
+    await DutivaCore.restoreVaultSnapshot(dbPath: _dbPath, bytes: saved);
+  }
+  final DutivaCore core;
+  try {
+    core = await DutivaCore.openWellness(
+      dbPath: _dbPath,
+      key: key,
+      supabaseUrl: supabaseUrl,
+      anonKey: anonKey,
+    );
+  } on Failure catch (f) {
+    if (f.kind != FailureKind.storeLocked || saved == null) rethrow;
+    // The key no longer opens what was saved: start fresh.
+    await store.forget().toDart;
+    _location.reload();
+    rethrow;
+  }
+  unawaited(store.persist().toDart);
+  _Keeper(core, store).start();
+  return core;
+}
+
+/// Saves the vault's bytes whenever they change.
+class _Keeper {
+  _Keeper(this.core, this.store);
+  final DutivaCore core;
+  final _Store store;
+  BigInt? _saved;
+  bool _busy = false;
+
+  void start() {
+    Timer.periodic(const Duration(seconds: 1), (_) => keep());
+    _document.addEventListener(
+      'visibilitychange',
+      (() {
+        if (_document.visibilityState == 'hidden') keep();
+      }).toJS,
+    );
+    keep();
+  }
+
+  Future<void> keep() async {
+    if (_busy) return;
+    _busy = true;
+    try {
+      final changes = await core.vaultChanges();
+      if (changes == _saved) return;
+      final bytes = await core.vaultSnapshot();
+      await store.save(Uint8List.fromList(bytes).toJS).toDart;
+      _saved = changes;
+    } on Object catch (e) {
+      // Kept again on the next tick; the vault in memory is whole.
+      debugPrint('wellness: vault not kept yet: ${e.runtimeType}');
+    } finally {
+      _busy = false;
+    }
+  }
+}

@@ -13,6 +13,7 @@ table, not this page, when a version moves.
 | Flutter tests and analyze | Linux or Windows | Widget tests use the fake core, not the native library. |
 | Android and Googlebook OS builds | Windows or Linux | SQLCipher compiles from C with the NDK alone. |
 | Linux desktop build | WSL Ubuntu | Needs GTK and libsecret. |
+| The core for the web (`wasm32-unknown-unknown`) | WSL Ubuntu | The check runs on stable; SQLCipher compiles from C with the system clang (ADR-0008). |
 | Kotlin binding check | Any JDK machine | `:core-check` needs no Android SDK. |
 | Swift binding check | Linux or macOS | Swift 6.4.2 on Linux. |
 | iOS, watchOS, visionOS | macOS (a hosted runner) | Not set up yet. |
@@ -28,6 +29,20 @@ table, not this page, when a version moves.
   collection (`gnome-keyring-daemon --login`, as a desktop session
   provides); without one the app waits at "Waiting for this device's key
   store".
+- **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
+  The core's check (`cargo clippy -p dutiva-core --target
+  wasm32-unknown-unknown --features preview -- -D warnings`) needs
+  nothing else. The web build of the core, `tool/build_web_core.sh
+  <app> [--dev]`, also needs nightly with `rust-src` (`rustup toolchain
+  install nightly --component rust-src --target wasm32-unknown-unknown`)
+  and `wasm-bindgen-cli` at the version `Cargo.lock` pins (`cargo install
+  wasm-bindgen-cli --version <pinned> --locked`; the script checks). It
+  builds the bridge with shared memory for flutter_rust_bridge's worker
+  pool: `+atomics`, and the linker told outright (`--shared-memory`,
+  `--import-memory`, the thread-local exports), since current Rust no
+  longer turns shared memory on from `+atomics` alone. It writes
+  `apps/<app>/web/pkg/` (ignored by git), which `flutter build web`
+  copies.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is

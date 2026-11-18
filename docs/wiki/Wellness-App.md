@@ -13,7 +13,6 @@ makes Wellness one therapeutic social product, organized in four places
 [the four places spec](../specs/wellness-four-places.md). The four
 places are built. Still to come from the spec:
 - the "held" gesture, which waits on the server;
-- a second column for Talk on very wide windows;
 - the Add button on Story;
 - the stream's "New posts" line.
 
@@ -28,7 +27,7 @@ memories.
 |---|---|
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Home | Today, then people. The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", Mira's line, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order (see [Home's stream](#homes-stream)), and "You're caught up" with the pauses and a read. A failed sync shows as a chip. |
-| Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. |
+| Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
 | Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
 | Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
@@ -46,7 +45,7 @@ memories.
 | `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
-| `home_shell.dart` | The four places: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack. Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+4 switch places inside a focus scope that keeps them working. The ambient light sits behind all four. |
+| `home_shell.dart` | The four places: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+4 switch places inside a focus scope that keeps them working. The ambient light sits behind all four. |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
 | `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
@@ -65,7 +64,7 @@ memories.
 | `mira_figure.dart`, `video_call_screen.dart` | Her figure (`package:dutiva_mira`): `CallFigure` on the call strip and in the video call, `TabFigure` on Mira's tab; and `VideoCallScreen`, the video call. |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
-| `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
+| `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
 | `strings.dart` | The 46 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
@@ -448,6 +447,39 @@ cd apps/wellness && flutter build apk --release --target-platform android-arm64,
 The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
 `ca.dutiva.wellness/ca.dutiva.dutiva_wellness.MainActivity`.
+
+**On the web ([ADR-0008](../adr/0008-web-apps.md)):** `web/` holds the
+page, the manifest ("Dutiva Wellness", standalone, the theme's
+background in both themes) and the icons `tool/brand_icons.py` draws.
+The app builds for Wasm with the real core: `tool/build_web_core.sh`
+builds the core and bridge into `web/pkg/`, then Flutter builds the
+app. With `DUTIVA_PREVIEW=true` it opens the core's seeded preview vault
+in the browser (SQLCipher in memory, nothing sent). Seen in Chrome: the
+four places, Story's shelves from the core, and a Mira suggestion
+confirmed into What Mira remembers.
+
+```bash
+tool/build_web_core.sh wellness --dev     # in WSL
+cd apps/wellness && flutter build web --wasm --dart-define=DUTIVA_PREVIEW=true
+cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart   # over the tests' fake core
+```
+
+Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
+Outside the preview, the browser opens the real core with its vault
+kept between visits (`web_core_web.dart`, `web/vault_store.js`): the
+core's encrypted bytes in the site's private file system, saved when
+they change and when the tab is hidden, and its key wrapped by a
+non-extractable WebCrypto key in IndexedDB. Seen in Chrome: the vault
+saved encrypted (no SQLite header), the same vault reopened after a
+reload, and a sign-in request from a browser worker answered offline
+by an unreachable test address.
+
+Not built yet: signing in against the real project from the browser
+(not tried), the service worker's offline shell, and the browser's
+equivalents (a passkey lock, Web Push, Web Share). `mira-chat` already
+exposes its `x-mira-member-id` header to browsers on both of its
+streamed answers, so the core reads it in the browser as on a device.
 
 **Live sync is unverified:** the core's memory calls are written
 against the memory spec's `portal_memory_items` draft, which is not

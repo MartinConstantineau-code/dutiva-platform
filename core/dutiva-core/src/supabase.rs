@@ -13,6 +13,7 @@ use serde_json::{Value, json};
 use time::OffsetDateTime;
 
 use crate::error::{CoreError, Result};
+use crate::http::{Client, Method, Request};
 use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 use crate::remote::{Remote, Session};
 
@@ -28,10 +29,10 @@ const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 pub struct Supabase {
     base: String,
     anon_key: String,
-    agent: ureq::Agent,
+    agent: Client,
     /// For Mira's streamed replies: the server allows a turn 100 s.
     #[cfg(feature = "mira")]
-    stream_agent: ureq::Agent,
+    stream_agent: Client,
     domain: &'static str,
 }
 
@@ -51,55 +52,46 @@ impl Supabase {
     }
 
     fn for_domain(base_url: &str, anon_key: &str, domain: &'static str) -> Self {
-        let agent = ureq::Agent::config_builder()
-            .timeout_global(Some(Duration::from_secs(20)))
-            .http_status_as_error(false)
-            .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
-            .build()
-            .into();
+        let agent = Client::new(Duration::from_secs(20));
         Self {
             base: base_url.trim_end_matches('/').to_owned(),
             anon_key: anon_key.to_owned(),
             agent,
             #[cfg(feature = "mira")]
-            stream_agent: ureq::Agent::config_builder()
-                .timeout_global(Some(Duration::from_secs(130)))
-                .http_status_as_error(false)
-                .user_agent(concat!("dutiva-core/", env!("CARGO_PKG_VERSION")))
-                .build()
-                .into(),
+            stream_agent: Client::new(Duration::from_secs(130)),
             domain,
         }
     }
 
     fn post(&self, path: &str, token: Option<&str>, body: &Value) -> Result<(u16, Value)> {
         let bearer = format!("Bearer {}", token.unwrap_or(&self.anon_key));
-        let mut resp = self
+        let resp = self
             .agent
-            .post(format!("{}{path}", self.base))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &bearer)
-            .send_json(body)
-            .map_err(|_| CoreError::Offline)?;
-        let status = resp.status().as_u16();
-        let value = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
-        Ok((status, value))
+            .send(
+                Request::new(Method::Post, format!("{}{path}", self.base))
+                    .header("apikey", &self.anon_key)
+                    .header("Authorization", bearer)
+                    .json(body),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        Ok((status, resp.json_value()))
     }
 
     fn get<T: for<'de> Deserialize<'de>>(&self, path: &str, token: &str) -> Result<T> {
-        let mut resp = self
+        let resp = self
             .agent
-            .get(format!("{}{path}", self.base))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {token}"))
-            .header("Accept", "application/json")
-            .call()
-            .map_err(|_| CoreError::Offline)?;
-        match resp.status().as_u16() {
+            .send(
+                Request::new(Method::Get, format!("{}{path}", self.base))
+                    .header("apikey", &self.anon_key)
+                    .header("Authorization", format!("Bearer {token}"))
+                    .header("Accept", "application/json"),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        match resp.status {
             200..=299 => resp
-                .body_mut()
                 .read_json::<T>()
-                .map_err(|_| CoreError::Server("bad_response".into())),
+                .map_err(|()| CoreError::Server("bad_response".into())),
             401 | 403 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
@@ -123,38 +115,39 @@ impl Supabase {
         body: &Value,
         prefer: Option<&str>,
     ) -> Result<(u16, Value)> {
-        let url = format!("{}{path}", self.base);
-        let mut req = if is_patch {
-            self.agent.patch(&url)
+        let method = if is_patch {
+            Method::Patch
         } else {
-            self.agent.post(&url)
-        }
-        .header("apikey", &self.anon_key)
-        .header("Authorization", &format!("Bearer {token}"));
+            Method::Post
+        };
+        let mut req = Request::new(method, format!("{}{path}", self.base))
+            .header("apikey", &self.anon_key)
+            .header("Authorization", format!("Bearer {token}"));
         if let Some(p) = prefer {
             req = req.header("Prefer", p);
         }
-        let mut response = req.send_json(body).map_err(|_| CoreError::Offline)?;
-        let status = response.status().as_u16();
-        let value = response
-            .body_mut()
-            .read_json::<Value>()
-            .unwrap_or(Value::Null);
-        Ok((status, value))
+        let response = self
+            .agent
+            .send(req.json(body))
+            .map_err(|()| CoreError::Offline)?;
+        let status = response.status;
+        Ok((status, response.json_value()))
     }
 
     /// A member-authenticated DELETE.
     #[cfg(any(feature = "community", feature = "mira", feature = "habits"))]
     fn delete_where(&self, access_token: &str, path: &str) -> Result<()> {
-        let mut resp = self
+        let resp = self
             .agent
-            .delete(format!("{}{path}", self.base))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .call()
-            .map_err(|_| CoreError::Offline)?;
-        let _ = resp.body_mut().read_to_string();
-        match resp.status().as_u16() {
+            .send(
+                Request::new(Method::Delete, format!("{}{path}", self.base))
+                    .header("apikey", &self.anon_key)
+                    .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        resp.discard();
+        match status {
             200..=299 => Ok(()),
             401 | 403 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),
@@ -635,45 +628,49 @@ impl Remote for Supabase {
 
     #[cfg(feature = "voice")]
     fn transcribe(&self, access_token: &str, wav: &[u8], lang: &str) -> Result<String> {
-        let mut resp = self
+        let resp = self
             .agent
-            .post(format!(
-                "{}/functions/v1/portal-voice?action=transcribe&lang={lang}",
-                self.base
-            ))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .header("Content-Type", "audio/wav")
-            .send(wav)
-            .map_err(|_| CoreError::Offline)?;
-        let status = resp.status().as_u16();
-        let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!(
+                        "{}/functions/v1/portal-voice?action=transcribe&lang={lang}",
+                        self.base
+                    ),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .header("Content-Type", "audio/wav")
+                .bytes(wav),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        let body = resp.json_value();
         voice_status(status, &body)?;
         Ok(body["text"].as_str().unwrap_or_default().to_owned())
     }
 
     #[cfg(feature = "voice")]
     fn synthesize(&self, access_token: &str, text: &str, lang: &str) -> Result<Vec<u8>> {
-        let mut resp = self
+        let resp = self
             .agent
-            .post(format!(
-                "{}/functions/v1/portal-voice?action=speak",
-                self.base
-            ))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .send_json(json!({ "text": text, "lang": lang }))
-            .map_err(|_| CoreError::Offline)?;
-        let status = resp.status().as_u16();
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/functions/v1/portal-voice?action=speak", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .json(&json!({ "text": text, "lang": lang })),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
         if (200..=299).contains(&status) {
             return resp
-                .body_mut()
-                .with_config()
-                .limit(20 * 1024 * 1024)
-                .read_to_vec()
-                .map_err(|_| CoreError::Offline);
+                .bytes(20 * 1024 * 1024)
+                .map_err(|()| CoreError::Offline);
         }
-        let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+        let body = resp.json_value();
         voice_status(status, &body)?;
         Err(CoreError::Server("bad_response".into()))
     }
@@ -1110,19 +1107,22 @@ impl Remote for Supabase {
 
     #[cfg(feature = "photo")]
     fn upload_photo(&self, access_token: &str, path: &str, jpeg: &[u8]) -> Result<()> {
-        let mut resp = self
+        let resp = self
             .agent
-            .post(format!(
-                "{}/storage/v1/object/community-media/{path}",
-                self.base
-            ))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .header("Content-Type", "image/jpeg")
-            .send(jpeg)
-            .map_err(|_| CoreError::Offline)?;
-        let _ = resp.body_mut().read_to_string();
-        match resp.status().as_u16() {
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/storage/v1/object/community-media/{path}", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .header("Content-Type", "image/jpeg")
+                .bytes(jpeg),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        resp.discard();
+        match status {
             200..=299 => Ok(()),
             401 | 403 => Err(CoreError::SignedOut),
             413 => Err(CoreError::InvalidPhoto("size".into())),
@@ -1314,25 +1314,25 @@ impl Remote for Supabase {
         if !images.is_empty() {
             body["images"] = json!(images);
         }
-        let mut resp = self
+        let resp = self
             .stream_agent
-            .post(format!("{}/functions/v1/mira-chat", self.base))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .header("Accept", "text/event-stream")
-            .send_json(body)
-            .map_err(|_| CoreError::Offline)?;
-        let status = resp.status().as_u16();
-        if let Some(id) = resp
-            .headers()
-            .get("x-mira-member-id")
-            .and_then(|v| v.to_str().ok())
-            .filter(|v| !v.is_empty())
-        {
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/functions/v1/mira-chat", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .header("Accept", "text/event-stream")
+                .json(&body),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        if let Some(id) = resp.header("x-mira-member-id").filter(|v| !v.is_empty()) {
             report.member_id = Some(id.to_owned());
         }
         if !(200..=299).contains(&status) {
-            let body = resp.body_mut().read_json::<Value>().unwrap_or(Value::Null);
+            let body = resp.json_value();
             let code = body["error"].as_str().unwrap_or_default().to_owned();
             return Err(match status {
                 401 => CoreError::SignedOut,
@@ -1343,25 +1343,30 @@ impl Remote for Supabase {
                 s => CoreError::Server(format!("http_{s}")),
             });
         }
-        let mut read = resp.into_body().into_reader();
+        let mut read = resp.into_reader();
         crate::mira::run_stream(&mut read, report, on_event)
     }
 
     #[cfg(feature = "mira")]
     fn mira_delete_message(&self, access_token: &str, message_id: &str) -> Result<()> {
-        let mut resp = self
+        let resp = self
             .agent
-            .delete(format!(
-                "{}/rest/v1/portal_chat_messages?id=eq.{}",
-                self.base,
-                query_value(message_id)
-            ))
-            .header("apikey", &self.anon_key)
-            .header("Authorization", &format!("Bearer {access_token}"))
-            .call()
-            .map_err(|_| CoreError::Offline)?;
-        let _ = resp.body_mut().read_to_string();
-        match resp.status().as_u16() {
+            .send(
+                Request::new(
+                    Method::Delete,
+                    format!(
+                        "{}/rest/v1/portal_chat_messages?id=eq.{}",
+                        self.base,
+                        query_value(message_id)
+                    ),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        resp.discard();
+        match status {
             200..=299 => Ok(()),
             401 | 403 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),

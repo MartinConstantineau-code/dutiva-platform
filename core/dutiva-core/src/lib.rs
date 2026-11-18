@@ -40,6 +40,8 @@ pub mod store;
 pub mod api;
 #[cfg(feature = "community")]
 pub mod community;
+#[cfg(feature = "sync")]
+mod http;
 #[cfg(feature = "practice")]
 pub mod library;
 #[cfg(feature = "live")]
@@ -62,6 +64,8 @@ pub mod pronounce;
 pub mod remote;
 #[cfg(feature = "safety")]
 pub mod safety;
+#[cfg(feature = "sync")]
+pub mod snapshot;
 #[cfg(feature = "voice")]
 pub mod speech;
 #[cfg(feature = "sync")]

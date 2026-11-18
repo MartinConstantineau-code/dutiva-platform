@@ -26,6 +26,8 @@ class NotesScreen extends StatefulWidget {
     this.title,
     this.lead = const [],
     this.inbox = true,
+    this.onOpen,
+    this.selected,
   });
   final CorePort core;
   final VoidCallback onMira;
@@ -38,6 +40,13 @@ class NotesScreen extends StatefulWidget {
 
   /// False when the member has no community face yet: the lead only.
   final bool inbox;
+
+  /// Opens a conversation somewhere other than a page of its own (Talk's
+  /// second pane, side by side).
+  final Future<void> Function(String threadId)? onOpen;
+
+  /// The conversation open beside the inbox, shown as selected.
+  final String? selected;
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -80,7 +89,9 @@ class _NotesScreenState extends State<NotesScreen> {
     }
   }
 
-  Future<void> _open(String threadId) => Navigator.of(context).push(
+  Future<void> _open(String threadId) => widget.onOpen?.call(threadId) ?? _openPage(threadId);
+
+  Future<void> _openPage(String threadId) => Navigator.of(context).push(
     MaterialPageRoute<void>(
       builder: (_) =>
           NoteThreadScreen(core: widget.core, threadId: threadId, onMira: widget.onMira),
@@ -106,165 +117,169 @@ class _NotesScreenState extends State<NotesScreen> {
         backgroundColor: scaffold,
         title: Text(context.t(widget.title ?? WellnessCommunity.notesTitle)),
       ),
-      body: SafeArea(
-        child: !widget.inbox
-            ? only(const [])
-            : _failure != null
-            ? only([
-                Text(
-                  context.t(failureMessage(_failure!)),
-                  key: const ValueKey('notes-failure'),
-                  style: TextStyle(color: t.text2),
-                ),
-              ])
-            : inbox == null
-            ? only(const [
-                Padding(
-                  padding: EdgeInsets.all(WellnessSpace.xl),
-                  child: Center(child: CircularProgressIndicator.adaptive()),
-                ),
-              ])
-            : RefreshIndicator.adaptive(
-                onRefresh: _load,
-                child: ListView(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  children: [
-                    ...widget.lead,
-                    Text(
-                      context.t(WellnessCommunity.notesSubtitle),
-                      style: TextStyle(color: t.text2, height: 1.5),
-                    ),
-                    if (inbox.incoming.isNotEmpty) ...[
-                      heading(WellnessCommunity.noteRequests),
-                      for (final r in inbox.incoming)
-                        Card(
-                          key: ValueKey('request-${r.id}'),
-                          child: Padding(
-                            padding: const EdgeInsets.all(WellnessSpace.lg),
+      body: ReadingColumn(
+        SafeArea(
+          child: !widget.inbox
+              ? only(const [])
+              : _failure != null
+              ? only([
+                  Text(
+                    context.t(failureMessage(_failure!)),
+                    key: const ValueKey('notes-failure'),
+                    style: TextStyle(color: t.text2),
+                  ),
+                ])
+              : inbox == null
+              ? only(const [
+                  Padding(
+                    padding: EdgeInsets.all(WellnessSpace.xl),
+                    child: Center(child: CircularProgressIndicator.adaptive()),
+                  ),
+                ])
+              : RefreshIndicator.adaptive(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.all(WellnessSpace.lg),
+                    children: [
+                      ...widget.lead,
+                      Text(
+                        context.t(WellnessCommunity.notesSubtitle),
+                        style: TextStyle(color: t.text2, height: 1.5),
+                      ),
+                      if (inbox.incoming.isNotEmpty) ...[
+                        heading(WellnessCommunity.noteRequests),
+                        for (final r in inbox.incoming)
+                          Card(
+                            key: ValueKey('request-${r.id}'),
+                            child: Padding(
+                              padding: const EdgeInsets.all(WellnessSpace.lg),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    context.tf(WellnessCommunity.noteRequestLine, {
+                                      'handle': r.senderHandle,
+                                    }),
+                                    style: const TextStyle(fontWeight: FontWeight.w600),
+                                  ),
+                                  const SizedBox(height: WellnessSpace.xs),
+                                  Text(r.body),
+                                  if (r.mediaPath case final p?)
+                                    CommunityPhoto(core: widget.core, path: p),
+                                  Wrap(
+                                    spacing: WellnessSpace.sm,
+                                    children: [
+                                      FilledButton(
+                                        onPressed: () async {
+                                          Feel.commit();
+                                          final thread = await widget.core.respondNote(r.id, true);
+                                          await _load();
+                                          if (thread != null) await _open(thread);
+                                        },
+                                        child: Text(context.t(WellnessCommunity.noteAccept)),
+                                      ),
+                                      TextButton(
+                                        onPressed: () async {
+                                          await widget.core.respondNote(r.id, false);
+                                          await _load();
+                                        },
+                                        child: Text(context.t(WellnessCommunity.noteIgnore)),
+                                      ),
+                                    ],
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                      ],
+                      if (inbox.sent.isNotEmpty) ...[
+                        heading(WellnessCommunity.noteSentTitle),
+                        for (final r in inbox.sent)
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
+                                Text(context.t(WellnessCommunity.noteSentRow)),
                                 Text(
-                                  context.tf(WellnessCommunity.noteRequestLine, {
-                                    'handle': r.senderHandle,
-                                  }),
-                                  style: const TextStyle(fontWeight: FontWeight.w600),
+                                  context.t(
+                                    WellnessCommunity.status[r.status] ??
+                                        WellnessCommunity.status['rejected']!,
+                                  ),
+                                  style: TextStyle(color: t.text2),
                                 ),
-                                const SizedBox(height: WellnessSpace.xs),
-                                Text(r.body),
-                                if (r.mediaPath case final p?)
-                                  CommunityPhoto(core: widget.core, path: p),
-                                Wrap(
-                                  spacing: WellnessSpace.sm,
-                                  children: [
-                                    FilledButton(
-                                      onPressed: () async {
-                                        Feel.commit();
-                                        final thread = await widget.core.respondNote(r.id, true);
-                                        await _load();
-                                        if (thread != null) await _open(thread);
-                                      },
-                                      child: Text(context.t(WellnessCommunity.noteAccept)),
-                                    ),
-                                    TextButton(
-                                      onPressed: () async {
-                                        await widget.core.respondNote(r.id, false);
-                                        await _load();
-                                      },
-                                      child: Text(context.t(WellnessCommunity.noteIgnore)),
-                                    ),
-                                  ],
-                                ),
+                                if (WellnessCommunity.appealable.contains(r.status))
+                                  _appealed.contains(r.id)
+                                      ? Text(
+                                          context.t(WellnessCommunity.appealSent),
+                                          style: TextStyle(color: t.text3),
+                                        )
+                                      : Align(
+                                          alignment: AlignmentDirectional.centerStart,
+                                          child: TextButton(
+                                            key: ValueKey('appeal-request-${r.id}'),
+                                            style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                                            onPressed: () async {
+                                              try {
+                                                await widget.core.appeal('request', r.id);
+                                                Feel.commit();
+                                                setState(() => _appealed.add(r.id));
+                                              } on Failure catch (f) {
+                                                if (context.mounted) showFailure(context, f);
+                                              }
+                                            },
+                                            child: Text(context.t(WellnessCommunity.appealCta)),
+                                          ),
+                                        ),
                               ],
                             ),
                           ),
+                      ],
+                      heading(WellnessCommunity.noteThreads),
+                      if (inbox.threads.isEmpty)
+                        Text(
+                          context.t(WellnessCommunity.noteThreadsEmpty),
+                          style: TextStyle(color: t.text2, height: 1.5),
                         ),
-                    ],
-                    if (inbox.sent.isNotEmpty) ...[
-                      heading(WellnessCommunity.noteSentTitle),
-                      for (final r in inbox.sent)
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(context.t(WellnessCommunity.noteSentRow)),
-                              Text(
-                                context.t(
-                                  WellnessCommunity.status[r.status] ??
-                                      WellnessCommunity.status['rejected']!,
-                                ),
-                                style: TextStyle(color: t.text2),
-                              ),
-                              if (WellnessCommunity.appealable.contains(r.status))
-                                _appealed.contains(r.id)
-                                    ? Text(
-                                        context.t(WellnessCommunity.appealSent),
-                                        style: TextStyle(color: t.text3),
-                                      )
-                                    : Align(
-                                        alignment: AlignmentDirectional.centerStart,
-                                        child: TextButton(
-                                          key: ValueKey('appeal-request-${r.id}'),
-                                          style: TextButton.styleFrom(padding: EdgeInsets.zero),
-                                          onPressed: () async {
-                                            try {
-                                              await widget.core.appeal('request', r.id);
-                                              Feel.commit();
-                                              setState(() => _appealed.add(r.id));
-                                            } on Failure catch (f) {
-                                              if (context.mounted) showFailure(context, f);
-                                            }
-                                          },
-                                          child: Text(context.t(WellnessCommunity.appealCta)),
-                                        ),
-                                      ),
-                            ],
-                          ),
-                        ),
-                    ],
-                    heading(WellnessCommunity.noteThreads),
-                    if (inbox.threads.isEmpty)
-                      Text(
-                        context.t(WellnessCommunity.noteThreadsEmpty),
-                        style: TextStyle(color: t.text2, height: 1.5),
-                      ),
-                    for (final th in inbox.threads)
-                      Card(
-                        clipBehavior: Clip.antiAlias,
-                        child: ListTile(
-                          key: ValueKey('thread-${th.id}'),
-                          title: Text(th.otherHandle),
-                          trailing: th.lastFromThem
-                              ? Text(
-                                  context.t(WellnessCommunity.noteNew),
-                                  style: TextStyle(color: t.accentStrong),
-                                )
-                              : null,
-                          onTap: () async {
-                            await _open(th.id);
-                            await _load();
-                          },
-                        ),
-                      ),
-                    if (inbox.blocked.isNotEmpty) ...[
-                      heading(WellnessCommunity.noteBlockedTitle),
-                      for (final b in inbox.blocked)
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: Text(b.handle ?? context.t(WellnessCommunity.noteBlockedAnon)),
-                          trailing: TextButton(
-                            onPressed: () async {
-                              await widget.core.unblock(b.key);
+                      for (final th in inbox.threads)
+                        Card(
+                          clipBehavior: Clip.antiAlias,
+                          child: ListTile(
+                            key: ValueKey('thread-${th.id}'),
+                            selected: th.id == widget.selected,
+                            selectedTileColor: t.accentSoft,
+                            title: Text(th.otherHandle),
+                            trailing: th.lastFromThem
+                                ? Text(
+                                    context.t(WellnessCommunity.noteNew),
+                                    style: TextStyle(color: t.accentStrong),
+                                  )
+                                : null,
+                            onTap: () async {
+                              await _open(th.id);
                               await _load();
                             },
-                            child: Text(context.t(WellnessCommunity.noteUnblock)),
                           ),
                         ),
+                      if (inbox.blocked.isNotEmpty) ...[
+                        heading(WellnessCommunity.noteBlockedTitle),
+                        for (final b in inbox.blocked)
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: Text(b.handle ?? context.t(WellnessCommunity.noteBlockedAnon)),
+                            trailing: TextButton(
+                              onPressed: () async {
+                                await widget.core.unblock(b.key);
+                                await _load();
+                              },
+                              child: Text(context.t(WellnessCommunity.noteUnblock)),
+                            ),
+                          ),
+                      ],
                     ],
-                  ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -419,152 +434,154 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
             ),
         ],
       ),
-      body: SafeArea(
-        child: v == null
-            ? Center(
-                child: _problem == null
-                    ? const CircularProgressIndicator.adaptive()
-                    : Text(context.t(_problem!)),
-              )
-            : Column(
-                children: [
-                  Expanded(
-                    child: ListView(
-                      padding: const EdgeInsets.all(WellnessSpace.lg),
-                      children: [
-                        Text(
-                          context.t(WellnessCommunity.noteThreadNote),
-                          style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                        ),
-                        for (final m in v.messages)
-                          Align(
-                            alignment: m.mine
-                                ? AlignmentDirectional.centerEnd
-                                : AlignmentDirectional.centerStart,
-                            child: Container(
-                              key: ValueKey('note-${m.id}'),
-                              margin: const EdgeInsets.only(top: WellnessSpace.sm),
-                              padding: const EdgeInsets.all(WellnessSpace.md),
-                              decoration: BoxDecoration(
-                                color: m.mine ? t.accentSoft : t.surface,
-                                borderRadius: BorderRadius.circular(WellnessRadii.panel),
-                              ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    m.status == 'published'
-                                        ? m.body
-                                        : context.t(
-                                            m.mine
-                                                ? WellnessCommunity.noteHiddenOwn
-                                                : WellnessCommunity.noteHidden,
-                                          ),
-                                  ),
-                                  if (m.mediaPath case final p? when m.status == 'published')
-                                    CommunityPhoto(core: widget.core, path: p),
-                                  if (m.mine && WellnessCommunity.appealable.contains(m.status))
-                                    _appealed.contains(m.id)
-                                        ? Text(
-                                            context.t(WellnessCommunity.appealSent),
-                                            style: TextStyle(
-                                              color: t.text3,
-                                              fontSize: WellnessTypeScale.label,
-                                            ),
-                                          )
-                                        : TextButton(
-                                            key: ValueKey('appeal-note-${m.id}'),
-                                            onPressed: () => _appeal(m.id),
-                                            child: Text(context.t(WellnessCommunity.appealCta)),
-                                          ),
-                                  if (!m.mine && m.status == 'published')
-                                    _reported.contains(m.id)
-                                        ? Text(
-                                            context.t(WellnessCommunity.reportAlready),
-                                            style: TextStyle(
-                                              color: t.text3,
-                                              fontSize: WellnessTypeScale.label,
-                                            ),
-                                          )
-                                        : TextButton(
-                                            key: ValueKey('report-note-${m.id}'),
-                                            onPressed: () => _report(m.id),
-                                            child: Text(context.t(WellnessCommunity.report)),
-                                          ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        if (_support)
-                          Padding(
-                            padding: const EdgeInsets.only(top: WellnessSpace.md),
-                            child: SupportCard(
-                              onMira: widget.onMira,
-                              onDismiss: () => setState(() => _support = false),
-                            ),
-                          ),
-                      ],
-                    ),
-                  ),
-                  if (!v.blocked)
-                    Padding(
-                      padding: const EdgeInsets.all(WellnessSpace.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
+      body: ReadingColumn(
+        SafeArea(
+          child: v == null
+              ? Center(
+                  child: _problem == null
+                      ? const CircularProgressIndicator.adaptive()
+                      : Text(context.t(_problem!)),
+                )
+              : Column(
+                  children: [
+                    Expanded(
+                      child: ListView(
+                        padding: const EdgeInsets.all(WellnessSpace.lg),
                         children: [
-                          if (_problem case final p?)
-                            Text(context.t(p), style: TextStyle(color: t.clay)),
-                          if (_photo != null)
-                            Text(
-                              context.t(WellnessCommunity.photoReview),
-                              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                            ),
-                          Row(
-                            children: [
-                              IconButton(
-                                tooltip: context.t(
-                                  _photo == null
-                                      ? WellnessCommunity.photoAttach
-                                      : WellnessCommunity.photoRemove,
-                                ),
-                                icon: Icon(
-                                  _photo == null ? Icons.add_photo_alternate : Icons.close,
-                                ),
-                                onPressed: () async {
-                                  if (_photo != null) return setState(() => _photo = null);
-                                  final (path, problem) = await pickPhoto(widget.core);
-                                  setState(() {
-                                    _photo = path ?? _photo;
-                                    _problem = problem;
-                                  });
-                                },
-                              ),
-                              Expanded(
-                                child: TextField(
-                                  key: const ValueKey('note-composer'),
-                                  controller: _body,
-                                  minLines: 1,
-                                  maxLines: 5,
-                                  decoration: InputDecoration(
-                                    hintText: context.t(WellnessCommunity.noteMessage),
-                                  ),
-                                ),
-                              ),
-                              IconButton.filled(
-                                tooltip: context.t(WellnessCommunity.noteSend),
-                                onPressed:
-                                    !_busy && (_body.text.trim().isNotEmpty || _photo != null)
-                                    ? _send
-                                    : null,
-                                icon: const Icon(Icons.arrow_upward),
-                              ),
-                            ],
+                          Text(
+                            context.t(WellnessCommunity.noteThreadNote),
+                            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                           ),
+                          for (final m in v.messages)
+                            Align(
+                              alignment: m.mine
+                                  ? AlignmentDirectional.centerEnd
+                                  : AlignmentDirectional.centerStart,
+                              child: Container(
+                                key: ValueKey('note-${m.id}'),
+                                margin: const EdgeInsets.only(top: WellnessSpace.sm),
+                                padding: const EdgeInsets.all(WellnessSpace.md),
+                                decoration: BoxDecoration(
+                                  color: m.mine ? t.accentSoft : t.surface,
+                                  borderRadius: BorderRadius.circular(WellnessRadii.panel),
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      m.status == 'published'
+                                          ? m.body
+                                          : context.t(
+                                              m.mine
+                                                  ? WellnessCommunity.noteHiddenOwn
+                                                  : WellnessCommunity.noteHidden,
+                                            ),
+                                    ),
+                                    if (m.mediaPath case final p? when m.status == 'published')
+                                      CommunityPhoto(core: widget.core, path: p),
+                                    if (m.mine && WellnessCommunity.appealable.contains(m.status))
+                                      _appealed.contains(m.id)
+                                          ? Text(
+                                              context.t(WellnessCommunity.appealSent),
+                                              style: TextStyle(
+                                                color: t.text3,
+                                                fontSize: WellnessTypeScale.label,
+                                              ),
+                                            )
+                                          : TextButton(
+                                              key: ValueKey('appeal-note-${m.id}'),
+                                              onPressed: () => _appeal(m.id),
+                                              child: Text(context.t(WellnessCommunity.appealCta)),
+                                            ),
+                                    if (!m.mine && m.status == 'published')
+                                      _reported.contains(m.id)
+                                          ? Text(
+                                              context.t(WellnessCommunity.reportAlready),
+                                              style: TextStyle(
+                                                color: t.text3,
+                                                fontSize: WellnessTypeScale.label,
+                                              ),
+                                            )
+                                          : TextButton(
+                                              key: ValueKey('report-note-${m.id}'),
+                                              onPressed: () => _report(m.id),
+                                              child: Text(context.t(WellnessCommunity.report)),
+                                            ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          if (_support)
+                            Padding(
+                              padding: const EdgeInsets.only(top: WellnessSpace.md),
+                              child: SupportCard(
+                                onMira: widget.onMira,
+                                onDismiss: () => setState(() => _support = false),
+                              ),
+                            ),
                         ],
                       ),
                     ),
-                ],
-              ),
+                    if (!v.blocked)
+                      Padding(
+                        padding: const EdgeInsets.all(WellnessSpace.md),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            if (_problem case final p?)
+                              Text(context.t(p), style: TextStyle(color: t.clay)),
+                            if (_photo != null)
+                              Text(
+                                context.t(WellnessCommunity.photoReview),
+                                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                              ),
+                            Row(
+                              children: [
+                                IconButton(
+                                  tooltip: context.t(
+                                    _photo == null
+                                        ? WellnessCommunity.photoAttach
+                                        : WellnessCommunity.photoRemove,
+                                  ),
+                                  icon: Icon(
+                                    _photo == null ? Icons.add_photo_alternate : Icons.close,
+                                  ),
+                                  onPressed: () async {
+                                    if (_photo != null) return setState(() => _photo = null);
+                                    final (path, problem) = await pickPhoto(widget.core);
+                                    setState(() {
+                                      _photo = path ?? _photo;
+                                      _problem = problem;
+                                    });
+                                  },
+                                ),
+                                Expanded(
+                                  child: TextField(
+                                    key: const ValueKey('note-composer'),
+                                    controller: _body,
+                                    minLines: 1,
+                                    maxLines: 5,
+                                    decoration: InputDecoration(
+                                      hintText: context.t(WellnessCommunity.noteMessage),
+                                    ),
+                                  ),
+                                ),
+                                IconButton.filled(
+                                  tooltip: context.t(WellnessCommunity.noteSend),
+                                  onPressed:
+                                      !_busy && (_body.text.trim().isNotEmpty || _photo != null)
+                                      ? _send
+                                      : null,
+                                  icon: const Icon(Icons.arrow_upward),
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
+        ),
       ),
     );
   }

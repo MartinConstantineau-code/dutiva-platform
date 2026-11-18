@@ -1,7 +1,9 @@
 // Native behaviour on each platform (AGENTS.md rule 8), as in the Invest
 // app: dialogs, choices and haptics that look and feel like the device
 // they run on. iOS and macOS get Cupertino; everything else gets Material 3.
+// And the one reading column every page keeps on a wide window.
 
+import 'package:dutiva_design/wellness.dart';
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -45,6 +47,23 @@ Future<bool> confirm(
     ),
   );
   return ok == true;
+}
+
+/// A page's content in one reading column, centred: on a wide window,
+/// a laptop or a desktop browser the width goes to margins, never to
+/// longer lines (docs/specs/wellness-four-places.md, Wide windows).
+class ReadingColumn extends StatelessWidget {
+  const ReadingColumn(this.child, {super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Align(
+    alignment: Alignment.topCenter,
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+      child: child,
+    ),
+  );
 }
 
 /// One choice among a few: a segmented control, sliding on iOS.

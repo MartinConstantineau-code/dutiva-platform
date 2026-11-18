@@ -10,8 +10,9 @@ are for Android before 8.0 and for iOS, which takes no vectors for its icon.
     python tool/brand_icons.py wellness
     python tool/brand_icons.py invest
 
-Writes into the app's `android/app/src/main/res/mipmap-*` and
-`ios/Runner/Assets.xcassets/{AppIcon.appiconset,LaunchImage.imageset}`.
+Writes into the app's `android/app/src/main/res/mipmap-*`,
+`ios/Runner/Assets.xcassets/{AppIcon.appiconset,LaunchImage.imageset}` and,
+once the app has a web target, `web/favicon.png` and `web/icons/`.
 """
 
 import json
@@ -125,6 +126,17 @@ def main(name):
     launch = os.path.join(ios, 'LaunchImage.imageset')
     for suffix, scale in [('', 1), ('@2x', 2), ('@3x', 3)]:
         draw(name, 96 * scale, rounded=True).save(os.path.join(launch, f'LaunchImage{suffix}.png'))
+
+    # The web app (ADR-0008): the tab's favicon, the installed icon, and a
+    # maskable one (full bleed, the mark inside the 80% safe zone).
+    web = os.path.join(app, 'web')
+    if os.path.isdir(web):
+        draw(name, 32, rounded=True).save(os.path.join(web, 'favicon.png'))
+        for size in (192, 512):
+            draw(name, size, rounded=True).save(os.path.join(web, 'icons', f'Icon-{size}.png'))
+            draw(name, size, rounded=False, mark_scale=0.85).save(
+                os.path.join(web, 'icons', f'Icon-maskable-{size}.png')
+            )
     print('ok')
 
 

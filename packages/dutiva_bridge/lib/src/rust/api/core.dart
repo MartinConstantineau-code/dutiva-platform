@@ -503,6 +503,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Brings an earlier version back; the result is kept as a new one.
   Future<void> restoreGuideVersion({required String versionId});
 
+  /// Puts a vault's saved bytes back at `db_path` before it is opened
+  /// there (the browser, ADR-0008); never over a vault already there.
+  /// The bytes stay encrypted: only the key that wrote them opens them.
+  static Future<void> restoreVaultSnapshot({required String dbPath, required List<int> bytes}) =>
+      RustLib.instance.api.crateApiCoreDutivaCoreRestoreVaultSnapshot(dbPath: dbPath, bytes: bytes);
+
   /// Decides one item: approve, publish, send back (with a note), retire.
   Future<void> reviewKnowledgeItem({
     required String kind,
@@ -619,6 +625,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Uploads a photo the member picked (re-encoded, no metadata); its path.
   Future<String> uploadPhoto({required List<int> bytes});
+
+  /// How many changes the vault has taken since it opened; a new
+  /// snapshot is worth keeping when this moves.
+  Future<BigInt> vaultChanges();
+
+  /// The vault's bytes at rest, still encrypted, every change in them,
+  /// for the browser to keep between visits (ADR-0008).
+  Future<Uint8List> vaultSnapshot();
 
   Future<void> verifyCode({required String email, required String code});
 

@@ -1,0 +1,201 @@
+//! The vault as bytes, for a platform that keeps the database somewhere
+//! the core can't write to directly (ADR-0008). In the browser the core's
+//! database lives in memory (sqlite-wasm-rs's memory VFS, shared by every
+//! worker); the app saves these bytes in the site's own storage after a
+//! change, and gives them back before opening on the next visit.
+//!
+//! The bytes are the file as it lies at rest: `SQLCipher`'s encrypted
+//! pages, every commit included. Nothing here decrypts, and a snapshot
+//! opens only with the key that wrote it. On a device the same calls read
+//! and write the file on disk, which is what the tests check.
+
+use std::path::Path;
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::store::Store;
+
+impl Store {
+    /// The database file's bytes, still encrypted, with everything
+    /// committed in them (a write-ahead log is folded in first).
+    ///
+    /// # Errors
+    /// [`CoreError::Store`] for an in-memory database, which has no file,
+    /// or one that can't be read.
+    pub fn at_rest(&self) -> Result<Vec<u8>> {
+        let path = self
+            .conn
+            .path()
+            .filter(|p| !p.is_empty())
+            .ok_or_else(|| CoreError::Store("no_file".into()))?
+            .to_owned();
+        self.conn
+            .query_row("PRAGMA wal_checkpoint(TRUNCATE)", [], |_| Ok(()))?;
+        read_file(&path)
+    }
+}
+
+impl Core {
+    /// The vault's bytes at rest, for the app to keep (see the module).
+    ///
+    /// # Errors
+    /// As [`Store::at_rest`].
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>> {
+        self.db().at_rest()
+    }
+
+    /// How many changes the vault has taken since it opened: when this
+    /// moves, a new snapshot is worth keeping. Cheap; no export.
+    #[must_use]
+    pub fn vault_changes(&self) -> u64 {
+        self.db().conn.total_changes()
+    }
+
+    /// Puts a snapshot back at `db_path` before the vault is opened there.
+    /// Never over a vault already there: the one in place wins.
+    ///
+    /// # Errors
+    /// [`CoreError::Store`] when the bytes can't be written.
+    pub fn restore_vault_snapshot(db_path: &Path, bytes: &[u8]) -> Result<()> {
+        write_file_once(db_path, bytes)
+    }
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn read_file(path: &str) -> Result<Vec<u8>> {
+    std::fs::read(path).map_err(|e| CoreError::Store(e.kind().to_string()))
+}
+
+#[cfg(not(target_arch = "wasm32"))]
+fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
+    use std::io::Write;
+    let mut file = match std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(path)
+    {
+        Ok(f) => f,
+        Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => return Ok(()),
+        Err(e) => return Err(CoreError::Store(e.kind().to_string())),
+    };
+    file.write_all(bytes)
+        .and_then(|()| file.sync_all())
+        .map_err(|e| CoreError::Store(e.kind().to_string()))
+}
+
+/// The browser's database files live in the memory VFS, which every
+/// worker shares; the core's store lock keeps them from touching it at
+/// once.
+#[cfg(target_arch = "wasm32")]
+#[allow(unsafe_code)] // the one FFI lookup; see SAFETY
+fn memvfs() -> Result<sqlite_wasm_rs::vfs::memvfs::MemVfsUtil> {
+    // SAFETY: the memory VFS is installed by SQLite's own initialization;
+    // every use goes through the core's store lock or happens before the
+    // vault is open.
+    unsafe { sqlite_wasm_rs::vfs::memvfs::MemVfsUtil::get() }
+        .map_err(|e| CoreError::Store(e.to_string()))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn read_file(path: &str) -> Result<Vec<u8>> {
+    use sqlite_wasm_rs::vfs::transfer::DbTransfer;
+    memvfs()?
+        .export_db(path)
+        .map_err(|e| CoreError::Store(e.to_string()))
+}
+
+#[cfg(target_arch = "wasm32")]
+fn write_file_once(path: &Path, bytes: &[u8]) -> Result<()> {
+    use sqlite_wasm_rs::vfs::VfsFilesManager;
+    use sqlite_wasm_rs::vfs::transfer::DbTransfer;
+    let vfs = memvfs()?;
+    let name = path
+        .to_str()
+        .ok_or_else(|| CoreError::Store("path".into()))?;
+    if vfs.contains(name).unwrap_or(false) {
+        return Ok(());
+    }
+    // Encrypted pages: imported as they are, header unread.
+    vfs.import_db_unchecked(name, bytes)
+        .map_err(|e| CoreError::Store(e.to_string()))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const KEY: [u8; 32] = [7; 32];
+
+    fn temp(name: &str) -> std::path::PathBuf {
+        let dir =
+            std::env::temp_dir().join(format!("dutiva-snapshot-{name}-{}", uuid::Uuid::new_v4()));
+        std::fs::create_dir_all(&dir).unwrap();
+        dir.join("vault.db")
+    }
+
+    #[test]
+    fn a_snapshot_is_the_file_at_rest_and_opens_only_with_its_key() {
+        let path = temp("rest");
+        let store = Store::open(&path, &KEY).unwrap();
+        store
+            .conn
+            .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('kept');")
+            .unwrap();
+        let bytes = store.at_rest().unwrap();
+        drop(store);
+        // Encrypted: no SQLite header, and the words aren't in it.
+        assert!(!bytes.starts_with(b"SQLite format 3"));
+        assert!(!bytes.windows(4).any(|w| w == b"kept"));
+
+        let again = temp("again");
+        Core::restore_vault_snapshot(&again, &bytes).unwrap();
+        let back = Store::open(&again, &KEY).unwrap();
+        let v: String = back
+            .conn
+            .query_row("SELECT v FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, "kept");
+        assert!(matches!(
+            Store::open(&again, &[8; 32]),
+            Err(CoreError::StoreLocked)
+        ));
+    }
+
+    #[test]
+    fn a_restore_never_writes_over_a_vault_already_there() {
+        let path = temp("there");
+        let store = Store::open(&path, &KEY).unwrap();
+        store
+            .conn
+            .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('newer');")
+            .unwrap();
+        drop(store);
+        Core::restore_vault_snapshot(&path, b"older bytes").unwrap();
+        let back = Store::open(&path, &KEY).unwrap();
+        let v: String = back
+            .conn
+            .query_row("SELECT v FROM t", [], |r| r.get(0))
+            .unwrap();
+        assert_eq!(v, "newer");
+    }
+
+    #[test]
+    fn the_change_count_moves_with_each_write_and_never_on_a_read() {
+        let core = Core::open_wellness(&temp("changes"), &KEY, "https://x", "anon").unwrap();
+        let before = core.vault_changes();
+        core.db()
+            .conn
+            .execute_batch("CREATE TABLE t (v TEXT); INSERT INTO t VALUES ('a');")
+            .unwrap();
+        let after = core.vault_changes();
+        assert!(after > before);
+        let _ = core.vault_snapshot().unwrap();
+        assert_eq!(core.vault_changes(), after);
+    }
+
+    #[test]
+    fn an_in_memory_vault_has_no_snapshot() {
+        let store = Store::open_in_memory(&KEY).unwrap();
+        assert!(matches!(store.at_rest(), Err(CoreError::Store(_))));
+    }
+}
