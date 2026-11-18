@@ -20,6 +20,10 @@ extension type _Push(JSObject _) implements JSObject {
 class PushOffer {
   const PushOffer();
 
+  /// The build carries the product's push key (without one, reminders
+  /// aren't offered at all: the server has nothing to send with).
+  bool get configured => _vapid.isNotEmpty;
+
   /// This browser can receive reminders.
   bool get supported => _vapid.isNotEmpty && (_push?.supported() ?? false);
 

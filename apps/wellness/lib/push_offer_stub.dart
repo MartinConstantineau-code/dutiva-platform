@@ -4,6 +4,9 @@
 class PushOffer {
   const PushOffer();
 
+  /// The build carries the product's push key.
+  bool get configured => false;
+
   /// This browser can receive reminders.
   bool get supported => false;
 

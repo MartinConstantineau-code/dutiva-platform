@@ -543,8 +543,35 @@ saved encrypted (no SQLite header), the same vault reopened after a
 reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.
 
-Not built yet: signing in against the real project from the browser
-(not tried). `mira-chat` already
+**Live (2026-11-18):** `wellness.dutiva.ca/app` serves this app,
+replacing the old member app; the landing pages, the privacy policy and
+the staff console (`/community/review`) stay on the Wellness repo's
+site, and `/fr/app` and the member community pages redirect here. How:
+
+1. `tool/build_web_core.sh wellness` (WSL), then
+   `flutter build web --wasm --release --no-web-resources-cdn
+   --base-href /app/` with the live project's `SUPABASE_URL` and its
+   publishable key as `SUPABASE_ANON_KEY` (Git Bash needs
+   `MSYS_NO_PATHCONV=1` or it rewrites `/app/`), then `dart run
+   tool/web_shell.dart wellness`.
+2. Copy `build/web` without `*.symbols` and `*.d.ts` into the Wellness
+   repo's `public/app/` (about 47 MB: the fallback renderers and the
+   JavaScript build stay, for browsers without WebAssembly GC).
+3. In the Wellness repo: `npm run check`, commit, push, and `vercel
+   --prod --yes` (its GitLab push doesn't deploy on its own; see its
+   `docs/wiki/Deployment.md`). After a rollback, promote by hand
+   (`vercel promote <url>`).
+
+`/app` has its own headers there (the Wellness repo's `vercel.json`,
+guarded by its `scripts/securityHeaders.test.mjs`): cross-origin
+isolation, and a policy with scripts only from the site, never inline,
+Wasm compiled and eval allowed (flutter_rust_bridge's loader evaluates
+one line at start). The first deploy forbade eval and failed to open;
+it was rolled back within minutes. Seen live in Chrome: the app opens
+(first frame 608 ms, vault ready 946 ms, cold), and a code request for
+an uninvited address gets the server's invite-list answer. The live
+site sets no push key, so reminders aren't offered (as on the old app).
+Not tried live: signing in with an invited address. `mira-chat` already
 exposes its `x-mira-member-id` header to browsers on both of its
 streamed answers, so the core reads it in the browser as on a device.
 
