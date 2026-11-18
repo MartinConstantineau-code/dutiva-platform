@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -219,6 +219,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> deletePost({required String postId});
 
   Future<void> dismissRejected({required String opId});
+
+  /// Forgets a push endpoint on the server.
+  Future<void> dropPushEndpoint({required String endpoint});
 
   /// Changes a line's words and kind; new words re-affirm it.
   Future<void> editGuideLine({required String id, required String body, required String kind});
@@ -470,6 +473,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<String> remember({required NewMemory new_});
 
+  /// The member's reminder settings, or the web's defaults.
+  Future<ReminderPrefs> reminderPrefs();
+
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
 
@@ -524,6 +530,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Keeps a version of the guide as it is now.
   Future<void> saveGuideVersion();
+
+  /// Keeps where to reach this browser or device for reminders: its push
+  /// endpoint and keys.
+  Future<void> savePushEndpoint({
+    required String endpoint,
+    required String p256Dh,
+    required String auth,
+  });
+
+  /// Saves the member's reminder settings.
+  Future<void> saveReminderPrefs({required ReminderPrefs prefs});
 
   /// Published posts in a room containing the words (two characters or more).
   Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
@@ -3500,6 +3517,40 @@ class RecordLine {
           title == other.title &&
           occurredOn == other.occurredOn &&
           note == other.note;
+}
+
+/// The member's reminder settings (Wellness): one quiet daily push at
+/// `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
+/// day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
+class ReminderPrefs {
+  final bool checkin;
+  final bool habits;
+  final String timeLocal;
+  final int days;
+  final String? quietUntil;
+
+  const ReminderPrefs({
+    required this.checkin,
+    required this.habits,
+    required this.timeLocal,
+    required this.days,
+    this.quietUntil,
+  });
+
+  @override
+  int get hashCode =>
+      checkin.hashCode ^ habits.hashCode ^ timeLocal.hashCode ^ days.hashCode ^ quietUntil.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ReminderPrefs &&
+          runtimeType == other.runtimeType &&
+          checkin == other.checkin &&
+          habits == other.habits &&
+          timeLocal == other.timeLocal &&
+          days == other.days &&
+          quietUntil == other.quietUntil;
 }
 
 /// A source's appraisal on the review desk.

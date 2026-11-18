@@ -842,6 +842,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func dismissRejected(opId: String) throws 
     
     /**
+     * Forgets a push endpoint on the server.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func dropPushEndpoint(endpoint: String) throws 
+    
+    /**
      * Changes a line's words and kind; new words re-affirm it.
      *
      * # Errors
@@ -1311,6 +1319,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func remember(new: NewMemory) throws  -> String
     
     /**
+     * The member's reminder settings, or the web's defaults.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func reminderPrefs() throws  -> ReminderPrefs
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -1422,6 +1438,25 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func saveGuideVersion() throws 
+    
+    /**
+     * Keeps where to reach this browser or device for reminders: its push
+     * endpoint and keys.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an address or keys the browser
+     * didn't give; the online errors.
+     */
+    func savePushEndpoint(endpoint: String, p256dh: String, auth: String) throws 
+    
+    /**
+     * Saves the member's reminder settings.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for a malformed time, days or date;
+     * the online errors.
+     */
+    func saveReminderPrefs(prefs: ReminderPrefs) throws 
     
     /**
      * Published posts in a room containing the words (two characters or more).
@@ -2238,6 +2273,21 @@ open func dismissRejected(opId: String)throws   {try rustCallWithError(FfiConver
     uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets a push endpoint on the server.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func dropPushEndpoint(endpoint: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(endpoint),uniffiCallStatus
     )
 }
 }
@@ -3179,6 +3229,21 @@ open func remember(new: NewMemory)throws  -> String  {
 }
     
     /**
+     * The member's reminder settings, or the web's defaults.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func reminderPrefs()throws  -> ReminderPrefs  {
+    return try  FfiConverterTypeReminderPrefs_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_reminder_prefs(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -3400,6 +3465,41 @@ open func saveGuideVersion()throws   {try rustCallWithError(FfiConverterTypeDuti
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps where to reach this browser or device for reminders: its push
+     * endpoint and keys.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an address or keys the browser
+     * didn't give; the online errors.
+     */
+open func savePushEndpoint(endpoint: String, p256dh: String, auth: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(endpoint),
+        FfiConverterString.lower(p256dh),
+        FfiConverterString.lower(auth),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Saves the member's reminder settings.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for a malformed time, days or date;
+     * the online errors.
+     */
+open func saveReminderPrefs(prefs: ReminderPrefs)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_save_reminder_prefs(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeReminderPrefs_lower(prefs),uniffiCallStatus
     )
 }
 }
@@ -10852,6 +10952,77 @@ public func FfiConverterTypeRecordLine_lower(_ value: RecordLine) -> RustBuffer 
 
 
 /**
+ * The member's reminder settings (Wellness): one quiet daily push at
+ * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
+ * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
+ */
+public struct ReminderPrefs: Equatable, Hashable {
+    public var checkin: Bool
+    public var habits: Bool
+    public var timeLocal: String
+    public var days: UInt8
+    public var quietUntil: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(checkin: Bool, habits: Bool, timeLocal: String, days: UInt8, quietUntil: String?) {
+        self.checkin = checkin
+        self.habits = habits
+        self.timeLocal = timeLocal
+        self.days = days
+        self.quietUntil = quietUntil
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ReminderPrefs: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeReminderPrefs: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ReminderPrefs {
+        return
+            try ReminderPrefs(
+                checkin: FfiConverterBool.read(from: &buf), 
+                habits: FfiConverterBool.read(from: &buf), 
+                timeLocal: FfiConverterString.read(from: &buf), 
+                days: FfiConverterUInt8.read(from: &buf), 
+                quietUntil: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ReminderPrefs, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.checkin, into: &buf)
+        FfiConverterBool.write(value.habits, into: &buf)
+        FfiConverterString.write(value.timeLocal, into: &buf)
+        FfiConverterUInt8.write(value.days, into: &buf)
+        FfiConverterOptionString.write(value.quietUntil, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReminderPrefs_lift(_ buf: RustBuffer) throws -> ReminderPrefs {
+    return try FfiConverterTypeReminderPrefs.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeReminderPrefs_lower(_ value: ReminderPrefs) -> RustBuffer {
+    return FfiConverterTypeReminderPrefs.lower(value)
+}
+
+
+/**
  * A source's appraisal on the review desk.
  */
 public struct ReviewAppraisal: Equatable, Hashable {
@@ -14300,6 +14471,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() != 5338) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() != 17147) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14471,6 +14645,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() != 6151) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs() != 3691) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() != 64125) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14511,6 +14688,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() != 7577) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint() != 25035) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs() != 14043) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() != 35767) {

@@ -29,6 +29,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/practice.dart',
   'packages/dutiva_l10n/lib/src/wellness/community.dart',
   'packages/dutiva_l10n/lib/src/wellness/record.dart',
+  'packages/dutiva_l10n/lib/src/wellness/reminders.dart',
   'packages/dutiva_l10n/lib/src/wellness/voice.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',

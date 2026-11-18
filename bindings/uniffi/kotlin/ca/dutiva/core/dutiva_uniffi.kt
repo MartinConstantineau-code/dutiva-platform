@@ -809,6 +809,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_journal_entry(
@@ -923,6 +925,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remember(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit(
@@ -950,6 +954,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
     ): Int
@@ -1209,6 +1217,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_edit_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1323,6 +1333,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remember(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_reminder_prefs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1350,6 +1362,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(`ptr`: Long,`endpoint`: RustBuffer.ByValue,`p256dh`: RustBuffer.ByValue,`auth`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_reminder_prefs(`ptr`: Long,`prefs`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_search_room(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`query`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1835,6 +1851,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() and 0xFFFF) != 52252) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_drop_push_endpoint() and 0xFFFF) != 5338) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_edit_guide_line() and 0xFFFF) != 17147) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2006,6 +2025,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remember() and 0xFFFF) != 6151) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs() and 0xFFFF) != 3691) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() and 0xFFFF) != 64125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2046,6 +2068,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_push_endpoint() and 0xFFFF) != 25035) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_reminder_prefs() and 0xFFFF) != 14043) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room() and 0xFFFF) != 35767) {
@@ -3004,6 +3032,14 @@ public interface DutivaCoreInterface {
     fun `dismissRejected`(`opId`: kotlin.String)
     
     /**
+     * Forgets a push endpoint on the server.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `dropPushEndpoint`(`endpoint`: kotlin.String)
+    
+    /**
      * Changes a line's words and kind; new words re-affirm it.
      *
      * # Errors
@@ -3473,6 +3509,14 @@ public interface DutivaCoreInterface {
     fun `remember`(`new`: NewMemory): kotlin.String
     
     /**
+     * The member's reminder settings, or the web's defaults.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `reminderPrefs`(): ReminderPrefs
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -3584,6 +3628,25 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `saveGuideVersion`()
+    
+    /**
+     * Keeps where to reach this browser or device for reminders: its push
+     * endpoint and keys.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an address or keys the browser
+     * didn't give; the online errors.
+     */
+    fun `savePushEndpoint`(`endpoint`: kotlin.String, `p256dh`: kotlin.String, `auth`: kotlin.String)
+    
+    /**
+     * Saves the member's reminder settings.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for a malformed time, days or date;
+     * the online errors.
+     */
+    fun `saveReminderPrefs`(`prefs`: ReminderPrefs)
     
     /**
      * Published posts in a room containing the words (two characters or more).
@@ -4511,6 +4574,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`opId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets a push endpoint on the server.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `dropPushEndpoint`(`endpoint`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_drop_push_endpoint(
+        it,
+        
+        FfiConverterString.lower(`endpoint`),_status)
 }
     }
     
@@ -5739,6 +5822,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The member's reminder settings, or the web's defaults.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `reminderPrefs`(): ReminderPrefs {
+            return FfiConverterTypeReminderPrefs.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_reminder_prefs(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -6028,6 +6131,51 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps where to reach this browser or device for reminders: its push
+     * endpoint and keys.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for an address or keys the browser
+     * didn't give; the online errors.
+     */
+    @Throws(DutivaException::class)override fun `savePushEndpoint`(`endpoint`: kotlin.String, `p256dh`: kotlin.String, `auth`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_push_endpoint(
+        it,
+        
+        FfiConverterString.lower(`endpoint`),
+        FfiConverterString.lower(`p256dh`),
+        FfiConverterString.lower(`auth`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Saves the member's reminder settings.
+     *
+     * # Errors
+     * `Rejected` (`invalid_reminder`) for a malformed time, days or date;
+     * the online errors.
+     */
+    @Throws(DutivaException::class)override fun `saveReminderPrefs`(`prefs`: ReminderPrefs)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_save_reminder_prefs(
+        it,
+        
+        FfiConverterTypeReminderPrefs.lower(`prefs`),_status)
 }
     }
     
@@ -13620,6 +13768,64 @@ public object FfiConverterTypeRecordLine: FfiConverterRustBuffer<RecordLine> {
             FfiConverterString.write(value.`title`, buf)
             FfiConverterOptionalString.write(value.`occurredOn`, buf)
             FfiConverterOptionalString.write(value.`note`, buf)
+    }
+}
+
+
+
+/**
+ * The member's reminder settings (Wellness): one quiet daily push at
+ * `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
+ * day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
+ */
+data class ReminderPrefs (
+    var `checkin`: kotlin.Boolean
+    , 
+    var `habits`: kotlin.Boolean
+    , 
+    var `timeLocal`: kotlin.String
+    , 
+    var `days`: kotlin.UByte
+    , 
+    var `quietUntil`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeReminderPrefs: FfiConverterRustBuffer<ReminderPrefs> {
+    override fun read(buf: ByteBuffer): ReminderPrefs {
+        return ReminderPrefs(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUByte.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ReminderPrefs) = (
+            FfiConverterBoolean.allocationSize(value.`checkin`) +
+            FfiConverterBoolean.allocationSize(value.`habits`) +
+            FfiConverterString.allocationSize(value.`timeLocal`) +
+            FfiConverterUByte.allocationSize(value.`days`) +
+            FfiConverterOptionalString.allocationSize(value.`quietUntil`)
+    )
+
+    override fun write(value: ReminderPrefs, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`checkin`, buf)
+            FfiConverterBoolean.write(value.`habits`, buf)
+            FfiConverterString.write(value.`timeLocal`, buf)
+            FfiConverterUByte.write(value.`days`, buf)
+            FfiConverterOptionalString.write(value.`quietUntil`, buf)
     }
 }
 

@@ -136,6 +136,7 @@ void checkParity() {
     ...coreMethods(read('core/dutiva-core/src/days.rs')),
     ...coreMethods(read('core/dutiva-core/src/journal.rs')),
     ...coreMethods(read('core/dutiva-core/src/record.rs')),
+    ...coreMethods(read('core/dutiva-core/src/reminders.rs')),
     ...coreMethods(read('core/dutiva-core/src/account.rs')),
     ...coreMethods(read('core/dutiva-core/src/voice.rs')),
   ];
