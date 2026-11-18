@@ -449,6 +449,23 @@ The Supabase settings are Wellness's own project, never Invest's or
 Dutiva Web's. The launch activity is
 `ca.dutiva.wellness/ca.dutiva.dutiva_wellness.MainActivity`.
 
+**On the web ([ADR-0008](../adr/0008-web-apps.md)):** `web/` holds the
+page, the manifest ("Dutiva Wellness", standalone, the theme's
+background in both themes) and the icons `tool/brand_icons.py` draws.
+The Flutter side builds for Wasm. So far it runs over the tests' fake
+core (`integration_test/four_places_preview.dart`, no server): the four
+places, the rail and the bar, as on a device.
+
+```bash
+cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart
+```
+
+Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
+Not built yet: the real core in the browser (the bridge's web build),
+the service worker's offline shell, and the browser's equivalents (a
+passkey lock, Web Push, Web Share).
+
 **Live sync is unverified:** the core's memory calls are written
 against the memory spec's `portal_memory_items` draft, which is not
 applied to the Wellness project yet ([Roadmap](Roadmap.md)). The
