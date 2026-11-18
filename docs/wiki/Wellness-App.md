@@ -477,9 +477,9 @@ by an unreachable test address.
 
 Not built yet: signing in against the real project from the browser
 (not tried), the service worker's offline shell, and the browser's
-equivalents (a passkey lock, Web Push, Web Share). `mira-chat` doesn't
-expose its `x-mira-member-id` header to browsers yet (the Wellness
-repo's CORS headers).
+equivalents (a passkey lock, Web Push, Web Share). `mira-chat` already
+exposes its `x-mira-member-id` header to browsers on both of its
+streamed answers, so the core reads it in the browser as on a device.
 
 **Live sync is unverified:** the core's memory calls are written
 against the memory spec's `portal_memory_items` draft, which is not
