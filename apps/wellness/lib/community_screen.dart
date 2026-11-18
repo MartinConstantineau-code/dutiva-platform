@@ -149,7 +149,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(backgroundColor: Colors.transparent, title: Text(context.t(S.streamRooms))),
-      body: SafeArea(top: false, child: body),
+      body: ReadingColumn(SafeArea(top: false, child: body)),
     );
   }
 }
@@ -462,125 +462,131 @@ class _RoomScreenState extends State<RoomScreen> {
     final threads = _threads;
     return Scaffold(
       appBar: AppBar(title: Text(_name(context, s))),
-      body: SafeArea(
-        child: threads == null
-            ? const Center(child: CircularProgressIndicator.adaptive())
-            : RefreshIndicator.adaptive(
-                onRefresh: _load,
-                child: ListView(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  children: [
-                    if (_desc(context, s) case final d?) Text(d, style: TextStyle(color: t.text2)),
-                    if (_prompt(context, s) case final p?)
-                      Card(
-                        child: Padding(
-                          padding: const EdgeInsets.all(WellnessSpace.lg),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                context.t(WellnessCommunity.promptLabel),
-                                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                              ),
-                              Text(p, style: Theme.of(context).textTheme.titleMedium),
-                            ],
+      body: ReadingColumn(
+        SafeArea(
+          child: threads == null
+              ? const Center(child: CircularProgressIndicator.adaptive())
+              : RefreshIndicator.adaptive(
+                  onRefresh: _load,
+                  child: ListView(
+                    padding: const EdgeInsets.all(WellnessSpace.lg),
+                    children: [
+                      if (_desc(context, s) case final d?)
+                        Text(d, style: TextStyle(color: t.text2)),
+                      if (_prompt(context, s) case final p?)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(WellnessSpace.lg),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  context.t(WellnessCommunity.promptLabel),
+                                  style: TextStyle(
+                                    color: t.text3,
+                                    fontSize: WellnessTypeScale.label,
+                                  ),
+                                ),
+                                Text(p, style: Theme.of(context).textTheme.titleMedium),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    const SizedBox(height: WellnessSpace.md),
-                    Composer(
-                      core: widget.core,
-                      me: widget.me,
-                      spaceId: s.id,
-                      placeholder: _prompt(context, s) == null
-                          ? WellnessCommunity.composerThread
-                          : WellnessCommunity.composerSpace,
-                      onPosted: _load,
-                      onMira: widget.onMira,
-                    ),
-                    if (threads.length >= 8 || _search.text.isNotEmpty) ...[
                       const SizedBox(height: WellnessSpace.md),
-                      TextField(
-                        key: const ValueKey('room-search'),
-                        controller: _search,
-                        decoration: InputDecoration(
-                          hintText: context.t(WellnessCommunity.search),
-                          prefixIcon: const Icon(LucideIcons.search, size: 18),
-                          suffixIcon: _search.text.isEmpty
-                              ? null
-                              : IconButton(
-                                  tooltip: context.t(WellnessCommunity.clearSearch),
-                                  icon: const Icon(LucideIcons.x, size: 18),
-                                  onPressed: _search.clear,
-                                ),
-                        ),
+                      Composer(
+                        core: widget.core,
+                        me: widget.me,
+                        spaceId: s.id,
+                        placeholder: _prompt(context, s) == null
+                            ? WellnessCommunity.composerThread
+                            : WellnessCommunity.composerSpace,
+                        onPosted: _load,
+                        onMira: widget.onMira,
                       ),
-                      if (_found case final found?) ...[
-                        if (found.isEmpty)
-                          Padding(
-                            padding: const EdgeInsets.only(top: WellnessSpace.sm),
-                            child: Text(
-                              context.t(WellnessCommunity.searchNone),
-                              style: TextStyle(color: t.text2),
-                            ),
+                      if (threads.length >= 8 || _search.text.isNotEmpty) ...[
+                        const SizedBox(height: WellnessSpace.md),
+                        TextField(
+                          key: const ValueKey('room-search'),
+                          controller: _search,
+                          decoration: InputDecoration(
+                            hintText: context.t(WellnessCommunity.search),
+                            prefixIcon: const Icon(LucideIcons.search, size: 18),
+                            suffixIcon: _search.text.isEmpty
+                                ? null
+                                : IconButton(
+                                    tooltip: context.t(WellnessCommunity.clearSearch),
+                                    icon: const Icon(LucideIcons.x, size: 18),
+                                    onPressed: _search.clear,
+                                  ),
                           ),
-                        for (final f in found)
-                          ListTile(
-                            key: ValueKey('found-${f.id}'),
-                            contentPadding: EdgeInsets.zero,
-                            title: Text(f.body, maxLines: 2, overflow: TextOverflow.ellipsis),
-                            subtitle: Text(
-                              f.parentId == null
-                                  ? f.handleText
-                                  : '${f.handleText} · ${context.t(WellnessCommunity.searchReply)}',
+                        ),
+                        if (_found case final found?) ...[
+                          if (found.isEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: WellnessSpace.sm),
+                              child: Text(
+                                context.t(WellnessCommunity.searchNone),
+                                style: TextStyle(color: t.text2),
+                              ),
                             ),
-                            onTap: () => Navigator.of(context).push(
-                              MaterialPageRoute<void>(
-                                builder: (_) => ThreadScreen(
-                                  core: widget.core,
-                                  postId: f.parentId ?? f.id,
-                                  roomName: _name(context, s),
-                                  me: widget.me,
-                                  onMira: widget.onMira,
+                          for (final f in found)
+                            ListTile(
+                              key: ValueKey('found-${f.id}'),
+                              contentPadding: EdgeInsets.zero,
+                              title: Text(f.body, maxLines: 2, overflow: TextOverflow.ellipsis),
+                              subtitle: Text(
+                                f.parentId == null
+                                    ? f.handleText
+                                    : '${f.handleText} · ${context.t(WellnessCommunity.searchReply)}',
+                              ),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => ThreadScreen(
+                                    core: widget.core,
+                                    postId: f.parentId ?? f.id,
+                                    roomName: _name(context, s),
+                                    me: widget.me,
+                                    onMira: widget.onMira,
+                                  ),
                                 ),
                               ),
                             ),
-                          ),
+                        ],
                       ],
-                    ],
-                    const SizedBox(height: WellnessSpace.md),
-                    if (threads.isEmpty)
-                      Text(
-                        context.t(WellnessCommunity.roomEmpty),
-                        style: TextStyle(color: t.text2),
-                      ),
-                    for (final p in threads)
-                      PostCard(
-                        core: widget.core,
-                        post: p,
-                        me: widget.me,
-                        onMira: widget.onMira,
-                        onOpen: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) => ThreadScreen(
-                              core: widget.core,
-                              postId: p.id,
-                              roomName: _name(context, s),
-                              me: widget.me,
-                              onMira: widget.onMira,
+                      const SizedBox(height: WellnessSpace.md),
+                      if (threads.isEmpty)
+                        Text(
+                          context.t(WellnessCommunity.roomEmpty),
+                          style: TextStyle(color: t.text2),
+                        ),
+                      for (final p in threads)
+                        PostCard(
+                          core: widget.core,
+                          post: p,
+                          me: widget.me,
+                          onMira: widget.onMira,
+                          onOpen: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => ThreadScreen(
+                                core: widget.core,
+                                postId: p.id,
+                                roomName: _name(context, s),
+                                me: widget.me,
+                                onMira: widget.onMira,
+                              ),
                             ),
                           ),
+                          onChange: _load,
                         ),
-                        onChange: _load,
-                      ),
-                    if (_hasOlder)
-                      TextButton(
-                        onPressed: _older,
-                        child: Text(context.t(WellnessCommunity.older)),
-                      ),
-                  ],
+                      if (_hasOlder)
+                        TextButton(
+                          onPressed: _older,
+                          child: Text(context.t(WellnessCommunity.older)),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
+        ),
       ),
     );
   }
@@ -629,48 +635,50 @@ class _ThreadScreenState extends State<ThreadScreen> {
     final th = _thread;
     return Scaffold(
       appBar: AppBar(title: Text(widget.roomName)),
-      body: SafeArea(
-        child: th == null
-            ? const Center(child: CircularProgressIndicator.adaptive())
-            : ListView(
-                padding: const EdgeInsets.all(WellnessSpace.lg),
-                children: [
-                  PostCard(
-                    core: widget.core,
-                    post: th.first,
-                    me: widget.me,
-                    onMira: widget.onMira,
-                    onChange: _load,
-                  ),
-                  const SizedBox(height: WellnessSpace.sm),
-                  if (th.replies.isEmpty)
-                    Text(
-                      context.t(WellnessCommunity.threadEmptyInvite),
-                      style: TextStyle(color: t.text2),
+      body: ReadingColumn(
+        SafeArea(
+          child: th == null
+              ? const Center(child: CircularProgressIndicator.adaptive())
+              : ListView(
+                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  children: [
+                    PostCard(
+                      core: widget.core,
+                      post: th.first,
+                      me: widget.me,
+                      onMira: widget.onMira,
+                      onChange: _load,
                     ),
-                  for (final r in th.replies)
-                    Padding(
-                      padding: const EdgeInsetsDirectional.only(start: WellnessSpace.xl),
-                      child: PostCard(
-                        core: widget.core,
-                        post: r,
-                        me: widget.me,
-                        onMira: widget.onMira,
-                        onChange: _load,
+                    const SizedBox(height: WellnessSpace.sm),
+                    if (th.replies.isEmpty)
+                      Text(
+                        context.t(WellnessCommunity.threadEmptyInvite),
+                        style: TextStyle(color: t.text2),
                       ),
+                    for (final r in th.replies)
+                      Padding(
+                        padding: const EdgeInsetsDirectional.only(start: WellnessSpace.xl),
+                        child: PostCard(
+                          core: widget.core,
+                          post: r,
+                          me: widget.me,
+                          onMira: widget.onMira,
+                          onChange: _load,
+                        ),
+                      ),
+                    const SizedBox(height: WellnessSpace.md),
+                    Composer(
+                      core: widget.core,
+                      me: widget.me,
+                      spaceId: th.first.spaceId,
+                      parentId: th.first.id,
+                      placeholder: WellnessCommunity.composerReply,
+                      onPosted: _load,
+                      onMira: widget.onMira,
                     ),
-                  const SizedBox(height: WellnessSpace.md),
-                  Composer(
-                    core: widget.core,
-                    me: widget.me,
-                    spaceId: th.first.spaceId,
-                    parentId: th.first.id,
-                    placeholder: WellnessCommunity.composerReply,
-                    onPosted: _load,
-                    onMira: widget.onMira,
-                  ),
-                ],
-              ),
+                  ],
+                ),
+        ),
       ),
     );
   }

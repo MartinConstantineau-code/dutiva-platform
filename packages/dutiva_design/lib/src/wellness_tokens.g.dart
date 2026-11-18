@@ -151,3 +151,6 @@ const wellnessMinTarget = 44.0;
 
 /// The one reading column: the widest a page of prose grows.
 const wellnessReadingColumn = 720.0;
+
+/// Width at which a list and what it opens sit side by side (a desktop window).
+const wellnessTwoPanes = 1200.0;

@@ -2031,6 +2031,88 @@ void main() {
       expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
     });
 
+    const desktop = Size(1600, 1000);
+    FakeCore withThread() => FakeCore()
+      ..me = const CommunityMe(
+        handle: 'quiet river',
+        handleStatus: 'active',
+        tier: 'established',
+        suspended: false,
+        joined: [],
+      )
+      ..inbox = NotesInbox(
+        incoming: const [],
+        sent: const [],
+        threads: const [NoteThread(id: 't1', otherHandle: 'sam', lastFromThem: true)],
+        blocked: const [],
+      )
+      ..noteLog.add(
+        const NoteMessage(
+          id: 'n0',
+          handleText: 'sam',
+          body: 'Thinking of you today.',
+          status: 'published',
+          mine: false,
+          createdAt: '2026-11-10T09:00:00Z',
+        ),
+      );
+
+    testWidgets('on a desktop window, Talk is the inbox beside the open conversation', (
+      tester,
+    ) async {
+      final (vault, _) = await pumpApp(tester, core: withThread(), size: desktop);
+      await goTo(tester, S.placeTalk);
+      expect(find.byKey(const ValueKey('talk-two-panes')), findsOneWidget);
+      // Mira is open beside the inbox until another conversation is.
+      expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Thinking of you today.'), findsOneWidget);
+      // The thread opened in the pane, not as a page over the inbox.
+      expect(find.byKey(const ValueKey('talk-mira')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-composer')), findsNothing);
+      // Mira asked for from anywhere comes back to the pane.
+      await goTo(tester, S.placeHome);
+      vault.mira.open();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
+      expect(find.text('Thinking of you today.'), findsNothing);
+      expect(find.byKey(const ValueKey('thread-t1')), findsOneWidget);
+    });
+
+    testWidgets('below a desktop width, Talk stays one column and a thread is a page', (
+      tester,
+    ) async {
+      await pumpApp(tester, core: withThread(), size: const Size(1000, 800));
+      await goTo(tester, S.placeTalk);
+      expect(find.byKey(const ValueKey('talk-two-panes')), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('thread-t1')));
+      await tester.pumpAndSettle();
+      expect(find.text('Thinking of you today.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('talk-mira')), findsNothing);
+    });
+
+    testWidgets('on a big screen, a page keeps one reading column', (tester) async {
+      await pumpApp(tester, size: const Size(2400, 1300));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
+      await tester.pumpAndSettle();
+      final page = tester.getSize(find.byType(ListView).last);
+      expect(page.width, lessThanOrEqualTo(wellnessReadingColumn));
+    });
+
+    testWidgets('every place holds its column on a 2560 desktop', (tester) async {
+      await pumpApp(tester, core: withThread(), size: const Size(2560, 1440));
+      for (final place in [S.placeHome, S.placeTalk, S.placeStory, WellnessCommon.you]) {
+        await goTo(tester, place);
+        expect(tester.takeException(), isNull);
+      }
+      // Story's shelves sit three across inside the column.
+      await goTo(tester, S.placeStory);
+      final shelf = tester.getSize(find.byKey(const ValueKey('shelf-memories')));
+      expect(shelf.width * 3, lessThanOrEqualTo(wellnessReadingColumn));
+    });
+
     testWidgets('Ctrl+1 to Ctrl+4 switch places on a keyboard', (tester) async {
       await pumpApp(tester, size: laptop);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);

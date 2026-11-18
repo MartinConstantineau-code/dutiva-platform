@@ -187,6 +187,10 @@ String num2(num n) => n is int || n == n.roundToDouble() ? '${n.toInt()}.0' : '$
   ),
   'target' => ('minTarget', 'Smallest touch target on narrative surfaces.'),
   'readingColumn' => ('readingColumn', 'The one reading column: the widest a page of prose grows.'),
+  'twoPanes' => (
+    'twoPanes',
+    'Width at which a list and what it opens sit side by side (a desktop window).',
+  ),
   _ => (key, 'Layout: $key (logical pixels).'),
 };
 

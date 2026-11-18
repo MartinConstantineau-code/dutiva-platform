@@ -75,10 +75,11 @@
     "xxl": 32
   },
   "layout": {
-    "$comment": "Two-pane from 840, 44 touch targets, and the web's one reading column for every member surface (--col: 720px).",
+    "$comment": "The rail from 840, 44 touch targets, the web's one reading column for every member surface (--col: 720px), and Talk's inbox beside its conversation from 1200 (the four places spec, Wide windows).",
     "wide": 840,
     "target": 44,
-    "readingColumn": 720
+    "readingColumn": 720,
+    "twoPanes": 1200
   },
   "motion": {
     "$comment": "Fast for small state changes; settle is how content arrives (the web's .settle, 0.5 s). Reduced motion collapses both.",

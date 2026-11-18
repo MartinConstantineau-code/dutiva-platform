@@ -3,7 +3,7 @@
 // on every surface. A bottom bar on phones (the Cupertino tab bar on iOS),
 // a rail on wide windows, labels always shown and no badges. Each place
 // keeps its own stack, so back pops within the place first; Mira opens in
-// Talk's. Switching places fades over the fast motion token (instant with
+// Talk's, or in Talk's second pane on a desktop-wide window. Switching places fades over the fast motion token (instant with
 // reduced motion); Ctrl+1 to Ctrl+4 switch on a keyboard. The ambient light
 // sits behind all four.
 
@@ -61,6 +61,9 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   static const _talk = 1;
   static const _miraRoute = 'mira';
 
+  /// The conversation open in Talk's second pane (null: Mira).
+  final _talkPane = TalkPane(null);
+
   @override
   void initState() {
     super.initState();
@@ -76,6 +79,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     CarryInbox.instance.removeListener(_carried);
     _fade.dispose();
     _keys.dispose();
+    _talkPane.dispose();
     super.dispose();
   }
 
@@ -93,10 +97,18 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     );
   }
 
-  /// Mira, from anywhere: Talk, with her conversation on top. Her
-  /// conversation loads the first time it opens, as the web's drawer did.
+  /// Mira, from anywhere: Talk, with her conversation on top (beside the
+  /// inbox on a desktop-wide window). Her conversation loads the first
+  /// time it opens, as the web's drawer did.
   void _openMira() {
     if (_tab != _talk) _show(_talk);
+    if (MediaQuery.sizeOf(context).width >= wellnessTwoPanes) {
+      _stacks[_talk].currentState?.popUntil((r) => r.isFirst);
+      _talkPane.value = null;
+      final mira = widget.vault.mira;
+      if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
+      return;
+    }
     final stack = _stacks[_talk].currentState;
     if (stack == null) {
       WidgetsBinding.instance.addPostFrameCallback((_) => _openMira());
@@ -204,7 +216,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                       index: _tab,
                       children: [
                         _stack(0, HomeScreen(vault: vault, now: widget.now)),
-                        _stack(1, TalkScreen(vault: vault)),
+                        _stack(1, TalkScreen(vault: vault, pane: _talkPane, mira: _mira)),
                         _stack(2, StoryScreen(vault: vault, now: widget.now)),
                         _stack(3, YouScreen(vault: vault)),
                       ],

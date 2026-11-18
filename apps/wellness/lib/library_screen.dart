@@ -20,6 +20,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'adaptive.dart';
 import 'atmosphere.dart';
 import 'knowledge_screen.dart';
 import 'pause_screen.dart';
@@ -192,173 +193,175 @@ class _LibraryScreenState extends State<LibraryScreen> {
 
     return Scaffold(
       appBar: AppBar(title: Text(context.t(WellnessLibrary.title))),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(WellnessSpace.lg),
-          children: [
-            Text(context.t(WellnessLibrary.intro), style: TextStyle(color: t.text2, height: 1.5)),
-            const SizedBox(height: WellnessSpace.md),
-            Text(
-              context.t(WellnessLibrary.pauseFirst),
-              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-            ),
-            Wrap(
-              spacing: WellnessSpace.sm,
-              children: [
-                for (final id in ['breathe', 'ground', 'soften'])
-                  ActionChip(
-                    label: Text(context.t(WellnessPause.titles[id]!)),
-                    onPressed: () => openPause(context, widget.vault, practice: id),
-                  ),
-              ],
-            ),
-            const SizedBox(height: WellnessSpace.md),
-            if (reads == null || exercises == null)
-              const Center(child: CircularProgressIndicator.adaptive())
-            else ...[
-              TextField(
-                key: const ValueKey('library-search'),
-                controller: _search,
-                decoration: InputDecoration(hintText: context.t(WellnessLibrary.search)),
+      body: ReadingColumn(
+        SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            children: [
+              Text(context.t(WellnessLibrary.intro), style: TextStyle(color: t.text2, height: 1.5)),
+              const SizedBox(height: WellnessSpace.md),
+              Text(
+                context.t(WellnessLibrary.pauseFirst),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
               ),
-              const SizedBox(height: WellnessSpace.lg),
-              Text(context.t(WellnessLibrary.needTitle), style: text.titleMedium),
-              const SizedBox(height: WellnessSpace.sm),
               Wrap(
                 spacing: WellnessSpace.sm,
-                runSpacing: WellnessSpace.sm,
                 children: [
-                  if (_theme != null)
+                  for (final id in ['breathe', 'ground', 'soften'])
                     ActionChip(
-                      label: Text(context.t(WellnessLibrary.allThemes)),
-                      onPressed: () => setState(() => _theme = null),
-                    ),
-                  for (final th in themes)
-                    ChoiceChip(
-                      key: ValueKey('theme-$th'),
-                      showCheckmark: false,
-                      selected: _theme == th,
-                      label: Text(context.t(WellnessLibrary.needs[th] ?? themeLabel(th))),
-                      onSelected: (on) => setState(() => _theme = on ? th : null),
+                      label: Text(context.t(WellnessPause.titles[id]!)),
+                      onPressed: () => openPause(context, widget.vault, practice: id),
                     ),
                 ],
               ),
               const SizedBox(height: WellnessSpace.md),
-              if (browsing)
-                Text.rich(
-                  TextSpan(
-                    children: [
-                      TextSpan(text: '${context.t(WellnessLibrary.chooseHint)} '),
-                      WidgetSpan(
-                        alignment: PlaceholderAlignment.baseline,
-                        baseline: TextBaseline.alphabetic,
-                        child: InkWell(
-                          key: const ValueKey('whole-shelf'),
-                          onTap: () => setState(() => _wholeShelf = true),
-                          child: Text(
-                            context.t(WellnessLibrary.wholeShelf),
-                            style: TextStyle(
-                              color: t.accentStrong,
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
+              if (reads == null || exercises == null)
+                const Center(child: CircularProgressIndicator.adaptive())
+              else ...[
+                TextField(
+                  key: const ValueKey('library-search'),
+                  controller: _search,
+                  decoration: InputDecoration(hintText: context.t(WellnessLibrary.search)),
+                ),
+                const SizedBox(height: WellnessSpace.lg),
+                Text(context.t(WellnessLibrary.needTitle), style: text.titleMedium),
+                const SizedBox(height: WellnessSpace.sm),
+                Wrap(
+                  spacing: WellnessSpace.sm,
+                  runSpacing: WellnessSpace.sm,
+                  children: [
+                    if (_theme != null)
+                      ActionChip(
+                        label: Text(context.t(WellnessLibrary.allThemes)),
+                        onPressed: () => setState(() => _theme = null),
+                      ),
+                    for (final th in themes)
+                      ChoiceChip(
+                        key: ValueKey('theme-$th'),
+                        showCheckmark: false,
+                        selected: _theme == th,
+                        label: Text(context.t(WellnessLibrary.needs[th] ?? themeLabel(th))),
+                        onSelected: (on) => setState(() => _theme = on ? th : null),
+                      ),
+                  ],
+                ),
+                const SizedBox(height: WellnessSpace.md),
+                if (browsing)
+                  Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(text: '${context.t(WellnessLibrary.chooseHint)} '),
+                        WidgetSpan(
+                          alignment: PlaceholderAlignment.baseline,
+                          baseline: TextBaseline.alphabetic,
+                          child: InkWell(
+                            key: const ValueKey('whole-shelf'),
+                            onTap: () => setState(() => _wholeShelf = true),
+                            child: Text(
+                              context.t(WellnessLibrary.wholeShelf),
+                              style: TextStyle(
+                                color: t.accentStrong,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                  style: TextStyle(color: t.text2),
-                )
-              else if (open.isEmpty && foundTopics.isEmpty)
-                Text(context.t(WellnessLibrary.emptySearch), style: TextStyle(color: t.text2)),
-              if (picked case final e?) ...[
-                const SizedBox(height: WellnessSpace.lg),
-                Text(
-                  context.t(WellnessLibraryPick.headings[phase.name]!),
-                  style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                ),
-                Card(
-                  key: ValueKey('library-pick-${e.slug}'),
-                  child: ListTile(
-                    title: Text(fr ? e.titleFr : e.titleEn),
-                    subtitle: Text(fr ? e.summaryFr : e.summaryEn),
-                    trailing: FilledButton(
-                      onPressed: () => _start(e),
-                      child: Text(context.t(WellnessPaths.start)),
+                      ],
                     ),
+                    style: TextStyle(color: t.text2),
+                  )
+                else if (open.isEmpty && foundTopics.isEmpty)
+                  Text(context.t(WellnessLibrary.emptySearch), style: TextStyle(color: t.text2)),
+                if (picked case final e?) ...[
+                  const SizedBox(height: WellnessSpace.lg),
+                  Text(
+                    context.t(WellnessLibraryPick.headings[phase.name]!),
+                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                   ),
-                ),
-              ],
-              if (browsing && _topics.isNotEmpty)
-                Card(
-                  key: const ValueKey('library-knowledge'),
-                  margin: const EdgeInsets.only(top: WellnessSpace.md),
-                  clipBehavior: Clip.antiAlias,
-                  child: ListTile(
-                    title: Text(context.t(WellnessKnowledge.title)),
-                    subtitle: Text(context.t(WellnessKnowledge.card)),
-                    trailing: const Icon(Icons.chevron_right),
-                    onTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => KnowledgeCentreScreen(vault: widget.vault),
-                      ),
-                    ),
-                  ),
-                ),
-              if (foundTopics.isNotEmpty) ...[
-                const SizedBox(height: WellnessSpace.md),
-                Text(context.t(WellnessKnowledge.searchTitle), style: text.titleMedium),
-                for (final x in foundTopics)
                   Card(
-                    key: ValueKey('found-topic-${x.slug}'),
-                    clipBehavior: Clip.antiAlias,
-                    child: ListTile(
-                      title: Text(fr ? x.titleFr : x.titleEn),
-                      onTap: () => openTopic(context, widget.vault, x),
-                    ),
-                  ),
-              ],
-              for (final th in open) ...[
-                const SizedBox(height: WellnessSpace.md),
-                Text(context.t(themeLabel(th)), style: text.titleMedium),
-                for (final e in shownEx.where((e) => _exerciseTheme(e, reads) == th))
-                  Card(
-                    key: ValueKey('lib-exercise-${e.slug}'),
+                    key: ValueKey('library-pick-${e.slug}'),
                     child: ListTile(
                       title: Text(fr ? e.titleFr : e.titleEn),
-                      subtitle: Text(
-                        '${fr ? e.summaryFr : e.summaryEn}\n'
-                        '${context.tf(WellnessLibrary.aboutMinutes, {'n': '${e.stepsEn.length < 2 ? 2 : e.stepsEn.length}'})}',
-                      ),
-                      isThreeLine: true,
+                      subtitle: Text(fr ? e.summaryFr : e.summaryEn),
                       trailing: FilledButton(
                         onPressed: () => _start(e),
                         child: Text(context.t(WellnessPaths.start)),
                       ),
                     ),
                   ),
-                for (final r in shownReads.where((r) => themeOf(r) == th))
-                  _ReadCard(
-                    read: r,
-                    open: _open == r.slug,
-                    exercise: exercises.where((e) => e.slug == r.exerciseSlug).firstOrNull,
-                    onToggle: () => setState(() => _open = _open == r.slug ? null : r.slug),
-                    onMira: widget.vault.preview
-                        ? null
-                        : () => widget.vault.mira.open(
-                            context.tf(WellnessLibrary.talkSeed, {'title': r.title}),
-                          ),
-                    onExercise: _start,
+                ],
+                if (browsing && _topics.isNotEmpty)
+                  Card(
+                    key: const ValueKey('library-knowledge'),
+                    margin: const EdgeInsets.only(top: WellnessSpace.md),
+                    clipBehavior: Clip.antiAlias,
+                    child: ListTile(
+                      title: Text(context.t(WellnessKnowledge.title)),
+                      subtitle: Text(context.t(WellnessKnowledge.card)),
+                      trailing: const Icon(Icons.chevron_right),
+                      onTap: () => Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => KnowledgeCentreScreen(vault: widget.vault),
+                        ),
+                      ),
+                    ),
                   ),
+                if (foundTopics.isNotEmpty) ...[
+                  const SizedBox(height: WellnessSpace.md),
+                  Text(context.t(WellnessKnowledge.searchTitle), style: text.titleMedium),
+                  for (final x in foundTopics)
+                    Card(
+                      key: ValueKey('found-topic-${x.slug}'),
+                      clipBehavior: Clip.antiAlias,
+                      child: ListTile(
+                        title: Text(fr ? x.titleFr : x.titleEn),
+                        onTap: () => openTopic(context, widget.vault, x),
+                      ),
+                    ),
+                ],
+                for (final th in open) ...[
+                  const SizedBox(height: WellnessSpace.md),
+                  Text(context.t(themeLabel(th)), style: text.titleMedium),
+                  for (final e in shownEx.where((e) => _exerciseTheme(e, reads) == th))
+                    Card(
+                      key: ValueKey('lib-exercise-${e.slug}'),
+                      child: ListTile(
+                        title: Text(fr ? e.titleFr : e.titleEn),
+                        subtitle: Text(
+                          '${fr ? e.summaryFr : e.summaryEn}\n'
+                          '${context.tf(WellnessLibrary.aboutMinutes, {'n': '${e.stepsEn.length < 2 ? 2 : e.stepsEn.length}'})}',
+                        ),
+                        isThreeLine: true,
+                        trailing: FilledButton(
+                          onPressed: () => _start(e),
+                          child: Text(context.t(WellnessPaths.start)),
+                        ),
+                      ),
+                    ),
+                  for (final r in shownReads.where((r) => themeOf(r) == th))
+                    _ReadCard(
+                      read: r,
+                      open: _open == r.slug,
+                      exercise: exercises.where((e) => e.slug == r.exerciseSlug).firstOrNull,
+                      onToggle: () => setState(() => _open = _open == r.slug ? null : r.slug),
+                      onMira: widget.vault.preview
+                          ? null
+                          : () => widget.vault.mira.open(
+                              context.tf(WellnessLibrary.talkSeed, {'title': r.title}),
+                            ),
+                      onExercise: _start,
+                    ),
+                ],
               ],
+              const SizedBox(height: WellnessSpace.xl),
+              Text(
+                context.t(WellnessLibrary.footnote),
+                key: const ValueKey('library-footnote'),
+                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
+              ),
             ],
-            const SizedBox(height: WellnessSpace.xl),
-            Text(
-              context.t(WellnessLibrary.footnote),
-              key: const ValueKey('library-footnote'),
-              style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
-            ),
-          ],
+          ),
         ),
       ),
     );
