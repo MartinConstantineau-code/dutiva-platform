@@ -90,6 +90,7 @@ first. The tokens set the look; the platform sets the behaviour.
 | Navigation | Bottom navigation bar on phones (the Cupertino tab bar on iOS), navigation rail on wide windows; each tab keeps its own stack | Done: Portfolio and You (`home_shell.dart`) |
 | Controls | `Switch.adaptive`, adaptive dialogs, segmented controls and progress indicators | Done (`adaptive.dart`): Cupertino on iOS, Material 3 elsewhere |
 | Back and transitions | Predictive back on Android, swipe back on iOS | Done: `PredictiveBackPageTransitionsBuilder`, `enableOnBackInvokedCallback` in the manifest; back pops within a tab first; tapping the current tab returns to its root |
+| Scrolling | In the browser a mouse wheel glides, as on the pages around the app; a trackpad and touch keep Flutter's own physics; reduced motion moves a notch at once | Done in both apps (`package:dutiva_design/wheel_glide.dart`, `GlideBinding` first in `main`): Flutter alone moves a 100 px notch in one frame. Measured in Chrome (2026-11-18), Home, Story and You hold about 56 frames a second, with no long frames, under wheel and touch |
 | Lists | Swipe actions where a list invites them | Done for memories (swipe away, then Undo) |
 | Feedback | Haptics on commits and toggles | Done (`Feel`: a tick for a choice, a firm tap on save, send or remove) |
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |

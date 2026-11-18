@@ -9,6 +9,7 @@ import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
@@ -44,7 +45,8 @@ const _keyName = 'dutiva.wellness.db_key.v1';
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // In the browser a mouse wheel glides, as on the pages around the app.
+  GlideBinding.ensureInitialized();
   registerWellnessFontLicenses();
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
   // Text shared into the app waits here until the signed-in app shows it.
