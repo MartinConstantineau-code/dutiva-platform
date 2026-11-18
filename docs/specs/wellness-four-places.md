@@ -49,6 +49,9 @@ the spaces). It uses no literal colour or size.
 
 ### Home: "today, then people"
 
+> Proposed to be replaced by [Wellness: the social feed](wellness-social-feed.md)
+> ([ADR-0009](../adr/0009-wellness-feels-social.md)), once signed off.
+
 From top to bottom, in one scroll:
 
 1. **The greeting.** The time-of-day welcome and Mira's line, in the
