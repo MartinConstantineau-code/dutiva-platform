@@ -507,6 +507,37 @@ void main() {
       expect(find.text('Noted. Walks help you.'), findsOneWidget);
     });
 
+    testWidgets('a seed quoting crisis words meets the same check: card, no model call', (
+      tester,
+    ) async {
+      final core = FakeCore()
+        ..offline = true
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 1, note: 'I want to kill myself', kept: [], entries: []),
+        ];
+      final (vault, _) = await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('discuss-2026-11-09')));
+      await tester.tap(find.byKey(const ValueKey('discuss-2026-11-09')));
+      await tester.pumpAndSettle();
+      // Quoted above the composer, removable before sending — and
+      // nothing has left the device yet: no card, no model call.
+      expect(vault.mira.draft.text, contains('I want to kill myself'));
+      expect(find.byKey(const ValueKey('crisis-card')), findsNothing);
+      expect(core.miraSendCalls, 0);
+      expect(core.miraLog, isEmpty);
+      // Sending runs the same on-device check as any composer text:
+      // the fixed 9-8-8 card first, the words held unsent, still
+      // nothing sent and no model call made.
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.text(WellnessMira.crisisRouteSelf.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-unsent')), findsOneWidget);
+      expect(core.miraSendCalls, 0);
+      expect(core.miraLog, isEmpty);
+    });
+
     testWidgets('the card is in her language, and an others-only signal picks the 911 line', (
       tester,
     ) async {
@@ -3238,7 +3269,121 @@ void main() {
       await tapOn(tester, find.byKey(const ValueKey('discuss-2026-11-09')));
       expect(vault.mira.draft.text, startsWith('Can we talk about '));
       expect(vault.mira.draft.text, contains('Nov 9'));
+      // The day's own words, quoted — not a new message written for
+      // the member.
+      expect(vault.mira.draft.text, contains('“Long day.”'));
       // The Mira tab is open, the words waiting, nothing sent.
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+    });
+
+    testWidgets('a day row groups its check-in, page, record item and Mira memory', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      await core.addJournalEntry('A worry about Friday.');
+      await core.addRecordItem(
+        'medication',
+        'Sertraline 50 mg',
+        note: 'Mornings',
+        occurredOn: '2026-11-09',
+      );
+      core.memoryList.add(
+        const Memory(
+          id: 'm9',
+          kind: 'fact',
+          text: 'Rain on the window helps me think.',
+          source: 'member_entered',
+          deviceOnly: false,
+          assistantMayRead: true,
+          confirmed: true,
+          createdAt: '2026-11-09T12:00:00Z',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      // One row for the day: the check-in's words, the page, the record
+      // item and the memory — each once, none repeated elsewhere on it.
+      expect(find.text('Long day.'), findsOneWidget);
+      expect(find.text('A worry about Friday.'), findsOneWidget);
+      expect(find.text('Sertraline 50 mg'), findsOneWidget);
+      expect(find.text('Rain on the window helps me think.'), findsOneWidget);
+      expect(find.text(WellnessStory.daysRecordLabel.en), findsOneWidget);
+      expect(find.text(WellnessMemoryText.whatMiraRemembers.en), findsNWidgets(2));
+      // A day with only memories made that day gets a row of its own,
+      // and it can be talked over too.
+      expect(find.byKey(const ValueKey('day-label-2026-11-01')), findsOneWidget);
+      expect(find.text('Mornings go better after a short walk.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('discuss-2026-11-01')), findsOneWidget);
+    });
+
+    testWidgets('a day row groups in French, on a laptop, in the dark', (tester) async {
+      final core = FakeCore()
+        ..dayCards = const [
+          DayCard(day: '2026-11-09', mood: 3, note: 'Long day.', kept: [], entries: []),
+        ]
+        ..entryDay = '2026-11-09';
+      await core.addJournalEntry('A worry about Friday.');
+      await core.addRecordItem(
+        'medication',
+        'Sertraline 50 mg',
+        note: 'Mornings',
+        occurredOn: '2026-11-09',
+      );
+      final (vault, _) = await pumpApp(
+        tester,
+        core: core,
+        size: laptop,
+        theme: ThemeMode.dark,
+        language: 'fr',
+      );
+      await goTo(tester, S.placeStory, french: true);
+      await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-09')));
+      expect(find.text('Sertraline 50 mg'), findsOneWidget);
+      expect(find.text(WellnessStory.daysRecordLabel.fr), findsOneWidget);
+      expect(find.text(WellnessMemoryText.whatMiraRemembers.fr), findsOneWidget);
+      await tapOn(tester, find.byKey(const ValueKey('discuss-2026-11-09')));
+      expect(vault.mira.draft.text, startsWith('On peut parler du '));
+      expect(vault.mira.draft.text, contains('Long day.'));
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+    });
+
+    testWidgets('a record item can be talked over with Mira from its day', (tester) async {
+      final core = FakeCore();
+      await core.addRecordItem('medication', 'Sertraline 50 mg', note: 'Mornings');
+      final (vault, _) = await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      // From the day it joined the record: the item quoted, nothing sent.
+      await scrollTo(tester, find.byKey(const ValueKey('day-record-discuss-r0')));
+      await tester.tap(find.byKey(const ValueKey('day-record-discuss-r0')));
+      await tester.pumpAndSettle();
+      expect(vault.mira.draft.text, 'Can we talk about “Sertraline 50 mg — Mornings”?');
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+    });
+
+    testWidgets('a record item can be talked over with Mira from Your record', (tester) async {
+      final core = FakeCore();
+      await core.addRecordItem('medication', 'Sertraline 50 mg', note: 'Mornings');
+      final (vault, _) = await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
+      await scrollTo(tester, find.byKey(const ValueKey('shelf-record')));
+      await tester.tap(find.byKey(const ValueKey('shelf-record')));
+      await tester.pumpAndSettle();
+      final list = find
+          .descendant(of: find.byType(RecordScreen), matching: find.byType(Scrollable))
+          .first;
+      await tester.scrollUntilVisible(
+        find.byKey(const ValueKey('record-discuss-r0')),
+        200,
+        scrollable: list,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('record-discuss-r0')));
+      await tester.pumpAndSettle();
+      expect(vault.mira.draft.text, 'Can we talk about “Sertraline 50 mg — Mornings”?');
       expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
     });
 

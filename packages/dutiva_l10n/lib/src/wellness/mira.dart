@@ -32,6 +32,23 @@ abstract final class WellnessMira {
     'Can we talk about {day}?',
     'On peut parler du {day} ?',
   ); // mira_discuss_seed
+
+  /// A day's seed, quoting the day's own words — its note, a journal
+  /// line, a record title, a memory, or its mood and energy words —
+  /// so the member reads their own words in the composer and chooses
+  /// to send them. The seed never sends by itself.
+  static const discussDaySeed = Msg(
+    'Can we talk about {day}? “{quote}”',
+    'On peut parler du {day} ? « {quote} »',
+  ); // [FR self-authored]
+
+  /// A record item's seed, quoting the item's own title (and its note
+  /// when it has one). As the day's seed: a quote, never a new message
+  /// written for the member.
+  static const discussRecordSeed = Msg(
+    'Can we talk about “{quote}”?',
+    'On peut parler de « {quote} » ?',
+  ); // [FR self-authored]
   static const seedDay = Msg(
     'Let me tell you about my day.',
     'Laisse-moi te raconter ma journée.',

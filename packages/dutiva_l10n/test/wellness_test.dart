@@ -49,10 +49,7 @@ void main() {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(94)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label; S2d adds the per-entry visibility choice
-    expect(
-      files['mira'],
-      hasLength(54),
-    ); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005)
+    expect(files['mira'], hasLength(56)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds
     expect(files['guide'], hasLength(148)); // guide.ts (starters included) and footer_care
     expect(
       files['practice'],
@@ -62,7 +59,8 @@ void main() {
     expect(files['record'], hasLength(35)); // portal.ts, Your record
     expect(files['reminders'], hasLength(16)); // portal.ts, reminders on You
     // S3b: the twelve-week mood chart and its four named seasons.
-    expect(files['story'], hasLength(14));
+    // S3d: the day row's record label.
+    expect(files['story'], hasLength(15));
     // portal.ts, Voice (P5): 28; then Mira's figure and the video call: 7;
     // then the call in captions and the mic opening: 3.
     expect(files['voice'], hasLength(38));

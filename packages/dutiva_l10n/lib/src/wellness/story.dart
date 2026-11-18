@@ -77,6 +77,10 @@ abstract final class WellnessStory {
   /// added to the record — and never counts, ranks or totals anything.
   static const milestonesTitle = Msg('Milestones', 'Étapes marquantes'); // [FR self-authored]
 
+  /// The record items a day gathers, in Your days: a small label over
+  /// the day's items, so the grouping reads as one row per day.
+  static const daysRecordLabel = Msg('From your record', 'De votre dossier'); // [FR self-authored]
+
   /// No milestones yet: an honest empty state, not a blank hole.
   static const milestonesEmpty = Msg(
     'Nothing here yet. Paths you finish and moments you add to your record will gather here.',
