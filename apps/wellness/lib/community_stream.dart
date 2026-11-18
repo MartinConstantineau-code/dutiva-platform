@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'community_screen.dart';
+import 'live.dart';
 import 'strings.dart';
 import 'vault.dart';
 
@@ -34,10 +35,127 @@ class _CommunityStreamState extends State<CommunityStream> {
   String? _room;
   bool _away = false;
 
+  /// Live channels, one per room read; the 45 s poll when one is down.
+  final _lives = <String, LiveRefresh>{};
+
+  /// Newer posts held while the member reads further down: "New posts"
+  /// brings them in, so the page never moves under them (spec, Motion).
+  List<CommunityPost>? _held;
+
+  /// Posts that just arrived, which fade and rise in once.
+  final _fresh = <String>{};
+
+  /// The stream's top, to know whether the member is reading below it.
+  final _top = GlobalKey();
+
+  /// "New posts" floats at the top of Home, over the page, so showing it
+  /// never moves what the member is reading.
+  final _newLine = OverlayPortalController();
+
+  void _syncNewLine() {
+    if (_held != null) {
+      _newLine.show();
+    } else if (_newLine.isShowing) {
+      _newLine.hide();
+    }
+  }
+
   @override
   void initState() {
     super.initState();
     _load();
+  }
+
+  @override
+  void dispose() {
+    for (final l in _lives.values) {
+      l.dispose();
+    }
+    super.dispose();
+  }
+
+  /// Watches each room the stream reads, and only those.
+  void _watch(List<CommunitySpace> rooms) {
+    final ids = {for (final r in rooms) r.id};
+    for (final gone in _lives.keys.where((k) => !ids.contains(k)).toList()) {
+      _lives.remove(gone)!.dispose();
+    }
+    for (final id in ids) {
+      _lives.putIfAbsent(
+        id,
+        () => LiveRefresh(
+          core: widget.vault.core,
+          topic: 'space',
+          id: id,
+          onChange: () {
+            if (mounted) _arrive();
+          },
+          visible: () => mounted && TickerMode.valuesOf(context).enabled,
+        ),
+      );
+    }
+  }
+
+  /// The member has scrolled past the stream's top.
+  bool get _readingBelow {
+    final box = _top.currentContext?.findRenderObject();
+    if (box is! RenderBox || !box.attached) return false;
+    return box.localToGlobal(Offset.zero).dy < MediaQuery.paddingOf(context).top;
+  }
+
+  /// Something changed in a room read: edits and removals apply in place;
+  /// new posts come in at the top, or wait behind "New posts".
+  Future<void> _arrive() async {
+    final List<CommunityPost> posts;
+    try {
+      posts = await _fetch();
+    } on Failure {
+      return;
+    }
+    if (!mounted) return;
+    final known = {for (final p in _posts ?? const <CommunityPost>[]) p.id};
+    final newer = [
+      for (final p in posts)
+        if (!known.contains(p.id)) p.id,
+    ];
+    if (newer.isNotEmpty && _readingBelow) {
+      setState(() => _held = posts);
+      _syncNewLine();
+      return;
+    }
+    setState(() {
+      _fresh
+        ..clear()
+        ..addAll(newer);
+      _posts = posts;
+      _held = null;
+    });
+    _syncNewLine();
+  }
+
+  /// Brings the held posts in and goes up to them.
+  void _showHeld() {
+    final held = _held;
+    if (held == null) return;
+    final known = {for (final p in _posts ?? const <CommunityPost>[]) p.id};
+    setState(() {
+      _fresh
+        ..clear()
+        ..addAll([
+          for (final p in held)
+            if (!known.contains(p.id)) p.id,
+        ]);
+      _posts = held;
+      _held = null;
+    });
+    _syncNewLine();
+    final top = _top.currentContext;
+    if (top != null) {
+      Scrollable.ensureVisible(
+        top,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.settle,
+      );
+    }
   }
 
   /// The rooms the stream reads: the public ones and those joined.
@@ -59,28 +177,39 @@ class _CommunityStreamState extends State<CommunityStream> {
     );
   }
 
+  /// The rooms shown now: the chosen one, or every room read.
+  List<CommunitySpace> get _shown => [
+    for (final s in _reading)
+      if (_room == null || s.id == _room) s,
+  ];
+
+  /// The newest top-level posts of the rooms shown, in posting order.
+  Future<List<CommunityPost>> _fetch() async {
+    final core = widget.vault.core;
+    final pages = await Future.wait([for (final s in _shown) core.threads(s.id)]);
+    final posts = [
+      for (final page in pages)
+        for (final p in page)
+          if (p.parentId == null) p,
+    ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+    return posts.take(CommunityStream.reach).toList();
+  }
+
   Future<void> _load() async {
     final core = widget.vault.core;
     try {
-      final me = await core.communityMe();
-      final spaces = await core.spaces();
-      _me = me;
-      _spaces = spaces;
-      final rooms = [
-        for (final s in _reading)
-          if (_room == null || s.id == _room) s,
-      ];
-      final pages = await Future.wait([for (final s in rooms) core.threads(s.id)]);
-      final posts = [
-        for (final page in pages)
-          for (final p in page)
-            if (p.parentId == null) p,
-      ]..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+      _me = await core.communityMe();
+      _spaces = await core.spaces();
+      final posts = await _fetch();
       if (!mounted) return;
+      _watch(_shown);
       setState(() {
-        _posts = posts.take(CommunityStream.reach).toList();
+        _posts = posts;
+        _held = null;
+        _fresh.clear();
         _away = false;
       });
+      _syncNewLine();
     } on Failure {
       if (mounted) setState(() => _away = true);
     }
@@ -185,102 +314,146 @@ class _CommunityStreamState extends State<CommunityStream> {
 
     final active = me.handle != null && me.handleStatus == 'active';
     final target = _target;
-    return Column(
-      key: const ValueKey('community-stream'),
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        header,
-        if (_reading.length > 1) ...[
-          Wrap(
-            spacing: WellnessSpace.sm,
-            runSpacing: WellnessSpace.xs,
-            children: [
-              ChoiceChip(
-                key: const ValueKey('stream-all'),
-                label: Text(context.t(S.streamAll)),
-                selected: _room == null,
-                onSelected: (_) => _choose(null),
-              ),
-              for (final s in _reading)
+    return OverlayPortal(
+      controller: _newLine,
+      overlayChildBuilder: (c) => Positioned(
+        top: MediaQuery.paddingOf(c).top + WellnessSpace.md,
+        left: 0,
+        right: 0,
+        child: Center(
+          child: FilledButton.tonalIcon(
+            key: const ValueKey('stream-new'),
+            onPressed: _showHeld,
+            icon: const Icon(LucideIcons.arrowUp, size: 16),
+            label: Text(c.t(S.streamNew)),
+          ),
+        ),
+      ),
+      child: Column(
+        key: const ValueKey('community-stream'),
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(key: _top, height: 0),
+          header,
+          if (_reading.length > 1) ...[
+            Wrap(
+              spacing: WellnessSpace.sm,
+              runSpacing: WellnessSpace.xs,
+              children: [
                 ChoiceChip(
-                  key: ValueKey('stream-room-${s.slug}'),
-                  label: Text(_name(s)),
-                  selected: _room == s.id,
-                  onSelected: (_) => _choose(s.id),
+                  key: const ValueKey('stream-all'),
+                  label: Text(context.t(S.streamAll)),
+                  selected: _room == null,
+                  onSelected: (_) => _choose(null),
                 ),
-            ],
-          ),
-          const SizedBox(height: WellnessSpace.md),
-        ],
-        if (!active)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              key: const ValueKey('stream-handle'),
-              minTileHeight: 72,
-              contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-              leading: Icon(LucideIcons.userRound, color: t.accentStrong),
-              title: Text(context.t(S.streamNoHandle)),
-              subtitle: Text(context.t(S.streamNoHandleHint), style: TextStyle(color: t.text2)),
-              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-              onTap: _openRooms,
+                for (final s in _reading)
+                  ChoiceChip(
+                    key: ValueKey('stream-room-${s.slug}'),
+                    label: Text(_name(s)),
+                    selected: _room == s.id,
+                    onSelected: (_) => _choose(s.id),
+                  ),
+              ],
             ),
-          )
-        else if (me.suspended || me.mutedUntil != null)
-          Padding(
-            padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-            child: Text(
-              context.t(me.suspended ? WellnessCommunity.suspended : WellnessCommunity.muted),
-              style: quiet,
-            ),
-          )
-        else if (target != null)
-          Card(
-            clipBehavior: Clip.antiAlias,
-            child: ListTile(
-              key: const ValueKey('stream-compose'),
-              minTileHeight: 64,
-              contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-              leading: Icon(LucideIcons.penLine, color: t.accentStrong),
-              title: Text(
-                context.tf(S.streamShareIn, {'room': _name(target)}),
-                style: TextStyle(color: t.text2),
+            const SizedBox(height: WellnessSpace.md),
+          ],
+          if (!active)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                key: const ValueKey('stream-handle'),
+                minTileHeight: 72,
+                contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                leading: Icon(LucideIcons.userRound, color: t.accentStrong),
+                title: Text(context.t(S.streamNoHandle)),
+                subtitle: Text(context.t(S.streamNoHandleHint), style: TextStyle(color: t.text2)),
+                trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                onTap: _openRooms,
               ),
-              onTap: () => _compose(me, target),
+            )
+          else if (me.suspended || me.mutedUntil != null)
+            Padding(
+              padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+              child: Text(
+                context.t(me.suspended ? WellnessCommunity.suspended : WellnessCommunity.muted),
+                style: quiet,
+              ),
+            )
+          else if (target != null)
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: ListTile(
+                key: const ValueKey('stream-compose'),
+                minTileHeight: 64,
+                contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                leading: Icon(LucideIcons.penLine, color: t.accentStrong),
+                title: Text(
+                  context.tf(S.streamShareIn, {'room': _name(target)}),
+                  style: TextStyle(color: t.text2),
+                ),
+                onTap: () => _compose(me, target),
+              ),
             ),
-          ),
-        const SizedBox(height: WellnessSpace.sm),
-        if (posts.isEmpty)
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
-            child: Text(
-              context.t(S.streamQuiet),
-              key: const ValueKey('stream-quiet'),
-              style: quiet,
+          const SizedBox(height: WellnessSpace.sm),
+          if (posts.isEmpty)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
+              child: Text(
+                context.t(S.streamQuiet),
+                key: const ValueKey('stream-quiet'),
+                style: quiet,
+              ),
             ),
-          ),
-        for (final p in posts)
-          Padding(
-            padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
-            child: PostCard(
-              core: widget.vault.core,
-              post: p,
-              me: me,
-              room: rooms[p.spaceId],
-              onMira: () => widget.vault.mira.open(),
-              onChange: _load,
-              onOpen: () => _push(
-                ThreadScreen(
+          for (final p in posts)
+            _Arrive(
+              key: ValueKey('arrive-${p.id}'),
+              fresh: _fresh.contains(p.id),
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+                child: PostCard(
                   core: widget.vault.core,
-                  postId: p.id,
-                  roomName: rooms[p.spaceId] ?? '',
+                  post: p,
                   me: me,
+                  room: rooms[p.spaceId],
                   onMira: () => widget.vault.mira.open(),
+                  onChange: _load,
+                  onOpen: () => _push(
+                    ThreadScreen(
+                      core: widget.vault.core,
+                      postId: p.id,
+                      roomName: rooms[p.spaceId] ?? '',
+                      me: me,
+                      onMira: () => widget.vault.mira.open(),
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
-      ],
+        ],
+      ),
+    );
+  }
+}
+
+/// A post that just arrived fades in and rises 8 dp, once (spec, Motion);
+/// instantly with reduced motion, and never for posts already there.
+class _Arrive extends StatelessWidget {
+  const _Arrive({super.key, required this.fresh, required this.child});
+  final bool fresh;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!fresh || MediaQuery.disableAnimationsOf(context)) return child;
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: WellnessMotion.settle,
+      curve: Curves.easeOut,
+      builder: (context, v, child) => Opacity(
+        opacity: v,
+        child: Transform.translate(offset: Offset(0, 8 * (1 - v)), child: child),
+      ),
+      child: child,
     );
   }
 }

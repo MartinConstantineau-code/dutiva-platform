@@ -235,8 +235,11 @@ class _Stat extends StatelessWidget {
 /// "Your days": a private page to write, the Sunday letter, then today for
 /// its pages and each earlier day with a check-in, a habit kept or a page.
 class YourDays extends StatefulWidget {
-  const YourDays({super.key, required this.vault});
+  const YourDays({super.key, required this.vault, this.write});
   final Vault vault;
+
+  /// Opens the page composer and brings it into view (Story's Add).
+  final Listenable? write;
 
   @override
   State<YourDays> createState() => _YourDaysState();
@@ -248,10 +251,37 @@ class _YourDaysState extends State<YourDays> {
   String? _lang;
   bool? _letterOn;
 
+  /// The composer, to bring into view when Story asks for a page.
+  final _composerKey = GlobalKey();
+
   @override
   void initState() {
     super.initState();
     _page.addListener(() => setState(() {}));
+    widget.write?.addListener(_writeRequested);
+  }
+
+  @override
+  void didUpdateWidget(YourDays old) {
+    super.didUpdateWidget(old);
+    if (old.write != widget.write) {
+      old.write?.removeListener(_writeRequested);
+      widget.write?.addListener(_writeRequested);
+    }
+  }
+
+  void _writeRequested() {
+    if (!mounted || widget.vault.preview) return;
+    setState(() => _writing = true);
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final c = _composerKey.currentContext;
+      if (c == null) return;
+      Scrollable.ensureVisible(
+        c,
+        duration: MediaQuery.disableAnimationsOf(c) ? Duration.zero : WellnessMotion.settle,
+        alignment: 0.1,
+      );
+    });
   }
 
   @override
@@ -270,6 +300,7 @@ class _YourDaysState extends State<YourDays> {
 
   @override
   void dispose() {
+    widget.write?.removeListener(_writeRequested);
     _page.dispose();
     super.dispose();
   }
@@ -305,7 +336,7 @@ class _YourDaysState extends State<YourDays> {
       children: [
         Text(context.t(WellnessToday.daysTitle), style: wellnessDisplay(size: 24, color: t.text)),
         const SizedBox(height: WellnessSpace.sm),
-        _composer(context),
+        KeyedSubtree(key: _composerKey, child: _composer(context)),
         if (vault.letter case final l?) ...[
           const SizedBox(height: WellnessSpace.md),
           _LetterCard(letter: l),

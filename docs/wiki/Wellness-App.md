@@ -11,10 +11,8 @@ project, its own encrypted database and key, and no cash ledger
 makes Wellness one therapeutic social product, organized in four places
 (Home, Talk, Story, You), designed in
 [the four places spec](../specs/wellness-four-places.md). The four
-places are built. Still to come from the spec:
-- the "held" gesture, which waits on the server;
-- the Add button on Story;
-- the stream's "New posts" line.
+places are built. Still to come from the spec: the "held" gesture,
+which waits on the server.
 
 ## What it is today
 
@@ -28,7 +26,7 @@ memories.
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Home | Today, then people. The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", Mira's line, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order (see [Home's stream](#homes-stream)), and "You're caught up" with the pauses and a read. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
-| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
+| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
 | Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
 | All rooms | From Home's stream: a handle first (with the community rules), then the rooms to join, a room's posts with the composer, a thread's replies, and the bot switch. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
@@ -66,7 +64,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 50 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
@@ -243,6 +241,12 @@ ADR-0007 and [the spec](../specs/wellness-four-places.md), Home
   on it.
 - **All rooms** opens the rooms directory.
 - **Loading** shows still placeholders that don't shimmer.
+- **Live:** the stream watches each room it reads (`LiveRefresh`, the
+  45 s poll when the channel is down). Edits and removals apply in
+  place. A new post fades in and rises 8 dp when the stream's top is on
+  screen; while the member reads further down it waits, and "New posts"
+  floats at the top of Home, over the page, so nothing moves under
+  them. Tapping it brings the posts in and goes up to them.
 - **Not in the preview.**
 - **On a device:** `integration_test/four_places_preview.dart` runs the
   real app over the tests' fake core with sample posts (no server).

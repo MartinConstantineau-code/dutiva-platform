@@ -120,6 +120,10 @@ abstract final class S {
     'Others see only this name, never yours. You can read the rooms first.',
     'Les autres ne voient que ce nom, jamais le vôtre. Vous pouvez lire les salles d’abord.',
   );
+
+  /// Newer posts waiting while the member reads further down
+  /// [FR self-authored].
+  static const streamNew = Msg('New posts', 'Nouvelles publications');
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
 
   // Talk [FR self-authored].
@@ -133,6 +137,14 @@ abstract final class S {
   );
 
   // Story [FR self-authored].
+  static const storyAdd = Msg('Add', 'Ajouter');
+  static const storyAddWhat = Msg('What would you like to add?', 'Que voulez-vous ajouter ?');
+  static const storyAddPage = Msg('A page in your days', 'Une page dans vos journées');
+  static const storyAddRecord = Msg('Something for your record', 'Un élément pour votre dossier');
+  static const storyAddGuide = Msg(
+    'A line for your field guide',
+    'Une ligne pour votre mode d’emploi',
+  );
   static const storyPrivate = Msg(
     'Only you see this. Mira reads what you let her.',
     'Vous seul·e voyez ceci. Mira lit ce que vous lui permettez.',
