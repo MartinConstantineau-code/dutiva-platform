@@ -63,6 +63,13 @@ abstract final class WellnessData {
     '{count} entries shared with Mira.',
     '{count} notes partagées avec Mira.',
   ); // you_shared_many
+
+  /// The shared line's worded form, when the member hides all counts
+  /// (S5): something is shared, without saying how much.
+  static const sharedSome = Msg(
+    'Some entries are shared with Mira.',
+    'Quelques notes sont partagées avec Mira.',
+  ); // [FR self-authored]
   static const stopSharing = Msg(
     'Stop sharing everything',
     'Tout retirer du partage',

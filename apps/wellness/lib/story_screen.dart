@@ -23,6 +23,7 @@ import 'milestones.dart';
 import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
 import 'your_data.dart';
@@ -107,25 +108,36 @@ class _StoryScreenState extends State<StoryScreen> {
   Widget build(BuildContext context) {
     final vault = widget.vault;
     final now = widget.now;
+    // Focus mode (S5): Story narrows to one thing at a time — the
+    // member's days, newest first. The shelves, the path, the glance,
+    // the river and the milestones wait until the member leaves it.
+    // The private line stays: it is the screen's safety information.
+    final focus = PrefsScope.maybeOf(context)?.focusMode ?? false;
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) {
         final t = WellnessTokens.of(context);
         void open(Widget screen) =>
             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+        final guideLine = guideCountLine(vault.guide.lines, hideCounts: hideCounts);
         final shelves = [
           _Shelf(
             key: const ValueKey('shelf-memories'),
             icon: LucideIcons.leaf,
             title: context.t(WellnessMemoryText.whatMiraKnows),
-            line: vault.waiting == 0 ? null : context.tf(S.waiting, {'n': '${vault.waiting}'}),
+            line: vault.waiting == 0
+                ? null
+                : hideCounts
+                ? context.t(S.waitingWords)
+                : context.tf(S.waiting, {'n': '${vault.waiting}'}),
             onTap: () => open(MemoriesScreen(vault: vault)),
           ),
           _Shelf(
             key: const ValueKey('shelf-guide'),
             icon: LucideIcons.bookOpen,
             title: context.t(WellnessGuide.title),
-            line: context.t(guideCountLine(vault.guide.lines)),
+            line: guideLine == null ? null : context.t(guideLine),
             onTap: () => open(GuideScreen(vault: vault)),
           ),
           _Shelf(
@@ -197,45 +209,46 @@ class _StoryScreenState extends State<StoryScreen> {
                       ),
                     ),
                     const SizedBox(height: WellnessSpace.md),
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        // Two across on phones, three when there is room; the
-                        // shelves in a row share its height.
-                        final across = box.maxWidth >= 600 ? 3 : 2;
-                        const gap = WellnessSpace.sm;
-                        return Column(
-                          children: [
-                            for (var r = 0; r < shelves.length; r += across) ...[
-                              if (r > 0) const SizedBox(height: gap),
-                              IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    for (var c = 0; c < across; c++) ...[
-                                      if (c > 0) const SizedBox(width: gap),
-                                      Expanded(
-                                        child: r + c < shelves.length
-                                            ? shelves[r + c]
-                                            : const SizedBox.shrink(),
-                                      ),
+                    if (!focus)
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          // Two across on phones, three when there is room; the
+                          // shelves in a row share its height.
+                          final across = box.maxWidth >= 600 ? 3 : 2;
+                          const gap = WellnessSpace.sm;
+                          return Column(
+                            children: [
+                              for (var r = 0; r < shelves.length; r += across) ...[
+                                if (r > 0) const SizedBox(height: gap),
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (var c = 0; c < across; c++) ...[
+                                        if (c > 0) const SizedBox(width: gap),
+                                        Expanded(
+                                          child: r + c < shelves.length
+                                              ? shelves[r + c]
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
-                        );
-                      },
-                    ),
-                    if (!vault.preview) ...[
+                          );
+                        },
+                      ),
+                    if (!vault.preview && !focus) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       PathsCard(vault: vault, now: now ?? DateTime.now),
                     ],
-                    const SizedBox(height: WellnessSpace.lg),
-                    GlanceCard(vault: vault),
-                    const SizedBox(height: WellnessSpace.lg),
-                    MoodChartCard(vault: vault),
-                    if (!vault.preview) ...[
+                    if (!focus) const SizedBox(height: WellnessSpace.lg),
+                    if (!focus) GlanceCard(vault: vault),
+                    if (!focus) const SizedBox(height: WellnessSpace.lg),
+                    if (!focus) MoodChartCard(vault: vault),
+                    if (!vault.preview && !focus) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       MilestonesCard(vault: vault),
                     ],

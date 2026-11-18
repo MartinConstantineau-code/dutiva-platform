@@ -22,6 +22,7 @@ import 'dart:io';
 /// of its own (an app's `S`).
 const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/common.dart',
+  'packages/dutiva_l10n/lib/src/wellness/access.dart',
   'packages/dutiva_l10n/lib/src/wellness/today.dart',
   'packages/dutiva_l10n/lib/src/wellness/mira.dart',
   'packages/dutiva_l10n/lib/src/wellness/memories.dart',

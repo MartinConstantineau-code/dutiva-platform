@@ -175,6 +175,16 @@ abstract final class WellnessPaths {
     '{done} of {total} steps',
     '{done} étapes sur {total}',
   ); // paths_progress
+
+  /// The paths card's worded forms, when the member hides all counts
+  /// (S5): the step totals and the done-of-total become words. The
+  /// checkboxes themselves still show which steps are done.
+  static const stepsWords = Msg(
+    'A few steps, one at a time.',
+    'Quelques étapes, une à la fois.',
+  ); // [FR self-authored]
+  static const progressWords = Msg('On your way through it.', 'En chemin.'); // [FR self-authored]
+  static const othersWords = Msg('More paths', 'D’autres parcours'); // [FR self-authored]
   static const finished = Msg(
     'finished — yours to revisit',
     'terminé — à revisiter quand vous voulez',

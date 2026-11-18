@@ -14,6 +14,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'settings.dart';
 import 'vault.dart';
 
 /// Opens the pause sheet, at a practice when given.
@@ -234,10 +235,13 @@ class _BreatheState extends State<_Breathe> {
           style: Theme.of(context).textTheme.titleLarge,
         ),
         const SizedBox(height: WellnessSpace.sm),
-        Text(
-          context.tf(WellnessPause.breatheCount, {'n': '$round', 'total': '$breathRounds'}),
-          style: TextStyle(color: t.text3),
-        ),
+        // Hide all counts (S5): the round is counted only while the
+        // member wants numbers; the words stay either way.
+        if (!(PrefsScope.maybeOf(context)?.hideCounts ?? false))
+          Text(
+            context.tf(WellnessPause.breatheCount, {'n': '$round', 'total': '$breathRounds'}),
+            style: TextStyle(color: t.text3),
+          ),
       ],
     );
   }

@@ -1363,8 +1363,13 @@ class FakeCore implements CorePort {
   @override
   Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing) async =>
       finished[runId] = (answers, closing);
+
+  /// The paths on offer; a test adds a second one to see "Other paths".
+  List<GrowthPath> pathsList = [path];
+
   @override
-  Future<Paths> paths() async => Paths(paths: [path], enrollments: List.of(enrollments));
+  Future<Paths> paths() async =>
+      Paths(paths: List.of(pathsList), enrollments: List.of(enrollments));
   @override
   Future<String> startPath(String pathId) async {
     enrollments.add(

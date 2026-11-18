@@ -140,6 +140,9 @@ abstract final class WellnessMira {
   static const photoRemove = Msg('Remove photo', 'Retirer la photo'); // mira_photo_remove
   static const photoOne = Msg('photo attached', 'photo jointe'); // mira_photo_one
   static const photoMany = Msg('{n} photos attached', '{n} photos jointes'); // mira_photo_many
+
+  /// The photo line's worded form, when the member hides all counts (S5).
+  static const photoWords = Msg('Photos attached', 'Photos jointes'); // [FR self-authored]
   static const rename = Msg('Rename', 'Renommer'); // mira_rename
 
   /// The quiet line under a knowledge-backed reply, before its titles

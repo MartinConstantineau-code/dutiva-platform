@@ -20,6 +20,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'settings.dart';
 import 'vault.dart';
 
 /// Hands the copy over; returns where it was saved when it was saved
@@ -151,8 +152,13 @@ class _YourDataScreenState extends State<YourDataScreen> {
           listenable: vault,
           builder: (context, _) {
             final n = vault.sharedCount;
+            // Hide all counts (S5): something is shared, without
+            // saying how much.
+            final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
             final shared = n == 0
                 ? context.t(WellnessData.sharedNone)
+                : hideCounts
+                ? context.t(WellnessData.sharedSome)
                 : n == 1
                 ? context.t(WellnessData.sharedOne)
                 : context.tf(WellnessData.sharedMany, {'count': '$n'});
