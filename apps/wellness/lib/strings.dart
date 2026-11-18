@@ -120,6 +120,10 @@ abstract final class S {
     'Others see only this name, never yours. You can read the rooms first.',
     'Les autres ne voient que ce nom, jamais le vôtre. Vous pouvez lire les salles d’abord.',
   );
+
+  /// Newer posts waiting while the member reads further down
+  /// [FR self-authored].
+  static const streamNew = Msg('New posts', 'Nouvelles publications');
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
 
   // Talk [FR self-authored].
@@ -133,6 +137,14 @@ abstract final class S {
   );
 
   // Story [FR self-authored].
+  static const storyAdd = Msg('Add', 'Ajouter');
+  static const storyAddWhat = Msg('What would you like to add?', 'Que voulez-vous ajouter ?');
+  static const storyAddPage = Msg('A page in your days', 'Une page dans vos journées');
+  static const storyAddRecord = Msg('Something for your record', 'Un élément pour votre dossier');
+  static const storyAddGuide = Msg(
+    'A line for your field guide',
+    'Une ligne pour votre mode d’emploi',
+  );
   static const storyPrivate = Msg(
     'Only you see this. Mira reads what you let her.',
     'Vous seul·e voyez ceci. Mira lit ce que vous lui permettez.',
@@ -152,4 +164,16 @@ abstract final class S {
     'Le seul nom que les autres voient.',
   );
   static const faceNoHandle = Msg('No community name yet', 'Pas encore de nom pour la communauté');
+
+  // Installing the web app (ADR-0008) [FR self-authored].
+  static const installTitle = Msg('Install Dutiva Wellness', 'Installer Dutiva Mieux-être');
+  static const installHint = Msg(
+    'Opens in its own window and works offline, like the phone app.',
+    'S’ouvre dans sa propre fenêtre et fonctionne hors ligne, comme l’app mobile.',
+  );
+  static const installAction = Msg('Install', 'Installer');
+  static const installIos = Msg(
+    'On iPhone or iPad: Share, then Add to Home Screen.',
+    'Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil.',
+  );
 }

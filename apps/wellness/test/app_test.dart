@@ -2113,6 +2113,83 @@ void main() {
       expect(shelf.width * 3, lessThanOrEqualTo(wellnessReadingColumn));
     });
 
+    testWidgets(
+      'Story’s Add asks what: a page opens Your days’ composer, the others their screens',
+      (tester) async {
+        await pumpApp(tester);
+        await goTo(tester, S.placeStory);
+        await tester.tap(find.byKey(const ValueKey('story-add')));
+        await tester.pumpAndSettle();
+        expect(find.text(S.storyAddWhat.en), findsOneWidget);
+        await tester.tap(find.byKey(const ValueKey('story-add-page')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('entry-field')).hitTestable(), findsOneWidget);
+
+        await tester.tap(find.byKey(const ValueKey('story-add')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('story-add-record')));
+        await tester.pumpAndSettle();
+        expect(find.text(WellnessRecord.title.en), findsWidgets);
+        await tester.binding.handlePopRoute();
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.byKey(const ValueKey('story-add')));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('story-add-guide')));
+        await tester.pumpAndSettle();
+        expect(find.text(WellnessGuide.title.en), findsWidgets);
+      },
+    );
+
+    testWidgets('in the preview, Story has no Add', (tester) async {
+      await pumpApp(tester, core: FakeCore()..email = null, preview: true);
+      await goTo(tester, S.placeStory);
+      expect(find.byKey(const ValueKey('story-add')), findsNothing);
+    });
+
+    testWidgets('a new post comes in at the top, or waits as “New posts” while reading below', (
+      tester,
+    ) async {
+      // Enough posts that the stream is taller than the screen.
+      final core = withThread()
+        ..posts.addAll([
+          for (var i = 0; i < 6; i++)
+            FakeCore.postOf(
+              'old$i',
+              'An earlier post, number $i, long enough to take a few lines on a phone.',
+              createdAt: '2026-11-17T0$i:00:00Z',
+            ),
+        ]);
+      await pumpApp(tester, core: core);
+
+      // The stream's top on screen: the post comes in where it belongs.
+      await scrollTo(tester, find.byKey(const ValueKey('community-stream')));
+      final live = core.live['space:${FakeCore.square.id}']!;
+      core.posts.add(
+        FakeCore.postOf('c1', 'Arrived at the top.', createdAt: '2026-11-17T09:00:00Z'),
+      );
+      live.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+      expect(find.text('Arrived at the top.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('stream-new')), findsNothing);
+
+      // Reading further down: the page stays put, and a quiet line waits.
+      await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+      final before = tester.getTopLeft(find.byKey(const ValueKey('caught-up'))).dy;
+      core.posts.add(
+        FakeCore.postOf('c2', 'Arrived while reading.', createdAt: '2026-11-17T10:00:00Z'),
+      );
+      live.add(LiveEvent.changed);
+      await tester.pumpAndSettle();
+      expect(tester.getTopLeft(find.byKey(const ValueKey('caught-up'))).dy, before);
+      expect(find.text('Arrived while reading.'), findsNothing);
+      // The line floats at the top, over the page.
+      await tester.tap(find.byKey(const ValueKey('stream-new')));
+      await tester.pumpAndSettle();
+      expect(find.text('Arrived while reading.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('stream-new')), findsNothing);
+    });
+
     testWidgets('Ctrl+1 to Ctrl+4 switch places on a keyboard', (tester) async {
       await pumpApp(tester, size: laptop);
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);

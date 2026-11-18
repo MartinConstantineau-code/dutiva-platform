@@ -39,6 +39,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `journal.rs` | `journal` (with `habits`, `mira`) | Wellness's journal (private pages, each shared with Mira only when the member says, indexed or withdrawn through `portal-embed` with the next push) and the Sunday letter (one per ISO week, written by Mira on the server on a Sunday). Store migration 8. See [The journal, the letter and Your record](#the-journal-the-letter-and-your-record). |
 | `account.rs` | `journal` | Your data: how many pages and record items Mira may read and stopping it all at once (on the device, withdrawn with the next sync), consent to services outside Canada (`cloud_ai_consent_at`, online), a copy of everything the member owns (the web's export plan, filtered by owner, plus device-only memories), and erasing the account through `portal-account`. See [Your data](#your-data). |
 | `record.rs` | `journal` | Your record: conditions, medications, providers, treatments and events, each with its own switch for Mira; saved on the device, synced, listed whole in the provider notes. |
+| `reminders.rs` | `reminders` (with `journal`) | Reminders: the member's rhythm for one quiet daily push, as the web has it (`portal_notification_prefs`: check-in and habits switches, an `HH:MM` time, a weekday bitmask, a quiet week), and where to reach a browser (`portal_push_subscriptions`: an `https` endpoint and its two keys). The push carries no words; `portal-notify` sends only when something is still open. Online only; a malformed value is refused as `Rejected("invalid_reminder")` before anything is sent. |
 
 ## The `Core` API
 
@@ -152,6 +153,10 @@ Every app and both adapters hold one `Core` per product per device.
 | `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
 | `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
 | `save_checkin(day, mood, energy, note)` | Saves the day's check-in, replacing its mood, energy and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
+| `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
+| `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
+| `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
+| `drop_push_endpoint(endpoint)` | Forgets that address on the server. | online errors |
 | `habits(day)` | The member's habits in order, each ticked or not on the day. | `InvalidCheckin` |
 | `add_habit(name)` | Adds a habit (1 to 200 characters); its id. | `InvalidCheckin` |
 | `set_habit_done(id, day, done)` | Ticks a habit on a day, or unticks it. | `InvalidCheckin` |

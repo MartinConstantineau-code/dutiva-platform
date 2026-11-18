@@ -177,6 +177,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
+  ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
+
+  @protected
   SpeakFacts dco_decode_box_autoadd_speak_facts(dynamic raw);
 
   @protected
@@ -564,6 +567,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine dco_decode_record_line(dynamic raw);
 
   @protected
+  ReminderPrefs dco_decode_reminder_prefs(dynamic raw);
+
+  @protected
   ReviewAppraisal dco_decode_review_appraisal(dynamic raw);
 
   @protected
@@ -753,6 +759,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
+  ReminderPrefs sse_decode_box_autoadd_reminder_prefs(SseDeserializer deserializer);
 
   @protected
   SpeakFacts sse_decode_box_autoadd_speak_facts(SseDeserializer deserializer);
@@ -1142,6 +1151,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine sse_decode_record_line(SseDeserializer deserializer);
 
   @protected
+  ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer);
+
+  @protected
   ReviewAppraisal sse_decode_review_appraisal(SseDeserializer deserializer);
 
   @protected
@@ -1348,6 +1360,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_speak_facts(SpeakFacts self, SseSerializer serializer);
@@ -1738,6 +1753,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_record_line(RecordLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
 
   @protected
   void sse_encode_review_appraisal(ReviewAppraisal self, SseSerializer serializer);

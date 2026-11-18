@@ -15,6 +15,7 @@ final files = {
   'practice': msgPairsIn(File('lib/src/wellness/practice.dart').readAsStringSync()),
   'community': msgPairsIn(File('lib/src/wellness/community.dart').readAsStringSync()),
   'record': msgPairsIn(File('lib/src/wellness/record.dart').readAsStringSync()),
+  'reminders': msgPairsIn(File('lib/src/wellness/reminders.dart').readAsStringSync()),
   'voice': msgPairsIn(File('lib/src/wellness/voice.dart').readAsStringSync()),
 };
 
@@ -58,6 +59,7 @@ void main() {
     ); // portal.ts: arrival, pauses, exercises, paths, library, knowledge
     expect(files['community'], hasLength(145)); // community.ts
     expect(files['record'], hasLength(35)); // portal.ts, Your record
+    expect(files['reminders'], hasLength(16)); // portal.ts, reminders on You
     // portal.ts, Voice (P5): 28; then Mira's figure and the video call: 7;
     // then the call in captions and the mic opening: 3.
     expect(files['voice'], hasLength(38));

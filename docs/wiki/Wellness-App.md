@@ -11,10 +11,8 @@ project, its own encrypted database and key, and no cash ledger
 makes Wellness one therapeutic social product, organized in four places
 (Home, Talk, Story, You), designed in
 [the four places spec](../specs/wellness-four-places.md). The four
-places are built. Still to come from the spec:
-- the "held" gesture, which waits on the server;
-- the Add button on Story;
-- the stream's "New posts" line.
+places are built. Still to come from the spec: the "held" gesture,
+which waits on the server.
 
 ## What it is today
 
@@ -28,7 +26,7 @@ memories.
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Home | Today, then people. The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", Mira's line, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order (see [Home's stream](#homes-stream)), and "You're caught up" with the pauses and a read. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
-| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
+| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
 | Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
 | All rooms | From Home's stream: a handle first (with the community rules), then the rooms to join, a room's posts with the composer, a thread's replies, and the bot switch. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
@@ -66,7 +64,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 46 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
@@ -243,6 +241,12 @@ ADR-0007 and [the spec](../specs/wellness-four-places.md), Home
   on it.
 - **All rooms** opens the rooms directory.
 - **Loading** shows still placeholders that don't shimmer.
+- **Live:** the stream watches each room it reads (`LiveRefresh`, the
+  45 s poll when the channel is down). Edits and removals apply in
+  place. A new post fades in and rises 8 dp when the stream's top is on
+  screen; while the member reads further down it waits, and "New posts"
+  floats at the top of Home, over the page, so nothing moves under
+  them. Tapping it brings the posts in and goes up to them.
 - **Not in the preview.**
 - **On a device:** `integration_test/four_places_preview.dart` runs the
   real app over the tests' fake core with sample posts (no server).
@@ -459,10 +463,74 @@ four places, Story's shelves from the core, and a Mira suggestion
 confirmed into What Mira remembers.
 
 ```bash
-tool/build_web_core.sh wellness --dev     # in WSL
-cd apps/wellness && flutter build web --wasm --dart-define=DUTIVA_PREVIEW=true
-cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart   # over the tests' fake core
+tool/build_web_core.sh wellness           # in WSL (--dev: a debug core, faster to build)
+cd apps/wellness && flutter build web --wasm --no-web-resources-cdn --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+dart run tool/web_shell.dart wellness     # stamps the offline shell; from the repo root
 ```
+
+`--dart-define=DUTIVA_PREVIEW=true` builds the preview instead, and
+`-t integration_test/four_places_preview.dart` the tests' fake core.
+
+**The installable app:** `web/sw.js` is the offline shell. The page
+tries the network first and falls back to the cached app; the app's own
+files come from the cache. It never touches another origin, so the
+member's data goes only through the core. `tool/web_shell.dart` stamps
+it after each build: a version hashed from the built files, so a new
+build is a new cache, and what a cold start needs, precached (about
+18 MB raw). The renderer is served from the app
+(`--no-web-resources-cdn`), not Google's CDN: no third party on a visit,
+and it opens offline. Pushes arrive with no payload; the worker shows
+the web's fixed reminder, one at a time and silent. You offers "Install
+Dutiva Wellness" where the browser has an install prompt
+(`web/install.js`), and on iPhone or iPad says how to add it from
+Safari's Share menu; background sync's switch is hidden in the browser.
+
+**The app lock in the browser** (`web/passkey_lock.js`, `web_lock*.dart`,
+the same files in Invest): a passkey on the device's own authenticator
+(Face ID, Touch ID, Windows Hello, a fingerprint), user verification
+required, made when the lock is turned on and asked for at each unlock.
+Offered only where the browser has such an authenticator. Like the lock
+on a phone it covers the app; the vault's key is kept apart.
+
+**Reminders** (`reminders_card.dart`, on You; `web/push.js`;
+`reminders.rs` in the core): the web's rhythm for one quiet daily push,
+in the web's words. The first switch turned on asks the browser's
+permission and subscribes it (with the product's public key,
+`--dart-define=VAPID_PUBLIC=...`, the web's `VITE_VAPID_PUBLIC`); the
+address and keys go to the server through the core. While on: the time,
+the days (one always stays) and a quiet week. Both off unsubscribe and
+forget the address. Notifications blocked, a browser that can't (on
+iPhone, before the app is installed) and a failed save each read as the
+web's line. Shown only where a push can arrive: no device has push yet
+(ADR-0001, APNs and FCM). 6 tests.
+
+**Carrying a memory** (ADR-0002) in the browser: sending uses the
+browser's share sheet (`navigator.share`, through `share_plus`);
+receiving uses the manifest's share target, which opens the installed
+app with the text in its address; `CarryInbox` reads it once and clears
+the address, and the app shows it in full to keep or let go. Seen in
+Chrome: "Keep this?" with the shared words, and the address cleared.
+The release core goes through `wasm-opt -O3` (Binaryen, when
+installed): 5.2 MB, 1.9 MB gzipped.
+
+**Speed (measured 2026-11-18, Chrome, this laptop under load,
+localhost so download time is out):** the page preloads the core, the
+compiled app and the renderer together, so the core's download no
+longer waits for Dart to start; the core starts after the first frame,
+so the opening screen paints at once. First frame 320–440 ms and the
+vault ready 570–740 ms on a warm start (the offline shell), against
+470–590 ms for the first frame before. On a real network the download
+adds about 5 MB gzipped in all, once. The page notes both times
+(`dutivaFirstFrameMs`, `dutivaVaultReadyMs`), sent nowhere. flutter_rust_bridge's web pool now starts with two workers instead of
+one per CPU thread (`tool/frb_pool.dart` rewrites the generated handler
+after codegen; the pool still adds workers when all are busy): measured
+five loads each, the vault was ready at 403–445 ms against 484–1001 ms
+with twelve. A first visit after a new build also compiles the core
+once (about 600 ms more here); the browser keeps the compiled code after
+that. Not done: the same pass on a device. Seen in Chrome: the
+worker in control, the renderer from the app, and the app opened with
+its server stopped. The install prompt itself wasn't seen: the embedded
+browser used for checks doesn't offer one.
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
@@ -476,8 +544,7 @@ reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.
 
 Not built yet: signing in against the real project from the browser
-(not tried), the service worker's offline shell, and the browser's
-equivalents (a passkey lock, Web Push, Web Share). `mira-chat` already
+(not tried). `mira-chat` already
 exposes its `x-mira-member-id` header to browsers on both of its
 streamed answers, so the core reads it in the browser as on a device.
 

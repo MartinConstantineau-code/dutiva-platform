@@ -1,0 +1,100 @@
+// web_shell: stamps an app's web build with its offline shell (ADR-0008,
+// decision 2). Run after `flutter build web --wasm`:
+//
+//   dart run tool/web_shell.dart wellness
+//
+// It fills `build/web/sw.js` (copied from the app's web/sw.js) with:
+// - VERSION: a hash of every built file, so a new build is a new cache;
+// - PRECACHE: what a cold start needs with no network: the page, the
+//   bootstrap, the compiled app, the core, the renderer (skwasm, served
+//   from the app: build with --no-web-resources-cdn), the icons and the
+//   assets. Other files (the JS fallback, other renderers, symbol files)
+//   are cached on first use instead.
+
+import 'dart:io';
+
+void main(List<String> args) {
+  if (args.length != 1) {
+    stderr.writeln('usage: dart run tool/web_shell.dart <wellness|invest>');
+    exit(64);
+  }
+  final root = Directory('apps/${args.single}/build/web');
+  final sw = File('${root.path}/sw.js');
+  if (!sw.existsSync()) {
+    stderr.writeln('web_shell: ${sw.path} is missing; build the app for the web first');
+    exit(1);
+  }
+
+  final files = <String, File>{
+    for (final e in root.listSync(recursive: true))
+      if (e is File) e.path.substring(root.path.length + 1).replaceAll('\\', '/'): e,
+  };
+  final names = files.keys.toList()..sort();
+
+  // FNV-1a, 64-bit: a fingerprint, not a secret.
+  var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+  final prime = BigInt.parse('100000001b3', radix: 16);
+  final mask = (BigInt.one << 64) - BigInt.one;
+  void feed(List<int> bytes) {
+    for (final b in bytes) {
+      hash = ((hash ^ BigInt.from(b)) * prime) & mask;
+    }
+  }
+
+  for (final name in names) {
+    if (name == 'sw.js') continue;
+    feed(name.codeUnits);
+    // The large files by size and edges: enough to change with any build.
+    final bytes = files[name]!.readAsBytesSync();
+    feed(
+      bytes.length > 1 << 20 ? [...bytes.take(4096), ...bytes.skip(bytes.length - 4096)] : bytes,
+    );
+    feed(bytes.length.toString().codeUnits);
+  }
+  final version = hash.toRadixString(16).padLeft(16, '0');
+
+  bool boot(String n) =>
+      const {
+        'index.html',
+        'flutter_bootstrap.js',
+        'flutter.js',
+        'main.dart.mjs',
+        'main.dart.wasm',
+        'manifest.json',
+        'favicon.png',
+        'vault_store.js',
+        'install.js',
+        'passkey_lock.js',
+        'push.js',
+        'pkg/dutiva_bridge.js',
+        'pkg/dutiva_bridge_bg.wasm',
+        'canvaskit/skwasm.js',
+        'canvaskit/skwasm.wasm',
+      }.contains(n) ||
+      n.startsWith('icons/') ||
+      (n.startsWith('assets/') && !n.endsWith('.symbols'));
+  final precache = names.where(boot).toList();
+  for (final must in ['index.html', 'main.dart.wasm', 'pkg/dutiva_bridge_bg.wasm']) {
+    if (!precache.contains(must)) {
+      stderr.writeln('web_shell: $must is missing from the build');
+      exit(1);
+    }
+  }
+
+  var source = sw.readAsStringSync();
+  const v = "const VERSION = 'dev';";
+  const p = 'const PRECACHE = [];';
+  if (!source.contains(v) || !source.contains(p)) {
+    stderr.writeln('web_shell: ${sw.path} was already stamped; build again');
+    exit(1);
+  }
+  source = source
+      .replaceFirst(v, "const VERSION = '$version';")
+      .replaceFirst(p, 'const PRECACHE = [\n${precache.map((n) => "  '$n',").join('\n')}\n];');
+  sw.writeAsStringSync(source);
+  final size = precache.fold<int>(0, (s, n) => s + files[n]!.lengthSync());
+  stdout.writeln(
+    'web_shell: ${args.single} $version, ${precache.length} files precached '
+    '(${(size / 1048576).toStringAsFixed(1)} MB)',
+  );
+}

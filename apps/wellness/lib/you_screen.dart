@@ -13,15 +13,27 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'hard_day_screen.dart';
+import 'install_offer.dart';
 import 'june_debug_screen.dart';
+import 'push_offer.dart';
+import 'reminders_card.dart';
 import 'your_data.dart';
 import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
 
+/// The browser's install offer, one for the app.
+final appInstallOffer = InstallOffer();
+
 class YouScreen extends StatelessWidget {
-  const YouScreen({super.key, required this.vault});
+  const YouScreen({super.key, required this.vault, this.install, this.push = const PushOffer()});
   final Vault vault;
+
+  /// Where reminders arrive (the browser's push; a test gives its own).
+  final PushOffer push;
+
+  /// The web app's install offer (the app's own unless a test gives one).
+  final InstallOffer? install;
 
   Future<void> _signOut(BuildContext context) async {
     final ok = await confirm(
@@ -58,6 +70,7 @@ class YouScreen extends StatelessWidget {
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   children: [
                     _Faces(vault: vault),
+                    InstallCard(offer: install ?? appInstallOffer),
                     if (vault.hasHardDayCard) ...[
                       const SizedBox(height: WellnessSpace.md),
                       Card(
@@ -80,7 +93,9 @@ class YouScreen extends StatelessWidget {
                     if (!vault.preview) LetterSwitch(prefs: prefs),
                     VoiceRepliesSwitch(prefs: prefs, speech: vault.speech),
                     if (!vault.preview) LockSwitch(prefs: prefs),
-                    if (!vault.preview) BackgroundSyncSwitch(prefs: prefs),
+                    // The browser has no background sync to switch.
+                    if (!vault.preview && !kIsWeb) BackgroundSyncSwitch(prefs: prefs),
+                    if (!vault.preview) RemindersCard(core: vault.core, offer: push),
                     if (kDebugMode) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       OutlinedButton.icon(
@@ -231,6 +246,68 @@ class _FacesState extends State<_Faces> {
                 shared,
               ],
             ),
+    );
+  }
+}
+
+/// Installing the web app (ADR-0008), offered in the app itself: the
+/// browser's prompt where it has one, and on iPhone or iPad how to add it
+/// from Safari's Share menu. Nothing once installed, or on a device.
+class InstallCard extends StatelessWidget {
+  const InstallCard({super.key, required this.offer});
+  final InstallOffer offer;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: offer,
+      builder: (context, _) {
+        if (offer.installed) return const SizedBox.shrink();
+        final ios = defaultTargetPlatform == TargetPlatform.iOS;
+        if (!offer.available && !ios) return const SizedBox.shrink();
+        final t = WellnessTokens.of(context);
+        return Padding(
+          padding: const EdgeInsets.only(top: WellnessSpace.md),
+          child: Card(
+            key: const ValueKey('you-install'),
+            child: Padding(
+              padding: const EdgeInsets.all(WellnessSpace.lg),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.monitorDown, color: t.accentStrong),
+                  const SizedBox(width: WellnessSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.t(S.installTitle),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: WellnessSpace.xs),
+                        Text(
+                          context.t(offer.available ? S.installHint : S.installIos),
+                          style: TextStyle(color: t.text2, height: 1.4),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (offer.available) ...[
+                    const SizedBox(width: WellnessSpace.md),
+                    FilledButton(
+                      key: const ValueKey('you-install-button'),
+                      onPressed: () async {
+                        if (await offer.prompt()) Feel.commit();
+                      },
+                      child: Text(context.t(S.installAction)),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }

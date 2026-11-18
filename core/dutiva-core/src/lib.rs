@@ -60,6 +60,8 @@ pub mod practice;
 mod preview;
 #[cfg(feature = "lipsync")]
 pub mod pronounce;
+#[cfg(feature = "reminders")]
+pub mod reminders;
 #[cfg(feature = "sync")]
 pub mod remote;
 #[cfg(feature = "safety")]

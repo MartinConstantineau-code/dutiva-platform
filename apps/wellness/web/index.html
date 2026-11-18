@@ -24,6 +24,12 @@
 
   <title>Dutiva Wellness</title>
   <link rel="manifest" href="manifest.json">
+  <!-- The core downloads alongside Flutter's own files, not after Dart
+       starts and asks for it (it is the largest download). -->
+  <link rel="preload" href="pkg/dutiva_bridge_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="pkg/dutiva_bridge.js" as="script">
+  <link rel="preload" href="main.dart.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="canvaskit/skwasm.wasm" as="fetch" type="application/wasm" crossorigin>
   <style>
     /* Before the app's first frame: the theme's background, never white
        in the dark. */
@@ -34,6 +40,23 @@
 <body>
   <!-- Where the vault and its key are kept between visits (ADR-0008). -->
   <script src="vault_store.js"></script>
+  <script src="install.js"></script>
+  <script src="passkey_lock.js"></script>
+  <script src="push.js"></script>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // When the first frame drew, for measuring startup; kept in the page,
+    // sent nowhere.
+    addEventListener('flutter-first-frame', function () {
+      self.dutivaFirstFrameMs = performance.now();
+    });
+    // The offline shell (web/sw.js, stamped by tool/web_shell.dart).
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', function () {
+        // Offline, the browser's own update check fails; the shell still serves.
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

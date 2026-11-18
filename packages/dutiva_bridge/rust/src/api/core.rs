@@ -1173,6 +1173,18 @@ fn review_desk(d: dutiva_core::library::ReviewDesk) -> ReviewDesk {
     }
 }
 
+/// The member's reminder settings (Wellness): one quiet daily push at
+/// `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
+/// day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
+#[derive(Debug, Clone)]
+pub struct ReminderPrefs {
+    pub checkin: bool,
+    pub habits: bool,
+    pub time_local: String,
+    pub days: u8,
+    pub quiet_until: Option<String>,
+}
+
 /// One habit on a day (Wellness).
 #[derive(Debug, Clone)]
 pub struct Habit {
@@ -2237,6 +2249,47 @@ impl DutivaCore {
     /// Makes reviewed knowledge findable by Mira; how many are left.
     pub fn index_reviewed_knowledge(&self) -> Result<u32, Failure> {
         Ok(self.0.index_reviewed_knowledge()?)
+    }
+
+    /// The member's reminder settings, or the web's defaults.
+    pub fn reminder_prefs(&self) -> Result<ReminderPrefs, Failure> {
+        let p = self.0.reminder_prefs()?;
+        Ok(ReminderPrefs {
+            checkin: p.checkin,
+            habits: p.habits,
+            time_local: p.time_local,
+            days: p.days,
+            quiet_until: p.quiet_until,
+        })
+    }
+
+    /// Saves the member's reminder settings.
+    pub fn save_reminder_prefs(&self, prefs: ReminderPrefs) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .save_reminder_prefs(&dutiva_core::reminders::ReminderPrefs {
+                checkin: prefs.checkin,
+                habits: prefs.habits,
+                time_local: prefs.time_local,
+                days: prefs.days,
+                quiet_until: prefs.quiet_until,
+            })?)
+    }
+
+    /// Keeps where to reach this browser or device for reminders: its push
+    /// endpoint and keys.
+    pub fn save_push_endpoint(
+        &self,
+        endpoint: String,
+        p256dh: String,
+        auth: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.save_push_endpoint(&endpoint, &p256dh, &auth)?)
+    }
+
+    /// Forgets a push endpoint on the server.
+    pub fn drop_push_endpoint(&self, endpoint: String) -> Result<(), Failure> {
+        Ok(self.0.drop_push_endpoint(&endpoint)?)
     }
 
     /// The member's habits, each ticked or not on `day`.

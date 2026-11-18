@@ -119,6 +119,12 @@ abstract interface class CorePort {
   Future<void> blockInThread(String threadId);
   Future<void> unblock(String key);
   Future<String> uploadPhoto(Uint8List bytes);
+
+  // Reminders: one quiet daily push (reminders.rs).
+  Future<ReminderPrefs> reminderPrefs();
+  Future<void> saveReminderPrefs(ReminderPrefs prefs);
+  Future<void> savePushEndpoint(String endpoint, String p256dh, String auth);
+  Future<void> dropPushEndpoint(String endpoint);
   Future<String> photoUrl(String path);
   Future<List<LibraryRead>> libraryReads(String lang);
   Future<List<KnowledgeTopic>> knowledgeTopics();
@@ -557,6 +563,15 @@ class RustCore implements CorePort {
   Future<void> blockInThread(String threadId) => _core.blockInThread(threadId: threadId);
   @override
   Future<void> unblock(String key) => _core.unblock(key: key);
+  @override
+  Future<ReminderPrefs> reminderPrefs() => _core.reminderPrefs();
+  @override
+  Future<void> saveReminderPrefs(ReminderPrefs prefs) => _core.saveReminderPrefs(prefs: prefs);
+  @override
+  Future<void> savePushEndpoint(String endpoint, String p256dh, String auth) =>
+      _core.savePushEndpoint(endpoint: endpoint, p256Dh: p256dh, auth: auth);
+  @override
+  Future<void> dropPushEndpoint(String endpoint) => _core.dropPushEndpoint(endpoint: endpoint);
   @override
   Future<String> uploadPhoto(Uint8List bytes) => _core.uploadPhoto(bytes: bytes);
   @override

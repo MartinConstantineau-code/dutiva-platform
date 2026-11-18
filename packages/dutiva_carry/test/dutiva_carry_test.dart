@@ -26,4 +26,25 @@ void main() {
       ..arrive('Second');
     expect(inbox.claim(), 'Second');
   });
+
+  test('a web share target: the text once, the address cleared, nothing else', () {
+    var cleared = 0;
+    void clear() => cleared++;
+    expect(
+      sharedIntoPage(Uri.parse('https://x/?text=Sunday%20calls%20help'), clear: clear),
+      'Sunday calls help',
+    );
+    expect(cleared, 1);
+    // A shared page's address when there are no words.
+    expect(
+      sharedIntoPage(Uri.parse('https://x/?url=https%3A%2F%2Fa.b'), clear: clear),
+      'https://a.b',
+    );
+    // An empty share is cleared and brings nothing.
+    expect(sharedIntoPage(Uri.parse('https://x/?text=%20'), clear: clear), isNull);
+    expect(cleared, 3);
+    // An ordinary visit is left alone.
+    expect(sharedIntoPage(Uri.parse('https://x/'), clear: clear), isNull);
+    expect(cleared, 3);
+  });
 }

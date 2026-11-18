@@ -4,6 +4,8 @@
 // shelves (what Mira knows, the field guide, Your record, the hard-day
 // card, the library), the path in progress, the week at a glance, and
 // their days, newest first. Story is the vault's: offline changes nothing.
+// One filled Add asks what to add: a page in Your days, something for the
+// record, or a line for the field guide.
 
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -22,7 +24,7 @@ import 'strings.dart';
 import 'vault.dart';
 import 'your_data.dart';
 
-class StoryScreen extends StatelessWidget {
+class StoryScreen extends StatefulWidget {
   const StoryScreen({super.key, required this.vault, this.now});
   final Vault vault;
 
@@ -30,7 +32,78 @@ class StoryScreen extends StatelessWidget {
   final DateTime Function()? now;
 
   @override
+  State<StoryScreen> createState() => _StoryScreenState();
+}
+
+class _StoryScreenState extends State<StoryScreen> {
+  /// Asks Your days for a new page.
+  final _write = ValueNotifier<int>(0);
+  final _scroll = ScrollController();
+
+  @override
+  void dispose() {
+    _write.dispose();
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  Future<void> _add(BuildContext context) async {
+    final vault = widget.vault;
+    final picked = await showModalBottomSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      showDragHandle: true,
+      builder: (c) {
+        final t = WellnessTokens.of(c);
+        Widget choice(String key, IconData icon, Msg label) => ListTile(
+          key: ValueKey('story-add-$key'),
+          minTileHeight: 56,
+          leading: Icon(icon, color: t.accentStrong),
+          title: Text(c.t(label)),
+          onTap: () => Navigator.of(c).pop(key),
+        );
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  WellnessSpace.lg,
+                  0,
+                  WellnessSpace.lg,
+                  WellnessSpace.sm,
+                ),
+                child: Text(c.t(S.storyAddWhat), style: Theme.of(c).textTheme.titleMedium),
+              ),
+              choice('page', LucideIcons.penLine, S.storyAddPage),
+              choice('record', LucideIcons.clipboardList, S.storyAddRecord),
+              choice('guide', LucideIcons.bookOpen, S.storyAddGuide),
+              const SizedBox(height: WellnessSpace.sm),
+            ],
+          ),
+        );
+      },
+    );
+    if (!context.mounted || picked == null) return;
+    switch (picked) {
+      case 'page':
+        // Your days sits at the end of a lazy list: bring it in first, so
+        // it is there to open its composer.
+        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
+        WidgetsBinding.instance.addPostFrameCallback((_) => _write.value++);
+      case 'record':
+        await openRecord(context, vault);
+      case 'guide':
+        await Navigator.of(context)
+            .push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault)));
+    }
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final vault = widget.vault;
+    final now = widget.now;
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) {
@@ -74,7 +147,22 @@ class StoryScreen extends StatelessWidget {
         ];
         return Scaffold(
           backgroundColor: Colors.transparent,
-          appBar: AppBar(backgroundColor: Colors.transparent, title: Text(context.t(S.placeStory))),
+          appBar: AppBar(
+            backgroundColor: Colors.transparent,
+            title: Text(context.t(S.placeStory)),
+            actions: [
+              if (!vault.preview)
+                Padding(
+                  padding: const EdgeInsetsDirectional.only(end: WellnessSpace.md),
+                  child: FilledButton.icon(
+                    key: const ValueKey('story-add'),
+                    onPressed: () => _add(context),
+                    icon: const Icon(LucideIcons.plus, size: 18),
+                    label: Text(context.t(S.storyAdd)),
+                  ),
+                ),
+            ],
+          ),
           body: SafeArea(
             top: false,
             child: Align(
@@ -82,6 +170,7 @@ class StoryScreen extends StatelessWidget {
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
                 child: ListView(
+                  controller: _scroll,
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   children: [
                     InkWell(
@@ -142,7 +231,7 @@ class StoryScreen extends StatelessWidget {
                     const SizedBox(height: WellnessSpace.lg),
                     GlanceCard(vault: vault),
                     const SizedBox(height: WellnessSpace.xl),
-                    YourDays(vault: vault),
+                    YourDays(vault: vault, write: _write),
                   ],
                 ),
               ),
