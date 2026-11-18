@@ -3600,6 +3600,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // The journey card sits above the count: bring the count into
+      // view first (the list builds lazily).
+      await tester.scrollUntilVisible(find.text('2 entries shared with Mira.'), 200);
       expect(find.text('2 entries shared with Mira.'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('data-stop-sharing')));
       await tester.pumpAndSettle();
@@ -3607,6 +3610,8 @@ void main() {
       expect(core.journal.single.$2.sharedWithMira, isFalse);
       expect(core.record.single.miraShared, isFalse);
       // Consent to services outside Canada: off by default, then on.
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('data-cloud')), 200);
+      await tester.pumpAndSettle();
       expect(
         tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud'))).value,
         isFalse,
@@ -3637,13 +3642,19 @@ void main() {
       Navigator.of(tester.element(find.byType(Scaffold).first))
           .push(MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault)));
       await tester.pumpAndSettle();
+      // The journey card sits above the count: bring the count into
+      // view first (the list builds lazily).
+      await tester.scrollUntilVisible(find.text(WellnessData.sharedNone.fr), 200);
+      await tester.pumpAndSettle();
       expect(find.text(WellnessData.sharedNone.fr), findsOneWidget);
-      final cloud = tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud')));
-      expect(cloud.onChanged, isNull);
       expect(
         tester.widget<OutlinedButton>(find.byKey(const ValueKey('data-stop-sharing'))).onPressed,
         isNull,
       );
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('data-cloud')), 200);
+      await tester.pumpAndSettle();
+      final cloud = tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud')));
+      expect(cloud.onChanged, isNull);
     });
 
     testWidgets('on a laptop, in French and the dark theme', (tester) async {

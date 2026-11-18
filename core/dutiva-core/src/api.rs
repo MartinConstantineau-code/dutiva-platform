@@ -821,11 +821,7 @@ mod tests {
             }
             rows.insert(e.id.clone(), e.clone());
             if e.embed {
-                let action = if e.shared_at.is_some() {
-                    "index"
-                } else {
-                    "revoke"
-                };
+                let action = if e.mira_may_read { "index" } else { "revoke" };
                 self.0
                     .embeds
                     .lock()
@@ -1314,6 +1310,18 @@ mod tests {
                     updated_at: at,
                 },
             );
+            // As the real push: the row keeps the member's choice, and
+            // portal-embed is asked what Mira may read now (the day
+            // stands in for the server's row id).
+            #[cfg(feature = "journal")]
+            self.0.embeds.lock().unwrap().push((
+                if c.mira_may_read {
+                    "index".into()
+                } else {
+                    "revoke".into()
+                },
+                c.day.clone(),
+            ));
             Ok(())
         }
 
@@ -3076,25 +3084,206 @@ mod tests {
         phone.share_journal_entry(&a, true).unwrap();
         phone.share_journal_entry(&b, true).unwrap();
         phone.share_record_item(&item, true).unwrap();
+        // A shared check-in counts too (S7), and stopping stops it.
+        phone
+            .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
+            .unwrap();
         phone.sync().unwrap();
         fake.embeds.lock().unwrap().clear();
-        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
-        assert_eq!(phone.stop_sharing_everything().unwrap(), 3);
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        assert_eq!(phone.stop_sharing_everything().unwrap(), 4);
         assert_eq!(phone.shared_with_mira_count().unwrap(), 0);
         assert_eq!(phone.stop_sharing_everything().unwrap(), 0);
         phone.sync().unwrap();
         let mut revoked: Vec<_> = fake.embeds.lock().unwrap().clone();
         revoked.sort();
-        let mut want = vec![("revoke".to_owned(), a), ("revoke".to_owned(), b)];
+        let mut want = vec![
+            ("revoke".to_owned(), a),
+            ("revoke".to_owned(), b),
+            ("revoke".to_owned(), "2026-11-10".to_owned()),
+        ];
         want.sort();
         assert_eq!(revoked, want);
         assert!(!fake.record.lock().unwrap()[&item].mira_shared);
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
+            Some(false)
+        );
         assert!(
             fake.journal
                 .lock()
                 .unwrap()
                 .values()
                 .all(|e| e.shared_at.is_none())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn journey_switches_gate_what_mira_may_read_and_the_count_follows() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone.journey_privacy().unwrap(),
+            crate::account::JourneyPrivacy::all_allowed()
+        );
+        let page = phone.add_journal_entry("One").unwrap();
+        phone.share_journal_entry(&page, true).unwrap();
+        let event = phone
+            .add_record_item("event", "First walk", None, Some("2026-11-09"))
+            .unwrap();
+        let condition = phone
+            .add_record_item("condition", "Asthma", None, None)
+            .unwrap();
+        phone.share_record_item(&event, true).unwrap();
+        phone.share_record_item(&condition, true).unwrap();
+        phone
+            .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
+            .unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        fake.embeds.lock().unwrap().clear();
+
+        // Closing the mood chart withdraws the check-in from her index,
+        // but the choice stays "Mira may read" here and on the server.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        assert!(!phone.journey_privacy().unwrap().mood_chart);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("revoke".to_owned(), "2026-11-10".to_owned())]
+        );
+        assert!(phone.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
+            Some(true)
+        );
+        // Opening it again shares the check-in again, unasked.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("index".to_owned(), "2026-11-10".to_owned())]
+        );
+
+        // Closing milestones withdraws the event from the column Mira
+        // reads; the condition keeps its own switch, and the event's
+        // choice stays as the member set it.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("milestones", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        phone.sync().unwrap();
+        assert!(!fake.record.lock().unwrap()[&event].mira_shared);
+        assert!(fake.record.lock().unwrap()[&condition].mira_shared);
+        assert!(
+            phone
+                .record_items()
+                .unwrap()
+                .iter()
+                .find(|r| r.id == event)
+                .unwrap()
+                .mira_shared
+        );
+        phone.set_journey_privacy("milestones", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert!(fake.record.lock().unwrap()[&event].mira_shared);
+
+        // Closing the journal withdraws the page, and opening it again
+        // indexes it again; the page keeps when it was shared.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("journal", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("revoke".to_owned(), page.clone())]
+        );
+        assert!(phone.journal_entries().unwrap()[0].shared_with_mira);
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("journal", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("index".to_owned(), page)]
+        );
+
+        // An unknown part is refused, not stored.
+        assert!(matches!(
+            phone.set_journey_privacy("square", true),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn patterns_switch_withdraws_and_restores_only_what_it_withdrew() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let pattern = phone
+            .remember(&crate::NewMemory {
+                text: "Walks help me settle".into(),
+                kind: "pattern".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        let fact = phone
+            .remember(&crate::NewMemory {
+                text: "Prefers mornings".into(),
+                kind: "fact".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        let quiet = phone
+            .remember(&crate::NewMemory {
+                text: "Evenings are harder".into(),
+                kind: "pattern".into(),
+                assistant_may_read: false,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        phone.sync().unwrap();
+        assert!(phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(phone.memory(&fact).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+
+        // Closing patterns withdraws the pattern Mira may read, and
+        // nothing else: the fact keeps its consent, and the pattern
+        // never shared stays unshared.
+        phone.set_journey_privacy("patterns", false).unwrap();
+        assert!(!phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(phone.memory(&fact).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+        phone.sync().unwrap();
+        assert!(
+            fake.memory(&pattern)
+                .unwrap()
+                .assistant_consent_at
+                .is_none()
+        );
+        assert!(fake.memory(&fact).unwrap().assistant_consent_at.is_some());
+        // The per-memory switch refuses while the part is closed.
+        assert!(matches!(
+            phone.set_memory_consent(&pattern, true),
+            Err(CoreError::InvalidMemory)
+        ));
+
+        // Opening it again restores the pattern withdrawn, and only it.
+        phone.set_journey_privacy("patterns", true).unwrap();
+        assert!(phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+        phone.sync().unwrap();
+        assert!(
+            fake.memory(&pattern)
+                .unwrap()
+                .assistant_consent_at
+                .is_some()
         );
     }
 
