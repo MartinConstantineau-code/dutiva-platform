@@ -1244,6 +1244,43 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "mira")]
+    fn mira_checkin_reflection(
+        &self,
+        access_token: &str,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: &str,
+        lang: &str,
+    ) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/mira-chat",
+            access_token,
+            &json!({
+                "kind": "checkin_reflection",
+                "lang": lang,
+                "mood": mood,
+                "energy": energy,
+                "sensoryLoad": sensory_load,
+                "note": note,
+            }),
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(body["text"].as_str().unwrap_or_default().trim().to_owned()),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("not_a_member".into())),
+            429 => Err(CoreError::Rejected("rate_limited".into())),
+            s => Err(CoreError::Server(
+                body["error"]
+                    .as_str()
+                    .map_or_else(|| format!("http_{s}"), str::to_owned),
+            )),
+        }
+    }
+
+    #[cfg(feature = "mira")]
     fn mira_thread(&self, access_token: &str) -> Result<String> {
         #[derive(Deserialize)]
         struct Id {

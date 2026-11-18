@@ -661,6 +661,27 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Mira's reflection on a saved check-in (`mira-chat`, `kind:
+    /// checkin_reflection`): one short guarded reflection from the
+    /// check-in's mood, energy and sensory load (1 to 5) and its note.
+    /// Nothing is stored; the server guards the words.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_checkin_reflection(
+        &self,
+        access_token: &str,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: &str,
+        lang: &str,
+    ) -> Result<String> {
+        let _ = (access_token, mood, energy, sensory_load, note, lang);
+        Err(crate::CoreError::Offline)
+    }
+
     /// The member's newest conversation with Mira, or a new one; its id.
     ///
     /// # Errors

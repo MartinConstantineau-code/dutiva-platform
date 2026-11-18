@@ -90,6 +90,18 @@ abstract interface class CorePort {
 
   // Exercises, paths and the community (online; the server holds them).
   Future<String?> miraGreeting(String lang);
+
+  /// Mira's reflection on the check-in just saved, or `null` when she
+  /// has nothing (or nothing was said): the card shows nothing then,
+  /// never an error. A failure is a `Failure`, and the card treats it
+  /// the same way — the save stands, the reflection stays absent.
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  });
   Future<List<Exercise>> exercises();
   Future<String> startExercise(String exerciseId, {required bool byMira});
   Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing);
@@ -505,6 +517,20 @@ class RustCore implements CorePort {
 
   @override
   Future<String?> miraGreeting(String lang) => _core.miraGreeting(lang: lang);
+  @override
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  }) => _core.miraCheckinReflection(
+    mood: mood,
+    energy: energy,
+    sensoryLoad: sensoryLoad,
+    note: note ?? '',
+    lang: lang,
+  );
   @override
   Future<List<Exercise>> exercises() => _core.exercises();
   @override

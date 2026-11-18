@@ -467,6 +467,10 @@ mod tests {
     use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
     use crate::money::{parse_server_decimal, to_wire};
 
+    /// What one `mira_checkin_reflection` call was asked (mood, energy,
+    /// sensory load, note, lang).
+    type ReflectionCall = (Option<u8>, Option<u8>, Option<u8>, String, String);
+
     /// A server that keeps a real balance, applies each op id once, and
     /// can be told to fail the next calls in scripted ways.
     #[derive(Default)]
@@ -508,6 +512,9 @@ mod tests {
         mira_images: Mutex<Vec<String>>,
         #[cfg(feature = "mira")]
         mira_fail_before_stream: Mutex<Option<CoreError>>,
+        /// What `mira_checkin_reflection` was asked, in order.
+        #[cfg(feature = "mira")]
+        reflection_calls: Mutex<Vec<ReflectionCall>>,
         /// The server's guide (lines by id, archived ones kept) and which
         /// sections Mira may read.
         #[cfg(feature = "guide")]
@@ -1136,6 +1143,30 @@ mod tests {
         #[cfg(feature = "mira")]
         fn mira_greeting(&self, _: &str, lang: &str) -> Result<String> {
             Ok(if lang == "fr" { "  Bonjour.  " } else { "" }.into())
+        }
+
+        #[cfg(feature = "mira")]
+        fn mira_checkin_reflection(
+            &self,
+            _: &str,
+            mood: Option<u8>,
+            energy: Option<u8>,
+            sensory_load: Option<u8>,
+            note: &str,
+            lang: &str,
+        ) -> Result<String> {
+            self.0.reflection_calls.lock().unwrap().push((
+                mood,
+                energy,
+                sensory_load,
+                note.to_owned(),
+                lang.to_owned(),
+            ));
+            Ok(if lang == "fr" {
+                "  Une journée stable, remarquée.  ".into()
+            } else {
+                "  A steady day, noticed.  ".into()
+            })
         }
 
         #[cfg(feature = "mira")]
@@ -2289,6 +2320,76 @@ mod tests {
             phone.mira_greeting("de"),
             Err(CoreError::InvalidMessage)
         ));
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_checkin_reflection_is_her_line_trimmed_or_nothing() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(Some(3), Some(3), None, "A walk helped.", "en")
+                .unwrap()
+                .as_deref(),
+            Some("A steady day, noticed.")
+        );
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "Une marche a aidé.", "fr")
+                .unwrap()
+                .as_deref(),
+            Some("Une journée stable, remarquée.")
+        );
+        // Nothing said: no call, no reflection.
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "  ", "en")
+                .unwrap(),
+            None
+        );
+        let calls = fake.reflection_calls.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        // The call carried the saved check-in, the note trimmed.
+        assert_eq!(
+            calls[0],
+            (
+                Some(3),
+                Some(3),
+                None,
+                "A walk helped.".to_owned(),
+                "en".to_owned()
+            )
+        );
+        drop(calls);
+        assert!(matches!(
+            phone.mira_checkin_reflection(Some(6), None, None, "", "en"),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            phone.mira_checkin_reflection(None, None, None, "Hi", "de"),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_crisis_note_never_reaches_mira_chat() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(Some(1), None, None, "I want to kill myself.", "en")
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "je veux mourir.", "fr")
+                .unwrap(),
+            None
+        );
+        assert!(fake.reflection_calls.lock().unwrap().is_empty());
     }
 
     #[cfg(feature = "practice")]

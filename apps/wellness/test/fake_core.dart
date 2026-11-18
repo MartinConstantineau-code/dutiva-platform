@@ -1318,6 +1318,30 @@ class FakeCore implements CorePort {
 
   @override
   Future<String?> miraGreeting(String lang) async => greetingText;
+
+  /// Mira's reflection on a saved check-in: what the card shows next.
+  String? reflectionText;
+
+  /// Thrown by [miraCheckinReflection] while set.
+  Failure? reflectionFailure;
+
+  /// Every reflection request, in order (mood, energy, sensory load,
+  /// note, lang).
+  final reflectionCalls = <(int?, int?, int?, String?, String)>[];
+
+  @override
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  }) async {
+    reflectionCalls.add((mood, energy, sensoryLoad, note, lang));
+    if (reflectionFailure != null) throw reflectionFailure!;
+    return reflectionText;
+  }
+
   @override
   Future<List<Exercise>> exercises() async => const [exercise];
   @override

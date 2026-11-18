@@ -875,6 +875,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_feedback(
@@ -1282,6 +1284,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(`ptr`: Long,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_clear_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1948,6 +1952,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() and 0xFFFF) != 43727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent() and 0xFFFF) != 23307) {
@@ -3295,6 +3302,14 @@ public interface DutivaCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
+    
+    /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    fun `miraCheckinReflection`(`mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `sensoryLoad`: kotlin.UByte?, `note`: kotlin.String, `lang`: kotlin.String): kotlin.String?
     
     /**
      * Forgets the held turn: the send landed, or the member removed it.
@@ -5263,6 +5278,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `miraCheckinReflection`(`mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `sensoryLoad`: kotlin.UByte?, `note`: kotlin.String, `lang`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(
+        it,
+        
+        FfiConverterOptionalUByte.lower(`mood`),
+        FfiConverterOptionalUByte.lower(`energy`),
+        FfiConverterOptionalUByte.lower(`sensoryLoad`),
+        FfiConverterString.lower(`note`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )

@@ -119,6 +119,12 @@ abstract final class WellnessToday {
     'Enregistré. Quelque chose a aidé aujourd’hui — ça vaut la peine de remarquer quoi.',
   ); // today_saved_ack_bright
 
+  /// The label over Mira's reflection on the check-in just saved: one
+  /// short line in her own words, beside the acknowledgment. Dismissible;
+  /// a failure leaves the save standing and the reflection absent.
+  /// [FR self-authored]
+  static const reflectionLabel = Msg('Mira noticed', 'Mira a remarqué');
+
   static const saveFailed = Msg(
     'That didn’t save — your words are still here. Try again when you’re ready.',
     'L’enregistrement n’a pas fonctionné — vos mots sont toujours là. Réessayez quand vous voulez.',

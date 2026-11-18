@@ -2427,6 +2427,20 @@ impl DutivaCore {
         Ok(self.0.mira_greeting(&lang)?)
     }
 
+    /// Mira's reflection on the check-in just saved, or `None`.
+    pub fn mira_checkin_reflection(
+        &self,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: String,
+        lang: String,
+    ) -> Result<Option<String>, Failure> {
+        Ok(self
+            .0
+            .mira_checkin_reflection(mood, energy, sensory_load, &note, &lang)?)
+    }
+
     /// The member's conversation with Mira (the newest, or a new one).
     pub fn mira_thread(&self) -> Result<String, Failure> {
         Ok(self.0.mira_thread()?)

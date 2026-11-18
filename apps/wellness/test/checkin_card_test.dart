@@ -2,6 +2,9 @@
 // slider (S2a, persisted in S2b): the first clears any mood word and saves
 // with the mood null; the second shows words, never numbers, and its pick
 // is saved with the check-in, so it never enables Save on its own.
+// Mira's reflection beside the check-in (S2c): one short line in her own
+// words, from the saved check-in, after the save — never blocking it,
+// never shown for a crisis note, and quietly absent when it fails.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -208,6 +211,75 @@ void main() {
     });
   });
 
+  group('Mira’s reflection beside the check-in', () {
+    testWidgets('appears after a save, in her words, from the saved check-in', (tester) async {
+      final core = FakeCore();
+      core.reflectionText = 'A steady day, noticed.';
+      await pumpCard(tester, core);
+      await tap(tester, find.text('Okay'));
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped.');
+      await tap(tester, saveButton(WellnessToday.save.en));
+
+      expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
+      expect(find.text('A steady day, noticed.'), findsOneWidget);
+      expect(find.text(WellnessToday.reflectionLabel.en), findsOneWidget);
+      // The request carried the saved check-in, in the member's language.
+      expect(core.reflectionCalls, [(3, null, null, 'A walk helped.', 'en')]);
+    });
+
+    testWidgets('dismissible, and an edit clears it until the next save', (tester) async {
+      final core = FakeCore();
+      core.reflectionText = 'A steady day, noticed.';
+      await pumpCard(tester, core);
+      await tap(tester, find.text('Okay'));
+      await tap(tester, saveButton(WellnessToday.save.en));
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
+
+      await tap(tester, find.byTooltip(WellnessCommon.close.en));
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsNothing);
+
+      // Editing after the save clears the reflection; saving again asks anew.
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped, twice.');
+      await tester.pumpAndSettle();
+      await tap(tester, saveButton(WellnessToday.update.en));
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
+      expect(core.reflectionCalls, hasLength(2));
+      expect(core.reflectionCalls[1].$4, 'A walk helped, twice.');
+    });
+
+    testWidgets('a crisis-flagged note shows the support card and no reflection', (tester) async {
+      final core = FakeCore();
+      core.reflectionText = 'A steady day, noticed.';
+      await pumpCard(tester, core);
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'I want to kill myself.');
+      await tap(tester, saveButton(WellnessToday.save.en));
+
+      // The save stands, the support card answers, and no reflection was
+      // ever requested: the words never left the device for it.
+      expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsNothing);
+      expect(core.reflectionCalls, isEmpty);
+    });
+
+    testWidgets('a failed reflection leaves the save standing and the reflection absent', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      core.reflectionFailure = const Failure(kind: FailureKind.offline, code: '');
+      await pumpCard(tester, core);
+      await tap(tester, find.text('Okay'));
+      await tap(tester, saveButton(WellnessToday.save.en));
+
+      expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsNothing);
+      // Asked once, quietly: no error state anywhere.
+      expect(core.reflectionCalls, hasLength(1));
+      expect(find.text(WellnessToday.saveFailed.en), findsNothing);
+    });
+  });
+
   // Every scenario at phone and laptop, English and French, light and
   // dark.
   const matrix = [
@@ -262,6 +334,38 @@ void main() {
       expect(core.checkins['2026-11-10']!.mood, isNull);
       expect(chip(tester, notSure).selected, isTrue);
       expect(sliderValue(tester), 5.0);
+    });
+  }
+
+  for (final (size, lang, dark) in matrix) {
+    testWidgets('the reflection, in the member’s language (${tag(size, lang, dark)})', (
+      tester,
+    ) async {
+      final fr = lang == 'fr';
+      final core = FakeCore();
+      core.reflectionText = fr ? 'Une journée stable, remarquée.' : 'A steady day, noticed.';
+      await pumpCard(
+        tester,
+        core,
+        size: size,
+        lang: lang,
+        theme: dark ? ThemeMode.dark : ThemeMode.light,
+      );
+      await tap(tester, find.text(fr ? 'Correcte' : 'Okay'));
+      await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'Une marche a aidé.');
+      await tester.pumpAndSettle();
+      await tap(tester, saveButton(fr ? WellnessToday.save.fr : WellnessToday.save.en));
+      expect(find.text(fr ? WellnessToday.savedAck.fr : WellnessToday.savedAck.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
+      expect(
+        find.text(fr ? 'Une journée stable, remarquée.' : 'A steady day, noticed.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(fr ? WellnessToday.reflectionLabel.fr : WellnessToday.reflectionLabel.en),
+        findsOneWidget,
+      );
+      expect(core.reflectionCalls.single.$5, lang);
     });
   }
 }

@@ -1107,6 +1107,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func memory(id: String) throws  -> Memory
     
     /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    func miraCheckinReflection(mood: UInt8?, energy: UInt8?, sensoryLoad: UInt8?, note: String, lang: String) throws  -> String?
+    
+    /**
      * Forgets the held turn: the send landed, or the member removed it.
      *
      * # Errors
@@ -2798,6 +2806,26 @@ open func memory(id: String)throws  -> Memory  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+open func miraCheckinReflection(mood: UInt8?, energy: UInt8?, sensoryLoad: UInt8?, note: String, lang: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionUInt8.lower(mood),
+        FfiConverterOptionUInt8.lower(energy),
+        FfiConverterOptionUInt8.lower(sensoryLoad),
+        FfiConverterString.lower(note),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -14579,6 +14607,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() != 43727) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent() != 23307) {

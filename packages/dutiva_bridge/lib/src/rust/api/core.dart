@@ -331,6 +331,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<Memory> memory({required String id});
 
+  /// Mira's reflection on the check-in just saved, or `None`.
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    required String note,
+    required String lang,
+  });
+
   /// Forgets the held turn: the send landed, or the member removed it.
   Future<void> miraClearUnsent({required String threadId});
 

@@ -96,6 +96,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `pair_guide_line(id, sign_id)` | Pairs a move in s5 with the sign it answers, or unpairs it. | `InvalidGuide` (not a live move and a live sign in s5) |
 | `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
 | `mira_greeting(lang)` | Mira's one-line greeting for the member arriving, or `None` (the app's own line then). Asked each time Today opens; nothing stored. | `InvalidMessage`, the online errors |
+| `mira_checkin_reflection(mood, energy, sensory_load, note, lang)` | Mira's one short reflection on the check-in just saved (`mira-chat`, `kind: checkin_reflection`), in her own words — words, never numbers, never a score — or `None` (nothing shown then). Asked after a save; nothing stored, no thread touched. A note that trips the device's crisis rule never leaves the device: `None`, and the app's support card answers instead. | `InvalidMessage`, the online errors |
 | `keep_mira_exercise(message_id, index)` | Starts an exercise Mira suggested (a run `proposed_by: mira`) on the member's yes; the run and the exercise. | `InvalidMessage` |
 | `keep_mira_path(message_id, index)` | Starts a path Mira suggested on the member's yes. | `InvalidMessage`, `InvalidPractice` |
 | `exercises()` | The guided-exercise catalogue, in both languages. | the online errors |
@@ -614,6 +615,14 @@ the server's reply and its safety mark still win.
   arriving, asked each time Today opens and never stored. She mentions
   only today's or yesterday's check-in, and is gentle after a heavy
   record: the server decides.
+- **Her reflection on a saved check-in** (`mira_checkin_reflection`) is
+  one guarded line beside the check-in after a save, from the saved
+  check-in (mood, energy and sensory load as 1 to 5, the note in the
+  member's words) — words, never numbers, never a score. Nothing is
+  stored, no thread is touched, no memory is written; a failure leaves
+  the save standing and the reflection absent. A note that trips the
+  device's crisis rule never leaves the device: the core answers `None`
+  and the app's support card answers instead.
 - **Online only,** and Wellness only: the preview and Invest have no Mira.
 
 ## Mira's voice
