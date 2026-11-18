@@ -102,7 +102,7 @@ dart run tool/gen_strings.dart                         # after changing a string
 dart run tool/gen_pronunciation.dart                   # after editing core/dutiva-core/src/data/pronunciation.json: the server's export (--check verifies)
 dart run tool/fr_review.dart                           # after changing a string: the French review list (--check verifies)
 cd apps/invest && flutter run --dart-define=DUTIVA_PREVIEW=true   # the app on the preview book, no server
-cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cargo fmt --all && dart format lib   # after changing rust/src/api
+cd packages/dutiva_bridge && flutter_rust_bridge_codegen generate && cd ../.. && dart run tool/frb_pool.dart && cargo fmt --all && (cd packages/dutiva_bridge && dart format lib)   # after changing rust/src/api
 
 # Native clients (UniFFI). After changing bindings/uniffi/src, regenerate both languages:
 cargo build -p dutiva-uniffi

@@ -521,9 +521,13 @@ so the opening screen paints at once. First frame 320–440 ms and the
 vault ready 570–740 ms on a warm start (the offline shell), against
 470–590 ms for the first frame before. On a real network the download
 adds about 5 MB gzipped in all, once. The page notes both times
-(`dutivaFirstFrameMs`, `dutivaVaultReadyMs`), sent nowhere. Not done:
-fewer of flutter_rust_bridge's workers at start (one per CPU thread;
-its generated code sets the pool), and the same pass on a device. Seen in Chrome: the
+(`dutivaFirstFrameMs`, `dutivaVaultReadyMs`), sent nowhere. flutter_rust_bridge's web pool now starts with two workers instead of
+one per CPU thread (`tool/frb_pool.dart` rewrites the generated handler
+after codegen; the pool still adds workers when all are busy): measured
+five loads each, the vault was ready at 403–445 ms against 484–1001 ms
+with twelve. A first visit after a new build also compiles the core
+once (about 600 ms more here); the browser keeps the compiled code after
+that. Not done: the same pass on a device. Seen in Chrome: the
 worker in control, the renderer from the app, and the app opened with
 its server stopped. The install prompt itself wasn't seen: the embedded
 browser used for checks doesn't offer one.
