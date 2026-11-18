@@ -1208,6 +1208,8 @@ pub struct Checkin {
     pub energy: Option<u8>,
     /// 1 (quiet) to 5 (too much); the app shows words, never the number.
     pub sensory_load: Option<u8>,
+    /// Mira may read this check-in ("Mira may read"); false is "Just me".
+    pub mira_reads: bool,
     pub note: Option<String>,
     /// `full`, `steady` or `low`, when the member picked one.
     pub day_mode: Option<String>,
@@ -1223,6 +1225,7 @@ fn checkin(c: dutiva_core::CheckinView) -> Checkin {
         mood: c.mood,
         energy: c.energy,
         sensory_load: c.sensory_load,
+        mira_reads: c.mira_reads,
         note: c.note,
         day_mode: c.day_mode,
         pending_sync: c.pending_sync,
@@ -1568,7 +1571,7 @@ impl DutivaCore {
         Ok(self.0.recent_checkins()?.into_iter().map(checkin).collect())
     }
 
-    /// Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+    /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
     pub fn save_checkin(
         &self,
         day: String,
@@ -1576,6 +1579,7 @@ impl DutivaCore {
         energy: Option<u8>,
         note: Option<String>,
         sensory_load: Option<u8>,
+        mira_reads: bool,
     ) -> Result<Checkin, Failure> {
         Ok(checkin(self.0.save_checkin(
             &day,
@@ -1583,6 +1587,7 @@ impl DutivaCore {
             energy,
             note.as_deref(),
             sensory_load,
+            mira_reads,
         )?))
     }
 

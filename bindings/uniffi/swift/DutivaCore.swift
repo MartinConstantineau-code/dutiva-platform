@@ -1431,13 +1431,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func revokeAllMemoryConsent() throws 
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?) throws  -> Checkin
+    func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?, miraReads: Bool) throws  -> Checkin
     
     /**
      * Keeps a version of the guide as it is now.
@@ -3464,13 +3464,13 @@ open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTy
 }
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?)throws  -> Checkin  {
+open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?, miraReads: Bool)throws  -> Checkin  {
     return try  FfiConverterTypeCheckin_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(
@@ -3479,7 +3479,8 @@ open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, 
         FfiConverterOptionUInt8.lower(mood),
         FfiConverterOptionUInt8.lower(energy),
         FfiConverterOptionString.lower(note),
-        FfiConverterOptionUInt8.lower(sensoryLoad),uniffiCallStatus
+        FfiConverterOptionUInt8.lower(sensoryLoad),
+        FfiConverterBool.lower(miraReads),uniffiCallStatus
     )
 })
 }
@@ -6355,6 +6356,10 @@ public struct Checkin: Equatable, Hashable {
      * 1 (quiet) to 5 (too much); the app shows words, never the number.
      */
     public var sensoryLoad: UInt8?
+    /**
+     * Mira may read this check-in ("Mira may read"); false is "Just me".
+     */
+    public var miraReads: Bool
     public var note: String?
     /**
      * `full`, `steady` or `low`, when the member picked one.
@@ -6377,7 +6382,10 @@ public struct Checkin: Equatable, Hashable {
          */day: String, mood: UInt8?, energy: UInt8?, 
         /**
          * 1 (quiet) to 5 (too much); the app shows words, never the number.
-         */sensoryLoad: UInt8?, note: String?, 
+         */sensoryLoad: UInt8?, 
+        /**
+         * Mira may read this check-in ("Mira may read"); false is "Just me".
+         */miraReads: Bool, note: String?, 
         /**
          * `full`, `steady` or `low`, when the member picked one.
          */dayMode: String?, 
@@ -6391,6 +6399,7 @@ public struct Checkin: Equatable, Hashable {
         self.mood = mood
         self.energy = energy
         self.sensoryLoad = sensoryLoad
+        self.miraReads = miraReads
         self.note = note
         self.dayMode = dayMode
         self.pendingSync = pendingSync
@@ -6417,6 +6426,7 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
                 mood: FfiConverterOptionUInt8.read(from: &buf), 
                 energy: FfiConverterOptionUInt8.read(from: &buf), 
                 sensoryLoad: FfiConverterOptionUInt8.read(from: &buf), 
+                miraReads: FfiConverterBool.read(from: &buf), 
                 note: FfiConverterOptionString.read(from: &buf), 
                 dayMode: FfiConverterOptionString.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
@@ -6429,6 +6439,7 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
         FfiConverterOptionUInt8.write(value.mood, into: &buf)
         FfiConverterOptionUInt8.write(value.energy, into: &buf)
         FfiConverterOptionUInt8.write(value.sensoryLoad, into: &buf)
+        FfiConverterBool.write(value.miraReads, into: &buf)
         FfiConverterOptionString.write(value.note, into: &buf)
         FfiConverterOptionString.write(value.dayMode, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
@@ -14726,7 +14737,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 12693) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 54233) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() != 7577) {

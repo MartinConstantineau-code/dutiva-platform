@@ -44,34 +44,7 @@ pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -357180207;
 
 // Section: executor
 
-// frb_pool: the web worker pool starts small (tool/frb_pool.dart writes
-// this after codegen; the pool grows when every worker is busy).
-#[cfg(not(target_family = "wasm"))]
-flutter_rust_bridge::for_generated::lazy_static! {
-    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<flutter_rust_bridge::for_generated::SimpleThreadPool> = {
-        assert_eq!(
-            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
-            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
-            "Please ensure flutter_rust_bridge's codegen ({}) and runtime ({}) versions are the same",
-            FLUTTER_RUST_BRIDGE_CODEGEN_VERSION,
-            flutter_rust_bridge::for_generated::FLUTTER_RUST_BRIDGE_RUNTIME_VERSION,
-        );
-        flutter_rust_bridge::DefaultHandler::new_simple(Default::default())
-    };
-}
-
-#[cfg(target_family = "wasm")]
-thread_local! {
-    pub static THREAD_POOL: flutter_rust_bridge::for_generated::SimpleThreadPool =
-        flutter_rust_bridge::for_generated::SimpleThreadPool::new(Some(2), None, None, None)
-            .expect("fail to create WorkerPool");
-}
-
-#[cfg(target_family = "wasm")]
-flutter_rust_bridge::for_generated::lazy_static! {
-    pub static ref FLUTTER_RUST_BRIDGE_HANDLER: flutter_rust_bridge::DefaultHandler<&'static std::thread::LocalKey<flutter_rust_bridge::for_generated::SimpleThreadPool>>
-        = flutter_rust_bridge::DefaultHandler::new_simple(&THREAD_POOL);
-}
+flutter_rust_bridge::frb_generated_default_handler!();
 
 // Section: wire_funcs
 
@@ -5447,6 +5420,7 @@ fn wire__crate__api__core__DutivaCore_save_checkin_impl(
             let api_energy = <Option<u8>>::sse_decode(&mut deserializer);
             let api_note = <Option<String>>::sse_decode(&mut deserializer);
             let api_sensory_load = <Option<u8>>::sse_decode(&mut deserializer);
+            let api_mira_reads = <bool>::sse_decode(&mut deserializer);
             deserializer.end();
             move |context| {
                 transform_result_sse::<_, crate::api::core::Failure>((move || {
@@ -5471,6 +5445,7 @@ fn wire__crate__api__core__DutivaCore_save_checkin_impl(
                         api_energy,
                         api_note,
                         api_sensory_load,
+                        api_mira_reads,
                     )?;
                     std::result::Result::Ok(output_ok)
                 })())
@@ -10737,6 +10712,7 @@ impl SseDecode for crate::api::core::Checkin {
         let mut var_mood = <Option<u8>>::sse_decode(deserializer);
         let mut var_energy = <Option<u8>>::sse_decode(deserializer);
         let mut var_sensoryLoad = <Option<u8>>::sse_decode(deserializer);
+        let mut var_miraReads = <bool>::sse_decode(deserializer);
         let mut var_note = <Option<String>>::sse_decode(deserializer);
         let mut var_dayMode = <Option<String>>::sse_decode(deserializer);
         let mut var_pendingSync = <bool>::sse_decode(deserializer);
@@ -10746,6 +10722,7 @@ impl SseDecode for crate::api::core::Checkin {
             mood: var_mood,
             energy: var_energy,
             sensory_load: var_sensoryLoad,
+            mira_reads: var_miraReads,
             note: var_note,
             day_mode: var_dayMode,
             pending_sync: var_pendingSync,
@@ -13802,6 +13779,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Checkin {
             self.mood.into_into_dart().into_dart(),
             self.energy.into_into_dart().into_dart(),
             self.sensory_load.into_into_dart().into_dart(),
+            self.mira_reads.into_into_dart().into_dart(),
             self.note.into_into_dart().into_dart(),
             self.day_mode.into_into_dart().into_dart(),
             self.pending_sync.into_into_dart().into_dart(),
@@ -15677,6 +15655,7 @@ impl SseEncode for crate::api::core::Checkin {
         <Option<u8>>::sse_encode(self.mood, serializer);
         <Option<u8>>::sse_encode(self.energy, serializer);
         <Option<u8>>::sse_encode(self.sensory_load, serializer);
+        <bool>::sse_encode(self.mira_reads, serializer);
         <Option<String>>::sse_encode(self.note, serializer);
         <Option<String>>::sse_encode(self.day_mode, serializer);
         <bool>::sse_encode(self.pending_sync, serializer);

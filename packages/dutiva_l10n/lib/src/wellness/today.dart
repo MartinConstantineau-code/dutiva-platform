@@ -98,6 +98,30 @@ abstract final class WellnessToday {
     'Mira peut lire la note du jour.',
   ); // today_mira_hint
 
+  /// The per-entry visibility choice (S2d), on the check-in and on each
+  /// journal page: the same two states as a record item's Mira switch —
+  /// "Just me" (only the member) or "Mira may read" (today's behaviour).
+  /// Listeners and circles do not exist yet, so those audiences are
+  /// shown as unavailable, never promised, and no date is named.
+  /// [FR self-authored]
+  static const visibilityLabel = Msg('Who can see this?', 'Qui peut voir ceci ?');
+  static const visibilityJustMe = Msg('Just me', 'Juste moi');
+  static const visibilityMira = Msg('Mira may read', 'Mira peut lire');
+  static const visibilityListener = Msg('My listener', 'Mon écoutant');
+  static const visibilityCircle = Msg('My circle', 'Mon cercle');
+  static const visibilityUnavailable = Msg(
+    'Listeners and circles aren’t here yet.',
+    'Les écoutants et les cercles ne sont pas encore là.',
+  );
+
+  /// The consent line when the check-in is "Just me": nobody else can
+  /// read today's note — not Mira, and not the square either.
+  /// [FR self-authored]
+  static const visibilityJustMeNote = Msg(
+    'Nobody else can read today’s note.',
+    'Personne d’autre ne peut lire la note du jour.',
+  );
+
   static const save = Msg('Save today', 'Enregistrer la journée'); // today_save
   static const update = Msg('Update', 'Mettre à jour'); // today_update
   static const saving = Msg('Saving…', 'Enregistrement…'); // today_saving

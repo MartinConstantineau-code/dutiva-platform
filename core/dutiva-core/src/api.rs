@@ -728,6 +728,7 @@ mod tests {
                     mood: None,
                     energy: None,
                     sensory_load: None,
+                    mira_reads: None,
                     note: None,
                     day_mode: None,
                     updated_at: at.clone(),
@@ -1307,6 +1308,7 @@ mod tests {
                     mood: c.mood,
                     energy: c.energy,
                     sensory_load: c.sensory_load,
+                    mira_reads: Some(c.mira_reads),
                     note: c.note.clone(),
                     day_mode: mode,
                     updated_at: at,
@@ -1840,6 +1842,7 @@ mod tests {
                 Some(3),
                 Some("  A slow start.  "),
                 Some(4),
+                true,
             )
             .unwrap();
         assert_eq!(c.note.as_deref(), Some("A slow start."));
@@ -1861,7 +1864,7 @@ mod tests {
         // Saving replaces all four, as the web's Save does: energy and
         // sensory load cleared.
         laptop
-            .save_checkin("2026-11-11", Some(4), None, Some("Better now."), None)
+            .save_checkin("2026-11-11", Some(4), None, Some("Better now."), None, true)
             .unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
@@ -1885,6 +1888,7 @@ mod tests {
                 mood: None,
                 energy: None,
                 sensory_load: None,
+                mira_reads: None,
                 note: None,
                 day_mode: Some("low".into()),
                 updated_at: "2026-11-11T08:00:00Z".into(),
@@ -1895,7 +1899,7 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Offline));
         phone
-            .save_checkin("2026-11-11", Some(1), None, None, None)
+            .save_checkin("2026-11-11", Some(1), None, None, None, true)
             .unwrap();
         assert!(matches!(phone.sync(), Err(CoreError::Offline)));
         assert!(phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
@@ -1909,7 +1913,7 @@ mod tests {
         assert_eq!(here.day_mode.as_deref(), Some("low"));
         // With a mode for the day, a save with nothing else is allowed.
         phone
-            .save_checkin("2026-11-11", None, None, Some("  "), None)
+            .save_checkin("2026-11-11", None, None, Some("  "), None, true)
             .unwrap();
     }
 
@@ -1923,14 +1927,14 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Rejected("check_violation".into())));
         phone
-            .save_checkin("2026-11-11", Some(3), None, None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
         let c = phone.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(c.refused.as_deref(), Some("check_violation"));
         // Saving again retries.
         phone
-            .save_checkin("2026-11-11", Some(3), None, None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
         let c = phone.checkin("2026-11-11").unwrap().unwrap();
@@ -1953,7 +1957,7 @@ mod tests {
         ] {
             assert!(
                 matches!(
-                    phone.save_checkin(day, mood, energy, note, sensory_load),
+                    phone.save_checkin(day, mood, energy, note, sensory_load, true),
                     Err(CoreError::InvalidCheckin)
                 ),
                 "{day} {mood:?} {energy:?} {note:?} {sensory_load:?}"
@@ -1962,13 +1966,13 @@ mod tests {
         assert!(phone.checkin("2026-11-11").unwrap().is_none());
         // A sensory load alone is something said.
         let c = phone
-            .save_checkin("2026-11-11", None, None, None, Some(5))
+            .save_checkin("2026-11-11", None, None, None, Some(5), true)
             .unwrap();
         assert_eq!(c.sensory_load, Some(5));
         // Invest has no check-ins.
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.save_checkin("2026-11-11", Some(3), None, None, None),
+            invest.save_checkin("2026-11-11", Some(3), None, None, None, true),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -1979,7 +1983,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
-            .save_checkin("2026-11-11", Some(3), None, None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sign_out().unwrap();
         assert_eq!(phone.recent_checkins().unwrap(), vec![]);
@@ -1999,7 +2003,7 @@ mod tests {
             })
             .unwrap();
         phone
-            .save_checkin("2026-11-11", Some(3), None, None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         // The memory tables are not there yet: their calls fail.
         *fake.lose_next_memory_response.lock().unwrap() = true;
@@ -2217,7 +2221,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
-            .save_checkin("2026-11-11", Some(2), None, Some("Slow."), None)
+            .save_checkin("2026-11-11", Some(2), None, Some("Slow."), None, true)
             .unwrap();
         phone.sync().unwrap();
         // Another device rewrites the words; this one only picks the mode.
@@ -2706,10 +2710,10 @@ mod tests {
         let phone = wellness_device(&fake);
         let walk = phone.add_habit("A short walk").unwrap();
         phone
-            .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"), None)
+            .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"), None, true)
             .unwrap();
         phone
-            .save_checkin("2026-11-11", Some(4), None, None, None)
+            .save_checkin("2026-11-11", Some(4), None, None, None, true)
             .unwrap();
         phone.set_day_mode("2026-11-11", Some("low")).unwrap();
         phone.set_habit_done(&walk, "2026-11-11", true).unwrap();
@@ -2800,7 +2804,7 @@ mod tests {
         let now = time::OffsetDateTime::now_utc();
         let today = now.date().to_string();
         phone
-            .save_checkin(&today, Some(4), None, Some("Here"), None)
+            .save_checkin(&today, Some(4), None, Some("Here"), None, true)
             .unwrap();
         phone.add_journal_entry("A page").unwrap();
         let days = phone.your_days(&today, 7, 0).unwrap();
@@ -3137,10 +3141,10 @@ mod tests {
             Err(CoreError::InvalidGuide)
         ));
         phone
-            .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"), None)
+            .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"), None, true)
             .unwrap();
         phone
-            .save_checkin("2026-09-01", Some(5), None, Some("Too old"), None)
+            .save_checkin("2026-09-01", Some(5), None, Some("Too old"), None, true)
             .unwrap();
         let walk = phone.add_habit("Walk").unwrap();
         phone.set_habit_done(&walk, "2026-11-09", true).unwrap();

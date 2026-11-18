@@ -7,8 +7,16 @@
 //!   reads it (the web app does the same);
 //! - mood, energy and sensory load are 1 to 5, each optional; the note is
 //!   trimmed and an empty one is no note; something must be said;
-//! - saving replaces mood, energy, sensory load and note, as the web's Save
-//!   does, and keeps the day's mode (picked elsewhere);
+//! - saving replaces mood, energy, sensory load, note and who may read
+//!   it, as the web's Save does, and keeps the day's mode (picked
+//!   elsewhere);
+//! - who may read it is the member's per-entry choice (S2d), the same
+//!   two states as a journal page or a record item: "Just me" or "Mira
+//!   may read". It is stored with the check-in and syncs with it, so the
+//!   server can keep a "Just me" check-in out of Mira's contexts; it
+//!   governs Mira's access, not storage — the note still syncs to
+//!   `portal_checkins`. "Mira may read" is the default, as the note was
+//!   disclosed Mira-readable before the choice existed.
 //! - the device keeps the last [`KEPT`] days. A save is queued by revision
 //!   and sent by [`crate::Core::sync`]; a save made while one is sending
 //!   stays queued, so the latest words always reach the server;
@@ -42,8 +50,12 @@ pub struct CheckinView {
     pub energy: Option<u8>,
     /// 1 (quiet) to 5 (too much); the app shows words, never the number.
     pub sensory_load: Option<u8>,
-    /// In the member's words; Mira may read it (the web says so where it
-    /// is written).
+    /// Mira may read this check-in ("Mira may read"); false is "Just me".
+    /// The default, and what rows written before the choice read as: the
+    /// note was disclosed Mira-readable, so "Mira may read" keeps
+    /// today's behaviour.
+    pub mira_reads: bool,
+    /// In the member's words; Mira may read it when `mira_reads` says so.
     pub note: Option<String>,
     /// `full`, `steady` or `low`, when the member picked one.
     pub day_mode: Option<String>,
@@ -64,6 +76,8 @@ pub struct CheckinPush {
     pub energy: Option<u8>,
     /// 1 to 5, or none.
     pub sensory_load: Option<u8>,
+    /// "Mira may read" (true) or "Just me" (false).
+    pub mira_reads: bool,
     /// Trimmed; none when empty.
     pub note: Option<String>,
 }
@@ -79,6 +93,10 @@ pub struct ServerCheckin {
     pub energy: Option<u8>,
     /// 1 to 5, or none.
     pub sensory_load: Option<u8>,
+    /// "Mira may read" (true) or "Just me" (false); none on a row written
+    /// before the server held it — read as true, today's behaviour.
+    #[serde(default)]
+    pub mira_reads: Option<bool>,
     /// The member's note.
     pub note: Option<String>,
     /// `full`, `steady` or `low`.
@@ -129,7 +147,7 @@ impl Store {
         Ok(self
             .conn
             .query_row(
-                "SELECT day, mood, energy, sensory_load, note, day_mode,
+                "SELECT day, mood, energy, sensory_load, mira_reads, note, day_mode,
                         (revision > sent AND error IS NULL) OR mode_revision > mode_sent, error
                  FROM checkins WHERE day = ?1",
                 [day],
@@ -139,10 +157,11 @@ impl Store {
                         mood: r.get(1)?,
                         energy: r.get(2)?,
                         sensory_load: r.get(3)?,
-                        note: r.get(4)?,
-                        day_mode: r.get(5)?,
-                        pending_sync: r.get(6)?,
-                        refused: r.get(7)?,
+                        mira_reads: r.get(4)?,
+                        note: r.get(5)?,
+                        day_mode: r.get(6)?,
+                        pending_sync: r.get(7)?,
+                        refused: r.get(8)?,
                     })
                 },
             )
@@ -162,17 +181,19 @@ impl Store {
 
     fn save_checkin(&self, push: &CheckinPush) -> Result<()> {
         self.conn.execute(
-            "INSERT INTO checkins (day, mood, energy, sensory_load, note, updated_at, revision)
-             VALUES (?1, ?2, ?3, ?4, ?5, ?6, 1)
+            "INSERT INTO checkins (day, mood, energy, sensory_load, mira_reads, note, updated_at, revision)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, 1)
              ON CONFLICT (day) DO UPDATE SET
                mood = excluded.mood, energy = excluded.energy,
-               sensory_load = excluded.sensory_load, note = excluded.note,
+               sensory_load = excluded.sensory_load, mira_reads = excluded.mira_reads,
+               note = excluded.note,
                updated_at = excluded.updated_at, revision = revision + 1, error = NULL",
             params![
                 push.day,
                 push.mood,
                 push.energy,
                 push.sensory_load,
+                push.mira_reads,
                 push.note,
                 now()
             ],
@@ -183,7 +204,7 @@ impl Store {
     fn queued_checkins(&self) -> Result<Vec<Queued>> {
         self.conn
             .prepare(
-                "SELECT revision, day, mood, energy, sensory_load, note FROM checkins
+                "SELECT revision, day, mood, energy, sensory_load, mira_reads, note FROM checkins
                  WHERE revision > sent AND error IS NULL ORDER BY day",
             )?
             .query_map([], |r| {
@@ -194,7 +215,8 @@ impl Store {
                         mood: r.get(2)?,
                         energy: r.get(3)?,
                         sensory_load: r.get(4)?,
-                        note: r.get(5)?,
+                        mira_reads: r.get(5)?,
+                        note: r.get(6)?,
                     },
                 })
             })?
@@ -264,8 +286,8 @@ impl Store {
         for row in rows.iter().filter(|r| valid_day(&r.day)) {
             let mode = row.day_mode.as_deref().filter(|m| DAY_MODES.contains(m));
             tx.execute(
-                "INSERT INTO checkins (day, mood, energy, sensory_load, note, day_mode, updated_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                "INSERT INTO checkins (day, mood, energy, sensory_load, mira_reads, note, day_mode, updated_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
                  ON CONFLICT (day) DO UPDATE SET
                    day_mode = CASE WHEN mode_revision > mode_sent THEN day_mode
                                    ELSE excluded.day_mode END,
@@ -275,6 +297,8 @@ impl Store {
                                  ELSE excluded.energy END,
                    sensory_load = CASE WHEN revision > sent OR error IS NOT NULL THEN sensory_load
                                        ELSE excluded.sensory_load END,
+                   mira_reads = CASE WHEN revision > sent OR error IS NOT NULL THEN mira_reads
+                                     ELSE excluded.mira_reads END,
                    note = CASE WHEN revision > sent OR error IS NOT NULL THEN note
                                ELSE excluded.note END",
                 params![
@@ -282,6 +306,7 @@ impl Store {
                     row.mood.filter(|n| (1..=5).contains(n)),
                     row.energy.filter(|n| (1..=5).contains(n)),
                     row.sensory_load.filter(|n| (1..=5).contains(n)),
+                    row.mira_reads.unwrap_or(true),
                     row.note,
                     mode,
                     row.updated_at,
@@ -321,8 +346,8 @@ impl Core {
     }
 
     /// Saves the check-in for `day`, replacing its mood, energy, sensory
-    /// load and note. It lands on the device at once and syncs with the
-    /// next [`Core::sync`].
+    /// load, note and who may read it. It lands on the device at once and
+    /// syncs with the next [`Core::sync`].
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a malformed day, a mood, energy or
@@ -335,6 +360,7 @@ impl Core {
         energy: Option<u8>,
         note: Option<&str>,
         sensory_load: Option<u8>,
+        mira_reads: bool,
     ) -> Result<CheckinView> {
         if self.remote.domain() != "wellness"
             || !valid_day(day)
@@ -360,6 +386,7 @@ impl Core {
             mood,
             energy,
             sensory_load,
+            mira_reads,
             note: note.map(str::to_owned),
         })?;
         db.checkin(day)?
@@ -456,6 +483,7 @@ mod tests {
             mood,
             energy: None,
             sensory_load: None,
+            mira_reads: true,
             note: note.map(Into::into),
         }
     }
@@ -466,6 +494,7 @@ mod tests {
             mood,
             energy: Some(3),
             sensory_load: None,
+            mira_reads: None,
             note: None,
             day_mode: mode.map(Into::into),
             updated_at: "2026-11-10T12:00:00Z".into(),
@@ -544,6 +573,7 @@ mod tests {
             mood: Some(3),
             energy: None,
             sensory_load: Some(4),
+            mira_reads: true,
             note: None,
         })
         .unwrap();
@@ -561,6 +591,7 @@ mod tests {
             mood: Some(3),
             energy: None,
             sensory_load: Some(2),
+            mira_reads: true,
             note: None,
         })
         .unwrap();
@@ -588,12 +619,79 @@ mod tests {
             mood: None,
             energy: None,
             sensory_load: Some(5),
+            mira_reads: true,
             note: None,
         })
         .unwrap();
         let queued = db.queued_checkins().unwrap();
         assert_eq!(queued.len(), 1);
         assert_eq!(queued[0].push.sensory_load, Some(5));
+    }
+
+    #[test]
+    fn visibility_round_trips_and_a_new_save_replaces_it() {
+        let db = store();
+        // "Just me": the choice is stored with the check-in and rides
+        // the queue out, like the words do.
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: Some(3),
+            energy: None,
+            sensory_load: None,
+            mira_reads: false,
+            note: Some("mine only".into()),
+        })
+        .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert!(!c.mira_reads);
+        assert!(!db.queued_checkins().unwrap()[0].push.mira_reads);
+        // Saving again replaces it, as the web's Save does; the words
+        // stay, the choice flips.
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-11".into(),
+            mood: Some(3),
+            energy: None,
+            sensory_load: None,
+            mira_reads: true,
+            note: Some("mine only".into()),
+        })
+        .unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert!(c.mira_reads);
+        assert_eq!(c.note.as_deref(), Some("mine only"));
+    }
+
+    #[test]
+    fn the_server_pull_brings_visibility_and_a_row_without_it_reads_shared() {
+        let db = store();
+        // A "Just me" row from the server, and one from before the
+        // server held the choice: the old row reads as Mira may read,
+        // as the note was disclosed.
+        let mut just_me = server("2026-11-11", Some(3), None);
+        just_me.mira_reads = Some(false);
+        just_me.note = Some("mine only".into());
+        let old = server("2026-11-10", Some(3), None);
+        assert_eq!(old.mira_reads, None);
+        db.apply_checkins(&[just_me, old]).unwrap();
+        let c = db.checkin("2026-11-11").unwrap().unwrap();
+        assert!(!c.mira_reads);
+        assert_eq!(c.note.as_deref(), Some("mine only"));
+        assert!(db.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+        // The server's "Just me" replaces a synced day's choice, but
+        // never a queued one.
+        db.save_checkin(&CheckinPush {
+            day: "2026-11-10".into(),
+            mood: Some(3),
+            energy: None,
+            sensory_load: None,
+            mira_reads: false,
+            note: None,
+        })
+        .unwrap();
+        let mut again = server("2026-11-10", Some(3), None);
+        again.mira_reads = Some(true);
+        db.apply_checkins(&[again]).unwrap();
+        assert!(!db.checkin("2026-11-10").unwrap().unwrap().mira_reads);
     }
 
     #[test]
@@ -606,6 +704,7 @@ mod tests {
             mood: Some(5),
             energy: None,
             sensory_load: Some(5),
+            mira_reads: true,
             note: Some("mine".into()),
         })
         .unwrap();

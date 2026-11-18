@@ -47,7 +47,7 @@ void main() {
   test('the catalogue keeps every ported entry', () {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
-    expect(files['today'], hasLength(87)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label
+    expect(files['today'], hasLength(94)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label; S2d adds the per-entry visibility choice
     expect(
       files['mira'],
       hasLength(54),

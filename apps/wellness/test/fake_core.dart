@@ -546,6 +546,7 @@ class FakeCore implements CorePort {
     int? energy,
     String? note,
     int? sensoryLoad,
+    bool miraReads = true,
   }) async {
     if (saveFailure != null) throw saveFailure!;
     final n = note?.trim();
@@ -562,6 +563,7 @@ class FakeCore implements CorePort {
       mood: mood,
       energy: energy,
       sensoryLoad: sensoryLoad,
+      miraReads: miraReads,
       note: text,
       pendingSync: true,
     );
@@ -854,6 +856,7 @@ class FakeCore implements CorePort {
       mood: c?.mood,
       energy: c?.energy,
       sensoryLoad: c?.sensoryLoad,
+      miraReads: c?.miraReads ?? true,
       note: c?.note,
       dayMode: mode,
       pendingSync: true,

@@ -252,6 +252,7 @@ void main() {
         day: '2026-11-10',
         mood: 3,
         energy: 4,
+        miraReads: true,
         note: 'Une marche ce matin.',
         pendingSync: false,
       );
@@ -3118,9 +3119,21 @@ void main() {
         WellnessCommon.today.en,
       );
       expect(find.text('A worry about Friday.'), findsOneWidget);
-      await tapOn(tester, find.byKey(const ValueKey('entry-share-j0')));
+      await tapOn(tester, find.byKey(const ValueKey('entry-visibility-j0-mira')));
       expect(core.journal.single.$2.sharedWithMira, isTrue);
-      expect(find.text(WellnessToday.entryShared.en), findsOneWidget);
+      expect(
+        tester.widget<ChoiceChip>(find.byKey(const ValueKey('entry-visibility-j0-mira'))).selected,
+        isTrue,
+      );
+      // The same choice takes it back: "Just me" again.
+      await tapOn(tester, find.byKey(const ValueKey('entry-visibility-j0-just-me')));
+      expect(core.journal.single.$2.sharedWithMira, isFalse);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const ValueKey('entry-visibility-j0-just-me')))
+            .selected,
+        isTrue,
+      );
       await tapOn(tester, find.byKey(const ValueKey('entry-edit-j0')));
       await tester.enterText(
         find.byKey(const ValueKey('entry-edit-field-j0')),
@@ -3314,13 +3327,33 @@ void main() {
       await goTo(tester, S.placeStory, french: true);
       await scrollTo(tester, find.byKey(const ValueKey('entry-j0')));
       expect(find.text(WellnessToday.entryOpen.fr), findsOneWidget);
-      expect(find.text(WellnessToday.entryShare.fr), findsOneWidget);
+      // The page carries the same visibility choice as the check-in:
+      // "Just me" picked, "Mira may read" offered, the audiences that
+      // do not exist yet disabled.
+      expect(find.byKey(const ValueKey('entry-visibility-j0-just-me')), findsOneWidget);
+      expect(find.byKey(const ValueKey('entry-visibility-j0-mira')), findsOneWidget);
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const ValueKey('entry-visibility-j0-just-me')))
+            .selected,
+        isTrue,
+      );
+      expect(
+        tester
+            .widget<ChoiceChip>(find.byKey(const ValueKey('entry-visibility-j0-listener')))
+            .onSelected,
+        isNull,
+      );
       expect(
         tester.widget<Text>(find.byKey(const ValueKey('day-label-2026-11-10'))).data,
         WellnessCommon.today.fr,
       );
       final record = find.byKey(const ValueKey('shelf-record'));
-      await scrollTo(tester, record);
+      // The page card grew with the visibility choice, so Story no
+      // longer fits on one laptop screen: the shelves are above, so
+      // scroll back up to them.
+      await tester.scrollUntilVisible(record, -200, scrollable: find.byType(Scrollable).first);
+      await tester.pumpAndSettle();
       await tester.ensureVisible(record);
       await tester.pumpAndSettle();
       await tester.tap(record);

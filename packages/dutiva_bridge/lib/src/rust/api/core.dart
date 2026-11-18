@@ -534,13 +534,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<void> revokeAllMemoryConsent();
 
-  /// Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+  /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
   Future<Checkin> saveCheckin({
     required String day,
     int? mood,
     int? energy,
     String? note,
     int? sensoryLoad,
+    required bool miraReads,
   });
 
   /// Keeps a version of the guide as it is now.
@@ -1118,6 +1119,9 @@ class Checkin {
 
   /// 1 (quiet) to 5 (too much); the app shows words, never the number.
   final int? sensoryLoad;
+
+  /// Mira may read this check-in ("Mira may read"); false is "Just me".
+  final bool miraReads;
   final String? note;
 
   /// `full`, `steady` or `low`, when the member picked one.
@@ -1134,6 +1138,7 @@ class Checkin {
     this.mood,
     this.energy,
     this.sensoryLoad,
+    required this.miraReads,
     this.note,
     this.dayMode,
     required this.pendingSync,
@@ -1146,6 +1151,7 @@ class Checkin {
       mood.hashCode ^
       energy.hashCode ^
       sensoryLoad.hashCode ^
+      miraReads.hashCode ^
       note.hashCode ^
       dayMode.hashCode ^
       pendingSync.hashCode ^
@@ -1160,6 +1166,7 @@ class Checkin {
           mood == other.mood &&
           energy == other.energy &&
           sensoryLoad == other.sensoryLoad &&
+          miraReads == other.miraReads &&
           note == other.note &&
           dayMode == other.dayMode &&
           pendingSync == other.pendingSync &&

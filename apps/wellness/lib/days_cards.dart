@@ -5,8 +5,10 @@
 // a private page to write, the Sunday letter when the member has it on,
 // and the days, newest first, each with its check-in, the habits kept and
 // the pages written. A page is private until the member lets Mira read
-// it. Only what was done is counted. The numbers and the rules come from
-// the core.
+// it; the choice on each page (S2d) is the same two states as a
+// check-in's — "Just me" or "Mira may read" — with listeners and
+// circles shown as unavailable, never promised. Only what was done is
+// counted. The numbers and the rules come from the core.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -18,6 +20,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'settings.dart';
 import 'vault.dart';
+import 'visibility.dart';
 import 'voice.dart';
 
 String _tenths(BuildContext context, int t) {
@@ -647,31 +650,19 @@ class _EntryCardState extends State<_EntryCard> {
                 ],
               ),
             ],
+            const SizedBox(height: WellnessSpace.sm),
+            VisibilityChoice(
+              miraReads: e.sharedWithMira,
+              keyPrefix: 'entry-visibility-${e.id}',
+              onChanged: (reads) {
+                Feel.selection();
+                widget.vault.shareJournalEntry(e.id, reads);
+              },
+            ),
             const SizedBox(height: WellnessSpace.xs),
             Wrap(
               spacing: WellnessSpace.xs,
               children: [
-                Semantics(
-                  toggled: e.sharedWithMira,
-                  child: TextButton.icon(
-                    key: ValueKey('entry-share-${e.id}'),
-                    style: small.copyWith(
-                      foregroundColor: WidgetStatePropertyAll(
-                        e.sharedWithMira ? t.accentStrong : t.text2,
-                      ),
-                    ),
-                    onPressed: () {
-                      Feel.selection();
-                      widget.vault.shareJournalEntry(e.id, !e.sharedWithMira);
-                    },
-                    icon: const Icon(LucideIcons.sparkles, size: 14),
-                    label: Text(
-                      context.t(
-                        e.sharedWithMira ? WellnessToday.entryShared : WellnessToday.entryShare,
-                      ),
-                    ),
-                  ),
-                ),
                 if (draft == null)
                   TextButton.icon(
                     key: ValueKey('entry-edit-${e.id}'),
