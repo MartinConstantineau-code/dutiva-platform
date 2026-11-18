@@ -102,7 +102,8 @@ class _Keeper {
       final changes = await core.vaultChanges();
       if (changes == _saved) return;
       final bytes = await core.vaultSnapshot();
-      await store.save(Uint8List.fromList(bytes).toJS).toDart;
+      // Handed over as it came, without another copy on the page's thread.
+      await store.save(bytes.toJS).toDart;
       _saved = changes;
     } on Object catch (e) {
       // Kept again on the next tick; the vault in memory is whole.

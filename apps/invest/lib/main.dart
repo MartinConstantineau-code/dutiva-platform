@@ -8,6 +8,7 @@ import 'dart:math';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -37,7 +38,8 @@ const _keyName = 'dutiva.invest.db_key.v1';
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
-  WidgetsFlutterBinding.ensureInitialized();
+  // In the browser a mouse wheel glides, as on the pages around the app.
+  GlideBinding.ensureInitialized();
   // Edge to edge, as native apps draw: the app paints behind the status and
   // navigation bars, and each screen keeps its content clear of them.
   unawaited(SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge));
