@@ -451,18 +451,24 @@ Dutiva Web's. The launch activity is
 **On the web ([ADR-0008](../adr/0008-web-apps.md)):** `web/` holds the
 page, the manifest ("Dutiva Wellness", standalone, the theme's
 background in both themes) and the icons `tool/brand_icons.py` draws.
-The Flutter side builds for Wasm. So far it runs over the tests' fake
-core (`integration_test/four_places_preview.dart`, no server): the four
-places, the rail and the bar, as on a device.
+The app builds for Wasm with the real core: `tool/build_web_core.sh`
+builds the core and bridge into `web/pkg/`, then Flutter builds the
+app. With `DUTIVA_PREVIEW=true` it opens the core's seeded preview vault
+in the browser (SQLCipher in memory, nothing sent). Seen in Chrome: the
+four places, Story's shelves from the core, and a Mira suggestion
+confirmed into What Mira remembers.
 
 ```bash
-cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart
+tool/build_web_core.sh wellness --dev     # in WSL
+cd apps/wellness && flutter build web --wasm --dart-define=DUTIVA_PREVIEW=true
+cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart   # over the tests' fake core
 ```
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
-Not built yet: the real core in the browser (the bridge's web build),
-the service worker's offline shell, and the browser's equivalents (a
+Not built yet: the vault kept between visits (OPFS) and its key
+wrapped by WebCrypto, signing in to the server from the browser, the
+service worker's offline shell, and the browser's equivalents (a
 passkey lock, Web Push, Web Share).
 
 **Live sync is unverified:** the core's memory calls are written

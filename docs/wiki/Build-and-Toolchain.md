@@ -32,8 +32,17 @@ table, not this page, when a version moves.
 - **The web (ADR-0008):** `rustup target add wasm32-unknown-unknown`.
   The core's check (`cargo clippy -p dutiva-core --target
   wasm32-unknown-unknown --features preview -- -D warnings`) needs
-  nothing else. The web build itself will also need a nightly toolchain
-  with `rust-src`, for flutter_rust_bridge's shared-memory workers.
+  nothing else. The web build of the core, `tool/build_web_core.sh
+  <app> [--dev]`, also needs nightly with `rust-src` (`rustup toolchain
+  install nightly --component rust-src --target wasm32-unknown-unknown`)
+  and `wasm-bindgen-cli` at the version `Cargo.lock` pins (`cargo install
+  wasm-bindgen-cli --version <pinned> --locked`; the script checks). It
+  builds the bridge with shared memory for flutter_rust_bridge's worker
+  pool: `+atomics`, and the linker told outright (`--shared-memory`,
+  `--import-memory`, the thread-local exports), since current Rust no
+  longer turns shared memory on from `+atomics` alone. It writes
+  `apps/<app>/web/pkg/` (ignored by git), which `flutter build web`
+  copies.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is
