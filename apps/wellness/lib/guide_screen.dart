@@ -21,6 +21,7 @@ import 'adaptive.dart';
 import 'guide_links.dart';
 import 'record_screen.dart';
 import 'habits_card.dart';
+import 'strings.dart';
 import 'vault.dart';
 
 /// "3 lines across 2 sections", as the web counts them.
@@ -28,13 +29,10 @@ Msg guideCountLine(List<GuideLine> lines) {
   if (lines.isEmpty) return WellnessGuide.emptyCount;
   if (lines.length == 1) return WellnessGuide.countOne;
   final sections = lines.map((l) => l.section).toSet().length;
+  final count = sections == 1 ? S.guideCountOneSection : WellnessGuide.count;
   return Msg(
-    WellnessGuide.count.en
-        .replaceAll('{lines}', '${lines.length}')
-        .replaceAll('{sections}', '$sections'),
-    WellnessGuide.count.fr
-        .replaceAll('{lines}', '${lines.length}')
-        .replaceAll('{sections}', '$sections'),
+    count.en.replaceAll('{lines}', '${lines.length}').replaceAll('{sections}', '$sections'),
+    count.fr.replaceAll('{lines}', '${lines.length}').replaceAll('{sections}', '$sections'),
   );
 }
 

@@ -70,10 +70,31 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
   await tester.pumpAndSettle();
 }
 
+/// Goes to one of the four places (ADR-0007) by its label.
+Future<void> goTo(WidgetTester tester, Msg place, {bool french = false}) async {
+  await tester.tap(find.text(french ? place.fr : place.en).last);
+  await tester.pumpAndSettle();
+}
+
+/// Mira's conversation: Talk, then her row, pinned first.
+Future<void> openMiraTab(WidgetTester tester, {bool french = false}) async {
+  await goTo(tester, S.placeTalk, french: french);
+  await tester.tap(find.byKey(const ValueKey('talk-mira')));
+  await tester.pumpAndSettle();
+}
+
+/// What Mira knows: a shelf in Story.
 Future<void> openMemories(WidgetTester tester) async {
-  final card = find.text(WellnessMemoryText.whatMiraRemembers.en);
-  await scrollTo(tester, card);
-  await tester.tap(card.first);
+  await goTo(tester, S.placeStory);
+  await tester.tap(find.byKey(const ValueKey('shelf-memories')));
+  await tester.pumpAndSettle();
+}
+
+/// The rooms directory, from Home's stream.
+Future<void> openRooms(WidgetTester tester) async {
+  final rooms = find.byKey(const ValueKey('all-rooms'));
+  await scrollTo(tester, rooms);
+  await tester.tap(rooms);
   await tester.pumpAndSettle();
 }
 
@@ -136,7 +157,7 @@ void main() {
       final context = tester.element(find.text(WellnessCommon.night.fr));
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(WellnessTokens.of(context), WellnessTokens.dark);
-      expect(find.text(WellnessCommon.today.fr), findsOneWidget);
+      expect(find.text(S.placeHome.fr), findsOneWidget);
       await scrollTo(tester, find.text(WellnessCommon.disclaimer.fr));
       expect(find.text(WellnessCommon.disclaimer.fr), findsOneWidget);
     });
@@ -259,8 +280,7 @@ void main() {
 
   group('Mira', () {
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     Finder composer() => find.byKey(const ValueKey('mira-composer'));
@@ -426,8 +446,7 @@ void main() {
 
   group('a crisis turn (ADR-0005)', () {
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     Finder composer() => find.byKey(const ValueKey('mira-composer'));
@@ -562,8 +581,7 @@ void main() {
 
   group('a held crisis turn (ADR-0005, decision 3)', () {
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     /// The vault's copy of a held turn, [age] old.
@@ -939,8 +957,7 @@ void main() {
     );
 
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     Future<void> send(WidgetTester tester, {bool french = false}) async {
@@ -1338,44 +1355,87 @@ void main() {
       expect(find.text('Walk 30 minutes · ${WellnessGuide.smallCounts.en}'), findsOneWidget);
     });
 
-    testWidgets('three pauses, a read from the library, and the community pulse', (tester) async {
+    const river = CommunityMe(
+      handle: 'quiet river',
+      handleStatus: 'active',
+      tier: 'new',
+      suspended: false,
+      joined: [],
+    );
+
+    testWidgets('Home: the rooms in posting order, then caught up, a pause and a read', (
+      tester,
+    ) async {
       final core = FakeCore()
-        ..me = const CommunityMe(
-          handle: 'quiet river',
-          handleStatus: 'active',
-          tier: 'new',
-          suspended: false,
-          joined: [],
-        )
+        ..me = river
         ..reads = const [
           LibraryRead(slug: 'sleep-hygiene', title: 'Winding down', body: 'Evenings.', minutes: 1),
         ]
-        ..pulse = CommunityPulse(
-          square: FakeCore.square,
-          posts: [FakeCore.postOf('c0', 'A long walk helped.')],
-          weekCount: 3,
-          rooms: const [],
-        );
+        ..posts.addAll([
+          FakeCore.postOf('c0', 'A long walk helped.', createdAt: '2026-11-09T08:00:00Z'),
+          FakeCore.postOf('c1', 'Tea on the porch.', createdAt: '2026-11-10T08:00:00Z'),
+        ]);
       await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('community-stream')));
+      await scrollTo(tester, find.text('A long walk helped.'));
+      expect(find.text('Tea on the porch.'), findsOneWidget);
+      // Each post says its room; nothing counts at the member.
+      expect(find.byKey(const ValueKey('post-room-c0')), findsOneWidget);
+      expect(find.text(' · ${FakeCore.square.nameEn}'), findsNWidgets(2));
+      // Newest first, in posting order, never ranked.
+      final older = tester.getTopLeft(find.byKey(const ValueKey('post-c0'))).dy;
+      final newer = tester.getTopLeft(find.byKey(const ValueKey('post-c1'))).dy;
+      expect(newer, lessThan(older));
+      await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+      expect(find.text(S.caughtUp.en), findsOneWidget);
       for (final id in ['breathe', 'ground', 'soften']) {
         await scrollTo(tester, find.byKey(ValueKey('pause-tile-$id')));
       }
       await scrollTo(tester, find.byKey(const ValueKey('from-library')));
       expect(find.text('Winding down'), findsOneWidget);
-      await scrollTo(tester, find.byKey(const ValueKey('pulse')));
-      expect(find.text('3 moments in the square this week.'), findsOneWidget);
-      expect(find.text('You appear here as quiet river.'), findsOneWidget);
-      expect(find.text('A long walk helped.'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.byKey(const ValueKey('pause-tile-ground')),
-        -200,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
+      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-ground')));
       await tester.tap(find.byKey(const ValueKey('pause-tile-ground')));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('ground')), findsOneWidget);
       expect(find.byKey(const ValueKey('pause-safety')), findsOneWidget);
+    });
+
+    testWidgets('Home: sharing to a room from the stream, under the handle', (tester) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      final compose = find.byKey(const ValueKey('stream-compose'));
+      await scrollTo(tester, compose);
+      expect(find.text('Share in ${FakeCore.square.nameEn}'), findsOneWidget);
+      await tester.tap(compose);
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byKey(const ValueKey('community-composer')), 'A small win.');
+      await tester.pumpAndSettle();
+      await tester.tap(find.widgetWithText(FilledButton, WellnessCommunity.post.en));
+      await tester.pumpAndSettle();
+      expect(core.submitted, ['A small win.']);
+      // The sheet closed, and the stream shows the post.
+      expect(find.byKey(const ValueKey('community-composer')), findsNothing);
+      await scrollTo(tester, find.text('A small win.'));
+      expect(find.text('A small win.'), findsOneWidget);
+    });
+
+    testWidgets('Home: no handle yet reads the rooms and offers a name', (tester) async {
+      final core = FakeCore()..posts.add(FakeCore.postOf('c0', 'A long walk helped.'));
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('stream-handle')));
+      expect(find.text(S.streamNoHandle.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('stream-compose')), findsNothing);
+      await scrollTo(tester, find.text('A long walk helped.'));
+    });
+
+    testWidgets('Home: the community out of reach is a quiet line', (tester) async {
+      final away = FakeCore()
+        ..communityFailure = const Failure(kind: FailureKind.offline, code: '');
+      await pumpApp(tester, core: away);
+      await scrollTo(tester, find.byKey(const ValueKey('stream-away')));
+      expect(find.text(S.streamAway.en), findsOneWidget);
+      // Home's own part never waits on the community.
+      expect(find.byKey(const ValueKey('caught-up')), findsOneWidget);
     });
 
     testWidgets('the glance says what was done; Your days go back in time', (tester) async {
@@ -1402,6 +1462,7 @@ void main() {
           DayCard(day: '2026-11-09', mood: 4, note: 'A good walk.', kept: ['Water'], entries: []),
         ];
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
       await scrollTo(tester, find.byKey(const ValueKey('glance-line')));
       expect(
         find.text('This week you made room for yourself: 2 check-ins, 3 habits kept.'),
@@ -1419,10 +1480,10 @@ void main() {
       expect(find.text('A good walk.'), findsOneWidget);
     });
 
-    testWidgets('without a square or in the preview, no pulse', (tester) async {
-      await pumpApp(tester);
-      expect(find.byKey(const ValueKey('pulse')), findsNothing);
+    testWidgets('in the preview, no stream and no read; the pauses stay', (tester) async {
       await pumpApp(tester, core: FakeCore()..email = null, preview: true);
+      expect(find.byKey(const ValueKey('community-stream')), findsNothing);
+      expect(find.byKey(const ValueKey('all-rooms')), findsNothing);
       expect(find.byKey(const ValueKey('from-library')), findsNothing);
       await scrollTo(tester, find.byKey(const ValueKey('pause-tile-soften')));
     });
@@ -1438,9 +1499,8 @@ void main() {
         .first;
 
     Future<void> openGuide(WidgetTester tester) async {
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-guide')));
       await tester.pumpAndSettle();
     }
 
@@ -1580,9 +1640,8 @@ void main() {
         ..name = 'Sam';
       await core.addGuideLine('s9', 'Ask about sleep');
       await pumpApp(tester, core: core, language: 'fr');
-      await tester.tap(find.text(WellnessCommon.you.fr).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await goTo(tester, S.placeStory, french: true);
+      await tester.tap(find.byKey(const ValueKey('shelf-guide')));
       await tester.pumpAndSettle();
       await tapIn(tester, find.byKey(const ValueKey('provider-g0')));
       expect(core.guideLines.single.providerInclude, isTrue);
@@ -1609,9 +1668,8 @@ void main() {
       final line = await core.addGuideLine('s9', 'Ask Dr. Tremblay about sleep');
       await core.setGuideLineLink(line, 'record', 'r0');
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-guide')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-guide')));
       await tester.pumpAndSettle();
       await tapIn(tester, find.byKey(ValueKey('open-link-$line')));
       expect(find.text(WellnessRecord.title.en), findsWidgets);
@@ -1741,7 +1799,8 @@ void main() {
           FakeCore.line('g3', 's7', 'note', 'Sam, for a walk.'),
         ]);
       await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
-      final link = find.byKey(const ValueKey('hard-day-link'));
+      await goTo(tester, S.placeStory, french: true);
+      final link = find.byKey(const ValueKey('shelf-hard-day'));
       await scrollTo(tester, link);
       await tester.tap(link);
       await tester.pumpAndSettle();
@@ -1771,8 +1830,7 @@ void main() {
           ),
         ];
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester);
       await tester.enterText(find.byKey(const ValueKey('mira-composer')), 'Mornings');
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip(WellnessMira.send.en));
@@ -1850,8 +1908,7 @@ void main() {
     ) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester);
       await tester.tap(find.byKey(const ValueKey('mira-practices')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('exercise-wind-down')));
@@ -1875,6 +1932,7 @@ void main() {
     ) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
       await tapIn(tester, find.widgetWithText(FilledButton, WellnessPaths.start.en));
       expect(core.enrollments.single.status, 'active');
       await tapIn(tester, find.byKey(const ValueKey('path-step-1')));
@@ -1885,10 +1943,113 @@ void main() {
     });
   });
 
+  group('the four places (ADR-0007)', () {
+    const matrix = [
+      (phone, 'en', false),
+      (phone, 'en', true),
+      (phone, 'fr', false),
+      (phone, 'fr', true),
+      (laptop, 'en', false),
+      (laptop, 'en', true),
+      (laptop, 'fr', false),
+      (laptop, 'fr', true),
+    ];
+    String tag(Size size, String lang, bool dark) =>
+        '${size == phone ? 'phone' : 'laptop'}/$lang/${dark ? 'dark' : 'light'}';
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets('Home, Talk, Story and You, each in its place (${tag(size, lang, dark)})', (
+        tester,
+      ) async {
+        final fr = lang == 'fr';
+        String say(Msg m) => fr ? m.fr : m.en;
+        final core = FakeCore()
+          ..me = const CommunityMe(
+            handle: 'quiet river',
+            handleStatus: 'active',
+            tier: 'new',
+            suspended: false,
+            joined: [],
+          )
+          ..posts.add(FakeCore.postOf('c0', 'A long walk helped.'));
+        await pumpApp(
+          tester,
+          core: core,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        // The four, labelled, in order, and no badge on any of them.
+        for (final m in [S.placeHome, S.placeTalk, S.placeStory, WellnessCommon.you]) {
+          expect(find.text(say(m)), findsWidgets);
+        }
+        expect(find.byType(Badge), findsNothing);
+        if (size == laptop) {
+          expect(find.byType(NavigationRail), findsOneWidget);
+        } else {
+          expect(find.byType(NavigationBar), findsOneWidget);
+        }
+        // Home: today, then the rooms, then the end.
+        await scrollTo(tester, find.text('A long walk helped.'));
+        await scrollTo(tester, find.text(say(S.caughtUp)));
+        // Talk: Mira pinned first, the inbox under her.
+        await goTo(tester, S.placeTalk, french: fr);
+        expect(find.byKey(const ValueKey('talk-mira')), findsOneWidget);
+        expect(find.text(say(WellnessCommunity.noteThreads)), findsOneWidget);
+        // Story: only theirs, said once; the shelves.
+        await goTo(tester, S.placeStory, french: fr);
+        expect(find.text(say(S.storyPrivate)), findsOneWidget);
+        for (final k in ['memories', 'guide', 'record', 'library']) {
+          expect(find.byKey(ValueKey('shelf-$k')), findsOneWidget);
+        }
+        // You: the two faces, never mixed.
+        await goTo(tester, WellnessCommon.you, french: fr);
+        expect(find.byKey(const ValueKey('face-private')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('face-shared')),
+            matching: find.text('quiet river'),
+          ),
+          findsOneWidget,
+        );
+      });
+    }
+
+    testWidgets('Mira opens in Talk, from anywhere, above the inbox', (tester) async {
+      final (vault, _) = await pumpApp(tester);
+      vault.mira.open();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('talk-mira')), findsOneWidget);
+      // Asked again while open: still one Mira, not two.
+      vault.mira.open();
+      await tester.pumpAndSettle();
+      vault.mira.open();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
+    });
+
+    testWidgets('Ctrl+1 to Ctrl+4 switch places on a keyboard', (tester) async {
+      await pumpApp(tester, size: laptop);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit3);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shelf-memories')), findsOneWidget);
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.digit1);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
+      expect(find.text(WellnessCommon.todaySubtitle.en), findsOneWidget);
+    });
+  });
+
   group('the community', () {
     Future<void> openCommunity(WidgetTester tester) async {
-      await tester.tap(find.text(WellnessCommunity.brand.en).last);
-      await tester.pumpAndSettle();
+      await openRooms(tester);
     }
 
     testWidgets('a handle comes first, under the community rules', (tester) async {
@@ -2016,8 +2177,7 @@ void main() {
     );
 
     Future<void> openRoom(WidgetTester tester) async {
-      await tester.tap(find.text(WellnessCommunity.brand.en).last);
-      await tester.pumpAndSettle();
+      await openRooms(tester);
       await tester.tap(find.byKey(const ValueKey('room-open-floor')));
       await tester.pumpAndSettle();
     }
@@ -2084,10 +2244,7 @@ void main() {
           blocked: const [],
         );
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommunity.brand.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('open-notes')));
-      await tester.pumpAndSettle();
+      await goTo(tester, S.placeTalk);
       expect(find.text('sam would like to write to you'), findsOneWidget);
       await tester.tap(find.text(WellnessCommunity.noteAccept.en));
       await tester.pumpAndSettle();
@@ -2225,10 +2382,7 @@ void main() {
           ),
         ]);
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommunity.brand.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('open-notes')));
-      await tester.pumpAndSettle();
+      await goTo(tester, S.placeTalk);
       await tester.tap(find.byKey(const ValueKey('thread-t1')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('report-note-n0')));
@@ -2272,9 +2426,8 @@ void main() {
           ),
         ];
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
       await tester.pumpAndSettle();
       expect(
         find.textContaining(WellnessLibrary.chooseHint.en, findRichText: true),
@@ -2313,9 +2466,8 @@ void main() {
           ),
         ];
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
       await tester.pumpAndSettle();
       expect(find.text('Winding down'), findsNothing);
       await tester.tap(find.byKey(const ValueKey('whole-shelf')));
@@ -2382,9 +2534,8 @@ void main() {
           ],
         );
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
       await tester.pumpAndSettle();
       final shelf = find
           .descendant(of: find.byType(LibraryScreen), matching: find.byType(Scrollable))
@@ -2437,9 +2588,8 @@ void main() {
 
     testWidgets('the library offers one exercise for the time of day', (tester) async {
       await pumpApp(tester);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
       await tester.pumpAndSettle();
       expect(find.text(WellnessLibraryPick.headings['morning']!.en), findsOneWidget);
       expect(find.byKey(const ValueKey('library-pick-wind-down')), findsOneWidget);
@@ -2485,9 +2635,8 @@ void main() {
           ),
         ];
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommon.you.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('you-library')));
+      await goTo(tester, S.placeStory);
+      await tester.tap(find.byKey(const ValueKey('shelf-library')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('library-search')), 'mood');
       await tester.pumpAndSettle();
@@ -2593,10 +2742,7 @@ void main() {
           blocked: const [],
         );
       await pumpApp(tester, core: core);
-      await tester.tap(find.text(WellnessCommunity.brand.en).last);
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('open-notes')));
-      await tester.pumpAndSettle();
+      await goTo(tester, S.placeTalk);
       await tester.tap(find.text(WellnessCommunity.noteAccept.en));
       await tester.pumpAndSettle();
       core.offline = true;
@@ -2769,15 +2915,20 @@ void main() {
     expect(find.byType(NavigationBar), findsNothing);
   });
 
-  testWidgets('back pops within the tab first', (tester) async {
+  testWidgets('back pops within the place first, then goes Home', (tester) async {
     await pumpApp(tester);
     await openMemories(tester);
-    expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsOneWidget);
+    final memories = find.text(WellnessMemoryText.stillTrue.en.toUpperCase());
+    expect(memories, findsOneWidget);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
-    // Back on Today, where the member left it (scrolled to the card).
-    expect(find.text(WellnessMemoryText.whatMiraKnows.en), findsNothing);
-    expect(find.text(WellnessMemoryText.whatMiraRemembers.en), findsOneWidget);
+    // Back on Story's shelves, where the member left them.
+    expect(memories, findsNothing);
+    expect(find.byKey(const ValueKey('shelf-memories')), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
+    expect(find.text(WellnessCommon.todaySubtitle.en), findsOneWidget);
   });
 
   group('the journal, the letter and Your record', () {
@@ -2792,6 +2943,7 @@ void main() {
     testWidgets('a private page lands in Your days and is shared only when asked', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
       await tapOn(tester, find.byKey(const ValueKey('entry-open')));
       await tester.enterText(
         find.byKey(const ValueKey('entry-field')),
@@ -2838,6 +2990,7 @@ void main() {
       expect(core.letterAsks, isEmpty);
       expect(find.byKey(const ValueKey('letter')), findsNothing);
       await pumpApp(tester, core: core, letter: true);
+      await goTo(tester, S.placeStory);
       await scrollTo(tester, find.byKey(const ValueKey('letter')));
       expect(find.text('A quiet week, held gently.'), findsOneWidget);
       expect(find.text(WellnessToday.letterNote.en), findsOneWidget);
@@ -2856,7 +3009,8 @@ void main() {
       await tester.tap(letterSwitch);
       await tester.pumpAndSettle();
       expect(prefs.letter, isTrue);
-      final record = find.byKey(const ValueKey('you-record'));
+      await goTo(tester, S.placeStory);
+      final record = find.byKey(const ValueKey('shelf-record'));
       await tester.scrollUntilVisible(record, -200);
       await tester.ensureVisible(record);
       await tester.pumpAndSettle();
@@ -2905,6 +3059,7 @@ void main() {
           DayCard(day: '2026-11-08', kept: ['Water'], entries: []),
         ];
       final (vault, _) = await pumpApp(tester, core: core);
+      await goTo(tester, S.placeStory);
       await scrollTo(tester, find.byKey(const ValueKey('day-2026-11-08')));
       // Only a day with a check-in offers it.
       expect(find.byKey(const ValueKey('discuss-2026-11-08')), findsNothing);
@@ -2997,6 +3152,7 @@ void main() {
       await core.addRecordItem('medication', 'Sertraline', occurredOn: '2026-10-01');
       await core.addJournalEntry('Une page à moi.');
       await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark, language: 'fr');
+      await goTo(tester, S.placeStory, french: true);
       await scrollTo(tester, find.byKey(const ValueKey('entry-j0')));
       expect(find.text(WellnessToday.entryOpen.fr), findsOneWidget);
       expect(find.text(WellnessToday.entryShare.fr), findsOneWidget);
@@ -3004,9 +3160,8 @@ void main() {
         tester.widget<Text>(find.byKey(const ValueKey('day-label-2026-11-10'))).data,
         WellnessCommon.today.fr,
       );
-      await tester.tap(find.text(WellnessCommon.you.fr).last);
-      await tester.pumpAndSettle();
-      final record = find.byKey(const ValueKey('you-record'));
+      final record = find.byKey(const ValueKey('shelf-record'));
+      await scrollTo(tester, record);
       await tester.ensureVisible(record);
       await tester.pumpAndSettle();
       await tester.tap(record);
@@ -3168,8 +3323,7 @@ void main() {
     }
 
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     String field(WidgetTester tester, String key) =>
@@ -3423,8 +3577,7 @@ void main() {
       ..serverVoices[lang] = 'june@1';
 
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     MiraEvent delta(String text, {bool safety = false}) => MiraEvent(
@@ -3741,8 +3894,7 @@ void main() {
     }
 
     Future<void> openMira(WidgetTester tester, {bool french = false}) async {
-      await tester.tap(find.text(french ? WellnessCommon.mira.fr : WellnessCommon.mira.en).last);
-      await tester.pumpAndSettle();
+      await openMiraTab(tester, french: french);
     }
 
     /// The controller of the figure under [key].

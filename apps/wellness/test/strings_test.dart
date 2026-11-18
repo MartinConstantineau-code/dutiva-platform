@@ -1,7 +1,10 @@
 import 'dart:io';
 
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
+
+import 'fake_core.dart';
 
 /// The `Msg('en', 'fr')` literals in lib/strings.dart, unescaped.
 List<(String, String)> selfAuthored() {
@@ -20,7 +23,7 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(27));
+    expect(pairs, hasLength(46));
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);
@@ -37,5 +40,13 @@ void main() {
         expect(en.toLowerCase(), isNot(contains(word)), reason: en);
       }
     }
+  });
+
+  test('the field guide counts sections in the right number', () {
+    final one = [FakeCore.line('a', 's1', 'letter', 'x'), FakeCore.line('b', 's1', 'move', 'y')];
+    expect(guideCountLine(one).en, '2 lines in 1 section');
+    expect(guideCountLine(one).fr, '2 lignes dans 1 section');
+    final two = [...one, FakeCore.line('c', 's2', 'move', 'z')];
+    expect(guideCountLine(two).en, '3 lines across 2 sections');
   });
 }

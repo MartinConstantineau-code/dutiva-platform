@@ -7,11 +7,15 @@ identity (`ca.dutiva.wellness`), its own account on Wellness's Supabase
 project, its own encrypted database and key, and no cash ledger
 ([ADR-0002](../adr/0002-identity-and-cross-domain-memory.md)).
 
-Where it is going: [ADR-0007](../adr/0007-wellness-social-first.md)
-(accepted 2026-11-17) makes Wellness one therapeutic social product,
-organized in four places (Home, Talk, Story, You), designed in
-[the four places spec](../specs/wellness-four-places.md). This page describes
-the app as built, which still has the four tabs below.
+[ADR-0007](../adr/0007-wellness-social-first.md) (accepted 2026-11-17)
+makes Wellness one therapeutic social product, organized in four places
+(Home, Talk, Story, You), designed in
+[the four places spec](../specs/wellness-four-places.md). The four
+places are built. Still to come from the spec:
+- the "held" gesture, which waits on the server;
+- a second column for Talk on very wide windows;
+- the Add button on Story;
+- the stream's "New posts" line.
 
 ## What it is today
 
@@ -23,15 +27,17 @@ memories.
 | Screen | What it shows |
 |---|---|
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
-| Today | The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", the day's check-in, what waits on the member said softly ("2 waiting for you"), the card into what Mira remembers, and the standing disclaimer. A failed sync shows as a chip. |
+| Home | Today, then people. The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", Mira's line, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order (see [Home's stream](#homes-stream)), and "You're caught up" with the pauses and a read. A failed sync shows as a chip. |
+| Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. |
+| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
-| Mira | Her conversation, a tab of its own (the web's drawer, opened from anywhere): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
-| Community | Its own tab: a handle first (with the community rules), then the rooms, a room's posts with the composer, and a thread's replies. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
-| Pause | From Today ("Take a pause"), and "Take a slow minute" after a heavy check-in: breathe (one slow minute, six breaths following a circle), ground, soften; the member's first two hard-day "what helps" lines; the 9‑8‑8 line always at the bottom. Never stored. |
+| Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
+| All rooms | From Home's stream: a handle first (with the community rules), then the rooms to join, a room's posts with the composer, a thread's replies, and the bot switch. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
+| Pause | From Home ("Take a pause", and the tiles after "You're caught up"), and "Take a slow minute" after a heavy check-in: breathe (one slow minute, six breaths following a circle), ground, soften; the member's first two hard-day "what helps" lines; the 9‑8‑8 line always at the bottom. Never stored. |
 | Practices | From Mira's "Practices", or her suggestion: the guided exercises, one step at a time, with room to write where it helps and one optional closing line. |
-| Field guide | From You: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
-| Hard-day card | From Today, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
-| You | What Mira knows, the field guide, Your record, the library, theme and language, the Sunday letter, Your data, the account (sign out asks first), the core's version, the disclaimer. |
+| Field guide | From Story: nine sections with the member's lines, adding (kinds, day modes, starters), editing, "Still true?", removing (asks first), the Mira switch per section (never the hard-day card), and "Build my guide with Mira". See [The field guide](#the-field-guide). |
+| Hard-day card | From Story and You, once the card has a line: letters (newest first, the rest on request), what helps, worth remembering, people and places, and fixed at the bottom the 9-8-8 line and the disclaimer. |
+| You | The member's two faces side by side (the private one, "Only you see this side", and the handle, "The only name others see"), the hard-day card, theme and language, the Sunday letter, Your data, the account (sign out asks first), the core's version, the disclaimer. |
 
 ## Structure (`lib/`)
 
@@ -40,16 +46,19 @@ memories.
 | `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
-| `home_shell.dart` | Today and You: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840; a stack per tab; the ambient light behind both. |
+| `home_shell.dart` | The four places: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack. Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+4 switch places inside a focus scope that keeps them working. The ambient light sits behind all four. |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
-| `today_screen.dart`, `memories_screen.dart`, `you_screen.dart`, `sign_in.dart` | The screens above; `SyncChip`. |
-| `checkin_card.dart` | The check-in on Today ([below](#the-check-in)), with the day's mode once day modes have lines. |
-| `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart` | The pauses, the guided practices, and paths on Today. |
-| `community_screen.dart` | The community: rooms, a room, a thread, the composer, the support card, reporting. |
+| `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
+| `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
+| `memories_screen.dart`, `sign_in.dart` | What Mira knows, and sign-in. |
+| `checkin_card.dart` | The check-in on Home ([below](#the-check-in)), with the day's mode once day modes have lines. |
+| `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart`, `today_more.dart` | The pauses, the guided practices, and paths (on Story); the pause tiles and "From the library" at Home's end. |
+| `community_screen.dart` | All rooms, a room, a thread, `PostCard` (with its room's name in the stream), the `Composer`, the support card, reporting, and `wordsInCrisis`. |
+| `notes_screen.dart` | The notes inbox (Talk's body, under its lead) and a note conversation. |
 | `mira.dart`, `mira_screen.dart` | `MiraConversation` (the thread, the draft, the turn in flight, Stop) and its screen. |
 | `guide_screen.dart`, `hard_day_screen.dart` | The field guide and the hard-day card. |
 | `settings.dart` | `Prefs` (theme and language, the letter, voice replies, plain preferences under `wellness.*`), `PreferenceControls`, the sign-in screen's settings button. |
-| `days_cards.dart`, `habits_card.dart` | The glance, Your days (pages, the letter, "Discuss with Mira") and the habits on Today. |
+| `days_cards.dart`, `habits_card.dart` | The glance and Your days (pages, the letter, "Discuss with Mira") on Story, and the habits on Home. |
 | `voice.dart` | `Speech` (where to listen, and the core's speaking plan from the facts it reports, per language), `MicButton` (in the check-in note, the journal and Mira's composer), `CallController`, `CallControls` and `CallStrip` ([Mira's voice](Voice.md)). |
 | `mira_speaker.dart` | `MiraSpeaker`: each sentence where the core says (her recording or June through the player, the platform voice, or captions), each a core `LipsyncLine` that moves her lips and the caption; a sentence of a safety reply (the server's mark, carried by the call) asked of the core as one; an exact line that fails finishes in captions and ends unfinished, so the call shows its note. |
 | `voice_pack.dart` | `VoicePack`: the recorded pack's index (`assets/voice/index.json`: its voice, its recipe, its lines, their tracks and WAV files); its voice is reported only through the core's recipe check, and a caption finds its line by the core's `line_key` ([Mira's voice](Voice.md#the-recorded-pack)). |
@@ -58,7 +67,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 27 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 46 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
@@ -209,12 +218,35 @@ commit `c04af9f`), over the core's `mira_*` calls:
   member's yes.
 - The pauses open from Today ("Take a pause"), from the slow minute on
   the check-in and from the library's pause row.
-- **Below the check-in on Today:** three pause tiles ("A pause,
-  whenever you need one"), then paths and "From the library" (one read a
-  day), then the community's pulse: the square's newest posts by people,
-  this week's count, the member's rooms, how they appear there, their
-  standing if posting is narrowed, and "Talk with Mira". The pulse and
-  the read stay quiet when out of reach, and are not in the preview.
+- **At Home's end,** after "You're caught up": three pause tiles ("A
+  pause, whenever you need one") and "From the library" (one read a
+  day). The read stays quiet when out of reach, and isn't in the
+  preview. Paths are on Story.
+
+## Home's stream
+
+ADR-0007 and [the spec](../specs/wellness-four-places.md), Home
+(`community_stream.dart`). It replaces the old pulse card.
+
+- **What it shows:** the member's joined rooms and the public ones, at
+  most 20 posts, newest first, in posting order. Each post names its
+  room. There are no counts, no ranking and no more loading past the
+  end.
+- **Room chips** filter it (All, then each room) once there are two
+  rooms.
+- **The composer card** ("Share in {room}") opens the `Composer` in a
+  sheet. It writes to the chosen room, or the square under "All", and
+  the crisis check runs before the post leaves.
+- **With no handle,** the member can read the stream, and a card offers
+  "Choose a name for the community" (All rooms).
+- **Muted or suspended** shows as a plain line.
+- **Out of reach** shows as one line, and the rest of Home never waits
+  on it.
+- **All rooms** opens the rooms directory.
+- **Loading** shows still placeholders that don't shimmer.
+- **Not in the preview.**
+- **On a device:** `integration_test/four_places_preview.dart` runs the
+  real app over the tests' fake core with sample posts (no server).
 
 ## The community
 

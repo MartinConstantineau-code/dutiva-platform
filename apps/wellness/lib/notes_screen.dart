@@ -19,9 +19,25 @@ import 'live.dart';
 import 'photo.dart';
 
 class NotesScreen extends StatefulWidget {
-  const NotesScreen({super.key, required this.core, required this.onMira});
+  const NotesScreen({
+    super.key,
+    required this.core,
+    required this.onMira,
+    this.title,
+    this.lead = const [],
+    this.inbox = true,
+  });
   final CorePort core;
   final VoidCallback onMira;
+
+  /// The bar's title; the notes' own by default. Talk names itself.
+  final Msg? title;
+
+  /// What comes above the inbox: Talk pins Mira there.
+  final List<Widget> lead;
+
+  /// False when the member has no community face yet: the lead only.
+  final bool inbox;
 
   @override
   State<NotesScreen> createState() => _NotesScreenState();
@@ -35,6 +51,7 @@ class _NotesScreenState extends State<NotesScreen> {
   @override
   void initState() {
     super.initState();
+    if (!widget.inbox) return;
     _load();
     // Requests and notes arrive live; without the channel, every 45 s.
     _live = LiveRefresh(
@@ -46,11 +63,11 @@ class _NotesScreenState extends State<NotesScreen> {
     );
   }
 
-  late final LiveRefresh _live;
+  LiveRefresh? _live;
 
   @override
   void dispose() {
-    _live.dispose();
+    _live?.dispose();
     super.dispose();
   }
 
@@ -78,18 +95,41 @@ class _NotesScreenState extends State<NotesScreen> {
       padding: const EdgeInsets.only(top: WellnessSpace.lg, bottom: WellnessSpace.xs),
       child: Text(context.t(m), style: Theme.of(context).textTheme.titleMedium),
     );
+    final scaffold = widget.lead.isEmpty ? null : Colors.transparent;
+    Widget only(List<Widget> rest) => ListView(
+      padding: const EdgeInsets.all(WellnessSpace.lg),
+      children: [...widget.lead, ...rest],
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(WellnessCommunity.notesTitle))),
+      backgroundColor: scaffold,
+      appBar: AppBar(
+        backgroundColor: scaffold,
+        title: Text(context.t(widget.title ?? WellnessCommunity.notesTitle)),
+      ),
       body: SafeArea(
-        child: _failure != null
-            ? Center(child: Text(context.t(failureMessage(_failure!))))
+        child: !widget.inbox
+            ? only(const [])
+            : _failure != null
+            ? only([
+                Text(
+                  context.t(failureMessage(_failure!)),
+                  key: const ValueKey('notes-failure'),
+                  style: TextStyle(color: t.text2),
+                ),
+              ])
             : inbox == null
-            ? const Center(child: CircularProgressIndicator.adaptive())
+            ? only(const [
+                Padding(
+                  padding: EdgeInsets.all(WellnessSpace.xl),
+                  child: Center(child: CircularProgressIndicator.adaptive()),
+                ),
+              ])
             : RefreshIndicator.adaptive(
                 onRefresh: _load,
                 child: ListView(
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   children: [
+                    ...widget.lead,
                     Text(
                       context.t(WellnessCommunity.notesSubtitle),
                       style: TextStyle(color: t.text2, height: 1.5),

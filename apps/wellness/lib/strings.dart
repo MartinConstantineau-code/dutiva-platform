@@ -92,4 +92,64 @@ abstract final class S {
     'Cet appareil oublie ce qu’il garde pour vous, y compris les changements pas encore envoyés. Votre compte garde ce qui est déjà parti.',
   );
   static const coreVersion = Msg('Core {version}', 'Noyau {version}');
+
+  // The four places (ADR-0007; docs/specs/wellness-four-places.md)
+  // [FR self-authored].
+  static const placeHome = Msg('Home', 'Accueil');
+  static const placeTalk = Msg('Talk', 'Échanges');
+  static const placeStory = Msg('Story', 'Mon parcours');
+
+  // Home's community stream [FR self-authored].
+  static const streamTitle = Msg('Your rooms', 'Vos salles');
+  static const streamAll = Msg('All', 'Tout');
+  static const streamRooms = Msg('All rooms', 'Toutes les salles');
+  static const streamShareIn = Msg('Share in {room}', 'Partager dans {room}');
+  static const streamQuiet = Msg(
+    'The rooms are quiet right now.',
+    'Les salles sont calmes en ce moment.',
+  );
+  static const streamAway = Msg(
+    'The community can’t be reached right now. Your own space works as always.',
+    'La communauté est injoignable pour le moment. Votre espace fonctionne comme d’habitude.',
+  );
+  static const streamNoHandle = Msg(
+    'Choose a name for the community',
+    'Choisissez un nom pour la communauté',
+  );
+  static const streamNoHandleHint = Msg(
+    'Others see only this name, never yours. You can read the rooms first.',
+    'Les autres ne voient que ce nom, jamais le vôtre. Vous pouvez lire les salles d’abord.',
+  );
+  static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
+
+  // Talk [FR self-authored].
+  static const talkMiraHint = Msg(
+    'Here whenever you want to talk.',
+    'Là quand vous voulez parler.',
+  );
+  static const talkNoHandle = Msg(
+    'Private notes with people open once you choose a community name.',
+    'Les notes privées avec d’autres s’ouvrent quand vous choisissez un nom pour la communauté.',
+  );
+
+  // Story [FR self-authored].
+  static const storyPrivate = Msg(
+    'Only you see this. Mira reads what you let her.',
+    'Vous seul·e voyez ceci. Mira lit ce que vous lui permettez.',
+  );
+
+  /// The field guide's count when every line sits in one section (the
+  /// ported count has only "sections") [FR self-authored].
+  static const guideCountOneSection = Msg(
+    '{lines} lines in 1 section',
+    '{lines} lignes dans 1 section',
+  );
+
+  // You: the two faces [FR self-authored].
+  static const faceOnlyYou = Msg('Only you see this side.', 'Vous seul·e voyez ce côté.');
+  static const faceOthersSee = Msg(
+    'The only name others see.',
+    'Le seul nom que les autres voient.',
+  );
+  static const faceNoHandle = Msg('No community name yet', 'Pas encore de nom pour la communauté');
 }

@@ -1,8 +1,8 @@
-// Today: the member's space, organized around the day. It meets them where
-// the day is and asks for nothing ("nothing here has to be done"): the
-// welcome, the day's check-in (every part skippable), a pause, paths and
-// a read, the community's pulse, and what Mira keeps.
-// Mira's conversation comes with its own screen.
+// Home (ADR-0007; docs/specs/wellness-four-places.md): today, then people.
+// The welcome and Mira's line, the day's check-in and small kindnesses
+// (every part skippable), what waits on the member said softly, then the
+// member's rooms and the square, and a clear end: "You're caught up", with
+// one way on. Nothing here counts at the member.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -12,19 +12,17 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'atmosphere.dart';
 import 'checkin_card.dart';
-import 'days_cards.dart';
-import 'paths_card.dart';
-import 'pause_screen.dart';
+import 'community_stream.dart';
 import 'habits_card.dart';
-import 'hard_day_screen.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
+import 'pause_screen.dart';
 import 'strings.dart';
 import 'today_more.dart';
 import 'vault.dart';
 
-class TodayScreen extends StatelessWidget {
-  const TodayScreen({super.key, required this.vault, this.now});
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.vault, this.now});
   final Vault vault;
 
   /// The clock, for tests; the device's otherwise.
@@ -70,80 +68,32 @@ class TodayScreen extends StatelessWidget {
                   ],
                   const SizedBox(height: WellnessSpace.xl),
                   CheckinCard(vault: vault, now: now ?? DateTime.now),
-                  // Quiet and in the same place every day, once the card has
-                  // something on it (the web's guide_hardday_link).
-                  if (vault.hasHardDayCard)
-                    Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: TextButton.icon(
-                        key: const ValueKey('hard-day-link'),
-                        onPressed: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => HardDayScreen(vault: vault)),
-                        ),
-                        icon: Icon(LucideIcons.heartHandshake, size: 16, color: t.text2),
-                        label: Text(
-                          context.t(WellnessGuide.hardDayLink),
-                          style: TextStyle(color: t.text2),
+                  const SizedBox(height: WellnessSpace.lg),
+                  HabitsCard(vault: vault),
+                  // What waits on the member: a quiet line, never a badge.
+                  if (vault.waiting > 0)
+                    Padding(
+                      padding: const EdgeInsets.only(top: WellnessSpace.md),
+                      child: QuietLine(
+                        key: const ValueKey('home-waiting'),
+                        icon: LucideIcons.leaf,
+                        text: context.tf(S.waiting, {'n': '${vault.waiting}'}),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
                         ),
                       ),
                     ),
-                  const SizedBox(height: WellnessSpace.lg),
-                  HabitsCard(vault: vault),
-                  const SizedBox(height: WellnessSpace.xl),
-                  PauseTiles(vault: vault),
-                  const SizedBox(height: WellnessSpace.lg),
-                  GlanceCard(vault: vault),
                   if (!vault.preview) ...[
-                    const SizedBox(height: WellnessSpace.lg),
-                    PathsCard(vault: vault, now: now ?? DateTime.now),
-                    LibraryFromCard(vault: vault),
-                    const SizedBox(height: WellnessSpace.lg),
-                    PulseCard(vault: vault),
+                    const SizedBox(height: WellnessSpace.xxl),
+                    CommunityStream(vault: vault),
                   ],
-                  const SizedBox(height: WellnessSpace.xl),
-                  YourDays(vault: vault),
-                  const SizedBox(height: WellnessSpace.lg),
-                  Card(
-                    clipBehavior: Clip.antiAlias,
-                    child: InkWell(
-                      onTap: () => Navigator.of(
-                        context,
-                      ).push(MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault))),
-                      child: Padding(
-                        padding: const EdgeInsets.all(WellnessSpace.xl),
-                        child: Row(
-                          children: [
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Text(
-                                    context.t(WellnessMemoryText.whatMiraRemembers),
-                                    style: text.titleLarge,
-                                  ),
-                                  const SizedBox(height: WellnessSpace.sm),
-                                  Text(
-                                    context.t(WellnessMemoryText.whatMiraRemembersHint),
-                                    style: TextStyle(color: t.text2, height: 1.5),
-                                  ),
-                                  if (vault.waiting > 0) ...[
-                                    const SizedBox(height: WellnessSpace.md),
-                                    Text(
-                                      context.tf(S.waiting, {'n': '${vault.waiting}'}),
-                                      style: TextStyle(
-                                        color: t.accentStrong,
-                                        fontWeight: FontWeight.w600,
-                                      ),
-                                    ),
-                                  ],
-                                ],
-                              ),
-                            ),
-                            const SizedBox(width: WellnessSpace.md),
-                            Icon(LucideIcons.chevronRight, color: t.text3),
-                          ],
-                        ),
-                      ),
+                  CaughtUp(
+                    onward: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        PauseTiles(vault: vault),
+                        if (!vault.preview) LibraryFromCard(vault: vault),
+                      ],
                     ),
                   ),
                   const SizedBox(height: WellnessSpace.xxl),
@@ -159,6 +109,40 @@ class TodayScreen extends StatelessWidget {
               ),
             ),
           ),
+        ),
+      ),
+    );
+  }
+}
+
+/// One quiet line (the spec's component 4.7): what waits, said softly; the
+/// whole line is the target.
+class QuietLine extends StatelessWidget {
+  const QuietLine({super.key, required this.icon, required this.text, required this.onTap});
+  final IconData icon;
+  final String text;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(WellnessRadii.control),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: wellnessMinTarget),
+        child: Row(
+          children: [
+            Icon(icon, size: 16, color: t.accentStrong),
+            const SizedBox(width: WellnessSpace.sm),
+            Expanded(
+              child: Text(
+                text,
+                style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+              ),
+            ),
+            Icon(LucideIcons.chevronRight, size: 16, color: t.text3),
+          ],
         ),
       ),
     );

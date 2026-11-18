@@ -1,6 +1,8 @@
-// You: the member's own corner, as on the web: what Mira knows, the field
-// guide, Your record, the library, preferences (the Sunday letter among
-// them), Your data, the account.
+// You (ADR-0007; docs/specs/wellness-four-places.md): the member's two
+// faces side by side (the private one, and the handle others see), the
+// hard-day card, preferences (the Sunday letter among them), Your data and
+// the account. What Mira knows, the guide, the record and the library are
+// Story's shelves now.
 
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -10,11 +12,8 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
-import 'guide_screen.dart';
+import 'hard_day_screen.dart';
 import 'june_debug_screen.dart';
-import 'library_screen.dart';
-import 'memories_screen.dart';
-import 'record_screen.dart';
 import 'your_data.dart';
 import 'settings.dart';
 import 'strings.dart';
@@ -58,72 +57,24 @@ class YouScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   children: [
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        minTileHeight: 72,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.leaf, color: t.accentStrong),
-                        title: Text(context.t(WellnessMemoryText.whatMiraKnows)),
-                        subtitle: vault.waiting == 0
-                            ? null
-                            : Text(
-                                context.tf(S.waiting, {'n': '${vault.waiting}'}),
-                                style: TextStyle(color: t.accentStrong),
-                              ),
-                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
+                    _Faces(vault: vault),
+                    if (vault.hasHardDayCard) ...[
+                      const SizedBox(height: WellnessSpace.md),
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          key: const ValueKey('you-hard-day'),
+                          minTileHeight: 64,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                          leading: Icon(LucideIcons.heartHandshake, color: t.accentStrong),
+                          title: Text(context.t(WellnessGuide.hardDayLink)),
+                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => HardDayScreen(vault: vault)),
+                          ),
                         ),
                       ),
-                    ),
-                    const SizedBox(height: WellnessSpace.md),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        key: const ValueKey('you-guide'),
-                        minTileHeight: 72,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.bookOpen, color: t.accentStrong),
-                        title: Text(context.t(WellnessGuide.title)),
-                        subtitle: Text(
-                          context.t(guideCountLine(vault.guide.lines)),
-                          style: TextStyle(color: t.text2),
-                        ),
-                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                        onTap: () => Navigator.of(
-                          context,
-                        ).push(MaterialPageRoute<void>(builder: (_) => GuideScreen(vault: vault))),
-                      ),
-                    ),
-                    const SizedBox(height: WellnessSpace.md),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        key: const ValueKey('you-record'),
-                        minTileHeight: 72,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.clipboardList, color: t.accentStrong),
-                        title: Text(context.t(WellnessRecord.title)),
-                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                        onTap: () => openRecord(context, vault),
-                      ),
-                    ),
-                    const SizedBox(height: WellnessSpace.md),
-                    Card(
-                      clipBehavior: Clip.antiAlias,
-                      child: ListTile(
-                        key: const ValueKey('you-library'),
-                        minTileHeight: 72,
-                        contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                        leading: Icon(LucideIcons.library, color: t.accentStrong),
-                        title: Text(context.t(WellnessLibrary.title)),
-                        trailing: Icon(LucideIcons.chevronRight, color: t.text3),
-                        onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute<void>(builder: (_) => LibraryScreen(vault: vault)),
-                        ),
-                      ),
-                    ),
+                    ],
                     const SizedBox(height: WellnessSpace.xl),
                     PreferenceControls(prefs: prefs),
                     if (!vault.preview) LetterSwitch(prefs: prefs),
@@ -198,6 +149,88 @@ class YouScreen extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+}
+
+/// The member's two faces (ADR-0007, decision 1): the private one, seen by
+/// them alone, and the handle, the only one anyone else sees. Side by side
+/// on wide windows, stacked on phones; never mixed.
+class _Faces extends StatefulWidget {
+  const _Faces({required this.vault});
+  final Vault vault;
+
+  @override
+  State<_Faces> createState() => _FacesState();
+}
+
+class _FacesState extends State<_Faces> {
+  String? _handle;
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.vault.preview) return;
+    widget.vault.core.communityMe().then((me) {
+      if (mounted && me.handleStatus == 'active') setState(() => _handle = me.handle);
+    }, onError: (Object _) {});
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    Widget face(Key key, IconData icon, String title, String line) => Card(
+      key: key,
+      margin: EdgeInsets.zero,
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(icon, size: 20, color: t.accentStrong),
+            const SizedBox(height: WellnessSpace.sm),
+            Text(title, style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: WellnessSpace.xs),
+            Text(
+              line,
+              style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
+            ),
+          ],
+        ),
+      ),
+    );
+    final private = face(
+      const ValueKey('face-private'),
+      LucideIcons.lock,
+      widget.vault.email ?? context.t(S.account),
+      context.t(S.faceOnlyYou),
+    );
+    final shared = face(
+      const ValueKey('face-shared'),
+      LucideIcons.users,
+      _handle ?? context.t(S.faceNoHandle),
+      context.t(S.faceOthersSee),
+    );
+    return LayoutBuilder(
+      builder: (context, box) => box.maxWidth >= 560
+          ? IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(child: private),
+                  const SizedBox(width: WellnessSpace.sm),
+                  Expanded(child: shared),
+                ],
+              ),
+            )
+          : Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                private,
+                const SizedBox(height: WellnessSpace.sm),
+                shared,
+              ],
+            ),
     );
   }
 }
