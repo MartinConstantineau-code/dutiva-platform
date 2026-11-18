@@ -1374,6 +1374,7 @@ class FakeCore implements CorePort {
         status: 'active',
         donePositions: Uint32List(0),
         startedAt: 'x',
+        finishedAt: null,
       ),
     );
     return 'e1';
@@ -1384,12 +1385,16 @@ class FakeCore implements CorePort {
     final e = enrollments.single;
     final next = <int>{...e.donePositions.where((p) => p != position), if (done) position}.toList()
       ..sort();
+    // The fake's clock is the tests' morning (10 November 2026): a
+    // finished path is dated then, a reopened one carries no date.
+    final finished = next.length == 2;
     enrollments[0] = PathEnrollment(
       id: e.id,
       pathId: e.pathId,
-      status: next.length == 2 ? 'finished' : 'active',
+      status: finished ? 'finished' : 'active',
       donePositions: Uint32List.fromList(next),
       startedAt: e.startedAt,
+      finishedAt: finished ? '2026-11-10T09:00:00Z' : null,
     );
   }
 

@@ -412,7 +412,10 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **Paths:** one active at a time. A step is checked when it happens;
   checking the last finishes the path ("yours to revisit"); only an
   active path changes. Progress only accumulates, and leaving is never a
-  failure (`step_change`).
+  failure (`step_change`). The finish is dated by its finish: the read
+  brings `finished_at` back (the server writes it when the last step is
+  checked, and clears it when a path reopens), so Story can name the
+  moment; a finished path with no finish date names no moment.
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
 

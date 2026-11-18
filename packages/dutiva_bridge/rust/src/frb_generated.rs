@@ -12482,12 +12482,14 @@ impl SseDecode for crate::api::core::PathEnrollment {
         let mut var_status = <String>::sse_decode(deserializer);
         let mut var_donePositions = <Vec<u32>>::sse_decode(deserializer);
         let mut var_startedAt = <String>::sse_decode(deserializer);
+        let mut var_finishedAt = <Option<String>>::sse_decode(deserializer);
         return crate::api::core::PathEnrollment {
             id: var_id,
             path_id: var_pathId,
             status: var_status,
             done_positions: var_donePositions,
             started_at: var_startedAt,
+            finished_at: var_finishedAt,
         };
     }
 }
@@ -15005,6 +15007,7 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::PathEnrollment {
             self.status.into_into_dart().into_dart(),
             self.done_positions.into_into_dart().into_dart(),
             self.started_at.into_into_dart().into_dart(),
+            self.finished_at.into_into_dart().into_dart(),
         ]
         .into_dart()
     }
@@ -16928,6 +16931,7 @@ impl SseEncode for crate::api::core::PathEnrollment {
         <String>::sse_encode(self.status, serializer);
         <Vec<u32>>::sse_encode(self.done_positions, serializer);
         <String>::sse_encode(self.started_at, serializer);
+        <Option<String>>::sse_encode(self.finished_at, serializer);
     }
 }
 

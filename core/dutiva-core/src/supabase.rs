@@ -914,7 +914,7 @@ impl Remote for Supabase {
             access_token,
         )?;
         let enrollments = self.get(
-            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at\
+            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at\
              &order=started_at.desc",
             access_token,
         )?;

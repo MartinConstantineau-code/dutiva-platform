@@ -62,7 +62,7 @@ void main() {
     expect(files['record'], hasLength(35)); // portal.ts, Your record
     expect(files['reminders'], hasLength(16)); // portal.ts, reminders on You
     // S3b: the twelve-week mood chart and its four named seasons.
-    expect(files['story'], hasLength(11));
+    expect(files['story'], hasLength(14));
     // portal.ts, Voice (P5): 28; then Mira's figure and the video call: 7;
     // then the call in captions and the mic opening: 3.
     expect(files['voice'], hasLength(38));

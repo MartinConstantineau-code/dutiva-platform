@@ -542,6 +542,7 @@ pub struct PathEnrollment {
     pub status: String,
     pub done_positions: Vec<u32>,
     pub started_at: String,
+    pub finished_at: Option<String>,
 }
 
 /// The paths and the member's place on them.
@@ -587,6 +588,7 @@ fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
                 status: e.status,
                 done_positions: e.done_positions,
                 started_at: e.started_at,
+                finished_at: e.finished_at,
             })
             .collect(),
     }

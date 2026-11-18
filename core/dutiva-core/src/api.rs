@@ -2422,6 +2422,8 @@ mod tests {
             (done.status.as_str(), done.done_positions.clone()),
             ("finished", vec![1, 2])
         );
+        // The finish is dated by its finish, never its start.
+        assert!(done.finished_at.is_some());
         // A finished path does not change; leaving is never a failure.
         assert!(matches!(
             phone.set_path_step(&e, 1, false),

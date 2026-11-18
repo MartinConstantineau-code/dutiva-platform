@@ -3317,6 +3317,7 @@ class PathEnrollment {
   final String status;
   final Uint32List donePositions;
   final String startedAt;
+  final String? finishedAt;
 
   const PathEnrollment({
     required this.id,
@@ -3324,11 +3325,17 @@ class PathEnrollment {
     required this.status,
     required this.donePositions,
     required this.startedAt,
+    this.finishedAt,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ pathId.hashCode ^ status.hashCode ^ donePositions.hashCode ^ startedAt.hashCode;
+      id.hashCode ^
+      pathId.hashCode ^
+      status.hashCode ^
+      donePositions.hashCode ^
+      startedAt.hashCode ^
+      finishedAt.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -3339,7 +3346,8 @@ class PathEnrollment {
           pathId == other.pathId &&
           status == other.status &&
           donePositions == other.donePositions &&
-          startedAt == other.startedAt;
+          startedAt == other.startedAt &&
+          finishedAt == other.finishedAt;
 }
 
 /// One step of a path.

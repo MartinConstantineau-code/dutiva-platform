@@ -10507,15 +10507,17 @@ public struct PathEnrollment: Equatable, Hashable {
     public var status: String
     public var donePositions: [UInt32]
     public var startedAt: String
+    public var finishedAt: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String) {
+    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String, finishedAt: String?) {
         self.id = id
         self.pathId = pathId
         self.status = status
         self.donePositions = donePositions
         self.startedAt = startedAt
+        self.finishedAt = finishedAt
     }
 
     
@@ -10538,7 +10540,8 @@ public struct FfiConverterTypePathEnrollment: FfiConverterRustBuffer {
                 pathId: FfiConverterString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 donePositions: FfiConverterSequenceUInt32.read(from: &buf), 
-                startedAt: FfiConverterString.read(from: &buf)
+                startedAt: FfiConverterString.read(from: &buf), 
+                finishedAt: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -10548,6 +10551,7 @@ public struct FfiConverterTypePathEnrollment: FfiConverterRustBuffer {
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterSequenceUInt32.write(value.donePositions, into: &buf)
         FfiConverterString.write(value.startedAt, into: &buf)
+        FfiConverterOptionString.write(value.finishedAt, into: &buf)
     }
 }
 

@@ -19,6 +19,7 @@ import 'guide_screen.dart';
 import 'hard_day_screen.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
+import 'milestones.dart';
 import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
@@ -234,6 +235,10 @@ class _StoryScreenState extends State<StoryScreen> {
                     GlanceCard(vault: vault),
                     const SizedBox(height: WellnessSpace.lg),
                     MoodChartCard(vault: vault),
+                    if (!vault.preview) ...[
+                      const SizedBox(height: WellnessSpace.lg),
+                      MilestonesCard(vault: vault),
+                    ],
                     const SizedBox(height: WellnessSpace.xl),
                     YourDays(vault: vault, write: _write),
                   ],

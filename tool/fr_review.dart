@@ -57,6 +57,7 @@ const _screens = {
     'hard_day_screen': 'Field guide: hard-day card',
     'memories_screen': 'What Mira knows',
     'mood_chart': 'Story: twelve weeks',
+    'milestones': 'Story: milestones',
     'story_screen': 'Story',
     'you_screen': 'You',
     'settings': 'You: preferences',

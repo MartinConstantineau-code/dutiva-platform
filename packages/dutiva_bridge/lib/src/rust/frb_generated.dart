@@ -8278,13 +8278,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   PathEnrollment dco_decode_path_enrollment(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     final arr = raw as List<dynamic>;
-    if (arr.length != 5) throw Exception('unexpected arr length: expect 5 but see ${arr.length}');
+    if (arr.length != 6) throw Exception('unexpected arr length: expect 6 but see ${arr.length}');
     return PathEnrollment(
       id: dco_decode_String(arr[0]),
       pathId: dco_decode_String(arr[1]),
       status: dco_decode_String(arr[2]),
       donePositions: dco_decode_list_prim_u_32_strict(arr[3]),
       startedAt: dco_decode_String(arr[4]),
+      finishedAt: dco_decode_opt_String(arr[5]),
     );
   }
 
@@ -10598,12 +10599,14 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     var var_status = sse_decode_String(deserializer);
     var var_donePositions = sse_decode_list_prim_u_32_strict(deserializer);
     var var_startedAt = sse_decode_String(deserializer);
+    var var_finishedAt = sse_decode_opt_String(deserializer);
     return PathEnrollment(
       id: var_id,
       pathId: var_pathId,
       status: var_status,
       donePositions: var_donePositions,
       startedAt: var_startedAt,
+      finishedAt: var_finishedAt,
     );
   }
 
@@ -12416,6 +12419,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_String(self.status, serializer);
     sse_encode_list_prim_u_32_strict(self.donePositions, serializer);
     sse_encode_String(self.startedAt, serializer);
+    sse_encode_opt_String(self.finishedAt, serializer);
   }
 
   @protected

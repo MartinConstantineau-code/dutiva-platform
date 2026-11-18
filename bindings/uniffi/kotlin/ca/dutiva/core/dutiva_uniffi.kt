@@ -13436,6 +13436,8 @@ data class PathEnrollment (
     var `donePositions`: List<kotlin.UInt>
     , 
     var `startedAt`: kotlin.String
+    , 
+    var `finishedAt`: kotlin.String?
     
 ){
     
@@ -13457,6 +13459,7 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.read(buf),
             FfiConverterSequenceUInt.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -13465,7 +13468,8 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.allocationSize(value.`pathId`) +
             FfiConverterString.allocationSize(value.`status`) +
             FfiConverterSequenceUInt.allocationSize(value.`donePositions`) +
-            FfiConverterString.allocationSize(value.`startedAt`)
+            FfiConverterString.allocationSize(value.`startedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`finishedAt`)
     )
 
     override fun write(value: PathEnrollment, buf: ByteBuffer) {
@@ -13474,6 +13478,7 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.write(value.`status`, buf)
             FfiConverterSequenceUInt.write(value.`donePositions`, buf)
             FfiConverterString.write(value.`startedAt`, buf)
+            FfiConverterOptionalString.write(value.`finishedAt`, buf)
     }
 }
 
