@@ -466,10 +466,20 @@ cd apps/wellness && flutter build web --wasm -t integration_test/four_places_pre
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
-Not built yet: the vault kept between visits (OPFS) and its key
-wrapped by WebCrypto, signing in to the server from the browser, the
-service worker's offline shell, and the browser's equivalents (a
-passkey lock, Web Push, Web Share).
+Outside the preview, the browser opens the real core with its vault
+kept between visits (`web_core_web.dart`, `web/vault_store.js`): the
+core's encrypted bytes in the site's private file system, saved when
+they change and when the tab is hidden, and its key wrapped by a
+non-extractable WebCrypto key in IndexedDB. Seen in Chrome: the vault
+saved encrypted (no SQLite header), the same vault reopened after a
+reload, and a sign-in request from a browser worker answered offline
+by an unreachable test address.
+
+Not built yet: signing in against the real project from the browser
+(not tried), the service worker's offline shell, and the browser's
+equivalents (a passkey lock, Web Push, Web Share). `mira-chat` doesn't
+expose its `x-mira-member-id` header to browsers yet (the Wellness
+repo's CORS headers).
 
 **Live sync is unverified:** the core's memory calls are written
 against the memory spec's `portal_memory_items` draft, which is not

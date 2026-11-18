@@ -82,10 +82,19 @@ on-device engine never ships in a web build),
      `LiveWatch`'s protocol. Until that lands, a watch ends at once and
      the screen keeps its poll, as the module already allows.
 5. **The vault stays encrypted at rest in the browser.**
-   - **Where:** SQLCipher, in the browser's private file system (OPFS)
-     through `sqlite-wasm-vfs`.
+   - **Where:** the core runs SQLCipher in memory (`sqlite-wasm-rs`'s
+     memory VFS, which every worker shares behind the core's store
+     lock). The page keeps the database file's bytes, still encrypted,
+     in the browser's private file system (OPFS): saved whenever the
+     core's change count moves (checked every second) and when the tab
+     is hidden, and given back to the core before it opens
+     (`vault_snapshot`, `vault_changes`, `restore_vault_snapshot`).
+     A change in the last second before the tab closes can be lost on
+     that browser; a synced change is still on the server.
    - **The key:** 32 random bytes from `crypto.getRandomValues`, stored
-     only wrapped by a non-extractable WebCrypto key.
+     only encrypted (AES-GCM) under a non-extractable WebCrypto key kept
+     in IndexedDB (`web/vault_store.js`). A saved vault the key no
+     longer opens is forgotten and the vault starts fresh.
    - **What that protects against:** the site's data copied off the
      disk, and other sites. It doesn't protect against malware running
      as the member, which a phone's keychain partly does. Each app says
@@ -125,11 +134,11 @@ on-device engine never ships in a web build),
 
 ## Open technical questions
 
-1. **Which worker holds the database.** frb runs each call on a pool of
-   workers sharing one memory. OPFS's synchronous access handles belong
-   to the worker that opened them, so either the pool is one worker
-   for the core, or the store opens on a dedicated worker the others
-   call. The first web build measures both.
+1. ~~**Which worker holds the database.**~~ Settled (2026-11-18): no
+   worker holds a file. OPFS's synchronous handles belong to the worker
+   that opened them, and frb calls the core from any worker in its
+   pool, so the database lives in shared memory and the page keeps its
+   encrypted bytes (decision 5).
 2. **Streaming Mira's reply in the worker:** a reader filled by the
    page's `fetch` (shared memory and `Atomics.wait`), or the bridge
    streaming on the web as it does today from a thread.

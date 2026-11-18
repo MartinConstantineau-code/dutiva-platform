@@ -1323,6 +1323,28 @@ impl DutivaCore {
             .map_err(Into::into)
     }
 
+    /// Puts a vault's saved bytes back at `db_path` before it is opened
+    /// there (the browser, ADR-0008); never over a vault already there.
+    /// The bytes stay encrypted: only the key that wrote them opens them.
+    pub fn restore_vault_snapshot(db_path: String, bytes: Vec<u8>) -> Result<(), Failure> {
+        Ok(dutiva_core::Core::restore_vault_snapshot(
+            Path::new(&db_path),
+            &bytes,
+        )?)
+    }
+
+    /// The vault's bytes at rest, still encrypted, every change in them,
+    /// for the browser to keep between visits (ADR-0008).
+    pub fn vault_snapshot(&self) -> Result<Vec<u8>, Failure> {
+        Ok(self.0.vault_snapshot()?)
+    }
+
+    /// How many changes the vault has taken since it opened; a new
+    /// snapshot is worth keeping when this moves.
+    pub fn vault_changes(&self) -> u64 {
+        self.0.vault_changes()
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     pub fn wellness_preview() -> Result<DutivaCore, Failure> {

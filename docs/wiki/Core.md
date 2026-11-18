@@ -15,6 +15,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `api.rs` | `sync` | `Core`, the object every app holds; sign-in, ledger calls, `sync`. |
 | `remote.rs` | `sync` | The `Remote` trait (what the core needs from a backend) and `Session`. |
 | `supabase.rs` | `sync` | `Remote` over Supabase, for Invest's project (`Supabase::new`) or Wellness's (`Supabase::wellness`). Every request goes through `http.rs`. |
+| `snapshot.rs` | `sync` | The vault as bytes, for the browser (ADR-0008): `vault_snapshot` (the file at rest, still encrypted, every commit folded in), `vault_changes` (the connection's change count, so the app saves only when it moves) and `restore_vault_snapshot` (the bytes back before opening, never over a vault already there). On a device the same calls read and write the file; in the browser, `sqlite-wasm-rs`'s memory VFS. In the Flutter bridge only. |
 | `http.rs` | `sync` | The core's one HTTP client (ADR-0008): `ureq` on a device, the page's synchronous `XMLHttpRequest` in a browser worker. A transport failure is `Offline`; an error status is a response. |
 | `preview.rs` | `preview` | `Core::open_preview()`: a seeded, always-offline book; `Core::open_wellness_preview()`: Wellness's seeded vault. |
 | `memory.rs` | `memory` (with `sync`) | The memory record: what the member keeps and lets the assistant read, its rules, its outbox and the merge of server changes. See [Memory](#memory). |

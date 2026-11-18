@@ -151,6 +151,9 @@ The Flutter bridge (`packages/dutiva_bridge/rust`) and the UniFFI adapter
 (`bindings/uniffi`) expose the same core surface. A change to the core's
 public API lands in both, in the same commit, with both sets of generated
 code regenerated (`README.md`, Commands). Neither adapter holds a rule.
+The one exception is what only a browser needs (ADR-0008: the vault's
+snapshot, `snapshot.rs`): it is in the Flutter bridge only, since no
+UniFFI client runs in a browser.
 
 ## Testing
 

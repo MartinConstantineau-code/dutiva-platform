@@ -64,6 +64,8 @@ pub mod pronounce;
 pub mod remote;
 #[cfg(feature = "safety")]
 pub mod safety;
+#[cfg(feature = "sync")]
+pub mod snapshot;
 #[cfg(feature = "voice")]
 pub mod speech;
 #[cfg(feature = "sync")]
