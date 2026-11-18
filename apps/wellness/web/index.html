@@ -34,6 +34,16 @@
 <body>
   <!-- Where the vault and its key are kept between visits (ADR-0008). -->
   <script src="vault_store.js"></script>
+  <script src="install.js"></script>
   <script src="flutter_bootstrap.js" async></script>
+  <script>
+    // The offline shell (web/sw.js, stamped by tool/web_shell.dart).
+    if ('serviceWorker' in navigator) {
+      addEventListener('load', function () {
+        // Offline, the browser's own update check fails; the shell still serves.
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      });
+    }
+  </script>
 </body>
 </html>

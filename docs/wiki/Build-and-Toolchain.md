@@ -42,7 +42,10 @@ table, not this page, when a version moves.
   `--import-memory`, the thread-local exports), since current Rust no
   longer turns shared memory on from `+atomics` alone. It writes
   `apps/<app>/web/pkg/` (ignored by git), which `flutter build web`
-  copies.
+  copies. Then `flutter build web --wasm --no-web-resources-cdn` (the
+  renderer served from the app, never Google's CDN) and `dart run
+  tool/web_shell.dart <app>`, which stamps the offline shell's version
+  and precache list into `build/web/sw.js`.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is

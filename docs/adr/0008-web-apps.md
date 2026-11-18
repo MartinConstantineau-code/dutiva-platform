@@ -55,7 +55,8 @@ on-device engine never ships in a web build),
 2. **It's a progressive web app.** It has a manifest
    (standalone display, both themes' colours, the product's icons) and
    a service worker that keeps the app's shell and the core's Wasm
-   offline. It installs to the home screen or dock and opens in its own
+   offline. Everything it loads comes from its own origin, the
+   renderer included: no third-party CDN on a visit. It installs to the home screen or dock and opens in its own
    window. Offline it works as far as the phone app does, because the
    vault is on the device.
 3. **Parity is the rule; the browser's limits are the only exceptions,

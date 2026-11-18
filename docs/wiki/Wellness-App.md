@@ -66,7 +66,7 @@ memories.
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
 | `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
-| `strings.dart` | The 46 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
+| `strings.dart` | The 50 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
@@ -459,10 +459,31 @@ four places, Story's shelves from the core, and a Mira suggestion
 confirmed into What Mira remembers.
 
 ```bash
-tool/build_web_core.sh wellness --dev     # in WSL
-cd apps/wellness && flutter build web --wasm --dart-define=DUTIVA_PREVIEW=true
-cd apps/wellness && flutter build web --wasm -t integration_test/four_places_preview.dart   # over the tests' fake core
+tool/build_web_core.sh wellness           # in WSL (--dev: a debug core, faster to build)
+cd apps/wellness && flutter build web --wasm --no-web-resources-cdn --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=...
+dart run tool/web_shell.dart wellness     # stamps the offline shell; from the repo root
 ```
+
+`--dart-define=DUTIVA_PREVIEW=true` builds the preview instead, and
+`-t integration_test/four_places_preview.dart` the tests' fake core.
+
+**The installable app:** `web/sw.js` is the offline shell. The page
+tries the network first and falls back to the cached app; the app's own
+files come from the cache. It never touches another origin, so the
+member's data goes only through the core. `tool/web_shell.dart` stamps
+it after each build: a version hashed from the built files, so a new
+build is a new cache, and what a cold start needs, precached (about
+18 MB raw). The renderer is served from the app
+(`--no-web-resources-cdn`), not Google's CDN: no third party on a visit,
+and it opens offline. Pushes arrive with no payload; the worker shows
+the web's fixed reminder, one at a time and silent. You offers "Install
+Dutiva Wellness" where the browser has an install prompt
+(`web/install.js`), and on iPhone or iPad says how to add it from
+Safari's Share menu; background sync's switch is hidden in the browser.
+The release core is 5.4 MB (1.9 MB gzipped). Seen in Chrome: the
+worker in control, the renderer from the app, and the app opened with
+its server stopped. The install prompt itself wasn't seen: the embedded
+browser used for checks doesn't offer one.
 
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
