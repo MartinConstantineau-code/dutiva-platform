@@ -39,6 +39,25 @@ abstract final class WellnessToday {
     Msg('Full', 'Pleine'),
   ];
 
+  /// "Not sure yet": an explicit choice that leaves the mood unset. It is
+  /// not a sixth word on the scale, so it sits apart from the five words,
+  /// under the mood row, and tapping it clears any mood word picked.
+  /// [FR self-authored]
+  static const moodNotSure = Msg('Not sure yet', 'Je ne sais pas encore');
+
+  static const sensoryLabel = Msg('Sensory load', 'Charge sensorielle'); // [FR self-authored]
+
+  /// Sensory load 1 to 5, as words along a slider, never numbers — like
+  /// mood and energy. The French agrees with "charge sensorielle".
+  /// [FR self-authored]
+  static const sensoryWords = [
+    Msg('Quiet', 'Calme'),
+    Msg('Gentle', 'Douce'),
+    Msg('Busy', 'Animée'),
+    Msg('A lot', 'Beaucoup'),
+    Msg('Too much', 'Trop'),
+  ];
+
   /// For screen readers: "Mood 3 of 5". Fill {label} and {value}.
   static const scaleAria = Msg('{label} {value} of 5', '{label} {value} sur 5'); // scale_aria
 

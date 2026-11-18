@@ -15,6 +15,11 @@
 // pause. A member with a community handle may also share the note to the
 // public square: off every time, never remembered, the server deciding it
 // like any post (a crisis hold is met with the support card).
+//
+// "Not sure yet" sits under the mood words, apart from the scale: an
+// explicit choice that leaves the mood null. Sensory load is words along
+// a slider, never numbers; the pick lives in the card's state only until
+// S2b persists it, so it never enables Save on its own.
 
 import 'dart:async';
 
@@ -47,6 +52,15 @@ class CheckinCard extends StatefulWidget {
 class _CheckinCardState extends State<CheckinCard> {
   int? _mood;
   int? _energy;
+
+  /// Sensory load, 1 to 5, held in the card's state only: nothing
+  /// persists it yet (S2b), so the vault has nothing to fill it from.
+  int? _sensory;
+
+  /// The member said "Not sure yet" about the mood: an explicit choice
+  /// that leaves the mood null, not a sixth word on the scale.
+  bool _moodUncertain = false;
+
   final _note = TextEditingController();
   late int _prompt = dailyIndex(WellnessToday.prompts.length, widget.now());
   bool _saving = false;
@@ -126,11 +140,27 @@ class _CheckinCardState extends State<CheckinCard> {
     super.dispose();
   }
 
+  /// The calendar day the card's sensory pick and "Not sure yet" choice
+  /// belong to: a new day starts them fresh.
+  String? _shownDay;
+
   void _fill(Checkin? c) {
+    // A new day starts the card fresh; the same day keeps the sensory
+    // pick and the "Not sure yet" choice, which the vault holds no
+    // record of — a save must not silently drop them.
+    final day = widget.vault.todayKey;
+    final newDay = _shownDay != null && _shownDay != day;
+    _shownDay = day;
     _shown = c;
     _mood = c?.mood;
     _energy = c?.energy;
     _note.text = c?.note ?? '';
+    if (newDay) {
+      _sensory = null;
+      _moodUncertain = false;
+    } else if (_mood != null) {
+      _moodUncertain = false;
+    }
     _edited = false;
   }
 
@@ -226,9 +256,26 @@ class _CheckinCardState extends State<CheckinCard> {
               words: WellnessToday.moodWords,
               value: _mood,
               onPick: (v) {
-                setState(() => _mood = v);
+                setState(() {
+                  _mood = v;
+                  if (v != null) _moodUncertain = false;
+                });
                 _changed();
               },
+              below: ChoiceChip(
+                key: const ValueKey('mood-not-sure'),
+                label: Text(context.t(WellnessToday.moodNotSure)),
+                selected: _moodUncertain,
+                showCheckmark: false,
+                onSelected: (on) {
+                  Feel.selection();
+                  setState(() {
+                    _moodUncertain = on;
+                    if (on) _mood = null;
+                  });
+                  _changed();
+                },
+              ),
             ),
             const SizedBox(height: WellnessSpace.lg + 4),
             _FeelingRow(
@@ -237,6 +284,15 @@ class _CheckinCardState extends State<CheckinCard> {
               value: _energy,
               onPick: (v) {
                 setState(() => _energy = v);
+                _changed();
+              },
+            ),
+            const SizedBox(height: WellnessSpace.lg + 4),
+            _SensoryRow(
+              value: _sensory,
+              onPick: (v) {
+                if (v != _sensory) Feel.selection();
+                setState(() => _sensory = v);
                 _changed();
               },
             ),
@@ -447,17 +503,22 @@ class _DayMode extends StatelessWidget {
 }
 
 /// Five words for one scale. Tapping the chosen word again clears it.
+/// [below], when given, sits under the words on its own row — the "Not
+/// sure yet" affordance, which is a choice about the scale, not a word
+/// on it.
 class _FeelingRow extends StatelessWidget {
   const _FeelingRow({
     required this.label,
     required this.words,
     required this.value,
     required this.onPick,
+    this.below,
   });
   final Msg label;
   final List<Msg> words;
   final int? value;
   final void Function(int?) onPick;
+  final Widget? below;
 
   @override
   Widget build(BuildContext context) {
@@ -493,6 +554,102 @@ class _FeelingRow extends StatelessWidget {
                     Feel.selection();
                     onPick(on ? i + 1 : null);
                   },
+                ),
+              ),
+          ],
+        ),
+        if (below != null) ...[const SizedBox(height: WellnessSpace.sm), below!],
+      ],
+    );
+  }
+}
+
+/// Sensory load, as words along a slider, never numbers. The slider's
+/// thumb rests in the middle until the member picks a word — by dragging
+/// or by tapping a word — and the picked word shows beside the label.
+/// The pick lives in the card's state only: nothing persists it yet
+/// (S2b), so it is not part of what enables Save.
+class _SensoryRow extends StatelessWidget {
+  const _SensoryRow({required this.value, required this.onPick});
+  final int? value;
+  final void Function(int) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final words = WellnessToday.sensoryWords;
+    final picked = value == null ? null : words[value! - 1];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              context.t(WellnessToday.sensoryLabel),
+              style: TextStyle(
+                color: t.text3,
+                fontSize: WellnessTypeScale.label,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (picked != null) ...[
+              const SizedBox(width: WellnessSpace.sm),
+              Flexible(
+                child: Text(
+                  context.t(picked),
+                  style: TextStyle(
+                    color: t.accentStrong,
+                    fontSize: WellnessTypeScale.label,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: t.accentStrong,
+            inactiveTrackColor: t.borderStrong,
+            thumbColor: t.accentStrong,
+            overlayColor: t.accentSoft,
+            trackHeight: 4,
+          ),
+          child: Slider.adaptive(
+            key: const ValueKey('sensory-slider'),
+            value: (value ?? 3).toDouble(),
+            min: 1,
+            max: 5,
+            divisions: 4,
+            label: picked == null ? null : context.t(picked),
+            semanticFormatterCallback: (v) => context.t(words[v.round() - 1]),
+            onChanged: (v) => onPick(v.round()),
+          ),
+        ),
+        Row(
+          children: [
+            for (final (i, word) in words.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == i + 1,
+                  label: context.t(word),
+                  child: InkWell(
+                    onTap: () => onPick(i + 1),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
+                      child: Text(
+                        context.t(word),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: value == i + 1 ? t.accentStrong : t.text3,
+                          fontSize: WellnessTypeScale.label,
+                          fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
           ],

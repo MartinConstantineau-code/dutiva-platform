@@ -47,7 +47,7 @@ void main() {
   test('the catalogue keeps every ported entry', () {
     expect(files['common'], hasLength(46));
     expect(files['memories'], hasLength(21));
-    expect(files['today'], hasLength(79)); // portal.ts, the check-in on Today
+    expect(files['today'], hasLength(86)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words
     expect(
       files['mira'],
       hasLength(54),
@@ -93,6 +93,7 @@ void main() {
   test('the check-in has five words a scale and seven prompts, as the web', () {
     expect(WellnessToday.moodWords, hasLength(5));
     expect(WellnessToday.energyWords, hasLength(5));
+    expect(WellnessToday.sensoryWords, hasLength(5));
     expect(WellnessToday.prompts, hasLength(7));
   });
 
