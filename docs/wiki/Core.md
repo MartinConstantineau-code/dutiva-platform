@@ -80,7 +80,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
 | `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
-| `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
+| `recent_checkins()` | The device's recent check-ins (up to 84 — twelve weeks), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
 | `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
 | `add_guide_line(section, kind, body, mode)` | Adds a line; `kind` defaults to the section's first, `mode` (s4 only) to steady. Returns its id. | `InvalidGuide` |
@@ -350,7 +350,8 @@ in Wellness's project, one row per member per day.
   words always reach the server.
 - **A refusal** keeps the day on the device with the server's code
   (`refused`) and stops resending it; saving again retries.
-- **The pull** takes the server's 14 newest days. A day the device holds
+- **The pull** takes the server's 84 newest days (twelve weeks, what the
+  mood chart reads). A day the device holds
   (queued or refused) keeps the member's words and takes only the
   server's day mode; any other day is replaced, and days the server no
   longer has are removed.

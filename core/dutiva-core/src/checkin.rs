@@ -33,8 +33,8 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
-/// Check-ins the device keeps (about two weeks, what Mira reads on the web).
-pub(crate) const KEPT: u32 = 14;
+/// Check-ins the device keeps (twelve weeks, what the mood chart reads).
+pub(crate) const KEPT: u32 = 84;
 
 /// The modes a day can be, picked by the member (never inferred).
 const DAY_MODES: [&str; 3] = ["full", "steady", "low"];
@@ -729,20 +729,41 @@ mod tests {
     }
 
     #[test]
-    fn days_the_server_dropped_go_and_the_device_keeps_two_weeks() {
+    fn the_device_keeps_twelve_weeks_and_a_refetch_repopulates_older_days() {
         let db = store();
         db.apply_checkins(&[server("2026-10-01", Some(3), None)])
             .unwrap();
         db.apply_checkins(&[]).unwrap();
         assert!(db.checkin("2026-10-01").unwrap().is_none());
 
-        let rows: Vec<_> = (1..=20)
-            .map(|d| server(&format!("2026-10-{d:02}"), Some(3), None))
+        // A hundred days ending 2026-11-18: the window holds the
+        // newest 84, and a day sixty days back is kept, not pruned.
+        let first = Date::from_calendar_date(2026, time::Month::August, 11).unwrap();
+        let rows: Vec<_> = (0..100)
+            .map(|i| {
+                server(
+                    &(first + time::Duration::days(i)).to_string(),
+                    Some(3),
+                    None,
+                )
+            })
             .collect();
         db.apply_checkins(&rows).unwrap();
         let kept = db.recent_checkins().unwrap();
         assert_eq!(kept.len(), KEPT as usize);
-        assert_eq!(kept[0].day, "2026-10-20");
+        assert_eq!(kept[0].day, "2026-11-18");
+        assert_eq!(kept[KEPT as usize - 1].day, "2026-08-27");
+        assert!(db.checkin("2026-09-19").unwrap().is_some());
+        assert!(db.checkin("2026-08-11").unwrap().is_none());
+
+        // A pull of only the newest 14 days drops the older rows, and
+        // the next pull of the full window brings them back: the pull
+        // replaces the store with the fetched window, so days the old
+        // 14-day window had pruned return on the next sync.
+        db.apply_checkins(&rows[86..]).unwrap();
+        assert!(db.checkin("2026-09-19").unwrap().is_none());
+        db.apply_checkins(&rows).unwrap();
+        assert!(db.checkin("2026-09-19").unwrap().is_some());
     }
 
     #[test]

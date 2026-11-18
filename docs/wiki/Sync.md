@@ -168,7 +168,7 @@ must not hold a check-in back.
   the row, as the web does, so Mira can find the note (an empty note
   withdraws it) — or to withdraw it when the check-in is "Just me", as
   an unshared journal page is withdrawn. Best effort: the check-in is saved either way.
-- **Pull:** the 14 newest days, in one read.
+- **Pull:** the 84 newest days (twelve weeks), in one read.
 - **Against a real project:** `portal_checkins` is in Wellness's applied
   migrations, unlike the memory drafts, but the native path has not run
   against it yet.

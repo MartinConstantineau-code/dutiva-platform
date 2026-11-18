@@ -2740,6 +2740,43 @@ mod tests {
         assert!(phone.glance("2026-11-20").unwrap().empty);
     }
 
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn the_glance_still_reads_seven_days_with_twelve_weeks_kept() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        // Ninety days of check-ins on the server, one a day.
+        let first = time::Date::from_calendar_date(2026, time::Month::August, 21).unwrap();
+        for i in 0..90 {
+            let day = (first + time::Duration::days(i)).to_string();
+            fake.checkins.lock().unwrap().insert(
+                day.clone(),
+                crate::checkin::ServerCheckin {
+                    day,
+                    mood: Some(3),
+                    energy: Some(3),
+                    sensory_load: None,
+                    mira_reads: None,
+                    note: None,
+                    day_mode: None,
+                    updated_at: "2026-11-18T12:00:00Z".into(),
+                },
+            );
+        }
+        phone.sync().unwrap();
+        // The window holds the newest 84, not the old 14.
+        assert_eq!(phone.recent_checkins().unwrap().len(), 84);
+        // The glance still reads only the seven days ending today.
+        let g = phone.glance("2026-11-18").unwrap();
+        assert_eq!(g.week.len(), 7);
+        assert_eq!(g.week[6].day, "2026-11-18");
+        assert_eq!(g.checkins, 7);
+        assert_eq!(
+            (g.mood_avg_tenths, g.energy_avg_tenths),
+            (Some(30), Some(30))
+        );
+    }
+
     #[cfg(feature = "journal")]
     #[test]
     fn a_journal_entry_stays_private_until_shared_and_a_delete_is_final() {
