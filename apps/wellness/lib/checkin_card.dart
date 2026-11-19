@@ -769,15 +769,24 @@ class _SensoryRow extends StatelessWidget {
                   child: InkWell(
                     onTap: () => onPick(i + 1),
                     child: Padding(
-                      padding: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
-                      child: Text(
-                        context.t(word),
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          color: value == i + 1 ? t.accentStrong : t.text3,
-                          fontSize: WellnessTypeScale.label,
-                          fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
-                          height: 1.4,
+                      padding: const EdgeInsets.symmetric(
+                        vertical: WellnessSpace.xs,
+                        horizontal: 2,
+                      ),
+                      // A word longer than its fifth of the row ("Beaucoup" on
+                      // a phone) shrinks to fit rather than run into the next.
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          context.t(word),
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          style: TextStyle(
+                            color: value == i + 1 ? t.accentStrong : t.text3,
+                            fontSize: WellnessTypeScale.label,
+                            fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
+                            height: 1.4,
+                          ),
                         ),
                       ),
                     ),

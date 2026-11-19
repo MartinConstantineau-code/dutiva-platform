@@ -11,6 +11,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 
 import 'guide_screen.dart';
+import 'reach_988.dart';
 import 'vault.dart';
 
 class HardDayScreen extends StatefulWidget {
@@ -102,7 +103,7 @@ class _HardDayScreenState extends State<HardDayScreen> {
                 ),
                 const SizedBox(height: WellnessSpace.xl),
                 // Fixed: the member cannot edit or hide these.
-                Text(
+                Text988(
                   context.t(WellnessGuide.footerCare),
                   key: const ValueKey('hard-day-care'),
                   style: TextStyle(color: t.text, height: 1.6),

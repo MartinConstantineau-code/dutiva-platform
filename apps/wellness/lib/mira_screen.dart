@@ -45,6 +45,7 @@ import 'knowledge_screen.dart';
 import 'library_screen.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
+import 'reach_988.dart';
 import 'settings.dart';
 import 'vault.dart';
 import 'video_call_screen.dart';
@@ -1713,122 +1714,16 @@ class _Composer extends StatelessWidget {
               ),
             ),
           const SizedBox(height: WellnessSpace.sm),
-          _Disclaimer988(t: t),
+          Text988(
+            context.t(WellnessCommon.miraDisclaimer),
+            key: const ValueKey('mira-disclaimer'),
+            textAlign: TextAlign.center,
+            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+          ),
         ],
       ),
     );
   }
-}
-
-/// The line under every conversation, with "9-8-8" as a link: a tap
-/// offers to call or text the line, or, where this device can't place a
-/// call, says how to reach it.
-class _Disclaimer988 extends StatefulWidget {
-  const _Disclaimer988({required this.t});
-  final WellnessTokens t;
-
-  @override
-  State<_Disclaimer988> createState() => _Disclaimer988State();
-}
-
-class _Disclaimer988State extends State<_Disclaimer988> {
-  late final _tap = TapGestureRecognizer()..onTap = () => _reach988(context);
-
-  @override
-  void dispose() {
-    _tap.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final t = widget.t;
-    final line = context.t(WellnessCommon.miraDisclaimer);
-    const number = '9-8-8';
-    final at = line.indexOf(number);
-    final style = TextStyle(color: t.text3, fontSize: WellnessTypeScale.label);
-    return Text.rich(
-      key: const ValueKey('mira-disclaimer'),
-      TextSpan(
-        style: style,
-        children: at < 0
-            ? [TextSpan(text: line)]
-            : [
-                TextSpan(text: line.substring(0, at)),
-                TextSpan(
-                  text: number,
-                  recognizer: _tap,
-                  mouseCursor: SystemMouseCursors.click,
-                  style: TextStyle(
-                    color: t.accentStrong,
-                    fontWeight: FontWeight.w600,
-                    decoration: TextDecoration.underline,
-                    decorationColor: t.accentStrong,
-                  ),
-                ),
-                TextSpan(text: line.substring(at + number.length)),
-              ],
-      ),
-      textAlign: TextAlign.center,
-    );
-  }
-}
-
-/// Call or text 9-8-8, as the crisis card offers; a device that can't
-/// place calls hears how to reach the line instead.
-Future<void> _reach988(BuildContext context) async {
-  Feel.selection();
-  bool canDial;
-  try {
-    canDial = await canLaunchUrl(Uri(scheme: 'tel', path: '988'));
-  } on Object {
-    canDial = false;
-  }
-  if (!context.mounted) return;
-  final t = WellnessTokens.of(context);
-  await showModalBottomSheet<void>(
-    context: context,
-    showDragHandle: true,
-    builder: (sheet) => SafeArea(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(WellnessSpace.xl, 0, WellnessSpace.xl, WellnessSpace.xl),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (canDial) ...[
-              FilledButton.icon(
-                key: const ValueKey('sheet-call-988'),
-                onPressed: () {
-                  Feel.commit();
-                  Navigator.pop(sheet);
-                  launchUrl(Uri(scheme: 'tel', path: '988'));
-                },
-                icon: const Icon(LucideIcons.phone, size: 16),
-                label: Text(context.t(WellnessCommunity.call988)),
-              ),
-              const SizedBox(height: WellnessSpace.sm),
-              FilledButton.tonalIcon(
-                key: const ValueKey('sheet-text-988'),
-                onPressed: () {
-                  Feel.selection();
-                  Navigator.pop(sheet);
-                  launchUrl(Uri(scheme: 'sms', path: '988'));
-                },
-                icon: const Icon(LucideIcons.messageSquare, size: 16),
-                label: Text(context.t(WellnessMira.crisisText)),
-              ),
-            ] else
-              Text(
-                context.t(WellnessMira.crisisNoPhone),
-                key: const ValueKey('sheet-nophone-988'),
-                style: TextStyle(color: t.text2, height: 1.6),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
 }
 
 /// The fixed route line and the 9-8-8 card on a crisis turn (ADR-0005):

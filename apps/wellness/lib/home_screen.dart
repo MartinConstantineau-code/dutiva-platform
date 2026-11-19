@@ -235,9 +235,10 @@ class _ArrivalState extends State<_Arrival> {
           spacing: WellnessSpace.sm,
           children: [
             if (!vault.preview)
-              TextButton(
+              TextButton.icon(
                 onPressed: () => vault.mira.open(),
-                child: Text(context.t(WellnessArrival.talkWithMira)),
+                icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                label: Text(context.t(WellnessArrival.talkWithMira)),
               ),
             TextButton.icon(
               onPressed: () => openPause(context, vault),

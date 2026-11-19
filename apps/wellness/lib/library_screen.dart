@@ -25,6 +25,7 @@ import 'atmosphere.dart';
 import 'knowledge_screen.dart';
 import 'pause_screen.dart';
 import 'practices_screen.dart';
+import 'reach_988.dart';
 import 'vault.dart';
 
 /// The web's theme order; unknown themes sort before "other".
@@ -355,7 +356,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
                 ],
               ],
               const SizedBox(height: WellnessSpace.xl),
-              Text(
+              Text988(
                 context.t(WellnessLibrary.footnote),
                 key: const ValueKey('library-footnote'),
                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
