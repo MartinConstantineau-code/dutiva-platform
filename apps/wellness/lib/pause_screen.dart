@@ -16,6 +16,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'reach_988.dart';
 import 'settings.dart';
 import 'vault.dart';
 
@@ -158,7 +159,7 @@ class _PauseScreenState extends State<PauseScreen> {
                 ),
                 Padding(
                   padding: const EdgeInsets.all(WellnessSpace.lg),
-                  child: Text(
+                  child: Text988(
                     context.t(WellnessPause.safety),
                     key: const ValueKey('pause-safety'),
                     textAlign: TextAlign.center,
@@ -178,7 +179,7 @@ class _PauseScreenState extends State<PauseScreen> {
     final yours = widget.vault.linesIn('s6').where((l) => l.kind == 'move').take(2).toList();
     const icons = {
       'breathe': LucideIcons.wind,
-      'box': LucideIcons.square,
+      'box': LucideIcons.timer, // paced by counts; a bare square read as an unticked box
       'ground': LucideIcons.ear,
       'soften': LucideIcons.feather,
     };

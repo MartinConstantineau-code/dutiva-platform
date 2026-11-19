@@ -16,6 +16,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'library_screen.dart';
+import 'reach_988.dart';
 import 'review_desk.dart';
 import 'vault.dart';
 
@@ -69,7 +70,7 @@ class _Footnote extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: const EdgeInsets.only(top: WellnessSpace.xl),
-    child: Text(
+    child: Text988(
       context.t(WellnessLibrary.footnote),
       style: TextStyle(
         color: WellnessTokens.of(context).text3,
