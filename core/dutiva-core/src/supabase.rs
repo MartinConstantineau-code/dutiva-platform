@@ -51,6 +51,13 @@ impl Supabase {
         Self::for_domain(base_url, anon_key, "wellness")
     }
 
+    /// Whether a new email may make an account by asking for a code.
+    /// Wellness is open (ADR-0011: anyone signs up; its cloud AI stays
+    /// invite-only, decided by its server); Invest stays invite-only.
+    fn open_signup(&self) -> bool {
+        self.domain == "wellness"
+    }
+
     fn for_domain(base_url: &str, anon_key: &str, domain: &'static str) -> Self {
         let agent = Client::new(Duration::from_secs(20));
         Self {
@@ -279,7 +286,7 @@ impl Remote for Supabase {
         let (status, body) = self.post(
             "/auth/v1/otp",
             None,
-            &json!({ "email": email, "create_user": false }),
+            &json!({ "email": email, "create_user": self.open_signup() }),
         )?;
         match status {
             200..=299 => Ok(()),
@@ -1552,6 +1559,9 @@ mod tests {
         assert_eq!(memory_prefix("invest"), "invest");
         assert_eq!(memory_prefix("wellness"), "portal");
         assert_eq!(Supabase::new("https://x", "k").domain(), "invest");
+        // Sign-up: Wellness is open, Invest is by invitation (ADR-0011).
+        assert!(Supabase::wellness("https://x", "k").open_signup());
+        assert!(!Supabase::new("https://x", "k").open_signup());
         assert_eq!(Supabase::wellness("https://x", "k").domain(), "wellness");
     }
 
