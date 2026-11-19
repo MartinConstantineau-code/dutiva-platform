@@ -259,6 +259,11 @@ colour roles are its own, not Invest's:
   dark stays the deep moss; cards lift on a soft shadow; `GoldButton`
   draws the gold pill. Where the lines above say sage and clay lead,
   that now holds for dark only.
+- **Home's hero** (`hero*` colours, `WellnessRadii.hero`, `heroFrame`,
+  `heroFramePhone`): the dark fade under the words, the pale text, the
+  gold rule and frame, the same in both themes since they sit on the
+  painting. **Mood colours** (`mood1` to `mood5`, `moodUnsure`) are the
+  check-in's dots. **`danger`** is for Report and nothing decorative.
 - **Two faces,** both OFL, bundled in `dutiva_design` from
   github.com/google/fonts: **DM Sans** for chrome and prose (four fixed
   weights, `wellnessTextFamily`) and **Lora** for page and card titles

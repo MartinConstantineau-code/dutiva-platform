@@ -21,12 +21,16 @@ abstract final class WellnessToday {
   static const moodLabel = Msg('Mood', 'Humeur'); // today_mood_label
   static const energyLabel = Msg('Energy', 'Énergie'); // today_energy_label
 
-  /// Mood 1 to 5 (mood_word_1..5). The French agrees with "humeur".
+  /// Mood 1 to 5, in the prototype's words (the founder's direction,
+  /// 2026-11-19; the web's mood_word_1..5 were Heavy, Low, Okay, Steady,
+  /// Bright). The scale's five places keep their meaning: a saved 3 that
+  /// read "Okay" now reads "Steady", and a saved 4 "Good". The French
+  /// agrees with "humeur". [FR self-authored]
   static const moodWords = [
-    Msg('Heavy', 'Lourde'),
+    Msg('Struggling', 'En difficulté'),
     Msg('Low', 'Basse'),
-    Msg('Okay', 'Correcte'),
     Msg('Steady', 'Stable'),
+    Msg('Good', 'Bonne'),
     Msg('Bright', 'Lumineuse'),
   ];
 
@@ -43,7 +47,7 @@ abstract final class WellnessToday {
   /// not a sixth word on the scale, so it sits apart from the five words,
   /// under the mood row, and tapping it clears any mood word picked.
   /// [FR self-authored]
-  static const moodNotSure = Msg('Not sure yet', 'Je ne sais pas encore');
+  static const moodNotSure = Msg('I don’t know yet', 'Je ne sais pas encore');
 
   static const sensoryLabel = Msg('Sensory load', 'Charge sensorielle'); // [FR self-authored]
 
