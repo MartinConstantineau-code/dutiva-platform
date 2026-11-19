@@ -1552,6 +1552,41 @@ void main() {
       joined: [],
     );
 
+    testWidgets('Home: the welcome card says the date; the grove says what it is and ends', (
+      tester,
+    ) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-date')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-mira')), findsOneWidget);
+      await scrollTo(tester, find.text(S.streamTitle.en));
+      expect(find.text(S.groveHint.en), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('stream-compose')));
+      expect(find.text(S.composeAction.en), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+      expect(find.text(S.caughtUpBody.en), findsOneWidget);
+    });
+
+    testWidgets('9-8-8 under a pause is a link to the line, as under Mira', (tester) async {
+      final launcher = _RecordingLauncher()..supportsLaunch = true;
+      UrlLauncherPlatform.instance = launcher;
+      addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
+      await pumpApp(tester);
+      await scrollTo(tester, find.byKey(const ValueKey('pause-tile-ground')));
+      await tester.tap(find.byKey(const ValueKey('pause-tile-ground')));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(const ValueKey('pause-safety')));
+      await tester.pumpAndSettle();
+      await tester.tapOnText(
+        find.textRange.ofSubstring(RegExp('9[-‑]8[-‑]8').stringMatch(WellnessPause.safety.en)!),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('sheet-call-988')));
+      await tester.pumpAndSettle();
+      expect(launcher.urls, ['tel:988']);
+    });
+
     testWidgets('Home: the rooms in posting order, then caught up, a pause and a read', (
       tester,
     ) async {

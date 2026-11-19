@@ -38,6 +38,12 @@ code in this repository. Read it alongside:
   the browser's limits as the only exceptions. Wellness first, then
   Invest. Wellness's is live at `wellness.dutiva.ca/app`; Invest's is
   not built.
+- [ADR-0010](../adr/0010-wellness-home-grove.md) (proposed
+  2026-11-19): Home is redrawn around the grove, after the founder's
+  concept recording. Built on today's data: the welcome card, Mira's
+  corner, "Your grove", the composer card, the post header and the
+  caught-up card. Public counts, a check-in counter, five places and
+  post tags are listed there as open decisions, not built.
 - [ADR-0009](../adr/0009-wellness-feels-social.md) (proposed
   2026-11-18): Wellness looks and feels like a social network. The
   mainstream feed's form (the check-in row, For you and Following,

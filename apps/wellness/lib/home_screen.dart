@@ -34,7 +34,6 @@ class HomeScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final phase = dayPhase((now ?? DateTime.now)());
     // Focus mode (S5): today only — the check-in and the small
     // kindnesses. What waits, the rooms and the way on all wait until
@@ -53,20 +52,31 @@ class HomeScreen extends StatelessWidget {
               constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
+                  WellnessSpace.lg,
                   WellnessSpace.xl,
-                  WellnessSpace.xxl,
-                  WellnessSpace.xl,
+                  WellnessSpace.lg,
                   WellnessSpace.xl,
                 ),
                 children: [
-                  Text(context.t(greeting(phase)), style: text.headlineLarge),
+                  _Welcome(phase: phase, today: (now ?? DateTime.now)()),
                   const SizedBox(height: WellnessSpace.md),
-                  Text(
-                    context.t(WellnessCommon.todaySubtitle),
-                    style: text.bodyLarge?.copyWith(color: t.text2),
+                  // Mira's corner: her line and the ways to her and to a
+                  // pause, on the warm panel.
+                  Container(
+                    key: const ValueKey('home-mira'),
+                    padding: const EdgeInsets.fromLTRB(
+                      WellnessSpace.lg,
+                      WellnessSpace.lg,
+                      WellnessSpace.lg,
+                      WellnessSpace.sm,
+                    ),
+                    decoration: BoxDecoration(
+                      color: t.goldSoft.withValues(alpha: 0.5),
+                      borderRadius: BorderRadius.circular(WellnessRadii.panel),
+                      border: Border.all(color: t.border),
+                    ),
+                    child: _Arrival(vault: vault),
                   ),
-                  const SizedBox(height: WellnessSpace.lg),
-                  _Arrival(vault: vault),
                   if (vault.preview) ...[
                     const SizedBox(height: WellnessSpace.lg),
                     Text(context.t(S.preview), style: TextStyle(color: t.text3)),
@@ -126,6 +136,109 @@ class HomeScreen extends StatelessWidget {
       ),
     );
   }
+}
+
+/// The welcome (ADR-0010, proposed): the date, the time-of-day greeting in
+/// the display face and Home's line, on a card with soft hills drawn from
+/// the palette. The words sit above the hills, never on them, so their
+/// contrast is the card's. Low stimulation leaves the hills out.
+class _Welcome extends StatelessWidget {
+  const _Welcome({required this.phase, required this.today});
+  final DayPhase phase;
+  final DateTime today;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final quiet = PrefsScope.maybeOf(context)?.lowStimulation ?? false;
+    final date = MaterialLocalizations.of(context).formatFullDate(today);
+    return Card(
+      key: const ValueKey('home-welcome'),
+      margin: EdgeInsets.zero,
+      clipBehavior: Clip.antiAlias,
+      child: CustomPaint(
+        painter: quiet
+            ? null
+            : _Hills(
+                far: t.accentSoft,
+                near: Color.alphaBlend(t.accent.withValues(alpha: 0.28), t.surface),
+                sun: t.goldSoft,
+              ),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(
+            WellnessSpace.xl,
+            WellnessSpace.xl,
+            WellnessSpace.xl,
+            quiet ? WellnessSpace.xl : _Hills.height + WellnessSpace.lg,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                date.toUpperCase(),
+                key: const ValueKey('home-date'),
+                style: TextStyle(
+                  color: t.gold,
+                  fontSize: WellnessTypeScale.label,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.2,
+                ),
+              ),
+              const SizedBox(height: WellnessSpace.sm),
+              Semantics(
+                header: true,
+                child: Text(context.t(greeting(phase)), style: text.headlineLarge),
+              ),
+              const SizedBox(height: WellnessSpace.sm),
+              Text(
+                context.t(WellnessCommon.todaySubtitle),
+                style: text.bodyLarge?.copyWith(color: t.text2),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Two soft hills and a low sun along the card's bottom edge: still, and
+/// drawn from the palette, so both themes get their own.
+class _Hills extends CustomPainter {
+  const _Hills({required this.far, required this.near, required this.sun});
+  final Color far;
+  final Color near;
+  final Color sun;
+
+  /// How much of the card's bottom the hills take.
+  static const height = 72.0;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final w = size.width;
+    final h = size.height;
+    canvas.drawCircle(Offset(w * 0.8, h - 46), 20, Paint()..color = sun);
+    final back = Path()
+      ..moveTo(0, h - 34)
+      ..quadraticBezierTo(w * 0.28, h - height, w * 0.56, h - 40)
+      ..quadraticBezierTo(w * 0.8, h - 16, w, h - 48)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(back, Paint()..color = far);
+    final front = Path()
+      ..moveTo(0, h - 14)
+      ..quadraticBezierTo(w * 0.34, h - 44, w * 0.66, h - 20)
+      ..quadraticBezierTo(w * 0.86, h - 6, w, h - 26)
+      ..lineTo(w, h)
+      ..lineTo(0, h)
+      ..close();
+    canvas.drawPath(front, Paint()..color = near);
+  }
+
+  @override
+  bool shouldRepaint(_Hills old) => old.far != far || old.near != near || old.sun != sun;
 }
 
 /// One quiet line (the spec's component 4.7): what waits, said softly; the
@@ -235,9 +348,10 @@ class _ArrivalState extends State<_Arrival> {
           spacing: WellnessSpace.sm,
           children: [
             if (!vault.preview)
-              TextButton(
+              TextButton.icon(
                 onPressed: () => vault.mira.open(),
-                child: Text(context.t(WellnessArrival.talkWithMira)),
+                icon: Icon(LucideIcons.sparkles, size: 14, color: t.accentStrong),
+                label: Text(context.t(WellnessArrival.talkWithMira)),
               ),
             TextButton.icon(
               onPressed: () => openPause(context, vault),

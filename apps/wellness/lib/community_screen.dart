@@ -776,45 +776,82 @@ class _PostCardState extends State<PostCard> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              // The header (ADR-0010, proposed): who, on a line of their
+              // own, so a long handle never squeezes; then when and where
+              // on the full width beside the mark.
               Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Flexible(
-                    child: Text(who, style: const TextStyle(fontWeight: FontWeight.w600)),
+                  _HandleMark(handle: p.handleText, dutiva: p.isPrompt),
+                  const SizedBox(width: WellnessSpace.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                who,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(fontWeight: FontWeight.w600),
+                              ),
+                            ),
+                            if (p.isBot) ...[
+                              const SizedBox(width: WellnessSpace.sm),
+                              _Pill(text: context.t(WellnessCommunity.bot)),
+                            ],
+                            if (p.pinned)
+                              Padding(
+                                padding: const EdgeInsets.only(left: WellnessSpace.xs),
+                                child: Icon(
+                                  LucideIcons.pin,
+                                  size: 12,
+                                  color: t.text3,
+                                  semanticLabel: context.t(WellnessCommunity.pinned),
+                                ),
+                              ),
+                          ],
+                        ),
+                        const SizedBox(height: 2),
+                        Row(
+                          children: [
+                            if (postAgo(context, p.publishedAt ?? p.createdAt) case final ago?)
+                              Text(
+                                ago,
+                                style: TextStyle(
+                                  color: t.text3,
+                                  fontSize: WellnessTypeScale.bodySmall,
+                                ),
+                              ),
+                            if (widget.room case final room?)
+                              Flexible(
+                                child: Text(
+                                  ' · $room',
+                                  key: ValueKey('post-room-${p.id}'),
+                                  overflow: TextOverflow.ellipsis,
+                                  style: TextStyle(
+                                    color: t.text3,
+                                    fontSize: WellnessTypeScale.bodySmall,
+                                  ),
+                                ),
+                              ),
+                            if (p.editedAt != null)
+                              Text(
+                                ' · ${context.t(WellnessCommunity.edited)}',
+                                style: TextStyle(
+                                  color: t.text3,
+                                  fontSize: WellnessTypeScale.bodySmall,
+                                ),
+                              ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
-                  if (widget.room case final room?)
-                    Flexible(
-                      child: Text(
-                        ' · $room',
-                        key: ValueKey('post-room-${p.id}'),
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
-                      ),
-                    ),
-                  if (p.isBot) ...[
-                    const SizedBox(width: WellnessSpace.xs),
-                    Text(
-                      context.t(WellnessCommunity.bot),
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                    ),
-                  ],
-                  if (p.pinned)
-                    Padding(
-                      padding: const EdgeInsets.only(left: WellnessSpace.xs),
-                      child: Icon(
-                        LucideIcons.pin,
-                        size: 12,
-                        color: t.text3,
-                        semanticLabel: context.t(WellnessCommunity.pinned),
-                      ),
-                    ),
-                  if (p.editedAt != null)
-                    Text(
-                      ' · ${context.t(WellnessCommunity.edited)}',
-                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-                    ),
                 ],
               ),
-              const SizedBox(height: WellnessSpace.sm),
+              const SizedBox(height: WellnessSpace.md),
               if (p.body.isNotEmpty) Text(p.body, style: TextStyle(color: t.text, height: 1.55)),
               if (p.mediaPath case final path?) CommunityPhoto(core: widget.core, path: path),
               if (p.mine && p.status != 'published')
@@ -900,6 +937,74 @@ class _PostCardState extends State<PostCard> {
             ],
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// When a post was written, in words: "Just now", minutes, hours,
+/// "Yesterday", then days. Null when the server's time cannot be read.
+String? postAgo(BuildContext context, String at, {DateTime? now}) {
+  final then = DateTime.tryParse(at);
+  if (then == null) return null;
+  final gap = (now ?? DateTime.now()).difference(then);
+  if (gap.inMinutes < 1) return context.t(S.agoNow);
+  if (gap.inHours < 1) return context.tf(S.agoMinutes, {'n': '${gap.inMinutes}'});
+  if (gap.inHours < 24) return context.tf(S.agoHours, {'n': '${gap.inHours}'});
+  if (gap.inHours < 48) return context.t(S.agoYesterday);
+  return context.tf(S.agoDays, {'n': '${gap.inDays}'});
+}
+
+/// The mark beside a post: the handle's first letter in a soft circle, or
+/// a leaf for Dutiva's own prompts. Decoration only; the handle is said
+/// beside it.
+class _HandleMark extends StatelessWidget {
+  const _HandleMark({required this.handle, required this.dutiva});
+  final String handle;
+  final bool dutiva;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final name = handle.replaceFirst('@', '').trim();
+    return ExcludeSemantics(
+      child: Container(
+        width: 40,
+        height: 40,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: t.accentSoft,
+          shape: BoxShape.circle,
+          border: Border.all(color: t.border),
+        ),
+        child: dutiva || name.isEmpty
+            ? Icon(LucideIcons.leaf, size: 18, color: t.accentStrong)
+            : Text(
+                name.characters.first.toUpperCase(),
+                style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
+              ),
+      ),
+    );
+  }
+}
+
+/// A small label on a post's header, such as "Bot".
+class _Pill extends StatelessWidget {
+  const _Pill({required this.text});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.sm, vertical: 2),
+      decoration: ShapeDecoration(
+        color: t.surface2,
+        shape: StadiumBorder(side: BorderSide(color: t.border)),
+      ),
+      child: Text(
+        text,
+        style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.label),
       ),
     );
   }

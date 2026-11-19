@@ -280,14 +280,31 @@ class _CommunityStreamState extends State<CommunityStream> {
     final quiet = TextStyle(color: t.text2, height: 1.5);
     final rooms = {for (final s in _spaces) s.id: _name(s)};
 
-    final header = Row(
+    // The grove's title in the display face, the way to every room, and
+    // one line saying what kind of feed this is (ADR-0010, proposed).
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Expanded(child: Text(context.t(S.streamTitle), style: text.titleLarge)),
-        TextButton(
-          key: const ValueKey('all-rooms'),
-          onPressed: _openRooms,
-          child: Text(context.t(S.streamRooms)),
+        Row(
+          children: [
+            Expanded(
+              child: Semantics(
+                header: true,
+                child: Text(context.t(S.streamTitle), style: text.headlineSmall),
+              ),
+            ),
+            TextButton(
+              key: const ValueKey('all-rooms'),
+              onPressed: _openRooms,
+              child: Text(context.t(S.streamRooms)),
+            ),
+          ],
         ),
+        Text(
+          context.t(S.groveHint),
+          style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.5),
+        ),
+        const SizedBox(height: WellnessSpace.md),
       ],
     );
 
@@ -380,20 +397,7 @@ class _CommunityStreamState extends State<CommunityStream> {
               ),
             )
           else if (target != null)
-            Card(
-              clipBehavior: Clip.antiAlias,
-              child: ListTile(
-                key: const ValueKey('stream-compose'),
-                minTileHeight: 64,
-                contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
-                leading: Icon(LucideIcons.penLine, color: t.accentStrong),
-                title: Text(
-                  context.tf(S.streamShareIn, {'room': _name(target)}),
-                  style: TextStyle(color: t.text2),
-                ),
-                onTap: () => _compose(me, target),
-              ),
-            ),
+            _ComposeCard(room: _name(target), onTap: () => _compose(me, target)),
           const SizedBox(height: WellnessSpace.sm),
           if (posts.isEmpty)
             Padding(
@@ -458,8 +462,89 @@ class _Arrive extends StatelessWidget {
   }
 }
 
-/// The end of Home: the member has seen what there is. One sentence and
-/// one way on, never more loading.
+/// The composer's card at the top of the grove: what it is for, a field's
+/// shape and where the words would go. The whole card is the target; the
+/// sheet it opens holds the real field, the crisis check and the server's
+/// answer.
+class _ComposeCard extends StatelessWidget {
+  const _ComposeCard({required this.room, required this.onTap});
+  final String room;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final text = Theme.of(context).textTheme;
+    final where = context.tf(S.streamShareIn, {'room': room});
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Semantics(
+        button: true,
+        child: InkWell(
+          key: const ValueKey('stream-compose'),
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(WellnessSpace.lg),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Text(context.t(S.composeTitle), style: text.titleMedium),
+                const SizedBox(height: WellnessSpace.xs),
+                Text(
+                  context.t(S.composeHint),
+                  style: TextStyle(
+                    color: t.text2,
+                    fontSize: WellnessTypeScale.bodySmall,
+                    height: 1.5,
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.md),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: WellnessSpace.lg,
+                    vertical: WellnessSpace.md,
+                  ),
+                  decoration: BoxDecoration(
+                    color: t.surface2,
+                    borderRadius: BorderRadius.circular(WellnessRadii.control),
+                    border: Border.all(color: t.border),
+                  ),
+                  child: Row(
+                    children: [
+                      Icon(LucideIcons.penLine, size: 16, color: t.text3),
+                      const SizedBox(width: WellnessSpace.sm),
+                      Expanded(
+                        child: Text(where, style: TextStyle(color: t.text3)),
+                      ),
+                    ],
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.md),
+                Align(
+                  alignment: AlignmentDirectional.centerEnd,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: WellnessSpace.xl,
+                      vertical: WellnessSpace.md,
+                    ),
+                    decoration: ShapeDecoration(color: t.accent, shape: const StadiumBorder()),
+                    child: Text(
+                      context.t(S.composeAction),
+                      style: TextStyle(color: t.accentFg, fontWeight: FontWeight.w600),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The end of Home: the member has seen what there is. One card saying
+/// so, and one way on, never more loading.
 class CaughtUp extends StatelessWidget {
   const CaughtUp({super.key, required this.onward});
   final Widget onward;
@@ -472,15 +557,30 @@ class CaughtUp extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: WellnessSpace.lg),
-        Divider(color: t.border),
-        const SizedBox(height: WellnessSpace.lg),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(LucideIcons.leaf, size: 16, color: t.accentStrong),
-            const SizedBox(width: WellnessSpace.sm),
-            Text(context.t(S.caughtUp), style: TextStyle(color: t.text2)),
-          ],
+        Card(
+          child: Padding(
+            padding: const EdgeInsets.all(WellnessSpace.xl),
+            child: Column(
+              children: [
+                Icon(LucideIcons.leaf, size: 20, color: t.accentStrong),
+                const SizedBox(height: WellnessSpace.sm),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    context.t(S.caughtUp),
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.xs),
+                Text(
+                  context.t(S.caughtUpBody),
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: t.text2, height: 1.5),
+                ),
+              ],
+            ),
+          ),
         ),
         const SizedBox(height: WellnessSpace.lg),
         onward,

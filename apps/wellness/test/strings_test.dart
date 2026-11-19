@@ -23,7 +23,7 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(56)); // S4 drops Talk's static Mira hint: her row shows her last line now; S5 adds the waiting line's worded form
+    expect(pairs, hasLength(66)); // ADR-0010 (proposed) adds ten: the grove's line, the composer card's three, the end's sentence and a post's five ages
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);
