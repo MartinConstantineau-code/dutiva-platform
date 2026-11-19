@@ -11,6 +11,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.bg,
     required this.surface,
     required this.surface2,
+    required this.header,
     required this.text,
     required this.text2,
     required this.text3,
@@ -33,6 +34,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color bg;
   final Color surface;
   final Color surface2;
+  final Color header;
   final Color text;
   final Color text2;
   final Color text3;
@@ -52,9 +54,10 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color glow3;
 
   static const dark = WellnessTokens(
-    bg: Color(0xFF0A141F),
-    surface: Color(0xFF12202F),
-    surface2: Color(0xFF0D1826),
+    bg: Color(0xFF0F1B14),
+    surface: Color(0xFF16241B),
+    surface2: Color(0xFF0B140E),
+    header: Color(0xFF0D1B2A),
     text: Color(0xFFF2ECDD),
     text2: Color(0xFFA9B3C2),
     text3: Color(0xFF84909F),
@@ -62,22 +65,23 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     borderStrong: Color(0xFF5F7089),
     accent: Color(0xFF7FBF9A),
     accentStrong: Color(0xFFA9D8BC),
-    accentFg: Color(0xFF0A141F),
+    accentFg: Color(0xFF0F1B14),
     accentSoft: Color(0xFF1B2F26),
     clay: Color(0xFFD4AF37),
     claySoft: Color(0xFF2A2410),
     gold: Color(0xFFD4AF37),
     goldSoft: Color(0xFF2A2410),
-    field: Color(0xFF12202F),
+    field: Color(0xFF16241B),
     glow1: Color(0xFF2A2410),
     glow2: Color(0xFF16241C),
-    glow3: Color(0xFF101C2A),
+    glow3: Color(0xFF0E1C13),
   );
 
   static const light = WellnessTokens(
     bg: Color(0xFFF7F2E6),
     surface: Color(0xFFFFFDF7),
     surface2: Color(0xFFEFE8D6),
+    header: Color(0xFFF7F2E6),
     text: Color(0xFF0D1B2A),
     text2: Color(0xFF4C5766),
     text3: Color(0xFF5D6878),

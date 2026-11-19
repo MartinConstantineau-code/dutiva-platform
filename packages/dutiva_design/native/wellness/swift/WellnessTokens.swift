@@ -34,6 +34,7 @@ public struct WellnessColors: Hashable, Sendable {
     public let bg: WellnessColor
     public let surface: WellnessColor
     public let surface2: WellnessColor
+    public let header: WellnessColor
     public let text: WellnessColor
     public let text2: WellnessColor
     public let text3: WellnessColor
@@ -55,9 +56,10 @@ public struct WellnessColors: Hashable, Sendable {
 
 public enum WellnessTokens {
     public static let dark = WellnessColors(
-        bg: WellnessColor(argb: 0xFF0A141F),
-        surface: WellnessColor(argb: 0xFF12202F),
-        surface2: WellnessColor(argb: 0xFF0D1826),
+        bg: WellnessColor(argb: 0xFF0F1B14),
+        surface: WellnessColor(argb: 0xFF16241B),
+        surface2: WellnessColor(argb: 0xFF0B140E),
+        header: WellnessColor(argb: 0xFF0D1B2A),
         text: WellnessColor(argb: 0xFFF2ECDD),
         text2: WellnessColor(argb: 0xFFA9B3C2),
         text3: WellnessColor(argb: 0xFF84909F),
@@ -65,22 +67,23 @@ public enum WellnessTokens {
         borderStrong: WellnessColor(argb: 0xFF5F7089),
         accent: WellnessColor(argb: 0xFF7FBF9A),
         accentStrong: WellnessColor(argb: 0xFFA9D8BC),
-        accentFg: WellnessColor(argb: 0xFF0A141F),
+        accentFg: WellnessColor(argb: 0xFF0F1B14),
         accentSoft: WellnessColor(argb: 0xFF1B2F26),
         clay: WellnessColor(argb: 0xFFD4AF37),
         claySoft: WellnessColor(argb: 0xFF2A2410),
         gold: WellnessColor(argb: 0xFFD4AF37),
         goldSoft: WellnessColor(argb: 0xFF2A2410),
-        field: WellnessColor(argb: 0xFF12202F),
+        field: WellnessColor(argb: 0xFF16241B),
         glow1: WellnessColor(argb: 0xFF2A2410),
         glow2: WellnessColor(argb: 0xFF16241C),
-        glow3: WellnessColor(argb: 0xFF101C2A)
+        glow3: WellnessColor(argb: 0xFF0E1C13)
     )
 
     public static let light = WellnessColors(
         bg: WellnessColor(argb: 0xFFF7F2E6),
         surface: WellnessColor(argb: 0xFFFFFDF7),
         surface2: WellnessColor(argb: 0xFFEFE8D6),
+        header: WellnessColor(argb: 0xFFF7F2E6),
         text: WellnessColor(argb: 0xFF0D1B2A),
         text2: WellnessColor(argb: 0xFF4C5766),
         text3: WellnessColor(argb: 0xFF5D6878),
