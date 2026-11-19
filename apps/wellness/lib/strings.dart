@@ -12,6 +12,7 @@ export 'package:dutiva_l10n/wellness.dart'
         WellnessCommunity,
         WellnessExercise,
         WellnessGuide,
+        WellnessKnowledge,
         WellnessLibrary,
         WellnessMemoryText,
         WellnessMira,
@@ -105,7 +106,7 @@ abstract final class S {
   /// Talk is shown as Listeners and Story as Journey (ADR-0010): the
   /// places keep their names in code, the member reads the new ones.
   static const placeTalk = Msg('Listeners', 'Écoutants');
-  static const placeStory = Msg('Journey', 'Parcours');
+  static const placeStory = Msg('Journey', 'Mon parcours');
 
   // Home's community stream [FR self-authored].
   // Home's header and welcome, and the five places (ADR-0010)
@@ -130,6 +131,38 @@ abstract final class S {
     'Trained listeners aren’t here yet. Until they are, this is where your private notes with other members live.',
     'Les écoutants formés ne sont pas encore là. D’ici là, vos notes privées avec d’autres membres se trouvent ici.',
   );
+
+  // Journey, and reading (ADR-0010) [FR self-authored].
+  static const journeyTitle = Msg(
+    'Your story, held in one place',
+    'Votre histoire, gardée au même endroit',
+  );
+  static const learnTitle = Msg('Read and understand', 'Lire et comprendre');
+  static const learnLibrary = Msg(
+    'Short reads and practices for today.',
+    'De courtes lectures et pratiques pour aujourd’hui.',
+  );
+  static const learnKnowledge = Msg(
+    'Topics in plain words, from named sources.',
+    'Des sujets en mots simples, de sources nommées.',
+  );
+  static const patternsTitle = Msg(
+    'Patterns, noticed with Mira',
+    'Les tendances, remarquées avec Mira',
+  );
+  static const patternsHint = Msg(
+    'Mira may suggest a pattern from what you let her read. Each one is yours to keep or refuse, and she can be wrong.',
+    'Mira peut proposer une tendance à partir de ce que vous lui laissez lire. Vous gardez ou refusez chacune, et elle peut se tromper.',
+  );
+  static const patternsNone = Msg(
+    'No patterns kept yet.',
+    'Aucune tendance gardée pour l’instant.',
+  );
+  static const patternsTalk = Msg(
+    'Talk a pattern over with Mira',
+    'Parler d’une tendance avec Mira',
+  );
+  static const milestoneMark = Msg('Mark a milestone', 'Marquer une étape');
 
   static const streamTitle = Msg('Your grove', 'Votre bosquet');
 

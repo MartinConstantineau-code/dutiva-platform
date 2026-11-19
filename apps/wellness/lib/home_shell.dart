@@ -197,7 +197,16 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                             ),
                           ),
                         ),
-                        _stack(1, StoryScreen(vault: vault, now: widget.now)),
+                        _stack(
+                          1,
+                          StoryScreen(
+                            vault: vault,
+                            now: widget.now,
+                            onYou: () => _stacks[1].currentState?.push(
+                              MaterialPageRoute<void>(builder: (_) => YouScreen(vault: vault)),
+                            ),
+                          ),
+                        ),
                         _stack(_miraPlace, _mira()),
                         _stack(3, _Listeners(vault: vault, pane: _talkPane, mira: _mira)),
                         _stack(4, CommunityScreen(vault: vault)),

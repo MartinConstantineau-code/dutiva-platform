@@ -27,6 +27,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
+import 'learn_links.dart';
 import 'live.dart';
 import 'failures.dart';
 import 'notes_screen.dart';
@@ -142,6 +143,8 @@ class _CommunityScreenState extends State<CommunityScreen> {
               ),
             const SizedBox(height: WellnessSpace.xl),
             _BotsSwitch(core: core),
+            const SizedBox(height: WellnessSpace.lg),
+            LearnLinks(vault: widget.vault, id: 'circles-learn'),
           ],
         ),
       );

@@ -47,6 +47,8 @@ memories.
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
 | `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
+| `brand_header.dart` | `BrandHeader`, the header Home and Journey share: the mark, the name, "Grow at your pace", light or dark, and the way to You. |
+| `learn_links.dart` | `LearnLinks`, the one card that opens the library and the Knowledge Centre (after Home's end, under the rooms in Circles), and the two marks every door to them uses. |
 | `memories_screen.dart`, `sign_in.dart` | What Mira knows, and sign-in. |
 | `checkin_card.dart` | The check-in on Home ([below](#the-check-in)), with the day's mode once day modes have lines. |
 | `pause_screen.dart`, `practices_screen.dart`, `paths_card.dart`, `today_more.dart` | The pauses, the guided practices, and paths (on Story); the pause tiles and "From the library" at Home's end. |
