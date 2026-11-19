@@ -185,6 +185,12 @@ public enum WellnessTokens {
         public static let titleLarge: Double = 24.0
         public static let heading: Double = 30.0
         public static let page: Double = 36.0
+        public static let heroHeadline: Double = 30.7
+        public static let heroHeadlinePhone: Double = 20.8
+        public static let heroDate: Double = 11.8
+        public static let heroDatePhone: Double = 10.9
+        public static let heroLine: Double = 15.2
+        public static let tagline: Double = 11.0
     }
 
     /// Spacing scale (points).

@@ -10,6 +10,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 
 import 'adaptive.dart';
+import 'failures.dart';
 import 'habits_card.dart';
 import 'library_screen.dart';
 import 'pause_screen.dart';
@@ -28,17 +29,34 @@ class GuideCatalog {
   final List<GrowthPath> paths;
   final List<LibraryRead> reads;
 
-  static Future<GuideCatalog> of(Vault vault, String lang) =>
-      (_cache[vault] ??= {}).putIfAbsent(lang, () => load(vault, lang));
+  /// Kept once it loads whole; a part that failed is asked for again the
+  /// next time, so one bad moment never means fewer links all session.
+  static Future<GuideCatalog> of(Vault vault, String lang) {
+    final cache = _cache[vault] ??= {};
+    return cache.putIfAbsent(lang, () async {
+      final (cat, whole) = await _load(vault, lang);
+      if (!whole) cache.remove(lang);
+      return cat;
+    });
+  }
 
   /// Each part fails quiet: an unreachable catalog only means fewer links.
-  static Future<GuideCatalog> load(Vault vault, String lang) async {
+  static Future<GuideCatalog> load(Vault vault, String lang) async => (await _load(vault, lang)).$1;
+
+  /// The catalog, and whether every part of it loaded.
+  static Future<(GuideCatalog, bool)> _load(Vault vault, String lang) async {
     final core = vault.core;
-    return GuideCatalog(
-      exercises: await core.exercises().catchError((_) => <Exercise>[]),
-      paths: await core.paths().then((p) => p.paths).catchError((_) => <GrowthPath>[]),
-      reads: await core.libraryReads(lang).catchError((_) => <LibraryRead>[]),
+    var whole = true;
+    Future<List<T>> quiet<T>(Future<List<T>> part) => part.catchError((Object _) {
+      whole = false;
+      return <T>[];
+    });
+    final cat = GuideCatalog(
+      exercises: await quiet(core.exercises()),
+      paths: await quiet(core.paths().then((p) => p.paths)),
+      reads: await quiet(core.libraryReads(lang)),
     );
+    return (cat, whole);
   }
 }
 
@@ -97,13 +115,7 @@ Future<void> openLink(
     case 'exercise':
       final e = cat?.exercises.where((e) => e.slug == ref).firstOrNull;
       if (e == null) return;
-      final run = await vault.core.startExercise(e.id, byMira: false);
-      if (!context.mounted) return;
-      await Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => ExerciseFlowScreen(vault: vault, exercise: e, runId: run),
-        ),
-      );
+      await startExerciseFlow(context, vault, e);
     case 'path':
       final p = cat?.paths.where((p) => p.slug == ref).firstOrNull;
       if (p == null) return;
@@ -145,12 +157,11 @@ class _HabitSheet extends StatelessWidget {
                 style: TextStyle(color: t.text2),
               ),
             const SizedBox(height: WellnessSpace.md),
-            FilledButton(
+            _OnceButton(
               key: const ValueKey('habit-sheet-tick'),
-              onPressed: () async {
-                Feel.selection();
+              action: () async {
                 await vault.setHabitDone(habit.id, !habit.done);
-                if (context.mounted) Navigator.of(context).pop();
+                Feel.selection();
               },
               child: Text(
                 context.tf(habit.done ? WellnessToday.habitUnmark : WellnessToday.habitMarkDone, {
@@ -189,11 +200,11 @@ class _PathSheet extends StatelessWidget {
             const SizedBox(height: WellnessSpace.sm),
             Text(fr ? path.summaryFr : path.summaryEn, style: TextStyle(color: t.text2)),
             const SizedBox(height: WellnessSpace.md),
-            FilledButton(
-              onPressed: () async {
-                Feel.commit();
+            _OnceButton(
+              key: const ValueKey('path-sheet-start'),
+              action: () async {
                 await vault.core.startPath(path.id);
-                if (context.mounted) Navigator.of(context).pop();
+                Feel.commit();
               },
               child: Text(context.t(WellnessPaths.start)),
             ),
@@ -202,6 +213,40 @@ class _PathSheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// A sheet's one action: it runs once however often it is tapped, closes
+/// the sheet when it went through, and says why when it did not.
+class _OnceButton extends StatefulWidget {
+  const _OnceButton({super.key, required this.action, required this.child});
+  final Future<void> Function() action;
+  final Widget child;
+
+  @override
+  State<_OnceButton> createState() => _OnceButtonState();
+}
+
+class _OnceButtonState extends State<_OnceButton> {
+  bool _busy = false;
+
+  Future<void> _run() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    try {
+      await widget.action();
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      if (route != null && route.isCurrent) Navigator.of(context).pop();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      FilledButton(onPressed: _busy ? null : _run, child: widget.child);
 }
 
 /// The member picks what a line links to: (type, ref), ('', '') for no

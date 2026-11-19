@@ -18,6 +18,7 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'failures.dart';
 import 'guide_links.dart';
 import 'record_screen.dart';
 import 'habits_card.dart';
@@ -177,20 +178,34 @@ class _SectionCardState extends State<_SectionCard> {
     super.dispose();
   }
 
+  /// True while a line goes in: a second tap adds nothing.
+  bool _adding = false;
+
   Future<void> _add() async {
     final body = _body.text;
+    if (_adding || body.trim().isEmpty) return;
     final vault = widget.vault;
-    final id = await vault.addGuideLine(
-      section,
-      body,
-      kind: _kind,
-      mode: section == 's4' ? _mode : null,
-    );
-    if (_link case final l?) await vault.setGuideLineLink(id, l.linkType, l.linkRef);
-    if (section == 's5' && _kind == 'move' && _pairId != null) {
-      await vault.pairGuideLine(id, _pairId);
+    setState(() => _adding = true);
+    String? id;
+    try {
+      id = await vault.addGuideLine(
+        section,
+        body,
+        kind: _kind,
+        mode: section == 's4' ? _mode : null,
+      );
+      if (_link case final l?) await vault.setGuideLineLink(id, l.linkType, l.linkRef);
+      if (section == 's5' && _kind == 'move' && _pairId != null) {
+        await vault.pairGuideLine(id, _pairId);
+      }
+      Feel.commit();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _adding = false);
     }
-    Feel.commit();
+    // Once the line is in, the draft goes, even if its link did not take.
+    if (id == null || !mounted) return;
     _body.clear();
     _dismissed.clear();
     setState(() {
@@ -476,7 +491,7 @@ class _SectionCardState extends State<_SectionCard> {
               crossAxisAlignment: WrapCrossAlignment.center,
               children: [
                 FilledButton(
-                  onPressed: _body.text.trim().isEmpty ? null : _add,
+                  onPressed: _body.text.trim().isEmpty || _adding ? null : _add,
                   child: Text(context.t(WellnessGuide.add)),
                 ),
                 if (starters.isNotEmpty)
@@ -847,14 +862,34 @@ class ProviderNoteScreen extends StatefulWidget {
 
 class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
   ProviderNote? _note;
+  Failure? _failure;
   bool _copied = false;
+
+  void _loadNote() {
+    widget.vault.core
+        .providerNote(widget.vault.todayKey, 30)
+        .then(
+          (n) {
+            if (mounted) {
+              setState(() {
+                _note = n;
+                _failure = null;
+              });
+            }
+          },
+          onError: (Object e) {
+            if (!mounted) return;
+            setState(
+              () => _failure = e is Failure ? e : const Failure(kind: FailureKind.store, code: ''),
+            );
+          },
+        );
+  }
 
   @override
   void initState() {
     super.initState();
-    widget.vault.core.providerNote(widget.vault.todayKey, 30).then((n) {
-      if (mounted) setState(() => _note = n);
-    });
+    _loadNote();
     // The name on the account, as the web puts it first; none offline.
     if (!widget.vault.preview) {
       widget.vault.core.memberName().then((n) {
@@ -950,7 +985,33 @@ class _ProviderNoteScreenState extends State<ProviderNoteScreen> {
       ),
       body: SafeArea(
         child: doc == null
-            ? const Center(child: CircularProgressIndicator.adaptive())
+            ? Center(
+                child: switch (_failure) {
+                  null => const CircularProgressIndicator.adaptive(),
+                  final f => Padding(
+                    padding: const EdgeInsets.all(WellnessSpace.lg),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          context.t(failureMessage(f)),
+                          key: const ValueKey('provider-failure'),
+                          textAlign: TextAlign.center,
+                          style: TextStyle(color: t.text2),
+                        ),
+                        TextButton(
+                          key: const ValueKey('provider-retry'),
+                          onPressed: () {
+                            setState(() => _failure = null);
+                            _loadNote();
+                          },
+                          child: Text(context.t(WellnessCommon.tryAgain)),
+                        ),
+                      ],
+                    ),
+                  ),
+                },
+              )
             : ListView(
                 padding: const EdgeInsets.all(WellnessSpace.lg),
                 children: [

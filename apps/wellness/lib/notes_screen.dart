@@ -80,12 +80,45 @@ class _NotesScreenState extends State<NotesScreen> {
     super.dispose();
   }
 
-  Future<void> _load() async {
+  /// Loads the inbox. A failure replaces the page only while there is no
+  /// inbox to show; otherwise the inbox stays, and a refresh the member
+  /// asked for ([announce]) says what went wrong.
+  Future<void> _load({bool announce = false}) async {
     try {
       final inbox = await widget.core.notes();
-      if (mounted) setState(() => _inbox = inbox);
+      if (mounted) {
+        setState(() {
+          _inbox = inbox;
+          _failure = null;
+        });
+      }
     } on Failure catch (f) {
-      if (mounted) setState(() => _failure = f);
+      if (!mounted) return;
+      if (_inbox == null) {
+        setState(() => _failure = f);
+      } else if (announce) {
+        showFailure(context, f);
+      }
+    }
+  }
+
+  Future<void> _retry() {
+    setState(() => _failure = null);
+    return _load();
+  }
+
+  /// One answer at a time: a second tap while one goes out does nothing.
+  bool _acting = false;
+
+  Future<void> _act(Future<void> Function() action) async {
+    if (_acting) return;
+    setState(() => _acting = true);
+    try {
+      await action();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _acting = false);
     }
   }
 
@@ -121,12 +154,20 @@ class _NotesScreenState extends State<NotesScreen> {
         SafeArea(
           child: !widget.inbox
               ? only(const [])
-              : _failure != null
+              : inbox == null && _failure != null
               ? only([
                   Text(
                     context.t(failureMessage(_failure!)),
                     key: const ValueKey('notes-failure'),
                     style: TextStyle(color: t.text2),
+                  ),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton(
+                      key: const ValueKey('notes-retry'),
+                      onPressed: _retry,
+                      child: Text(context.t(WellnessCommon.tryAgain)),
+                    ),
                   ),
                 ])
               : inbox == null
@@ -137,7 +178,7 @@ class _NotesScreenState extends State<NotesScreen> {
                   ),
                 ])
               : RefreshIndicator.adaptive(
-                  onRefresh: _load,
+                  onRefresh: () => _load(announce: true),
                   child: ListView(
                     padding: const EdgeInsets.all(WellnessSpace.lg),
                     children: [
@@ -170,19 +211,28 @@ class _NotesScreenState extends State<NotesScreen> {
                                     spacing: WellnessSpace.sm,
                                     children: [
                                       FilledButton(
-                                        onPressed: () async {
-                                          Feel.commit();
-                                          final thread = await widget.core.respondNote(r.id, true);
-                                          await _load();
-                                          if (thread != null) await _open(thread);
-                                        },
+                                        key: ValueKey('accept-${r.id}'),
+                                        onPressed: _acting
+                                            ? null
+                                            : () => _act(() async {
+                                                final thread = await widget.core.respondNote(
+                                                  r.id,
+                                                  true,
+                                                );
+                                                Feel.commit();
+                                                await _load();
+                                                if (thread != null && mounted) await _open(thread);
+                                              }),
                                         child: Text(context.t(WellnessCommunity.noteAccept)),
                                       ),
                                       TextButton(
-                                        onPressed: () async {
-                                          await widget.core.respondNote(r.id, false);
-                                          await _load();
-                                        },
+                                        key: ValueKey('ignore-${r.id}'),
+                                        onPressed: _acting
+                                            ? null
+                                            : () => _act(() async {
+                                                await widget.core.respondNote(r.id, false);
+                                                await _load();
+                                              }),
                                         child: Text(context.t(WellnessCommunity.noteIgnore)),
                                       ),
                                     ],
@@ -223,7 +273,7 @@ class _NotesScreenState extends State<NotesScreen> {
                                               try {
                                                 await widget.core.appeal('request', r.id);
                                                 Feel.commit();
-                                                setState(() => _appealed.add(r.id));
+                                                if (mounted) setState(() => _appealed.add(r.id));
                                               } on Failure catch (f) {
                                                 if (context.mounted) showFailure(context, f);
                                               }
@@ -268,10 +318,12 @@ class _NotesScreenState extends State<NotesScreen> {
                             contentPadding: EdgeInsets.zero,
                             title: Text(b.handle ?? context.t(WellnessCommunity.noteBlockedAnon)),
                             trailing: TextButton(
-                              onPressed: () async {
-                                await widget.core.unblock(b.key);
-                                await _load();
-                              },
+                              onPressed: _acting
+                                  ? null
+                                  : () => _act(() async {
+                                      await widget.core.unblock(b.key);
+                                      await _load();
+                                    }),
                               child: Text(context.t(WellnessCommunity.noteUnblock)),
                             ),
                           ),
@@ -337,6 +389,7 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
   Msg? _problem;
   bool _support = false;
   bool _busy = false;
+  bool _blocking = false;
 
   @override
   void initState() {
@@ -380,10 +433,11 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
     });
     try {
       final o = await widget.core.sendNote(widget.threadId, _body.text, mediaPath: _photo);
+      if (!mounted) return;
       if (o.crisis) {
         setState(() => _support = true);
       } else if (o.status == 'rejected') {
-        setState(() => _problem = Msg(o.reason ?? '', o.reason ?? ''));
+        setState(() => _problem = _reasonOr(o.reason, WellnessCommunity.status['rejected']!));
       } else {
         Feel.commit();
         _body.clear();
@@ -391,6 +445,7 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
       }
       await _load();
     } on Failure catch (f) {
+      if (!mounted) return;
       setState(
         () => _problem = switch (f.code) {
           'rate_limited' => WellnessCommunity.rateLimited,
@@ -417,19 +472,31 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
         actions: [
           if (v != null && !v.blocked)
             TextButton(
-              onPressed: () async {
-                final yes = await confirm(
-                  context,
-                  title: context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle}),
-                  body: context.t(WellnessCommunity.noteBlockedDone),
-                  confirmLabel: context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle}),
-                  cancelLabel: context.t(WellnessCommon.cancel),
-                  destructive: true,
-                );
-                if (!yes) return;
-                await widget.core.blockInThread(widget.threadId);
-                await _load();
-              },
+              onPressed: _blocking
+                  ? null
+                  : () async {
+                      final yes = await confirm(
+                        context,
+                        title: context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle}),
+                        body: context.t(WellnessCommunity.noteBlockedDone),
+                        confirmLabel: context.tf(WellnessCommunity.noteBlock, {
+                          'handle': v.otherHandle,
+                        }),
+                        cancelLabel: context.t(WellnessCommon.cancel),
+                        destructive: true,
+                      );
+                      if (!yes || _blocking || !mounted) return;
+                      setState(() => _blocking = true);
+                      try {
+                        await widget.core.blockInThread(widget.threadId);
+                        Feel.commit();
+                        await _load();
+                      } on Failure catch (f) {
+                        if (context.mounted) showFailure(context, f);
+                      } finally {
+                        if (mounted) setState(() => _blocking = false);
+                      }
+                    },
               child: Text(context.tf(WellnessCommunity.noteBlock, {'handle': v.otherHandle})),
             ),
         ],
@@ -549,6 +616,7 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
                                   onPressed: () async {
                                     if (_photo != null) return setState(() => _photo = null);
                                     final (path, problem) = await pickPhoto(widget.core);
+                                    if (!mounted) return;
                                     setState(() {
                                       _photo = path ?? _photo;
                                       _problem = problem;
@@ -615,6 +683,13 @@ class _RequestSheetState extends State<_RequestSheet> {
   final _body = TextEditingController();
   Msg? _said;
   bool _support = false;
+  bool _busy = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _body.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
@@ -623,7 +698,12 @@ class _RequestSheetState extends State<_RequestSheet> {
   }
 
   Future<void> _send() async {
-    if (wordsInCrisis(widget.core, _body.text)) setState(() => _support = true);
+    if (_busy || _body.text.trim().isEmpty) return;
+    final crisis = wordsInCrisis(widget.core, _body.text);
+    setState(() {
+      _busy = true;
+      if (crisis) _support = true;
+    });
     try {
       final o = await widget.core.requestNote(widget.post.id, _body.text);
       if (!mounted) return;
@@ -635,10 +715,11 @@ class _RequestSheetState extends State<_RequestSheet> {
                 'pending' => WellnessCommunity.noteSentPending,
                 'held' => WellnessCommunity.noteSentHeld,
                 'thread_exists' => WellnessCommunity.noteErrThread,
-                _ => Msg(o.reason ?? '', o.reason ?? ''),
+                _ => _reasonOr(o.reason, WellnessCommunity.status['rejected']!),
               };
       });
     } on Failure catch (f) {
+      if (!mounted) return;
       setState(
         () => _said = switch (f.code) {
           'tier_gate' => WellnessCommunity.noteErrTier,
@@ -647,6 +728,8 @@ class _RequestSheetState extends State<_RequestSheet> {
           _ => WellnessCommunity.noteErrUnavailable,
         },
       );
+    } finally {
+      if (mounted) setState(() => _busy = false);
     }
   }
 
@@ -660,40 +743,53 @@ class _RequestSheetState extends State<_RequestSheet> {
         WellnessSpace.lg,
         MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
       ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Text(
-            context.tf(WellnessCommunity.noteTo, {'handle': widget.post.handleText}),
-            style: Theme.of(context).textTheme.titleMedium,
-          ),
-          Text(context.t(WellnessCommunity.noteRequestHint), style: TextStyle(color: t.text2)),
-          if (_support)
-            SupportCard(
-              onMira: widget.onMira,
-              // What the server said, if anything, shows once the card goes.
-              onDismiss: () =>
-                  _said == null ? Navigator.of(context).pop() : setState(() => _support = false),
-            )
-          else if (_said case final s?)
-            Padding(
-              padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
-              child: Text(context.t(s), key: const ValueKey('note-request-said')),
-            )
-          else ...[
-            TextField(
-              key: const ValueKey('note-request-field'),
-              controller: _body,
-              minLines: 2,
-              maxLines: 6,
-              decoration: InputDecoration(hintText: context.t(WellnessCommunity.notePlaceholder)),
+      // Scrolls when the keyboard and large text leave too little room.
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.tf(WellnessCommunity.noteTo, {'handle': widget.post.handleText}),
+              style: Theme.of(context).textTheme.titleMedium,
             ),
-            const SizedBox(height: WellnessSpace.sm),
-            FilledButton(onPressed: _send, child: Text(context.t(WellnessCommunity.noteSend))),
+            Text(context.t(WellnessCommunity.noteRequestHint), style: TextStyle(color: t.text2)),
+            if (_support)
+              SupportCard(
+                onMira: widget.onMira,
+                // What the server said, if anything, shows once the card goes.
+                onDismiss: () =>
+                    _said == null ? Navigator.of(context).pop() : setState(() => _support = false),
+              )
+            else if (_said case final s?)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: WellnessSpace.md),
+                child: Text(context.t(s), key: const ValueKey('note-request-said')),
+              )
+            else ...[
+              TextField(
+                key: const ValueKey('note-request-field'),
+                controller: _body,
+                minLines: 2,
+                maxLines: 6,
+                decoration: InputDecoration(hintText: context.t(WellnessCommunity.notePlaceholder)),
+              ),
+              const SizedBox(height: WellnessSpace.sm),
+              FilledButton(
+                key: const ValueKey('note-request-send'),
+                onPressed: !_busy && _body.text.trim().isNotEmpty ? _send : null,
+                child: Text(context.t(WellnessCommunity.noteSend)),
+              ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
+}
+
+/// The server's reason as it gave it, or [fallback] when it gave none.
+Msg _reasonOr(String? reason, Msg fallback) {
+  final r = reason?.trim();
+  return r == null || r.isEmpty ? fallback : Msg(r, r);
 }

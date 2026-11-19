@@ -46,15 +46,23 @@ class StoryScreen extends StatefulWidget {
   State<StoryScreen> createState() => _StoryScreenState();
 }
 
+/// Space under Story's last card while Add floats over it: the extended
+/// button's height (56) and its margin from the edge (16), and a gap.
+const _fabClearance = 56.0 + WellnessSpace.lg + WellnessSpace.lg;
+
 class _StoryScreenState extends State<StoryScreen> {
   /// Asks Your days for a new page.
   final _write = ValueNotifier<int>(0);
   final _scroll = ScrollController();
   final _daysKey = GlobalKey();
 
+  /// The paths card changed the member's paths: the milestones reload.
+  final _pathsChanged = ValueNotifier<int>(0);
+
   @override
   void dispose() {
     _write.dispose();
+    _pathsChanged.dispose();
     _scroll.dispose();
     super.dispose();
   }
@@ -208,7 +216,13 @@ class _StoryScreenState extends State<StoryScreen> {
                 constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
                 child: ListView(
                   controller: _scroll,
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
+                  // Room under the last card for Add, so it never covers it.
+                  padding: EdgeInsets.fromLTRB(
+                    WellnessSpace.lg,
+                    WellnessSpace.lg,
+                    WellnessSpace.lg,
+                    vault.preview ? WellnessSpace.lg : _fabClearance,
+                  ),
                   children: [
                     BrandHeader(onYou: widget.onYou),
                     const SizedBox(height: WellnessSpace.lg),
@@ -300,7 +314,7 @@ class _StoryScreenState extends State<StoryScreen> {
                       const SizedBox(height: WellnessSpace.lg),
                       _Patterns(vault: vault),
                       const SizedBox(height: WellnessSpace.lg),
-                      MilestonesCard(vault: vault),
+                      MilestonesCard(vault: vault, pathsChanged: _pathsChanged),
                       Align(
                         alignment: AlignmentDirectional.centerStart,
                         child: TextButton.icon(
@@ -311,7 +325,11 @@ class _StoryScreenState extends State<StoryScreen> {
                         ),
                       ),
                       const SizedBox(height: WellnessSpace.lg),
-                      PathsCard(vault: vault, now: now ?? DateTime.now),
+                      PathsCard(
+                        vault: vault,
+                        now: now ?? DateTime.now,
+                        onChanged: () => _pathsChanged.value++,
+                      ),
                     ],
                     const SizedBox(height: WellnessSpace.xl),
                     YourDays(key: _daysKey, vault: vault, write: _write),

@@ -373,48 +373,50 @@ class _RoundControl extends StatefulWidget {
 
 class _RoundControlState extends State<_RoundControl> {
   bool _hover = false;
+  bool _focus = false;
 
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final fg = _hover ? t.text : t.text2;
+    final fg = _hover || _focus ? t.text : t.text2;
     return Semantics(
       button: true,
       label: widget.label,
       toggled: widget.selected,
       excludeSemantics: true,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
-          child: Tooltip(
-            message: widget.label,
-            child: SizedBox(
-              height: wellnessMinTarget,
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
-                child: Center(
-                  child: AnimatedContainer(
-                    duration: WellnessMotion.fast,
-                    height: 36,
-                    width: widget.wide ? null : 36,
-                    padding: widget.wide
-                        ? const EdgeInsets.symmetric(horizontal: WellnessSpace.md)
-                        : EdgeInsets.zero,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(WellnessRadii.pill),
-                      border: Border.all(color: _hover ? t.accent : t.border),
+      child: _Pressable(
+        onPressed: widget.onPressed,
+        onHover: (v) => setState(() => _hover = v),
+        onFocus: (v) => setState(() => _focus = v),
+        child: Tooltip(
+          message: widget.label,
+          child: SizedBox(
+            height: wellnessMinTarget,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
+              child: Center(
+                child: AnimatedContainer(
+                  duration: WellnessMotion.fast,
+                  height: 36,
+                  width: widget.wide ? null : 36,
+                  padding: widget.wide
+                      ? const EdgeInsets.symmetric(horizontal: WellnessSpace.md)
+                      : EdgeInsets.zero,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                    // The keyboard's focus: the accent's edge, drawn
+                    // thicker.
+                    border: Border.all(
+                      color: _hover || _focus ? t.accent : t.border,
+                      width: _focus ? 2 : 1,
                     ),
-                    child: IconTheme.merge(
-                      data: IconThemeData(color: fg),
-                      child: DefaultTextStyle.merge(
-                        style: TextStyle(color: fg),
-                        child: widget.child,
-                      ),
+                  ),
+                  child: IconTheme.merge(
+                    data: IconThemeData(color: fg),
+                    child: DefaultTextStyle.merge(
+                      style: TextStyle(color: fg),
+                      child: widget.child,
                     ),
                   ),
                 ),
@@ -557,6 +559,7 @@ class _PrimaryButton extends StatefulWidget {
 
 class _PrimaryButtonState extends State<_PrimaryButton> {
   bool _hover = false;
+  bool _focus = false;
 
   @override
   Widget build(BuildContext context) {
@@ -567,62 +570,67 @@ class _PrimaryButtonState extends State<_PrimaryButton> {
       enabled: enabled,
       label: widget.label,
       excludeSemantics: true,
-      child: MouseRegion(
-        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: enabled
-              ? () {
-                  HapticFeedback.lightImpact();
-                  widget.onPressed!();
-                }
-              : null,
-          child: SizedBox(
-            height: wellnessMinTarget,
-            child: Center(
-              child: AnimatedOpacity(
+      child: _Pressable(
+        disabledCursor: SystemMouseCursors.forbidden,
+        onHover: (v) => setState(() => _hover = v),
+        onFocus: (v) => setState(() => _focus = v),
+        onPressed: enabled
+            ? () {
+                HapticFeedback.lightImpact();
+                widget.onPressed!();
+              }
+            : null,
+        child: SizedBox(
+          height: wellnessMinTarget,
+          child: Center(
+            child: AnimatedOpacity(
+              duration: WellnessMotion.fast,
+              opacity: (enabled && !widget.dimmed) || widget.busy ? 1 : 0.6,
+              child: AnimatedContainer(
                 duration: WellnessMotion.fast,
-                opacity: (enabled && !widget.dimmed) || widget.busy ? 1 : 0.6,
-                child: AnimatedContainer(
-                  duration: WellnessMotion.fast,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    color: _hover && enabled && !widget.dimmed ? t.accentStrong : t.accent,
-                    borderRadius: BorderRadius.circular(WellnessRadii.pill),
-                  ),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      if (widget.busy) ...[
-                        SizedBox.square(
-                          dimension: 15,
-                          child: CircularProgressIndicator.adaptive(
-                            strokeWidth: 2,
-                            valueColor: AlwaysStoppedAnimation(t.accentFg),
-                          ),
-                        ),
-                        const SizedBox(width: WellnessSpace.sm),
-                      ],
-                      Flexible(
-                        child: Text(
-                          widget.label,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(
-                            color: t.accentFg,
-                            fontSize: WellnessTypeScale.bodySmall,
-                            fontWeight: FontWeight.w600,
-                          ),
+                height: 40,
+                decoration: BoxDecoration(
+                  color: _hover && enabled && !widget.dimmed ? t.accentStrong : t.accent,
+                  borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                ),
+                // The keyboard's focus: a ring inside the pill, in the
+                // label's colour.
+                foregroundDecoration: _focus
+                    ? BoxDecoration(
+                        border: Border.all(color: t.accentFg, width: 2),
+                        borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                      )
+                    : null,
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    if (widget.busy) ...[
+                      SizedBox.square(
+                        dimension: 15,
+                        child: CircularProgressIndicator.adaptive(
+                          strokeWidth: 2,
+                          valueColor: AlwaysStoppedAnimation(t.accentFg),
                         ),
                       ),
-                      if (!widget.busy && widget.trailing != null) ...[
-                        const SizedBox(width: WellnessSpace.sm),
-                        Icon(widget.trailing, size: 15, color: t.accentFg),
-                      ],
+                      const SizedBox(width: WellnessSpace.sm),
                     ],
-                  ),
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: t.accentFg,
+                          fontSize: WellnessTypeScale.bodySmall,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    if (!widget.busy && widget.trailing != null) ...[
+                      const SizedBox(width: WellnessSpace.sm),
+                      Icon(widget.trailing, size: 15, color: t.accentFg),
+                    ],
+                  ],
                 ),
               ),
             ),
@@ -645,45 +653,97 @@ class _TextAction extends StatefulWidget {
 
 class _TextActionState extends State<_TextAction> {
   bool _hover = false;
+  bool _focus = false;
 
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final c = _hover ? t.text : t.text2;
+    final c = _hover || _focus ? t.text : t.text2;
     return Semantics(
       button: true,
       label: widget.label,
       excludeSemantics: true,
-      child: MouseRegion(
-        cursor: SystemMouseCursors.click,
-        onEnter: (_) => setState(() => _hover = true),
-        onExit: (_) => setState(() => _hover = false),
-        child: GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: widget.onPressed,
-          child: SizedBox(
-            height: wellnessMinTarget,
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Icon(LucideIcons.arrowLeft, size: 14, color: c),
-                const SizedBox(width: 6),
-                Flexible(
-                  child: Text(
-                    widget.label,
-                    textAlign: TextAlign.center,
-                    style: TextStyle(
-                      color: c,
-                      fontSize: WellnessTypeScale.bodySmall,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+      child: _Pressable(
+        onPressed: widget.onPressed,
+        onHover: (v) => setState(() => _hover = v),
+        onFocus: (v) => setState(() => _focus = v),
+        child: SizedBox(
+          height: wellnessMinTarget,
+          child: Center(
+            // The keyboard's focus: the accent's ring around the words.
+            child: DecoratedBox(
+              position: DecorationPosition.foreground,
+              decoration: BoxDecoration(
+                border: Border.all(color: _focus ? t.accent : Colors.transparent, width: 2),
+                borderRadius: BorderRadius.circular(WellnessRadii.pill),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: WellnessSpace.sm,
+                  vertical: WellnessSpace.xs,
                 ),
-              ],
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(LucideIcons.arrowLeft, size: 14, color: c),
+                    const SizedBox(width: 6),
+                    Flexible(
+                      child: Text(
+                        widget.label,
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: c,
+                          fontSize: WellnessTypeScale.bodySmall,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             ),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// The sign-in's own controls, reachable by keyboard as by touch: Tab
+/// reaches them, Enter or Space presses them, and each says when the
+/// keyboard's focus or the mouse is on it.
+class _Pressable extends StatelessWidget {
+  const _Pressable({
+    required this.onPressed,
+    required this.onHover,
+    required this.onFocus,
+    required this.child,
+    this.disabledCursor = SystemMouseCursors.basic,
+  });
+  final VoidCallback? onPressed;
+  final ValueChanged<bool> onHover;
+  final ValueChanged<bool> onFocus;
+  final MouseCursor disabledCursor;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final press = onPressed;
+    Object? run(Intent _) {
+      press?.call();
+      return null;
+    }
+
+    return FocusableActionDetector(
+      enabled: press != null,
+      mouseCursor: press != null ? SystemMouseCursors.click : disabledCursor,
+      onShowHoverHighlight: onHover,
+      onShowFocusHighlight: onFocus,
+      actions: {
+        ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: run),
+        ButtonActivateIntent: CallbackAction<ButtonActivateIntent>(onInvoke: run),
+      },
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: press, child: child),
     );
   }
 }

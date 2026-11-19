@@ -19,14 +19,17 @@ class MemoriesScreen extends StatelessWidget {
   const MemoriesScreen({super.key, required this.vault});
   final Vault vault;
 
-  /// Runs a change; a failure becomes a sentence in a notice.
-  static Future<void> act(BuildContext context, Future<void> Function() change) async {
+  /// Runs a change; a failure becomes a sentence in a notice. True when
+  /// the change went through.
+  static Future<bool> act(BuildContext context, Future<void> Function() change) async {
     final messenger = ScaffoldMessenger.of(context);
     final say = context.t;
     try {
       await change();
+      return true;
     } on Failure catch (f) {
       messenger.showSnackBar(SnackBar(content: Text(say(failureMessage(f)))));
+      return false;
     }
   }
 
@@ -273,11 +276,23 @@ class _Kept extends StatelessWidget {
             ),
           ],
           TextButton(
+            key: ValueKey('memory-forget-${memory.id}'),
             onPressed: () async {
-              Feel.commit();
+              // Forgetting removes it for good, so it asks first.
+              final yes = await confirm(
+                context,
+                title: context.t(WellnessMemoryText.forget),
+                body: memory.text,
+                confirmLabel: context.t(WellnessMemoryText.forget),
+                cancelLabel: context.t(WellnessCommon.cancel),
+                destructive: true,
+              );
+              if (!yes || !context.mounted) return;
               final messenger = ScaffoldMessenger.of(context);
               final said = context.t(S.forgotten);
-              await MemoriesScreen.act(context, () => vault.forget(memory.id));
+              final done = await MemoriesScreen.act(context, () => vault.forget(memory.id));
+              if (!done) return;
+              Feel.commit();
               messenger.showSnackBar(SnackBar(content: Text(said), persist: false));
             },
             child: Text(context.t(WellnessMemoryText.forget)),

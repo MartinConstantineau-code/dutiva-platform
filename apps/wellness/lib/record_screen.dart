@@ -80,6 +80,8 @@ class _RecordScreenState extends State<RecordScreen> {
     DateTime? picked;
     if (isCupertino(context)) {
       var chosen = initial;
+      // Closing the wheel without turning it picks nothing.
+      var changed = false;
       await showCupertinoModalPopup<void>(
         context: context,
         builder: (c) => Container(
@@ -91,12 +93,15 @@ class _RecordScreenState extends State<RecordScreen> {
               mode: CupertinoDatePickerMode.date,
               initialDateTime: initial,
               maximumDate: DateTime(now.year + 5),
-              onDateTimeChanged: (d) => chosen = d,
+              onDateTimeChanged: (d) {
+                chosen = d;
+                changed = true;
+              },
             ),
           ),
         ),
       );
-      picked = chosen;
+      picked = changed ? chosen : null;
     } else {
       picked = await showDatePicker(
         context: context,
@@ -108,10 +113,13 @@ class _RecordScreenState extends State<RecordScreen> {
     if (picked != null && mounted) setState(() => _when = picked);
   }
 
+  /// True while an item goes in: a second tap adds nothing.
+  bool _adding = false;
+
   Future<void> _add() async {
     final title = _name.text.trim();
-    if (title.isEmpty) return;
-    Feel.commit();
+    if (title.isEmpty || _adding) return;
+    setState(() => _adding = true);
     try {
       await widget.vault.addRecordItem(
         _kind,
@@ -119,11 +127,15 @@ class _RecordScreenState extends State<RecordScreen> {
         note: _note.text.trim().isEmpty ? null : _note.text.trim(),
         occurredOn: _when == null ? null : _key(_when!),
       );
+      Feel.commit();
+      if (!mounted) return;
       _name.clear();
       _note.clear();
       setState(() => _when = null);
     } on Failure catch (f) {
       if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _adding = false);
     }
   }
 
@@ -261,7 +273,7 @@ class _RecordScreenState extends State<RecordScreen> {
             const SizedBox(height: WellnessSpace.md),
             FilledButton(
               key: const ValueKey('record-add'),
-              onPressed: _name.text.trim().isEmpty || preview ? null : _add,
+              onPressed: _name.text.trim().isEmpty || preview || _adding ? null : _add,
               child: Text(context.t(WellnessRecord.add)),
             ),
           ],
@@ -280,18 +292,25 @@ class _RecordScreenState extends State<RecordScreen> {
     ].join(' · ');
     final highlighted = r.id == widget.highlight;
     final shareLabel = context.t(r.miraShared ? WellnessRecord.shared : WellnessRecord.share);
+    // Gone from the list at once; back in it, with why, if the vault
+    // could not remove it.
     Future<void> remove() async {
+      if (_gone.contains(r.id)) return;
       Feel.warning();
-      await widget.vault.removeRecordItem(r.id);
+      setState(() => _gone.add(r.id));
+      try {
+        await widget.vault.removeRecordItem(r.id);
+      } on Failure catch (f) {
+        if (!mounted) return;
+        setState(() => _gone.remove(r.id));
+        showFailure(this.context, f);
+      }
     }
 
     return Dismissible(
       key: ValueKey('record-${r.id}'),
       direction: DismissDirection.endToStart,
-      onDismissed: (_) {
-        setState(() => _gone.add(r.id));
-        remove();
-      },
+      onDismissed: (_) => remove(),
       background: Container(
         alignment: AlignmentDirectional.centerEnd,
         padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
@@ -359,9 +378,13 @@ class _RecordScreenState extends State<RecordScreen> {
                 isSelected: r.miraShared,
                 icon: Icon(LucideIcons.eyeOff, color: t.text3),
                 selectedIcon: Icon(LucideIcons.eye, color: t.accentStrong),
-                onPressed: () {
+                onPressed: () async {
                   Feel.selection();
-                  widget.vault.shareRecordItem(r.id, !r.miraShared);
+                  try {
+                    await widget.vault.shareRecordItem(r.id, !r.miraShared);
+                  } on Failure catch (f) {
+                    if (context.mounted) showFailure(context, f);
+                  }
                 },
               ),
               IconButton(

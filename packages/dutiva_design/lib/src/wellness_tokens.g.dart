@@ -216,6 +216,12 @@ abstract final class WellnessTypeScale {
   static const titleLarge = 24.0;
   static const heading = 30.0;
   static const page = 36.0;
+  static const heroHeadline = 30.7;
+  static const heroHeadlinePhone = 20.8;
+  static const heroDate = 11.8;
+  static const heroDatePhone = 10.9;
+  static const heroLine = 15.2;
+  static const tagline = 11.0;
 }
 
 /// Spacing scale (logical pixels).

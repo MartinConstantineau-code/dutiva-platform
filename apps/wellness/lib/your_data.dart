@@ -6,6 +6,7 @@
 // In the preview there is no account: the count and stopping it work on
 // the sample vault; consent, the copy and erasing wait.
 
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
@@ -29,10 +30,30 @@ import 'vault.dart';
 typedef SaveExport = Future<String?> Function(String json, String fileName, Rect? origin);
 
 /// The share sheet, where the platform has one for files; on Linux the
-/// copy goes into Downloads. The file waits in the app's cache for the
-/// app that receives it; the next copy clears the last.
+/// copy goes into Downloads. In the browser the copy is handed over from
+/// memory: its share sheet, or a download where it has none for files. On
+/// a device the file waits in the app's cache for the app that receives
+/// it: cleared once the sheet is done (on Android, where the receiving
+/// app may still be reading it then, by the next copy, signing out or
+/// erasing the account).
 Future<String?> shareExport(String json, String fileName, Rect? origin) async {
-  if (!kIsWeb && Platform.isLinux) {
+  if (kIsWeb) {
+    await SharePlus.instance.share(
+      ShareParams(
+        files: [
+          XFile.fromData(
+            Uint8List.fromList(utf8.encode(json)),
+            name: fileName,
+            mimeType: 'application/json',
+          ),
+        ],
+        fileNameOverrides: [fileName],
+        sharePositionOrigin: origin,
+      ),
+    );
+    return null;
+  }
+  if (Platform.isLinux) {
     final dir = await getDownloadsDirectory() ?? await getApplicationDocumentsDirectory();
     final file = File('${dir.path}/$fileName');
     await file.writeAsString(json, flush: true);
@@ -50,6 +71,13 @@ Future<String?> shareExport(String json, String fileName, Rect? origin) async {
       sharePositionOrigin: origin,
     ),
   );
+  if (!Platform.isAndroid) {
+    try {
+      await file.delete();
+    } on FileSystemException {
+      // Already gone; the next copy clears it otherwise.
+    }
+  }
   return null;
 }
 
@@ -66,6 +94,9 @@ class _YourDataScreenState extends State<YourDataScreen> {
   /// Null while unknown, or when it could not be read: the switch waits
   /// rather than guess a consent.
   bool? _cloud;
+
+  /// Reading the consent failed: the switch says so and offers to try again.
+  bool _cloudFailed = false;
   String? _busy;
   final _exportButton = GlobalKey();
 
@@ -73,9 +104,20 @@ class _YourDataScreenState extends State<YourDataScreen> {
   void initState() {
     super.initState();
     if (widget.vault.preview) return;
-    widget.vault.core.cloudAiConsent().then((on) {
-      if (mounted) setState(() => _cloud = on);
-    }, onError: (_) {});
+    _readCloud();
+  }
+
+  void _readCloud() {
+    if (_cloudFailed) setState(() => _cloudFailed = false);
+    widget.vault.core.cloudAiConsent().then(
+      (on) {
+        if (mounted) setState(() => _cloud = on);
+      },
+      onError: (Object e) {
+        debugPrint('wellness: cloud consent unread: ${e.runtimeType}');
+        if (mounted) setState(() => _cloudFailed = true);
+      },
+    );
   }
 
   Future<void> _run(String what, Future<void> Function() action) async {
@@ -84,6 +126,13 @@ class _YourDataScreenState extends State<YourDataScreen> {
       await action();
     } on Failure catch (f) {
       if (mounted) showFailure(context, f);
+    } on Object catch (e) {
+      // The share sheet or the file system, not the core: said plainly.
+      debugPrint('wellness: $what failed: ${e.runtimeType}');
+      if (mounted) {
+        ScaffoldMessenger.of(context)
+            .showSnackBar(SnackBar(content: Text(context.t(WellnessCommon.loadFailed))));
+      }
     } finally {
       if (mounted) setState(() => _busy = null);
     }
@@ -137,6 +186,36 @@ class _YourDataScreenState extends State<YourDataScreen> {
       navigator.popUntil((r) => r.isFirst);
     });
   }
+
+  /// While the consent is unknown the switch waits, off and disabled; this
+  /// line says why: still reading, or it couldn't be read, with a retry.
+  Widget _cloudUnknown(WellnessTokens t) => Padding(
+    key: const ValueKey('data-cloud-unknown'),
+    padding: const EdgeInsets.fromLTRB(WellnessSpace.lg, 0, WellnessSpace.lg, WellnessSpace.sm),
+    child: _cloudFailed
+        ? Row(
+            children: [
+              Expanded(
+                child: Text(
+                  context.t(WellnessCommon.loadFailed),
+                  style: TextStyle(color: t.clay, height: 1.5),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey('data-cloud-retry'),
+                onPressed: _readCloud,
+                child: Text(context.t(WellnessCommon.tryAgain)),
+              ),
+            ],
+          )
+        : const Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SizedBox.square(
+              dimension: WellnessSpace.lg,
+              child: CircularProgressIndicator.adaptive(strokeWidth: 2),
+            ),
+          ),
+  );
 
   @override
   Widget build(BuildContext context) {
@@ -200,22 +279,28 @@ class _YourDataScreenState extends State<YourDataScreen> {
                       ),
                     ),
                     Card(
-                      child: SwitchListTile.adaptive(
-                        key: const ValueKey('data-cloud'),
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: WellnessSpace.lg,
-                          vertical: WellnessSpace.sm,
-                        ),
-                        title: Text(context.t(WellnessData.cloudTitle)),
-                        subtitle: Padding(
-                          padding: const EdgeInsets.only(top: WellnessSpace.xs),
-                          child: Text(
-                            context.t(WellnessData.cloudHint),
-                            style: TextStyle(color: t.text2, height: 1.5),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          SwitchListTile.adaptive(
+                            key: const ValueKey('data-cloud'),
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: WellnessSpace.lg,
+                              vertical: WellnessSpace.sm,
+                            ),
+                            title: Text(context.t(WellnessData.cloudTitle)),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                              child: Text(
+                                context.t(WellnessData.cloudHint),
+                                style: TextStyle(color: t.text2, height: 1.5),
+                              ),
+                            ),
+                            value: _cloud ?? false,
+                            onChanged: _cloud == null || busy ? null : _setCloud,
                           ),
-                        ),
-                        value: _cloud ?? false,
-                        onChanged: _cloud == null || busy ? null : _setCloud,
+                          if (_cloud == null && !vault.preview) _cloudUnknown(t),
+                        ],
                       ),
                     ),
                     Card(

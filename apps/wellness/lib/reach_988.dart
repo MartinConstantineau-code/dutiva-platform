@@ -30,6 +30,7 @@ class Text988 extends StatefulWidget {
 
 class _Text988State extends State<Text988> {
   late final _tap = TapGestureRecognizer()..onTap = () => reach988(context);
+  bool _focused = false;
 
   @override
   void dispose() {
@@ -61,9 +62,24 @@ class _Text988State extends State<Text988> {
       at = m.end;
     }
     spans.add(TextSpan(text: widget.text.substring(at)));
-    return Text.rich(
+    final text = Text.rich(
       TextSpan(style: widget.style, children: spans),
       textAlign: widget.textAlign,
+    );
+    if (spans.length == 1) return text;
+    // A keyboard reaches the number too: the line is one stop, Enter or
+    // Space opens the same choices a tap does, and focus draws a ring.
+    return FocusableActionDetector(
+      mouseCursor: MouseCursor.defer,
+      onShowFocusHighlight: (on) => setState(() => _focused = on),
+      actions: {ActivateIntent: CallbackAction<ActivateIntent>(onInvoke: (_) => reach988(context))},
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(WellnessRadii.control),
+          border: Border.all(color: _focused ? t.accentStrong : const Color(0x00000000), width: 2),
+        ),
+        child: text,
+      ),
     );
   }
 }
@@ -96,7 +112,7 @@ Future<void> reach988(BuildContext context) async {
                 onPressed: () {
                   Feel.commit();
                   Navigator.pop(sheet);
-                  launchUrl(Uri(scheme: 'tel', path: '988'));
+                  launch988(context, 'tel');
                 },
                 icon: const Icon(LucideIcons.phone, size: 16),
                 label: Text(context.t(WellnessCommunity.call988)),
@@ -107,7 +123,7 @@ Future<void> reach988(BuildContext context) async {
                 onPressed: () {
                   Feel.selection();
                   Navigator.pop(sheet);
-                  launchUrl(Uri(scheme: 'sms', path: '988'));
+                  launch988(context, 'sms');
                 },
                 icon: const Icon(LucideIcons.messageSquare, size: 16),
                 label: Text(context.t(WellnessMira.crisisText)),
@@ -123,4 +139,19 @@ Future<void> reach988(BuildContext context) async {
       ),
     ),
   );
+}
+
+/// Opens the phone or messages app on 9-8-8 (`scheme` 'tel' or 'sms').
+/// A device that refuses (no messages app, a blocked launch) says how
+/// else to reach the line instead of doing nothing.
+Future<void> launch988(BuildContext context, String scheme) async {
+  final messenger = ScaffoldMessenger.maybeOf(context);
+  final noPhone = context.t(WellnessMira.crisisNoPhone);
+  bool ok;
+  try {
+    ok = await launchUrl(Uri(scheme: scheme, path: '988'));
+  } on Object {
+    ok = false;
+  }
+  if (!ok) messenger?.showSnackBar(SnackBar(content: Text(noPhone)));
 }

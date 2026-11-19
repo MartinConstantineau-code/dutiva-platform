@@ -105,22 +105,46 @@ List<Milestone> deriveMilestones({required Paths paths, required List<RecordItem
 
 /// The milestone timeline in Story: the moments, newest first, each
 /// with what happened and when. A load failure reads as no paths, as
-/// on the paths card; the record's moments still show.
+/// on the paths card; the record's moments still show. The paths load
+/// again whenever [pathsChanged] fires (the paths card's changes).
 class MilestonesCard extends StatefulWidget {
-  const MilestonesCard({super.key, required this.vault});
+  const MilestonesCard({super.key, required this.vault, this.pathsChanged});
   final Vault vault;
+
+  /// Fires when the member's paths changed elsewhere on the screen.
+  final Listenable? pathsChanged;
 
   @override
   State<MilestonesCard> createState() => _MilestonesCardState();
 }
 
-class _MilestonesCardState extends State<MilestonesCard> {
+class _MilestonesCardState extends State<MilestonesCard> with AutomaticKeepAliveClientMixin {
   Paths? _paths;
+
+  // Kept while scrolled away, so the paths are not asked for again.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
     super.initState();
     _load();
+    widget.pathsChanged?.addListener(_load);
+  }
+
+  @override
+  void didUpdateWidget(MilestonesCard old) {
+    super.didUpdateWidget(old);
+    if (old.pathsChanged != widget.pathsChanged) {
+      old.pathsChanged?.removeListener(_load);
+      widget.pathsChanged?.addListener(_load);
+    }
+  }
+
+  @override
+  void dispose() {
+    widget.pathsChanged?.removeListener(_load);
+    super.dispose();
   }
 
   Future<void> _load() async {
@@ -135,6 +159,7 @@ class _MilestonesCardState extends State<MilestonesCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final paths = _paths;
     if (paths == null) return const SizedBox.shrink();
     final t = WellnessTokens.of(context);

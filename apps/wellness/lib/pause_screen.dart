@@ -127,46 +127,54 @@ class _PauseScreenState extends State<PauseScreen> {
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
     final p = _practice;
-    return Scaffold(
-      appBar: AppBar(
-        leading: p == null
-            ? IconButton(
-                tooltip: context.t(WellnessCommon.close),
-                icon: const Icon(LucideIcons.x),
-                onPressed: () => Navigator.of(context).pop(),
-              )
-            : IconButton(
-                tooltip: context.t(WellnessPause.back),
-                icon: const Icon(LucideIcons.arrowLeft),
-                onPressed: () => setState(() => _practice = null),
-              ),
-        title: Text(context.t(p == null ? WellnessPause.title : WellnessPause.titles[p]!)),
-      ),
-      body: SafeArea(
-        child: Align(
-          alignment: Alignment.topCenter,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
-            child: Column(
-              children: [
-                Expanded(
-                  child: switch (p) {
-                    null => _list(context),
-                    'breathe' => const _TimedBreath(key: ValueKey('breathe'), spec: _breatheSpec),
-                    'box' => const _TimedBreath(key: ValueKey('box'), spec: _boxSpec),
-                    _ => _Steps(key: ValueKey(p), practice: p),
-                  },
+    // System back inside a practice returns to the list, as the bar's back
+    // button does; from the list it leaves.
+    return PopScope(
+      canPop: p == null,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) setState(() => _practice = null);
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          leading: p == null
+              ? IconButton(
+                  tooltip: context.t(WellnessCommon.close),
+                  icon: const Icon(LucideIcons.x),
+                  onPressed: () => Navigator.of(context).pop(),
+                )
+              : IconButton(
+                  tooltip: context.t(WellnessPause.back),
+                  icon: const Icon(LucideIcons.arrowLeft),
+                  onPressed: () => setState(() => _practice = null),
                 ),
-                Padding(
-                  padding: const EdgeInsets.all(WellnessSpace.lg),
-                  child: Text988(
-                    context.t(WellnessPause.safety),
-                    key: const ValueKey('pause-safety'),
-                    textAlign: TextAlign.center,
-                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+          title: Text(context.t(p == null ? WellnessPause.title : WellnessPause.titles[p]!)),
+        ),
+        body: SafeArea(
+          child: Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+              child: Column(
+                children: [
+                  Expanded(
+                    child: switch (p) {
+                      null => _list(context),
+                      'breathe' => const _TimedBreath(key: ValueKey('breathe'), spec: _breatheSpec),
+                      'box' => const _TimedBreath(key: ValueKey('box'), spec: _boxSpec),
+                      _ => _Steps(key: ValueKey(p), practice: p),
+                    },
                   ),
-                ),
-              ],
+                  Padding(
+                    padding: const EdgeInsets.all(WellnessSpace.lg),
+                    child: Text988(
+                      context.t(WellnessPause.safety),
+                      key: const ValueKey('pause-safety'),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

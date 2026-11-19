@@ -101,6 +101,18 @@ class MiraConversation extends ChangeNotifier {
   List<String> busyTools = const [];
   bool slow = false;
   StreamSubscription<MiraEvent>? _turn;
+
+  /// Completes when the turn in flight ends — its stream's end, or the
+  /// member's Stop (a cancelled stream never says it is done).
+  Completer<void>? _turnDone;
+
+  /// A send is under way, from its first line: a second tap during the
+  /// crisis hold's vault write doesn't send the words twice.
+  bool _sending = false;
+
+  /// Each load's number: a load that answers after a newer one began (the
+  /// member switched threads meanwhile) is dropped.
+  int _loadGen = 0;
   Timer? _slowTimer;
   Timer? _afterStop;
 
@@ -157,6 +169,7 @@ class MiraConversation extends ChangeNotifier {
   /// turn's own call ([retryUnsent]), which goes on by itself after.
   Future<void> load({bool retry = true}) async {
     if (preview || status == MiraStatus.sending) return;
+    final gen = ++_loadGen;
     status = MiraStatus.loading;
     error = null;
     // Local before any network call: a held crisis turn's words and card
@@ -169,17 +182,23 @@ class MiraConversation extends ChangeNotifier {
       // even with a thread already open.
       final orphan = threadId != null && await _heldWithoutThread();
       final thread = threadId == null || orphan ? await _core.miraThread() : threadId!;
+      if (gen != _loadGen) return;
       threadId ??= thread;
       final page = await _core.miraMessages(thread);
+      if (gen != _loadGen || threadId != thread) return;
       messages = page.messages;
       hasMore = page.hasMore;
       await _loadFeedback();
     } on Failure catch (f) {
-      error = miraFailure(f);
+      if (gen == _loadGen) error = miraFailure(f);
     } finally {
-      status = MiraStatus.idle;
-      notifyListeners();
+      // A newer load owns the status now.
+      if (gen == _loadGen && status == MiraStatus.loading) {
+        status = MiraStatus.idle;
+        notifyListeners();
+      }
     }
+    if (gen != _loadGen) return;
     // The network answered: words kept on the device go by themselves.
     if (error == null && retry) unawaited(retryUnsent());
   }
@@ -235,6 +254,38 @@ class MiraConversation extends ChangeNotifier {
     }
   }
 
+  /// The catalogue's titles by kind and slug: what a suggestion card
+  /// names (never the bare slug). Asked once, when a card first needs it.
+  Map<String, (String, String)>? _titles;
+  bool _titlesAsked = false;
+
+  /// The title of the exercise or path [p] suggests, in the member's
+  /// language; null until the catalogue has answered (listeners hear it).
+  String? proposalTitle(MiraProposal p, {required bool fr}) {
+    final slug = p.kind == 'exercise' ? p.exerciseSlug : p.pathSlug;
+    if (slug == null) return null;
+    if (_titles == null && !_titlesAsked) unawaited(_loadTitles());
+    final t = _titles?['${p.kind}:$slug'];
+    return t == null ? null : (fr ? t.$2 : t.$1);
+  }
+
+  Future<void> _loadTitles() async {
+    _titlesAsked = true;
+    try {
+      final out = <String, (String, String)>{};
+      for (final e in await _core.exercises()) {
+        out['exercise:${e.slug}'] = (e.titleEn, e.titleFr);
+      }
+      for (final g in (await _core.paths()).paths) {
+        out['path:${g.slug}'] = (g.titleEn, g.titleFr);
+      }
+      _titles = out;
+      notifyListeners();
+    } on Failure {
+      _titlesAsked = false; // asked again by the next card that needs it
+    }
+  }
+
   /// The member's conversations, most recently active first.
   Future<List<MiraThreadSummary>> threads() => _core.miraThreads();
 
@@ -262,6 +313,8 @@ class MiraConversation extends ChangeNotifier {
   /// Deletes a conversation; deleting the open one opens the newest. A
   /// hold on it goes too — the member removed the thread.
   Future<void> deleteThread(String id) async {
+    // Not under a reply in flight: Stop first, then delete.
+    if (status == MiraStatus.sending) await stop();
     await _core.deleteMiraThread(id);
     unawaited(_core.miraClearUnsent(id));
     if (id == threadId) {
@@ -324,8 +377,14 @@ class MiraConversation extends ChangeNotifier {
     }
   }
 
+  /// Whether a turn could go now, words aside (the voice call's check).
+  bool get canSendNow => !preview && !_sending && status == MiraStatus.idle;
+
   bool get canSend =>
-      !preview && status == MiraStatus.idle && (draft.text.trim().isNotEmpty || photos.isNotEmpty);
+      !preview &&
+      !_sending &&
+      status == MiraStatus.idle &&
+      (draft.text.trim().isNotEmpty || photos.isNotEmpty);
 
   /// The member lets the card go; the turn's words stay.
   void dismissCrisis() {
@@ -385,11 +444,11 @@ class MiraConversation extends ChangeNotifier {
       slow = true;
       notifyListeners();
     });
-    final done = Completer<void>();
+    final done = _turnDone = Completer<void>();
     _turn = _core
         .miraRetryUnsent(held.threadId, force: force)
         .listen(
-          _onTurnEvent,
+          (e) => _onTurnEvent(e, call: false),
           // A held crisis turn is never the generic failure: the hold
           // stays, the bubble keeps the words.
           onError: (_) {
@@ -456,7 +515,12 @@ class MiraConversation extends ChangeNotifier {
     });
   }
 
-  void _onTurnEvent(MiraEvent e) {
+  /// [call]: the event belongs to a turn the voice call sent (a held
+  /// turn's retry is not one, and isn't read out as the call's reply).
+  void _onTurnEvent(MiraEvent e, {bool call = true}) {
+    // The server's crisis lane marked this a safety reply: the card shows
+    // even where the device's own rule missed the words.
+    if (e.safety && crisis == null) crisis = const CrisisSignal(selfHarm: true, others: false);
     switch (e.kind) {
       case MiraEventKind.delta:
         streamed += e.text;
@@ -469,15 +533,26 @@ class MiraConversation extends ChangeNotifier {
       case MiraEventKind.member || MiraEventKind.done:
         break;
     }
-    turnListener?.event(e);
+    if (call) turnListener?.event(e);
     notifyListeners();
   }
 
   /// Sends the draft. The member's words show at once; Mira's stream in.
   Future<void> send(String lang) async {
+    if (!canSend) return;
+    _sending = true;
+    notifyListeners();
+    try {
+      await _send(lang);
+    } finally {
+      _sending = false;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _send(String lang) async {
     final thread = threadId;
     final text = draft.text.trim();
-    if (!canSend) return;
     // Safety never waits on the network (ADR-0005, decision 3): the
     // core's rule on the words — or on the thread's last messages, whose
     // merged flags give the card its variant — marks the turn before
@@ -527,7 +602,7 @@ class MiraConversation extends ChangeNotifier {
       // with one, it goes as any send does.
       photos = sending;
       await load();
-      if (threadId != null && error == null) return send(lang);
+      if (threadId != null && error == null) return _send(lang);
       return;
     }
     if (source == ThinkSource.crisis) {
@@ -561,7 +636,7 @@ class MiraConversation extends ChangeNotifier {
       slow = true;
       notifyListeners();
     });
-    final done = Completer<void>();
+    final done = _turnDone = Completer<void>();
     var failed = false;
     var landed = false;
     _turn =
@@ -585,8 +660,10 @@ class MiraConversation extends ChangeNotifier {
                 } else {
                   // The core took the member's message back: it returns
                   // to the composer so nothing is lost.
-                  draft.text = text;
-                  photos = sending;
+                  // Anything typed since stays, after the returned words.
+                  final since = draft.text.trim();
+                  draft.text = since.isEmpty ? text : '$text\n$since';
+                  photos = [...sending, ...photos];
                   error = e is Failure ? miraFailure(e) : WellnessMira.error;
                 }
                 if (!done.isCompleted) done.complete();
@@ -619,18 +696,36 @@ class MiraConversation extends ChangeNotifier {
   /// the conversation loads again now and once more shortly after.
   Future<void> stop() async {
     if (status != MiraStatus.sending) return;
-    await _turn?.cancel();
-    await _finish();
+    // Not awaited: a stream's cancel can wait for the call it is inside
+    // of (her reply still on its way), and Stop is now.
+    unawaited(_turn?.cancel());
+    // A cancelled stream never calls its onDone: the send or retry
+    // waiting on it is told here, and finishes the turn itself (a retry
+    // left waiting would block every later one).
+    final done = _turnDone;
+    if (done != null && !done.isCompleted) {
+      done.complete();
+      // Idle now, not once the waiting turn has tidied up: a delete or a
+      // load right after Stop isn't refused as mid-reply.
+      _slowTimer?.cancel();
+      status = MiraStatus.idle;
+      notifyListeners();
+    } else {
+      await _finish();
+    }
     _afterStop = Timer(const Duration(seconds: 12), () => unawaited(load()));
   }
 
   Future<void> _finish() async {
     _turn = null;
+    _turnDone = null;
     _slowTimer?.cancel();
     status = MiraStatus.idle;
     final failed = error != null;
-    final page = threadId == null || failed ? null : await _tryPage(threadId!);
-    if (page != null) {
+    final thread = threadId;
+    final page = thread == null || failed ? null : await _tryPage(thread);
+    // The member opened another thread meanwhile: this page isn't its.
+    if (page != null && threadId == thread) {
       messages = page.messages;
       hasMore = page.hasMore;
     }

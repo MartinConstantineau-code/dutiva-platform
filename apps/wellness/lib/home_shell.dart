@@ -5,8 +5,8 @@
 // a rail on wide windows, labels always shown and no badges. Each place
 // keeps its own stack, so back pops within the place first; Mira opens in
 // Talk's, or in Talk's second pane on a desktop-wide window. Switching places fades over the fast motion token (instant with
-// reduced motion); Ctrl+1 to Ctrl+4 switch on a keyboard. The ambient light
-// sits behind all four.
+// reduced motion); Ctrl+1 to Ctrl+5 switch on a keyboard. The ambient light
+// sits behind all five.
 
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -48,7 +48,7 @@ class HomeShell extends StatefulWidget {
 class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMixin {
   int _tab = 0;
 
-  /// The focus scope for Ctrl+1 to Ctrl+4. Hiding a place drops its focus
+  /// The focus scope for Ctrl+1 to Ctrl+5. Hiding a place drops its focus
   /// to the nearest scope; this one keeps that inside the shortcuts.
   final _keys = FocusScopeNode(debugLabel: 'places');
 

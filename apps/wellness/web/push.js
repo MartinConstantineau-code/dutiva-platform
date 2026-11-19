@@ -46,6 +46,12 @@
       return [sub.endpoint, b64(key), b64(auth)];
     },
 
+    /** Whether this browser holds a subscription already. */
+    subscribed: async function () {
+      var reg = await navigator.serviceWorker.getRegistration();
+      return !!(reg && (await reg.pushManager.getSubscription()));
+    },
+
     /** Ends this browser's subscription; its address, or '' if none. */
     unsubscribe: async function () {
       var reg = await navigator.serviceWorker.getRegistration();

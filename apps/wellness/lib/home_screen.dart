@@ -54,6 +54,9 @@ class HomeScreen extends StatelessWidget {
             alignment: Alignment.topCenter,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+              // A lazy list, so the stateful cards below keep themselves
+              // alive (AutomaticKeepAliveClientMixin): scrolling away never
+              // drops a half-made check-in or asks the network again.
               child: ListView(
                 padding: const EdgeInsets.fromLTRB(
                   WellnessSpace.lg,
@@ -156,8 +159,12 @@ class _Welcome extends StatefulWidget {
   State<_Welcome> createState() => _WelcomeState();
 }
 
-class _WelcomeState extends State<_Welcome> {
+class _WelcomeState extends State<_Welcome> with AutomaticKeepAliveClientMixin {
   String? _name;
+
+  // Kept while scrolled away, so the name is not asked for again.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -175,8 +182,10 @@ class _WelcomeState extends State<_Welcome> {
   }
 
   @override
-  Widget build(BuildContext context) =>
-      HeroBanner(name: _name?.split(RegExp(r'\s+')).first, today: widget.today);
+  Widget build(BuildContext context) {
+    super.build(context);
+    return HeroBanner(name: _name?.split(RegExp(r'\s+')).first, today: widget.today);
+  }
 }
 
 /// One quiet line (the spec's component 4.7): what waits, said softly; the
@@ -224,8 +233,13 @@ class _Arrival extends StatefulWidget {
   State<_Arrival> createState() => _ArrivalState();
 }
 
-class _ArrivalState extends State<_Arrival> {
+class _ArrivalState extends State<_Arrival> with AutomaticKeepAliveClientMixin {
   String? _lang;
+
+  // Kept while scrolled away: a new state would ask Mira for her
+  // greeting again each time the member scrolls back up.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void didChangeDependencies() {
@@ -239,6 +253,7 @@ class _ArrivalState extends State<_Arrival> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final t = WellnessTokens.of(context);
     final vault = widget.vault;
     return Column(

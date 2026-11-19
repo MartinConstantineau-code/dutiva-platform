@@ -53,7 +53,7 @@ class BrandHeader extends StatelessWidget {
                 overflow: TextOverflow.ellipsis,
                 style: TextStyle(
                   color: t.gold,
-                  fontSize: 11,
+                  fontSize: WellnessTypeScale.tagline,
                   fontWeight: FontWeight.w600,
                   letterSpacing: 1.6,
                 ),

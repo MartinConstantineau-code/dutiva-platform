@@ -10,8 +10,10 @@
 /// - [carry] hands plain text, and nothing else, to the share sheet.
 /// - [CarryInbox] holds text shared into the app until the app takes it.
 ///   Android, and an installed web app (ADR-0008: the manifest's share
-///   target opens the app with the text in its address, which is read
-///   once and cleared). iOS needs a share extension.
+///   target posts the text to the app's offline shell, which keeps it in
+///   the `dutiva-carry` cache for the page to take once; an address's
+///   `?text=` from an older manifest is still read once and cleared). iOS
+///   needs a share extension.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -49,6 +51,7 @@ class CarryInbox extends ChangeNotifier {
     _started = true;
     if (kIsWeb) {
       if (sharedIntoPage(Uri.base) case final text?) arrive(text);
+      if (await takeSharedFromShell() case final text?) arrive(text);
       return;
     }
     _channel.setMethodCallHandler((call) async {
@@ -83,8 +86,9 @@ class CarryInbox extends ChangeNotifier {
   }
 }
 
-/// What the web app's share target brought (`?text=…`, or `?url=…` when a
-/// page was shared): plain text only, nothing when empty. The address is
+/// What an older web app's share target brought in the address
+/// (`?text=…`, or `?url=…` when a page was shared; the manifest now posts
+/// it instead, see [CarryInbox]): plain text only, nothing when empty. The address is
 /// cleared once read, so a reload never brings it back.
 @visibleForTesting
 String? sharedIntoPage(Uri address, {void Function() clear = clearAddressQuery}) {

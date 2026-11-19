@@ -44,13 +44,39 @@ Future<void> showCarrySheet(BuildContext context, Vault vault, Memory memory) as
   );
 }
 
-class _SendSheet extends StatelessWidget {
-  _SendSheet({required this.text});
+class _SendSheet extends StatefulWidget {
+  const _SendSheet({required this.text});
   final String text;
+
+  @override
+  State<_SendSheet> createState() => _SendSheetState();
+}
+
+class _SendSheetState extends State<_SendSheet> {
   final _go = GlobalKey();
+
+  /// True once Send is tapped: the share sheet opens once.
+  bool _busy = false;
+
+  Future<void> _send() async {
+    if (_busy) return;
+    setState(() => _busy = true);
+    final box = _go.currentContext?.findRenderObject() as RenderBox?;
+    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
+    Feel.commit();
+    try {
+      await carryOut(widget.text, origin);
+      if (!mounted) return;
+      final route = ModalRoute.of(context);
+      if (route != null && route.isCurrent) Navigator.of(context).pop();
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
+    final text = widget.text;
     final t = WellnessTokens.of(context);
     final names = {
       'app': context.t(WellnessCommon.appName),
@@ -104,13 +130,7 @@ class _SendSheet extends StatelessWidget {
                 ),
                 FilledButton.icon(
                   key: _go,
-                  onPressed: () async {
-                    final box = _go.currentContext?.findRenderObject() as RenderBox?;
-                    final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
-                    Feel.commit();
-                    await carryOut(text, origin);
-                    if (context.mounted) Navigator.of(context).pop();
-                  },
+                  onPressed: _busy ? null : _send,
                   icon: const Icon(LucideIcons.send, size: 16),
                   label: Text(context.t(CarryText.sendGo)),
                 ),

@@ -14,6 +14,30 @@ import 'adaptive.dart';
 import 'failures.dart';
 import 'vault.dart';
 
+/// True while an exercise is starting or open: a second tap (or a second
+/// way in) starts nothing more.
+bool _starting = false;
+
+/// Starts [e] and opens its flow, from wherever the member chose it. A
+/// failure says why; a tap while one is starting does nothing.
+Future<void> startExerciseFlow(BuildContext context, Vault vault, Exercise e) async {
+  if (_starting) return;
+  _starting = true;
+  try {
+    final run = await vault.core.startExercise(e.id, byMira: false);
+    if (!context.mounted) return;
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => ExerciseFlowScreen(vault: vault, exercise: e, runId: run),
+      ),
+    );
+  } on Failure catch (f) {
+    if (context.mounted) showFailure(context, f);
+  } finally {
+    _starting = false;
+  }
+}
+
 class PracticesScreen extends StatefulWidget {
   const PracticesScreen({super.key, required this.vault});
   final Vault vault;
@@ -63,16 +87,7 @@ class _PracticesScreenState extends State<PracticesScreen> {
                       key: ValueKey('exercise-${e.slug}'),
                       title: Text(fr ? e.titleFr : e.titleEn),
                       subtitle: Text(fr ? e.summaryFr : e.summaryEn),
-                      onTap: () async {
-                        final run = await widget.vault.core.startExercise(e.id, byMira: false);
-                        if (!context.mounted) return;
-                        await Navigator.of(context).push(
-                          MaterialPageRoute<void>(
-                            builder: (_) =>
-                                ExerciseFlowScreen(vault: widget.vault, exercise: e, runId: run),
-                          ),
-                        );
-                      },
+                      onTap: () => startExerciseFlow(context, widget.vault, e),
                     ),
                   ),
               ],
@@ -119,7 +134,12 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
     super.dispose();
   }
 
+  /// True once Done is tapped: the run finishes once, and the flow closes once.
+  bool _finishing = false;
+
   Future<void> _finish(List<String> steps) async {
+    if (_finishing) return;
+    setState(() => _finishing = true);
     final answers = [
       for (var i = 0; i < steps.length; i++) ExerciseAnswer(step: steps[i], note: _notes[i].text),
     ];
@@ -129,7 +149,10 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
       // The web lets the member go either way; what they wrote was theirs.
     }
     Feel.commit();
-    if (mounted) Navigator.of(context).pop();
+    if (!mounted) return;
+    // Only this flow closes, and only while it is still on top.
+    final route = ModalRoute.of(context);
+    if (route != null && route.isCurrent) Navigator.of(context).pop();
   }
 
   @override
@@ -180,7 +203,8 @@ class _ExerciseFlowScreenState extends State<ExerciseFlowScreen> {
                           ),
                           const Spacer(),
                           FilledButton(
-                            onPressed: () => _finish(steps),
+                            key: const ValueKey('exercise-done'),
+                            onPressed: _finishing ? null : () => _finish(steps),
                             child: Text(context.t(WellnessExercise.done)),
                           ),
                         ],

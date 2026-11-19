@@ -43,7 +43,7 @@ memories.
 | `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
-| `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Listeners, Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+4 switch places inside a focus scope that keeps them working. The ambient light sits behind all four. |
+| `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Listeners, Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working. The ambient light sits behind all five. |
 | `atmosphere.dart` | `dayPhase` and the greeting; `Atmosphere`, the web's three pools of warm light (`glow1`-`glow3`) on the page. Still: motion is for content. |
 | `home_screen.dart`, `talk_screen.dart`, `story_screen.dart`, `you_screen.dart` | The four places; `SyncChip` and `QuietLine` (one quiet line, the whole line the target) in `home_screen.dart`. |
 | `community_stream.dart` | Home's stream (`CommunityStream`) and its end (`CaughtUp`). |
@@ -66,7 +66,7 @@ memories.
 | `mira_figure.dart`, `video_call_screen.dart` | Her figure (`package:dutiva_mira`): `CallFigure` on the call strip and in the video call, `TabFigure` on Mira's tab; and `VideoCallScreen`, the video call. |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
-| `adaptive.dart` | Platform dialogs, segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
+| `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
 | `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
 
@@ -212,16 +212,21 @@ commit `c04af9f`), over the core's `mira_*` calls:
   (as on the web); while there is none, Today's own line ("Mira's here
   when you want to talk through your day."). Under it, "Talk it through
   with Mira" and "Take a pause".
-- **Paths** under the check-in ("For you today"): the member's path with
+- **Paths** on Story ("For you today"): the member's active path with
   its steps to check, or one suggestion (a sleep path in the evening,
-  else the web's daily pick) and the others on request.
+  else the web's daily pick) and the others on request. Only an active
+  path is the member's: once one is finished the offers return
+  (leaving out finished paths unless every path is finished), and each
+  finished path is listed under them, "yours to revisit", opening to
+  its steps as they were kept. A start, a step or a leave reloads
+  Story's milestones.
 - **Mira's suggestions** of an exercise or a path start it only on the
   member's yes.
 - The pauses open from Today ("Take a pause"), from the slow minute on
   the check-in and from the library's pause row.
-- **At Home's end,** after "You're caught up": three pause tiles ("A
+- **At Home's end,** after "You're caught up": four pause tiles ("A
   pause, whenever you need one") and "From the library" (one read a
-  day). The read stays quiet when out of reach, and isn't in the
+  day, picked by the member's local day, as the check-in's prompt). The read stays quiet when out of reach, and isn't in the
   preview. Paths are on Story.
 
 ## Home's stream
@@ -393,8 +398,16 @@ passcode". Turning it on asks once; then the app asks on launch and
 whenever it returns from the background, before anything shows. The
 device checks it (`local_auth`); the app never sees it. Android's main
 activity is a `FlutterFragmentActivity` with `USE_BIOMETRIC`; iOS
-carries `NSFaceIDUsageDescription`. The same `app_lock.dart` is in the
-Invest app.
+carries `NSFaceIDUsageDescription`. The lock wraps the root navigator
+(`MaterialApp.builder`), so a sheet, a dialog, Pause or a call pushed
+over the app is covered too; the app under it stays mounted but stilled
+(no tickers), out of reach of touch, keyboard and screen readers, and is
+back as it was on unlock, never rebuilt. A device that can no longer
+unlock has "Sign out" on the lock screen, asked first in the platform's
+dialog: it erases this device's copy and turns the lock off.
+`AppLock.lockedOf(context)` tells a screen that must not go on behind the
+lock (a call's microphone) that it is covered. Invest keeps its own copy
+of `app_lock.dart`, without the sign-out. 5 tests (`app_lock_test.dart`).
 
 ## The field guide
 
@@ -504,7 +517,11 @@ conversation hold a still pose that follows her expression
 (`MiraFigure.animate`): redrawn every frame, her drawing held a phone's
 browser near 12 to 16 frames a second, idle. The renderer is served from the app
 (`--no-web-resources-cdn`), not Google's CDN: no third party on a visit,
-and it opens offline. Pushes arrive with no payload; the worker shows
+and it opens offline. Its variant is cached on first use in a cache of its
+own, named for the renderer's files (`RENDERER_VERSION`, stamped by
+`tool/web_shell.dart`), so a new build with the same renderer still opens
+offline; a new renderer starts a new one. A notification's tap focuses
+only a window inside the app's scope. Pushes arrive with no payload; the worker shows
 the web's fixed reminder, one at a time and silent. You offers "Install
 Dutiva Wellness" where the browser has an install prompt
 (`web/install.js`), and on iPhone or iPad says how to add it from
@@ -519,22 +536,28 @@ on a phone it covers the app; the vault's key is kept apart.
 
 **Reminders** (`reminders_card.dart`, on You; `web/push.js`;
 `reminders.rs` in the core): the web's rhythm for one quiet daily push,
-in the web's words. The first switch turned on asks the browser's
-permission and subscribes it (with the product's public key,
+in the web's words. A switch turned on while this browser has no
+subscription (the first one on, or any change in a second browser while
+reminders are already on) asks the browser's permission and subscribes it (with the product's public key,
 `--dart-define=VAPID_PUBLIC=...`, the web's `VITE_VAPID_PUBLIC`); the
 address and keys go to the server through the core. While on: the time,
 the days (one always stays) and a quiet week. Both off unsubscribe and
 forget the address. Notifications blocked, a browser that can't (on
 iPhone, before the app is installed) and a failed save each read as the
 web's line. Shown only where a push can arrive: no device has push yet
-(ADR-0001, APNs and FCM). 6 tests.
+(ADR-0001, APNs and FCM). A refusal from the browser's push service reads as the failed save. 8 tests.
 
 **Carrying a memory** (ADR-0002) in the browser: sending uses the
 browser's share sheet (`navigator.share`, through `share_plus`);
-receiving uses the manifest's share target, which opens the installed
-app with the text in its address; `CarryInbox` reads it once and clears
-the address, and the app shows it in full to keep or let go. Seen in
-Chrome: "Keep this?" with the shared words, and the address cleared.
+receiving uses the manifest's share target, which posts the text to the
+offline shell (a `POST` to `./?share-target`, so the words never sit in
+an address or a server log); `sw.js` keeps it in the `dutiva-carry`
+cache and opens the app at its plain address, `CarryInbox` takes it once
+(the cache emptied as it is read), and the app shows it in full to keep
+or let go. An address's `?text=` from an older manifest is still read
+once and cleared. Seen in Chrome, before the move to `POST`: "Keep
+this?" with the shared words, and the address cleared; the `POST` path
+not yet seen in a browser.
 The release core goes through `wasm-opt -O3` (Binaryen, when
 installed): 5.2 MB, 1.9 MB gzipped.
 
@@ -563,7 +586,15 @@ Outside the preview, the browser opens the real core with its vault
 kept between visits (`web_core_web.dart`, `web/vault_store.js`): the
 core's encrypted bytes in the site's private file system, saved when
 they change and when the tab is hidden, and its key wrapped by a
-non-extractable WebCrypto key in IndexedDB. Seen in Chrome: the vault
+non-extractable WebCrypto key in IndexedDB. One window at a time: the
+window that opens the vault holds a Web Lock (`claim`) while it is open,
+since a second tab would save its own copy over the first's or bring
+back a vault the first signed out of; another window says the app is
+open elsewhere and opens it itself once that window closes. Signing out
+or erasing the account also clears Mira's greeting, the letter, an
+unkept guide edit and a "Download my data" copy left in a device's
+cache; in the browser that copy is handed over from memory (the share
+sheet, or a download). Seen in Chrome: the vault
 saved encrypted (no SQLite header), the same vault reopened after a
 reload, and a sign-in request from a browser worker answered offline
 by an unreachable test address.

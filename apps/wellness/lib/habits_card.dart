@@ -13,6 +13,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'failures.dart';
 import 'vault.dart';
 
 class HabitsCard extends StatefulWidget {
@@ -23,9 +24,13 @@ class HabitsCard extends StatefulWidget {
   State<HabitsCard> createState() => _HabitsCardState();
 }
 
-class _HabitsCardState extends State<HabitsCard> {
+class _HabitsCardState extends State<HabitsCard> with AutomaticKeepAliveClientMixin {
   final _name = TextEditingController();
   String? _armed;
+
+  // Kept while Home scrolls it away, with a name half typed.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void initState() {
@@ -41,16 +46,33 @@ class _HabitsCardState extends State<HabitsCard> {
 
   Future<void> _add() async {
     final name = _name.text.trim();
-    if (name.isEmpty) return;
+    // Enter in the field is the same as Add, so it holds to Add's rule:
+    // nothing to add, or the preview, adds nothing.
+    if (name.isEmpty || widget.vault.preview) return;
     Feel.commit();
-    _name.clear();
-    await widget.vault.addHabit(name);
+    try {
+      await widget.vault.addHabit(name);
+      // Cleared once it is kept, so a refusal leaves the name to retry.
+      if (_name.text.trim() == name) _name.clear();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
+  }
+
+  /// A write that may be refused: said in a snack bar, never lost quietly.
+  Future<void> _write(Future<void> Function() call) async {
+    try {
+      await call();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    }
   }
 
   Future<void> _small(Habit h) => editHabitSmallVersion(context, widget.vault, h);
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final t = WellnessTokens.of(context);
     final vault = widget.vault;
     final habits = vault.habits;
@@ -133,9 +155,10 @@ class _HabitsCardState extends State<HabitsCard> {
                 borderRadius: BorderRadius.circular(WellnessRadii.control),
                 onTap: () {
                   Feel.selection();
-                  widget.vault.setHabitDone(h.id, !h.done);
+                  _write(() => widget.vault.setHabitDone(h.id, !h.done));
                 },
-                child: Padding(
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: wellnessMinTarget),
                   padding: const EdgeInsets.symmetric(vertical: WellnessSpace.sm),
                   child: Row(
                     children: [
@@ -178,7 +201,7 @@ class _HabitsCardState extends State<HabitsCard> {
               onPressed: () async {
                 Feel.warning();
                 setState(() => _armed = null);
-                await widget.vault.removeHabit(h.id);
+                await _write(() => widget.vault.removeHabit(h.id));
               },
               child: Text(context.t(WellnessToday.habitRemoveConfirm)),
             )
@@ -213,12 +236,15 @@ Future<void> editHabitSmallVersion(BuildContext context, Vault vault, Habit h) a
         ),
       ),
       actions: [
-        TextButton(
+        adaptiveAction(
+          c,
           onPressed: () => Navigator.pop(c, false),
           child: Text(c.t(WellnessGuide.cancel)),
         ),
-        FilledButton(
+        adaptiveAction(
+          c,
           key: const ValueKey('habit-small-save'),
+          primary: true,
           onPressed: () => Navigator.pop(c, true),
           child: Text(c.t(WellnessGuide.save)),
         ),
@@ -227,7 +253,11 @@ Future<void> editHabitSmallVersion(BuildContext context, Vault vault, Habit h) a
   );
   if (save == true) {
     Feel.commit();
-    await vault.setHabitSmallVersion(h.id, text.text);
+    try {
+      await vault.setHabitSmallVersion(h.id, text.text);
+    } on Failure catch (f) {
+      if (context.mounted) showFailure(context, f);
+    }
   }
   // After the dialog has finished closing.
   Future<void>.delayed(const Duration(seconds: 1), text.dispose);

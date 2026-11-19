@@ -7,6 +7,8 @@
 // The sizes are the prototype's: 252 high with the sub-line from the wide
 // breakpoint, 172 high without it on a phone. The banner grows past that
 // when the words need more room (French, large text), never clips them.
+// Its type sizes are tokens (`WellnessTypeScale.hero*`); the geometry
+// (heights, insets, the rule) stays here, the replica spec's own.
 // Dark keeps the app's moss green behind the image and in the scrim, not
 // the prototype's navy (the founder's direction, 2026-11-19).
 
@@ -45,8 +47,8 @@ class HeroBanner extends StatelessWidget {
       final n? => context.tf(S.welcomeBack, {'name': n}),
       null => context.t(S.welcomeBackPlain),
     };
-    final headSize = phone ? 20.8 : 30.7;
-    final dateSize = phone ? 10.9 : 11.8;
+    final headSize = phone ? WellnessTypeScale.heroHeadlinePhone : WellnessTypeScale.heroHeadline;
+    final dateSize = phone ? WellnessTypeScale.heroDatePhone : WellnessTypeScale.heroDate;
 
     Widget art = Image.asset(
       'assets/art/home_hills.webp',
@@ -167,7 +169,12 @@ class HeroBanner extends StatelessWidget {
               child: Text(
                 context.t(S.welcomeLine),
                 key: const ValueKey('home-line'),
-                style: TextStyle(color: t.heroText2, fontSize: 15.2, height: 1.55, shadows: shadow),
+                style: TextStyle(
+                  color: t.heroText2,
+                  fontSize: WellnessTypeScale.heroLine,
+                  height: 1.55,
+                  shadows: shadow,
+                ),
               ),
             ),
           ],
