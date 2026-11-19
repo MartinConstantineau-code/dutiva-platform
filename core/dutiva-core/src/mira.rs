@@ -394,7 +394,7 @@ fn sources_of(meta: &Value, role: &str) -> Vec<MiraSource> {
     }
     meta.get("sources")
         .and_then(Value::as_array)
-        .map(|list| {
+        .map_or_default(|list| {
             list.iter()
                 .filter_map(|s| serde_json::from_value::<MiraSource>(s.clone()).ok())
                 .filter(|s| {
@@ -404,14 +404,13 @@ fn sources_of(meta: &Value, role: &str) -> Vec<MiraSource> {
                 })
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 /// The proposals in a message's `meta`, numbered.
 fn proposals_of(meta: &Value) -> Vec<MiraProposal> {
     meta.get("proposals")
         .and_then(Value::as_array)
-        .map(|list| {
+        .map_or_default(|list| {
             list.iter()
                 .enumerate()
                 .filter_map(|(i, p)| {
@@ -421,7 +420,6 @@ fn proposals_of(meta: &Value) -> Vec<MiraProposal> {
                 })
                 .collect()
         })
-        .unwrap_or_default()
 }
 
 // ── the stream ───────────────────────────────────────────────────────────
@@ -482,14 +480,11 @@ fn parse_event(data: &str) -> Option<StreamItem> {
             safety,
         }),
         "busy" => StreamItem::Event(MiraEvent::Busy {
-            tools: v["tools"]
-                .as_array()
-                .map(|t| {
-                    t.iter()
-                        .filter_map(|x| x.as_str().map(str::to_owned))
-                        .collect()
-                })
-                .unwrap_or_default(),
+            tools: v["tools"].as_array().map_or_default(|t| {
+                t.iter()
+                    .filter_map(|x| x.as_str().map(str::to_owned))
+                    .collect()
+            }),
         }),
         "restart" => StreamItem::Event(MiraEvent::Restart),
         "replace" => StreamItem::Event(MiraEvent::Replace {

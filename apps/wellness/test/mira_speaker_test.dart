@@ -19,6 +19,17 @@ import 'fake_speech.dart';
 
 Future<void> _turn() => Future<void>.delayed(Duration.zero);
 
+/// Waits until [done] holds, polling on real time. The speaker pulls the
+/// server stream on a 50 ms timer, and a fixed wait assumes the tick lands
+/// inside it — under parallel load it sometimes does not, so the wait is
+/// the condition, not the clock. Bounds at a second: a genuine failure
+/// still fails the test instead of hanging it.
+Future<void> _until(bool Function() done) async {
+  for (var i = 0; i < 100 && !done(); i++) {
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+  }
+}
+
 void main() {
   late FakeCore core;
   late FakeVoice voice;
@@ -292,12 +303,12 @@ void main() {
         ..push(fakePart('Walks help you.', ms: 500))
         ..push(fakePart('Walks help you.', ms: 250));
       // The stream is pulled on the speaker's tick.
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await _until(() => out.parts.length == 2);
       expect(out.parts, hasLength(2));
       expect(out.completed, isFalse);
       out.heardTo(.1);
       parts.end();
-      await Future<void>.delayed(const Duration(milliseconds: 60));
+      await _until(() => out.completed);
       expect(out.completed, isTrue);
       // Each part starts where the one before it ends.
       expect(core.lines.single.events, ['part 0.0', 'part 0.5', 'complete']);

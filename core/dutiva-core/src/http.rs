@@ -213,8 +213,7 @@ impl Client {
             .response()
             .ok()
             .and_then(|r| r.dyn_into::<js_sys::ArrayBuffer>().ok())
-            .map(|b| js_sys::Uint8Array::new(&b).to_vec())
-            .unwrap_or_default();
+            .map_or_default(|b| js_sys::Uint8Array::new(&b).to_vec());
         Ok(Response {
             status,
             headers,
