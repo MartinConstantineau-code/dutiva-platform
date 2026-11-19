@@ -6,9 +6,9 @@
 // It fills `build/web/sw.js` (copied from the app's web/sw.js) with:
 // - VERSION: a hash of every built file, so a new build is a new cache;
 // - PRECACHE: what a cold start needs with no network: the page, the
-//   bootstrap, the compiled app, the core, the renderer (skwasm, served
-//   from the app: build with --no-web-resources-cdn), the icons and the
-//   assets. Other files (the JS fallback, other renderers, symbol files)
+//   bootstrap, the compiled app, the core, the renderer the app's
+//   bootstrap starts (CanvasKit or skwasm, served from the app: build with
+//   --no-web-resources-cdn), the icons and the assets. Other files (the JS fallback, other renderers, symbol files)
 //   are cached on first use instead.
 //
 // And it stamps VERSION into `build/web/index.html` (`dutiva-build`), so
@@ -59,13 +59,27 @@ void main(List<String> args) {
   }
   final version = hash.toRadixString(16).padLeft(16, '0');
 
+  // The renderer the app's bootstrap starts (web/flutter_bootstrap.js):
+  // CanvasKit with the dart2js build, or skwasm with the wasm one. Only
+  // that one's files are precached.
+  final bootstrap = File('apps/${args.single}/web/flutter_bootstrap.js');
+  final canvasKit =
+      bootstrap.existsSync() && bootstrap.readAsStringSync().contains("renderer: 'canvaskit'");
+  final renderer = canvasKit
+      ? const {
+          'main.dart.js',
+          'canvaskit/canvaskit.js',
+          'canvaskit/canvaskit.wasm',
+          'canvaskit/chromium/canvaskit.js',
+          'canvaskit/chromium/canvaskit.wasm',
+        }
+      : const {'main.dart.mjs', 'main.dart.wasm', 'canvaskit/skwasm.js', 'canvaskit/skwasm.wasm'};
   bool boot(String n) =>
+      renderer.contains(n) ||
       const {
         'index.html',
         'flutter_bootstrap.js',
         'flutter.js',
-        'main.dart.mjs',
-        'main.dart.wasm',
         'manifest.json',
         'favicon.png',
         'vault_store.js',
@@ -75,13 +89,12 @@ void main(List<String> args) {
         'boot.js',
         'pkg/dutiva_bridge.js',
         'pkg/dutiva_bridge_bg.wasm',
-        'canvaskit/skwasm.js',
-        'canvaskit/skwasm.wasm',
       }.contains(n) ||
       n.startsWith('icons/') ||
       (n.startsWith('assets/') && !n.endsWith('.symbols'));
   final precache = names.where(boot).toList();
-  for (final must in ['index.html', 'main.dart.wasm', 'pkg/dutiva_bridge_bg.wasm']) {
+  final app = canvasKit ? 'main.dart.js' : 'main.dart.wasm';
+  for (final must in ['index.html', app, 'pkg/dutiva_bridge_bg.wasm']) {
     if (!precache.contains(must)) {
       stderr.writeln('web_shell: $must is missing from the build');
       exit(1);

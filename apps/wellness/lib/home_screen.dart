@@ -209,6 +209,8 @@ class _ArrivalState extends State<_Arrival> {
                       mira: vault.mira,
                       view: MiraView.close,
                       room: true,
+                      // An avatar: a still pose that follows her expression.
+                      animate: false,
                     ),
                   ),
                 ),

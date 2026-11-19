@@ -137,6 +137,21 @@ void main() {
     );
   });
 
+  testWidgets('an avatar (animate: false) holds still and costs no frames', (tester) async {
+    miraAnimates = true;
+    setSize(tester, phone);
+    final c = MiraController();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(MiraFigure(controller: c, animate: false)));
+    final state = figure(tester);
+    for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+    }
+    expect(state.debugTicks, 0);
+    expect(tester.binding.hasScheduledFrame, isFalse, reason: 'nothing asks for frames');
+    await tester.pumpWidget(const SizedBox());
+  });
+
   testWidgets('animated: one tick and one voice sample per frame, then her own motion', (
     tester,
   ) async {
