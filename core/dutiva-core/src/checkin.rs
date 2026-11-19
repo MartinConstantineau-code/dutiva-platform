@@ -76,8 +76,14 @@ pub struct CheckinPush {
     pub energy: Option<u8>,
     /// 1 to 5, or none.
     pub sensory_load: Option<u8>,
-    /// "Mira may read" (true) or "Just me" (false).
+    /// "Mira may read" (true) or "Just me" (false): the member's choice
+    /// for this check-in, kept as set. What the server's column holds.
     pub mira_reads: bool,
+    /// Whether Mira may read it now: the member's choice, and the mood
+    /// chart's journey switch. Only this is what portal-embed is asked
+    /// — index or withdraw — so closing the mood chart withdraws the
+    /// check-in without rewriting the choice above.
+    pub mira_may_read: bool,
     /// Trimmed; none when empty.
     pub note: Option<String>,
 }
@@ -202,12 +208,14 @@ impl Store {
     }
 
     fn queued_checkins(&self) -> Result<Vec<Queued>> {
+        let may_read = self.journey_allowed("mood_chart")?;
         self.conn
             .prepare(
                 "SELECT revision, day, mood, energy, sensory_load, mira_reads, note FROM checkins
                  WHERE revision > sent AND error IS NULL ORDER BY day",
             )?
             .query_map([], |r| {
+                let reads: bool = r.get(5)?;
                 Ok(Queued {
                     revision: r.get(0)?,
                     push: CheckinPush {
@@ -215,7 +223,8 @@ impl Store {
                         mood: r.get(2)?,
                         energy: r.get(3)?,
                         sensory_load: r.get(4)?,
-                        mira_reads: r.get(5)?,
+                        mira_reads: reads,
+                        mira_may_read: reads && may_read,
                         note: r.get(6)?,
                     },
                 })
@@ -387,6 +396,9 @@ impl Core {
             energy,
             sensory_load,
             mira_reads,
+            // The save keeps only the choice; what Mira may read now is
+            // decided where the save is queued, under the journey switch.
+            mira_may_read: mira_reads,
             note: note.map(str::to_owned),
         })?;
         db.checkin(day)?
@@ -484,6 +496,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: true,
+            mira_may_read: true,
             note: note.map(Into::into),
         }
     }
@@ -574,6 +587,7 @@ mod tests {
             energy: None,
             sensory_load: Some(4),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -592,6 +606,7 @@ mod tests {
             energy: None,
             sensory_load: Some(2),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -620,6 +635,7 @@ mod tests {
             energy: None,
             sensory_load: Some(5),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -639,6 +655,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: false,
+            mira_may_read: false,
             note: Some("mine only".into()),
         })
         .unwrap();
@@ -653,6 +670,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: true,
+            mira_may_read: true,
             note: Some("mine only".into()),
         })
         .unwrap();
@@ -685,6 +703,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: false,
+            mira_may_read: false,
             note: None,
         })
         .unwrap();
@@ -692,6 +711,24 @@ mod tests {
         again.mira_reads = Some(true);
         db.apply_checkins(&[again]).unwrap();
         assert!(!db.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+    }
+
+    #[test]
+    fn the_mood_chart_switch_gates_what_may_read_not_the_choice() {
+        let db = store();
+        db.save_checkin(&push("2026-11-11", Some(3), Some("a hard day")))
+            .unwrap();
+        assert!(db.queued_checkins().unwrap()[0].push.mira_may_read);
+        // Closing the mood chart withdraws the check-in from Mira, but
+        // the member's choice stays "Mira may read".
+        db.set_journey_gate("mood_chart", false).unwrap();
+        let queued = db.queued_checkins().unwrap();
+        assert!(!queued[0].push.mira_may_read);
+        assert!(queued[0].push.mira_reads);
+        assert!(db.checkin("2026-11-11").unwrap().unwrap().mira_reads);
+        // Opening it again shares the check-in again, unasked.
+        db.set_journey_gate("mood_chart", true).unwrap();
+        assert!(db.queued_checkins().unwrap()[0].push.mira_may_read);
     }
 
     #[test]
@@ -705,6 +742,7 @@ mod tests {
             energy: None,
             sensory_load: Some(5),
             mira_reads: true,
+            mira_may_read: true,
             note: Some("mine".into()),
         })
         .unwrap();

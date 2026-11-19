@@ -22,6 +22,7 @@ import 'dart:io';
 /// of its own (an app's `S`).
 const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/common.dart',
+  'packages/dutiva_l10n/lib/src/wellness/access.dart',
   'packages/dutiva_l10n/lib/src/wellness/today.dart',
   'packages/dutiva_l10n/lib/src/wellness/mira.dart',
   'packages/dutiva_l10n/lib/src/wellness/memories.dart',
@@ -57,7 +58,9 @@ const _screens = {
     'hard_day_screen': 'Field guide: hard-day card',
     'memories_screen': 'What Mira knows',
     'mood_chart': 'Story: twelve weeks',
+    'milestones': 'Story: milestones',
     'story_screen': 'Story',
+    'journey_privacy': 'Story: who can see your journey',
     'you_screen': 'You',
     'settings': 'You: preferences',
     'app_lock': 'App lock',

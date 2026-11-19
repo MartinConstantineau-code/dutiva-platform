@@ -71,4 +71,26 @@ abstract final class WellnessStory {
     'Every day in these twelve weeks has a check-in.',
     'Chaque journée de ces douze semaines a son bilan.',
   ); // [FR self-authored]
+
+  /// The milestone timeline in Story: the journey as moments, newest
+  /// first. A milestone names a moment — a path finished, a moment
+  /// added to the record — and never counts, ranks or totals anything.
+  static const milestonesTitle = Msg('Milestones', 'Étapes marquantes'); // [FR self-authored]
+
+  /// The record items a day gathers, in Your days: a small label over
+  /// the day's items, so the grouping reads as one row per day.
+  static const daysRecordLabel = Msg('From your record', 'De votre dossier'); // [FR self-authored]
+
+  /// No milestones yet: an honest empty state, not a blank hole.
+  static const milestonesEmpty = Msg(
+    'Nothing here yet. Paths you finish and moments you add to your record will gather here.',
+    'Rien ici pour l’instant. Les chemins que vous terminez et les moments que vous ajoutez à votre dossier se rassembleront ici.',
+  ); // [FR self-authored]
+
+  /// A finished path, on its finish date. Fill {path} with the path's
+  /// title, in the member's language.
+  static const milestonePathFinished = Msg(
+    'Finished the path {path}',
+    'Chemin {path} terminé',
+  ); // [FR self-authored]
 }

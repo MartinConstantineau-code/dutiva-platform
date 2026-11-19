@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'mira.dart';
 import 'settings.dart';
 import 'vault.dart';
 import 'visibility.dart';
@@ -53,10 +54,19 @@ class _GlanceCardState extends State<GlanceCard> {
     final t = WellnessTokens.of(context);
     final loc = MaterialLocalizations.of(context);
     final small = TextStyle(color: t.text2, height: 1.6);
+    // Hide all counts (S5): the numbers become words — the week was
+    // checked in, some kindnesses kept — and the averages disappear
+    // with them, dots and all.
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     final pieces = [
       if (g.checkins > 0)
-        context.tf(_count(WellnessToday.glanceCheckins, g.checkins), {'n': '${g.checkins}'}),
-      if (g.keeps > 0) context.tf(_count(WellnessToday.glanceKeeps, g.keeps), {'n': '${g.keeps}'}),
+        hideCounts
+            ? context.t(WellnessToday.glanceCheckedIn)
+            : context.tf(_count(WellnessToday.glanceCheckins, g.checkins), {'n': '${g.checkins}'}),
+      if (g.keeps > 0)
+        hideCounts
+            ? context.t(WellnessToday.glanceKept)
+            : context.tf(_count(WellnessToday.glanceKeeps, g.keeps), {'n': '${g.keeps}'}),
     ];
     final line = g.empty
         ? context.t(WellnessToday.glanceEmpty)
@@ -64,11 +74,20 @@ class _GlanceCardState extends State<GlanceCard> {
         ? context.t(WellnessToday.glanceDetailsHint)
         : context.tf(WellnessToday.glanceLead, {'pieces': pieces.join(', ')});
     final low = widget.vault.hasModes && g.lowDays > 0
-        ? context.tf(
-            g.lowKept == g.lowDays ? WellnessToday.lowGlanceEach : WellnessToday.lowGlance,
-            {'n': '${g.lowDays}'},
-          )
+        ? hideCounts
+              ? context.t(
+                  g.lowKept == g.lowDays
+                      ? WellnessToday.glanceLowDaysEach
+                      : WellnessToday.glanceLowDays,
+                )
+              : context.tf(
+                  g.lowKept == g.lowDays ? WellnessToday.lowGlanceEach : WellnessToday.lowGlance,
+                  {'n': '${g.lowDays}'},
+                )
         : null;
+    // With counts hidden the details hold only the habit names, so the
+    // button goes away when there is nothing worded left to show.
+    final details = !hideCounts || g.habitKeeps.isNotEmpty;
     return Card(
       key: const ValueKey('glance'),
       child: Padding(
@@ -84,7 +103,7 @@ class _GlanceCardState extends State<GlanceCard> {
                     style: wellnessDisplay(size: 20, color: t.text),
                   ),
                 ),
-                if (!g.empty)
+                if (!g.empty && details)
                   TextButton(
                     key: const ValueKey('glance-details'),
                     onPressed: () => setState(() => _open = !_open),
@@ -164,27 +183,29 @@ class _GlanceCardState extends State<GlanceCard> {
                 low,
                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
               ),
-            if (_open && !g.empty) ...[
+            if (_open && !g.empty && details) ...[
               const Divider(height: WellnessSpace.xl),
-              if (g.checkins > 0)
+              if (!hideCounts && g.checkins > 0)
                 _Stat(label: context.t(WellnessToday.glanceCheckinsStat), value: '${g.checkins}'),
-              if (g.moodAvgTenths case final m?)
+              if (g.moodAvgTenths case final m? when !hideCounts)
                 _Stat(
                   label: context.tf(WellnessToday.glanceMoodStat, {'v': _tenths(context, m)}),
                   dots: m,
                 ),
-              if (g.energyAvgTenths case final e?)
+              if (g.energyAvgTenths case final e? when !hideCounts)
                 _Stat(
                   label: context.tf(WellnessToday.glanceEnergyStat, {'v': _tenths(context, e)}),
                   dots: e,
                 ),
               for (final h in g.habitKeeps)
-                _Stat(
-                  label: h.name,
-                  value: context.tf(_count(WellnessToday.glanceHabitKept, h.days), {
-                    'n': '${h.days}',
-                  }),
-                ),
+                hideCounts
+                    ? _Stat(label: h.name)
+                    : _Stat(
+                        label: h.name,
+                        value: context.tf(_count(WellnessToday.glanceHabitKept, h.days), {
+                          'n': '${h.days}',
+                        }),
+                      ),
             ],
           ],
         ),
@@ -234,6 +255,92 @@ class _Stat extends StatelessWidget {
     );
   }
 }
+
+/// One row of Story's timeline: a day, and everything the vault holds
+/// for it — the check-in and its pages (the core's day card), the record
+/// items dated that day, and the memories Mira made that day. A day
+/// with only a record item or a memory still gets a row: the core's day
+/// list covers check-ins, habits and pages only.
+class DayRow {
+  const DayRow({required this.day, this.card, this.record = const [], this.memories = const []});
+
+  /// The day, `YYYY-MM-DD`.
+  final String day;
+
+  /// The core's card for the day, when it has a check-in, a habit kept
+  /// or a page; null for a day that holds only record items or memories.
+  final DayCard? card;
+
+  /// The record items dated this day, newest first.
+  final List<RecordItem> record;
+
+  /// The confirmed memories made this day, newest first.
+  final List<Memory> memories;
+}
+
+/// The day a timestamp falls on, in the member's own time: a date
+/// (`YYYY-MM-DD`) as given, an RFC 3339 timestamp converted to local
+/// time first, so an evening entry reads as that evening's day — the
+/// same rule the milestone timeline uses.
+String? _dayKey(String? value) {
+  final parsed = value == null ? null : DateTime.tryParse(value);
+  if (parsed == null) return null;
+  final local = parsed.toLocal();
+  String two(int n) => n.toString().padLeft(2, '0');
+  return '${local.year.toString().padLeft(4, '0')}-${two(local.month)}-${two(local.day)}';
+}
+
+/// The timeline's rows, newest first: the core's days, with the record
+/// items and the confirmed memories each day gathers joined in, and a
+/// row added for a day that holds only those. A record item groups on
+/// the date the member gave it, or the day it was written; a memory on
+/// the day it was made. Draft memories — Mira's proposals waiting for
+/// the member's yes — stay in What Mira knows until they are kept, so
+/// they never join a row. Nothing is duplicated: an entry appears only
+/// in its day's row, never twice.
+List<DayRow> dayRows({
+  required List<DayCard> days,
+  required List<RecordItem> record,
+  required List<Memory> memories,
+}) {
+  final byDay = <String, DayRow>{};
+  for (final d in days) {
+    byDay[d.day] = DayRow(day: d.day, card: d);
+  }
+  final recordByDay = <String, List<RecordItem>>{};
+  for (final r in record) {
+    final key = _dayKey(r.occurredOn) ?? _dayKey(r.createdAt);
+    if (key == null) continue;
+    (recordByDay[key] ??= []).add(r);
+  }
+  final memoriesByDay = <String, List<Memory>>{};
+  for (final m in memories) {
+    if (!m.confirmed) continue;
+    final key = _dayKey(m.createdAt);
+    if (key == null) continue;
+    (memoriesByDay[key] ??= []).add(m);
+  }
+  final keys = {...byDay.keys, ...recordByDay.keys, ...memoriesByDay.keys}.toList()
+    ..sort((a, b) => b.compareTo(a));
+  return [
+    for (final key in keys)
+      DayRow(
+        day: key,
+        card: byDay[key]?.card,
+        record: recordByDay[key] ?? const [],
+        memories: memoriesByDay[key] ?? const [],
+      ),
+  ];
+}
+
+/// A check-in's words, as the day's card shows them: mood and energy,
+/// in words, never numbers.
+String _checkinWords(BuildContext context, DayCard d) => [
+  if (d.mood case final m?)
+    '${context.t(WellnessToday.moodLabel)}: ${context.t(WellnessToday.moodWords[m - 1])}',
+  if (d.energy case final e?)
+    '${context.t(WellnessToday.energyLabel)}: ${context.t(WellnessToday.energyWords[e - 1])}',
+].join(' · ');
 
 /// "Your days": a private page to write, the Sunday letter, then today for
 /// its pages and each earlier day with a check-in, a habit kept or a page.
@@ -317,12 +424,54 @@ class _YourDaysState extends State<YourDays> {
     if (mounted) setState(() => _writing = false);
   }
 
+  /// Whether the day has anything of its own to talk over: a check-in,
+  /// a page, a record item, a memory. A day with only habits kept
+  /// offers nothing to quote.
+  bool _discussable(DayRow row) {
+    final c = row.card;
+    return (c != null && (c.mood != null || c.energy != null || c.note != null)) ||
+        (c != null && c.entries.isNotEmpty) ||
+        row.record.isNotEmpty ||
+        row.memories.isNotEmpty;
+  }
+
+  /// The day's seed for Mira: the day, with the day's own words quoted
+  /// — its note first, then a journal line, a record title, a memory,
+  /// and finally its mood and energy words. Only the member's own
+  /// words, quoted; the seed never sends by itself. Grouping is
+  /// display-only: a "Just me" check-in or a private page still shows
+  /// here, in the member's own Story, and quoting it in the composer
+  /// shares nothing — Mira reads it only if the member sends it.
+  String _daySeed(BuildContext context, DayRow row) {
+    final loc = MaterialLocalizations.of(context);
+    final c = row.card;
+    final note = c?.note?.trim();
+    final String quote;
+    if (note != null && note.isNotEmpty) {
+      quote = note;
+    } else if (c != null && c.entries.isNotEmpty) {
+      quote = c.entries.first.body;
+    } else if (row.record.isNotEmpty) {
+      quote = row.record.first.title;
+    } else if (row.memories.isNotEmpty) {
+      quote = row.memories.first.text;
+    } else if (c != null) {
+      quote = _checkinWords(context, c);
+    } else {
+      quote = '';
+    }
+    return context.tf(WellnessMira.discussDaySeed, {
+      'day': loc.formatMediumDate(_day(row.day)),
+      'quote': seedQuote(quote),
+    });
+  }
+
   @override
   Widget build(BuildContext context) {
     final vault = widget.vault;
     final t = WellnessTokens.of(context);
     final loc = MaterialLocalizations.of(context);
-    final days = vault.days;
+    final rows = dayRows(days: vault.days, record: vault.record, memories: vault.memories);
     final now = vault.now;
     final yesterday = now.subtract(const Duration(days: 1));
     bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
@@ -345,10 +494,10 @@ class _YourDaysState extends State<YourDays> {
           _LetterCard(letter: l),
         ],
         const SizedBox(height: WellnessSpace.md),
-        if (days.isEmpty)
+        if (rows.isEmpty)
           Text(context.t(WellnessToday.daysEmpty), style: TextStyle(color: t.text2))
         else
-          for (final d in days) ...[
+          for (final row in rows) ...[
             Padding(
               padding: const EdgeInsets.only(top: WellnessSpace.md, bottom: WellnessSpace.xs),
               child: Row(
@@ -357,8 +506,8 @@ class _YourDaysState extends State<YourDays> {
                     child: Semantics(
                       header: true,
                       child: Text(
-                        label(d.day),
-                        key: ValueKey('day-label-${d.day}'),
+                        label(row.day),
+                        key: ValueKey('day-label-${row.day}'),
                         style: TextStyle(
                           color: t.text3,
                           fontSize: WellnessTypeScale.label,
@@ -367,10 +516,12 @@ class _YourDaysState extends State<YourDays> {
                       ),
                     ),
                   ),
-                  // As the web: a day with a check-in can be talked over.
-                  if (d.mood != null || d.energy != null || d.note != null)
+                  // A day with anything of its own can be talked over:
+                  // its check-in, a page, a record item, a memory. A
+                  // day with only habits kept offers nothing to quote.
+                  if (_discussable(row))
                     TextButton.icon(
-                      key: ValueKey('discuss-${d.day}'),
+                      key: ValueKey('discuss-${row.day}'),
                       style: TextButton.styleFrom(
                         foregroundColor: t.text2,
                         visualDensity: VisualDensity.compact,
@@ -379,45 +530,37 @@ class _YourDaysState extends State<YourDays> {
                           fontWeight: FontWeight.w600,
                         ),
                       ),
-                      onPressed: () => vault.mira.open(
-                        context.tf(WellnessMira.discussSeed, {
-                          'day': loc.formatMediumDate(_day(d.day)),
-                        }),
-                      ),
+                      onPressed: () => vault.mira.open(_daySeed(context, row)),
                       icon: const Icon(LucideIcons.messagesSquare, size: 14),
                       label: Text(context.t(WellnessMira.discuss)),
                     ),
                 ],
               ),
             ),
-            if (d.mood != null || d.energy != null || d.note != null || d.kept.isNotEmpty)
+            if (row.card case final c?
+                when c.mood != null || c.energy != null || c.note != null || c.kept.isNotEmpty)
               Card(
-                key: ValueKey('day-${d.day}'),
+                key: ValueKey('day-${row.day}'),
                 child: Padding(
                   padding: const EdgeInsets.all(WellnessSpace.lg),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (d.mood != null || d.energy != null)
+                      if (c.mood != null || c.energy != null)
                         Text(
-                          [
-                            if (d.mood case final m?)
-                              '${context.t(WellnessToday.moodLabel)}: ${context.t(WellnessToday.moodWords[m - 1])}',
-                            if (d.energy case final e?)
-                              '${context.t(WellnessToday.energyLabel)}: ${context.t(WellnessToday.energyWords[e - 1])}',
-                          ].join(' · '),
+                          _checkinWords(context, c),
                           style: TextStyle(color: t.text, fontWeight: FontWeight.w500),
                         ),
-                      if (d.note case final n?)
+                      if (c.note case final n?)
                         Padding(
                           padding: const EdgeInsets.only(top: WellnessSpace.xs),
                           child: Text(n, style: TextStyle(color: t.text2, height: 1.55)),
                         ),
-                      if (d.kept.isNotEmpty)
+                      if (c.kept.isNotEmpty)
                         Padding(
                           padding: const EdgeInsets.only(top: WellnessSpace.xs),
                           child: Text(
-                            d.kept.join(' · '),
+                            c.kept.join(' · '),
                             style: TextStyle(
                               color: t.accentStrong,
                               fontSize: WellnessTypeScale.label,
@@ -428,10 +571,20 @@ class _YourDaysState extends State<YourDays> {
                   ),
                 ),
               ),
-            for (final e in d.entries)
+            for (final e in row.card?.entries ?? const [])
               _EntryCard(key: ValueKey('entry-${e.id}'), vault: vault, entry: e),
+            if (row.record.isNotEmpty) ...[
+              _GroupLabel(WellnessStory.daysRecordLabel),
+              for (final r in row.record)
+                _RecordDayEntry(key: ValueKey('day-record-${r.id}'), vault: vault, item: r),
+            ],
+            if (row.memories.isNotEmpty) ...[
+              _GroupLabel(WellnessMemoryText.whatMiraRemembers),
+              for (final m in row.memories)
+                _MemoryDayEntry(key: ValueKey('day-memory-${m.id}'), memory: m),
+            ],
           ],
-        if (days.length >= vault.dayCount)
+        if (vault.days.length >= vault.dayCount)
           TextButton(
             key: const ValueKey('earlier-days'),
             onPressed: vault.moreDays,
@@ -679,6 +832,136 @@ class _EntryCardState extends State<_EntryCard> {
                   label: Text(context.t(WellnessToday.entryDelete)),
                 ),
               ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// A small label over one kind of entry in a day's row, so the grouping
+/// reads: the check-in, the pages, then the record and what Mira kept.
+class _GroupLabel extends StatelessWidget {
+  const _GroupLabel(this.label);
+  final Msg label;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: WellnessSpace.sm, bottom: WellnessSpace.xs),
+      child: Text(
+        context.t(label),
+        style: TextStyle(
+          color: t.text3,
+          fontSize: WellnessTypeScale.label,
+          fontWeight: FontWeight.w600,
+        ),
+      ),
+    );
+  }
+}
+
+/// One record item in its day's row: the kind, the title, its note, and
+/// a way to talk it over with Mira. The date is the row's own, so it is
+/// not repeated here. The full item — its share switch, its removal —
+/// lives in Your record.
+class _RecordDayEntry extends StatelessWidget {
+  const _RecordDayEntry({super.key, required this.vault, required this.item});
+  final Vault vault;
+  final RecordItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final kind = WellnessRecord.kinds[item.kind];
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(
+          WellnessSpace.lg,
+          WellnessSpace.lg,
+          WellnessSpace.lg,
+          WellnessSpace.sm,
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: WellnessSpace.sm,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                Text(
+                  item.title,
+                  style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                ),
+                if (kind != null)
+                  Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    decoration: BoxDecoration(
+                      color: t.accentSoft,
+                      borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                    ),
+                    child: Text(
+                      context.t(kind),
+                      style: TextStyle(
+                        color: t.accentStrong,
+                        fontSize: WellnessTypeScale.label,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            if (item.note case final n?)
+              Padding(
+                padding: const EdgeInsets.only(top: WellnessSpace.xs),
+                child: Text(n, style: TextStyle(color: t.text2, height: 1.5)),
+              ),
+            const SizedBox(height: WellnessSpace.xs),
+            TextButton.icon(
+              key: ValueKey('day-record-discuss-${item.id}'),
+              style: TextButton.styleFrom(
+                foregroundColor: t.text2,
+                visualDensity: VisualDensity.compact,
+                textStyle: const TextStyle(
+                  fontSize: WellnessTypeScale.label,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+              onPressed: () => vault.mira.open(
+                context.tf(WellnessMira.discussRecordSeed, {'quote': recordSeedQuote(item)}),
+              ),
+              icon: const Icon(LucideIcons.messagesSquare, size: 14),
+              label: Text(context.t(WellnessMira.discuss)),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// One memory Mira made that day, in its day's row: her words, as she
+/// keeps them. What she knows in full — proposals waiting, "Still
+/// true?", forgetting — lives in What Mira knows.
+class _MemoryDayEntry extends StatelessWidget {
+  const _MemoryDayEntry({super.key, required this.memory});
+  final Memory memory;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(WellnessSpace.lg),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Icon(LucideIcons.leaf, size: 16, color: t.accentStrong),
+            const SizedBox(width: WellnessSpace.sm),
+            Expanded(
+              child: Text(memory.text, style: TextStyle(color: t.text, height: 1.6)),
             ),
           ],
         ),

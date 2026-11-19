@@ -15,6 +15,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'failures.dart';
 import 'guide_screen.dart';
+import 'mira.dart';
 import 'vault.dart';
 
 /// Opens Your record; [highlight] marks the item a guide line links to.
@@ -361,6 +362,17 @@ class _RecordScreenState extends State<RecordScreen> {
                 onPressed: () {
                   Feel.selection();
                   widget.vault.shareRecordItem(r.id, !r.miraShared);
+                },
+              ),
+              IconButton(
+                key: ValueKey('record-discuss-${r.id}'),
+                tooltip: context.t(WellnessMira.discuss),
+                icon: Icon(LucideIcons.messagesSquare, color: t.text3),
+                onPressed: () {
+                  Feel.selection();
+                  widget.vault.mira.open(
+                    context.tf(WellnessMira.discussRecordSeed, {'quote': recordSeedQuote(r)}),
+                  );
                 },
               ),
               IconButton(
