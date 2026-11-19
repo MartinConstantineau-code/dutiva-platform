@@ -1,6 +1,7 @@
-// The signed-in app, in its four places (ADR-0007;
-// docs/specs/wellness-four-places.md): Home, Talk, Story and You, the same
-// on every surface. A bottom bar on phones (the Cupertino tab bar on iOS),
+// The signed-in app, in its five places (ADR-0010, amending ADR-0007):
+// Home, Journey (Story), Mira, Listeners (Talk's inbox, until listeners
+// exist) and Circles (the rooms), the same on every surface. You opens
+// from Home's header. A bottom bar on phones (the Cupertino tab bar on iOS),
 // a rail on wide windows, labels always shown and no badges. Each place
 // keeps its own stack, so back pops within the place first; Mira opens in
 // Talk's, or in Talk's second pane on a desktop-wide window. Switching places fades over the fast motion token (instant with
@@ -18,6 +19,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'atmosphere.dart';
 import 'carry_screens.dart';
+import 'community_screen.dart';
 import 'home_screen.dart';
 import 'mira.dart';
 import 'mira_screen.dart';
@@ -49,17 +51,13 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
 
   /// The fade into a place.
   late final _fade = AnimationController(vsync: this, duration: WellnessMotion.fast, value: 1);
-  final _stacks = [
-    GlobalKey<NavigatorState>(),
-    GlobalKey<NavigatorState>(),
-    GlobalKey<NavigatorState>(),
-    GlobalKey<NavigatorState>(),
-  ];
+  final _stacks = [for (var i = 0; i < _places; i++) GlobalKey<NavigatorState>()];
 
-  /// Talk, where Mira opens from anywhere (her conversation, pushed on
-  /// Talk's stack above the inbox).
-  static const _talk = 1;
-  static const _miraRoute = 'mira';
+  static const _places = 5;
+
+  /// Mira's own place: her conversation is its first screen, and she
+  /// opens there from anywhere.
+  static const _miraPlace = 2;
 
   /// The conversation open in Talk's second pane (null: Mira).
   final _talkPane = TalkPane(null);
@@ -97,44 +95,18 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     );
   }
 
-  /// Mira, from anywhere: Talk, with her conversation on top (beside the
-  /// inbox on a desktop-wide window). Her conversation loads the first
-  /// time it opens, as the web's drawer did.
+  /// Mira, from anywhere: her place, back at her conversation. It loads
+  /// the first time it opens, as the web's drawer did.
   void _openMira() {
-    if (_tab != _talk) _show(_talk);
-    if (MediaQuery.sizeOf(context).width >= wellnessTwoPanes) {
-      _stacks[_talk].currentState?.popUntil((r) => r.isFirst);
-      _talkPane.value = null;
-      final mira = widget.vault.mira;
-      if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
-      return;
-    }
-    final stack = _stacks[_talk].currentState;
-    if (stack == null) {
-      WidgetsBinding.instance.addPostFrameCallback((_) => _openMira());
-      return;
-    }
-    String? top;
-    stack.popUntil((r) {
-      top = r.settings.name;
-      return true;
-    });
-    if (top != _miraRoute) {
-      stack.popUntil((r) => r.isFirst);
-      stack.push(
-        MaterialPageRoute<void>(
-          settings: const RouteSettings(name: _miraRoute),
-          builder: (_) => _mira(),
-        ),
-      );
-    }
+    if (_tab != _miraPlace) _show(_miraPlace);
+    _stacks[_miraPlace].currentState?.popUntil((r) => r.isFirst);
     final mira = widget.vault.mira;
     if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
   }
 
   Widget _mira() {
     final vault = widget.vault;
-    final stack = _stacks[_talk];
+    final stack = _stacks[_miraPlace];
     return MiraScreen(
       mira: vault.mira,
       vault: vault,
@@ -184,7 +156,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
       speech: vault.speech,
       child: CallbackShortcuts(
         bindings: {
-          for (var i = 0; i < 4; i++)
+          for (var i = 0; i < _places; i++)
             SingleActivator(
               LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
               control: true,
@@ -215,25 +187,37 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                     child: IndexedStack(
                       index: _tab,
                       children: [
-                        _stack(0, HomeScreen(vault: vault, now: widget.now)),
-                        _stack(1, TalkScreen(vault: vault, pane: _talkPane, mira: _mira)),
-                        _stack(2, StoryScreen(vault: vault, now: widget.now)),
-                        _stack(3, YouScreen(vault: vault)),
+                        _stack(
+                          0,
+                          HomeScreen(
+                            vault: vault,
+                            now: widget.now,
+                            onYou: () => _stacks[0].currentState?.push(
+                              MaterialPageRoute<void>(builder: (_) => YouScreen(vault: vault)),
+                            ),
+                          ),
+                        ),
+                        _stack(1, StoryScreen(vault: vault, now: widget.now)),
+                        _stack(_miraPlace, _mira()),
+                        _stack(3, _Listeners(vault: vault, pane: _talkPane, mira: _mira)),
+                        _stack(4, CommunityScreen(vault: vault)),
                       ],
                     ),
                   ),
                 );
                 final labels = [
                   context.t(S.placeHome),
-                  context.t(S.placeTalk),
                   context.t(S.placeStory),
-                  context.t(WellnessCommon.you),
+                  context.t(S.placeMira),
+                  context.t(S.placeTalk),
+                  context.t(S.placeCircles),
                 ];
                 const icons = [
                   Icon(LucideIcons.house),
-                  Icon(LucideIcons.messagesSquare),
-                  Icon(LucideIcons.bookOpen),
-                  Icon(LucideIcons.circleUser),
+                  Icon(LucideIcons.sprout),
+                  Icon(LucideIcons.sparkles),
+                  Icon(LucideIcons.headphones),
+                  Icon(LucideIcons.usersRound),
                 ];
 
                 if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
@@ -247,7 +231,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                             onDestinationSelected: _select,
                             labelType: NavigationRailLabelType.all,
                             destinations: [
-                              for (var i = 0; i < 4; i++)
+                              for (var i = 0; i < _places; i++)
                                 NavigationRailDestination(icon: icons[i], label: Text(labels[i])),
                             ],
                           ),
@@ -268,7 +252,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                           activeColor: t.accentStrong,
                           backgroundColor: t.surface,
                           items: [
-                            for (var i = 0; i < 4; i++)
+                            for (var i = 0; i < _places; i++)
                               BottomNavigationBarItem(icon: icons[i], label: labels[i]),
                           ],
                         )
@@ -276,7 +260,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                           selectedIndex: _tab,
                           onDestinationSelected: _select,
                           destinations: [
-                            for (var i = 0; i < 4; i++)
+                            for (var i = 0; i < _places; i++)
                               NavigationDestination(icon: icons[i], label: labels[i]),
                           ],
                         ),
@@ -286,6 +270,67 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Listeners: Talk's inbox, under one line saying trained listeners are
+/// not here yet (ADR-0007, decision 4: never promised before they exist).
+class _Listeners extends StatelessWidget {
+  const _Listeners({required this.vault, required this.pane, required this.mira});
+  final Vault vault;
+  final TalkPane pane;
+  final Widget Function() mira;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Column(
+      children: [
+        SafeArea(
+          bottom: false,
+          child: Container(
+            key: const ValueKey('listeners-soon'),
+            width: double.infinity,
+            margin: const EdgeInsets.fromLTRB(
+              WellnessSpace.lg,
+              WellnessSpace.md,
+              WellnessSpace.lg,
+              0,
+            ),
+            padding: const EdgeInsets.all(WellnessSpace.md),
+            decoration: BoxDecoration(
+              color: t.goldSoft.withValues(alpha: 0.5),
+              borderRadius: BorderRadius.circular(WellnessRadii.control),
+              border: Border.all(color: t.border),
+            ),
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Icon(LucideIcons.headphones, size: 16, color: t.gold),
+                const SizedBox(width: WellnessSpace.sm),
+                Expanded(
+                  child: Text(
+                    context.t(S.listenersSoon),
+                    style: TextStyle(
+                      color: t.text2,
+                      fontSize: WellnessTypeScale.bodySmall,
+                      height: 1.5,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        Expanded(
+          child: MediaQuery.removePadding(
+            context: context,
+            removeTop: true,
+            child: TalkScreen(vault: vault, pane: pane, mira: mira),
+          ),
+        ),
+      ],
     );
   }
 }

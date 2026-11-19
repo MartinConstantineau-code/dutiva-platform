@@ -1,8 +1,8 @@
 {
-  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. The original palette, ported from the Wellness repo's src/index.css (commit 995b633), 'calm & organic': warm cream, sage and clay in light; deep moss in dark. The founder kept it (2026-11-18): the November 18 palette (navy, metallic gold, a brighter green, a green-charcoal page) was undone. Its roles stay as names on the original colours: `header` is the page colour, `gold` and `goldSoft` are `clay` and `claySoft`. The only changes from the original: the light accent (#526F4C for #56744F) and the light clay (#955738 for #9A5A3A), each a shade darker, to hold 4.5:1 on surface2. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. The original palette, ported from the Wellness repo's src/index.css (commit 995b633), 'calm & organic': warm cream, sage and clay in light; deep moss in dark. The founder kept it (2026-11-18): the November 18 palette (navy, metallic gold, a brighter green, a green-charcoal page) was undone. Its roles stay as names on the original colours: `header` is the page colour. Gold came back as an accent only (the founder's choice, 2026-11-19): `gold` for small marks and lines of type, dark enough in light to hold 4.5:1 on surface2, and `goldSoft` for the warm panel; sage and clay stay the palette. The `hero*` colours paint Home's welcome, a dusk landscape that is the same in both themes, with `heroText`, `heroText2` and `heroGold` the type on it. The only changes from the original: the light accent (#526F4C for #56744F) and the light clay (#955738 for #9A5A3A), each a shade darker, to hold 4.5:1 on surface2. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
   "product": "wellness",
   "color": {
-    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. The web's semantic names, camel-cased. glow1-3 are the default ambient light; the time-of-day variants are not ported yet. `header` (the header and hero surfaces), `gold` and `goldSoft` are the original colours under the roles the November 18 rebuild named. `shadow` is the soft card's shadow tone (the web's rgb(50 60 40), at 3% and 20% alpha), the same in both themes.",
+    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. The web's semantic names, camel-cased. glow1-3 are the default ambient light; the time-of-day variants are not ported yet. `header` (the header surface) is the original colour under the role the November 18 rebuild named; `gold`, `goldSoft` and `hero*` are described above. `shadow` is the soft card's shadow tone (the web's rgb(50 60 40), at 3% and 20% alpha), the same in both themes.",
     "dark": {
       "bg": "#141A13",
       "surface": "#1D251B",
@@ -19,13 +19,22 @@
       "accentSoft": "#28351F",
       "clay": "#CF9070",
       "claySoft": "#36261B",
-      "gold": "#CF9070",
-      "goldSoft": "#36261B",
+      "gold": "#D9B85C",
+      "goldSoft": "#3A3018",
       "field": "#1D251B",
       "shadow": "#323C28",
       "glow1": "#2C2A1C",
       "glow2": "#1F2C1C",
-      "glow3": "#262418"
+      "glow3": "#262418",
+      "heroTop": "#1F2B24",
+      "heroGlow": "#6E6A45",
+      "heroRidge": "#2C3B3A",
+      "heroHill": "#3E5A40",
+      "heroHillNear": "#2A3F2E",
+      "heroGround": "#141C16",
+      "heroText": "#F8F6EE",
+      "heroText2": "#D5D8C6",
+      "heroGold": "#E3C56A"
     },
     "light": {
       "bg": "#F6F3EA",
@@ -43,13 +52,22 @@
       "accentSoft": "#E4EBDB",
       "clay": "#955738",
       "claySoft": "#F0DFD0",
-      "gold": "#955738",
-      "goldSoft": "#F0DFD0",
+      "gold": "#7D5F10",
+      "goldSoft": "#F3E7C3",
       "field": "#FFFDF7",
       "shadow": "#323C28",
       "glow1": "#F1DFC8",
       "glow2": "#DFE9D4",
-      "glow3": "#EFE6D2"
+      "glow3": "#EFE6D2",
+      "heroTop": "#1F2B24",
+      "heroGlow": "#6E6A45",
+      "heroRidge": "#2C3B3A",
+      "heroHill": "#3E5A40",
+      "heroHillNear": "#2A3F2E",
+      "heroGround": "#141C16",
+      "heroText": "#F8F6EE",
+      "heroText2": "#D5D8C6",
+      "heroGold": "#E3C56A"
     }
   },
   "radius": {

@@ -50,13 +50,29 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 
 /// Goes to one of the four places (ADR-0007) by its label.
 Future<void> goTo(WidgetTester tester, Msg place, {bool french = false}) async {
+  if (identical(place, WellnessCommon.you)) {
+    // You has no place in the bar: it opens from Home's header, at the
+    // top of Home.
+    final you = find.byKey(const ValueKey('home-you'));
+    if (you.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(you, -400, scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(you);
+    await tester.pumpAndSettle();
+    await tester.tap(you);
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(find.text(french ? place.fr : place.en).last);
   await tester.pumpAndSettle();
 }
 
 Future<void> openYourData(WidgetTester tester, {bool french = false}) async {
-  await tester.tap(find.text(french ? WellnessCommon.you.fr : WellnessCommon.you.en).last);
-  await tester.pumpAndSettle();
+  // Home, then Home again: the second tap goes back to Home's first
+  // screen if You was left open on it.
+  await goTo(tester, S.placeHome, french: french);
+  await goTo(tester, S.placeHome, french: french);
+  await goTo(tester, WellnessCommon.you, french: french);
   final data = find.byKey(const ValueKey('you-data'));
   await tester.scrollUntilVisible(data, 200);
   await tester.ensureVisible(data);

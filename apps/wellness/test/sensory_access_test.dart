@@ -54,6 +54,19 @@ Future<void> scrollTo(WidgetTester tester, Finder finder) async {
 
 /// Goes to one of the four places (ADR-0007) by its label.
 Future<void> goTo(WidgetTester tester, Msg place, {bool french = false}) async {
+  if (identical(place, WellnessCommon.you)) {
+    // You has no place in the bar: it opens from Home's header, at the
+    // top of Home.
+    final you = find.byKey(const ValueKey('home-you'));
+    if (you.evaluate().isEmpty) {
+      await tester.scrollUntilVisible(you, -400, scrollable: find.byType(Scrollable).first);
+    }
+    await tester.ensureVisible(you);
+    await tester.pumpAndSettle();
+    await tester.tap(you);
+    await tester.pumpAndSettle();
+    return;
+  }
   await tester.tap(find.text(french ? place.fr : place.en).last);
   await tester.pumpAndSettle();
 }
@@ -495,7 +508,7 @@ void main() {
       // A tall window, so the whole of Home builds at once and the
       // absences below mean something.
       await pumpApp(tester, prefs: prefs, size: const Size(400, 4000));
-      expect(find.text(WellnessCommon.morning.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
       expect(find.text(WellnessToday.habitsTitle.en), findsOneWidget);
       expect(find.text('2 waiting for you'), findsNothing);
       expect(find.text(S.streamTitle.en), findsNothing);

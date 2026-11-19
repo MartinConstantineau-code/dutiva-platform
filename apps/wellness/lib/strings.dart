@@ -101,10 +101,36 @@ abstract final class S {
   // The four places (ADR-0007; docs/specs/wellness-four-places.md)
   // [FR self-authored].
   static const placeHome = Msg('Home', 'Accueil');
-  static const placeTalk = Msg('Talk', 'Échanges');
-  static const placeStory = Msg('Story', 'Mon parcours');
+
+  /// Talk is shown as Listeners and Story as Journey (ADR-0010): the
+  /// places keep their names in code, the member reads the new ones.
+  static const placeTalk = Msg('Listeners', 'Écoutants');
+  static const placeStory = Msg('Journey', 'Parcours');
 
   // Home's community stream [FR self-authored].
+  // Home's header and welcome, and the five places (ADR-0010)
+  // [FR self-authored].
+  static const brand = Msg('Dutiva Wellness', 'Dutiva Mieux-être');
+  static const tagline = Msg('Grow at your pace', 'Grandissez à votre rythme');
+  static const themeSwitch = Msg('Light or dark', 'Clair ou sombre');
+  static const welcomeBack = Msg('Welcome back, {name}.', 'Bon retour, {name}.');
+  static const welcomeBackPlain = Msg('Welcome back.', 'Bon retour.');
+  static const goGently = Msg('Go gently today.', 'Allez-y doucement aujourd’hui.');
+  static const welcomeLine = Msg(
+    'A social space built like a garden, not a stage: share, listen, and keep your whole story in one place.',
+    'Un espace social pensé comme un jardin, pas comme une scène : partagez, écoutez et gardez toute votre histoire au même endroit.',
+  );
+  static const checkinTitle = Msg(
+    'How is your system today?',
+    'Comment va votre système aujourd’hui ?',
+  );
+  static const placeMira = Msg('Mira', 'Mira');
+  static const placeCircles = Msg('Circles', 'Cercles');
+  static const listenersSoon = Msg(
+    'Trained listeners aren’t here yet. Until they are, this is where your private notes with other members live.',
+    'Les écoutants formés ne sont pas encore là. D’ici là, vos notes privées avec d’autres membres se trouvent ici.',
+  );
+
   static const streamTitle = Msg('Your grove', 'Votre bosquet');
 
   /// What the grove is, said once above it (ADR-0010, proposed)

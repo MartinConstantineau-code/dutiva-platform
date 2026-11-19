@@ -49,6 +49,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'strings.dart' show S;
 import 'community_screen.dart';
 import 'mira.dart';
 import 'pause_screen.dart';
@@ -332,15 +333,17 @@ class _CheckinCardState extends State<CheckinCard> {
         : WellnessToday.update;
     return Card(
       key: const ValueKey('checkin'),
+      color: Color.alphaBlend(t.accentSoft.withValues(alpha: 0.5), t.surface),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(WellnessRadii.panel),
+        side: BorderSide(color: t.accent.withValues(alpha: 0.35)),
+      ),
       child: Padding(
         padding: const EdgeInsets.all(WellnessSpace.xl),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Semantics(
-              header: true,
-              child: Text(context.t(WellnessToday.title), style: text.titleLarge),
-            ),
+            Semantics(header: true, child: Text(context.t(S.checkinTitle), style: text.titleLarge)),
             const SizedBox(height: WellnessSpace.xs + 2),
             Text(
               context.t(WellnessToday.hint),
@@ -363,33 +366,33 @@ class _CheckinCardState extends State<CheckinCard> {
                 });
                 _changed();
               },
-              below: ChoiceChip(
-                key: const ValueKey('mood-not-sure'),
-                label: Text(context.t(WellnessToday.moodNotSure)),
-                selected: _moodUncertain,
-                showCheckmark: false,
-                onSelected: (on) {
-                  Feel.selection();
-                  setState(() {
-                    _moodUncertain = on;
-                    if (on) _mood = null;
-                  });
-                  _changed();
-                },
-              ),
+              notSure: _moodUncertain,
+              onNotSure: (on) {
+                Feel.selection();
+                setState(() {
+                  _moodUncertain = on;
+                  if (on) _mood = null;
+                });
+                _changed();
+              },
             ),
             const SizedBox(height: WellnessSpace.lg + 4),
-            _FeelingRow(
+            _SensoryRow(
               label: WellnessToday.energyLabel,
               words: WellnessToday.energyWords,
+              sliderKey: 'energy-slider',
               value: _energy,
               onPick: (v) {
+                if (v != _energy) Feel.selection();
                 setState(() => _energy = v);
                 _changed();
               },
             ),
             const SizedBox(height: WellnessSpace.lg + 4),
             _SensoryRow(
+              label: WellnessToday.sensoryLabel,
+              words: WellnessToday.sensoryWords,
+              sliderKey: 'sensory-slider',
               value: _sensory,
               onPick: (v) {
                 if (v != _sensory) Feel.selection();
@@ -635,6 +638,55 @@ class _DayMode extends StatelessWidget {
   }
 }
 
+/// One tile on a scale: still a choice chip, shaped as a tile.
+Widget _tile(
+  WellnessTokens t,
+  double width, {
+  Key? key,
+  required Color? dot,
+  required String text,
+  required bool selected,
+  required ValueChanged<bool> onSelected,
+}) => ChoiceChip(
+  key: key,
+  padding: EdgeInsets.zero,
+  labelPadding: EdgeInsets.zero,
+  materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
+  showCheckmark: false,
+  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WellnessRadii.control)),
+  side: BorderSide(color: selected ? t.accent : t.borderStrong, width: selected ? 2 : 1),
+  selected: selected,
+  onSelected: onSelected,
+  label: SizedBox(
+    width: width - 4,
+    height: 68,
+    child: Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        if (dot != null) ...[
+          ExcludeSemantics(
+            child: DecoratedBox(
+              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
+              child: const SizedBox.square(dimension: 12),
+            ),
+          ),
+          const SizedBox(height: WellnessSpace.xs + 2),
+        ],
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
+          child: Text(
+            text,
+            textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: const TextStyle(height: 1.2),
+          ),
+        ),
+      ],
+    ),
+  ),
+);
+
 /// A dot along a scale: clay at the heavy end, the neutral in the middle
 /// and sage at the bright end, so neighbours stay apart at dot size.
 Color _scaleDot(WellnessTokens t, double at) => at <= 0.5
@@ -651,9 +703,15 @@ class _FeelingRow extends StatelessWidget {
     required this.words,
     required this.value,
     required this.onPick,
-    this.below,
+    this.notSure = false,
+    this.onNotSure,
     this.dots = false,
   });
+
+  /// "Not sure yet", the sixth tile under the mood words: an explicit
+  /// choice that leaves the scale unset.
+  final bool notSure;
+  final ValueChanged<bool>? onNotSure;
 
   /// A dot beside each word, from clay at the heavy end to sage at the
   /// bright one (ADR-0010, proposed). The word still carries the meaning;
@@ -663,7 +721,6 @@ class _FeelingRow extends StatelessWidget {
   final List<Msg> words;
   final int? value;
   final void Function(int?) onPick;
-  final Widget? below;
 
   @override
   Widget build(BuildContext context) {
@@ -680,41 +737,48 @@ class _FeelingRow extends StatelessWidget {
           ),
         ),
         const SizedBox(height: WellnessSpace.sm + 2),
-        Wrap(
-          spacing: WellnessSpace.sm,
-          runSpacing: WellnessSpace.sm,
-          children: [
-            for (final (i, word) in words.indexed)
-              Semantics(
-                label: context.tf(WellnessToday.scaleAria, {
-                  'label': context.t(label),
-                  'value': '${i + 1}',
-                }),
-                excludeSemantics: false,
-                child: ChoiceChip(
-                  avatar: dots
-                      ? ExcludeSemantics(
-                          child: DecoratedBox(
-                            decoration: BoxDecoration(
-                              color: _scaleDot(t, i / (words.length - 1)),
-                              shape: BoxShape.circle,
-                            ),
-                            child: const SizedBox.square(dimension: 10),
-                          ),
-                        )
-                      : null,
-                  label: Text(context.t(word)),
-                  selected: value == i + 1,
-                  showCheckmark: false,
-                  onSelected: (on) {
-                    Feel.selection();
-                    onPick(on ? i + 1 : null);
-                  },
-                ),
-              ),
-          ],
+        // Three tiles to a row (ADR-0010): a dot and the word, the picked
+        // one edged in sage; "Not sure yet" is the sixth.
+        LayoutBuilder(
+          builder: (context, box) {
+            final tile = ((box.maxWidth - WellnessSpace.sm * 2) / 3).floorToDouble();
+            return Wrap(
+              spacing: WellnessSpace.sm,
+              runSpacing: WellnessSpace.sm,
+              children: [
+                for (final (i, word) in words.indexed)
+                  Semantics(
+                    label: context.tf(WellnessToday.scaleAria, {
+                      'label': context.t(label),
+                      'value': '${i + 1}',
+                    }),
+                    excludeSemantics: false,
+                    child: _tile(
+                      t,
+                      tile,
+                      dot: dots ? _scaleDot(t, i / (words.length - 1)) : null,
+                      text: context.t(word),
+                      selected: value == i + 1,
+                      onSelected: (on) {
+                        Feel.selection();
+                        onPick(on ? i + 1 : null);
+                      },
+                    ),
+                  ),
+                if (onNotSure case final pick?)
+                  _tile(
+                    t,
+                    tile,
+                    key: const ValueKey('mood-not-sure'),
+                    dot: dots ? t.borderStrong.withValues(alpha: 0.45) : null,
+                    text: context.t(WellnessToday.moodNotSure),
+                    selected: notSure,
+                    onSelected: pick,
+                  ),
+              ],
+            );
+          },
         ),
-        if (below != null) ...[const SizedBox(height: WellnessSpace.sm), below!],
       ],
     );
   }
@@ -726,14 +790,22 @@ class _FeelingRow extends StatelessWidget {
 /// The pick lives in the card's state only: nothing persists it yet
 /// (S2b), so it is not part of what enables Save.
 class _SensoryRow extends StatelessWidget {
-  const _SensoryRow({required this.value, required this.onPick});
+  const _SensoryRow({
+    required this.label,
+    required this.words,
+    required this.sliderKey,
+    required this.value,
+    required this.onPick,
+  });
+  final Msg label;
+  final List<Msg> words;
+  final String sliderKey;
   final int? value;
   final void Function(int) onPick;
 
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final words = WellnessToday.sensoryWords;
     final picked = value == null ? null : words[value! - 1];
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -741,7 +813,7 @@ class _SensoryRow extends StatelessWidget {
         Row(
           children: [
             Text(
-              context.t(WellnessToday.sensoryLabel),
+              context.t(label),
               style: TextStyle(
                 color: t.text3,
                 fontSize: WellnessTypeScale.label,
@@ -772,7 +844,7 @@ class _SensoryRow extends StatelessWidget {
             trackHeight: 4,
           ),
           child: Slider.adaptive(
-            key: const ValueKey('sensory-slider'),
+            key: ValueKey(sliderKey),
             value: (value ?? 3).toDouble(),
             min: 1,
             max: 5,
