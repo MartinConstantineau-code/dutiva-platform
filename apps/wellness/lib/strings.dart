@@ -105,7 +105,32 @@ abstract final class S {
   static const placeStory = Msg('Story', 'Mon parcours');
 
   // Home's community stream [FR self-authored].
-  static const streamTitle = Msg('Your rooms', 'Vos salles');
+  static const streamTitle = Msg('Your grove', 'Votre bosquet');
+
+  /// What the grove is, said once above it (ADR-0010, proposed)
+  /// [FR self-authored].
+  static const groveHint = Msg(
+    'In posting order, calm, and finite. No ads and no ranking. When you’re caught up, we’ll tell you.',
+    'Dans l’ordre de publication, calme, avec une fin. Sans publicité ni classement. Quand vous serez à jour, nous vous le dirons.',
+  );
+
+  /// The composer card at the top of the grove [FR self-authored].
+  static const composeTitle = Msg(
+    'Share, or just get it out of your head',
+    'Partagez, ou sortez-le simplement de votre tête',
+  );
+  static const composeHint = Msg(
+    'A sentence is plenty. Posting is always your choice.',
+    'Une phrase suffit. Publier reste toujours votre choix.',
+  );
+  static const composeAction = Msg('Post gently', 'Publier en douceur');
+
+  /// When a post was written, in words [FR self-authored].
+  static const agoNow = Msg('Just now', 'À l’instant');
+  static const agoMinutes = Msg('{n} min ago', 'il y a {n} min');
+  static const agoHours = Msg('{n} hr ago', 'il y a {n} h');
+  static const agoYesterday = Msg('Yesterday', 'Hier');
+  static const agoDays = Msg('{n} days ago', 'il y a {n} jours');
   static const streamAll = Msg('All', 'Tout');
   static const streamRooms = Msg('All rooms', 'Toutes les salles');
   static const streamShareIn = Msg('Share in {room}', 'Partager dans {room}');
@@ -130,6 +155,10 @@ abstract final class S {
   /// [FR self-authored].
   static const streamNew = Msg('New posts', 'Nouvelles publications');
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
+  static const caughtUpBody = Msg(
+    'That’s the whole feed, by design. Nothing new is hiding below, and nothing here needs you.',
+    'C’est tout le fil, et c’est voulu. Rien de nouveau ne se cache plus bas, et rien ici ne vous attend.',
+  );
 
   // Talk [FR self-authored].
   static const talkNoHandle = Msg(

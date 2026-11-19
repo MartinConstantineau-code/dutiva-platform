@@ -231,7 +231,7 @@ void main() {
       expect(mediaOf(tester).textScaler.scale(16), 20);
       final body = Theme.of(tester.element(find.byType(Scaffold).first)).textTheme.bodyMedium!;
       expect(body.height, greaterThan(1.5));
-      expect(find.text('Your rooms'), findsNothing);
+      expect(find.text(S.streamTitle.en), findsNothing);
       // Counts worded too — once focus is left, the waiting line says
       // so in words, not numbers.
       await restored.setFocusMode(false);
@@ -498,7 +498,7 @@ void main() {
       expect(find.text(WellnessCommon.morning.en), findsOneWidget);
       expect(find.text(WellnessToday.habitsTitle.en), findsOneWidget);
       expect(find.text('2 waiting for you'), findsNothing);
-      expect(find.text('Your rooms'), findsNothing);
+      expect(find.text(S.streamTitle.en), findsNothing);
       expect(find.textContaining('caught up'), findsNothing);
       // The disclaimer stays: it is safety information, never hidden.
       expect(find.text(WellnessCommon.disclaimer.en), findsOneWidget);

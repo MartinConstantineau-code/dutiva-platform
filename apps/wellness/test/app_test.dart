@@ -1552,6 +1552,22 @@ void main() {
       joined: [],
     );
 
+    testWidgets('Home: the welcome card says the date; the grove says what it is and ends', (
+      tester,
+    ) async {
+      final core = FakeCore()..me = river;
+      await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-date')), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-mira')), findsOneWidget);
+      await scrollTo(tester, find.text(S.streamTitle.en));
+      expect(find.text(S.groveHint.en), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('stream-compose')));
+      expect(find.text(S.composeAction.en), findsOneWidget);
+      await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+      expect(find.text(S.caughtUpBody.en), findsOneWidget);
+    });
+
     testWidgets('Home: the rooms in posting order, then caught up, a pause and a read', (
       tester,
     ) async {
