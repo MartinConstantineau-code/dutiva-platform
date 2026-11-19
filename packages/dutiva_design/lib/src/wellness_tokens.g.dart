@@ -30,6 +30,15 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.glow1,
     required this.glow2,
     required this.glow3,
+    required this.heroTop,
+    required this.heroGlow,
+    required this.heroRidge,
+    required this.heroHill,
+    required this.heroHillNear,
+    required this.heroGround,
+    required this.heroText,
+    required this.heroText2,
+    required this.heroGold,
   });
 
   final Color bg;
@@ -54,6 +63,15 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color glow1;
   final Color glow2;
   final Color glow3;
+  final Color heroTop;
+  final Color heroGlow;
+  final Color heroRidge;
+  final Color heroHill;
+  final Color heroHillNear;
+  final Color heroGround;
+  final Color heroText;
+  final Color heroText2;
+  final Color heroGold;
 
   static const dark = WellnessTokens(
     bg: Color(0xFF141A13),
@@ -71,13 +89,22 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     accentSoft: Color(0xFF28351F),
     clay: Color(0xFFCF9070),
     claySoft: Color(0xFF36261B),
-    gold: Color(0xFFCF9070),
-    goldSoft: Color(0xFF36261B),
+    gold: Color(0xFFD9B85C),
+    goldSoft: Color(0xFF3A3018),
     field: Color(0xFF1D251B),
     shadow: Color(0xFF323C28),
     glow1: Color(0xFF2C2A1C),
     glow2: Color(0xFF1F2C1C),
     glow3: Color(0xFF262418),
+    heroTop: Color(0xFF1F2B24),
+    heroGlow: Color(0xFF6E6A45),
+    heroRidge: Color(0xFF2C3B3A),
+    heroHill: Color(0xFF3E5A40),
+    heroHillNear: Color(0xFF2A3F2E),
+    heroGround: Color(0xFF141C16),
+    heroText: Color(0xFFF8F6EE),
+    heroText2: Color(0xFFD5D8C6),
+    heroGold: Color(0xFFE3C56A),
   );
 
   static const light = WellnessTokens(
@@ -96,13 +123,22 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     accentSoft: Color(0xFFE4EBDB),
     clay: Color(0xFF955738),
     claySoft: Color(0xFFF0DFD0),
-    gold: Color(0xFF955738),
-    goldSoft: Color(0xFFF0DFD0),
+    gold: Color(0xFF7D5F10),
+    goldSoft: Color(0xFFF3E7C3),
     field: Color(0xFFFFFDF7),
     shadow: Color(0xFF323C28),
     glow1: Color(0xFFF1DFC8),
     glow2: Color(0xFFDFE9D4),
     glow3: Color(0xFFEFE6D2),
+    heroTop: Color(0xFF1F2B24),
+    heroGlow: Color(0xFF6E6A45),
+    heroRidge: Color(0xFF2C3B3A),
+    heroHill: Color(0xFF3E5A40),
+    heroHillNear: Color(0xFF2A3F2E),
+    heroGround: Color(0xFF141C16),
+    heroText: Color(0xFFF8F6EE),
+    heroText2: Color(0xFFD5D8C6),
+    heroGold: Color(0xFFE3C56A),
   );
 
   /// The tokens of the current theme; the dark set when none is installed.

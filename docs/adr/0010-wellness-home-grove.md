@@ -1,8 +1,9 @@
 # ADR-0010: Home is redrawn around the grove
 
-**Status:** Proposed (2026-11-19): the founder asked for Home to be
-built like the concept recording of that day; the parts that reverse an
-accepted decision wait on sign-off
+**Status:** Accepted in part (2026-11-19): the founder chose the five
+places, gold as an accent and the painted welcome that day (decision 3);
+public counts, the check-in counter and post tags still wait on sign-off
+(decision 2)
 **Date:** 2026-11-19
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness: its native app and its web app. No
@@ -66,9 +67,39 @@ before code, because each changes what the product promises.
 |---|---|---|
 | A support count on every post ("I hear you · 18") | ADR-0007, decision 3, and ADR-0009, decision 1: the count is the author's alone | The "held" gesture in the core and both bindings, the server's count, and a new rule for who sees it |
 | "0 check-ins held in your journey" on the check-in | ADR-0007, decision 8: no number counting at the member | A worded form, and the hide-counts setting honoured |
-| Five places: Home, Journey, Mira, Listeners, Circles | ADR-0007, decision 2, and its amendment: four places, Mira not a fifth | A new spec for navigation; Listeners cannot be a place before listeners exist (decision 4's gate) |
 | Tags on posts, the content-note cover, Save, and filters by kind | Nothing reversed | New fields on a post, in the core, the server and both bindings |
 | A care-team note on a member's post | Nothing reversed, but as drawn it tells every reader that a named member was offered support | The author-only form: readers get the general 9-8-8 line, never who was contacted |
+
+### 3. Chosen by the founder on 2026-11-19, and built
+
+Shown the live Home beside the concept, the founder chose:
+
+- **Five places, replacing ADR-0007's four** (decision 2 there, and its
+  amendment that Mira is not a place): Home, Journey, Mira, Listeners
+  and Circles, in the bar on phones and the rail on wide windows.
+  - Journey is Story, renamed.
+  - Mira's conversation is her own place; she opens there from anywhere.
+  - Listeners holds Talk's inbox (private notes) under one line saying
+    trained listeners are not here yet. ADR-0007, decision 4, stands:
+    nothing is promised before listeners exist.
+  - Circles is the rooms.
+  - You has no place in the bar: it opens from Home's header.
+- **Gold as an accent only.** Sage and clay stay the palette (the
+  2026-11-18 decision stands); `gold` returns for small marks and lines
+  of type, dark enough in the light theme to hold 4.5:1.
+- **The welcome is painted in code:** a dusk landscape from the `hero*`
+  tokens, the same in both themes, with the date, "Welcome back" and the
+  member's name, and "Go gently today." in gold. No image file; low
+  stimulation leaves the painting out.
+- **Home's header:** the leaf mark, "Dutiva Wellness", "Grow at your
+  pace", the light-or-dark switch and the way to You.
+- **The check-in:** a sage-tinted card titled "How is your system
+  today?", mood as six tiles (the five words and "Not sure yet") and
+  energy on a slider like sensory load.
+
+Not built from the concept: the count of check-ins. The device keeps
+twelve weeks of them, so a count "in your journey" would be wrong, and
+decision 2's row still stands.
 
 ## Consequences
 
