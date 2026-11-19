@@ -45,7 +45,8 @@ table, not this page, when a version moves.
   copies. Then `flutter build web --wasm --no-web-resources-cdn` (the
   renderer served from the app, never Google's CDN) and `dart run
   tool/web_shell.dart <app>`, which stamps the offline shell's version
-  and precache list into `build/web/sw.js`.
+  and precache list into `build/web/sw.js`, and the version into
+  `build/web/index.html` (so each build changes the page).
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is
