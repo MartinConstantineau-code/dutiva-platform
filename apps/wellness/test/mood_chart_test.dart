@@ -74,7 +74,7 @@ List<Checkin> sampleHistory() {
     checkin(DateTime(2026, 11, 10), 4), // today, Steady
   ];
   for (var i = 0; i < 21; i++) {
-    days.add(checkin(DateTime(2026, 9, 9).add(Duration(days: i)), 3));
+    days.add(checkin(DateTime(2026, 9, 9 + i), 3));
   }
   return days;
 }
@@ -180,9 +180,7 @@ void main() {
 
     testWidgets('a fully covered window says so, in words', (tester) async {
       final core = FakeCore()
-        ..historyCheckins = [
-          for (var i = 0; i < 84; i++) checkin(DateTime(2026, 8, 19).add(Duration(days: i)), 3),
-        ];
+        ..historyCheckins = [for (var i = 0; i < 84; i++) checkin(DateTime(2026, 8, 19 + i), 3)];
       await pumpApp(tester, core: core);
       await goToStory(tester);
       await scrollTo(tester, find.byKey(const ValueKey('mood-chart')));

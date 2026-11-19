@@ -18,6 +18,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'calendar.dart';
 import 'mira.dart';
 import 'settings.dart';
 import 'vault.dart';
@@ -473,7 +474,7 @@ class _YourDaysState extends State<YourDays> {
     final loc = MaterialLocalizations.of(context);
     final rows = dayRows(days: vault.days, record: vault.record, memories: vault.memories);
     final now = vault.now;
-    final yesterday = now.subtract(const Duration(days: 1));
+    final yesterday = addCalendarDays(now, -1);
     bool same(DateTime a, DateTime b) => a.year == b.year && a.month == b.month && a.day == b.day;
     String label(String key) {
       final d = _day(key);

@@ -20,6 +20,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import 'adaptive.dart';
+import 'calendar.dart';
 import 'core_port.dart';
 import 'push_offer.dart';
 
@@ -225,7 +226,7 @@ class _RemindersCardState extends State<RemindersCard> {
                         return;
                       }
                       final now = (widget.today ?? DateTime.now)();
-                      _save(_with(quiet: _date(now.add(const Duration(days: 7)))));
+                      _save(_with(quiet: _date(addCalendarDays(now, 7))));
                     },
               child: Text(
                 p.quietUntil == null

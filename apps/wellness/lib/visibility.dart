@@ -28,7 +28,7 @@ class VisibilityChoice extends StatelessWidget {
   /// picked, and never for the unavailable audiences.
   final void Function(bool miraReads) onChanged;
 
-  /// Key prefix: 'visibility' on the check-in, 'entry-visibility-<id>'
+  /// Key prefix: `visibility` on the check-in, `entry-visibility-<id>`
   /// on a journal page.
   final String keyPrefix;
 
