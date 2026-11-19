@@ -133,10 +133,20 @@ class _CallFigureState extends State<CallFigure> {
 /// The small figure on her tab: listening while the member writes,
 /// thinking while her reply is written.
 class TabFigure extends StatefulWidget {
-  const TabFigure({super.key, required this.mira, this.view = MiraView.half, this.room = false});
+  const TabFigure({
+    super.key,
+    required this.mira,
+    this.view = MiraView.half,
+    this.room = false,
+    this.animate = true,
+  });
   final MiraConversation mira;
   final MiraView view;
   final bool room;
+
+  /// False for an avatar: a still pose that follows her expression
+  /// ([MiraFigure.animate]).
+  final bool animate;
 
   @override
   State<TabFigure> createState() => _TabFigureState();
@@ -185,6 +195,7 @@ class _TabFigureState extends State<TabFigure> {
   Widget build(BuildContext context) => MiraFigure(
     controller: _mira,
     room: widget.room,
+    animate: widget.animate,
     semanticLabel: context.t(WellnessVoice.figure),
   );
 }

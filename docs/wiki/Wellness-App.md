@@ -486,7 +486,19 @@ build is a new cache (the version goes into the page too, as
 it whole: a "not modified" reply carries no Content-Security-Policy, and
 a page that never changed kept the policy of the copy first cached; the
 precache is fetched from the server, never the HTTP cache), and what a cold start needs, precached (about
-18 MB raw). The renderer is served from the app
+18 MB raw). The app runs on CanvasKit (`web/flutter_bootstrap.js`), not
+skwasm: in Flutter 3.47.9's web engine, drawing Mira's figure under
+skwasm corrupts the renderer's memory ("memory access out of bounds" in
+`skwasm.wasm`, then a hang), in Chrome with or without a GPU, and since
+Phase 1 put her on Home every signed-in visit drew her at once; CanvasKit
+draws the same screens cleanly. Back to skwasm, the faster renderer, once
+that's fixed upstream: drop the bootstrap's `renderer` line and restore
+the skwasm preloads in `web/index.html` (`tool/web_shell.dart` follows the
+bootstrap). Mira moves only where she's large and in a call; her avatars
+(Home's greeting, Talk's row, her header) and her figure atop an empty
+conversation hold a still pose that follows her expression
+(`MiraFigure.animate`): redrawn every frame, her drawing held a phone's
+browser near 12 to 16 frames a second, idle. The renderer is served from the app
 (`--no-web-resources-cdn`), not Google's CDN: no third party on a visit,
 and it opens offline. Pushes arrive with no payload; the worker shows
 the web's fixed reminder, one at a time and silent. You offers "Install
@@ -564,8 +576,8 @@ site, and `/fr/app` and the member community pages redirect here. How:
    `MSYS_NO_PATHCONV=1` or it rewrites `/app/`), then `dart run
    tool/web_shell.dart wellness`.
 2. Copy `build/web` without `*.symbols` and `*.d.ts` into the Wellness
-   repo's `public/app/` (about 47 MB: the fallback renderers and the
-   JavaScript build stay, for browsers without WebAssembly GC).
+   repo's `public/app/` (about 47 MB: both builds ship, the JavaScript
+   one CanvasKit runs and the WebAssembly one for skwasm's return).
 3. In the Wellness repo: `npm run check`, commit, push, and `vercel
    --prod --yes` (its GitLab push doesn't deploy on its own; see its
    `docs/wiki/Deployment.md`). After a rollback, promote by hand

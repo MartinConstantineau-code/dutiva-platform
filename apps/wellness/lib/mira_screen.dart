@@ -375,6 +375,8 @@ class _MiraScreenState extends State<MiraScreen> {
                         mira: mira,
                         view: MiraView.close,
                         room: true,
+                        // An avatar: a still pose that follows her expression.
+                        animate: false,
                       ),
                     ),
                   ),
@@ -460,7 +462,10 @@ class _MiraScreenState extends State<MiraScreen> {
             child: SizedBox(
               width: 168,
               height: 196,
-              child: TabFigure(key: const ValueKey('mira-figure'), mira: mira),
+              // Still here too: her full drawing redrawn every frame held a phone's
+              // browser near 12 frames a second. Her expression still follows
+              // the conversation; she moves in calls.
+              child: TabFigure(key: const ValueKey('mira-figure'), mira: mira, animate: false),
             ),
           ),
         _Bubble(mine: false, text: context.t(WellnessMira.empty)),

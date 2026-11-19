@@ -29,7 +29,14 @@ class MiraFigure extends StatefulWidget {
     this.insets = EdgeInsets.zero,
     this.semanticLabel,
     this.room = true,
+    this.animate = true,
   });
+
+  /// Whether she moves here. A small figure (an avatar) holds a still
+  /// pose instead: it changes when her expression does, and costs no
+  /// frames between. Her full drawing redrawn every frame is too much for
+  /// a phone's browser to do beside everything else on the screen.
+  final bool animate;
 
   final MiraController controller;
 
@@ -52,6 +59,8 @@ class MiraFigure extends StatefulWidget {
 
 /// The figure's state (public for tests in this package; not exported).
 class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMixin {
+  bool get _animates => miraAnimates && widget.animate;
+
   /// One art painter for every figure: still pictures are recorded once
   /// per palette for the life of the process.
   static final MiraArtPainter art = MiraArtPainter();
@@ -95,8 +104,9 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
       oldWidget.controller.removeListener(_onController);
       widget.controller.addListener(_onController);
       _driver.reset(widget.controller);
-      if (!miraAnimates) _still();
+      if (!_animates) _still();
     }
+    if (oldWidget.animate != widget.animate && !_animates && _framed) _still();
   }
 
   @override
@@ -109,7 +119,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
   }
 
   void _onController() {
-    if (!miraAnimates && _framed) _still();
+    if (!_animates && _framed) _still();
   }
 
   void _onTick(Duration elapsed) {
@@ -144,7 +154,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
   /// (or first), eased when only the insets change.
   void _stage(Size size, EdgeInsets insets) {
     if (size == _size && insets == _insets) return;
-    final snap = size != _size || !miraAnimates;
+    final snap = size != _size || !_animates;
     _size = size;
     _insets = insets;
     rig.setFree(
@@ -157,7 +167,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
       snap: snap,
       stage: size.height,
     );
-    if (_framed && !miraAnimates) _still();
+    if (_framed && !_animates) _still();
   }
 
   @override
@@ -169,7 +179,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
     // child (Visibility.of), not where tickers are off (TickerMode), and not
     // in tests that ask for still pictures. Shown again, she lands on her
     // targets rather than easing from where she was hidden.
-    final run = miraAnimates && Visibility.of(context) && TickerMode.valuesOf(context).enabled;
+    final run = _animates && Visibility.of(context) && TickerMode.valuesOf(context).enabled;
     if (run && !_ticker.isActive) {
       if (_framed) rig.resnap();
       _ticker.start();
@@ -185,7 +195,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
           // controller has her (no easing in from rest on each visit).
           _framed = true;
           _driver.sync(widget.controller);
-          rig.tick(_clock, null, still: !miraAnimates);
+          rig.tick(_clock, null, still: !_animates);
           _camera = rig.camera;
         }
         return SizedBox.fromSize(
@@ -197,7 +207,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
                 RepaintBoundary(
                   child: CustomPaint(isComplex: true, painter: _RoomPainter(this, palette)),
                 ),
-              CustomPaint(willChange: miraAnimates, painter: _FigurePainter(this, palette)),
+              CustomPaint(willChange: _animates, painter: _FigurePainter(this, palette)),
             ],
           ),
         );

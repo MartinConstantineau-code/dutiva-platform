@@ -162,6 +162,8 @@ class _TalkScreenState extends State<TalkScreen> {
                         mira: conversation,
                         view: MiraView.close,
                         room: true,
+                        // An avatar: a still pose that follows her expression.
+                        animate: false,
                       ),
                     ),
                   ),
