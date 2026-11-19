@@ -339,7 +339,7 @@ class _CheckinCardState extends State<CheckinCard> {
           children: [
             Semantics(
               header: true,
-              child: Text(context.t(WellnessToday.title), style: text.headlineSmall),
+              child: Text(context.t(WellnessToday.title), style: text.titleLarge),
             ),
             const SizedBox(height: WellnessSpace.xs + 2),
             Text(
@@ -635,6 +635,12 @@ class _DayMode extends StatelessWidget {
   }
 }
 
+/// A dot along a scale: clay at the heavy end, the neutral in the middle
+/// and sage at the bright end, so neighbours stay apart at dot size.
+Color _scaleDot(WellnessTokens t, double at) => at <= 0.5
+    ? Color.lerp(t.clay, t.borderStrong, at * 2)!
+    : Color.lerp(t.borderStrong, t.accent, (at - 0.5) * 2)!;
+
 /// Five words for one scale. Tapping the chosen word again clears it.
 /// [below], when given, sits under the words on its own row — the "Not
 /// sure yet" affordance, which is a choice about the scale, not a word
@@ -690,7 +696,7 @@ class _FeelingRow extends StatelessWidget {
                       ? ExcludeSemantics(
                           child: DecoratedBox(
                             decoration: BoxDecoration(
-                              color: Color.lerp(t.clay, t.accent, i / (words.length - 1)),
+                              color: _scaleDot(t, i / (words.length - 1)),
                               shape: BoxShape.circle,
                             ),
                             child: const SizedBox.square(dimension: 10),

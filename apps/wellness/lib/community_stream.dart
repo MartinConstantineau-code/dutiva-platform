@@ -274,7 +274,6 @@ class _CommunityStreamState extends State<CommunityStream> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final text = Theme.of(context).textTheme;
     final me = _me;
     final posts = _posts;
     final quiet = TextStyle(color: t.text2, height: 1.5);
@@ -290,7 +289,10 @@ class _CommunityStreamState extends State<CommunityStream> {
             Expanded(
               child: Semantics(
                 header: true,
-                child: Text(context.t(S.streamTitle), style: text.headlineSmall),
+                child: Text(
+                  context.t(S.streamTitle),
+                  style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+                ),
               ),
             ),
             TextButton(
@@ -361,6 +363,7 @@ class _CommunityStreamState extends State<CommunityStream> {
                   key: const ValueKey('stream-all'),
                   label: Text(context.t(S.streamAll)),
                   selected: _room == null,
+                  showCheckmark: false,
                   onSelected: (_) => _choose(null),
                 ),
                 for (final s in _reading)
@@ -368,6 +371,7 @@ class _CommunityStreamState extends State<CommunityStream> {
                     key: ValueKey('stream-room-${s.slug}'),
                     label: Text(_name(s)),
                     selected: _room == s.id,
+                    showCheckmark: false,
                     onSelected: (_) => _choose(s.id),
                   ),
               ],
@@ -488,7 +492,7 @@ class _ComposeCard extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text(context.t(S.composeTitle), style: text.titleMedium),
+                Text(context.t(S.composeTitle), style: text.titleLarge),
                 const SizedBox(height: WellnessSpace.xs),
                 Text(
                   context.t(S.composeHint),
