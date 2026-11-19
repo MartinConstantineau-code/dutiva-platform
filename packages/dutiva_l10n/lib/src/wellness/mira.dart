@@ -118,6 +118,10 @@ abstract final class WellnessMira {
 
   // Her conversations, edits and feedback.
   static const threads = Msg('Conversations', 'Conversations'); // mira_threads
+
+  /// The header's menu on a phone: her earlier conversations and the
+  /// practices, so her name and presence line keep the bar.
+  static const more = Msg('More', 'Plus'); // [FR self-authored]
   static const newThread = Msg('New conversation', 'Nouvelle conversation'); // mira_new_thread
   static const threadGeneric = Msg('Conversation', 'Conversation'); // mira_thread_generic
   static const noThreads = Msg(

@@ -359,10 +359,24 @@ class Speech extends ChangeNotifier {
   }
 
   /// Where listening goes in [lang]: `device`, `server`, `platform`, or
-  /// null (no mic is shown), once known.
+  /// null (no mic is shown), once known; null for the rest of the visit
+  /// once listening could not start here ([earUnavailable]).
   String? listenRoute(String lang) {
     _find(lang);
+    if (_earDown) return null;
     return _known[lang]?.listen;
+  }
+
+  bool _earDown = false;
+
+  /// Listening could not start on this device (the mic stream or the
+  /// recognizer refused): the mic, the voice call and the video call stop
+  /// being offered until the app opens again, rather than failing each
+  /// time they are tried.
+  void earUnavailable() {
+    if (_earDown) return;
+    _earDown = true;
+    notifyListeners();
   }
 
   /// The speaking plan for a call in [lang] (the core's), once known.
@@ -539,6 +553,7 @@ class _MicButtonState extends State<MicButton> {
           setState(() => _ear = null);
         case EarFailed(:final failure):
           setState(() => _ear = null);
+          if (failure == 'unavailable') widget.speech.earUnavailable();
           ScaffoldMessenger.maybeOf(context)
               ?.showSnackBar(SnackBar(content: Text(context.t(dictationFailure(failure)))));
       }
@@ -597,7 +612,11 @@ class CallController extends ChangeNotifier {
     required this.ear,
     required this.speaker,
     required this.lang,
+    this.onEarUnavailable,
   }) : view = machine.view();
+
+  /// Told when listening could not start at all ([Speech.earUnavailable]).
+  final VoidCallback? onEarUnavailable;
 
   final CallMachine machine;
   final MiraConversation mira;
@@ -790,6 +809,7 @@ class CallController extends ChangeNotifier {
   /// hears it, and the session is gone either way.
   List<CallAction> _earGone(int session, [String? failure]) {
     if (_earSession == session) _earSession = null;
+    if (failure == 'unavailable') onEarUnavailable?.call();
     return failure == null ? machine.earEnded(session) : machine.earFailed(session, failure);
   }
 
