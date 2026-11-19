@@ -53,6 +53,20 @@ abstract final class WellnessCommon {
   ); // auth_intro
   static const emailLabel = Msg('Invited email', 'Courriel invité'); // auth_email_label
   static const sendCode = Msg('Send code', 'Envoyer le code'); // auth_send
+  static const emailPlaceholder = Msg(
+    'you@example.com',
+    'vous@exemple.com',
+  ); // landing.ts waitlist_email_placeholder
+  static const backHome = Msg('Back to the home page', 'Retour à l’accueil'); // gate_home
+  static const langSwitch = Msg('FR', 'EN'); // landing.ts nav_lang_label
+  static const langSwitchLabel = Msg(
+    'Switch to French',
+    'Passer à l’anglais',
+  ); // landing.ts nav_lang_sr
+  static const themeToggle = Msg(
+    'Toggle dark theme',
+    'Basculer le thème sombre',
+  ); // landing.ts nav_theme_sr
   static const sending = Msg('Sending…', 'Envoi…'); // auth_sending
   static const codeSentTo = Msg(
     'We sent a 6-digit code to',

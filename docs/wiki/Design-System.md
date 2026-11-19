@@ -224,30 +224,35 @@ the watch uses the signature theme only ([Wear OS](Wear-OS.md)).
 
 ## Wellness
 
-`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`. The
-November 18 palette (the design prototype): warm cream, near-black navy
-for the header only, metallic gold, and the earlier sage green, which the
-founder kept over the prototype's brighter green (2026-11-18). The dark
-page is deep green-charcoal. Its colour roles are its own, not Invest's:
+`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`,
+ported from the Wellness repo's `src/index.css` (commit `995b633`). The
+web calls it "calm & organic": warm cream, sage and clay in light, deep
+moss in dark. The founder kept it (2026-11-18): the November 18 palette
+(navy, metallic gold, a brighter green, a green-charcoal page) was undone,
+and its role names stay on the original colours. Two light colours are a
+shade darker than the web's, `accent` (`#526F4C` for `#56744F`) and
+`clay` (`#955738` for `#9A5A3A`), to hold 4.5:1 on `surface2`. Its
+colour roles are its own, not Invest's:
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `bg` | The page | `#0F1B14` | `#F7F2E6` |
-| `surface` | Cards, sheets | `#16241B` | `#FFFDF7` |
-| `surface2` | Sunken areas | `#0B140E` | `#EFE8D6` |
-| `header` | The header (and hero surfaces): navy in dark, the page cream in light | `#0D1B2A` | `#F7F2E6` |
-| `text`, `text2`, `text3` | Primary, secondary, muted text | `#F2ECDD`, `#A9B3C2`, `#84909F` | `#0D1B2A`, `#4C5766`, `#5D6878` |
-| `border`, `borderStrong` | Hairlines; control edges | `#24344A`, `#5F7089` | `#D6DADE`, `#6B7586` |
-| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#526F4B`, `#4A6647` |
-| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#0F1B14`, `#28351F` | `#F7F2E6`, `#E4EBDB` |
-| `clay`, `claySoft` | The warm second accent (now gold: errors, active and save states); its wash | `#D4AF37`, `#2A2410` | `#7A5E10`, `#F3EAD0` |
-| `gold`, `goldSoft` | Metallic gold; text-safe in dark only, decorative in light | `#D4AF37`, `#2A2410` | `#D4AF37`, `#EFE2B8` |
-| `field` | Input fill | `#16241B` | `#FFFDF7` |
+| `bg` | The page | `#141A13` | `#F6F3EA` |
+| `surface` | Cards, sheets | `#1D251B` | `#FFFDF7` |
+| `surface2` | Sunken areas | `#10160E` | `#ECE7D7` |
+| `header` | The header (and hero surfaces): the page colour | `#141A13` | `#F6F3EA` |
+| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#2A3328`, `#59624F`, `#616854` |
+| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#E0D9C4`, `#958C6E` |
+| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#526F4C`, `#4A6647` |
+| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#F8F6EE`, `#E4EBDB` |
+| `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
+| `gold`, `goldSoft` | Clay under the name the November 18 rebuild gave it | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
+| `field` | Input fill | `#1D251B` | `#FFFDF7` |
+| `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#323C28` |
 | `glow1`-`glow3` | The ambient light behind member surfaces | | |
 
 - **No status colours.** Soft counts only: nothing is scored or flagged.
-- **Rounder than Invest,** as the web already is: fields 16, cards 24,
-  the largest surfaces 32, buttons and chips pills.
+- **Rounder than Invest,** as the web already is: the brand mark 12,
+  fields 16, cards 24, the largest surfaces 32, buttons and chips pills.
 - **Two faces:** the platform's own font for chrome and prose (the web
   uses Inter, not bundled), and **Newsreader** for page and card titles,
   bundled in `dutiva_design` (`fonts/Newsreader.ttf`, OFL, from
@@ -257,7 +262,8 @@ page is deep green-charcoal. Its colour roles are its own, not Invest's:
   draw. `registerWellnessFontLicenses()` puts its licence on the app's
   licence page.
 - **Type** runs from 12 (labels) through 15 (body) and 17 (reading) to
-  20, 30 and 36 for card, section and page titles.
+  20, 30 and 36 for card, section and page titles, and 24 for the
+  sign-in card's title.
 - **Motion:** 150 ms for small changes; content settles in over 500 ms.
 - **One reading column,** 720 (`wellnessReadingColumn`).
 - **Contrast** (`test/wellness_tokens_test.dart`, both themes): text,

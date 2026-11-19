@@ -26,6 +26,7 @@ data class WellnessColors(
     val gold: Color,
     val goldSoft: Color,
     val field: Color,
+    val shadow: Color,
     val glow1: Color,
     val glow2: Color,
     val glow3: Color,
@@ -34,55 +35,58 @@ data class WellnessColors(
 object WellnessTokens {
     val dark =
         WellnessColors(
-            bg = Color(0xFF0F1B14),
-            surface = Color(0xFF16241B),
-            surface2 = Color(0xFF0B140E),
-            header = Color(0xFF0D1B2A),
-            text = Color(0xFFF2ECDD),
-            text2 = Color(0xFFA9B3C2),
-            text3 = Color(0xFF84909F),
-            border = Color(0xFF24344A),
-            borderStrong = Color(0xFF5F7089),
+            bg = Color(0xFF141A13),
+            surface = Color(0xFF1D251B),
+            surface2 = Color(0xFF10160E),
+            header = Color(0xFF141A13),
+            text = Color(0xFFE9E7DA),
+            text2 = Color(0xFFA6AF97),
+            text3 = Color(0xFF8A947E),
+            border = Color(0xFF2D382A),
+            borderStrong = Color(0xFF66755D),
             accent = Color(0xFF93AF8B),
             accentStrong = Color(0xFFABC5A2),
-            accentFg = Color(0xFF0F1B14),
+            accentFg = Color(0xFF141A13),
             accentSoft = Color(0xFF28351F),
-            clay = Color(0xFFD4AF37),
-            claySoft = Color(0xFF2A2410),
-            gold = Color(0xFFD4AF37),
-            goldSoft = Color(0xFF2A2410),
-            field = Color(0xFF16241B),
-            glow1 = Color(0xFF2A2410),
-            glow2 = Color(0xFF16241C),
-            glow3 = Color(0xFF0E1C13),
+            clay = Color(0xFFCF9070),
+            claySoft = Color(0xFF36261B),
+            gold = Color(0xFFCF9070),
+            goldSoft = Color(0xFF36261B),
+            field = Color(0xFF1D251B),
+            shadow = Color(0xFF323C28),
+            glow1 = Color(0xFF2C2A1C),
+            glow2 = Color(0xFF1F2C1C),
+            glow3 = Color(0xFF262418),
         )
 
     val light =
         WellnessColors(
-            bg = Color(0xFFF7F2E6),
+            bg = Color(0xFFF6F3EA),
             surface = Color(0xFFFFFDF7),
-            surface2 = Color(0xFFEFE8D6),
-            header = Color(0xFFF7F2E6),
-            text = Color(0xFF0D1B2A),
-            text2 = Color(0xFF4C5766),
-            text3 = Color(0xFF5D6878),
-            border = Color(0xFFD6DADE),
-            borderStrong = Color(0xFF6B7586),
-            accent = Color(0xFF526F4B),
+            surface2 = Color(0xFFECE7D7),
+            header = Color(0xFFF6F3EA),
+            text = Color(0xFF2A3328),
+            text2 = Color(0xFF59624F),
+            text3 = Color(0xFF616854),
+            border = Color(0xFFE0D9C4),
+            borderStrong = Color(0xFF958C6E),
+            accent = Color(0xFF526F4C),
             accentStrong = Color(0xFF4A6647),
-            accentFg = Color(0xFFF7F2E6),
+            accentFg = Color(0xFFF8F6EE),
             accentSoft = Color(0xFFE4EBDB),
-            clay = Color(0xFF7A5E10),
-            claySoft = Color(0xFFF3EAD0),
-            gold = Color(0xFFD4AF37),
-            goldSoft = Color(0xFFEFE2B8),
+            clay = Color(0xFF955738),
+            claySoft = Color(0xFFF0DFD0),
+            gold = Color(0xFF955738),
+            goldSoft = Color(0xFFF0DFD0),
             field = Color(0xFFFFFDF7),
-            glow1 = Color(0xFFF1DFC0),
-            glow2 = Color(0xFFDCE8D2),
-            glow3 = Color(0xFFEFE6CE),
+            shadow = Color(0xFF323C28),
+            glow1 = Color(0xFFF1DFC8),
+            glow2 = Color(0xFFDFE9D4),
+            glow3 = Color(0xFFEFE6D2),
         )
 
     object Radius {
+        val mark = 12.dp
         val control = 16.dp
         val panel = 24.dp
         val sheet = 32.dp
@@ -95,6 +99,7 @@ object WellnessTokens {
         val body = 15.sp
         val bodyLarge = 17.sp
         val title = 20.sp
+        val titleLarge = 24.sp
         val heading = 30.sp
         val page = 36.sp
     }

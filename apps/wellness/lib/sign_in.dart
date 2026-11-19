@@ -2,16 +2,21 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
-import 'atmosphere.dart';
 import 'failures.dart';
 import 'settings.dart';
 import 'vault.dart';
 
-/// Invited email, then the emailed code, in the web's words. Invite-only:
-/// the server sends codes only to invited emails.
+/// Invited email, then the emailed code. Drawn as the web portal drew
+/// its sign-in (the Wellness repo's AuthPanel in its GateFrame): a bar
+/// with the leaf mark, the theme switch and the language switch, then
+/// one soft card on the page colour. Invite-only: the server sends codes
+/// only to invited emails.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.vault});
   final Vault vault;
@@ -70,115 +75,611 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
-    final text = Theme.of(context).textTheme;
-    return Atmosphere(
-      child: Scaffold(
-        backgroundColor: Colors.transparent,
-        appBar: AppBar(actions: const [SettingsButton()]),
-        body: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(WellnessSpace.xl),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: AutofillGroup(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
+    return Scaffold(
+      backgroundColor: t.bg,
+      body: SafeArea(
+        child: Column(
+          children: [
+            const _GateBar(),
+            Expanded(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.fromLTRB(
+                    WellnessSpace.lg,
+                    0,
+                    WellnessSpace.lg,
+                    WellnessSpace.xxl * 2,
+                  ),
+                  child: _card(context, t),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _card(BuildContext context, WellnessTokens t) {
+    final body = TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.6);
+    return ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 420),
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          color: t.surface.withValues(alpha: 0.92),
+          borderRadius: BorderRadius.circular(WellnessRadii.panel),
+          border: Border.all(color: t.border.withValues(alpha: 0.7)),
+          boxShadow: [
+            BoxShadow(
+              color: t.shadow.withValues(alpha: 0.03),
+              offset: const Offset(0, 1),
+              blurRadius: 2,
+            ),
+            BoxShadow(
+              color: t.shadow.withValues(alpha: 0.2),
+              offset: const Offset(0, 18),
+              blurRadius: 40,
+              spreadRadius: -24,
+            ),
+          ],
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(WellnessSpace.xxl),
+          child: AutofillGroup(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: _Mark(size: wellnessMinTarget, radius: WellnessRadii.control, icon: 20),
+                ),
+                const SizedBox(height: 20),
+                Semantics(
+                  header: true,
+                  child: Text(
+                    context.t(WellnessCommon.signInTitle),
+                    style: wellnessDisplay(
+                      size: WellnessTypeScale.titleLarge,
+                      color: t.text,
+                    ).copyWith(letterSpacing: -0.6),
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.sm),
+                if (!_codeSent)
+                  Text(context.t(WellnessCommon.signInIntro), style: body)
+                else
+                  Text.rich(
+                    TextSpan(
+                      style: body,
+                      children: [
+                        TextSpan(text: '${context.t(WellnessCommon.codeSentTo)} '),
+                        TextSpan(
+                          text: _email.text.trim(),
+                          style: TextStyle(color: t.text, fontWeight: FontWeight.w600),
+                        ),
+                      ],
+                    ),
+                  ),
+                const SizedBox(height: WellnessSpace.xl),
+                if (!_codeSent) ...[
+                  _Field(
+                    key: const ValueKey('sign-in-email'),
+                    controller: _email,
+                    label: context.t(WellnessCommon.emailLabel),
+                    hint: context.t(WellnessCommon.emailPlaceholder),
+                    enabled: !_busy,
+                    keyboardType: TextInputType.emailAddress,
+                    autofillHints: const [AutofillHints.email],
+                    textInputAction: TextInputAction.send,
+                    onSubmitted: _send,
+                  ),
+                  const SizedBox(height: WellnessSpace.md - 2),
+                  _PrimaryButton(
+                    onPressed: _busy ? null : _send,
+                    busy: _busy,
+                    label: context.t(_busy ? WellnessCommon.sending : WellnessCommon.sendCode),
+                    trailing: LucideIcons.arrowRight,
+                  ),
+                ] else ...[
+                  _Field(
+                    key: const ValueKey('sign-in-code'),
+                    controller: _code,
+                    label: context.t(WellnessCommon.codeLabel),
+                    hint: '000000',
+                    enabled: !_busy,
+                    keyboardType: TextInputType.number,
+                    autofillHints: const [AutofillHints.oneTimeCode],
+                    inputFormatters: [
+                      FilteringTextInputFormatter.digitsOnly,
+                      LengthLimitingTextInputFormatter(6),
+                    ],
+                    textInputAction: TextInputAction.done,
+                    onSubmitted: _verify,
+                    code: true,
+                  ),
+                  const SizedBox(height: WellnessSpace.md - 2),
+                  ValueListenableBuilder(
+                    valueListenable: _code,
+                    builder: (context, code, _) => _PrimaryButton(
+                      onPressed: _busy ? null : _verify,
+                      // Dimmed until the code is whole, as on the web; a
+                      // tap before then does nothing (_verify checks).
+                      dimmed: code.text.length != 6,
+                      busy: _busy,
+                      label: context.t(_busy ? WellnessCommon.verifying : WellnessCommon.verify),
+                    ),
+                  ),
+                  const SizedBox(height: WellnessSpace.xs),
+                  _TextAction(
+                    label: context.t(WellnessCommon.differentEmail),
+                    onPressed: _busy
+                        ? null
+                        : () => setState(() {
+                            _codeSent = false;
+                            _code.clear();
+                            _error = null;
+                          }),
+                  ),
+                ],
+                if (_error != null) ...[
+                  const SizedBox(height: WellnessSpace.md),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      context.t(_error!),
+                      style: TextStyle(
+                        color: t.clay,
+                        fontSize: WellnessTypeScale.bodySmall,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The bar above the card: the leaf mark (on the web, the way back to the
+/// home page), the theme switch and the language switch.
+class _GateBar extends StatelessWidget {
+  const _GateBar();
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final fr = Localizations.localeOf(context).languageCode == 'fr';
+    final wide = MediaQuery.sizeOf(context).width >= 640;
+    final prefs = PrefsScope.maybeOf(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final mark = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const _Mark(size: 36, radius: WellnessRadii.mark, icon: 18),
+        if (wide) ...[
+          const SizedBox(width: 10),
+          Text(
+            context.t(WellnessCommon.appName),
+            style: TextStyle(
+              color: t.text,
+              fontSize: WellnessTypeScale.body,
+              fontWeight: FontWeight.w600,
+              letterSpacing: -0.4,
+            ),
+          ),
+        ],
+      ],
+    );
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1120),
+        child: SizedBox(
+          height: 64,
+          child: Padding(
+            padding: EdgeInsets.symmetric(horizontal: wide ? WellnessSpace.xl : WellnessSpace.lg),
+            child: Row(
+              children: [
+                if (kIsWeb)
+                  Semantics(
+                    link: true,
+                    label: context.t(WellnessCommon.backHome),
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(WellnessRadii.mark),
+                      onTap: () =>
+                          launchUrl(Uri.base.resolve(fr ? '/fr' : '/'), webOnlyWindowName: '_self'),
+                      child: ExcludeSemantics(child: mark),
+                    ),
+                  )
+                else
+                  ExcludeSemantics(child: mark),
+                const Spacer(),
+                if (prefs != null) ...[
+                  _RoundControl(
+                    label: context.t(WellnessCommon.themeToggle),
+                    selected: dark,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      prefs.setTheme(dark ? ThemeMode.light : ThemeMode.dark);
+                    },
+                    child: Icon(dark ? LucideIcons.sun : LucideIcons.moon, size: 15),
+                  ),
+                  _RoundControl(
+                    label: context.t(WellnessCommon.langSwitchLabel),
+                    wide: true,
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      prefs.setLanguage(fr ? 'en' : 'fr');
+                    },
+                    child: Text(
+                      context.t(WellnessCommon.langSwitch),
+                      style: const TextStyle(
+                        fontSize: WellnessTypeScale.label,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The leaf on the accent: the brand's mark.
+class _Mark extends StatelessWidget {
+  const _Mark({required this.size, required this.radius, required this.icon});
+  final double size;
+  final double radius;
+  final double icon;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Container(
+      width: size,
+      height: size,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(radius)),
+      child: Icon(LucideIcons.leaf, size: icon, color: t.accentFg),
+    );
+  }
+}
+
+/// A round, outlined control in the bar: 36 drawn, 44 to touch.
+class _RoundControl extends StatefulWidget {
+  const _RoundControl({
+    required this.label,
+    required this.onPressed,
+    required this.child,
+    this.selected,
+    this.wide = false,
+  });
+  final String label;
+  final VoidCallback onPressed;
+  final Widget child;
+  final bool? selected;
+  final bool wide;
+
+  @override
+  State<_RoundControl> createState() => _RoundControlState();
+}
+
+class _RoundControlState extends State<_RoundControl> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final fg = _hover ? t.text : t.text2;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      toggled: widget.selected,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          child: Tooltip(
+            message: widget.label,
+            child: SizedBox(
+              height: wellnessMinTarget,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
+                child: Center(
+                  child: AnimatedContainer(
+                    duration: WellnessMotion.fast,
+                    height: 36,
+                    width: widget.wide ? null : 36,
+                    padding: widget.wide
+                        ? const EdgeInsets.symmetric(horizontal: WellnessSpace.md)
+                        : EdgeInsets.zero,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                      border: Border.all(color: _hover ? t.accent : t.border),
+                    ),
+                    child: IconTheme.merge(
+                      data: IconThemeData(color: fg),
+                      child: DefaultTextStyle.merge(
+                        style: TextStyle(color: fg),
+                        child: widget.child,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The web's `.input-field`: a rounded field on the field fill, its
+/// label for screen readers only, a placeholder in the muted text, and
+/// the accent's edge and soft ring when focused.
+class _Field extends StatefulWidget {
+  const _Field({
+    super.key,
+    required this.controller,
+    required this.label,
+    required this.hint,
+    required this.enabled,
+    required this.keyboardType,
+    required this.autofillHints,
+    required this.textInputAction,
+    required this.onSubmitted,
+    this.inputFormatters,
+    this.code = false,
+  });
+  final TextEditingController controller;
+  final String label;
+  final String hint;
+  final bool enabled;
+  final TextInputType keyboardType;
+  final List<String> autofillHints;
+  final TextInputAction textInputAction;
+  final VoidCallback onSubmitted;
+  final List<TextInputFormatter>? inputFormatters;
+  final bool code;
+
+  @override
+  State<_Field> createState() => _FieldState();
+}
+
+class _FieldState extends State<_Field> {
+  final _focus = FocusNode();
+
+  @override
+  void initState() {
+    super.initState();
+    _focus.addListener(() => setState(() {}));
+  }
+
+  @override
+  void dispose() {
+    _focus.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    OutlineInputBorder edge(Color c) => OutlineInputBorder(
+      borderRadius: BorderRadius.circular(WellnessRadii.control),
+      borderSide: BorderSide(color: c),
+    );
+    final style = widget.code
+        ? TextStyle(
+            color: t.text,
+            fontSize: 18,
+            letterSpacing: 7.2,
+            fontFeatures: const [FontFeature.tabularFigures()],
+          )
+        : TextStyle(color: t.text, fontSize: WellnessTypeScale.body);
+    return AnimatedContainer(
+      duration: WellnessMotion.fast,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(WellnessRadii.control),
+        boxShadow: [
+          if (_focus.hasFocus) BoxShadow(color: t.accent.withValues(alpha: 0.3), spreadRadius: 2),
+        ],
+      ),
+      // The label is for screen readers only, as on the web.
+      child: Semantics(
+        label: widget.label,
+        child: TextField(
+          controller: widget.controller,
+          focusNode: _focus,
+          enabled: widget.enabled,
+          autofocus: true,
+          keyboardType: widget.keyboardType,
+          autofillHints: widget.autofillHints,
+          inputFormatters: widget.inputFormatters,
+          textInputAction: widget.textInputAction,
+          textAlign: widget.code ? TextAlign.center : TextAlign.start,
+          onSubmitted: (_) => widget.onSubmitted(),
+          style: style,
+          cursorColor: t.accent,
+          decoration: InputDecoration(
+            semanticCounterText: '',
+            hintText: widget.hint,
+            hintStyle: style.copyWith(color: t.text3),
+            filled: true,
+            fillColor: t.field,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: WellnessSpace.lg,
+              vertical: WellnessSpace.md + 2,
+            ),
+            border: edge(t.borderStrong),
+            enabledBorder: edge(t.borderStrong),
+            disabledBorder: edge(t.borderStrong),
+            focusedBorder: edge(t.accent),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// The web's `.btn-primary`, full width: a pill on the accent, its label
+/// and an arrow; the spinner while busy. 40 drawn, 44 to touch.
+class _PrimaryButton extends StatefulWidget {
+  const _PrimaryButton({
+    required this.onPressed,
+    required this.busy,
+    required this.label,
+    this.trailing,
+    this.dimmed = false,
+  });
+  final VoidCallback? onPressed;
+  final bool dimmed;
+  final bool busy;
+  final String label;
+  final IconData? trailing;
+
+  @override
+  State<_PrimaryButton> createState() => _PrimaryButtonState();
+}
+
+class _PrimaryButtonState extends State<_PrimaryButton> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final enabled = widget.onPressed != null;
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: widget.label,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: enabled ? SystemMouseCursors.click : SystemMouseCursors.forbidden,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: enabled
+              ? () {
+                  HapticFeedback.lightImpact();
+                  widget.onPressed!();
+                }
+              : null,
+          child: SizedBox(
+            height: wellnessMinTarget,
+            child: Center(
+              child: AnimatedOpacity(
+                duration: WellnessMotion.fast,
+                opacity: (enabled && !widget.dimmed) || widget.busy ? 1 : 0.6,
+                child: AnimatedContainer(
+                  duration: WellnessMotion.fast,
+                  height: 40,
+                  decoration: BoxDecoration(
+                    color: _hover && enabled && !widget.dimmed ? t.accentStrong : t.accent,
+                    borderRadius: BorderRadius.circular(WellnessRadii.pill),
+                  ),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      Text(
-                        context.t(WellnessCommon.appName),
-                        style: TextStyle(color: t.accentStrong, fontWeight: FontWeight.w600),
-                      ),
-                      const SizedBox(height: WellnessSpace.sm),
-                      Text(context.t(WellnessCommon.signInTitle), style: text.headlineLarge),
-                      const SizedBox(height: WellnessSpace.md),
-                      Text(
-                        _codeSent
-                            ? '${context.t(WellnessCommon.codeSentTo)} ${_email.text.trim()}'
-                            : context.t(WellnessCommon.signInIntro),
-                        style: text.bodyLarge?.copyWith(color: t.text2),
-                      ),
-                      const SizedBox(height: WellnessSpace.xl),
-                      if (!_codeSent) ...[
-                        TextField(
-                          controller: _email,
-                          enabled: !_busy,
-                          autofocus: true,
-                          keyboardType: TextInputType.emailAddress,
-                          autofillHints: const [AutofillHints.email],
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            labelText: context.t(WellnessCommon.emailLabel),
+                      if (widget.busy) ...[
+                        SizedBox.square(
+                          dimension: 15,
+                          child: CircularProgressIndicator.adaptive(
+                            strokeWidth: 2,
+                            valueColor: AlwaysStoppedAnimation(t.accentFg),
                           ),
                         ),
-                        const SizedBox(height: WellnessSpace.lg),
-                        FilledButton(
-                          onPressed: _busy ? null : _send,
-                          child: Text(
-                            context.t(_busy ? WellnessCommon.sending : WellnessCommon.sendCode),
-                          ),
-                        ),
-                      ] else ...[
-                        TextField(
-                          controller: _code,
-                          enabled: !_busy,
-                          autofocus: true,
-                          keyboardType: TextInputType.number,
-                          autofillHints: const [AutofillHints.oneTimeCode],
-                          inputFormatters: [
-                            FilteringTextInputFormatter.digitsOnly,
-                            LengthLimitingTextInputFormatter(6),
-                          ],
-                          textInputAction: TextInputAction.done,
-                          onSubmitted: (_) => _verify(),
-                          style: const TextStyle(
-                            fontSize: WellnessTypeScale.title,
-                            letterSpacing: 6,
-                            fontFeatures: [FontFeature.tabularFigures()],
-                          ),
-                          decoration: InputDecoration(
-                            labelText: context.t(WellnessCommon.codeLabel),
-                          ),
-                        ),
-                        const SizedBox(height: WellnessSpace.lg),
-                        FilledButton(
-                          onPressed: _busy ? null : _verify,
-                          child: Text(
-                            context.t(_busy ? WellnessCommon.verifying : WellnessCommon.verify),
-                          ),
-                        ),
-                        TextButton(
-                          onPressed: _busy
-                              ? null
-                              : () => setState(() {
-                                  _codeSent = false;
-                                  _code.clear();
-                                  _error = null;
-                                }),
-                          child: Text(context.t(WellnessCommon.differentEmail)),
-                        ),
+                        const SizedBox(width: WellnessSpace.sm),
                       ],
-                      if (_error != null) ...[
-                        const SizedBox(height: WellnessSpace.lg),
-                        Text(
-                          context.t(_error!),
-                          style: TextStyle(color: t.clay, fontWeight: FontWeight.w500),
-                        ),
-                      ],
-                      const SizedBox(height: WellnessSpace.xxl),
-                      Text(
-                        context.t(WellnessCommon.disclaimer),
-                        style: TextStyle(
-                          color: t.text3,
-                          fontSize: WellnessTypeScale.label,
-                          height: 1.6,
+                      Flexible(
+                        child: Text(
+                          widget.label,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            color: t.accentFg,
+                            fontSize: WellnessTypeScale.bodySmall,
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
+                      if (!widget.busy && widget.trailing != null) ...[
+                        const SizedBox(width: WellnessSpace.sm),
+                        Icon(widget.trailing, size: 15, color: t.accentFg),
+                      ],
                     ],
                   ),
                 ),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// "Use a different email": a quiet text action with its arrow back.
+class _TextAction extends StatefulWidget {
+  const _TextAction({required this.label, required this.onPressed});
+  final String label;
+  final VoidCallback? onPressed;
+
+  @override
+  State<_TextAction> createState() => _TextActionState();
+}
+
+class _TextActionState extends State<_TextAction> {
+  bool _hover = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final c = _hover ? t.text : t.text2;
+    return Semantics(
+      button: true,
+      label: widget.label,
+      excludeSemantics: true,
+      child: MouseRegion(
+        cursor: SystemMouseCursors.click,
+        onEnter: (_) => setState(() => _hover = true),
+        onExit: (_) => setState(() => _hover = false),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onPressed,
+          child: SizedBox(
+            height: wellnessMinTarget,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(LucideIcons.arrowLeft, size: 14, color: c),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    widget.label,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(
+                      color: c,
+                      fontSize: WellnessTypeScale.bodySmall,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

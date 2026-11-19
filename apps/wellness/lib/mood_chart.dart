@@ -1,7 +1,7 @@
 // Story's twelve-week mood chart (S3b): the member's mood as a river
 // across twelve weeks, in four named seasons. The Nov 18 design's
-// gradient mood-river chart, in the S1 palette: gold for the river,
-// accent greens for the days, navy text.
+// gradient mood-river chart, in the app's tokens: `gold` (the original
+// clay) for the river, the accent for the days, the text colours for words.
 //
 // Words, never numbers: the vertical axis is the five mood words, the
 // horizontal axis is days, and nothing is scored, averaged or ranked.
