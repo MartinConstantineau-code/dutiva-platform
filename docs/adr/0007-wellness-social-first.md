@@ -1,6 +1,7 @@
 # ADR-0007: Wellness is one therapeutic social product
 
-**Status:** Accepted (2026-11-17)
+**Status:** Accepted (2026-11-17); decisions 1, 2 and 3 amended by
+[ADR-0009](0009-wellness-feels-social.md) (proposed, 2026-11-18)
 **Date:** 2026-11-17
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Wellness: its native app (`apps/wellness`), its

@@ -30,12 +30,22 @@ code in this repository. Read it alongside:
   with a private face and a handle; four places (Home, Talk, Story,
   You) the same on every surface; trained listeners; the crisis check
   in every composer; the record as the member's whole history; and a
-  design bar every screen is held to. Not built.
+  design bar every screen is held to. The four places are built;
+  listeners, trust levels and the wider record are not.
 - [ADR-0008](../adr/0008-web-apps.md) (accepted 2026-11-17): each app
   is also a web app, a progressive web app built from the same Flutter
   app and the same core compiled to Wasm, with parity as the rule and
   the browser's limits as the only exceptions. Wellness first, then
-  Invest. The core compiles for Wasm; the web build itself is not built.
+  Invest. Wellness's is live at `wellness.dutiva.ca/app`; Invest's is
+  not built.
+- [ADR-0009](../adr/0009-wellness-feels-social.md) (proposed
+  2026-11-18): Wellness looks and feels like a social network. The
+  mainstream feed's form (the check-in row, For you and Following,
+  profiles, following) without its hooks: no public counts, For you
+  ranked on the device from the member's private topics, the private
+  journey woven into the member's own feed, and a clear end. Designed
+  in [the social feed spec](../specs/wellness-social-feed.md), awaiting
+  sign-off. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
