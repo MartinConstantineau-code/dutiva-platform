@@ -77,6 +77,10 @@ class Vault extends ChangeNotifier {
   List<DayCard> days = const [];
   int dayCount = 7;
 
+  /// The check-ins the device keeps (twelve weeks, S3a): what Story's
+  /// mood chart reads, newest first.
+  List<Checkin> history = const [];
+
   /// "Earlier days": fourteen more.
   Future<void> moreDays() async {
     dayCount += 14;
@@ -90,8 +94,23 @@ class Vault extends ChangeNotifier {
   /// Your record, newest first.
   List<RecordItem> record = const [];
 
-  /// How many pages and record items Mira may read (Your data).
+  /// How many pages, record items and check-ins Mira may read (Your
+  /// data). A part whose journey switch is off counts nothing.
   int sharedCount = 0;
+
+  /// Which parts of the journey Mira may read (S7): one switch per part,
+  /// all open until the member closes one.
+  JourneyPrivacy journeyPrivacy = const JourneyPrivacy(
+    moodChart: true,
+    milestones: true,
+    journal: true,
+    patterns: true,
+  );
+
+  /// Opens or closes one part of the journey to Mira; the count and the
+  /// switches reload with it.
+  Future<void> setJourneyPrivacy(String part, bool allowed) =>
+      _change(() => _core.setJourneyPrivacy(part, allowed));
 
   /// Stops Mira reading all of them at once; each page is withdrawn from
   /// her index with the sync that follows.
@@ -303,13 +322,20 @@ class Vault extends ChangeNotifier {
       _guide(() => _core.keepMiraGuideLine(messageId, index, body));
 
   /// Saves today's check-in, replacing its mood, energy, sensory load and note.
-  Future<Checkin> saveCheckin({int? mood, int? energy, String? note, int? sensoryLoad}) => _change(
+  Future<Checkin> saveCheckin({
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+    bool miraReads = true,
+  }) => _change(
     () => _core.saveCheckin(
       todayKey,
       mood: mood,
       energy: energy,
       note: note,
       sensoryLoad: sensoryLoad,
+      miraReads: miraReads,
     ),
   );
 
@@ -349,12 +375,14 @@ class Vault extends ChangeNotifier {
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     today = await _core.checkin(todayKey);
+    history = await _core.recentCheckins();
     guide = await _core.guide();
     habits = await _core.habits(todayKey);
     glance = await _core.glance(todayKey);
     days = await _core.yourDays(todayKey, dayCount, _offset);
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
+    journeyPrivacy = await _core.journeyPrivacy();
     notifyListeners();
   }
 

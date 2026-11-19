@@ -159,15 +159,16 @@ must not hold a check-in back.
 
 - **Push:** one PostgREST upsert per day on `portal_checkins`
   (`on_conflict=user_id,day`, `Prefer: resolution=merge-duplicates`),
-  with `day`, `mood`, `energy`, `sensory_load` and `note`; `user_id` defaults to the
-  caller on the server. A merge writes only the columns sent, so the
+  with `day`, `mood`, `energy`, `sensory_load`, `mira_reads` and `note`;
+  `user_id` defaults to the caller on the server. A merge writes only the columns sent, so the
   day's mode stays as the member picked it. One row per day makes a
   resend safe. The queue stops at the first day that cannot be
   delivered; a refusal is kept and the queue moves on.
 - **Mira's index:** after a save the core asks `portal-embed` to index
   the row, as the web does, so Mira can find the note (an empty note
-  withdraws it). Best effort: the check-in is saved either way.
-- **Pull:** the 14 newest days, in one read.
+  withdraws it) — or to withdraw it when the check-in is "Just me", as
+  an unshared journal page is withdrawn. Best effort: the check-in is saved either way.
+- **Pull:** the 84 newest days (twelve weeks), in one read.
 - **Against a real project:** `portal_checkins` is in Wellness's applied
   migrations, unlike the memory drafts, but the native path has not run
   against it yet.

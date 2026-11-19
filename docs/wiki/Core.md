@@ -80,7 +80,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
 | `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
-| `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
+| `recent_checkins()` | The device's recent check-ins (up to 84 — twelve weeks), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
 | `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
 | `add_guide_line(section, kind, body, mode)` | Adds a line; `kind` defaults to the section's first, `mode` (s4 only) to steady. Returns its id. | `InvalidGuide` |
@@ -96,7 +96,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `pair_guide_line(id, sign_id)` | Pairs a move in s5 with the sign it answers, or unpairs it. | `InvalidGuide` (not a live move and a live sign in s5) |
 | `set_guide_section_shared(section, shared)` | Lets Mira read a section, or stops her. Never `s6`. | `InvalidGuide` |
 | `mira_greeting(lang)` | Mira's one-line greeting for the member arriving, or `None` (the app's own line then). Asked each time Today opens; nothing stored. | `InvalidMessage`, the online errors |
-| `mira_checkin_reflection(mood, energy, sensory_load, note, lang)` | Mira's one short reflection on the check-in just saved (`mira-chat`, `kind: checkin_reflection`), in her own words — words, never numbers, never a score — or `None` (nothing shown then). Asked after a save; nothing stored, no thread touched. A note that trips the device's crisis rule never leaves the device: `None`, and the app's support card answers instead. | `InvalidMessage`, the online errors |
+| `mira_checkin_reflection(mood, energy, sensory_load, note, lang)` | Mira's one short reflection on the check-in just saved (`mira-chat`, `kind: checkin_reflection`), in her own words — words, never numbers, never a score — or `None` (nothing shown then). Asked after a save, only when the check-in is "Mira may read"; nothing stored, no thread touched. A note that trips the device's crisis rule never leaves the device: `None`, and the app's support card answers instead. | `InvalidMessage`, the online errors |
 | `keep_mira_exercise(message_id, index)` | Starts an exercise Mira suggested (a run `proposed_by: mira`) on the member's yes; the run and the exercise. | `InvalidMessage` |
 | `keep_mira_path(message_id, index)` | Starts a path Mira suggested on the member's yes. | `InvalidMessage`, `InvalidPractice` |
 | `exercises()` | The guided-exercise catalogue, in both languages. | the online errors |
@@ -153,7 +153,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `keep_mira_proposal(message_id, index, device_only)` | Keeps a memory Mira proposed: `model_proposed`, confirmed now, with the message as provenance; on this device only or with Mira. | `InvalidMessage`, `InvalidMemory` |
 | `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
 | `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
-| `save_checkin(day, mood, energy, note, sensory_load)` | Saves the day's check-in, replacing its mood, energy, sensory load and note and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
+| `save_checkin(day, mood, energy, note, sensory_load, mira_reads)` | Saves the day's check-in, replacing its mood, energy, sensory load, note and who may read it ("Mira may read" or "Just me") and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
 | `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
@@ -176,8 +176,10 @@ Every app and both adapters hold one `Core` per product per device.
 | `share_record_item(id, shared)` | Lets Mira read an item, or takes that back. | `InvalidCheckin` |
 | `remove_record_item(id)` | Removes an item, here at once and on the server with the next sync. | `InvalidCheckin` |
 | `member_name()` | The name on the account (`portal_members.display_name`), for the provider notes; `None` when there is none. | the online errors |
-| `shared_with_mira_count()` | How many journal pages and record items Mira may read, as this device knows them. | `Store` |
-| `stop_sharing_everything()` | Stops Mira reading every page and item at once; how many there were. Lands here at once; each page is withdrawn from her index with the next sync. | `InvalidCheckin` (another product) |
+| `shared_with_mira_count()` | How many journal pages, record items and check-ins Mira may read, as this device knows them — each gated by its journey switch. Memories are not counted; each has its own consent switch. | `Store` |
+| `stop_sharing_everything()` | Stops Mira reading every page, item and check-in at once; how many there were. Lands here at once; each page is withdrawn from her index with the next sync. | `InvalidCheckin` (another product) |
+| `journey_privacy()` | Which parts of the journey Mira may read (`mood_chart`, `milestones`, `journal`, `patterns`); every part open by default. | `Store` |
+| `set_journey_privacy(part, allowed)` | Opens or closes one part's switch. Closing it takes back what she could read there — the check-ins are unindexed, the pages withdrawn, the events unshared, the patterns' consent taken back — and opening it shares the same things again, unasked; the per-entry choices are never rewritten. An unknown part is refused. | `InvalidCheckin` |
 | `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
 | `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
 | `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column (a table the server lacks is empty), and the device-only memories. | `InvalidCheckin`, the online errors |
@@ -328,20 +330,30 @@ in Wellness's project, one row per member per day.
   it (`YYYY-MM-DD`). The web decides the day the same way. The app
   passes it; the core checks it is a real date.
 - **What a check-in holds:** mood, energy and sensory load, each 1 to 5
-  and optional (the app shows words, never the number), and a note,
-  trimmed, where an empty note is no note. Something must be said: a
-  mood, an energy, a sensory load, a note, or a day mode already picked
-  for the day.
-- **Saving replaces** mood, energy, sensory load and note, as the web's
-  Save does, so clearing a scale clears it on the server too. The day's
-  mode (picked in the field guide, not native yet) is never touched.
+  and optional (the app shows words, never the number), a note,
+  trimmed, where an empty note is no note, and who may read it —
+  "Mira may read" or "Just me" (`mira_reads`), the member's per-entry
+  choice, the same two states as a journal page or a record item.
+  Something must be said: a mood, an energy, a sensory load, a note,
+  or a day mode already picked for the day.
+- **Saving replaces** mood, energy, sensory load, note and who may read
+  it, as the web's Save does, so clearing a scale clears it on the
+  server too. The day's mode (picked in the field guide, not native
+  yet) is never touched.
+- **Visibility governs Mira's access, not storage.** The note still
+  syncs to `portal_checkins` either way; "Just me" means Mira sees none
+  of that check-in — no reflection is requested for it, its embedding
+  is withdrawn, and the server must keep the row out of her contexts
+  (the Sunday letter included). "Mira may read" is the default, and
+  what rows written before the choice read as.
 - **Queued by revision.** Each save bumps the day's `revision`; the sync
   sends the latest and records the revision the server confirmed. A
   save made while one is in flight stays queued, so the member's last
   words always reach the server.
 - **A refusal** keeps the day on the device with the server's code
   (`refused`) and stops resending it; saving again retries.
-- **The pull** takes the server's 14 newest days. A day the device holds
+- **The pull** takes the server's 84 newest days (twelve weeks, what the
+  mood chart reads). A day the device holds
   (queued or refused) keeps the member's words and takes only the
   server's day mode; any other day is replaced, and days the server no
   longer has are removed.
@@ -402,7 +414,10 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **Paths:** one active at a time. A step is checked when it happens;
   checking the last finishes the path ("yours to revisit"); only an
   active path changes. Progress only accumulates, and leaving is never a
-  failure (`step_change`).
+  failure (`step_change`). The finish is dated by its finish: the read
+  brings `finished_at` back (the server writes it when the last step is
+  checked, and clears it when a path reopens), so Story can name the
+  moment; a finished path with no finish date names no moment.
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
 
@@ -620,9 +635,11 @@ the server's reply and its safety mark still win.
   check-in (mood, energy and sensory load as 1 to 5, the note in the
   member's words) — words, never numbers, never a score. Nothing is
   stored, no thread is touched, no memory is written; a failure leaves
-  the save standing and the reflection absent. A note that trips the
-  device's crisis rule never leaves the device: the core answers `None`
-  and the app's support card answers instead.
+  the save standing and the reflection absent. It is asked only when
+  the check-in is "Mira may read": a "Just me" check-in asks for none,
+  as requesting it would send the note against the member's choice. A
+  note that trips the device's crisis rule never leaves the device: the
+  core answers `None` and the app's support card answers instead.
 - **Online only,** and Wellness only: the preview and Invest have no Mira.
 
 ## Mira's voice

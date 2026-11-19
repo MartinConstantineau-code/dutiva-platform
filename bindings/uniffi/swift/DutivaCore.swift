@@ -978,6 +978,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func journalEntries() throws  -> [JournalEntry]
     
     /**
+     * Which parts of the journey Mira may read (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    func journeyPrivacy() throws  -> JourneyPrivacy
+    
+    /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
      * # Errors
@@ -1431,13 +1439,13 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func revokeAllMemoryConsent() throws 
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?) throws  -> Checkin
+    func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?, miraReads: Bool) throws  -> Checkin
     
     /**
      * Keeps a version of the guide as it is now.
@@ -1547,6 +1555,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setHideBots(hidden: Bool) throws 
     
     /**
+     * Opens or closes one part of the journey to Mira (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown part, or another product; a store
+     * failure.
+     */
+    func setJourneyPrivacy(part: String, allowed: Bool) throws 
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -1603,7 +1620,9 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func shareToSquare(note: String) throws  -> PostOutcome
     
     /**
-     * How many pages and record items Mira may read, on this device.
+     * How many pages, record items and check-ins Mira may read, on this
+     * device (S7: the count includes check-ins, and a part whose
+     * journey switch is off counts nothing).
      *
      * # Errors
      * A store failure.
@@ -1651,7 +1670,8 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func startPath(pathId: String) throws  -> String
     
     /**
-     * Stops Mira reading every page and record item; how many there were.
+     * Stops Mira reading every page, record item and check-in; how many
+     * there were.
      *
      * # Errors
      * `InvalidCheckin` for another product; a store failure.
@@ -2547,6 +2567,21 @@ open func journalEntries()throws  -> [JournalEntry]  {
     return try  FfiConverterSequenceTypeJournalEntry.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Which parts of the journey Mira may read (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+open func journeyPrivacy()throws  -> JourneyPrivacy  {
+    return try  FfiConverterTypeJourneyPrivacy_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_journey_privacy(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -3464,13 +3499,13 @@ open func revokeAllMemoryConsent()throws   {try rustCallWithError(FfiConverterTy
 }
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?)throws  -> Checkin  {
+open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, sensoryLoad: UInt8?, miraReads: Bool)throws  -> Checkin  {
     return try  FfiConverterTypeCheckin_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(
@@ -3479,7 +3514,8 @@ open func saveCheckin(day: String, mood: UInt8?, energy: UInt8?, note: String?, 
         FfiConverterOptionUInt8.lower(mood),
         FfiConverterOptionUInt8.lower(energy),
         FfiConverterOptionString.lower(note),
-        FfiConverterOptionUInt8.lower(sensoryLoad),uniffiCallStatus
+        FfiConverterOptionUInt8.lower(sensoryLoad),
+        FfiConverterBool.lower(miraReads),uniffiCallStatus
     )
 })
 }
@@ -3698,6 +3734,23 @@ open func setHideBots(hidden: Bool)throws   {try rustCallWithError(FfiConverterT
 }
     
     /**
+     * Opens or closes one part of the journey to Mira (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown part, or another product; a store
+     * failure.
+     */
+open func setJourneyPrivacy(part: String, allowed: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(part),
+        FfiConverterBool.lower(allowed),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -3812,7 +3865,9 @@ open func shareToSquare(note: String)throws  -> PostOutcome  {
 }
     
     /**
-     * How many pages and record items Mira may read, on this device.
+     * How many pages, record items and check-ins Mira may read, on this
+     * device (S7: the count includes check-ins, and a part whose
+     * journey switch is off counts nothing).
      *
      * # Errors
      * A store failure.
@@ -3904,7 +3959,8 @@ open func startPath(pathId: String)throws  -> String  {
 }
     
     /**
-     * Stops Mira reading every page and record item; how many there were.
+     * Stops Mira reading every page, record item and check-in; how many
+     * there were.
      *
      * # Errors
      * `InvalidCheckin` for another product; a store failure.
@@ -6355,6 +6411,10 @@ public struct Checkin: Equatable, Hashable {
      * 1 (quiet) to 5 (too much); the app shows words, never the number.
      */
     public var sensoryLoad: UInt8?
+    /**
+     * Mira may read this check-in ("Mira may read"); false is "Just me".
+     */
+    public var miraReads: Bool
     public var note: String?
     /**
      * `full`, `steady` or `low`, when the member picked one.
@@ -6377,7 +6437,10 @@ public struct Checkin: Equatable, Hashable {
          */day: String, mood: UInt8?, energy: UInt8?, 
         /**
          * 1 (quiet) to 5 (too much); the app shows words, never the number.
-         */sensoryLoad: UInt8?, note: String?, 
+         */sensoryLoad: UInt8?, 
+        /**
+         * Mira may read this check-in ("Mira may read"); false is "Just me".
+         */miraReads: Bool, note: String?, 
         /**
          * `full`, `steady` or `low`, when the member picked one.
          */dayMode: String?, 
@@ -6391,6 +6454,7 @@ public struct Checkin: Equatable, Hashable {
         self.mood = mood
         self.energy = energy
         self.sensoryLoad = sensoryLoad
+        self.miraReads = miraReads
         self.note = note
         self.dayMode = dayMode
         self.pendingSync = pendingSync
@@ -6417,6 +6481,7 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
                 mood: FfiConverterOptionUInt8.read(from: &buf), 
                 energy: FfiConverterOptionUInt8.read(from: &buf), 
                 sensoryLoad: FfiConverterOptionUInt8.read(from: &buf), 
+                miraReads: FfiConverterBool.read(from: &buf), 
                 note: FfiConverterOptionString.read(from: &buf), 
                 dayMode: FfiConverterOptionString.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
@@ -6429,6 +6494,7 @@ public struct FfiConverterTypeCheckin: FfiConverterRustBuffer {
         FfiConverterOptionUInt8.write(value.mood, into: &buf)
         FfiConverterOptionUInt8.write(value.energy, into: &buf)
         FfiConverterOptionUInt8.write(value.sensoryLoad, into: &buf)
+        FfiConverterBool.write(value.miraReads, into: &buf)
         FfiConverterOptionString.write(value.note, into: &buf)
         FfiConverterOptionString.write(value.dayMode, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
@@ -8196,6 +8262,95 @@ public func FfiConverterTypeJournalEntry_lift(_ buf: RustBuffer) throws -> Journ
 #endif
 public func FfiConverterTypeJournalEntry_lower(_ value: JournalEntry) -> RustBuffer {
     return FfiConverterTypeJournalEntry.lower(value)
+}
+
+
+/**
+ * Which parts of the journey Mira may read (S7): one switch per part.
+ */
+public struct JourneyPrivacy: Equatable, Hashable {
+    /**
+     * The twelve-week mood chart: the member's check-ins.
+     */
+    public var moodChart: Bool
+    /**
+     * The milestone timeline: the moments from Your record.
+     */
+    public var milestones: Bool
+    /**
+     * The journal pages.
+     */
+    public var journal: Bool
+    /**
+     * The patterns Mira noticed: her pattern memories.
+     */
+    public var patterns: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The twelve-week mood chart: the member's check-ins.
+         */moodChart: Bool, 
+        /**
+         * The milestone timeline: the moments from Your record.
+         */milestones: Bool, 
+        /**
+         * The journal pages.
+         */journal: Bool, 
+        /**
+         * The patterns Mira noticed: her pattern memories.
+         */patterns: Bool) {
+        self.moodChart = moodChart
+        self.milestones = milestones
+        self.journal = journal
+        self.patterns = patterns
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension JourneyPrivacy: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeJourneyPrivacy: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> JourneyPrivacy {
+        return
+            try JourneyPrivacy(
+                moodChart: FfiConverterBool.read(from: &buf), 
+                milestones: FfiConverterBool.read(from: &buf), 
+                journal: FfiConverterBool.read(from: &buf), 
+                patterns: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: JourneyPrivacy, into buf: inout [UInt8]) {
+        FfiConverterBool.write(value.moodChart, into: &buf)
+        FfiConverterBool.write(value.milestones, into: &buf)
+        FfiConverterBool.write(value.journal, into: &buf)
+        FfiConverterBool.write(value.patterns, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeJourneyPrivacy_lift(_ buf: RustBuffer) throws -> JourneyPrivacy {
+    return try FfiConverterTypeJourneyPrivacy.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeJourneyPrivacy_lower(_ value: JourneyPrivacy) -> RustBuffer {
+    return FfiConverterTypeJourneyPrivacy.lower(value)
 }
 
 
@@ -10496,15 +10651,17 @@ public struct PathEnrollment: Equatable, Hashable {
     public var status: String
     public var donePositions: [UInt32]
     public var startedAt: String
+    public var finishedAt: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String) {
+    public init(id: String, pathId: String, status: String, donePositions: [UInt32], startedAt: String, finishedAt: String?) {
         self.id = id
         self.pathId = pathId
         self.status = status
         self.donePositions = donePositions
         self.startedAt = startedAt
+        self.finishedAt = finishedAt
     }
 
     
@@ -10527,7 +10684,8 @@ public struct FfiConverterTypePathEnrollment: FfiConverterRustBuffer {
                 pathId: FfiConverterString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 donePositions: FfiConverterSequenceUInt32.read(from: &buf), 
-                startedAt: FfiConverterString.read(from: &buf)
+                startedAt: FfiConverterString.read(from: &buf), 
+                finishedAt: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -10537,6 +10695,7 @@ public struct FfiConverterTypePathEnrollment: FfiConverterRustBuffer {
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterSequenceUInt32.write(value.donePositions, into: &buf)
         FfiConverterString.write(value.startedAt, into: &buf)
+        FfiConverterOptionString.write(value.finishedAt, into: &buf)
     }
 }
 
@@ -14561,6 +14720,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() != 8170) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy() != 38311) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried() != 31993) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14726,7 +14888,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() != 57896) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 12693) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() != 54233) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() != 7577) {
@@ -14768,6 +14930,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() != 8412) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() != 19401) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14789,7 +14954,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() != 32708) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() != 30782) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() != 46020) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
@@ -14807,7 +14972,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() != 62852) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() != 41319) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() != 54545) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() != 64998) {

@@ -33,6 +33,11 @@ abstract interface class CorePort {
 
   // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
   Future<Checkin?> checkin(String day);
+
+  /// The check-ins the device keeps, newest first (twelve weeks, S3a):
+  /// what Story's mood chart reads.
+  Future<List<Checkin>> recentCheckins();
+
   Future<List<Habit>> habits(String day);
   Future<Glance> glance(String today);
   Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes);
@@ -52,6 +57,10 @@ abstract interface class CorePort {
   // Your data, and the review desk's index.
   Future<int> sharedWithMiraCount();
   Future<int> stopSharingEverything();
+
+  /// Which parts of the journey Mira may read (S7).
+  Future<JourneyPrivacy> journeyPrivacy();
+  Future<void> setJourneyPrivacy(String part, bool allowed);
   Future<bool> cloudAiConsent();
   Future<void> setCloudAiConsent(bool on);
   Future<String> exportData();
@@ -61,7 +70,14 @@ abstract interface class CorePort {
   Future<void> setHabitDone(String id, String day, bool done);
   Future<void> setHabitSmallVersion(String id, String text);
   Future<void> removeHabit(String id);
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note, int? sensoryLoad});
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+    bool miraReads = true,
+  });
 
   // The day's mode (picked on Today) and the field guide.
   Future<Checkin> setDayMode(String day, String? mode);
@@ -386,6 +402,8 @@ class RustCore implements CorePort {
   @override
   Future<Checkin?> checkin(String day) => _core.checkin(day: day);
   @override
+  Future<List<Checkin>> recentCheckins() => _core.recentCheckins();
+  @override
   Future<List<Habit>> habits(String day) => _core.habits(day: day);
   @override
   Future<Glance> glance(String today) => _core.glance(today: today);
@@ -422,6 +440,11 @@ class RustCore implements CorePort {
   @override
   Future<int> stopSharingEverything() => _core.stopSharingEverything();
   @override
+  Future<JourneyPrivacy> journeyPrivacy() => _core.journeyPrivacy();
+  @override
+  Future<void> setJourneyPrivacy(String part, bool allowed) =>
+      _core.setJourneyPrivacy(part_: part, allowed: allowed);
+  @override
   Future<bool> cloudAiConsent() => _core.cloudAiConsent();
   @override
   Future<void> setCloudAiConsent(bool on) => _core.setCloudAiConsent(allow: on);
@@ -448,8 +471,15 @@ class RustCore implements CorePort {
     int? energy,
     String? note,
     int? sensoryLoad,
-  }) =>
-      _core.saveCheckin(day: day, mood: mood, energy: energy, note: note, sensoryLoad: sensoryLoad);
+    bool miraReads = true,
+  }) => _core.saveCheckin(
+    day: day,
+    mood: mood,
+    energy: energy,
+    note: note,
+    sensoryLoad: sensoryLoad,
+    miraReads: miraReads,
+  );
 
   @override
   Future<Checkin> setDayMode(String day, String? mode) => _core.setDayMode(day: day, mode: mode);

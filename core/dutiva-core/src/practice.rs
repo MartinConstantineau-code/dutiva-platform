@@ -11,6 +11,8 @@
 //!   path whose every step is checked is finished, "yours to revisit".
 //!   Only an active path changes. Nothing counts against the member:
 //!   progress only accumulates, and leaving a path is never a failure.
+//!   The day a path finished is kept (`finished_at`), so Story can name
+//!   the moment it happened.
 //!
 //! The pauses (breathe, ground, soften) are not here: the app holds them,
 //! and they are never stored.
@@ -142,6 +144,13 @@ pub struct PathEnrollment {
     pub done_positions: Vec<u32>,
     /// RFC 3339.
     pub started_at: String,
+    /// RFC 3339, when the last step was checked; `None` while the path
+    /// is active. The server writes it when a path finishes (and clears
+    /// it when one reopens), and the read brings it back, so a finished
+    /// path can be dated by its finish, never its start. A finished
+    /// path with no finish date names no moment.
+    #[serde(default)]
+    pub finished_at: Option<String>,
 }
 
 /// The paths and where the member is on them.
@@ -358,6 +367,36 @@ mod tests {
         // Checked twice is still once.
         assert_eq!(step_change(&[2], 2, true, 4), (vec![2], false));
         assert_eq!(step_change(&[], 1, true, 0), (vec![1], false));
+    }
+
+    #[test]
+    fn a_finished_enrollment_keeps_its_finish_date() {
+        let v = serde_json::json!({
+            "id": "e1",
+            "path_id": "p1",
+            "status": "finished",
+            "done_positions": [1, 2],
+            "started_at": "2026-11-01T09:00:00Z",
+            "finished_at": "2026-11-04T09:00:00Z",
+        });
+        let e: PathEnrollment = serde_json::from_value(v).unwrap();
+        assert_eq!(e.finished_at.as_deref(), Some("2026-11-04T09:00:00Z"));
+    }
+
+    #[test]
+    fn an_enrollment_without_a_finish_date_reads_as_none() {
+        // A finished row read before its finish date was carried back
+        // holds no date, and names no moment rather than borrowing its
+        // start.
+        let v = serde_json::json!({
+            "id": "e1",
+            "path_id": "p1",
+            "status": "finished",
+            "done_positions": [1, 2],
+            "started_at": "2026-11-01T09:00:00Z",
+        });
+        let e: PathEnrollment = serde_json::from_value(v).unwrap();
+        assert_eq!(e.finished_at, None);
     }
 
     #[test]

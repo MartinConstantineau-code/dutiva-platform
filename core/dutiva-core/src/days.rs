@@ -10,7 +10,7 @@
 //!   decimal, as tenths (34 is 3.4), never shown as a score;
 //! - the low-battery line counts this month's low-battery days and how
 //!   many had something kept, and only when the member has day modes;
-//! - the device holds the last fortnight from the server and everything
+//! - the device holds the last twelve weeks from the server and everything
 //!   saved here, so older days appear only if this device saved them;
 //!   journal entries are all on the device, so their days always appear.
 

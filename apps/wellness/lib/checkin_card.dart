@@ -27,7 +27,17 @@
 // numbers, never a score. It loads after the save and never holds it up;
 // a failure leaves the save standing and the reflection absent. A note
 // that trips the device's crisis rule is never sent: no reflection is
-// requested, and the support card answers instead.
+// requested, and the support card answers instead. The reflection can
+// be talked over with Mira (S4): "Discuss with Mira" opens her
+// conversation in Talk with her own words quoted above the composer.
+//
+// Who may read the check-in is the member's per-entry choice (S2d),
+// the same two states as a journal page or a record item: "Just me"
+// or "Mira may read". "Just me" means the note goes nowhere — no
+// reflection is requested, the square share is not offered, and the
+// choice syncs so the server can keep the check-in out of Mira's
+// contexts. "Mira may read" keeps the behaviour above. Listeners and
+// circles do not exist yet, so they show as unavailable, never promised.
 
 import 'dart:async';
 
@@ -40,8 +50,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'community_screen.dart';
+import 'mira.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
+import 'visibility.dart';
 import 'voice.dart';
 
 enum _Ack { none, saved, failed }
@@ -64,6 +76,12 @@ class _CheckinCardState extends State<CheckinCard> {
   /// Sensory load, 1 to 5, saved with the check-in; the vault fills it
   /// back, so the card shows what the member saved.
   int? _sensory;
+
+  /// Who may read this check-in (S2d): true is "Mira may read", false
+  /// is "Just me". Saved with the check-in; the vault fills it back,
+  /// so the card shows what the member picked. True is the default, as
+  /// the note was disclosed Mira-readable before the choice existed.
+  bool _miraReads = true;
 
   /// The member said "Not sure yet" about the mood: an explicit choice
   /// that leaves the mood null, not a sixth word on the scale.
@@ -174,6 +192,7 @@ class _CheckinCardState extends State<CheckinCard> {
     _mood = c?.mood;
     _energy = c?.energy;
     _sensory = c?.sensoryLoad;
+    _miraReads = c?.miraReads ?? true;
     _note.text = c?.note ?? '';
     if (newDay) {
       _moodUncertain = false;
@@ -219,6 +238,7 @@ class _CheckinCardState extends State<CheckinCard> {
     final mood = _mood;
     final energy = _energy;
     final sensory = _sensory;
+    final miraReads = _miraReads;
     final note = _note.text;
     final lang = Localizations.localeOf(context).languageCode;
     final share = _share && note.trim().isNotEmpty ? note : null;
@@ -227,7 +247,13 @@ class _CheckinCardState extends State<CheckinCard> {
     // model reflection — and the reflection is never requested.
     final crisis = wordsInCrisis(widget.vault.core, note);
     try {
-      await widget.vault.saveCheckin(mood: mood, energy: energy, note: note, sensoryLoad: sensory);
+      await widget.vault.saveCheckin(
+        mood: mood,
+        energy: energy,
+        note: note,
+        sensoryLoad: sensory,
+        miraReads: miraReads,
+      );
       Feel.commit();
       // Never remembered: the next save starts unshared.
       _share = false;
@@ -248,8 +274,10 @@ class _CheckinCardState extends State<CheckinCard> {
         _savedMood = mood;
       });
       // Mira's reflection on the words just saved: it loads beside the
-      // acknowledgment and never holds the save up.
-      if (!crisis) {
+      // acknowledgment and never holds the save up. A "Just me"
+      // check-in asks for none: requesting it would send the note to
+      // Mira against the member's choice.
+      if (!crisis && miraReads) {
         unawaited(
           _loadReflection(mood: mood, energy: energy, sensoryLoad: sensory, note: note, lang: lang),
         );
@@ -406,17 +434,37 @@ class _CheckinCardState extends State<CheckinCard> {
             const SizedBox(height: WellnessSpace.sm),
             Row(
               children: [
-                Icon(LucideIcons.sparkles, size: 12, color: t.text3),
+                Icon(
+                  _miraReads ? LucideIcons.sparkles : LucideIcons.lock,
+                  size: 12,
+                  color: t.text3,
+                ),
                 const SizedBox(width: WellnessSpace.xs + 2),
                 Flexible(
                   child: Text(
-                    context.t(WellnessToday.miraHint),
+                    context.t(
+                      _miraReads ? WellnessToday.miraHint : WellnessToday.visibilityJustMeNote,
+                    ),
                     style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                   ),
                 ),
               ],
             ),
-            if (_handle case final h?)
+            const SizedBox(height: WellnessSpace.lg),
+            VisibilityChoice(
+              miraReads: _miraReads,
+              keyPrefix: 'visibility',
+              onChanged: (reads) {
+                setState(() {
+                  _miraReads = reads;
+                  // "Just me" takes the note nowhere: a square share
+                  // picked earlier goes with it.
+                  if (!reads) _share = false;
+                });
+                _changed();
+              },
+            ),
+            if (_handle case final h? when _miraReads)
               SwitchListTile.adaptive(
                 key: const ValueKey('share-to-square'),
                 contentPadding: EdgeInsets.zero,
@@ -452,7 +500,17 @@ class _CheckinCardState extends State<CheckinCard> {
             if (_ack == _Ack.saved) ...[
               _Acknowledgment(mood: _savedMood),
               if (_reflection case final reflection?)
-                _Reflection(text: reflection, onDismiss: () => setState(() => _reflection = null)),
+                _Reflection(
+                  text: reflection,
+                  onDiscuss: widget.vault.preview
+                      ? null
+                      : () => widget.vault.mira.open(
+                          context.tf(WellnessMira.discussReflectionSeed, {
+                            'quote': seedQuote(reflection),
+                          }),
+                        ),
+                  onDismiss: () => setState(() => _reflection = null),
+                ),
               if (_shareSaid case final said?)
                 Padding(
                   padding: const EdgeInsets.only(top: WellnessSpace.sm),
@@ -785,10 +843,15 @@ class _Acknowledgment extends StatelessWidget {
 /// acknowledgment: her words, in her voice, about what the member chose
 /// to share — words, never numbers, never a score or judgement.
 /// Dismissible; it never survives an edit or a new day, and it is never
-/// stored, posted or remembered anywhere.
+/// stored, posted or remembered anywhere. "Discuss with Mira" opens her
+/// conversation in Talk with the reflection quoted above the composer
+/// (S4); the member reads it and chooses whether to send it.
 class _Reflection extends StatelessWidget {
-  const _Reflection({required this.text, required this.onDismiss});
+  const _Reflection({required this.text, required this.onDiscuss, required this.onDismiss});
   final String text;
+
+  /// Null in the preview: there is no Mira there to talk to.
+  final VoidCallback? onDiscuss;
   final VoidCallback onDismiss;
 
   @override
@@ -830,6 +893,24 @@ class _Reflection extends StatelessWidget {
                     ),
                     const SizedBox(height: WellnessSpace.xs),
                     Text(text, style: TextStyle(color: t.text, height: 1.6)),
+                    if (onDiscuss case final discuss?)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('checkin-reflection-discuss'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: t.text2,
+                            visualDensity: VisualDensity.compact,
+                            textStyle: const TextStyle(
+                              fontSize: WellnessTypeScale.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onPressed: discuss,
+                          icon: const Icon(LucideIcons.messagesSquare, size: 14),
+                          label: Text(context.t(WellnessMira.discuss)),
+                        ),
+                      ),
                   ],
                 ),
               ),
