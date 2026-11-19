@@ -80,7 +80,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `answer_memory_review(id, still_true)` | Yes asks again in 90 days; no deletes it. | `MemoryNotFound` |
 | `assistant_context(limit)` | What the assistant may read: confirmed, consented, synced, not lapsed or due for review; the newest `limit`. | `Store` |
 | `checkin(day)` | The check-in for `day` (`YYYY-MM-DD`), if there is one (Wellness). | `InvalidCheckin` |
-| `recent_checkins()` | The device's recent check-ins (up to 14), newest day first. | `Store` |
+| `recent_checkins()` | The device's recent check-ins (up to 84 — twelve weeks), newest day first. | `Store` |
 | `set_day_mode(day, mode)` | Picks the day's mode (`full`, `steady`, `low`) or clears it (feature `guide`). Goes out on its own queue, without the day's words. | `InvalidCheckin` |
 | `guide()` | The field guide: every live line by section and order, and the sections Mira may read. | `Store` |
 | `add_guide_line(section, kind, body, mode)` | Adds a line; `kind` defaults to the section's first, `mode` (s4 only) to steady. Returns its id. | `InvalidGuide` |
@@ -176,8 +176,10 @@ Every app and both adapters hold one `Core` per product per device.
 | `share_record_item(id, shared)` | Lets Mira read an item, or takes that back. | `InvalidCheckin` |
 | `remove_record_item(id)` | Removes an item, here at once and on the server with the next sync. | `InvalidCheckin` |
 | `member_name()` | The name on the account (`portal_members.display_name`), for the provider notes; `None` when there is none. | the online errors |
-| `shared_with_mira_count()` | How many journal pages and record items Mira may read, as this device knows them. | `Store` |
-| `stop_sharing_everything()` | Stops Mira reading every page and item at once; how many there were. Lands here at once; each page is withdrawn from her index with the next sync. | `InvalidCheckin` (another product) |
+| `shared_with_mira_count()` | How many journal pages, record items and check-ins Mira may read, as this device knows them — each gated by its journey switch. Memories are not counted; each has its own consent switch. | `Store` |
+| `stop_sharing_everything()` | Stops Mira reading every page, item and check-in at once; how many there were. Lands here at once; each page is withdrawn from her index with the next sync. | `InvalidCheckin` (another product) |
+| `journey_privacy()` | Which parts of the journey Mira may read (`mood_chart`, `milestones`, `journal`, `patterns`); every part open by default. | `Store` |
+| `set_journey_privacy(part, allowed)` | Opens or closes one part's switch. Closing it takes back what she could read there — the check-ins are unindexed, the pages withdrawn, the events unshared, the patterns' consent taken back — and opening it shares the same things again, unasked; the per-entry choices are never rewritten. An unknown part is refused. | `InvalidCheckin` |
 | `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
 | `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
 | `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column (a table the server lacks is empty), and the device-only memories. | `InvalidCheckin`, the online errors |
@@ -350,7 +352,8 @@ in Wellness's project, one row per member per day.
   words always reach the server.
 - **A refusal** keeps the day on the device with the server's code
   (`refused`) and stops resending it; saving again retries.
-- **The pull** takes the server's 14 newest days. A day the device holds
+- **The pull** takes the server's 84 newest days (twelve weeks, what the
+  mood chart reads). A day the device holds
   (queued or refused) keeps the member's words and takes only the
   server's day mode; any other day is replaced, and days the server no
   longer has are removed.
@@ -411,7 +414,10 @@ they work (Wellness `docs/FIELD_GUIDE.md`). The server's tables are
 - **Paths:** one active at a time. A step is checked when it happens;
   checking the last finishes the path ("yours to revisit"); only an
   active path changes. Progress only accumulates, and leaving is never a
-  failure (`step_change`).
+  failure (`step_change`). The finish is dated by its finish: the read
+  brings `finished_at` back (the server writes it when the last step is
+  checked, and clears it when a path reopens), so Story can name the
+  moment; a finished path with no finish date names no moment.
 - **The pauses** (breathe, ground, soften) are not here: the app holds
   them and never stores them.
 

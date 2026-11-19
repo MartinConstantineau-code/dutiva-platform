@@ -114,6 +114,12 @@ class MiraConversation extends ChangeNotifier {
   /// Asks the shell to show Mira (with [prefill] for a starting line).
   final openRequests = ValueNotifier<int>(0);
 
+  /// A voice call asked for from Talk's row (S4): her screen starts it
+  /// once she can take one — a thread loaded, her voice known — and
+  /// consumes it there. Asking again while one runs waits: ending a call
+  /// clears it, so a call never restarts itself.
+  bool callRequested = false;
+
   @override
   void dispose() {
     unawaited(_turn?.cancel());
@@ -123,6 +129,16 @@ class MiraConversation extends ChangeNotifier {
     draft.dispose();
     openRequests.dispose();
     super.dispose();
+  }
+
+  /// Opens Mira and asks for a voice call once she can take one. The
+  /// request never sends anything by itself. Notifying here matters on
+  /// a wide window, where her screen is already open beside the inbox:
+  /// without it nothing rebuilds her to notice the ask.
+  void requestCall() {
+    callRequested = true;
+    open();
+    notifyListeners();
   }
 
   /// Opens Mira with [seed] in the composer: it replaces an empty draft or
@@ -669,6 +685,28 @@ class MiraConversation extends ChangeNotifier {
     }
     notifyListeners();
   }
+}
+
+/// Shortens the member's own words to a quote for a Mira seed: the
+/// first line, capped at a word, so the composer holds a quote, not the
+/// whole page. The seed never sends by itself; the member reads it and
+/// chooses. Capped well under the vault's 4000-character hold limit, so
+/// a long note still quotes cleanly.
+String seedQuote(String words, [int max = 140]) {
+  final first = words
+      .split('\n')
+      .map((l) => l.trim())
+      .firstWhere((l) => l.isNotEmpty, orElse: () => '');
+  if (first.length <= max) return first;
+  final cut = first.substring(0, max).replaceFirst(RegExp(r'\s+\S*$'), '').trimRight();
+  return '${cut.isEmpty ? first.substring(0, max).trimRight() : cut}…';
+}
+
+/// A record item's own words for a Mira seed: its title, with its note
+/// when it has one — quoted, never paraphrased.
+String recordSeedQuote(RecordItem item) {
+  final note = item.note?.trim();
+  return seedQuote(note == null || note.isEmpty ? item.title : '${item.title} — $note');
 }
 
 /// A failure as the web's drawer words it.

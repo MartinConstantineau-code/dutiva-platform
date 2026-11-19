@@ -33,8 +33,8 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::store::Store;
 
-/// Check-ins the device keeps (about two weeks, what Mira reads on the web).
-pub(crate) const KEPT: u32 = 14;
+/// Check-ins the device keeps (twelve weeks, what the mood chart reads).
+pub(crate) const KEPT: u32 = 84;
 
 /// The modes a day can be, picked by the member (never inferred).
 const DAY_MODES: [&str; 3] = ["full", "steady", "low"];
@@ -76,8 +76,14 @@ pub struct CheckinPush {
     pub energy: Option<u8>,
     /// 1 to 5, or none.
     pub sensory_load: Option<u8>,
-    /// "Mira may read" (true) or "Just me" (false).
+    /// "Mira may read" (true) or "Just me" (false): the member's choice
+    /// for this check-in, kept as set. What the server's column holds.
     pub mira_reads: bool,
+    /// Whether Mira may read it now: the member's choice, and the mood
+    /// chart's journey switch. Only this is what portal-embed is asked
+    /// — index or withdraw — so closing the mood chart withdraws the
+    /// check-in without rewriting the choice above.
+    pub mira_may_read: bool,
     /// Trimmed; none when empty.
     pub note: Option<String>,
 }
@@ -202,12 +208,14 @@ impl Store {
     }
 
     fn queued_checkins(&self) -> Result<Vec<Queued>> {
+        let may_read = self.journey_allowed("mood_chart")?;
         self.conn
             .prepare(
                 "SELECT revision, day, mood, energy, sensory_load, mira_reads, note FROM checkins
                  WHERE revision > sent AND error IS NULL ORDER BY day",
             )?
             .query_map([], |r| {
+                let reads: bool = r.get(5)?;
                 Ok(Queued {
                     revision: r.get(0)?,
                     push: CheckinPush {
@@ -215,7 +223,8 @@ impl Store {
                         mood: r.get(2)?,
                         energy: r.get(3)?,
                         sensory_load: r.get(4)?,
-                        mira_reads: r.get(5)?,
+                        mira_reads: reads,
+                        mira_may_read: reads && may_read,
                         note: r.get(6)?,
                     },
                 })
@@ -387,6 +396,9 @@ impl Core {
             energy,
             sensory_load,
             mira_reads,
+            // The save keeps only the choice; what Mira may read now is
+            // decided where the save is queued, under the journey switch.
+            mira_may_read: mira_reads,
             note: note.map(str::to_owned),
         })?;
         db.checkin(day)?
@@ -484,6 +496,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: true,
+            mira_may_read: true,
             note: note.map(Into::into),
         }
     }
@@ -574,6 +587,7 @@ mod tests {
             energy: None,
             sensory_load: Some(4),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -592,6 +606,7 @@ mod tests {
             energy: None,
             sensory_load: Some(2),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -620,6 +635,7 @@ mod tests {
             energy: None,
             sensory_load: Some(5),
             mira_reads: true,
+            mira_may_read: true,
             note: None,
         })
         .unwrap();
@@ -639,6 +655,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: false,
+            mira_may_read: false,
             note: Some("mine only".into()),
         })
         .unwrap();
@@ -653,6 +670,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: true,
+            mira_may_read: true,
             note: Some("mine only".into()),
         })
         .unwrap();
@@ -685,6 +703,7 @@ mod tests {
             energy: None,
             sensory_load: None,
             mira_reads: false,
+            mira_may_read: false,
             note: None,
         })
         .unwrap();
@@ -692,6 +711,24 @@ mod tests {
         again.mira_reads = Some(true);
         db.apply_checkins(&[again]).unwrap();
         assert!(!db.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+    }
+
+    #[test]
+    fn the_mood_chart_switch_gates_what_may_read_not_the_choice() {
+        let db = store();
+        db.save_checkin(&push("2026-11-11", Some(3), Some("a hard day")))
+            .unwrap();
+        assert!(db.queued_checkins().unwrap()[0].push.mira_may_read);
+        // Closing the mood chart withdraws the check-in from Mira, but
+        // the member's choice stays "Mira may read".
+        db.set_journey_gate("mood_chart", false).unwrap();
+        let queued = db.queued_checkins().unwrap();
+        assert!(!queued[0].push.mira_may_read);
+        assert!(queued[0].push.mira_reads);
+        assert!(db.checkin("2026-11-11").unwrap().unwrap().mira_reads);
+        // Opening it again shares the check-in again, unasked.
+        db.set_journey_gate("mood_chart", true).unwrap();
+        assert!(db.queued_checkins().unwrap()[0].push.mira_may_read);
     }
 
     #[test]
@@ -705,6 +742,7 @@ mod tests {
             energy: None,
             sensory_load: Some(5),
             mira_reads: true,
+            mira_may_read: true,
             note: Some("mine".into()),
         })
         .unwrap();
@@ -729,20 +767,41 @@ mod tests {
     }
 
     #[test]
-    fn days_the_server_dropped_go_and_the_device_keeps_two_weeks() {
+    fn the_device_keeps_twelve_weeks_and_a_refetch_repopulates_older_days() {
         let db = store();
         db.apply_checkins(&[server("2026-10-01", Some(3), None)])
             .unwrap();
         db.apply_checkins(&[]).unwrap();
         assert!(db.checkin("2026-10-01").unwrap().is_none());
 
-        let rows: Vec<_> = (1..=20)
-            .map(|d| server(&format!("2026-10-{d:02}"), Some(3), None))
+        // A hundred days ending 2026-11-18: the window holds the
+        // newest 84, and a day sixty days back is kept, not pruned.
+        let first = Date::from_calendar_date(2026, time::Month::August, 11).unwrap();
+        let rows: Vec<_> = (0..100)
+            .map(|i| {
+                server(
+                    &(first + time::Duration::days(i)).to_string(),
+                    Some(3),
+                    None,
+                )
+            })
             .collect();
         db.apply_checkins(&rows).unwrap();
         let kept = db.recent_checkins().unwrap();
         assert_eq!(kept.len(), KEPT as usize);
-        assert_eq!(kept[0].day, "2026-10-20");
+        assert_eq!(kept[0].day, "2026-11-18");
+        assert_eq!(kept[KEPT as usize - 1].day, "2026-08-27");
+        assert!(db.checkin("2026-09-19").unwrap().is_some());
+        assert!(db.checkin("2026-08-11").unwrap().is_none());
+
+        // A pull of only the newest 14 days drops the older rows, and
+        // the next pull of the full window brings them back: the pull
+        // replaces the store with the fetched window, so days the old
+        // 14-day window had pruned return on the next sync.
+        db.apply_checkins(&rows[86..]).unwrap();
+        assert!(db.checkin("2026-09-19").unwrap().is_none());
+        db.apply_checkins(&rows).unwrap();
+        assert!(db.checkin("2026-09-19").unwrap().is_some());
     }
 
     #[test]

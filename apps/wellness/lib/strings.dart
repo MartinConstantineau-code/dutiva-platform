@@ -6,6 +6,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 
 export 'package:dutiva_l10n/wellness.dart'
     show
+        WellnessAccess,
         WellnessArrival,
         WellnessCommon,
         WellnessCommunity,
@@ -78,6 +79,10 @@ abstract final class S {
     'Un aperçu : des souvenirs d’exemple, sur cet appareil seulement. Rien n’est envoyé.',
   );
   static const waiting = Msg('{n} waiting for you', '{n} en attente de vous');
+
+  /// The waiting line's worded form, when the member hides all counts
+  /// (S5): something waits, without saying how much.
+  static const waitingWords = Msg('Something is waiting for you', 'Quelque chose vous attend');
   static const miraSuggested = Msg('Mira suggested', 'Mira a proposé');
   static const notAnymore = Msg('Not anymore', 'Plus maintenant');
   static const miraMayRead = Msg('Mira may read this', 'Mira peut le lire');
@@ -127,10 +132,6 @@ abstract final class S {
   static const caughtUp = Msg('You’re caught up.', 'Vous êtes à jour.');
 
   // Talk [FR self-authored].
-  static const talkMiraHint = Msg(
-    'Here whenever you want to talk.',
-    'Là quand vous voulez parler.',
-  );
   static const talkNoHandle = Msg(
     'Private notes with people open once you choose a community name.',
     'Les notes privées avec d’autres s’ouvrent quand vous choisissez un nom pour la communauté.',
