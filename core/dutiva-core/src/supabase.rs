@@ -483,12 +483,17 @@ impl Remote for Supabase {
                 // check-in is saved either way. A "Just me" check-in is
                 // withdrawn instead, as an unshared journal page is: the
                 // note stays on the server, Mira's access is what stops.
+                // The column keeps the member's choice (`mira_reads`);
+                // the action follows what Mira may read now
+                // (`mira_may_read`: the choice, and the mood chart's
+                // journey switch), so closing the chart withdraws the
+                // check-in without rewriting the choice.
                 if let Some(id) = body.get(0).and_then(|r| r["id"].as_str()) {
                     let _ = self.write(
                         false,
                         "/functions/v1/portal-embed",
                         access_token,
-                        &json!({ "action": if checkin.mira_reads { "index" } else { "revoke" }, "source_table": "portal_checkins", "source_id": id }),
+                        &json!({ "action": if checkin.mira_may_read { "index" } else { "revoke" }, "source_table": "portal_checkins", "source_id": id }),
                         None,
                     );
                 }
@@ -746,11 +751,11 @@ impl Remote for Supabase {
         )?;
         write_status_any(status, &body)?;
         if e.embed {
-            embed(if e.shared_at.is_some() {
-                "index"
-            } else {
-                "revoke"
-            });
+            // The page keeps when it was shared (`shared_at`); the action
+            // follows what Mira may read now (the choice, and the
+            // journal's journey switch), so closing the journal withdraws
+            // the page without rewriting when it was shared.
+            embed(if e.mira_may_read { "index" } else { "revoke" });
         }
         Ok(())
     }

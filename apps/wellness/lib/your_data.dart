@@ -20,6 +20,7 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'journey_privacy.dart';
 import 'settings.dart';
 import 'vault.dart';
 
@@ -173,6 +174,8 @@ class _YourDataScreenState extends State<YourDataScreen> {
                       context.t(WellnessData.intro),
                       style: TextStyle(color: t.text2, height: 1.6),
                     ),
+                    const SizedBox(height: WellnessSpace.lg),
+                    JourneyPrivacyCard(vault: vault),
                     const SizedBox(height: WellnessSpace.lg),
                     Card(
                       child: Padding(

@@ -57,6 +57,10 @@ abstract interface class CorePort {
   // Your data, and the review desk's index.
   Future<int> sharedWithMiraCount();
   Future<int> stopSharingEverything();
+
+  /// Which parts of the journey Mira may read (S7).
+  Future<JourneyPrivacy> journeyPrivacy();
+  Future<void> setJourneyPrivacy(String part, bool allowed);
   Future<bool> cloudAiConsent();
   Future<void> setCloudAiConsent(bool on);
   Future<String> exportData();
@@ -435,6 +439,11 @@ class RustCore implements CorePort {
   Future<int> sharedWithMiraCount() => _core.sharedWithMiraCount();
   @override
   Future<int> stopSharingEverything() => _core.stopSharingEverything();
+  @override
+  Future<JourneyPrivacy> journeyPrivacy() => _core.journeyPrivacy();
+  @override
+  Future<void> setJourneyPrivacy(String part, bool allowed) =>
+      _core.setJourneyPrivacy(part_: part, allowed: allowed);
   @override
   Future<bool> cloudAiConsent() => _core.cloudAiConsent();
   @override

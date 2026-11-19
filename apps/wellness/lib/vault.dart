@@ -94,8 +94,23 @@ class Vault extends ChangeNotifier {
   /// Your record, newest first.
   List<RecordItem> record = const [];
 
-  /// How many pages and record items Mira may read (Your data).
+  /// How many pages, record items and check-ins Mira may read (Your
+  /// data). A part whose journey switch is off counts nothing.
   int sharedCount = 0;
+
+  /// Which parts of the journey Mira may read (S7): one switch per part,
+  /// all open until the member closes one.
+  JourneyPrivacy journeyPrivacy = const JourneyPrivacy(
+    moodChart: true,
+    milestones: true,
+    journal: true,
+    patterns: true,
+  );
+
+  /// Opens or closes one part of the journey to Mira; the count and the
+  /// switches reload with it.
+  Future<void> setJourneyPrivacy(String part, bool allowed) =>
+      _change(() => _core.setJourneyPrivacy(part, allowed));
 
   /// Stops Mira reading all of them at once; each page is withdrawn from
   /// her index with the sync that follows.
@@ -367,6 +382,7 @@ class Vault extends ChangeNotifier {
     days = await _core.yourDays(todayKey, dayCount, _offset);
     record = await _core.recordItems();
     sharedCount = await _core.sharedWithMiraCount();
+    journeyPrivacy = await _core.journeyPrivacy();
     notifyListeners();
   }
 

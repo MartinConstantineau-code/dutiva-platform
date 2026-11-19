@@ -26,7 +26,7 @@ memories.
 | Sign-in | The web's invite-only flow: invited email, then the emailed code. Problems read in clay, as on the web. |
 | Home | Today, then people. The welcome by time of day (the web's `dayPhase`), "This is your space. Arrive as you are", Mira's line, the day's check-in and small kindnesses, and what waits on the member as a quiet line ("2 waiting for you"). Then the member's rooms and the square, newest first, in posting order (see [Home's stream](#homes-stream)), and "You're caught up" with the pauses and a read. A failed sync shows as a chip. |
 | Talk | Every conversation in one inbox: Mira pinned first, then note requests, the member's sent requests, conversations and blocks. Before the member has a community name, Mira alone, with a line saying where notes come from. From 1200 wide (`wellnessTwoPanes`, a desktop window or browser) the inbox and the open conversation sit side by side: Mira until a note thread is opened, and Mira again whenever she's asked for from anywhere. |
-| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
+| Story | "Only you see this. Mira reads what you let her." (its eye opens Your data). Add (a filled button, not in the preview) asks what: a page (Your days' composer, brought into view), something for the record, or a line for the field guide. Then the "Who can see your journey" card (one switch per part: the mood chart, the milestones, the journal, Mira's patterns), the shelves (What Mira knows, the field guide, Your record, the hard-day card once it has a line, the library), the path in progress, the week at a glance, and Your days. |
 | What Mira knows | "Still true?" for memories past their review date (Yes, Not anymore); Mira's proposals (Remember this, No thanks); everything kept, with who said it ("you told her", "suggested by Mira"), where it lives ("on this device") and whether Mira may read it (an eye to change it); send to another app; Forget; and Teach Mira. |
 | Mira | Her conversation, in Talk's stack (opened from anywhere; asking again while open keeps one): earlier messages on request, three starters when empty, the reply streaming in, thinking or still working or what she is looking up, Stop, failures in her words with the member's text back in the composer, the 9-8-8 notice always under it, and her proposals (a memory to keep, a line for the guide). See [Mira](#mira). |
 | All rooms | From Home's stream: a handle first (with the community rules), then the rooms to join, a room's posts with the composer, a thread's replies, and the bot switch. The server decides every post; the author sees a held or refused post's status and reason; a crisis hold shows the support card (9-8-8, Mira). Reporting, deleting one's own. See [The community](#the-community). |
@@ -339,8 +339,11 @@ linked to an item opens Your record with the item marked, and FG7 offers
 
 ## Your data
 
-From You, as on the web's "Your data": how many pages and record items
-Mira may read ("2 entries shared with Mira.") with "Stop sharing
+From You, as on the web's "Your data": the "Who can see your journey"
+card — one switch per part (the mood chart, the milestones, the journal,
+Mira's patterns), each closing what she may read there and opening it
+shares the same things again — and how many pages, record items and
+check-ins Mira may read ("2 entries shared with Mira.") with "Stop sharing
 everything"; "Let Mira use services outside Canada", off by default and
 disabled while it cannot be read; "Download my data", a JSON copy handed
 to the platform's share sheet (on Linux, saved in Downloads; the file in

@@ -412,6 +412,10 @@ void main() {
       await scrollTo(tester, find.byKey(const ValueKey('you-data')));
       await tester.tap(find.byKey(const ValueKey('you-data')));
       await tester.pumpAndSettle();
+      // The journey card sits above the count: bring the count into
+      // view first (the list builds lazily).
+      await tester.scrollUntilVisible(find.text(WellnessData.sharedSome.en), 200);
+      await tester.pumpAndSettle();
       expect(find.text(WellnessData.sharedSome.en), findsOneWidget);
       expect(find.textContaining('2 entries shared'), findsNothing);
     });

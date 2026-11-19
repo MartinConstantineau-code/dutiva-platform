@@ -17,6 +17,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'days_cards.dart';
 import 'guide_screen.dart';
 import 'hard_day_screen.dart';
+import 'journey_privacy.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
 import 'milestones.dart';
@@ -43,6 +44,7 @@ class _StoryScreenState extends State<StoryScreen> {
   /// Asks Your days for a new page.
   final _write = ValueNotifier<int>(0);
   final _scroll = ScrollController();
+  final _daysKey = GlobalKey();
 
   @override
   void dispose() {
@@ -92,10 +94,23 @@ class _StoryScreenState extends State<StoryScreen> {
     if (!context.mounted || picked == null) return;
     switch (picked) {
       case 'page':
-        // Your days sits at the end of a lazy list: bring it in first, so
-        // it is there to open its composer.
-        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _write.value++);
+        // Your days sits at the end of a lazy list: bring it in first,
+        // so it is there to open its composer. One jump lands short
+        // while the list still has children it has not laid out (a tall
+        // card makes the estimate worse), so jump again until it is in;
+        // each jump lays out more, so a handful is plenty.
+        var tries = 0;
+        void bringIn() {
+          if (_daysKey.currentContext != null) {
+            _write.value++;
+            return;
+          }
+          if (tries++ >= 10 || !_scroll.hasClients) return;
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+          WidgetsBinding.instance.addPostFrameCallback((_) => bringIn());
+        }
+
+        bringIn();
       case 'record':
         await openRecord(context, vault);
       case 'guide':
@@ -251,9 +266,11 @@ class _StoryScreenState extends State<StoryScreen> {
                     if (!vault.preview && !focus) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       MilestonesCard(vault: vault),
+                      const SizedBox(height: WellnessSpace.lg),
+                      JourneyPrivacyCard(vault: vault),
                     ],
                     const SizedBox(height: WellnessSpace.xl),
-                    YourDays(vault: vault, write: _write),
+                    YourDays(key: _daysKey, vault: vault, write: _write),
                   ],
                 ),
               ),
