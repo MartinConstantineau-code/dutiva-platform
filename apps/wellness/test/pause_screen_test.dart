@@ -16,7 +16,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';
 
-const phone = Size(400, 860);
+const phone = Size(400, 932); // a tall phone: Home's painting takes the first screen's top
 const laptop = Size(1280, 800);
 
 /// Nine in the morning, so the welcome is fixed.

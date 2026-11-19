@@ -526,17 +526,7 @@ class _ComposeCard extends StatelessWidget {
                 const SizedBox(height: WellnessSpace.md),
                 Align(
                   alignment: AlignmentDirectional.centerEnd,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: WellnessSpace.xl,
-                      vertical: WellnessSpace.md,
-                    ),
-                    decoration: ShapeDecoration(color: t.accent, shape: const StadiumBorder()),
-                    child: Text(
-                      context.t(S.composeAction),
-                      style: TextStyle(color: t.accentFg, fontWeight: FontWeight.w600),
-                    ),
-                  ),
+                  child: GoldButton(label: context.t(S.composeAction)),
                 ),
               ],
             ),

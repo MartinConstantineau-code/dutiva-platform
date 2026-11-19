@@ -262,8 +262,7 @@ class _LargerTextScaler extends TextScaler {
 }
 
 /// Reading-friendly type (S5): the face stays — no other reading face
-/// is bundled (Newsreader is the display face; body text is the
-/// platform face) — but every style gains room: taller lines and wider
+/// is bundled (Lora is the display face; body text is DM Sans) — but every style gains room: taller lines and wider
 /// letter spacing.
 TextTheme _readingText(TextTheme base) {
   TextStyle? loose(TextStyle? s) => s?.copyWith(

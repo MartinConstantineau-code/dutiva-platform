@@ -34,7 +34,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'fake_core.dart';
 import 'fake_speech.dart';
 
-const phone = Size(400, 860);
+const phone = Size(400, 932); // a tall phone: Home's painting takes the first screen's top
 const laptop = Size(1280, 800);
 
 /// Nine in the morning, so the welcome is fixed.
@@ -3134,6 +3134,8 @@ void main() {
         200,
         scrollable: shelf,
       );
+      await tester.ensureVisible(find.byKey(const ValueKey('library-knowledge')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('library-knowledge')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('review-desk')));
@@ -3237,6 +3239,8 @@ void main() {
           .first;
       final card = find.byKey(const ValueKey('library-knowledge'));
       await tester.scrollUntilVisible(card, 200, scrollable: shelf);
+      await tester.ensureVisible(card);
+      await tester.pumpAndSettle();
       await tester.tap(card);
       await tester.pumpAndSettle();
       expect(find.text(WellnessKnowledge.areas['body_sleep']!.en), findsOneWidget);
@@ -3820,6 +3824,8 @@ void main() {
       // view first (the list builds lazily).
       await tester.scrollUntilVisible(find.text('2 entries shared with Mira.'), 200);
       expect(find.text('2 entries shared with Mira.'), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('data-stop-sharing')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('data-stop-sharing')));
       await tester.pumpAndSettle();
       expect(find.text(WellnessData.sharedNone.en), findsOneWidget);

@@ -154,14 +154,18 @@ void main() {
     expect(WellnessTokens.of(context), WellnessTokens.light);
   });
 
-  test('Newsreader and its licence travel in the package', () async {
+  test('Lora, DM Sans and their licences travel in the package', () async {
     TestWidgetsFlutterBinding.ensureInitialized();
-    final font = await rootBundle.load('packages/dutiva_design/fonts/Newsreader.ttf');
+    final font = await rootBundle.load('packages/dutiva_design/fonts/Lora.ttf');
     expect(font.lengthInBytes, greaterThan(100000));
     await (FontLoader(wellnessDisplayFamily)..addFont(Future.value(font))).load();
+    final text = await rootBundle.load('packages/dutiva_design/fonts/DMSans-Regular.ttf');
+    expect(text.lengthInBytes, greaterThan(40000));
     registerWellnessFontLicenses();
     final licences = await LicenseRegistry.licenses.toList();
-    final ofl = licences.where((l) => l.packages.contains('Newsreader')).single;
-    expect(ofl.paragraphs.map((p) => p.text).join(' '), contains('SIL Open Font License'));
+    for (final name in ['Lora', 'DM Sans']) {
+      final ofl = licences.where((l) => l.packages.contains(name)).single;
+      expect(ofl.paragraphs.map((p) => p.text).join(' '), contains('SIL Open Font License'));
+    }
   });
 }

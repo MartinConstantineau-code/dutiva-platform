@@ -84,3 +84,41 @@ class BrandHeader extends StatelessWidget {
     );
   }
 }
+
+/// One of the paintings, as a banner: decoration only, rounded like a
+/// card, and left out under low stimulation.
+class ArtBanner extends StatelessWidget {
+  const ArtBanner(
+    this.asset, {
+    super.key,
+    this.aspect = 16 / 9,
+    this.height,
+    this.alignment = Alignment.center,
+  });
+  final String asset;
+  final double aspect;
+
+  /// A fixed height, where the banner must not grow with the width.
+  final double? height;
+  final Alignment alignment;
+
+  @override
+  Widget build(BuildContext context) {
+    if (PrefsScope.maybeOf(context)?.lowStimulation ?? false) return const SizedBox.shrink();
+    return ExcludeSemantics(
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(WellnessRadii.panel),
+        child: height == null
+            ? AspectRatio(
+                aspectRatio: aspect,
+                child: Image.asset(asset, fit: BoxFit.cover, alignment: alignment),
+              )
+            : SizedBox(
+                height: height,
+                width: double.infinity,
+                child: Image.asset(asset, fit: BoxFit.cover, alignment: alignment),
+              ),
+      ),
+    );
+  }
+}

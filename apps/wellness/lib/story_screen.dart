@@ -282,6 +282,10 @@ class _StoryScreenState extends State<StoryScreen> {
                           );
                         },
                       ),
+                    if (!focus) ...[
+                      const SizedBox(height: WellnessSpace.lg),
+                      const ArtBanner('assets/art/journey_seedbed.webp', aspect: 2),
+                    ],
                     // The concept's order (ADR-0010): who can see it first,
                     // then the weeks, the patterns, the path and the days.
                     if (!vault.preview && !focus) ...[

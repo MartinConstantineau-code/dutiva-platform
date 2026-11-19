@@ -23,11 +23,26 @@ dev_dependencies:
 
 # The following section is specific to Flutter packages.
 flutter:
-  # Newsreader (OFL), Wellness's display face: one variable file (weight
-  # 200-800, optical size 6-72), from github.com/google/fonts.
+  # Wellness's faces, both OFL, from github.com/google/fonts. Lora is the
+  # display face: its two variable files, unmodified (its licence reserves
+  # the name for unmodified copies). DM Sans is the text face: four fixed
+  # weights cut from its variable file at optical size 14.
   fonts:
-    - family: Newsreader
+    - family: Lora
       fonts:
-        - asset: fonts/Newsreader.ttf
+        - asset: fonts/Lora.ttf
+        - asset: fonts/Lora-Italic.ttf
+          style: italic
+    - family: DM Sans
+      fonts:
+        - asset: fonts/DMSans-Regular.ttf
+          weight: 400
+        - asset: fonts/DMSans-Medium.ttf
+          weight: 500
+        - asset: fonts/DMSans-SemiBold.ttf
+          weight: 600
+        - asset: fonts/DMSans-Bold.ttf
+          weight: 700
   assets:
-    - fonts/Newsreader-OFL.txt
+    - fonts/Lora-OFL.txt
+    - fonts/DMSans-OFL.txt

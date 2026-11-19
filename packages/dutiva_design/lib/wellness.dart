@@ -19,13 +19,16 @@ export 'dutiva_design.dart' show systemBarsFor;
 part 'src/wellness_tokens.g.dart';
 part 'src/mira_tokens.g.dart';
 
-/// Newsreader (OFL), bundled in this package as one variable file: page
-/// and card titles keep the web's bookish voice. Its weight and optical
-/// size are axes, set from the style.
+/// Lora (OFL), bundled in this package as its two variable files: page and
+/// card titles, as the prototype sets them. Its weight is an axis, set
+/// from the style.
 const wellnessDisplayFamily = 'packages/dutiva_design/${WellnessFonts.display}';
 
 /// Where the bundled face cannot draw a character, the platform's serif.
 const wellnessDisplayFallback = ['serif', 'Georgia', 'Noto Serif'];
+
+/// DM Sans (OFL), bundled in four weights: every line that is not a title.
+const wellnessTextFamily = 'packages/dutiva_design/${WellnessFonts.text}';
 
 /// A title in the display face: page titles, card titles, the welcome.
 TextStyle wellnessDisplay({double size = WellnessTypeScale.title, Color? color}) => TextStyle(
@@ -33,20 +36,18 @@ TextStyle wellnessDisplay({double size = WellnessTypeScale.title, Color? color})
   fontFamilyFallback: wellnessDisplayFallback,
   fontSize: size,
   fontWeight: FontWeight.w500,
-  fontVariations: [
-    const FontVariation('wght', 500),
-    FontVariation('opsz', size.clamp(6, 72).toDouble()),
-  ],
-  letterSpacing: -0.2,
-  height: 1.2,
+  fontVariations: const [FontVariation('wght', 500)],
+  height: 1.22,
   color: color,
 );
 
 /// Adds the bundled fonts' licence to the app's licence page (the OFL
 /// asks that it travel with the font). Call once, at start.
 void registerWellnessFontLicenses() => LicenseRegistry.addLicense(() async* {
-  final text = await rootBundle.loadString('packages/dutiva_design/fonts/Newsreader-OFL.txt');
-  yield LicenseEntryWithLineBreaks(const ['Newsreader'], text);
+  for (final (name, file) in [('Lora', 'Lora-OFL.txt'), ('DM Sans', 'DMSans-OFL.txt')]) {
+    final text = await rootBundle.loadString('packages/dutiva_design/fonts/$file');
+    yield LicenseEntryWithLineBreaks([name], text);
+  }
 });
 
 /// Builds Wellness's [ThemeData] from a token set: calm, warm and round.
@@ -110,7 +111,7 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
     useMaterial3: true,
     brightness: brightness,
     colorScheme: scheme,
-    fontFamily: WellnessFonts.text,
+    fontFamily: wellnessTextFamily,
     scaffoldBackgroundColor: t.bg,
     extensions: [t, brightness == Brightness.dark ? MiraPalette.evening : MiraPalette.day],
     dividerColor: t.border,
@@ -158,7 +159,10 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
     ),
     cardTheme: CardThemeData(
       color: t.surface,
-      elevation: 0,
+      // The prototype's soft lift under a hairline edge.
+      elevation: 3,
+      shadowColor: t.shadow.withValues(alpha: 0.22),
+      surfaceTintColor: Colors.transparent,
       // Stacked cards keep a breath between them; a screen that lays cards
       // out itself sets its own margin.
       margin: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
@@ -207,8 +211,12 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
         foregroundColor: t.accentFg,
         disabledBackgroundColor: t.surface2,
         disabledForegroundColor: t.text3,
-        minimumSize: const Size(64, 48),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        minimumSize: const Size(64, 46),
+        textStyle: const TextStyle(
+          fontFamily: wellnessTextFamily,
+          fontSize: WellnessTypeScale.body,
+          fontWeight: FontWeight.w700,
+        ),
         shape: pill,
       ),
     ),
@@ -218,8 +226,12 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
         backgroundColor: t.surface,
         // A control's edge: 3:1 (the accessibility floor), so the strong rung.
         side: BorderSide(color: t.borderStrong),
-        minimumSize: const Size(64, 48),
-        textStyle: const TextStyle(fontWeight: FontWeight.w600),
+        minimumSize: const Size(64, 46),
+        textStyle: const TextStyle(
+          fontFamily: wellnessTextFamily,
+          fontSize: WellnessTypeScale.body,
+          fontWeight: FontWeight.w700,
+        ),
         shape: pill,
       ).copyWith(foregroundColor: disabled),
     ),
@@ -235,7 +247,11 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
       checkmarkColor: t.accentStrong,
       side: BorderSide(color: t.borderStrong),
       shape: pill,
-      labelStyle: TextStyle(color: t.text2, fontWeight: FontWeight.w500),
+      labelStyle: TextStyle(
+        color: t.text2,
+        fontFamily: wellnessTextFamily,
+        fontWeight: FontWeight.w600,
+      ),
     ),
     switchTheme: SwitchThemeData(
       trackColor: WidgetStateProperty.resolveWith(
@@ -250,11 +266,72 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
           bodyMedium: base.bodyMedium?.copyWith(fontSize: WellnessTypeScale.body, height: 1.5),
           bodyLarge: base.bodyLarge?.copyWith(fontSize: WellnessTypeScale.bodyLarge, height: 1.6),
         )
-        .apply(bodyColor: t.text, displayColor: t.text, fontFamily: WellnessFonts.text)
+        .apply(bodyColor: t.text, displayColor: t.text, fontFamily: wellnessTextFamily)
         .copyWith(
           titleLarge: wellnessDisplay(color: t.text),
           headlineMedium: wellnessDisplay(size: WellnessTypeScale.heading, color: t.text),
           headlineLarge: wellnessDisplay(size: WellnessTypeScale.page, color: t.text),
         ),
   );
+}
+
+/// The prototype's gold button: a pill with the gold running light to
+/// deep, for the one action a card is about (posting, talking with Mira).
+/// The gold four are the same in both themes.
+class GoldButton extends StatelessWidget {
+  const GoldButton({super.key, required this.label, this.icon, this.onPressed});
+  final String label;
+  final IconData? icon;
+
+  /// Null draws the button without making it one (inside a larger target).
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final face = Ink(
+      decoration: ShapeDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [t.goldTop, t.goldMid, t.goldLow],
+          stops: const [0, 0.55, 1],
+        ),
+        shape: StadiumBorder(side: BorderSide(color: t.goldLow)),
+      ),
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon case final i?) ...[
+                Icon(i, size: 16, color: t.goldInk),
+                const SizedBox(width: 8),
+              ],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(
+                    color: t.goldInk,
+                    fontSize: WellnessTypeScale.body,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    return Material(
+      type: MaterialType.transparency,
+      child: onPressed == null
+          ? face
+          : InkWell(customBorder: const StadiumBorder(), onTap: onPressed, child: face),
+    );
+  }
 }

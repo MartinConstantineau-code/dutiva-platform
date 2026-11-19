@@ -73,8 +73,8 @@ memories.
 The theme is `wellnessTheme` from `package:dutiva_design/wellness.dart`
 ([Design system](Design-System.md#wellness)): sage owns interaction,
 clay is the warm second accent and the colour of a problem, cards are
-paper on the page, titles in the display face (Newsreader, with the
-platform's serif standing in until it is bundled).
+paper on the page, titles in the display face (Lora) and the rest in DM Sans; in light the
+palette is the prototype's (ADR-0010, decision 4).
 
 ## The check-in
 

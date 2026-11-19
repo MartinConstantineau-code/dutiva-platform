@@ -112,11 +112,11 @@ class MiraCorner extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        FilledButton.icon(
+                        GoldButton(
                           key: const ValueKey('corner-talk'),
                           onPressed: () => vault.mira.open(),
-                          icon: const Icon(LucideIcons.sparkles, size: 16),
-                          label: Text(context.t(WellnessArrival.talkWithMira)),
+                          icon: LucideIcons.sparkles,
+                          label: context.t(WellnessArrival.talkWithMira),
                         ),
                         const SizedBox(height: WellnessSpace.md),
                         Wrap(

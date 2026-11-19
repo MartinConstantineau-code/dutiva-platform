@@ -18,6 +18,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'atmosphere.dart';
+import 'brand_header.dart';
 import 'carry_screens.dart';
 import 'community_screen.dart';
 import 'home_screen.dart';
@@ -330,8 +331,34 @@ class _Listeners extends StatelessWidget {
     final t = WellnessTokens.of(context);
     return Column(
       children: [
+        // The painting, where the window is tall enough to spare it: the
+        // inbox below must keep its room on a laptop or a phone sideways.
         SafeArea(
           bottom: false,
+          child: MediaQuery.sizeOf(context).height >= 820
+              ? Padding(
+                  padding: const EdgeInsets.fromLTRB(
+                    WellnessSpace.lg,
+                    WellnessSpace.md,
+                    WellnessSpace.lg,
+                    0,
+                  ),
+                  child: Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: wellnessReadingColumn),
+                      child: const ArtBanner(
+                        'assets/art/listeners_bench.webp',
+                        height: 132,
+                        alignment: Alignment(0, 0.25),
+                      ),
+                    ),
+                  ),
+                )
+              : const SizedBox.shrink(),
+        ),
+        MediaQuery.removePadding(
+          context: context,
+          removeTop: true,
           child: Container(
             key: const ValueKey('listeners-soon'),
             width: double.infinity,
