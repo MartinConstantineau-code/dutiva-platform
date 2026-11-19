@@ -237,6 +237,7 @@ class _MiraScreenState extends State<MiraScreen> {
       ear: ear,
       speaker: speech.speaker(_lang),
       lang: _lang,
+      onEarUnavailable: speech.earUnavailable,
     );
     setState(() => _call = call);
     call.start(greeting: greeting);
@@ -287,7 +288,15 @@ class _MiraScreenState extends State<MiraScreen> {
         return Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            backgroundColor: Colors.transparent,
+            // Clear over the page; once the conversation slides under it,
+            // a wash of the page colour, so no line is cut mid-word.
+            backgroundColor: WidgetStateColor.resolveWith(
+              (s) => s.contains(WidgetState.scrolledUnder)
+                  ? t.bg.withValues(alpha: 0.94)
+                  : Colors.transparent,
+            ),
+            scrolledUnderElevation: 0,
+            surfaceTintColor: Colors.transparent,
             actions: [
               if (_call == null && _canVideo)
                 IconButton(
@@ -303,29 +312,55 @@ class _MiraScreenState extends State<MiraScreen> {
                   icon: const Icon(LucideIcons.phone),
                   onPressed: mira.status == MiraStatus.idle ? _startCall : null,
                 ),
-              if (!mira.preview)
-                IconButton(
-                  key: const ValueKey('mira-threads'),
-                  tooltip: context.t(WellnessMira.threads),
-                  icon: const Icon(LucideIcons.messagesSquare),
-                  onPressed: () => _showThreads(context),
-                ),
-              if (widget.openPractices != null && !mira.preview)
-                // On a phone the words would crowd her name and presence line
-                // out of the bar; an icon with the same name, as the others.
-                if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint)
+              // On a phone her earlier conversations and the practices sit
+              // behind one menu, so her name and presence line keep the bar;
+              // on a wide window each has its own button.
+              if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) ...[
+                if (!mira.preview)
+                  IconButton(
+                    key: const ValueKey('mira-threads'),
+                    tooltip: context.t(WellnessMira.threads),
+                    icon: const Icon(LucideIcons.history),
+                    onPressed: () => _showThreads(context),
+                  ),
+                if (widget.openPractices != null && !mira.preview)
                   TextButton(
                     key: const ValueKey('mira-practices'),
                     onPressed: widget.openPractices,
                     child: Text(context.t(WellnessExercise.practices)),
-                  )
-                else
-                  IconButton(
-                    key: const ValueKey('mira-practices'),
-                    tooltip: context.t(WellnessExercise.practices),
-                    icon: const Icon(LucideIcons.wind),
-                    onPressed: widget.openPractices,
                   ),
+              ] else if (!mira.preview)
+                PopupMenuButton<String>(
+                  key: const ValueKey('mira-more'),
+                  tooltip: context.t(WellnessMira.more),
+                  icon: const Icon(LucideIcons.ellipsis),
+                  onOpened: Feel.selection,
+                  onSelected: (choice) => switch (choice) {
+                    'threads' => _showThreads(context),
+                    _ => widget.openPractices?.call(),
+                  },
+                  itemBuilder: (context) => [
+                    PopupMenuItem(
+                      key: const ValueKey('mira-threads'),
+                      value: 'threads',
+                      child: ListTile(
+                        contentPadding: EdgeInsets.zero,
+                        leading: const Icon(LucideIcons.history),
+                        title: Text(context.t(WellnessMira.threads)),
+                      ),
+                    ),
+                    if (widget.openPractices != null)
+                      PopupMenuItem(
+                        key: const ValueKey('mira-practices'),
+                        value: 'practices',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(LucideIcons.wind),
+                          title: Text(context.t(WellnessExercise.practices)),
+                        ),
+                      ),
+                  ],
+                ),
             ],
             title: Row(
               children: [
@@ -352,6 +387,9 @@ class _MiraScreenState extends State<MiraScreen> {
                       Text(context.t(WellnessCommon.mira), style: text.titleLarge),
                       Text(
                         context.t(WellnessMira.presence),
+                        maxLines: 2,
+                        softWrap: true,
+                        overflow: TextOverflow.fade,
                         style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                       ),
                     ],
@@ -460,13 +498,30 @@ class _MiraScreenState extends State<MiraScreen> {
             mira.status == MiraStatus.idle)
           Align(
             alignment: AlignmentDirectional.centerEnd,
-            child: TextButton(
+            // A quiet aside, not a link: muted, small, with its pencil, so it
+            // never reads as "that didn't send".
+            child: TextButton.icon(
               key: ValueKey('mira-edit-${m.id}'),
               onPressed: () => mira.takeBack(m),
-              child: Text(context.t(WellnessMira.edit)),
+              style: TextButton.styleFrom(
+                foregroundColor: t.text3,
+                textStyle: const TextStyle(
+                  fontSize: WellnessTypeScale.label,
+                  fontWeight: FontWeight.w500,
+                ),
+                visualDensity: VisualDensity.compact,
+              ),
+              icon: const Icon(LucideIcons.pencil, size: 13),
+              label: Text(context.t(WellnessMira.edit)),
             ),
           ),
-        if (m.role != 'member') _Thumbs(mira: mira, message: m, speech: widget.speech),
+        if (m.role != 'member')
+          _Thumbs(
+            mira: mira,
+            message: m,
+            speech: widget.speech,
+            latest: identical(m, mira.messages.lastWhere((x) => x.role != 'member')),
+          ),
         if (m.role == 'mira' && m.sources.isNotEmpty)
           _Sources(
             vault: widget.vault,
@@ -603,10 +658,14 @@ class _MiraScreenState extends State<MiraScreen> {
 /// "Helpful" and "Not helpful" under one of her replies; a second tap on
 /// the other replaces the answer.
 class _Thumbs extends StatelessWidget {
-  const _Thumbs({required this.mira, required this.message, this.speech});
+  const _Thumbs({required this.mira, required this.message, this.speech, this.latest = true});
   final MiraConversation mira;
   final MiraMessage message;
   final Speech? speech;
+
+  /// Her latest reply: the only one that asks how it landed. An earlier
+  /// reply shows its thumbs only once rated, and keeps Read aloud.
+  final bool latest;
 
   @override
   Widget build(BuildContext context) {
@@ -630,8 +689,10 @@ class _Thumbs extends StatelessWidget {
     final reading = speech?.reading == message.id;
     return Row(
       children: [
-        thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
-        thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
+        if (latest || now != null) ...[
+          thumb('helpful', LucideIcons.thumbsUp, WellnessMira.helpful),
+          thumb('unhelpful', LucideIcons.thumbsDown, WellnessMira.unhelpful),
+        ],
         if (speech != null && speech.canRead(lang) && message.content.isNotEmpty)
           IconButton(
             key: ValueKey('mira-read-${message.id}'),
@@ -1647,15 +1708,122 @@ class _Composer extends StatelessWidget {
               ),
             ),
           const SizedBox(height: WellnessSpace.sm),
-          Text(
-            context.t(WellnessCommon.miraDisclaimer),
-            textAlign: TextAlign.center,
-            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
-          ),
+          _Disclaimer988(t: t),
         ],
       ),
     );
   }
+}
+
+/// The line under every conversation, with "9-8-8" as a link: a tap
+/// offers to call or text the line, or, where this device can't place a
+/// call, says how to reach it.
+class _Disclaimer988 extends StatefulWidget {
+  const _Disclaimer988({required this.t});
+  final WellnessTokens t;
+
+  @override
+  State<_Disclaimer988> createState() => _Disclaimer988State();
+}
+
+class _Disclaimer988State extends State<_Disclaimer988> {
+  late final _tap = TapGestureRecognizer()..onTap = () => _reach988(context);
+
+  @override
+  void dispose() {
+    _tap.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = widget.t;
+    final line = context.t(WellnessCommon.miraDisclaimer);
+    const number = '9-8-8';
+    final at = line.indexOf(number);
+    final style = TextStyle(color: t.text3, fontSize: WellnessTypeScale.label);
+    return Text.rich(
+      key: const ValueKey('mira-disclaimer'),
+      TextSpan(
+        style: style,
+        children: at < 0
+            ? [TextSpan(text: line)]
+            : [
+                TextSpan(text: line.substring(0, at)),
+                TextSpan(
+                  text: number,
+                  recognizer: _tap,
+                  mouseCursor: SystemMouseCursors.click,
+                  style: TextStyle(
+                    color: t.accentStrong,
+                    fontWeight: FontWeight.w600,
+                    decoration: TextDecoration.underline,
+                    decorationColor: t.accentStrong,
+                  ),
+                ),
+                TextSpan(text: line.substring(at + number.length)),
+              ],
+      ),
+      textAlign: TextAlign.center,
+    );
+  }
+}
+
+/// Call or text 9-8-8, as the crisis card offers; a device that can't
+/// place calls hears how to reach the line instead.
+Future<void> _reach988(BuildContext context) async {
+  Feel.selection();
+  bool canDial;
+  try {
+    canDial = await canLaunchUrl(Uri(scheme: 'tel', path: '988'));
+  } on Object {
+    canDial = false;
+  }
+  if (!context.mounted) return;
+  final t = WellnessTokens.of(context);
+  await showModalBottomSheet<void>(
+    context: context,
+    showDragHandle: true,
+    builder: (sheet) => SafeArea(
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(WellnessSpace.xl, 0, WellnessSpace.xl, WellnessSpace.xl),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (canDial) ...[
+              FilledButton.icon(
+                key: const ValueKey('sheet-call-988'),
+                onPressed: () {
+                  Feel.commit();
+                  Navigator.pop(sheet);
+                  launchUrl(Uri(scheme: 'tel', path: '988'));
+                },
+                icon: const Icon(LucideIcons.phone, size: 16),
+                label: Text(context.t(WellnessCommunity.call988)),
+              ),
+              const SizedBox(height: WellnessSpace.sm),
+              FilledButton.tonalIcon(
+                key: const ValueKey('sheet-text-988'),
+                onPressed: () {
+                  Feel.selection();
+                  Navigator.pop(sheet);
+                  launchUrl(Uri(scheme: 'sms', path: '988'));
+                },
+                icon: const Icon(LucideIcons.messageSquare, size: 16),
+                label: Text(context.t(WellnessMira.crisisText)),
+              ),
+            ] else
+              Text(
+                context.t(WellnessMira.crisisNoPhone),
+                key: const ValueKey('sheet-nophone-988'),
+                style: TextStyle(color: t.text2, height: 1.6),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// The fixed route line and the 9-8-8 card on a crisis turn (ADR-0005):

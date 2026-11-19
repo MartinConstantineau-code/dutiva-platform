@@ -62,6 +62,21 @@ Future<(Vault, Prefs)> pumpApp(
   return (vault, prefs);
 }
 
+/// Mira's header actions, in either form: More on a phone, her
+/// conversations' own button on a wide window.
+Finder miraHeaderMenu() => find.byWidgetPredicate(
+  (w) => w.key == const ValueKey('mira-more') || w.key == const ValueKey('mira-threads'),
+);
+
+/// Opens Mira's header menu where it is one (a phone); a wide window has
+/// the buttons themselves.
+Future<void> openMiraMenu(WidgetTester tester) async {
+  final more = find.byKey(const ValueKey('mira-more'));
+  if (more.evaluate().isEmpty) return;
+  await tester.tap(more);
+  await tester.pumpAndSettle();
+}
+
 /// Scrolls Today's list until [finder] is built and on screen: the
 /// check-in comes first, so what follows starts below the fold on a phone.
 Future<void> scrollTo(WidgetTester tester, Finder finder) async {
@@ -352,7 +367,7 @@ void main() {
       await openMira(tester);
       expect(find.text(WellnessMira.presence.en), findsOneWidget);
       expect(find.text(WellnessMira.empty.en), findsOneWidget);
-      expect(find.text(WellnessCommon.miraDisclaimer.en), findsOneWidget);
+      expect(find.text(WellnessCommon.miraDisclaimer.en, findRichText: true), findsOneWidget);
       // A starter fills the composer; it never sends by itself.
       await tester.tap(find.text(WellnessMira.seedLog.en));
       await tester.pumpAndSettle();
@@ -422,6 +437,7 @@ void main() {
         );
       await pumpApp(tester, core: core);
       await openMira(tester);
+      await openMiraMenu(tester);
       await tester.tap(find.byKey(const ValueKey('mira-threads')));
       await tester.pumpAndSettle();
       expect(find.text('Sleep'), findsOneWidget);
@@ -449,6 +465,7 @@ void main() {
         );
       final (vault, _) = await pumpApp(tester, core: core);
       await openMira(tester);
+      await openMiraMenu(tester);
       await tester.tap(find.byKey(const ValueKey('mira-threads')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('mira-rename-t0')));
@@ -472,6 +489,81 @@ void main() {
       await tester.pumpAndSettle();
       expect(core.miraPhotoCounts, [1]);
       expect(find.text(WellnessMira.photoOne.en), findsOneWidget);
+    });
+
+    testWidgets('only her latest reply asks for a thumb; an earlier one keeps its rating', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      // A tall window, so the whole conversation is built at once.
+      await pumpApp(tester, core: core, size: laptop);
+      await openMira(tester);
+      Future<void> say(String words) async {
+        await tester.enterText(composer(), words);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip(WellnessMira.send.en));
+        await tester.pumpAndSettle();
+      }
+
+      await say('Rough morning.');
+      await tester.tap(find.byKey(const ValueKey('mira-helpful-r0')));
+      await tester.pumpAndSettle();
+      await say('Better now.');
+      // The new reply asks; the rated one keeps its thumbs; none are added
+      // to replies left unrated.
+      expect(find.byKey(const ValueKey('mira-helpful-r2')), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-helpful-r0')), findsOneWidget);
+      // Edit and resend is a quiet aside, in the muted text.
+      final edit = tester.widget<TextButton>(
+        find.ancestor(
+          of: find.text(WellnessMira.edit.en),
+          matching: find.byWidgetPredicate((w) => w is TextButton),
+        ),
+      );
+      expect(edit.style!.foregroundColor!.resolve({}), WellnessTokens.light.text3);
+    });
+
+    for (final phone in [true, false]) {
+      testWidgets('9-8-8 under the conversation is a link to the line (phone line: $phone)', (
+        tester,
+      ) async {
+        final launcher = _RecordingLauncher()..supportsLaunch = phone;
+        UrlLauncherPlatform.instance = launcher;
+        addTearDown(() => UrlLauncherPlatform.instance = MethodChannelUrlLauncher());
+        await pumpApp(tester);
+        await openMira(tester);
+        await tester.ensureVisible(find.byKey(const ValueKey('mira-disclaimer')));
+        await tester.pumpAndSettle();
+        await tester.tapOnText(find.textRange.ofSubstring('9-8-8'));
+        await tester.pumpAndSettle();
+        if (phone) {
+          await tester.tap(find.byKey(const ValueKey('sheet-call-988')));
+          await tester.pumpAndSettle();
+          expect(launcher.urls, ['tel:988']);
+        } else {
+          // A tablet or laptop: how else to reach the line.
+          expect(find.byKey(const ValueKey('sheet-nophone-988')), findsOneWidget);
+          expect(launcher.urls, isEmpty);
+        }
+      });
+    }
+
+    testWidgets('her header: name and presence line on a phone, the rest under More', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openMira(tester);
+      expect(find.text(WellnessMira.presence.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-threads')), findsNothing);
+      await openMiraMenu(tester);
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+    });
+
+    testWidgets('her header on a laptop: each action its own button', (tester) async {
+      await pumpApp(tester, size: laptop);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-more')), findsNothing);
+      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
     });
 
     testWidgets('her reply takes a thumb; the newest message can be edited and resent', (
@@ -2006,6 +2098,7 @@ void main() {
       final core = FakeCore();
       await pumpApp(tester, core: core);
       await openMiraTab(tester);
+      await openMiraMenu(tester);
       await tester.tap(find.byKey(const ValueKey('mira-practices')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('exercise-wind-down')));
@@ -3512,7 +3605,7 @@ void main() {
       // the member.
       expect(vault.mira.draft.text, contains('“Long day.”'));
       // The Mira tab is open, the words waiting, nothing sent.
-      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+      expect(miraHeaderMenu(), findsOneWidget);
     });
 
     testWidgets('a day row groups its check-in, page, record item and Mira memory', (tester) async {
@@ -3587,7 +3680,7 @@ void main() {
       await tapOn(tester, find.byKey(const ValueKey('discuss-2026-11-09')));
       expect(vault.mira.draft.text, startsWith('On peut parler du '));
       expect(vault.mira.draft.text, contains('Long day.'));
-      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+      expect(miraHeaderMenu(), findsOneWidget);
     });
 
     testWidgets('a record item can be talked over with Mira from its day', (tester) async {
@@ -3600,7 +3693,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('day-record-discuss-r0')));
       await tester.pumpAndSettle();
       expect(vault.mira.draft.text, 'Can we talk about “Sertraline 50 mg — Mornings”?');
-      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+      expect(miraHeaderMenu(), findsOneWidget);
     });
 
     testWidgets('a record item can be talked over with Mira from Your record', (tester) async {
@@ -3623,7 +3716,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('record-discuss-r0')));
       await tester.pumpAndSettle();
       expect(vault.mira.draft.text, 'Can we talk about “Sertraline 50 mg — Mornings”?');
-      expect(find.byKey(const ValueKey('mira-threads')), findsOneWidget);
+      expect(miraHeaderMenu(), findsOneWidget);
     });
 
     testWidgets('Your data: stop all sharing, consent, a copy, and erasing', (tester) async {
@@ -3969,6 +4062,22 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('checkin-mic')));
       await tester.pumpAndSettle();
       expect(find.text(WellnessVoice.denied.en), findsOneWidget);
+    });
+
+    testWidgets('a mic that cannot start stops being offered, calls included', (tester) async {
+      final d = device();
+      await pumpApp(tester);
+      await openMira(tester);
+      expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
+      expect(find.byKey(const ValueKey('video-start')), findsOneWidget);
+      d.mic.failNext = 'unavailable';
+      await tester.tap(find.byKey(const ValueKey('mira-mic')));
+      await tester.pumpAndSettle();
+      // Said once; then nothing that listens is offered for this visit.
+      expect(find.text(WellnessVoice.unavailable.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-mic')), findsNothing);
+      expect(find.byKey(const ValueKey('video-start')), findsNothing);
+      expect(find.byKey(const ValueKey('call-start')), findsNothing);
     });
 
     testWidgets('her replies read aloud, by hand or as they arrive', (tester) async {
@@ -4849,7 +4958,10 @@ void main() {
           expect(find.byKey(const ValueKey('mira-figure-bar')), findsNothing);
           // One notice on the screen: the composer's.
           expect(
-            find.text(fr ? WellnessCommon.miraDisclaimer.fr : WellnessCommon.miraDisclaimer.en),
+            find.text(
+              fr ? WellnessCommon.miraDisclaimer.fr : WellnessCommon.miraDisclaimer.en,
+              findRichText: true,
+            ),
             findsOneWidget,
           );
           expect(
