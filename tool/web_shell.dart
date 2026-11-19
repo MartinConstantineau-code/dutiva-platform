@@ -10,6 +10,12 @@
 //   from the app: build with --no-web-resources-cdn), the icons and the
 //   assets. Other files (the JS fallback, other renderers, symbol files)
 //   are cached on first use instead.
+//
+// And it stamps VERSION into `build/web/index.html` (`dutiva-build`), so
+// each build changes the page: a browser then fetches it whole, with the
+// site's current headers. A "not modified" reply carries no
+// Content-Security-Policy, so a page that never changed would keep the
+// policy of whichever copy the browser first cached.
 
 import 'dart:io';
 
@@ -93,6 +99,15 @@ void main(List<String> args) {
       .replaceFirst(v, "const VERSION = '$version';")
       .replaceFirst(p, 'const PRECACHE = [\n${precache.map((n) => "  '$n',").join('\n')}\n];');
   sw.writeAsStringSync(source);
+
+  final page = File('${root.path}/index.html');
+  const stamp = '<meta name="dutiva-build" content="dev">';
+  final html = page.readAsStringSync();
+  if (!html.contains(stamp)) {
+    stderr.writeln('web_shell: ${page.path} has no `$stamp` to fill, or was already stamped');
+    exit(1);
+  }
+  page.writeAsStringSync(html.replaceFirst(stamp, '<meta name="dutiva-build" content="$version">'));
   final size = precache.fold<int>(0, (s, n) => s + files[n]!.lengthSync());
   stdout.writeln(
     'web_shell: ${args.single} $version, ${precache.length} files precached '

@@ -24,7 +24,12 @@ const CACHE = 'dutiva-wellness-' + VERSION;
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(PRECACHE)).then(() => self.skipWaiting()),
+    // From the server itself, never the browser's HTTP cache: a stale
+    // copy would carry stale headers into the offline page.
+    caches
+      .open(CACHE)
+      .then((cache) => cache.addAll(PRECACHE.map((url) => new Request(url, { cache: 'reload' }))))
+      .then(() => self.skipWaiting()),
   );
 });
 

@@ -481,7 +481,11 @@ all) are always current, and falls back to the cached app; the app's own
 files come from the cache. It never touches another origin, so the
 member's data goes only through the core. `tool/web_shell.dart` stamps
 it after each build: a version hashed from the built files, so a new
-build is a new cache, and what a cold start needs, precached (about
+build is a new cache (the version goes into the page too, as
+`dutiva-build`, so each build changes the page and every browser fetches
+it whole: a "not modified" reply carries no Content-Security-Policy, and
+a page that never changed kept the policy of the copy first cached; the
+precache is fetched from the server, never the HTTP cache), and what a cold start needs, precached (about
 18 MB raw). The renderer is served from the app
 (`--no-web-resources-cdn`), not Google's CDN: no third party on a visit,
 and it opens offline. Pushes arrive with no payload; the worker shows
