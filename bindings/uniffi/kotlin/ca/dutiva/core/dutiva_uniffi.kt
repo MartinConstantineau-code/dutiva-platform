@@ -843,6 +843,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_mira_exercise(
@@ -874,6 +876,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent(
     ): Int
@@ -978,6 +982,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
     ): Int
@@ -1251,6 +1257,8 @@ internal object UniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_journey_privacy(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_carried(`ptr`: Long,`text`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_keep_mira_exercise(`ptr`: Long,`messageId`: RustBuffer.ByValue,`index`: Int,uniffi_out_err: UniffiRustCallStatus, 
@@ -1282,6 +1290,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(`ptr`: Long,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_clear_unsent(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1359,7 +1369,7 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`miraReads`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_save_guide_version(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1386,6 +1396,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(`ptr`: Long,`id`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(`ptr`: Long,`part`: RustBuffer.ByValue,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1902,6 +1914,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries() and 0xFFFF) != 8170) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy() and 0xFFFF) != 38311) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried() and 0xFFFF) != 31993) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1948,6 +1963,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() and 0xFFFF) != 43727) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_clear_unsent() and 0xFFFF) != 23307) {
@@ -2064,7 +2082,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_revoke_all_memory_consent() and 0xFFFF) != 57896) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 12693) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_checkin() and 0xFFFF) != 54233) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_save_guide_version() and 0xFFFF) != 7577) {
@@ -2106,6 +2124,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots() and 0xFFFF) != 8412) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() and 0xFFFF) != 19401) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2127,7 +2148,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_to_square() and 0xFFFF) != 32708) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() and 0xFFFF) != 30782) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() and 0xFFFF) != 46020) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
@@ -2145,7 +2166,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() and 0xFFFF) != 62852) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() and 0xFFFF) != 41319) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() and 0xFFFF) != 54545) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() and 0xFFFF) != 64998) {
@@ -3168,6 +3189,14 @@ public interface DutivaCoreInterface {
     fun `journalEntries`(): List<JournalEntry>
     
     /**
+     * Which parts of the journey Mira may read (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    fun `journeyPrivacy`(): JourneyPrivacy
+    
+    /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
      * # Errors
@@ -3295,6 +3324,14 @@ public interface DutivaCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
+    
+    /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    fun `miraCheckinReflection`(`mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `sensoryLoad`: kotlin.UByte?, `note`: kotlin.String, `lang`: kotlin.String): kotlin.String?
     
     /**
      * Forgets the held turn: the send landed, or the member removed it.
@@ -3613,13 +3650,13 @@ public interface DutivaCoreInterface {
     fun `revokeAllMemoryConsent`()
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?): Checkin
+    fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?, `miraReads`: kotlin.Boolean): Checkin
     
     /**
      * Keeps a version of the guide as it is now.
@@ -3729,6 +3766,15 @@ public interface DutivaCoreInterface {
     fun `setHideBots`(`hidden`: kotlin.Boolean)
     
     /**
+     * Opens or closes one part of the journey to Mira (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown part, or another product; a store
+     * failure.
+     */
+    fun `setJourneyPrivacy`(`part`: kotlin.String, `allowed`: kotlin.Boolean)
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -3785,7 +3831,9 @@ public interface DutivaCoreInterface {
     fun `shareToSquare`(`note`: kotlin.String): PostOutcome
     
     /**
-     * How many pages and record items Mira may read, on this device.
+     * How many pages, record items and check-ins Mira may read, on this
+     * device (S7: the count includes check-ins, and a part whose
+     * journey switch is off counts nothing).
      *
      * # Errors
      * A store failure.
@@ -3833,7 +3881,8 @@ public interface DutivaCoreInterface {
     fun `startPath`(`pathId`: kotlin.String): kotlin.String
     
     /**
-     * Stops Mira reading every page and record item; how many there were.
+     * Stops Mira reading every page, record item and check-in; how many
+     * there were.
      *
      * # Errors
      * `InvalidCheckin` for another product; a store failure.
@@ -4933,6 +4982,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Which parts of the journey Mira may read (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for another product; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `journeyPrivacy`(): JourneyPrivacy {
+            return FfiConverterTypeJourneyPrivacy.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_journey_privacy(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Keeps what the member carried in: `imported`, no assistant consent.
      *
      * # Errors
@@ -5263,6 +5332,31 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Mira's reflection on the check-in just saved, or `None`.
+     *
+     * # Errors
+     * `InvalidMessage`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `miraCheckinReflection`(`mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `sensoryLoad`: kotlin.UByte?, `note`: kotlin.String, `lang`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(
+        it,
+        
+        FfiConverterOptionalUByte.lower(`mood`),
+        FfiConverterOptionalUByte.lower(`energy`),
+        FfiConverterOptionalUByte.lower(`sensoryLoad`),
+        FfiConverterString.lower(`note`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -6094,13 +6188,13 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+     * Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
      *
      * # Errors
      * `InvalidCheckin`: a bad day, a scale outside 1 to 5, nothing said,
      * or a product without check-ins.
      */
-    @Throws(DutivaException::class)override fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?): Checkin {
+    @Throws(DutivaException::class)override fun `saveCheckin`(`day`: kotlin.String, `mood`: kotlin.UByte?, `energy`: kotlin.UByte?, `note`: kotlin.String?, `sensoryLoad`: kotlin.UByte?, `miraReads`: kotlin.Boolean): Checkin {
             return FfiConverterTypeCheckin.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -6111,7 +6205,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalUByte.lower(`mood`),
         FfiConverterOptionalUByte.lower(`energy`),
         FfiConverterOptionalString.lower(`note`),
-        FfiConverterOptionalUByte.lower(`sensoryLoad`),_status)
+        FfiConverterOptionalUByte.lower(`sensoryLoad`),
+        FfiConverterBoolean.lower(`miraReads`),_status)
 }
     }
     )
@@ -6398,6 +6493,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Opens or closes one part of the journey to Mira (S7).
+     *
+     * # Errors
+     * `InvalidCheckin` for an unknown part, or another product; a store
+     * failure.
+     */
+    @Throws(DutivaException::class)override fun `setJourneyPrivacy`(`part`: kotlin.String, `allowed`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(
+        it,
+        
+        FfiConverterString.lower(`part`),
+        FfiConverterBoolean.lower(`allowed`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -6547,7 +6664,9 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * How many pages and record items Mira may read, on this device.
+     * How many pages, record items and check-ins Mira may read, on this
+     * device (S7: the count includes check-ins, and a part whose
+     * journey switch is off counts nothing).
      *
      * # Errors
      * A store failure.
@@ -6669,7 +6788,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Stops Mira reading every page and record item; how many there were.
+     * Stops Mira reading every page, record item and check-in; how many
+     * there were.
      *
      * # Errors
      * `InvalidCheckin` for another product; a store failure.
@@ -10097,6 +10217,11 @@ data class Checkin (
      */
     var `sensoryLoad`: kotlin.UByte?
     , 
+    /**
+     * Mira may read this check-in ("Mira may read"); false is "Just me".
+     */
+    var `miraReads`: kotlin.Boolean
+    , 
     var `note`: kotlin.String?
     , 
     /**
@@ -10133,6 +10258,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalUByte.read(buf),
             FfiConverterOptionalUByte.read(buf),
             FfiConverterOptionalUByte.read(buf),
+            FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
@@ -10145,6 +10271,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalUByte.allocationSize(value.`mood`) +
             FfiConverterOptionalUByte.allocationSize(value.`energy`) +
             FfiConverterOptionalUByte.allocationSize(value.`sensoryLoad`) +
+            FfiConverterBoolean.allocationSize(value.`miraReads`) +
             FfiConverterOptionalString.allocationSize(value.`note`) +
             FfiConverterOptionalString.allocationSize(value.`dayMode`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
@@ -10156,6 +10283,7 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalUByte.write(value.`mood`, buf)
             FfiConverterOptionalUByte.write(value.`energy`, buf)
             FfiConverterOptionalUByte.write(value.`sensoryLoad`, buf)
+            FfiConverterBoolean.write(value.`miraReads`, buf)
             FfiConverterOptionalString.write(value.`note`, buf)
             FfiConverterOptionalString.write(value.`dayMode`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
@@ -11559,6 +11687,69 @@ public object FfiConverterTypeJournalEntry: FfiConverterRustBuffer<JournalEntry>
             FfiConverterBoolean.write(value.`sharedWithMira`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
+    }
+}
+
+
+
+/**
+ * Which parts of the journey Mira may read (S7): one switch per part.
+ */
+data class JourneyPrivacy (
+    /**
+     * The twelve-week mood chart: the member's check-ins.
+     */
+    var `moodChart`: kotlin.Boolean
+    , 
+    /**
+     * The milestone timeline: the moments from Your record.
+     */
+    var `milestones`: kotlin.Boolean
+    , 
+    /**
+     * The journal pages.
+     */
+    var `journal`: kotlin.Boolean
+    , 
+    /**
+     * The patterns Mira noticed: her pattern memories.
+     */
+    var `patterns`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeJourneyPrivacy: FfiConverterRustBuffer<JourneyPrivacy> {
+    override fun read(buf: ByteBuffer): JourneyPrivacy {
+        return JourneyPrivacy(
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: JourneyPrivacy) = (
+            FfiConverterBoolean.allocationSize(value.`moodChart`) +
+            FfiConverterBoolean.allocationSize(value.`milestones`) +
+            FfiConverterBoolean.allocationSize(value.`journal`) +
+            FfiConverterBoolean.allocationSize(value.`patterns`)
+    )
+
+    override fun write(value: JourneyPrivacy, buf: ByteBuffer) {
+            FfiConverterBoolean.write(value.`moodChart`, buf)
+            FfiConverterBoolean.write(value.`milestones`, buf)
+            FfiConverterBoolean.write(value.`journal`, buf)
+            FfiConverterBoolean.write(value.`patterns`, buf)
     }
 }
 
@@ -13387,6 +13578,8 @@ data class PathEnrollment (
     var `donePositions`: List<kotlin.UInt>
     , 
     var `startedAt`: kotlin.String
+    , 
+    var `finishedAt`: kotlin.String?
     
 ){
     
@@ -13408,6 +13601,7 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.read(buf),
             FfiConverterSequenceUInt.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -13416,7 +13610,8 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.allocationSize(value.`pathId`) +
             FfiConverterString.allocationSize(value.`status`) +
             FfiConverterSequenceUInt.allocationSize(value.`donePositions`) +
-            FfiConverterString.allocationSize(value.`startedAt`)
+            FfiConverterString.allocationSize(value.`startedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`finishedAt`)
     )
 
     override fun write(value: PathEnrollment, buf: ByteBuffer) {
@@ -13425,6 +13620,7 @@ public object FfiConverterTypePathEnrollment: FfiConverterRustBuffer<PathEnrollm
             FfiConverterString.write(value.`status`, buf)
             FfiConverterSequenceUInt.write(value.`donePositions`, buf)
             FfiConverterString.write(value.`startedAt`, buf)
+            FfiConverterOptionalString.write(value.`finishedAt`, buf)
     }
 }
 

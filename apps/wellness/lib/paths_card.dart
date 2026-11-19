@@ -12,6 +12,7 @@ import 'package:flutter/material.dart';
 
 import 'adaptive.dart';
 import 'atmosphere.dart';
+import 'settings.dart';
 import 'vault.dart';
 
 class PathsCard extends StatefulWidget {
@@ -62,6 +63,9 @@ class _PathsCardState extends State<PathsCard> {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     final fr = context.isFrench;
+    // Hide all counts (S5): step totals and the done-of-total become
+    // words. The checkboxes themselves still show which steps are done.
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     final mine =
         paths.enrollments.where((e) => e.status == 'active').firstOrNull ??
         paths.enrollments.where((e) => e.status == 'finished').firstOrNull;
@@ -73,7 +77,7 @@ class _PathsCardState extends State<PathsCard> {
       title: Text(fr ? p.titleFr : p.titleEn),
       subtitle: Text(
         '${fr ? p.summaryFr : p.summaryEn}\n'
-        '${context.tf(WellnessPaths.steps, {'total': '${p.steps.length}'})}',
+        '${hideCounts ? context.t(WellnessPaths.stepsWords) : context.tf(WellnessPaths.steps, {'total': '${p.steps.length}'})}',
       ),
       isThreeLine: true,
       trailing: FilledButton(
@@ -93,11 +97,13 @@ class _PathsCardState extends State<PathsCard> {
       body = [
         Text(fr ? path.titleFr : path.titleEn, style: text.titleMedium),
         Text(
-          context.tf(WellnessPaths.progress, {
-                'done': '${mine.donePositions.length}',
-                'total': '${path.steps.length}',
-              }) +
-              (active ? '' : ' · ${context.t(WellnessPaths.finished)}'),
+          hideCounts
+              ? context.t(active ? WellnessPaths.progressWords : WellnessPaths.finished)
+              : context.tf(WellnessPaths.progress, {
+                      'done': '${mine.donePositions.length}',
+                      'total': '${path.steps.length}',
+                    }) +
+                    (active ? '' : ' · ${context.t(WellnessPaths.finished)}'),
           style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall),
         ),
         for (final s in path.steps)
@@ -138,7 +144,11 @@ class _PathsCardState extends State<PathsCard> {
         if (others.isNotEmpty) ...[
           TextButton(
             onPressed: () => setState(() => _showOthers = !_showOthers),
-            child: Text(context.tf(WellnessPaths.others, {'n': '${others.length}'})),
+            child: Text(
+              hideCounts
+                  ? context.t(WellnessPaths.othersWords)
+                  : context.tf(WellnessPaths.others, {'n': '${others.length}'}),
+            ),
           ),
           if (_showOthers) ...others.map(offer),
         ],

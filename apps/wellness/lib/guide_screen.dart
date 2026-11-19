@@ -21,11 +21,15 @@ import 'adaptive.dart';
 import 'guide_links.dart';
 import 'record_screen.dart';
 import 'habits_card.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
 
-/// "3 lines across 2 sections", as the web counts them.
-Msg guideCountLine(List<GuideLine> lines) {
+/// "3 lines across 2 sections", as the web counts them. With counts
+/// hidden (S5) there is no line to show: null, and the callers show
+/// only what is left.
+Msg? guideCountLine(List<GuideLine> lines, {bool hideCounts = false}) {
+  if (hideCounts) return null;
   if (lines.isEmpty) return WellnessGuide.emptyCount;
   if (lines.length == 1) return WellnessGuide.countOne;
   final sections = lines.map((l) => l.section).toSet().length;
@@ -96,11 +100,13 @@ class _GuideScreenState extends State<GuideScreen> {
                 children: [
                   Text(context.t(WellnessGuide.intro), style: text.bodyLarge),
                   const SizedBox(height: WellnessSpace.sm),
-                  Text(
-                    '${context.t(guideCountLine(vault.guide.lines))} · '
-                    '${context.t(WellnessGuide.private)}',
-                    style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall),
-                  ),
+                  Text(switch (guideCountLine(
+                    vault.guide.lines,
+                    hideCounts: PrefsScope.maybeOf(context)?.hideCounts ?? false,
+                  )) {
+                    null => context.t(WellnessGuide.private),
+                    final count => '${context.t(count)} · ${context.t(WellnessGuide.private)}',
+                  }, style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.bodySmall)),
                   const SizedBox(height: WellnessSpace.lg),
                   for (final s in guideSections) ...[
                     _SectionCard(vault: vault, section: s),
@@ -804,7 +810,9 @@ class _VersionsState extends State<_Versions> {
                   key: ValueKey('version-${v.id}'),
                   contentPadding: EdgeInsets.zero,
                   title: Text(_when(loc, v.createdAt)),
-                  subtitle: Text(context.tf(WellnessGuide.versionLines, {'n': '${v.lineCount}'})),
+                  subtitle: (PrefsScope.maybeOf(context)?.hideCounts ?? false)
+                      ? null
+                      : Text(context.tf(WellnessGuide.versionLines, {'n': '${v.lineCount}'})),
                   trailing: _brought == v.id
                       ? Text(
                           context.t(WellnessGuide.versionRestored),

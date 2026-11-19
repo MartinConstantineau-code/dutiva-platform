@@ -7,6 +7,7 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -16,7 +17,9 @@ import 'community_stream.dart';
 import 'habits_card.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
+import 'mira_figure.dart';
 import 'pause_screen.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'today_more.dart';
 import 'vault.dart';
@@ -33,6 +36,12 @@ class HomeScreen extends StatelessWidget {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     final phase = dayPhase((now ?? DateTime.now)());
+    // Focus mode (S5): today only — the check-in and the small
+    // kindnesses. What waits, the rooms and the way on all wait until
+    // the member leaves it. The disclaimer stays: it is safety
+    // information, never hidden.
+    final focus = PrefsScope.maybeOf(context)?.focusMode ?? false;
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) => Scaffold(
@@ -71,31 +80,35 @@ class HomeScreen extends StatelessWidget {
                   const SizedBox(height: WellnessSpace.lg),
                   HabitsCard(vault: vault),
                   // What waits on the member: a quiet line, never a badge.
-                  if (vault.waiting > 0)
+                  // With counts hidden it says so in words, not numbers.
+                  if (vault.waiting > 0 && !focus)
                     Padding(
                       padding: const EdgeInsets.only(top: WellnessSpace.md),
                       child: QuietLine(
                         key: const ValueKey('home-waiting'),
                         icon: LucideIcons.leaf,
-                        text: context.tf(S.waiting, {'n': '${vault.waiting}'}),
+                        text: hideCounts
+                            ? context.t(S.waitingWords)
+                            : context.tf(S.waiting, {'n': '${vault.waiting}'}),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute<void>(builder: (_) => MemoriesScreen(vault: vault)),
                         ),
                       ),
                     ),
-                  if (!vault.preview) ...[
+                  if (!vault.preview && !focus) ...[
                     const SizedBox(height: WellnessSpace.xxl),
                     CommunityStream(vault: vault),
                   ],
-                  CaughtUp(
-                    onward: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        PauseTiles(vault: vault),
-                        if (!vault.preview) LibraryFromCard(vault: vault),
-                      ],
+                  if (!focus)
+                    CaughtUp(
+                      onward: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          PauseTiles(vault: vault),
+                          if (!vault.preview) LibraryFromCard(vault: vault),
+                        ],
+                      ),
                     ),
-                  ),
                   const SizedBox(height: WellnessSpace.xxl),
                   Text(
                     context.t(WellnessCommon.disclaimer),
@@ -183,10 +196,28 @@ class _ArrivalState extends State<_Arrival> {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(top: 4),
-              child: Icon(LucideIcons.sparkles, size: 16, color: t.accentStrong),
-            ),
+            // Her figure beside her line (S4): the greeting is hers.
+            // The preview has no Mira, so it keeps the sparkles mark.
+            if (!vault.preview)
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: ClipOval(
+                  child: SizedBox.square(
+                    dimension: 40,
+                    child: TabFigure(
+                      key: const ValueKey('mira-figure-arrival'),
+                      mira: vault.mira,
+                      view: MiraView.close,
+                      room: true,
+                    ),
+                  ),
+                ),
+              )
+            else
+              Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Icon(LucideIcons.sparkles, size: 16, color: t.accentStrong),
+              ),
             const SizedBox(width: WellnessSpace.sm),
             Expanded(
               child: Text(

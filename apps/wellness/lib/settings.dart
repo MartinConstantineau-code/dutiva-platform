@@ -25,6 +25,12 @@ const lockKey = 'wellness.lock';
 const backgroundKey = 'wellness.background_sync';
 const letterKey = 'wellness.letter';
 const voiceRepliesKey = 'wellness.voice_replies';
+const lowStimulationKey = 'wellness.low_stimulation';
+const reduceMotionKey = 'wellness.reduce_motion';
+const largerTextKey = 'wellness.larger_text';
+const readingTypeKey = 'wellness.reading_type';
+const hideCountsKey = 'wellness.hide_counts';
+const focusModeKey = 'wellness.focus_mode';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -36,6 +42,12 @@ class Prefs extends ChangeNotifier {
     this.background = false,
     this.letter = false,
     this.voiceReplies = false,
+    this.lowStimulation = false,
+    this.reduceMotion = false,
+    this.largerText = false,
+    this.readingType = false,
+    this.hideCounts = false,
+    this.focusMode = false,
     required this.write,
   });
 
@@ -47,12 +59,24 @@ class Prefs extends ChangeNotifier {
     bool background = false,
     bool letter = false,
     bool voiceReplies = false,
+    bool lowStimulation = false,
+    bool reduceMotion = false,
+    bool largerText = false,
+    bool readingType = false,
+    bool hideCounts = false,
+    bool focusMode = false,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
     background: background,
     letter: letter,
     voiceReplies: voiceReplies,
+    lowStimulation: lowStimulation,
+    reduceMotion: reduceMotion,
+    largerText: largerText,
+    readingType: readingType,
+    hideCounts: hideCounts,
+    focusMode: focusMode,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -90,6 +114,60 @@ class Prefs extends ChangeNotifier {
 
   /// Mira reads each new reply aloud (this device).
   bool voiceReplies;
+
+  /// The glow on the screens goes quiet (this device).
+  bool lowStimulation;
+
+  /// The app's own motion stills, even when the device allows it.
+  bool reduceMotion;
+
+  /// One text step larger, on top of the device's text size.
+  bool largerText;
+
+  /// Roomier lines and wider letter spacing for long passages.
+  bool readingType;
+
+  /// Numbers become words, or disappear — nothing is tallied.
+  bool hideCounts;
+
+  /// One thing at a time: today only, then the rest waits.
+  bool focusMode;
+
+  Future<void> setLowStimulation(bool on) async {
+    lowStimulation = on;
+    notifyListeners();
+    await write(lowStimulationKey, on ? 'on' : null);
+  }
+
+  Future<void> setReduceMotion(bool on) async {
+    reduceMotion = on;
+    notifyListeners();
+    await write(reduceMotionKey, on ? 'on' : null);
+  }
+
+  Future<void> setLargerText(bool on) async {
+    largerText = on;
+    notifyListeners();
+    await write(largerTextKey, on ? 'on' : null);
+  }
+
+  Future<void> setReadingType(bool on) async {
+    readingType = on;
+    notifyListeners();
+    await write(readingTypeKey, on ? 'on' : null);
+  }
+
+  Future<void> setHideCounts(bool on) async {
+    hideCounts = on;
+    notifyListeners();
+    await write(hideCountsKey, on ? 'on' : null);
+  }
+
+  Future<void> setFocusMode(bool on) async {
+    focusMode = on;
+    notifyListeners();
+    await write(focusModeKey, on ? 'on' : null);
+  }
 
   Future<void> setVoiceReplies(bool on) async {
     voiceReplies = on;
@@ -370,4 +448,89 @@ class VoiceRepliesSwitch extends StatelessWidget {
             },
           ),
   );
+}
+
+/// Sensory & access (S5): six switches that quiet, still, enlarge, ease,
+/// uncount and narrow the app. Each is a real preference, applied the
+/// moment it moves and kept across restarts; none of them ever hides
+/// safety information — the 9-8-8 notice, the support card and the
+/// disclaimer stay wherever they are.
+class SensoryAccessSection extends StatelessWidget {
+  const SensoryAccessSection({super.key, required this.prefs});
+  final Prefs prefs;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return ListenableBuilder(
+      listenable: prefs,
+      builder: (context, _) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(context.t(WellnessAccess.title), style: TextStyle(color: t.text2)),
+          const SizedBox(height: WellnessSpace.xs),
+          Text(
+            context.t(WellnessAccess.intro),
+            style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.bodySmall, height: 1.5),
+          ),
+          const SizedBox(height: WellnessSpace.sm),
+          for (final (key, title, hint, value, set) in [
+            (
+              'low-stimulation',
+              WellnessAccess.lowStimulation,
+              WellnessAccess.lowStimulationHint,
+              prefs.lowStimulation,
+              prefs.setLowStimulation,
+            ),
+            (
+              'reduce-motion',
+              WellnessAccess.reduceMotion,
+              WellnessAccess.reduceMotionHint,
+              prefs.reduceMotion,
+              prefs.setReduceMotion,
+            ),
+            (
+              'larger-text',
+              WellnessAccess.largerText,
+              WellnessAccess.largerTextHint,
+              prefs.largerText,
+              prefs.setLargerText,
+            ),
+            (
+              'reading-type',
+              WellnessAccess.readingType,
+              WellnessAccess.readingTypeHint,
+              prefs.readingType,
+              prefs.setReadingType,
+            ),
+            (
+              'hide-counts',
+              WellnessAccess.hideCounts,
+              WellnessAccess.hideCountsHint,
+              prefs.hideCounts,
+              prefs.setHideCounts,
+            ),
+            (
+              'focus-mode',
+              WellnessAccess.focusMode,
+              WellnessAccess.focusModeHint,
+              prefs.focusMode,
+              prefs.setFocusMode,
+            ),
+          ])
+            SwitchListTile.adaptive(
+              key: ValueKey(key),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t(title)),
+              subtitle: Text(context.t(hint)),
+              value: value,
+              onChanged: (on) {
+                Feel.selection();
+                set(on);
+              },
+            ),
+        ],
+      ),
+    );
+  }
 }

@@ -530,6 +530,7 @@ pub struct PathEnrollment {
     pub status: String,
     pub done_positions: Vec<u32>,
     pub started_at: String,
+    pub finished_at: Option<String>,
 }
 
 /// The paths and the member's place on them.
@@ -575,6 +576,7 @@ fn paths_view(v: dutiva_core::practice::PathsView) -> Paths {
                 status: e.status,
                 done_positions: e.done_positions,
                 started_at: e.started_at,
+                finished_at: e.finished_at,
             })
             .collect(),
     }
@@ -986,6 +988,28 @@ pub struct Letter {
     pub lang: String,
 }
 
+/// Which parts of the journey Mira may read (S7): one switch per part.
+#[derive(Debug, Clone)]
+pub struct JourneyPrivacy {
+    /// The twelve-week mood chart: the member's check-ins.
+    pub mood_chart: bool,
+    /// The milestone timeline: the moments from Your record.
+    pub milestones: bool,
+    /// The journal pages.
+    pub journal: bool,
+    /// The patterns Mira noticed: her pattern memories.
+    pub patterns: bool,
+}
+
+fn journey_privacy(p: dutiva_core::account::JourneyPrivacy) -> JourneyPrivacy {
+    JourneyPrivacy {
+        mood_chart: p.mood_chart,
+        milestones: p.milestones,
+        journal: p.journal,
+        patterns: p.patterns,
+    }
+}
+
 /// One item on Your record.
 #[derive(Debug, Clone)]
 pub struct RecordItem {
@@ -1208,6 +1232,8 @@ pub struct Checkin {
     pub energy: Option<u8>,
     /// 1 (quiet) to 5 (too much); the app shows words, never the number.
     pub sensory_load: Option<u8>,
+    /// Mira may read this check-in ("Mira may read"); false is "Just me".
+    pub mira_reads: bool,
     pub note: Option<String>,
     /// `full`, `steady` or `low`, when the member picked one.
     pub day_mode: Option<String>,
@@ -1223,6 +1249,7 @@ fn checkin(c: dutiva_core::CheckinView) -> Checkin {
         mood: c.mood,
         energy: c.energy,
         sensory_load: c.sensory_load,
+        mira_reads: c.mira_reads,
         note: c.note,
         day_mode: c.day_mode,
         pending_sync: c.pending_sync,
@@ -1568,7 +1595,7 @@ impl DutivaCore {
         Ok(self.0.recent_checkins()?.into_iter().map(checkin).collect())
     }
 
-    /// Saves `day`'s check-in, replacing its mood, energy, sensory load and note.
+    /// Saves `day`'s check-in, replacing its mood, energy, sensory load, note and who may read it.
     pub fn save_checkin(
         &self,
         day: String,
@@ -1576,6 +1603,7 @@ impl DutivaCore {
         energy: Option<u8>,
         note: Option<String>,
         sensory_load: Option<u8>,
+        mira_reads: bool,
     ) -> Result<Checkin, Failure> {
         Ok(checkin(self.0.save_checkin(
             &day,
@@ -1583,6 +1611,7 @@ impl DutivaCore {
             energy,
             note.as_deref(),
             sensory_load,
+            mira_reads,
         )?))
     }
 
@@ -2221,14 +2250,27 @@ impl DutivaCore {
         Ok(self.0.synthesize(&text, &lang)?)
     }
 
-    /// How many pages and record items Mira may read, on this device.
+    /// How many pages, record items and check-ins Mira may read, on this
+    /// device (S7: the count includes check-ins, and a part whose
+    /// journey switch is off counts nothing).
     pub fn shared_with_mira_count(&self) -> Result<u32, Failure> {
         Ok(self.0.shared_with_mira_count()?)
     }
 
-    /// Stops Mira reading every page and record item; how many there were.
+    /// Stops Mira reading every page, record item and check-in; how many
+    /// there were.
     pub fn stop_sharing_everything(&self) -> Result<u32, Failure> {
         Ok(self.0.stop_sharing_everything()?)
+    }
+
+    /// Which parts of the journey Mira may read (S7).
+    pub fn journey_privacy(&self) -> Result<JourneyPrivacy, Failure> {
+        Ok(journey_privacy(self.0.journey_privacy()?))
+    }
+
+    /// Opens or closes one part of the journey to Mira (S7).
+    pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
+        Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
 
     /// Whether Mira may use services outside Canada (online).
@@ -2425,6 +2467,20 @@ impl DutivaCore {
     /// Mira's greeting for the member arriving, or `None`.
     pub fn mira_greeting(&self, lang: String) -> Result<Option<String>, Failure> {
         Ok(self.0.mira_greeting(&lang)?)
+    }
+
+    /// Mira's reflection on the check-in just saved, or `None`.
+    pub fn mira_checkin_reflection(
+        &self,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: String,
+        lang: String,
+    ) -> Result<Option<String>, Failure> {
+        Ok(self
+            .0
+            .mira_checkin_reflection(mood, energy, sensory_load, &note, &lang)?)
     }
 
     /// The member's conversation with Mira (the newest, or a new one).
