@@ -107,7 +107,7 @@
     "display": "Lora"
   },
   "size": {
-    "$comment": "From the web's classes: labels text-xs, body text-sm and the 15px field, section body 17px, card titles text-xl, the sign-in card's title text-2xl, section titles text-3xl, page titles text-4xl.",
+    "$comment": "From the web's classes: labels text-xs, body text-sm and the 15px field, section body 17px, card titles text-xl, the sign-in card's title text-2xl, section titles text-3xl, page titles text-4xl. The `hero*` sizes are Home's banner, per its replication spec (ADR-0010, decision 4): the headline, the dateline and the sub-line, on a wide window and on a phone; `tagline` is the header's gold line under the product's name.",
     "label": 12,
     "bodySmall": 14,
     "body": 15,
@@ -115,7 +115,13 @@
     "title": 20,
     "titleLarge": 24,
     "heading": 30,
-    "page": 36
+    "page": 36,
+    "heroHeadline": 30.7,
+    "heroHeadlinePhone": 20.8,
+    "heroDate": 11.8,
+    "heroDatePhone": 10.9,
+    "heroLine": 15.2,
+    "tagline": 11
   },
   "space": {
     "xs": 4,

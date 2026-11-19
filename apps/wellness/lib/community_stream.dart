@@ -106,13 +106,15 @@ class _CommunityStreamState extends State<CommunityStream> {
   /// Something changed in a room read: edits and removals apply in place;
   /// new posts come in at the top, or wait behind "New posts".
   Future<void> _arrive() async {
+    final token = _loads;
     final List<CommunityPost> posts;
     try {
       posts = await _fetch();
     } on Failure {
       return;
     }
-    if (!mounted) return;
+    // A load started since (another room chosen) owns the stream now.
+    if (!mounted || token != _loads) return;
     final known = {for (final p in _posts ?? const <CommunityPost>[]) p.id};
     final newer = [
       for (final p in posts)
@@ -195,13 +197,21 @@ class _CommunityStreamState extends State<CommunityStream> {
     return posts.take(CommunityStream.reach).toList();
   }
 
+  /// Counts loads, so an older answer (the room chosen before) never
+  /// replaces a newer one.
+  int _loads = 0;
+
   Future<void> _load() async {
     final core = widget.vault.core;
+    final token = ++_loads;
     try {
-      _me = await core.communityMe();
-      _spaces = await core.spaces();
+      final me = await core.communityMe();
+      final spaces = await core.spaces();
+      if (!mounted || token != _loads) return;
+      _me = me;
+      _spaces = spaces;
       final posts = await _fetch();
-      if (!mounted) return;
+      if (!mounted || token != _loads) return;
       _watch(_shown);
       setState(() {
         _posts = posts;
@@ -211,7 +221,7 @@ class _CommunityStreamState extends State<CommunityStream> {
       });
       _syncNewLine();
     } on Failure {
-      if (mounted) setState(() => _away = true);
+      if (mounted && token == _loads) setState(() => _away = true);
     }
   }
 
@@ -244,27 +254,30 @@ class _CommunityStreamState extends State<CommunityStream> {
           WellnessSpace.lg,
           MediaQuery.viewInsetsOf(c).bottom + WellnessSpace.lg,
         ),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Text(
-              c.tf(S.streamShareIn, {'room': _name(room)}),
-              style: Theme.of(c).textTheme.titleMedium,
-            ),
-            const SizedBox(height: WellnessSpace.md),
-            Composer(
-              core: widget.vault.core,
-              me: me,
-              spaceId: room.id,
-              placeholder: WellnessCommunity.composerThread,
-              onPosted: () async => Navigator.of(c).pop(),
-              onMira: () {
-                Navigator.of(c).pop();
-                widget.vault.mira.open();
-              },
-            ),
-          ],
+        // Scrolls when the keyboard and large text leave too little room.
+        child: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                c.tf(S.streamShareIn, {'room': _name(room)}),
+                style: Theme.of(c).textTheme.titleMedium,
+              ),
+              const SizedBox(height: WellnessSpace.md),
+              Composer(
+                core: widget.vault.core,
+                me: me,
+                spaceId: room.id,
+                placeholder: WellnessCommunity.composerThread,
+                onPosted: () async => Navigator.of(c).pop(),
+                onMira: () {
+                  Navigator.of(c).pop();
+                  widget.vault.mira.open();
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -316,6 +329,14 @@ class _CommunityStreamState extends State<CommunityStream> {
         children: [
           header,
           Text(context.t(S.streamAway), key: const ValueKey('stream-away'), style: quiet),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const ValueKey('stream-retry'),
+              onPressed: _load,
+              child: Text(context.t(WellnessCommon.tryAgain)),
+            ),
+          ),
         ],
       );
     }

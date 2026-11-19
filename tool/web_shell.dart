@@ -5,6 +5,10 @@
 //
 // It fills `build/web/sw.js` (copied from the app's web/sw.js) with:
 // - VERSION: a hash of every built file, so a new build is a new cache;
+// - RENDERER_VERSION: a hash of the renderer's own files (`canvaskit/`),
+//   the name of the cache that keeps the variant the browser fetched on
+//   first use: a build with the same renderer keeps it (the app still
+//   opens offline after an update), a new renderer starts a new one;
 // - PRECACHE: what a cold start needs with no network: the page, the
 //   bootstrap, the compiled app, the core, the renderer the app's
 //   bootstrap starts (CanvasKit or skwasm, served from the app: build with
@@ -37,27 +41,8 @@ void main(List<String> args) {
   };
   final names = files.keys.toList()..sort();
 
-  // FNV-1a, 64-bit: a fingerprint, not a secret.
-  var hash = BigInt.parse('cbf29ce484222325', radix: 16);
-  final prime = BigInt.parse('100000001b3', radix: 16);
-  final mask = (BigInt.one << 64) - BigInt.one;
-  void feed(List<int> bytes) {
-    for (final b in bytes) {
-      hash = ((hash ^ BigInt.from(b)) * prime) & mask;
-    }
-  }
-
-  for (final name in names) {
-    if (name == 'sw.js') continue;
-    feed(name.codeUnits);
-    // The large files by size and edges: enough to change with any build.
-    final bytes = files[name]!.readAsBytesSync();
-    feed(
-      bytes.length > 1 << 20 ? [...bytes.take(4096), ...bytes.skip(bytes.length - 4096)] : bytes,
-    );
-    feed(bytes.length.toString().codeUnits);
-  }
-  final version = hash.toRadixString(16).padLeft(16, '0');
+  final version = fingerprint(names.where((n) => n != 'sw.js'), files);
+  final rendererVersion = fingerprint(names.where((n) => n.startsWith('canvaskit/')), files);
 
   // The renderer the app's bootstrap starts (web/flutter_bootstrap.js):
   // CanvasKit with the dart2js build, or skwasm with the wasm one. Only
@@ -100,13 +85,15 @@ void main(List<String> args) {
 
   var source = sw.readAsStringSync();
   const v = "const VERSION = 'dev';";
+  const r = "const RENDERER_VERSION = 'dev';";
   const p = 'const PRECACHE = [];';
-  if (!source.contains(v) || !source.contains(p)) {
+  if (!source.contains(v) || !source.contains(r) || !source.contains(p)) {
     stderr.writeln('web_shell: ${sw.path} was already stamped; build again');
     exit(1);
   }
   source = source
       .replaceFirst(v, "const VERSION = '$version';")
+      .replaceFirst(r, "const RENDERER_VERSION = '$rendererVersion';")
       .replaceFirst(p, 'const PRECACHE = [\n${precache.map((n) => "  '$n',").join('\n')}\n];');
   sw.writeAsStringSync(source);
 
@@ -123,4 +110,28 @@ void main(List<String> args) {
     'web_shell: ${args.single} $version, ${precache.length} files precached '
     '(${(size / 1048576).toStringAsFixed(1)} MB)',
   );
+}
+
+/// FNV-1a, 64-bit, over [names] and their files: a fingerprint, not a
+/// secret. Large files count by size and edges: enough to change with any
+/// build.
+String fingerprint(Iterable<String> names, Map<String, File> files) {
+  var hash = BigInt.parse('cbf29ce484222325', radix: 16);
+  final prime = BigInt.parse('100000001b3', radix: 16);
+  final mask = (BigInt.one << 64) - BigInt.one;
+  void feed(List<int> bytes) {
+    for (final b in bytes) {
+      hash = ((hash ^ BigInt.from(b)) * prime) & mask;
+    }
+  }
+
+  for (final name in names) {
+    feed(name.codeUnits);
+    final bytes = files[name]!.readAsBytesSync();
+    feed(
+      bytes.length > 1 << 20 ? [...bytes.take(4096), ...bytes.skip(bytes.length - 4096)] : bytes,
+    );
+    feed(bytes.length.toString().codeUnits);
+  }
+  return hash.toRadixString(16).padLeft(16, '0');
 }

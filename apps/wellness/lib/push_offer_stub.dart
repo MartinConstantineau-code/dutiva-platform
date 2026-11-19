@@ -16,6 +16,9 @@ class PushOffer {
   /// Subscribes; the endpoint and its two keys, or null when refused.
   Future<(String, String, String)?> subscribe() async => null;
 
+  /// This browser holds a subscription already.
+  Future<bool> subscribed() async => false;
+
   /// Ends the subscription; its endpoint, or null when there was none.
   Future<String?> unsubscribe() async => null;
 }

@@ -3,9 +3,11 @@
 // daily push, never about something already done. The rules are the
 // core's (reminders.rs); the push itself carries no words.
 //
-// - The first switch turned on subscribes this browser (permission
-//   asked then, never before); both off unsubscribe it and forget its
-//   address on the server.
+// - A switch turned on subscribes this browser when it has no
+//   subscription yet (permission asked then, never before): the first
+//   one on, or any change made in a second browser while reminders are
+//   already on; both off unsubscribe it and forget its address on the
+//   server.
 // - While on: the time, the days (at least one stays chosen) and a quiet
 //   week that pauses without losing the rest.
 // - Offered where pushes can arrive: a browser that supports them. On
@@ -85,10 +87,12 @@ class _RemindersCardState extends State<RemindersCard> {
       _problem = null;
     });
     try {
-      if (isOn && !wasOn) {
+      if (isOn && !await widget.offer.subscribed()) {
         final sub = await widget.offer.subscribe();
         if (sub == null) {
-          setState(() => _problem = widget.offer.denied ? WellnessReminders.denied : null);
+          if (mounted) {
+            setState(() => _problem = widget.offer.denied ? WellnessReminders.denied : null);
+          }
           return;
         }
         await widget.core.savePushEndpoint(sub.$1, sub.$2, sub.$3);
@@ -100,7 +104,10 @@ class _RemindersCardState extends State<RemindersCard> {
       }
       Feel.selection();
       if (mounted) setState(() => _prefs = next);
-    } on Failure {
+    } on Object catch (e) {
+      // The core's refusal, or the browser's (a push service that
+      // rejected the subscription): the same line either way.
+      if (e is! Failure) debugPrint('wellness: reminders not saved: ${e.runtimeType}');
       if (mounted) setState(() => _problem = WellnessReminders.saveError);
     } finally {
       if (mounted) setState(() => _busy = false);

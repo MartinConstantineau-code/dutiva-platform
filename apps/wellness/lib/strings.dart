@@ -66,6 +66,13 @@ abstract final class S {
     'This build isn’t connected to a server.',
     'Cette version n’est reliée à aucun serveur.',
   );
+
+  /// The browser: another window has the vault open (one at a time,
+  /// ADR-0008); this one opens once that one closes. [FR self-authored]
+  static const errOpenElsewhere = Msg(
+    'Dutiva Wellness is open in another window or tab. Close it there and it opens here.',
+    'Dutiva Mieux-être est ouverte dans une autre fenêtre ou un autre onglet. Fermez-la là-bas et elle s’ouvrira ici.',
+  );
   static const errMemory = Msg(
     'That can’t be saved as written: keep it under 4,000 characters.',
     'Impossible de l’enregistrer ainsi : restez sous 4 000 caractères.',
@@ -322,5 +329,12 @@ abstract final class S {
   static const installIos = Msg(
     'On iPhone or iPad: Share, then Add to Home Screen.',
     'Sur iPhone ou iPad : Partager, puis Sur l’écran d’accueil.',
+  );
+
+  // The check-in's square share, refused with no reason given: the
+  // sentence ends without one [FR self-authored].
+  static const shareRejectedPlain = Msg(
+    'Saved here. The public copy wasn’t posted.',
+    'Enregistré ici. La version publique n’a pas été publiée.',
   );
 }

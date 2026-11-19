@@ -131,15 +131,7 @@ class _LibraryScreenState extends State<LibraryScreen> {
     }
   }
 
-  Future<void> _start(Exercise e) async {
-    final run = await widget.vault.core.startExercise(e.id, byMira: false);
-    if (!mounted) return;
-    await Navigator.of(context).push(
-      MaterialPageRoute<void>(
-        builder: (_) => ExerciseFlowScreen(vault: widget.vault, exercise: e, runId: run),
-      ),
-    );
-  }
+  Future<void> _start(Exercise e) => startExerciseFlow(context, widget.vault, e);
 
   @override
   Widget build(BuildContext context) {

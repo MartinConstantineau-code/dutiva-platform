@@ -2,10 +2,12 @@
 // Screens read from it and call its methods; the core holds the rules.
 
 import 'dart:async';
+import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
+import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
 import 'mira.dart';
@@ -83,8 +85,11 @@ class Vault extends ChangeNotifier {
 
   /// "Earlier days": fourteen more.
   Future<void> moreDays() async {
-    dayCount += 14;
-    days = await _core.yourDays(todayKey, dayCount, _offset);
+    // The count moves only once the days are in: a failed fetch leaves
+    // "Earlier days" there to try again.
+    final next = dayCount + 14;
+    days = await _core.yourDays(todayKey, next, _offset);
+    dayCount = next;
     notifyListeners();
   }
 
@@ -119,6 +124,14 @@ class Vault extends ChangeNotifier {
   /// Erases the account on the server; then this device forgets it all.
   Future<void> deleteAccount() async {
     await _core.deleteAccount();
+    await _forget();
+  }
+
+  /// What the app held for the member beyond the core's vault: Mira's
+  /// conversation, the greeting, the letter, a guide edit not yet kept,
+  /// how far back the days go, and a "Download my data" copy left in the
+  /// device's cache.
+  Future<void> _forget() async {
     mira
       ..threadId = null
       ..messages = const []
@@ -126,7 +139,27 @@ class Vault extends ChangeNotifier {
       ..draft.clear();
     email = null;
     syncFailure = null;
+    greeting = null;
+    letter = null;
+    guideChanged = false;
+    dayCount = 7;
+    unawaited(_forgetExports());
     await _reload();
+  }
+
+  /// The share sheet's copy waits in the cache for the app that took it;
+  /// signing out or erasing the account clears it (a device only: the
+  /// browser hands the copy over from memory).
+  static Future<void> _forgetExports() async {
+    if (kIsWeb) return;
+    try {
+      final dir = await getTemporaryDirectory();
+      await for (final old in dir.list()) {
+        if (old is File && old.path.contains('dutiva-wellness-export-')) await old.delete();
+      }
+    } on Object catch (e) {
+      debugPrint('wellness: export copies not cleared: ${e.runtimeType}');
+    }
   }
 
   /// This week's Sunday letter, when the member has it turned on.
@@ -222,14 +255,7 @@ class Vault extends ChangeNotifier {
 
   Future<void> signOut() async {
     await _core.signOut();
-    mira
-      ..threadId = null
-      ..messages = const []
-      ..unsent = null
-      ..draft.clear();
-    email = null;
-    syncFailure = null;
-    await _reload();
+    await _forget();
   }
 
   // Each change lands on the device at once and syncs in the background.
@@ -348,21 +374,35 @@ class Vault extends ChangeNotifier {
     }
   }
 
+  /// A sync was asked for while one ran: it runs again when that ends, so
+  /// a change made meanwhile is never left waiting for the next trigger.
+  bool _again = false;
+
   Future<void> sync() async {
-    if (syncing || !signedIn || preview) return;
+    if (!signedIn || preview) return;
+    if (syncing) {
+      _again = true;
+      return;
+    }
     syncing = true;
     notifyListeners();
     try {
-      await _core.sync();
-      syncFailure = null;
-      // A sync that landed proves the network: the held crisis turn goes.
-      unawaited(mira.retryUnsent());
-    } on Failure catch (f) {
-      syncFailure = f;
-      if (f.kind == FailureKind.signedOut) {
-        // The vault and its queue stay; signing in again resumes them.
-        email = await _core.signedInEmail();
-      }
+      do {
+        _again = false;
+        try {
+          await _core.sync();
+          syncFailure = null;
+          // A sync that landed proves the network: the held crisis turn goes.
+          unawaited(mira.retryUnsent());
+        } on Failure catch (f) {
+          syncFailure = f;
+          _again = false;
+          if (f.kind == FailureKind.signedOut) {
+            // The vault and its queue stay; signing in again resumes them.
+            email = await _core.signedInEmail();
+          }
+        }
+      } while (_again && signedIn);
     } finally {
       syncing = false;
       await _reload();

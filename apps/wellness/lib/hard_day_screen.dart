@@ -25,8 +25,13 @@ class HardDayScreen extends StatefulWidget {
 class _HardDayScreenState extends State<HardDayScreen> {
   bool _allLetters = false;
 
+  // The card follows the vault: a line edited in the guide (opened from
+  // here) or synced from another device shows on return.
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: widget.vault, builder: (context, _) => _card(context));
+
+  Widget _card(BuildContext context) {
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     final vault = widget.vault;

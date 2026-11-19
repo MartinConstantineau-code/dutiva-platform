@@ -18,8 +18,16 @@ class _Push implements PushOffer {
   @override
   final bool supported;
   final bool allow;
-  int subscribed = 0;
+  int subscriptions = 0;
   int unsubscribed = 0;
+
+  /// This browser holds a subscription (another browser may have made
+  /// the server's).
+  bool holds = false;
+
+  /// What the push service does with a subscription: throws, as the
+  /// browser's promise rejects.
+  Object? rejects;
 
   @override
   bool get configured => true;
@@ -30,13 +38,19 @@ class _Push implements PushOffer {
   @override
   Future<(String, String, String)?> subscribe() async {
     if (!allow) return null;
-    subscribed++;
+    if (rejects case final e?) throw e;
+    subscriptions++;
+    holds = true;
     return ('https://push.example/a', 'BPk', 'au');
   }
 
   @override
+  Future<bool> subscribed() async => holds;
+
+  @override
   Future<String?> unsubscribe() async {
     unsubscribed++;
+    holds = false;
     return 'https://push.example/a';
   }
 }
@@ -85,7 +99,7 @@ void main() {
 
     await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
     await tester.pumpAndSettle();
-    expect(push.subscribed, 1);
+    expect(push.subscriptions, 1);
     expect(core.pushEndpoints, ['https://push.example/a']);
     expect(core.reminders.checkin, isTrue);
     expect(find.text('19:30'), findsOneWidget);
@@ -107,7 +121,7 @@ void main() {
     // Habits on too: no second subscription.
     await tester.tap(find.byKey(const ValueKey('reminders-habits')));
     await tester.pumpAndSettle();
-    expect(push.subscribed, 1);
+    expect(push.subscriptions, 1);
 
     // Both off: the address is forgotten.
     await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
@@ -117,6 +131,39 @@ void main() {
     expect(push.unsubscribed, 1);
     expect(core.pushEndpoints, isEmpty);
     expect(find.byKey(const ValueKey('reminders-time')), findsNothing);
+  });
+
+  testWidgets('a second browser, reminders already on: a change subscribes it too', (tester) async {
+    final core = FakeCore()
+      ..reminders = const ReminderPrefs(
+        checkin: true,
+        habits: false,
+        timeLocal: '07:00',
+        days: 127,
+      );
+    final push = _Push();
+    await pumpCard(tester, core, push);
+    expect(push.subscriptions, 0);
+    await tester.tap(find.byKey(const ValueKey('reminders-habits')));
+    await tester.pumpAndSettle();
+    expect(push.subscriptions, 1);
+    expect(core.pushEndpoints, ['https://push.example/a']);
+    expect(core.reminders.habits, isTrue);
+    // This browser holds it now: the next change asks nothing more.
+    await tester.tap(find.byKey(const ValueKey('reminders-day-6')));
+    await tester.pumpAndSettle();
+    expect(push.subscriptions, 1);
+  });
+
+  testWidgets('the push service refusing: the save error, nothing saved', (tester) async {
+    final core = FakeCore();
+    final push = _Push()..rejects = StateError('AbortError: push service error');
+    await pumpCard(tester, core, push);
+    await tester.tap(find.byKey(const ValueKey('reminders-checkin')));
+    await tester.pumpAndSettle();
+    expect(find.text(WellnessReminders.saveError.en), findsOneWidget);
+    expect(core.reminders.checkin, isFalse);
+    expect(core.pushEndpoints, isEmpty);
   });
 
   testWidgets('one day left stays chosen', (tester) async {

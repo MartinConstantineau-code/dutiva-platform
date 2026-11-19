@@ -27,26 +27,44 @@ Future<bool> confirm(
     builder: (c) => AlertDialog.adaptive(
       title: Text(title),
       content: Text(body),
-      actions: isCupertino(c)
-          ? [
-              CupertinoDialogAction(
-                onPressed: () => Navigator.pop(c, false),
-                child: Text(cancelLabel),
-              ),
-              CupertinoDialogAction(
-                isDestructiveAction: destructive,
-                isDefaultAction: !destructive,
-                onPressed: () => Navigator.pop(c, true),
-                child: Text(confirmLabel),
-              ),
-            ]
-          : [
-              TextButton(onPressed: () => Navigator.pop(c, false), child: Text(cancelLabel)),
-              FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(confirmLabel)),
-            ],
+      actions: [
+        adaptiveAction(c, onPressed: () => Navigator.pop(c, false), child: Text(cancelLabel)),
+        adaptiveAction(
+          c,
+          primary: true,
+          destructive: destructive,
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(confirmLabel),
+        ),
+      ],
     ),
   );
   return ok == true;
+}
+
+/// One action of an `AlertDialog.adaptive`, in the platform's own form: a
+/// Cupertino dialog action on iOS and macOS (the [primary] one bold, a
+/// [destructive] one red), a text button elsewhere, filled when [primary].
+Widget adaptiveAction(
+  BuildContext context, {
+  Key? key,
+  required VoidCallback onPressed,
+  required Widget child,
+  bool primary = false,
+  bool destructive = false,
+}) {
+  if (isCupertino(context)) {
+    return CupertinoDialogAction(
+      key: key,
+      isDefaultAction: primary && !destructive,
+      isDestructiveAction: destructive,
+      onPressed: onPressed,
+      child: child,
+    );
+  }
+  return primary
+      ? FilledButton(key: key, onPressed: onPressed, child: child)
+      : TextButton(key: key, onPressed: onPressed, child: child);
 }
 
 /// A page's content in one reading column, centred: on a wide window,

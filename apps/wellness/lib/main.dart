@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'app_lock.dart';
 import 'background_sync.dart';
+import 'browser_bar.dart';
 
 import 'dart:math';
 
@@ -179,7 +180,20 @@ class WellnessApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return PrefsScope(
       prefs: prefs,
-      child: ListenableBuilder(listenable: prefs, builder: (context, _) => _app()),
+      child: ListenableBuilder(
+        listenable: prefs,
+        builder: (context, _) {
+          // The browser's bar follows a theme chosen in You, as the app does.
+          if (kIsWeb) {
+            paintBrowserBar(
+              prefs.themeMode,
+              light: WellnessTokens.light.bg,
+              dark: WellnessTokens.dark.bg,
+            );
+          }
+          return _app();
+        },
+      ),
     );
   }
 
@@ -210,7 +224,9 @@ class WellnessApp extends StatelessWidget {
           data: applied,
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
-            child: child!,
+            // The lock wraps the root navigator: whatever is pushed over
+            // the app (a sheet, a dialog, Pause, a call) is covered too.
+            child: _LockGate(boot: boot, prefs: prefs, unlock: unlock, child: child!),
           ),
         );
       },
@@ -225,7 +241,7 @@ class WellnessApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(vault: snap.data!, now: now, unlock: unlock);
+          return _Root(vault: snap.data!, now: now);
         },
       ),
     );
@@ -289,12 +305,12 @@ TextTheme _readingText(TextTheme base) {
 }
 
 /// Signed in → the shell; signed out → sign-in. Syncs when the app returns
-/// to the foreground.
+/// to the foreground. The app lock sits above, over the root navigator
+/// ([_LockGate]).
 class _Root extends StatefulWidget {
-  const _Root({required this.vault, this.now, required this.unlock});
+  const _Root({required this.vault, this.now});
   final Vault vault;
   final DateTime Function()? now;
-  final Unlocker unlock;
 
   @override
   State<_Root> createState() => _RootState();
@@ -334,19 +350,76 @@ class _RootState extends State<_Root> {
   Widget build(BuildContext context) {
     return ListenableBuilder(
       listenable: widget.vault,
-      builder: (context, _) {
-        final prefs = PrefsScope.of(context);
-        return AppLock(
-          enabled: prefs.lock && widget.vault.signedIn,
-          title: context.t(S.locked),
-          unlockLabel: context.t(S.unlock),
-          reason: context.t(S.unlockReason),
-          unlock: widget.unlock,
-          child: widget.vault.signedIn
-              ? HomeShell(vault: widget.vault, now: widget.now)
-              : SignInScreen(vault: widget.vault),
-        );
-      },
+      builder: (context, _) => widget.vault.signedIn
+          ? HomeShell(vault: widget.vault, now: widget.now)
+          : SignInScreen(vault: widget.vault),
+    );
+  }
+}
+
+/// The app lock over the root navigator, once the vault says who is
+/// signed in. The tree stays the same shape while the vault opens, so the
+/// navigator under it is never rebuilt.
+class _LockGate extends StatefulWidget {
+  const _LockGate({
+    required this.boot,
+    required this.prefs,
+    required this.unlock,
+    required this.child,
+  });
+  final Future<Vault> boot;
+  final Prefs prefs;
+  final Unlocker unlock;
+  final Widget child;
+
+  @override
+  State<_LockGate> createState() => _LockGateState();
+}
+
+class _LockGateState extends State<_LockGate> {
+  Vault? _vault;
+
+  @override
+  void initState() {
+    super.initState();
+    widget.boot.then((vault) {
+      if (!mounted) return;
+      vault.addListener(_changed);
+      setState(() => _vault = vault);
+    }, onError: (_) {});
+  }
+
+  void _changed() => setState(() {});
+
+  @override
+  void dispose() {
+    _vault?.removeListener(_changed);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final vault = _vault;
+    final prefs = widget.prefs;
+    return AppLock(
+      ready: vault != null,
+      enabled: vault != null && prefs.lock && vault.signedIn,
+      title: context.t(S.locked),
+      unlockLabel: context.t(S.unlock),
+      reason: context.t(S.unlockReason),
+      unlock: widget.unlock,
+      signOut: vault == null
+          ? null
+          : LockSignOut(
+              label: context.t(WellnessCommon.signOut),
+              body: context.t(S.signOutBody),
+              cancelLabel: context.t(WellnessCommon.cancel),
+              run: () async {
+                await vault.signOut();
+                await prefs.setLock(false);
+              },
+            ),
+      child: widget.child,
     );
   }
 }
@@ -402,6 +475,7 @@ class _BootError extends StatelessWidget {
   Widget build(BuildContext context) {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
+      VaultOpenElsewhere() => S.errOpenElsewhere,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };

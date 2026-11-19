@@ -40,7 +40,9 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'app_lock.dart';
 import 'calendar.dart';
+import 'failures.dart';
 import 'knowledge_screen.dart';
 import 'library_screen.dart';
 import 'mira.dart';
@@ -126,6 +128,7 @@ class _MiraScreenState extends State<MiraScreen> {
     mira.draft.addListener(_rebuild);
     mira.onReply = _replied;
     mira.addListener(_sourceLookups);
+    mira.addListener(_followNewest);
     _sourceLookups();
     // While her screen is open a held turn retries on a backoff.
     mira.watchUnsent();
@@ -138,6 +141,9 @@ class _MiraScreenState extends State<MiraScreen> {
     _lang = context.isFrench ? 'fr' : 'en';
     // A language turn asks the shelf again, in the other language.
     _sourceLookups();
+    // The app lock covered the screen (it stays mounted beneath): the
+    // call ends, so no mic or wake lock runs behind the lock.
+    if (AppLock.lockedOf(context) && _call != null) scheduleMicrotask(_endCall);
   }
 
   @override
@@ -145,7 +151,10 @@ class _MiraScreenState extends State<MiraScreen> {
     _lifecycle.dispose();
     mira.draft.removeListener(_rebuild);
     mira.removeListener(_sourceLookups);
+    mira.removeListener(_followNewest);
     mira.unwatchUnsent();
+    // Her voice goes with her screen: nothing reads on with no Stop shown.
+    unawaited(widget.speech?.stopReading());
     // A call asked for but never started does not wait for the next
     // time she opens: the member asked once, in Talk, for now.
     mira.callRequested = false;
@@ -156,6 +165,27 @@ class _MiraScreenState extends State<MiraScreen> {
   }
 
   void _rebuild() => setState(() {});
+
+  /// What was newest when last looked at: a new message, a turn starting
+  /// or the crisis card arriving brings the conversation back to its
+  /// newest end, even when the member had scrolled up.
+  (int, bool, bool) _newest = (0, false, false);
+
+  void _followNewest() {
+    final now = (mira.messages.length, mira.pendingText != null, mira.crisis != null);
+    if (now == _newest) return;
+    final grew = now.$1 > _newest.$1 || (now.$2 && !_newest.$2) || (now.$3 && !_newest.$3);
+    _newest = now;
+    if (!grew) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_scroll.hasClients || _scroll.offset <= 0) return;
+      _scroll.animateTo(
+        0,
+        duration: MediaQuery.disableAnimationsOf(context) ? Duration.zero : WellnessMotion.settle,
+        curve: Curves.easeOutCubic,
+      );
+    });
+  }
 
   /// Asks the core for what the visible source lines could open, once
   /// each. A reply can arrive after the screen opens, so the check runs
@@ -434,7 +464,12 @@ class _MiraScreenState extends State<MiraScreen> {
     if (mira.preview) {
       return _Centered(child: Text(context.t(WellnessMira.error), textAlign: TextAlign.center));
     }
-    if (mira.status == MiraStatus.loading && mira.messages.isEmpty) {
+    // The spinner stands alone only with nothing safety-critical to show:
+    // a crisis card and a held turn never wait on the network.
+    if (mira.status == MiraStatus.loading &&
+        mira.messages.isEmpty &&
+        mira.crisis == null &&
+        mira.unsent == null) {
       return _Centered(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -446,6 +481,7 @@ class _MiraScreenState extends State<MiraScreen> {
         ),
       );
     }
+    final latestReply = mira.messages.where((x) => x.role != 'member').lastOrNull;
     final children = <Widget>[
       if (mira.hasMore)
         Center(
@@ -522,12 +558,7 @@ class _MiraScreenState extends State<MiraScreen> {
             ),
           ),
         if (m.role != 'member')
-          _Thumbs(
-            mira: mira,
-            message: m,
-            speech: widget.speech,
-            latest: identical(m, mira.messages.lastWhere((x) => x.role != 'member')),
-          ),
+          _Thumbs(mira: mira, message: m, speech: widget.speech, latest: identical(m, latestReply)),
         if (m.role == 'mira' && m.sources.isNotEmpty)
           _Sources(
             vault: widget.vault,
@@ -1252,7 +1283,13 @@ class _ThreadsState extends State<_Threads> {
                           style: TextButton.styleFrom(foregroundColor: t.clay),
                           onPressed: () async {
                             Feel.commit();
-                            await widget.mira.deleteThread(th.id);
+                            try {
+                              await widget.mira.deleteThread(th.id);
+                            } on Failure catch (f) {
+                              if (context.mounted) showFailure(context, f);
+                              return;
+                            }
+                            if (!mounted) return;
                             setState(() => _armed = null);
                             await _load();
                           },
@@ -1467,7 +1504,14 @@ class _StartProposal extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('$label: ${name.replaceAll('-', ' ')}', style: TextStyle(color: t.text)),
+            Text(
+              // The slug only until the catalogue answers (or offline);
+              // French sets a narrow no-break space before the colon.
+              context.isFrench
+                  ? '$label : ${mira.proposalTitle(p, fr: true) ?? name.replaceAll('-', ' ')}'
+                  : '$label: ${mira.proposalTitle(p, fr: false) ?? name.replaceAll('-', ' ')}',
+              style: TextStyle(color: t.text),
+            ),
             const SizedBox(height: WellnessSpace.sm),
             if (answered != null)
               Text(context.t(answered), style: TextStyle(color: t.accentStrong))
@@ -1626,7 +1670,13 @@ class _Composer extends StatelessWidget {
                       children: [
                         ClipRRect(
                           borderRadius: BorderRadius.circular(WellnessRadii.control),
-                          child: Image.memory(p, width: 56, height: 56, fit: BoxFit.cover),
+                          child: Image.memory(
+                            p,
+                            width: 56,
+                            height: 56,
+                            fit: BoxFit.cover,
+                            cacheWidth: (56 * MediaQuery.devicePixelRatioOf(context)).round(),
+                          ),
                         ),
                         Positioned(
                           right: 0,
@@ -1654,8 +1704,23 @@ class _Composer extends StatelessWidget {
                   onPressed: mira.photos.length >= 3 || sending
                       ? null
                       : () async {
-                          final f = await ImagePicker().pickImage(source: ImageSource.gallery);
-                          if (f != null) mira.addPhoto(await f.readAsBytes());
+                          try {
+                            // Scaled on the way in: a phone's full-size photo
+                            // costs tens of megabytes to hold and decode.
+                            final f = await ImagePicker().pickImage(
+                              source: ImageSource.gallery,
+                              maxWidth: 2048,
+                              maxHeight: 2048,
+                            );
+                            if (f != null) mira.addPhoto(await f.readAsBytes());
+                          } on Object {
+                            // Photos refused (permission) or unreadable.
+                            if (context.mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(context.t(WellnessCommon.loadFailed))),
+                              );
+                            }
+                          }
                         },
                   icon: const Icon(LucideIcons.imagePlus),
                 ),
@@ -1777,7 +1842,7 @@ class _CrisisCard extends StatelessWidget {
                     key: const ValueKey('call-988'),
                     onPressed: () {
                       Feel.commit();
-                      launchUrl(Uri(scheme: 'tel', path: '988'));
+                      launch988(context, 'tel');
                     },
                     icon: const Icon(LucideIcons.phone, size: 16),
                     label: Text(context.t(WellnessCommunity.call988)),
@@ -1786,7 +1851,7 @@ class _CrisisCard extends StatelessWidget {
                     key: const ValueKey('text-988'),
                     onPressed: () {
                       Feel.selection();
-                      launchUrl(Uri(scheme: 'sms', path: '988'));
+                      launch988(context, 'sms');
                     },
                     icon: const Icon(LucideIcons.messageSquare, size: 16),
                     label: Text(context.t(WellnessMira.crisisText)),

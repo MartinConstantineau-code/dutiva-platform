@@ -2861,6 +2861,7 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('note-c0')));
       await tester.pumpAndSettle();
       await tester.enterText(find.byKey(const ValueKey('note-request-field')), 'Same here.');
+      await tester.pump();
       await tester.tap(find.text(WellnessCommunity.noteSend.en));
       await tester.pumpAndSettle();
       expect(core.requested, ['Same here.']);
@@ -3359,6 +3360,7 @@ void main() {
       await tester.pumpAndSettle();
       core.offline = true;
       await tester.enterText(find.byKey(const ValueKey('note-request-field')), heavy);
+      await tester.pump();
       await tester.tap(find.text(WellnessCommunity.noteSend.en));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('support-card')), findsOneWidget);
@@ -3429,6 +3431,15 @@ void main() {
       await tester.ensureVisible(forget);
       await tester.pumpAndSettle();
       await tester.tap(forget);
+      await tester.pumpAndSettle();
+      // It asks first: forgetting cannot be undone.
+      expect(core.memoryList.where((m) => m.id == 'm1'), isNotEmpty);
+      await tester.tap(
+        find.descendant(
+          of: find.byWidgetPredicate((w) => w is AlertDialog),
+          matching: find.widgetWithText(FilledButton, WellnessMemoryText.forget.en),
+        ),
+      );
       await tester.pumpAndSettle();
       expect(core.memoryList.where((m) => m.id == 'm1'), isEmpty);
       expect(find.text(S.forgotten.en), findsOneWidget);
@@ -4052,7 +4063,8 @@ void main() {
       final asked = await pumpLocked(tester, lock: true, answers: [false, true]);
       expect(asked, ['Unlock Dutiva Wellness']);
       expect(find.byKey(const ValueKey('app-locked')), findsOneWidget);
-      expect(find.byKey(const ValueKey('home-welcome')), findsNothing);
+      // The app is under the lock, never shown or reached.
+      expect(find.byKey(const ValueKey('home-welcome')).hitTestable(), findsNothing);
       await tester.tap(find.text(S.unlock.en));
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('app-locked')), findsNothing);

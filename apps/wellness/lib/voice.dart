@@ -32,6 +32,7 @@ import 'june_voice.dart';
 import 'mira.dart';
 import 'mira_figure.dart';
 import 'mira_speaker.dart';
+import 'reach_988.dart';
 import 'voice_pack.dart';
 
 /// The device's ear and voice (a fake in tests).
@@ -750,6 +751,13 @@ class CallController extends ChangeNotifier {
         _arm(a.ms, () => machine.silence(a.id));
       case 'send':
         final turn = a.id;
+        // Mira is busy (a held turn retrying): the words can't go now, so
+        // the call hears the turn failed instead of waiting on "thinking"
+        // until its deadline, and the composer keeps the member's draft.
+        if (!mira.canSendNow) {
+          scheduleMicrotask(() => _run(machine.replyDone(turn, ok: false)));
+          return;
+        }
         mira.turnListener = MiraTurnListener(
           event: (e) => switch (e.kind) {
             MiraEventKind.delta => _run(machine.replyDelta(turn, e.text, safety: e.safety)),
@@ -1046,7 +1054,7 @@ class CallStrip extends StatelessWidget {
                     ),
                     const SizedBox(height: WellnessSpace.sm),
                     // The notice stays wherever she appears.
-                    Text(
+                    Text988(
                       context.t(WellnessCommon.miraDisclaimer),
                       textAlign: TextAlign.center,
                       style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),

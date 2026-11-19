@@ -14,6 +14,7 @@ extension type _Push(JSObject _) implements JSObject {
   external String permission();
   external JSPromise<JSArray<JSString>> subscribe(String vapid);
   external JSPromise<JSString> unsubscribe();
+  external JSPromise<JSBoolean> subscribed();
 }
 
 /// Where reminders arrive: this browser's push subscription.
@@ -36,6 +37,13 @@ class PushOffer {
     if (push == null || _vapid.isEmpty) return null;
     final got = (await push.subscribe(_vapid).toDart).toDart.map((s) => s.toDart).toList();
     return got.length == 3 ? (got[0], got[1], got[2]) : null;
+  }
+
+  /// This browser holds a subscription already.
+  Future<bool> subscribed() async {
+    final push = _push;
+    if (push == null) return false;
+    return (await push.subscribed().toDart).toDart;
   }
 
   /// Ends the subscription; its endpoint, or null when there was none.

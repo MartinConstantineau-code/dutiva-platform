@@ -162,6 +162,12 @@ object WellnessTokens {
         val titleLarge = 24.sp
         val heading = 30.sp
         val page = 36.sp
+        val heroHeadline = 30.7.sp
+        val heroHeadlinePhone = 20.8.sp
+        val heroDate = 11.8.sp
+        val heroDatePhone = 10.9.sp
+        val heroLine = 15.2.sp
+        val tagline = 11.sp
     }
 
     object Space {

@@ -11,6 +11,10 @@
 // - A saved vault the key doesn't open (the key was cleared on its own)
 //   is forgotten and the vault starts fresh, as a lost phone's key means
 //   a fresh sync: the server keeps what was synced.
+// - One window at a time (a Web Lock, `claim`): a second tab would keep
+//   its own copy in memory and save it over the first's, or bring back a
+//   vault the first signed out of. It says the app is open elsewhere
+//   ([VaultOpenElsewhere]) and opens once that window closes.
 
 import 'dart:async';
 import 'dart:js_interop';
@@ -25,6 +29,7 @@ const _dbPath = '/wellness.db';
 external _Store _vault(String name);
 
 extension type _Store(JSObject _) implements JSObject {
+  external JSPromise<JSBoolean> claim();
   external JSPromise<JSUint8Array> key();
   external JSPromise<JSUint8Array?> load();
   external JSPromise<JSAny?> save(JSUint8Array bytes);
@@ -51,6 +56,7 @@ extension type _Location(JSObject _) implements JSObject {
 /// left it.
 Future<DutivaCore> openWebCore({required String supabaseUrl, required String anonKey}) async {
   final store = _vault('wellness');
+  if (!(await store.claim().toDart).toDart) throw const VaultOpenElsewhere();
   final key = (await store.key().toDart).toDart;
   final saved = (await store.load().toDart)?.toDart;
   if (saved != null && saved.isNotEmpty) {
@@ -74,6 +80,12 @@ Future<DutivaCore> openWebCore({required String supabaseUrl, required String ano
   unawaited(store.persist().toDart);
   _Keeper(core, store).start();
   return core;
+}
+
+/// Another window of the app has the vault open; this one opens it once
+/// that one closes.
+class VaultOpenElsewhere implements Exception {
+  const VaultOpenElsewhere();
 }
 
 /// Saves the vault's bytes whenever they change.

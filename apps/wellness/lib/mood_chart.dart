@@ -21,6 +21,8 @@
 // and the same words show under the chart for anyone who would rather
 // read than look. It uses the OS text scale, and only token colours.
 
+import 'dart:math' as math;
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -166,41 +168,83 @@ class MoodChartCard extends StatelessWidget {
               style: TextStyle(color: t.text2, fontSize: WellnessTypeScale.label, height: 1.5),
             ),
             const SizedBox(height: WellnessSpace.md),
-            Row(
-              children: [
-                const SizedBox(width: _MoodRiverPainter.gutter),
-                for (final s in WellnessStory.seasons)
-                  Expanded(
-                    child: Text(
-                      context.t(s),
-                      textAlign: TextAlign.center,
-                      style: TextStyle(
-                        color: t.text,
-                        fontSize: WellnessTypeScale.label,
-                        fontWeight: FontWeight.w600,
-                        height: 1.4,
+            LayoutBuilder(
+              builder: (context, box) {
+                // The gutter fits the widest mood word at the member's
+                // text size (French and large text need more than the
+                // design's 76), up to two fifths of the card; the rows
+                // grow with the text too.
+                final words = [for (final w in WellnessToday.moodWords) context.t(w)];
+                final scaler = MediaQuery.textScalerOf(context);
+                var widest = 0.0;
+                var tallest = 0.0;
+                for (final w in words) {
+                  final tp = TextPainter(
+                    text: TextSpan(text: w, style: _MoodRiverPainter.wordStyle(t)),
+                    textDirection: Directionality.of(context),
+                    textScaler: scaler,
+                    maxLines: 1,
+                  )..layout();
+                  widest = math.max(widest, tp.width);
+                  tallest = math.max(tallest, tp.height);
+                  tp.dispose();
+                }
+                final gutter = math.min(
+                  math.max(
+                    _MoodRiverPainter.minGutter,
+                    (widest + _MoodRiverPainter.gap).ceilToDouble(),
+                  ),
+                  (box.maxWidth * 0.4).floorToDouble(),
+                );
+                final rowHeight = math.max(
+                  _MoodRiverPainter.minRowHeight,
+                  (tallest + 14).ceilToDouble(),
+                );
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        SizedBox(width: gutter),
+                        for (final s in WellnessStory.seasons)
+                          Expanded(
+                            child: Text(
+                              context.t(s),
+                              textAlign: TextAlign.center,
+                              style: TextStyle(
+                                color: t.text,
+                                fontSize: WellnessTypeScale.label,
+                                fontWeight: FontWeight.w600,
+                                height: 1.4,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    const SizedBox(height: WellnessSpace.xs),
+                    Semantics(
+                      label: summary,
+                      child: ExcludeSemantics(
+                        child: SizedBox(
+                          height: rowHeight * 5,
+                          width: double.infinity,
+                          child: CustomPaint(
+                            painter: _MoodRiverPainter(
+                              tokens: t,
+                              moods: moods,
+                              words: words,
+                              textScaler: scaler,
+                              gutter: gutter,
+                              rowHeight: rowHeight,
+                            ),
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-              ],
-            ),
-            const SizedBox(height: WellnessSpace.xs),
-            Semantics(
-              label: summary,
-              child: ExcludeSemantics(
-                child: SizedBox(
-                  height: _MoodRiverPainter.height,
-                  width: double.infinity,
-                  child: CustomPaint(
-                    painter: _MoodRiverPainter(
-                      tokens: t,
-                      moods: moods,
-                      words: [for (final w in WellnessToday.moodWords) context.t(w)],
-                      textScaler: MediaQuery.textScalerOf(context),
-                    ),
-                  ),
-                ),
-              ),
+                  ],
+                );
+              },
             ),
             const SizedBox(height: WellnessSpace.md),
             ExcludeSemantics(
@@ -227,16 +271,30 @@ class _MoodRiverPainter extends CustomPainter {
     required this.moods,
     required this.words,
     required this.textScaler,
+    required this.gutter,
+    required this.rowHeight,
   });
 
-  static const gutter = 76.0;
-  static const rowHeight = 34.0;
-  static const height = rowHeight * 5;
+  /// The design's gutter and row height, at the default text size; both
+  /// grow when the words need more.
+  static const minGutter = 76.0;
+  static const minRowHeight = 34.0;
+
+  /// Between the words and the river.
+  static const gap = 12.0;
+
+  /// The mood words' style, measured and painted alike.
+  static TextStyle wordStyle(WellnessTokens tokens) =>
+      TextStyle(fontSize: WellnessTypeScale.label, fontWeight: FontWeight.w600, color: tokens.text);
 
   final WellnessTokens tokens;
   final List<int?> moods;
   final List<String> words;
   final TextScaler textScaler;
+  final double gutter;
+  final double rowHeight;
+
+  double get height => rowHeight * 5;
 
   double _y(int mood) => height - (mood - 0.5) * rowHeight;
 
@@ -272,21 +330,15 @@ class _MoodRiverPainter extends CustomPainter {
     // The mood words down the side, Bright at the top.
     for (var m = 1; m <= 5; m++) {
       final tp = TextPainter(
-        text: TextSpan(
-          text: words[m - 1],
-          style: TextStyle(
-            fontSize: WellnessTypeScale.label,
-            fontWeight: FontWeight.w600,
-            color: tokens.text,
-          ),
-        ),
+        text: TextSpan(text: words[m - 1], style: wordStyle(tokens)),
         textAlign: TextAlign.right,
         textDirection: TextDirection.ltr,
         textScaler: textScaler,
         maxLines: 1,
         ellipsis: '…',
-      )..layout(maxWidth: gutter - 12);
+      )..layout(maxWidth: gutter - gap);
       tp.paint(canvas, Offset(0, _y(m) - tp.height / 2));
+      tp.dispose();
     }
 
     // The river: gold between one day's mood and the next, breaking
@@ -326,5 +378,10 @@ class _MoodRiverPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_MoodRiverPainter old) =>
-      old.tokens != tokens || old.moods != moods || old.words != words;
+      old.tokens != tokens ||
+      old.moods != moods ||
+      old.words != words ||
+      old.textScaler != textScaler ||
+      old.gutter != gutter ||
+      old.rowHeight != rowHeight;
 }

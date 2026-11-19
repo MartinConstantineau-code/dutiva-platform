@@ -49,6 +49,7 @@ import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'failures.dart';
 import 'strings.dart' show S;
 import 'community_screen.dart';
 import 'mira.dart';
@@ -70,7 +71,12 @@ class CheckinCard extends StatefulWidget {
   State<CheckinCard> createState() => _CheckinCardState();
 }
 
-class _CheckinCardState extends State<CheckinCard> {
+class _CheckinCardState extends State<CheckinCard> with AutomaticKeepAliveClientMixin {
+  // Kept while Home scrolls it away: the picks and the note being
+  // written are the member's until they save or leave.
+  @override
+  bool get wantKeepAlive => true;
+
   int? _mood;
   int? _energy;
 
@@ -89,7 +95,24 @@ class _CheckinCardState extends State<CheckinCard> {
   bool _moodUncertain = false;
 
   final _note = TextEditingController();
-  late int _prompt = dailyIndex(WellnessToday.prompts.length, widget.now());
+
+  /// The day the prompt was picked for, and how many times "Another
+  /// question" turned it since: a new day starts again from its own.
+  String? _promptDay;
+  int _promptTurns = 0;
+
+  /// The day's prompt, turning over at local midnight.
+  int get _prompt {
+    final now = widget.now();
+    final day = '${now.year}-${now.month}-${now.day}';
+    if (day != _promptDay) {
+      _promptDay = day;
+      _promptTurns = 0;
+    }
+    final n = WellnessToday.prompts.length;
+    return (dailyIndex(n, now) + _promptTurns) % n;
+  }
+
   bool _saving = false;
   _Ack _ack = _Ack.none;
   int? _savedMood;
@@ -150,11 +173,14 @@ class _CheckinCardState extends State<CheckinCard> {
     try {
       final o = await widget.vault.core.shareToSquare(note);
       crisis = crisis || o.crisis;
+      final reason = o.reason?.trim() ?? '';
       said = switch (o.status) {
         'published' => WellnessCommunity.sharePublished,
+        // No reason given: the sentence ends there, with no dangling dash.
+        'rejected' when reason.isEmpty => S.shareRejectedPlain,
         'rejected' => Msg(
-          WellnessCommunity.shareRejected.en.replaceAll('{reason}', o.reason ?? ''),
-          WellnessCommunity.shareRejected.fr.replaceAll('{reason}', o.reason ?? ''),
+          WellnessCommunity.shareRejected.en.replaceAll('{reason}', reason),
+          WellnessCommunity.shareRejected.fr.replaceAll('{reason}', reason),
         ),
         _ => WellnessCommunity.shareHeld,
       };
@@ -323,6 +349,7 @@ class _CheckinCardState extends State<CheckinCard> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final t = WellnessTokens.of(context);
     final text = Theme.of(context).textTheme;
     final refused = widget.vault.today?.refused != null && !_edited;
@@ -416,7 +443,7 @@ class _CheckinCardState extends State<CheckinCard> {
                   tooltip: context.t(WellnessToday.anotherQuestion),
                   onPressed: () {
                     Feel.selection();
-                    setState(() => _prompt = (_prompt + 1) % WellnessToday.prompts.length);
+                    setState(() => _promptTurns++);
                   },
                   icon: Icon(LucideIcons.refreshCw, size: 16, color: t.text3),
                 ),
@@ -594,9 +621,13 @@ class _DayMode extends StatelessWidget {
                   label: Text(context.t(WellnessGuide.modes[m]!)),
                   selected: mode == m,
                   showCheckmark: false,
-                  onSelected: (on) {
+                  onSelected: (on) async {
                     Feel.selection();
-                    vault.setDayMode(on ? m : null);
+                    try {
+                      await vault.setDayMode(on ? m : null);
+                    } on Failure catch (f) {
+                      if (context.mounted) showFailure(context, f);
+                    }
                   },
                 ),
             ],
@@ -618,8 +649,10 @@ class _DayMode extends StatelessWidget {
                 children: [
                   Text(
                     context.t(WellnessGuide.yourModes),
+                    // text2: text3 falls under 4.5:1 on this tinted panel
+                    // in dark.
                     style: TextStyle(
-                      color: t.text3,
+                      color: t.text2,
                       fontSize: WellnessTypeScale.label,
                       fontWeight: FontWeight.w600,
                     ),
@@ -654,13 +687,17 @@ Widget _tile(
   materialTapTargetSize: MaterialTapTargetSize.shrinkWrap,
   showCheckmark: false,
   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(WellnessRadii.control)),
-  side: BorderSide(color: selected ? t.accent : t.borderStrong, width: selected ? 2 : 1),
+  // text3, not borderStrong: on the check-in's tinted card borderStrong
+  // falls under the 3:1 a control's edge needs in dark.
+  side: BorderSide(color: selected ? t.accent : t.text3, width: selected ? 2 : 1),
   selected: selected,
   onSelected: onSelected,
-  label: SizedBox(
-    width: width - 4,
-    height: 68,
+  // At least the tile's height; taller when large text or a long French
+  // word needs a second line, never cut.
+  label: ConstrainedBox(
+    constraints: BoxConstraints.tightFor(width: width - 4).copyWith(minHeight: 68),
     child: Column(
+      mainAxisSize: MainAxisSize.min,
       mainAxisAlignment: MainAxisAlignment.center,
       children: [
         if (dot != null) ...[
@@ -677,14 +714,11 @@ Widget _tile(
           const SizedBox(height: WellnessSpace.xs + 2),
         ],
         Padding(
-          padding: const EdgeInsets.symmetric(horizontal: WellnessSpace.xs),
-          child: Text(
-            text,
-            textAlign: TextAlign.center,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: const TextStyle(height: 1.2),
+          padding: const EdgeInsets.symmetric(
+            horizontal: WellnessSpace.xs,
+            vertical: WellnessSpace.xs,
           ),
+          child: Text(text, textAlign: TextAlign.center, style: const TextStyle(height: 1.2)),
         ),
       ],
     ),
@@ -836,7 +870,8 @@ class _SensoryRow extends StatelessWidget {
         SliderTheme(
           data: SliderTheme.of(context).copyWith(
             activeTrackColor: t.accentStrong,
-            inactiveTrackColor: t.borderStrong,
+            // text3: borderStrong falls under 3:1 on the tinted card in dark.
+            inactiveTrackColor: t.text3,
             thumbColor: t.accentStrong,
             overlayColor: t.accentSoft,
             trackHeight: 4,
@@ -862,24 +897,30 @@ class _SensoryRow extends StatelessWidget {
                   label: context.t(word),
                   child: InkWell(
                     onTap: () => onPick(i + 1),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        vertical: WellnessSpace.xs,
-                        horizontal: 2,
-                      ),
-                      // A word longer than its fifth of the row ("Beaucoup" on
-                      // a phone) shrinks to fit rather than run into the next.
-                      child: FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          context.t(word),
-                          textAlign: TextAlign.center,
-                          maxLines: 1,
-                          style: TextStyle(
-                            color: value == i + 1 ? t.accentStrong : t.text3,
-                            fontSize: WellnessTypeScale.label,
-                            fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
-                            height: 1.4,
+                    // Each word is a full-size target.
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: wellnessMinTarget),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: WellnessSpace.xs,
+                          horizontal: 2,
+                        ),
+                        // A word longer than its fifth of the row ("Beaucoup" on
+                        // a phone) shrinks to fit rather than run into the next.
+                        child: Center(
+                          child: FittedBox(
+                            fit: BoxFit.scaleDown,
+                            child: Text(
+                              context.t(word),
+                              textAlign: TextAlign.center,
+                              maxLines: 1,
+                              style: TextStyle(
+                                color: value == i + 1 ? t.accentStrong : t.text3,
+                                fontSize: WellnessTypeScale.label,
+                                fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
+                                height: 1.4,
+                              ),
+                            ),
                           ),
                         ),
                       ),

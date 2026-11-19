@@ -451,19 +451,38 @@ class _RoomScreenState extends State<RoomScreen> {
           _hasOlder = page.length >= 30;
         });
       }
-    } on Failure {
-      if (mounted) setState(() => _threads = const []);
+    } on Failure catch (f) {
+      if (!mounted) return;
+      // A refresh that fails keeps what is shown; only a first load with
+      // nothing to show falls back to the empty room.
+      if (_threads == null) {
+        setState(() => _threads = const []);
+      } else {
+        showFailure(context, f);
+      }
     }
   }
 
+  bool _loadingOlder = false;
+
   Future<void> _older() async {
-    final last = _threads?.lastWhere((p) => p.publishedAt != null).publishedAt;
+    if (_loadingOlder) return;
+    final dated = [...?_threads?.where((p) => p.publishedAt != null)];
+    final last = dated.isEmpty ? null : dated.last.publishedAt;
     if (last == null) return;
-    final page = await widget.core.threads(widget.space.id, before: last);
-    setState(() {
-      _threads = [...?_threads, ...page];
-      _hasOlder = page.length >= 30;
-    });
+    _loadingOlder = true;
+    try {
+      final page = await widget.core.threads(widget.space.id, before: last);
+      if (!mounted) return;
+      setState(() {
+        _threads = [...?_threads, ...page];
+        _hasOlder = page.length >= 30;
+      });
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      _loadingOlder = false;
+    }
   }
 
   @override
@@ -635,8 +654,15 @@ class _ThreadScreenState extends State<ThreadScreen> {
     try {
       final th = await widget.core.thread(widget.postId);
       if (mounted) setState(() => _thread = th);
-    } on Failure {
-      if (mounted) Navigator.of(context).maybePop();
+    } on Failure catch (f) {
+      if (!mounted) return;
+      // Nothing to show yet: back to where the member came from. A refresh
+      // that fails keeps the thread on screen.
+      if (_thread == null) {
+        Navigator.of(context).maybePop();
+      } else {
+        showFailure(context, f);
+      }
     }
   }
 
@@ -738,6 +764,32 @@ class _PostCardState extends State<PostCard> {
           _EditSheet(core: widget.core, post: widget.post, onMira: widget.onMira ?? () {}),
     );
     if (changed == true) await widget.onChange();
+  }
+
+  bool _deleting = false;
+
+  /// Deleting asks first: it cannot be undone.
+  Future<void> _delete() async {
+    final p = widget.post;
+    final yes = await confirm(
+      context,
+      title: context.t(WellnessMira.deleteConfirm),
+      body: p.body,
+      confirmLabel: context.t(WellnessCommunity.delete),
+      cancelLabel: context.t(WellnessCommon.cancel),
+      destructive: true,
+    );
+    if (!yes || !mounted) return;
+    setState(() => _deleting = true);
+    try {
+      await widget.core.deletePost(p.id);
+      Feel.commit();
+      await widget.onChange();
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+    } finally {
+      if (mounted) setState(() => _deleting = false);
+    }
   }
 
   Future<void> _appeal() async {
@@ -922,10 +974,8 @@ class _PostCardState extends State<PostCard> {
                       ),
                     if (p.mine)
                       TextButton(
-                        onPressed: () async {
-                          await widget.core.deletePost(p.id);
-                          await widget.onChange();
-                        },
+                        key: ValueKey('delete-${p.id}'),
+                        onPressed: _deleting ? null : _delete,
                         child: Text(context.t(WellnessCommunity.delete)),
                       )
                     else if (p.status == 'published' &&
@@ -1195,38 +1245,41 @@ class _ReportSheetState extends State<ReportSheet> {
       WellnessSpace.lg,
       MediaQuery.viewInsetsOf(context).bottom + WellnessSpace.lg,
     ),
-    child: Column(
-      mainAxisSize: MainAxisSize.min,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          context.t(WellnessCommunity.reportTitle),
-          style: Theme.of(context).textTheme.titleMedium,
-        ),
-        const SizedBox(height: WellnessSpace.sm),
-        Wrap(
-          spacing: WellnessSpace.sm,
-          runSpacing: WellnessSpace.sm,
-          children: [
-            for (final MapEntry(:key, :value) in WellnessCommunity.reportReasons.entries)
-              ChoiceChip(
-                label: Text(context.t(value)),
-                selected: _reason == key,
-                showCheckmark: false,
-                onSelected: (_) => setState(() => _reason = key),
-              ),
-          ],
-        ),
-        TextField(
-          controller: _note,
-          maxLength: 280,
-          decoration: InputDecoration(hintText: context.t(WellnessCommunity.reportNote)),
-        ),
-        FilledButton(
-          onPressed: () => Navigator.of(context).pop((_reason, _note.text)),
-          child: Text(context.t(WellnessCommunity.reportSend)),
-        ),
-      ],
+    // Scrolls when the keyboard and large text leave too little room.
+    child: SingleChildScrollView(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            context.t(WellnessCommunity.reportTitle),
+            style: Theme.of(context).textTheme.titleMedium,
+          ),
+          const SizedBox(height: WellnessSpace.sm),
+          Wrap(
+            spacing: WellnessSpace.sm,
+            runSpacing: WellnessSpace.sm,
+            children: [
+              for (final MapEntry(:key, :value) in WellnessCommunity.reportReasons.entries)
+                ChoiceChip(
+                  label: Text(context.t(value)),
+                  selected: _reason == key,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => _reason = key),
+                ),
+            ],
+          ),
+          TextField(
+            controller: _note,
+            maxLength: 280,
+            decoration: InputDecoration(hintText: context.t(WellnessCommunity.reportNote)),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop((_reason, _note.text)),
+            child: Text(context.t(WellnessCommunity.reportSend)),
+          ),
+        ],
+      ),
     ),
   );
 }
@@ -1291,17 +1344,26 @@ class _ComposerState extends State<Composer> {
         parentId: widget.parentId,
         mediaPath: _photo,
       );
+      if (!mounted) return;
       if (o.crisis) {
         setState(() => _support = true);
         return;
       }
       if (o.status == 'rejected') {
-        setState(() => _problem = o.reason ?? context.t(WellnessCommunity.status['rejected']!));
+        final reason = o.reason?.trim();
+        setState(
+          () => _problem = reason == null || reason.isEmpty
+              ? context.t(WellnessCommunity.status['rejected']!)
+              : reason,
+        );
         return;
       }
       Feel.commit();
-      _body.clear();
       _photo = null;
+      // The on-device check already showed support: the card stays until
+      // the member dismisses it, and its dismissal reports the post.
+      if (_support) return;
+      _body.clear();
       await widget.onPosted();
     } on Failure catch (f) {
       final msg = switch (f.code) {
@@ -1310,7 +1372,7 @@ class _ComposerState extends State<Composer> {
         'suspended' => WellnessCommunity.suspended,
         _ => WellnessCommunity.errGeneric,
       };
-      setState(() => _problem = context.t(msg));
+      if (mounted) setState(() => _problem = context.t(msg));
     } finally {
       if (mounted) setState(() => _busy = false);
     }

@@ -32,6 +32,7 @@ import 'package:flutter/scheduler.dart';
 import 'adaptive.dart';
 import 'mira_figure.dart';
 import 'mira_speaker.dart';
+import 'reach_988.dart';
 import 'settings.dart';
 import 'voice.dart';
 
@@ -77,6 +78,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
     super.initState();
     _lifecycle = AppLifecycleListener(onHide: _hidden);
     widget.call.addListener(_changed);
+    widget.call.mira.addListener(_crisis);
   }
 
   @override
@@ -91,7 +93,9 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
     super.didUpdateWidget(old);
     if (!identical(old.call, widget.call)) {
       old.call.removeListener(_changed);
+      old.call.mira.removeListener(_crisis);
       widget.call.addListener(_changed);
+      widget.call.mira.addListener(_crisis);
       _changes = Listenable.merge([widget.call, widget.call.speaker]);
     }
   }
@@ -100,6 +104,7 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
   void dispose() {
     _lifecycle.dispose();
     widget.call.removeListener(_changed);
+    widget.call.mira.removeListener(_crisis);
     super.dispose();
   }
 
@@ -107,6 +112,14 @@ class _VideoCallScreenState extends State<VideoCallScreen> {
   /// no transition, so it never shows above the lock.
   void _hidden() {
     if (_prefs?.lock ?? false) _close(animate: false);
+  }
+
+  /// A crisis turn (the device's rule or the server's safety mark): the
+  /// full screen steps aside so the conversation's 9-8-8 card is in front
+  /// of the member at once. The call goes on, on the strip.
+  void _crisis() {
+    if (widget.call.mira.crisis == null || _closing) return;
+    scheduleMicrotask(() => _close(animate: true));
   }
 
   /// The call ended elsewhere (the screen behind it closed): so does this.
@@ -302,7 +315,7 @@ class _Header extends StatelessWidget {
             ),
             Padding(
               padding: const EdgeInsets.only(left: WellnessSpace.md),
-              child: Text(
+              child: Text988(
                 context.t(WellnessCommon.miraDisclaimer),
                 key: const ValueKey('video-notice'),
                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),

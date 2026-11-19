@@ -110,9 +110,15 @@ class LibraryFromCard extends StatefulWidget {
   State<LibraryFromCard> createState() => _LibraryFromCardState();
 }
 
-class _LibraryFromCardState extends State<LibraryFromCard> {
-  LibraryRead? _read;
+class _LibraryFromCardState extends State<LibraryFromCard> with AutomaticKeepAliveClientMixin {
+  /// The shelf in the member's language; the day's pick is made from it
+  /// at each build, so it turns over at local midnight.
+  List<LibraryRead> _reads = const [];
   String? _lang;
+
+  // Kept while Home scrolls it away, so the shelf is not asked for again.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   void didChangeDependencies() {
@@ -123,17 +129,17 @@ class _LibraryFromCardState extends State<LibraryFromCard> {
     widget.vault.core
         .libraryReads(lang)
         .then((list) {
-          if (!mounted || list.isEmpty) return;
-          final day = widget.vault.now.toUtc().millisecondsSinceEpoch ~/ 86400000;
-          setState(() => _read = list[day % list.length]);
+          if (mounted) setState(() => _reads = list);
         })
         .catchError((Object _) {});
   }
 
   @override
   Widget build(BuildContext context) {
-    final r = _read;
-    if (r == null) return const SizedBox.shrink();
+    super.build(context);
+    if (_reads.isEmpty) return const SizedBox.shrink();
+    // The member's own day, as the check-in's prompt picks it.
+    final r = _reads[dailyIndex(_reads.length, widget.vault.now)];
     final t = WellnessTokens.of(context);
     return Card(
       key: const ValueKey('from-library'),

@@ -19,6 +19,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'calendar.dart';
+import 'failures.dart';
 import 'mira.dart';
 import 'settings.dart';
 import 'vault.dart';
@@ -45,11 +46,16 @@ class GlanceCard extends StatefulWidget {
   State<GlanceCard> createState() => _GlanceCardState();
 }
 
-class _GlanceCardState extends State<GlanceCard> {
+class _GlanceCardState extends State<GlanceCard> with AutomaticKeepAliveClientMixin {
   bool _open = false;
+
+  // Kept while Story scrolls it away, Details open or not.
+  @override
+  bool get wantKeepAlive => true;
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final g = widget.vault.glance;
     if (g == null) return const SizedBox.shrink();
     final t = WellnessTokens.of(context);
@@ -356,7 +362,12 @@ class YourDays extends StatefulWidget {
   State<YourDays> createState() => _YourDaysState();
 }
 
-class _YourDaysState extends State<YourDays> {
+class _YourDaysState extends State<YourDays> with AutomaticKeepAliveClientMixin {
+  // Kept while Story scrolls it away: a page being written, and the
+  // pages being edited, stay; the letter is not asked for again.
+  @override
+  bool get wantKeepAlive => true;
+
   final _page = TextEditingController();
   bool _writing = false;
   String? _lang;
@@ -405,7 +416,11 @@ class _YourDaysState extends State<YourDays> {
     if (lang != _lang || on != _letterOn) {
       _lang = lang;
       _letterOn = on;
-      widget.vault.loadLetter(lang, on: on);
+      // After the frame: turning the letter off tells the vault's
+      // listeners at once, which must not happen mid-build.
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) widget.vault.loadLetter(lang, on: on);
+      });
     }
   }
 
@@ -420,9 +435,28 @@ class _YourDaysState extends State<YourDays> {
     final body = _page.text.trim();
     if (body.isEmpty) return;
     Feel.commit();
-    await widget.vault.addJournalEntry(body);
+    try {
+      await widget.vault.addJournalEntry(body);
+    } on Failure catch (f) {
+      // The page stays in the composer to try again.
+      if (mounted) showFailure(context, f);
+      return;
+    }
     _page.clear();
     if (mounted) setState(() => _writing = false);
+  }
+
+  /// "Earlier days": a refusal puts the count back, so the list and the
+  /// button still agree, and says what went wrong.
+  Future<void> _moreDays() async {
+    final vault = widget.vault;
+    final before = vault.dayCount;
+    try {
+      await vault.moreDays();
+    } on Failure catch (f) {
+      vault.dayCount = before;
+      if (mounted) showFailure(context, f);
+    }
   }
 
   /// Whether the day has anything of its own to talk over: a check-in,
@@ -469,6 +503,7 @@ class _YourDaysState extends State<YourDays> {
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final vault = widget.vault;
     final t = WellnessTokens.of(context);
     final loc = MaterialLocalizations.of(context);
@@ -588,7 +623,7 @@ class _YourDaysState extends State<YourDays> {
         if (vault.days.length >= vault.dayCount)
           TextButton(
             key: const ValueKey('earlier-days'),
-            onPressed: vault.moreDays,
+            onPressed: _moreDays,
             child: Text(context.t(WellnessToday.daysEarlier)),
           ),
       ],
@@ -728,6 +763,27 @@ class _EntryCard extends StatefulWidget {
 class _EntryCardState extends State<_EntryCard> {
   TextEditingController? _draft;
 
+  /// Opens or closes the edit. A closed draft's controller is disposed
+  /// once the frame that drops its field is done with it.
+  void _setDraft(TextEditingController? next) {
+    final old = _draft;
+    setState(() => _draft = next);
+    if (old != null && !identical(old, next)) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => old.dispose());
+    }
+  }
+
+  /// A write that may be refused: said in a snack bar. True when it held.
+  Future<bool> _write(Future<void> Function() call) async {
+    try {
+      await call();
+      return true;
+    } on Failure catch (f) {
+      if (mounted) showFailure(context, f);
+      return false;
+    }
+  }
+
   @override
   void dispose() {
     _draft?.dispose();
@@ -745,7 +801,7 @@ class _EntryCardState extends State<_EntryCard> {
     );
     if (!ok) return;
     Feel.warning();
-    await widget.vault.deleteJournalEntry(widget.entry.id);
+    await _write(() => widget.vault.deleteJournalEntry(widget.entry.id));
   }
 
   @override
@@ -791,14 +847,17 @@ class _EntryCardState extends State<_EntryCard> {
                           ? null
                           : () async {
                               Feel.commit();
-                              await widget.vault.editJournalEntry(e.id, draft.text.trim());
-                              if (mounted) setState(() => _draft = null);
+                              final ok = await _write(
+                                () => widget.vault.editJournalEntry(e.id, draft.text.trim()),
+                              );
+                              // A refused edit stays open, its words kept.
+                              if (ok && mounted) _setDraft(null);
                             },
                       child: Text(context.t(WellnessToday.update)),
                     ),
                   ),
                   TextButton(
-                    onPressed: () => setState(() => _draft = null),
+                    onPressed: () => _setDraft(null),
                     child: Text(context.t(WellnessCommon.cancel)),
                   ),
                 ],
@@ -810,7 +869,7 @@ class _EntryCardState extends State<_EntryCard> {
               keyPrefix: 'entry-visibility-${e.id}',
               onChanged: (reads) {
                 Feel.selection();
-                widget.vault.shareJournalEntry(e.id, reads);
+                _write(() => widget.vault.shareJournalEntry(e.id, reads));
               },
             ),
             const SizedBox(height: WellnessSpace.xs),
@@ -821,7 +880,7 @@ class _EntryCardState extends State<_EntryCard> {
                   TextButton.icon(
                     key: ValueKey('entry-edit-${e.id}'),
                     style: small,
-                    onPressed: () => setState(() => _draft = TextEditingController(text: e.body)),
+                    onPressed: () => _setDraft(TextEditingController(text: e.body)),
                     icon: const Icon(LucideIcons.pencil, size: 14),
                     label: Text(context.t(WellnessToday.entryEdit)),
                   ),

@@ -19,6 +19,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'core_port.dart';
+import 'failures.dart';
 
 class ReviewDeskScreen extends StatefulWidget {
   const ReviewDeskScreen({super.key, required this.core});
@@ -31,6 +32,10 @@ class ReviewDeskScreen extends StatefulWidget {
 class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
   ReviewDesk? _desk;
   bool _forbidden = false;
+
+  /// A load that failed for another reason (offline, the server down):
+  /// the desk stays as it was, with what went wrong and "Try again".
+  Failure? _failure;
 
   /// Reviewed items Mira cannot find yet, and whether a try is running.
   int _pending = 0;
@@ -61,10 +66,22 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
   Future<void> _load() async {
     try {
       final d = await widget.core.knowledgeReview();
-      if (mounted) setState(() => _desk = d);
-      if (mounted) unawaited(_index());
-    } on Object {
-      if (mounted) setState(() => _forbidden = true);
+      if (!mounted) return;
+      setState(() {
+        _desk = d;
+        _failure = null;
+      });
+      unawaited(_index());
+    } on Failure catch (f) {
+      if (!mounted) return;
+      // Only the server's refusal (not staff) closes the desk.
+      setState(() {
+        if (f.kind == FailureKind.rejected) {
+          _forbidden = true;
+        } else {
+          _failure = f;
+        }
+      });
     }
   }
 
@@ -95,9 +112,27 @@ class _ReviewDeskScreenState extends State<ReviewDeskScreen> {
           children: [
             if (_forbidden)
               Text(context.t(WellnessReview.forbidden), style: TextStyle(color: t.text2))
-            else if (d == null)
-              const Center(child: CircularProgressIndicator.adaptive())
-            else ...[
+            else if (_failure case final f?) ...[
+              Text(
+                context.t(failureMessage(f)),
+                key: const ValueKey('review-failure'),
+                style: TextStyle(color: t.text2),
+              ),
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: TextButton(
+                  key: const ValueKey('review-retry'),
+                  onPressed: () {
+                    setState(() => _failure = null);
+                    _load();
+                  },
+                  child: Text(context.t(WellnessCommon.tryAgain)),
+                ),
+              ),
+            ],
+            if (!_forbidden && d == null && _failure == null)
+              const Center(child: CircularProgressIndicator.adaptive()),
+            if (!_forbidden && d != null) ...[
               Text(context.t(WellnessReview.intro), style: TextStyle(color: t.text2, height: 1.6)),
               if (_pending > 0)
                 Container(
