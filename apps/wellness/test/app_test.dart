@@ -2260,7 +2260,10 @@ void main() {
       vault.mira.open();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
-      // Her place has nothing under her: Back goes Home.
+      // Back goes to her corner, then Home.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-corner')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);

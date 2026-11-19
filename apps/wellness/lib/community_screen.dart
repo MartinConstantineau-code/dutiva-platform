@@ -107,6 +107,14 @@ class _CommunityScreenState extends State<CommunityScreen> {
         child: ListView(
           padding: const EdgeInsets.all(WellnessSpace.lg),
           children: [
+            Semantics(
+              header: true,
+              child: Text(
+                context.t(S.circlesTitle),
+                style: wellnessDisplay(size: WellnessTypeScale.titleLarge, color: t.text),
+              ),
+            ),
+            const SizedBox(height: WellnessSpace.sm),
             Text(
               context.t(WellnessCommunity.tagline),
               style: Theme.of(context).textTheme.bodyLarge,
@@ -151,7 +159,7 @@ class _CommunityScreenState extends State<CommunityScreen> {
     }
     return Scaffold(
       backgroundColor: Colors.transparent,
-      appBar: AppBar(backgroundColor: Colors.transparent, title: Text(context.t(S.streamRooms))),
+      appBar: AppBar(backgroundColor: Colors.transparent, title: Text(context.t(S.placeCircles))),
       body: ReadingColumn(SafeArea(top: false, child: body)),
     );
   }

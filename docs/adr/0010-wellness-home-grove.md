@@ -105,6 +105,14 @@ Shown the live Home beside the concept, the founder chose:
   share a mark each and one card, after Home's end, as shelves on
   Journey and under the rooms in Circles.
 
+- **Mira's corner:** her place opens on a page saying who she is and is
+  not, with the way into her conversation and the ways on from her.
+- **Listeners and Circles, as far as is true today.** The concept shows
+  named listeners, "12 listeners here now", a typical wait and members'
+  counts. None of that exists, so none of it is drawn: Listeners says
+  listeners are not here yet and gives the 9-8-8 line; Circles shows the
+  real rooms under its title.
+
 Not built from the concept's Journey: seasons the member names, the four
 counts (check-ins, journal entries, milestones, days) and "Ask Mira to
 look again". The core holds no named season and no request for a new
