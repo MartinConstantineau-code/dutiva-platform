@@ -23,7 +23,7 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(56));
+    expect(pairs, hasLength(56)); // S4 drops Talk's static Mira hint: her row shows her last line now; S5 adds the waiting line's worded form
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);
@@ -44,9 +44,15 @@ void main() {
 
   test('the field guide counts sections in the right number', () {
     final one = [FakeCore.line('a', 's1', 'letter', 'x'), FakeCore.line('b', 's1', 'move', 'y')];
-    expect(guideCountLine(one).en, '2 lines in 1 section');
-    expect(guideCountLine(one).fr, '2 lignes dans 1 section');
+    expect(guideCountLine(one)?.en, '2 lines in 1 section');
+    expect(guideCountLine(one)?.fr, '2 lignes dans 1 section');
     final two = [...one, FakeCore.line('c', 's2', 'move', 'z')];
-    expect(guideCountLine(two).en, '3 lines across 2 sections');
+    expect(guideCountLine(two)?.en, '3 lines across 2 sections');
+  });
+
+  test('the field guide hides its count when the member hides all counts', () {
+    final one = [FakeCore.line('a', 's1', 'letter', 'x'), FakeCore.line('b', 's1', 'move', 'y')];
+    expect(guideCountLine(one, hideCounts: true), isNull);
+    expect(guideCountLine(const [], hideCounts: true), isNull);
   });
 }
