@@ -81,12 +81,12 @@ void main() {
     testWidgets('clears a picked mood and saves with the mood null', (tester) async {
       final core = FakeCore();
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
-      expect(chip(tester, 'Okay').selected, isTrue);
+      await tap(tester, find.text('Steady'));
+      expect(chip(tester, 'Steady').selected, isTrue);
 
       await tap(tester, find.byKey(const ValueKey('mood-not-sure')));
-      expect(chip(tester, 'Okay').selected, isFalse);
-      expect(chip(tester, 'Not sure yet').selected, isTrue);
+      expect(chip(tester, 'Steady').selected, isFalse);
+      expect(chip(tester, 'I don’t know yet').selected, isTrue);
 
       // The choice alone says nothing to save; a note does.
       expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
@@ -98,7 +98,7 @@ void main() {
       expect(core.checkins['2026-11-10']!.mood, isNull);
       expect(core.checkins['2026-11-10']!.note, 'A grey day.');
       // The choice stays after the save.
-      expect(chip(tester, 'Not sure yet').selected, isTrue);
+      expect(chip(tester, 'I don’t know yet').selected, isTrue);
     });
 
     testWidgets('tapping it again takes it back; a mood word clears it', (tester) async {
@@ -106,13 +106,13 @@ void main() {
       await pumpCard(tester, core);
       final notSure = find.byKey(const ValueKey('mood-not-sure'));
       await tap(tester, notSure);
-      expect(chip(tester, 'Not sure yet').selected, isTrue);
+      expect(chip(tester, 'I don’t know yet').selected, isTrue);
       await tap(tester, notSure);
-      expect(chip(tester, 'Not sure yet').selected, isFalse);
+      expect(chip(tester, 'I don’t know yet').selected, isFalse);
 
       await tap(tester, notSure);
       await tap(tester, find.text('Bright'));
-      expect(chip(tester, 'Not sure yet').selected, isFalse);
+      expect(chip(tester, 'I don’t know yet').selected, isFalse);
       expect(chip(tester, 'Bright').selected, isTrue);
     });
 
@@ -127,9 +127,9 @@ void main() {
         pendingSync: false,
       );
       await pumpCard(tester, core);
-      expect(chip(tester, 'Okay').selected, isTrue);
+      expect(chip(tester, 'Steady').selected, isTrue);
       await tap(tester, find.byKey(const ValueKey('mood-not-sure')));
-      expect(chip(tester, 'Okay').selected, isFalse);
+      expect(chip(tester, 'Steady').selected, isFalse);
       await tap(tester, saveButton(WellnessToday.update.en));
       expect(core.checkins['2026-11-10']!.mood, isNull);
       expect(core.checkins['2026-11-10']!.energy, 4);
@@ -182,7 +182,7 @@ void main() {
       expect(sliderValue(tester), 2.0);
       expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
 
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tap(tester, saveButton(WellnessToday.save.en));
       expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
       expect(core.checkins['2026-11-10']!.mood, 3);
@@ -211,7 +211,7 @@ void main() {
     testWidgets('a heavy day is thanked gently', (tester) async {
       final core = FakeCore();
       await pumpCard(tester, core);
-      await tap(tester, find.text('Heavy'));
+      await tap(tester, find.text('Struggling'));
       await tap(tester, find.text('Tired'));
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A long night.');
       await tap(tester, saveButton(WellnessToday.save.en));
@@ -225,7 +225,7 @@ void main() {
       final core = FakeCore();
       core.reflectionText = 'A steady day, noticed.';
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped.');
       await tap(tester, saveButton(WellnessToday.save.en));
 
@@ -241,7 +241,7 @@ void main() {
       final core = FakeCore();
       core.reflectionText = 'A steady day, noticed.';
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tap(tester, saveButton(WellnessToday.save.en));
       expect(find.byKey(const ValueKey('checkin-reflection')), findsOneWidget);
 
@@ -278,7 +278,7 @@ void main() {
       final core = FakeCore();
       core.reflectionFailure = const Failure(kind: FailureKind.offline, code: '');
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tap(tester, saveButton(WellnessToday.save.en));
 
       expect(find.text(WellnessToday.savedAck.en), findsOneWidget);
@@ -310,7 +310,7 @@ void main() {
           lang: lang,
           theme: dark ? ThemeMode.dark : ThemeMode.light,
         );
-        await tap(tester, find.text(fr ? 'Correcte' : 'Okay'));
+        await tap(tester, find.text(fr ? 'Stable' : 'Steady'));
         await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped.');
         await tap(tester, saveButton(fr ? WellnessToday.save.fr : WellnessToday.save.en));
 
@@ -361,7 +361,7 @@ void main() {
       final core = FakeCore();
       core.reflectionText = 'A steady day, noticed.';
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tap(tester, find.text('Just me'));
       expect(find.text(WellnessToday.visibilityJustMeNote.en), findsOneWidget);
       expect(find.text(WellnessToday.miraHint.en), findsNothing);
@@ -384,7 +384,7 @@ void main() {
       final core = FakeCore();
       core.reflectionText = 'A steady day, noticed.';
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'A walk helped.');
       await tester.pumpAndSettle();
       await tap(tester, saveButton(WellnessToday.save.en));
@@ -414,7 +414,7 @@ void main() {
       final core = FakeCore();
       core.reflectionText = 'A steady day, noticed.';
       await pumpCard(tester, core);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       await tap(tester, find.text('Just me'));
       await tap(tester, saveButton(WellnessToday.save.en));
       expect(core.reflectionCalls, isEmpty);
@@ -485,7 +485,7 @@ void main() {
       expect(chip(tester, circle).onSelected, isNull);
       expect(find.text(unavailable), findsOneWidget);
 
-      await tap(tester, find.text(fr ? 'Correcte' : 'Okay'));
+      await tap(tester, find.text(fr ? 'Stable' : 'Steady'));
       await tap(tester, find.byKey(const ValueKey('mood-not-sure')));
       expect(chip(tester, notSure).selected, isTrue);
 
@@ -527,7 +527,7 @@ void main() {
         lang: lang,
         theme: dark ? ThemeMode.dark : ThemeMode.light,
       );
-      await tap(tester, find.text(fr ? 'Correcte' : 'Okay'));
+      await tap(tester, find.text(fr ? 'Stable' : 'Steady'));
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), 'Une marche a aidé.');
       await tester.pumpAndSettle();
       await tap(tester, saveButton(fr ? WellnessToday.save.fr : WellnessToday.save.en));

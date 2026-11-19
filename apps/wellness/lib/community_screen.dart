@@ -940,6 +940,7 @@ class _PostCardState extends State<PostCard> {
                       ),
                     if (!p.mine && p.status == 'published')
                       TextButton(
+                        style: TextButton.styleFrom(foregroundColor: t.danger),
                         onPressed: _reported ? null : _report,
                         child: Text(
                           context.t(

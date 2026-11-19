@@ -157,8 +157,8 @@ void main() {
             expect(
               summary.data,
               fr
-                  ? 'Au cours des douze dernières semaines, vos bilans disaient : lourde, basse, correcte, stable, lumineuse. Des journées sans bilan apparaissent pendant Premiers pas, S’installer, Continuer.'
-                  : 'Over the last twelve weeks, your check-ins said: heavy, low, okay, steady, bright. Days without a check-in appear in First steps, Settling in, Carrying on.',
+                  ? 'Au cours des douze dernières semaines, vos bilans disaient : en difficulté, basse, stable, bonne, lumineuse. Des journées sans bilan apparaissent pendant Premiers pas, S’installer, Continuer.'
+                  : 'Over the last twelve weeks, your check-ins said: struggling, low, steady, good, bright. Days without a check-in appear in First steps, Settling in, Carrying on.',
             );
           });
         }
@@ -187,7 +187,7 @@ void main() {
       final summary = tester.widget<Text>(find.byKey(const ValueKey('mood-chart-summary')));
       expect(
         summary.data,
-        'Over the last twelve weeks, your check-ins said: okay. '
+        'Over the last twelve weeks, your check-ins said: steady. '
         'Every day in these twelve weeks has a check-in.',
       );
     });

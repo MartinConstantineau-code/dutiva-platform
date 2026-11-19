@@ -54,18 +54,24 @@ public struct WellnessColors: Hashable, Sendable {
     public let glow2: WellnessColor
     public let glow3: WellnessColor
     public let heroTop: WellnessColor
-    public let heroGlow: WellnessColor
-    public let heroRidge: WellnessColor
-    public let heroHill: WellnessColor
-    public let heroHillNear: WellnessColor
     public let heroGround: WellnessColor
     public let heroText: WellnessColor
     public let heroText2: WellnessColor
     public let heroGold: WellnessColor
+    public let heroAccent: WellnessColor
+    public let heroFrame: WellnessColor
+    public let heroGoldQuiet: WellnessColor
     public let goldTop: WellnessColor
     public let goldMid: WellnessColor
     public let goldLow: WellnessColor
     public let goldInk: WellnessColor
+    public let mood1: WellnessColor
+    public let mood2: WellnessColor
+    public let mood3: WellnessColor
+    public let mood4: WellnessColor
+    public let mood5: WellnessColor
+    public let moodUnsure: WellnessColor
+    public let danger: WellnessColor
 }
 
 public enum WellnessTokens {
@@ -93,18 +99,24 @@ public enum WellnessTokens {
         glow2: WellnessColor(argb: 0xFF1F2C1C),
         glow3: WellnessColor(argb: 0xFF262418),
         heroTop: WellnessColor(argb: 0xFF141A13),
-        heroGlow: WellnessColor(argb: 0xFF6E6A45),
-        heroRidge: WellnessColor(argb: 0xFF2C3B3A),
-        heroHill: WellnessColor(argb: 0xFF3E5A40),
-        heroHillNear: WellnessColor(argb: 0xFF2A3F2E),
         heroGround: WellnessColor(argb: 0xFF0C120B),
         heroText: WellnessColor(argb: 0xFFFDF8EC),
         heroText2: WellnessColor(argb: 0xFFE4E9DC),
         heroGold: WellnessColor(argb: 0xFFD4AF37),
+        heroAccent: WellnessColor(argb: 0xFFF3E5B8),
+        heroFrame: WellnessColor(argb: 0x80D4AF37),
+        heroGoldQuiet: WellnessColor(argb: 0xFFA98F3E),
         goldTop: WellnessColor(argb: 0xFFE8C95C),
         goldMid: WellnessColor(argb: 0xFFD4AF37),
         goldLow: WellnessColor(argb: 0xFFB8932A),
-        goldInk: WellnessColor(argb: 0xFF23190A)
+        goldInk: WellnessColor(argb: 0xFF23190A),
+        mood1: WellnessColor(argb: 0xFF8A7BA8),
+        mood2: WellnessColor(argb: 0xFF7FA3B8),
+        mood3: WellnessColor(argb: 0xFF5FA06B),
+        mood4: WellnessColor(argb: 0xFF8FCB7A),
+        mood5: WellnessColor(argb: 0xFFD4AF37),
+        moodUnsure: WellnessColor(argb: 0xFFB9C4B2),
+        danger: WellnessColor(argb: 0xFFE39A8B)
     )
 
     public static let light = WellnessColors(
@@ -131,18 +143,24 @@ public enum WellnessTokens {
         glow2: WellnessColor(argb: 0xFFFDF8EC),
         glow3: WellnessColor(argb: 0xFFFDF8EC),
         heroTop: WellnessColor(argb: 0xFF0A1730),
-        heroGlow: WellnessColor(argb: 0xFF6E6A45),
-        heroRidge: WellnessColor(argb: 0xFF2C3B3A),
-        heroHill: WellnessColor(argb: 0xFF3E5A40),
-        heroHillNear: WellnessColor(argb: 0xFF2A3F2E),
         heroGround: WellnessColor(argb: 0xFF060E1E),
         heroText: WellnessColor(argb: 0xFFFDF8EC),
         heroText2: WellnessColor(argb: 0xFFE4E9DC),
         heroGold: WellnessColor(argb: 0xFFD4AF37),
+        heroAccent: WellnessColor(argb: 0xFFF3E5B8),
+        heroFrame: WellnessColor(argb: 0x80D4AF37),
+        heroGoldQuiet: WellnessColor(argb: 0xFFA98F3E),
         goldTop: WellnessColor(argb: 0xFFE8C95C),
         goldMid: WellnessColor(argb: 0xFFD4AF37),
         goldLow: WellnessColor(argb: 0xFFB8932A),
-        goldInk: WellnessColor(argb: 0xFF23190A)
+        goldInk: WellnessColor(argb: 0xFF23190A),
+        mood1: WellnessColor(argb: 0xFF8A7BA8),
+        mood2: WellnessColor(argb: 0xFF7FA3B8),
+        mood3: WellnessColor(argb: 0xFF5FA06B),
+        mood4: WellnessColor(argb: 0xFF8FCB7A),
+        mood5: WellnessColor(argb: 0xFFD4AF37),
+        moodUnsure: WellnessColor(argb: 0xFFB9C4B2),
+        danger: WellnessColor(argb: 0xFF9A3B2E)
     )
 
     /// Corner radii (points), rounded the way the platforms round.
@@ -151,6 +169,9 @@ public enum WellnessTokens {
         public static let control: Double = 16.0
         public static let panel: Double = 24.0
         public static let sheet: Double = 32.0
+        public static let hero: Double = 18.0
+        public static let heroFrame: Double = 12.0
+        public static let heroFramePhone: Double = 10.0
         public static let pill: Double = 999.0
     }
 

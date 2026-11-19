@@ -1,5 +1,5 @@
 {
-  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. Light is the prototype's palette, reproduced (the founder's direction, 2026-11-19, replacing the 2026-11-18 decision for light): cream page, paper cards, navy ink, forest green, gold. Four values are a shade darker than the prototype's to hold the accessibility floor: `text3` and `gold` (4.5:1 as text), `accent` (4.5:1 on surface2) and `borderStrong` (3:1 as a control's edge). The glows equal the page, so light has no ambient light. Dark stays the original deep moss. The `hero*` colours sit over Home's painting: navy dusk in light, deep moss in dark, never navy there (the founder's direction, 2026-11-19: dark keeps the green the app was first built with). The `gold*` four draw the gold button, the same in both themes. Type is DM Sans and Lora (OFL), bundled in dutiva_design. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. Light is the prototype's palette, reproduced (the founder's direction, 2026-11-19, replacing the 2026-11-18 decision for light): cream page, paper cards, navy ink, forest green, gold. Four values are a shade darker than the prototype's to hold the accessibility floor: `text3` and `gold` (4.5:1 as text), `accent` (4.5:1 on surface2) and `borderStrong` (3:1 as a control's edge). The glows equal the page, so light has no ambient light. Dark stays the original deep moss. The `hero*` colours are Home's banner, per its replication spec (`heroTop` behind the image, `heroGround` the scrim, `heroText` and `heroAccent` the headline's two runs, `heroText2` the dateline and sub-line, `heroGold` the rule, `heroFrame` the inner frame, `heroGoldQuiet` the gold under low stimulation): navy dusk in light, deep moss in dark, never navy there (the founder's direction, 2026-11-19: dark keeps the green the app was first built with). The `gold*` four draw the gold button and `mood1`-`mood5` with `moodUnsure` the check-in's dots, the same in both themes. `danger` is the prototype's report and block colour (lighter in dark, to hold 4.5:1). Type is DM Sans and Lora (OFL), bundled in dutiva_design. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
   "product": "wellness",
   "color": {
     "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. The web's semantic names, camel-cased. glow1-3 are the default ambient light; the time-of-day variants are not ported yet. `header` (the header surface) is the original colour under the role the November 18 rebuild named; `gold`, `goldSoft` and `hero*` are described above. `shadow` is the soft card's shadow tone (the web's rgb(50 60 40), at 3% and 20% alpha), the same in both themes.",
@@ -27,18 +27,24 @@
       "glow2": "#1F2C1C",
       "glow3": "#262418",
       "heroTop": "#141A13",
-      "heroGlow": "#6E6A45",
-      "heroRidge": "#2C3B3A",
-      "heroHill": "#3E5A40",
-      "heroHillNear": "#2A3F2E",
       "heroGround": "#0C120B",
       "heroText": "#FDF8EC",
       "heroText2": "#E4E9DC",
       "heroGold": "#D4AF37",
+      "heroAccent": "#F3E5B8",
+      "heroFrame": "#D4AF37@50",
+      "heroGoldQuiet": "#A98F3E",
       "goldTop": "#E8C95C",
       "goldMid": "#D4AF37",
       "goldLow": "#B8932A",
-      "goldInk": "#23190A"
+      "goldInk": "#23190A",
+      "mood1": "#8A7BA8",
+      "mood2": "#7FA3B8",
+      "mood3": "#5FA06B",
+      "mood4": "#8FCB7A",
+      "mood5": "#D4AF37",
+      "moodUnsure": "#B9C4B2",
+      "danger": "#E39A8B"
     },
     "light": {
       "bg": "#FDF8EC",
@@ -64,18 +70,24 @@
       "glow2": "#FDF8EC",
       "glow3": "#FDF8EC",
       "heroTop": "#0A1730",
-      "heroGlow": "#6E6A45",
-      "heroRidge": "#2C3B3A",
-      "heroHill": "#3E5A40",
-      "heroHillNear": "#2A3F2E",
       "heroGround": "#060E1E",
       "heroText": "#FDF8EC",
       "heroText2": "#E4E9DC",
       "heroGold": "#D4AF37",
+      "heroAccent": "#F3E5B8",
+      "heroFrame": "#D4AF37@50",
+      "heroGoldQuiet": "#A98F3E",
       "goldTop": "#E8C95C",
       "goldMid": "#D4AF37",
       "goldLow": "#B8932A",
-      "goldInk": "#23190A"
+      "goldInk": "#23190A",
+      "mood1": "#8A7BA8",
+      "mood2": "#7FA3B8",
+      "mood3": "#5FA06B",
+      "mood4": "#8FCB7A",
+      "mood5": "#D4AF37",
+      "moodUnsure": "#B9C4B2",
+      "danger": "#9A3B2E"
     }
   },
   "radius": {
@@ -84,6 +96,9 @@
     "control": 16,
     "panel": 24,
     "sheet": 32,
+    "hero": 18,
+    "heroFrame": 12,
+    "heroFramePhone": 10,
     "pill": 999
   },
   "font": {

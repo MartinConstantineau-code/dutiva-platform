@@ -139,6 +139,20 @@ The founder sent the prototype's HTML and three paintings, and chose:
   height, weight and gradient.
 - **The paintings are the founder's images:** the hills on Home, the
   seedbed on Journey, the bench on Listeners.
+- **Home's welcome follows the founder's hero spec** (`hero_banner.dart`):
+  the hills fill the card, the words sit on a dark fade at its foot, the
+  date in small capitals with a gold rule, "Welcome back, {name}." with
+  its second sentence in pale gold italics, a thin gold frame inside the
+  edge, and no sub-line on a phone. Low stimulation keeps the painting,
+  quieter. Where the paintings came from and their licence is not on
+  record yet; it has to be before a store release.
+- **The check-in's mood words are the prototype's six:** Struggling, Low,
+  Steady, Good, Bright, and "I don't know yet", each with the
+  prototype's colour (tokens `mood1` to `mood5`, `moodUnsure`). The
+  words changed by position; no saved check-in changed. The prototype's
+  line that "I don't know yet" counts as a check-in is not adopted: that
+  choice alone saves nothing.
+- **Report is drawn in the danger colour** (`danger`, new in both themes).
 
 ## Consequences
 

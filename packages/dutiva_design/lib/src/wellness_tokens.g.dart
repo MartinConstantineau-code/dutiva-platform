@@ -31,18 +31,24 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.glow2,
     required this.glow3,
     required this.heroTop,
-    required this.heroGlow,
-    required this.heroRidge,
-    required this.heroHill,
-    required this.heroHillNear,
     required this.heroGround,
     required this.heroText,
     required this.heroText2,
     required this.heroGold,
+    required this.heroAccent,
+    required this.heroFrame,
+    required this.heroGoldQuiet,
     required this.goldTop,
     required this.goldMid,
     required this.goldLow,
     required this.goldInk,
+    required this.mood1,
+    required this.mood2,
+    required this.mood3,
+    required this.mood4,
+    required this.mood5,
+    required this.moodUnsure,
+    required this.danger,
   });
 
   final Color bg;
@@ -68,18 +74,24 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color glow2;
   final Color glow3;
   final Color heroTop;
-  final Color heroGlow;
-  final Color heroRidge;
-  final Color heroHill;
-  final Color heroHillNear;
   final Color heroGround;
   final Color heroText;
   final Color heroText2;
   final Color heroGold;
+  final Color heroAccent;
+  final Color heroFrame;
+  final Color heroGoldQuiet;
   final Color goldTop;
   final Color goldMid;
   final Color goldLow;
   final Color goldInk;
+  final Color mood1;
+  final Color mood2;
+  final Color mood3;
+  final Color mood4;
+  final Color mood5;
+  final Color moodUnsure;
+  final Color danger;
 
   static const dark = WellnessTokens(
     bg: Color(0xFF141A13),
@@ -105,18 +117,24 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     glow2: Color(0xFF1F2C1C),
     glow3: Color(0xFF262418),
     heroTop: Color(0xFF141A13),
-    heroGlow: Color(0xFF6E6A45),
-    heroRidge: Color(0xFF2C3B3A),
-    heroHill: Color(0xFF3E5A40),
-    heroHillNear: Color(0xFF2A3F2E),
     heroGround: Color(0xFF0C120B),
     heroText: Color(0xFFFDF8EC),
     heroText2: Color(0xFFE4E9DC),
     heroGold: Color(0xFFD4AF37),
+    heroAccent: Color(0xFFF3E5B8),
+    heroFrame: Color(0x80D4AF37),
+    heroGoldQuiet: Color(0xFFA98F3E),
     goldTop: Color(0xFFE8C95C),
     goldMid: Color(0xFFD4AF37),
     goldLow: Color(0xFFB8932A),
     goldInk: Color(0xFF23190A),
+    mood1: Color(0xFF8A7BA8),
+    mood2: Color(0xFF7FA3B8),
+    mood3: Color(0xFF5FA06B),
+    mood4: Color(0xFF8FCB7A),
+    mood5: Color(0xFFD4AF37),
+    moodUnsure: Color(0xFFB9C4B2),
+    danger: Color(0xFFE39A8B),
   );
 
   static const light = WellnessTokens(
@@ -143,18 +161,24 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     glow2: Color(0xFFFDF8EC),
     glow3: Color(0xFFFDF8EC),
     heroTop: Color(0xFF0A1730),
-    heroGlow: Color(0xFF6E6A45),
-    heroRidge: Color(0xFF2C3B3A),
-    heroHill: Color(0xFF3E5A40),
-    heroHillNear: Color(0xFF2A3F2E),
     heroGround: Color(0xFF060E1E),
     heroText: Color(0xFFFDF8EC),
     heroText2: Color(0xFFE4E9DC),
     heroGold: Color(0xFFD4AF37),
+    heroAccent: Color(0xFFF3E5B8),
+    heroFrame: Color(0x80D4AF37),
+    heroGoldQuiet: Color(0xFFA98F3E),
     goldTop: Color(0xFFE8C95C),
     goldMid: Color(0xFFD4AF37),
     goldLow: Color(0xFFB8932A),
     goldInk: Color(0xFF23190A),
+    mood1: Color(0xFF8A7BA8),
+    mood2: Color(0xFF7FA3B8),
+    mood3: Color(0xFF5FA06B),
+    mood4: Color(0xFF8FCB7A),
+    mood5: Color(0xFFD4AF37),
+    moodUnsure: Color(0xFFB9C4B2),
+    danger: Color(0xFF9A3B2E),
   );
 
   /// The tokens of the current theme; the dark set when none is installed.
@@ -176,6 +200,9 @@ abstract final class WellnessRadii {
   static const control = 16.0;
   static const panel = 24.0;
   static const sheet = 32.0;
+  static const hero = 18.0;
+  static const heroFrame = 12.0;
+  static const heroFramePhone = 10.0;
   static const pill = 999.0;
 }
 

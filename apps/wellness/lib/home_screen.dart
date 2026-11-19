@@ -15,6 +15,7 @@ import 'brand_header.dart';
 import 'checkin_card.dart';
 import 'community_stream.dart';
 import 'habits_card.dart';
+import 'hero_banner.dart';
 import 'learn_links.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
@@ -144,11 +145,8 @@ class HomeScreen extends StatelessWidget {
   }
 }
 
-/// The welcome (ADR-0010): the date, "Welcome back" with the member's
-/// name, "Go gently today." in gold, and Home's line, over the painting
-/// of the hills (the founder's image) under a dusk that deepens beneath
-/// the words. The type's colours are the hero's own, so its contrast
-/// never depends on the theme. Low stimulation leaves the painting out.
+/// The welcome: Home's banner (`HeroBanner`), with the member's first name
+/// once the core has it.
 class _Welcome extends StatefulWidget {
   const _Welcome({required this.vault, required this.today});
   final Vault vault;
@@ -177,111 +175,8 @@ class _WelcomeState extends State<_Welcome> {
   }
 
   @override
-  Widget build(BuildContext context) {
-    final t = WellnessTokens.of(context);
-    final quiet = PrefsScope.maybeOf(context)?.lowStimulation ?? false;
-    final date = MaterialLocalizations.of(context).formatFullDate(widget.today);
-    final hello = switch (_name) {
-      final name? => context.tf(S.welcomeBack, {'name': name}),
-      null => context.t(S.welcomeBackPlain),
-    };
-    return Container(
-      key: const ValueKey('home-welcome'),
-      clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: t.heroTop,
-        borderRadius: BorderRadius.circular(WellnessRadii.panel),
-      ),
-      child: Stack(
-        children: [
-          if (!quiet) ...[
-            const Positioned.fill(
-              child: ExcludeSemantics(
-                child: Image(
-                  image: AssetImage('assets/art/home_hills.webp'),
-                  fit: BoxFit.cover,
-                  alignment: Alignment(-0.38, 0),
-                ),
-              ),
-            ),
-            // As the prototype has it: the painting clear at the top, dusk
-            // rising from the bottom under the words.
-            Positioned.fill(
-              child: DecoratedBox(
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    begin: Alignment.topCenter,
-                    end: Alignment.bottomCenter,
-                    colors: [
-                      t.heroGround.withValues(alpha: 0),
-                      t.heroGround.withValues(alpha: 0.5),
-                      t.heroGround.withValues(alpha: 0.86),
-                    ],
-                    stops: const [0.05, 0.4, 1],
-                  ),
-                ),
-              ),
-            ),
-          ],
-          Padding(
-            // The words start below the sky, so the painting shows first.
-            padding: EdgeInsets.fromLTRB(
-              WellnessSpace.xl,
-              quiet ? WellnessSpace.xl : 88,
-              WellnessSpace.xl,
-              WellnessSpace.xl,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  date.toUpperCase(),
-                  key: const ValueKey('home-date'),
-                  style: TextStyle(
-                    color: t.heroGold,
-                    fontSize: WellnessTypeScale.label,
-                    fontWeight: FontWeight.w700,
-                    letterSpacing: 2.1,
-                    shadows: [Shadow(color: t.heroGround, blurRadius: 10)],
-                  ),
-                ),
-                const SizedBox(height: WellnessSpace.sm),
-                Semantics(
-                  header: true,
-                  child: Text.rich(
-                    key: const ValueKey('home-hello'),
-                    TextSpan(
-                      style: wellnessDisplay(size: 28, color: t.heroText).copyWith(
-                        shadows: [
-                          Shadow(color: t.heroGround.withValues(alpha: 0.55), blurRadius: 14),
-                        ],
-                      ),
-                      children: [
-                        TextSpan(text: '$hello '),
-                        TextSpan(
-                          text: context.t(S.goGently),
-                          style: TextStyle(color: t.heroGold, fontStyle: FontStyle.italic),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-                const SizedBox(height: WellnessSpace.md),
-                Text(
-                  context.t(S.welcomeLine),
-                  style: TextStyle(
-                    color: t.heroText2,
-                    fontSize: WellnessTypeScale.body,
-                    height: 1.55,
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  Widget build(BuildContext context) =>
+      HeroBanner(name: _name?.split(RegExp(r'\s+')).first, today: widget.today);
 }
 
 /// One quiet line (the spec's component 4.7): what waits, said softly; the

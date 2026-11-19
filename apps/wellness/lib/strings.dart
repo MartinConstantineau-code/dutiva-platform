@@ -118,8 +118,14 @@ abstract final class S {
   static const welcomeBackPlain = Msg('Welcome back.', 'Bon retour.');
   static const goGently = Msg('Go gently today.', 'Allez-y doucement aujourd’hui.');
   static const welcomeLine = Msg(
-    'A social space built like a garden, not a stage: share, listen, and keep your whole story in one place.',
-    'Un espace social pensé comme un jardin, pas comme une scène : partagez, écoutez et gardez toute votre histoire au même endroit.',
+    'A social space built like a garden, not a stage — share, listen, and keep your whole story in one place.',
+    'Un espace social pensé comme un jardin, pas comme une scène — partagez, écoutez et gardez toute votre histoire au même endroit.',
+  );
+
+  /// What the banner's painting shows, for a screen reader.
+  static const heroArtAlt = Msg(
+    'Watercolour of a winding path through soft green hills at dawn, with a young tree growing in the foreground',
+    'Aquarelle d’un sentier sinueux à travers de douces collines vertes à l’aube, avec un jeune arbre au premier plan',
   );
   static const checkinTitle = Msg(
     'How is your system today?',

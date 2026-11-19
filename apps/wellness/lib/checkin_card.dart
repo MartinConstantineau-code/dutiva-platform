@@ -666,8 +666,12 @@ Widget _tile(
         if (dot != null) ...[
           ExcludeSemantics(
             child: DecoratedBox(
-              decoration: BoxDecoration(color: dot, shape: BoxShape.circle),
-              child: const SizedBox.square(dimension: 12),
+              decoration: BoxDecoration(
+                color: dot,
+                shape: BoxShape.circle,
+                border: Border.all(color: t.text.withValues(alpha: 0.15), width: 2),
+              ),
+              child: const SizedBox.square(dimension: 16),
             ),
           ),
           const SizedBox(height: WellnessSpace.xs + 2),
@@ -686,12 +690,6 @@ Widget _tile(
     ),
   ),
 );
-
-/// A dot along a scale: clay at the heavy end, the neutral in the middle
-/// and sage at the bright end, so neighbours stay apart at dot size.
-Color _scaleDot(WellnessTokens t, double at) => at <= 0.5
-    ? Color.lerp(t.clay, t.borderStrong, at * 2)!
-    : Color.lerp(t.borderStrong, t.accent, (at - 0.5) * 2)!;
 
 /// Five words for one scale. Tapping the chosen word again clears it.
 /// [below], when given, sits under the words on its own row — the "Not
@@ -756,7 +754,7 @@ class _FeelingRow extends StatelessWidget {
                     child: _tile(
                       t,
                       tile,
-                      dot: dots ? _scaleDot(t, i / (words.length - 1)) : null,
+                      dot: dots ? [t.mood1, t.mood2, t.mood3, t.mood4, t.mood5][i] : null,
                       text: context.t(word),
                       selected: value == i + 1,
                       onSelected: (on) {
@@ -770,7 +768,7 @@ class _FeelingRow extends StatelessWidget {
                     t,
                     tile,
                     key: const ValueKey('mood-not-sure'),
-                    dot: dots ? t.borderStrong.withValues(alpha: 0.45) : null,
+                    dot: dots ? t.moodUnsure : null,
                     text: context.t(WellnessToday.moodNotSure),
                     selected: notSure,
                     onSelected: pick,

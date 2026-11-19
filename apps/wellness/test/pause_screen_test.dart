@@ -196,7 +196,7 @@ void main() {
 
     testWidgets('the slow minute after a heavy day still opens the pause', (tester) async {
       await pumpApp(tester);
-      await tapIn(tester, find.text('Heavy'));
+      await tapIn(tester, find.text('Struggling'));
       await tapIn(tester, find.widgetWithText(FilledButton, WellnessToday.save.en));
       await tapIn(tester, find.byKey(const ValueKey('slow-minute')));
       expect(find.text(WellnessPause.titles['breathe']!.en), findsOneWidget);

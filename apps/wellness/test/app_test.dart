@@ -224,7 +224,7 @@ void main() {
     testWidgets('meets the member where the day is, and asks for nothing', (tester) async {
       await pumpApp(tester);
       expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
-      expect(find.text(S.welcomeLine.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
       // A draft and a review question wait: said softly, never as a score.
       await scrollTo(tester, find.text('2 waiting for you'));
       expect(find.text('2 waiting for you'), findsOneWidget);
@@ -296,9 +296,9 @@ void main() {
       expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
 
       // Picking a word, then picking it again, clears it.
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNotNull);
-      await tap(tester, find.text('Okay'));
+      await tap(tester, find.text('Steady'));
       expect(tester.widget<FilledButton>(saveButton(WellnessToday.save.en)).onPressed, isNull);
 
       // Another question moves to the next prompt.
@@ -311,7 +311,7 @@ void main() {
       final core = FakeCore();
       final (vault, _) = await pumpApp(tester, core: core);
       final syncs = core.syncs;
-      await tap(tester, find.text('Heavy'));
+      await tap(tester, find.text('Struggling'));
       await tap(tester, find.text('Tired'));
       await tester.enterText(find.byKey(const ValueKey('checkin-note')), '  A long night.  ');
       await tap(tester, saveButton(WellnessToday.save.en));
@@ -346,7 +346,7 @@ void main() {
       expect(find.text(S.checkinTitle.fr), findsOneWidget);
       expect(find.text('Une marche ce matin.'), findsOneWidget);
       expect(saveButton(WellnessToday.update.fr), findsOneWidget);
-      final chosen = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Correcte'));
+      final chosen = tester.widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Stable'));
       expect(chosen.selected, isTrue);
       await tap(tester, saveButton(WellnessToday.update.fr));
       expect(find.text(WellnessToday.savedAck.fr), findsOneWidget);
@@ -2135,7 +2135,7 @@ void main() {
 
     testWidgets('after a heavy day the thanks offers a slow minute', (tester) async {
       await pumpApp(tester);
-      await tapIn(tester, find.text('Heavy'));
+      await tapIn(tester, find.text('Struggling'));
       await tapIn(tester, find.widgetWithText(FilledButton, WellnessToday.save.en));
       await tapIn(tester, find.byKey(const ValueKey('slow-minute')));
       expect(find.text(WellnessPause.titles['breathe']!.en), findsOneWidget);
@@ -2632,7 +2632,7 @@ void main() {
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
-      expect(find.text(S.welcomeLine.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
     });
   });
 
@@ -3521,7 +3521,7 @@ void main() {
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.byKey(const ValueKey('shelf-memories')), findsNothing);
-    expect(find.text(S.welcomeLine.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
   });
 
   group('the journal, the letter and Your record', () {

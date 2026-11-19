@@ -31,18 +31,24 @@ data class WellnessColors(
     val glow2: Color,
     val glow3: Color,
     val heroTop: Color,
-    val heroGlow: Color,
-    val heroRidge: Color,
-    val heroHill: Color,
-    val heroHillNear: Color,
     val heroGround: Color,
     val heroText: Color,
     val heroText2: Color,
     val heroGold: Color,
+    val heroAccent: Color,
+    val heroFrame: Color,
+    val heroGoldQuiet: Color,
     val goldTop: Color,
     val goldMid: Color,
     val goldLow: Color,
     val goldInk: Color,
+    val mood1: Color,
+    val mood2: Color,
+    val mood3: Color,
+    val mood4: Color,
+    val mood5: Color,
+    val moodUnsure: Color,
+    val danger: Color,
 )
 
 object WellnessTokens {
@@ -71,18 +77,24 @@ object WellnessTokens {
             glow2 = Color(0xFF1F2C1C),
             glow3 = Color(0xFF262418),
             heroTop = Color(0xFF141A13),
-            heroGlow = Color(0xFF6E6A45),
-            heroRidge = Color(0xFF2C3B3A),
-            heroHill = Color(0xFF3E5A40),
-            heroHillNear = Color(0xFF2A3F2E),
             heroGround = Color(0xFF0C120B),
             heroText = Color(0xFFFDF8EC),
             heroText2 = Color(0xFFE4E9DC),
             heroGold = Color(0xFFD4AF37),
+            heroAccent = Color(0xFFF3E5B8),
+            heroFrame = Color(0x80D4AF37),
+            heroGoldQuiet = Color(0xFFA98F3E),
             goldTop = Color(0xFFE8C95C),
             goldMid = Color(0xFFD4AF37),
             goldLow = Color(0xFFB8932A),
             goldInk = Color(0xFF23190A),
+            mood1 = Color(0xFF8A7BA8),
+            mood2 = Color(0xFF7FA3B8),
+            mood3 = Color(0xFF5FA06B),
+            mood4 = Color(0xFF8FCB7A),
+            mood5 = Color(0xFFD4AF37),
+            moodUnsure = Color(0xFFB9C4B2),
+            danger = Color(0xFFE39A8B),
         )
 
     val light =
@@ -110,18 +122,24 @@ object WellnessTokens {
             glow2 = Color(0xFFFDF8EC),
             glow3 = Color(0xFFFDF8EC),
             heroTop = Color(0xFF0A1730),
-            heroGlow = Color(0xFF6E6A45),
-            heroRidge = Color(0xFF2C3B3A),
-            heroHill = Color(0xFF3E5A40),
-            heroHillNear = Color(0xFF2A3F2E),
             heroGround = Color(0xFF060E1E),
             heroText = Color(0xFFFDF8EC),
             heroText2 = Color(0xFFE4E9DC),
             heroGold = Color(0xFFD4AF37),
+            heroAccent = Color(0xFFF3E5B8),
+            heroFrame = Color(0x80D4AF37),
+            heroGoldQuiet = Color(0xFFA98F3E),
             goldTop = Color(0xFFE8C95C),
             goldMid = Color(0xFFD4AF37),
             goldLow = Color(0xFFB8932A),
             goldInk = Color(0xFF23190A),
+            mood1 = Color(0xFF8A7BA8),
+            mood2 = Color(0xFF7FA3B8),
+            mood3 = Color(0xFF5FA06B),
+            mood4 = Color(0xFF8FCB7A),
+            mood5 = Color(0xFFD4AF37),
+            moodUnsure = Color(0xFFB9C4B2),
+            danger = Color(0xFF9A3B2E),
         )
 
     object Radius {
@@ -129,6 +147,9 @@ object WellnessTokens {
         val control = 16.dp
         val panel = 24.dp
         val sheet = 32.dp
+        val hero = 18.dp
+        val heroFrame = 12.dp
+        val heroFramePhone = 10.dp
         val pill = 999.dp
     }
 
