@@ -23,7 +23,7 @@ Set<String> placeholders(String s) =>
 void main() {
   test('the app’s own words keep Wellness’s copy rule', () {
     final pairs = selfAuthored();
-    expect(pairs, hasLength(77)); // ADR-0010 adds twenty-one: the grove, the composer card, the end, a post's ages, the header, the welcome, the check-in's title, two places and the listeners' line
+    expect(pairs, hasLength(107)); // ADR-0010 adds fifty-one in all: Home, the five places, Journey, reading, Mira's corner, Circles and Listeners
     for (final (en, fr) in pairs) {
       expect(wellnessBannedIn(en), isNull, reason: en);
       expect(wellnessBannedIn(fr), isNull, reason: fr);

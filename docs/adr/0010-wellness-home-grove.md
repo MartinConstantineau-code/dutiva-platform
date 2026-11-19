@@ -97,6 +97,27 @@ Shown the live Home beside the concept, the founder chose:
   today?", mood as six tiles (the five words and "Not sure yet") and
   energy on a slider like sensory load.
 
+- **Journey** (the concept's second recording): the shared header and
+  "Your story, held in one place"; who can see the journey moved up;
+  "Patterns, noticed with Mira" lists the patterns the member kept; "Mark
+  a milestone" opens Your record, where a milestone is made.
+- **Reading, one way everywhere:** the library and the Knowledge Centre
+  share a mark each and one card, after Home's end, as shelves on
+  Journey and under the rooms in Circles.
+
+- **Mira's corner:** her place opens on a page saying who she is and is
+  not, with the way into her conversation and the ways on from her.
+- **Listeners and Circles, as far as is true today.** The concept shows
+  named listeners, "12 listeners here now", a typical wait and members'
+  counts. None of that exists, so none of it is drawn: Listeners says
+  listeners are not here yet and gives the 9-8-8 line; Circles shows the
+  real rooms under its title.
+
+Not built from the concept's Journey: seasons the member names, the four
+counts (check-ins, journal entries, milestones, days) and "Ask Mira to
+look again". The core holds no named season and no request for a new
+look, and the counts are decision 2's row.
+
 Not built from the concept: the count of check-ins. The device keeps
 twelve weeks of them, so a count "in your journey" would be wrong, and
 decision 2's row still stands.

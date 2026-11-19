@@ -1,0 +1,86 @@
+// The header the places share (ADR-0010).
+
+import 'package:dutiva_design/wellness.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:flutter/material.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'adaptive.dart';
+import 'settings.dart';
+import 'strings.dart';
+
+/// The header (ADR-0010) at the top of Home and Journey: the leaf mark,
+/// the product's name and its line in gold, then the light-or-dark switch
+/// and the way to You. One widget, so the places open the same way.
+class BrandHeader extends StatelessWidget {
+  const BrandHeader({super.key, required this.onYou});
+  final VoidCallback? onYou;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final prefs = PrefsScope.maybeOf(context);
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Row(
+      key: const ValueKey('home-brand'),
+      children: [
+        ExcludeSemantics(
+          child: Container(
+            width: 40,
+            height: 40,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: t.gold, width: 1.5),
+            ),
+            child: Icon(LucideIcons.sprout, size: 20, color: t.accentStrong),
+          ),
+        ),
+        const SizedBox(width: WellnessSpace.md),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.t(S.brand),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: wellnessDisplay(color: t.text),
+              ),
+              Text(
+                context.t(S.tagline).toUpperCase(),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: TextStyle(
+                  color: t.gold,
+                  fontSize: 11,
+                  fontWeight: FontWeight.w600,
+                  letterSpacing: 1.6,
+                ),
+              ),
+            ],
+          ),
+        ),
+        if (prefs != null)
+          IconButton.outlined(
+            key: const ValueKey('home-theme'),
+            tooltip: context.t(S.themeSwitch),
+            onPressed: () {
+              Feel.selection();
+              prefs.setTheme(dark ? ThemeMode.light : ThemeMode.dark);
+            },
+            icon: Icon(dark ? LucideIcons.sun : LucideIcons.moon, size: 18),
+          ),
+        if (onYou != null) ...[
+          const SizedBox(width: WellnessSpace.xs),
+          IconButton.filled(
+            key: const ValueKey('home-you'),
+            tooltip: context.t(WellnessCommon.you),
+            onPressed: onYou,
+            icon: const Icon(LucideIcons.userRound, size: 18),
+          ),
+        ],
+      ],
+    );
+  }
+}

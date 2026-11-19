@@ -22,8 +22,10 @@ import 'carry_screens.dart';
 import 'community_screen.dart';
 import 'home_screen.dart';
 import 'mira.dart';
+import 'mira_corner.dart';
 import 'mira_screen.dart';
 import 'practices_screen.dart';
+import 'reach_988.dart';
 import 'story_screen.dart';
 import 'strings.dart';
 import 'talk_screen.dart';
@@ -58,6 +60,7 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   /// Mira's own place: her conversation is its first screen, and she
   /// opens there from anywhere.
   static const _miraPlace = 2;
+  static const _miraRoute = 'mira';
 
   /// The conversation open in Talk's second pane (null: Mira).
   final _talkPane = TalkPane(null);
@@ -95,14 +98,36 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     );
   }
 
-  /// Mira, from anywhere: her place, back at her conversation. It loads
-  /// the first time it opens, as the web's drawer did.
+  /// Mira, from anywhere: her place, with her conversation open over her
+  /// corner. It loads the first time it opens, as the web's drawer did.
   void _openMira() {
     if (_tab != _miraPlace) _show(_miraPlace);
-    _stacks[_miraPlace].currentState?.popUntil((r) => r.isFirst);
+    final stack = _stacks[_miraPlace].currentState;
+    if (stack == null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _openMira());
+      return;
+    }
+    String? top;
+    stack.popUntil((r) {
+      top = r.settings.name;
+      return true;
+    });
+    if (top != _miraRoute) {
+      stack.popUntil((r) => r.isFirst);
+      stack.push(
+        MaterialPageRoute<void>(
+          settings: const RouteSettings(name: _miraRoute),
+          builder: (_) => _mira(),
+        ),
+      );
+    }
     final mira = widget.vault.mira;
     if (mira.threadId == null && mira.status == MiraStatus.idle) mira.load();
   }
+
+  void _openYou(int place) => _stacks[place].currentState?.push(
+    MaterialPageRoute<void>(builder: (_) => YouScreen(vault: widget.vault)),
+  );
 
   Widget _mira() {
     final vault = widget.vault;
@@ -197,8 +222,26 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
                             ),
                           ),
                         ),
-                        _stack(1, StoryScreen(vault: vault, now: widget.now)),
-                        _stack(_miraPlace, _mira()),
+                        _stack(
+                          1,
+                          StoryScreen(
+                            vault: vault,
+                            now: widget.now,
+                            onYou: () => _stacks[1].currentState?.push(
+                              MaterialPageRoute<void>(builder: (_) => YouScreen(vault: vault)),
+                            ),
+                          ),
+                        ),
+                        _stack(
+                          _miraPlace,
+                          MiraCorner(
+                            vault: vault,
+                            onYou: () => _openYou(_miraPlace),
+                            onHome: () => _select(0),
+                            onJourney: () => _select(1),
+                            onPeople: () => _select(3),
+                          ),
+                        ),
                         _stack(3, _Listeners(vault: vault, pane: _talkPane, mira: _mira)),
                         _stack(4, CommunityScreen(vault: vault)),
                       ],
@@ -310,13 +353,25 @@ class _Listeners extends StatelessWidget {
                 Icon(LucideIcons.headphones, size: 16, color: t.gold),
                 const SizedBox(width: WellnessSpace.sm),
                 Expanded(
-                  child: Text(
-                    context.t(S.listenersSoon),
-                    style: TextStyle(
-                      color: t.text2,
-                      fontSize: WellnessTypeScale.bodySmall,
-                      height: 1.5,
-                    ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        context.t(S.listenersSoon),
+                        style: TextStyle(
+                          color: t.text2,
+                          fontSize: WellnessTypeScale.bodySmall,
+                          height: 1.5,
+                        ),
+                      ),
+                      TextButton.icon(
+                        key: const ValueKey('listeners-988'),
+                        style: TextButton.styleFrom(padding: EdgeInsets.zero),
+                        onPressed: () => reach988(context),
+                        icon: const Icon(LucideIcons.phone, size: 14),
+                        label: Text(context.t(S.listenersCrisis)),
+                      ),
+                    ],
                   ),
                 ),
               ],

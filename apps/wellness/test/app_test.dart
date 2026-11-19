@@ -2260,7 +2260,10 @@ void main() {
       vault.mira.open();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
-      // Her place has nothing under her: Back goes Home.
+      // Back goes to her corner, then Home.
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('mira-corner')), findsOneWidget);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
       expect(find.byKey(const ValueKey('home-welcome')), findsOneWidget);
@@ -2598,7 +2601,10 @@ void main() {
       expect(find.byKey(const ValueKey('stream-new')), findsNothing);
 
       // Reading further down: the page stays put, and a quiet line waits.
+      // To the end, then back a little, so the stream's tail is on screen.
       await scrollTo(tester, find.byKey(const ValueKey('caught-up')));
+      await tester.drag(find.byType(Scrollable).first, const Offset(0, 240));
+      await tester.pumpAndSettle();
       final before = tester.getTopLeft(find.byKey(const ValueKey('caught-up'))).dy;
       core.posts.add(
         FakeCore.postOf('c2', 'Arrived while reading.', createdAt: '2026-11-17T10:00:00Z'),
