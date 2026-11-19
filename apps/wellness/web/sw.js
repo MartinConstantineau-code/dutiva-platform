@@ -4,7 +4,11 @@
 // - VERSION and PRECACHE are filled in after each build by
 //   tool/web_shell.dart (a hash of the built files, and what a cold start
 //   needs). A new build is a new cache; the old one is dropped.
-// - Pages: the network first, the cached app when offline.
+// - Pages: the network first, the cached app when offline. The page is
+//   asked of the server itself, never the browser's HTTP cache, so its
+//   headers (the Content-Security-Policy above all) are always the site's
+//   current ones: a page kept from before a header changed would run a
+//   new build under the old rules.
 // - The app's own files: the cache first, filled on first use.
 // - Anything from another origin (the product's server) is never touched:
 //   the member's data goes through the core, not through this cache.
@@ -45,9 +49,18 @@ self.addEventListener('fetch', (event) => {
     event.respondWith(
       (async () => {
         try {
-          const fresh = await fetch(request);
-          const cache = await caches.open(CACHE);
-          cache.put('index.html', fresh.clone());
+          // A redirect goes back to the page as it came (a page load
+          // can't take a redirect another fetch followed); only a page
+          // that loaded is kept for offline.
+          const fresh = await fetch(request.url, {
+            cache: 'no-store',
+            credentials: 'same-origin',
+            redirect: 'manual',
+          });
+          if (fresh.ok) {
+            const cache = await caches.open(CACHE);
+            cache.put('index.html', fresh.clone());
+          }
           return fresh;
         } catch (e) {
           return (await caches.match('index.html', { cacheName: CACHE })) || Response.error();

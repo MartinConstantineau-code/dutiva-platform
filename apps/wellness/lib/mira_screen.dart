@@ -40,6 +40,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'calendar.dart';
 import 'knowledge_screen.dart';
 import 'library_screen.dart';
 import 'mira.dart';
@@ -1109,11 +1110,7 @@ class _ThreadsState extends State<_Threads> {
     final at = DateTime.tryParse(iso)?.toLocal();
     if (at == null) return '';
     final now = DateTime.now();
-    final days = DateTime(
-      now.year,
-      now.month,
-      now.day,
-    ).difference(DateTime(at.year, at.month, at.day)).inDays;
+    final days = calendarDaysBetween(at, now);
     if (days == 0) return context.t(WellnessMira.dayToday);
     if (days == 1) return context.t(WellnessMira.dayYesterday);
     return MaterialLocalizations.of(context).formatMediumDate(at);

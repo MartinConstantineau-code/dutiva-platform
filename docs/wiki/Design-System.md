@@ -224,22 +224,25 @@ the watch uses the signature theme only ([Wear OS](Wear-OS.md)).
 
 ## Wellness
 
-`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`,
-ported from the Wellness repo's `src/index.css` (commit `995b633`). The
-web calls it "calm & organic": warm cream, sage and clay in light, deep
-moss in dark. Its colour roles are its own, not Invest's:
+`package:dutiva_design/wellness.dart`, from `tokens/wellness.json`. The
+November 18 palette (the design prototype): warm cream, near-black navy
+for the header only, metallic gold, and the earlier sage green, which the
+founder kept over the prototype's brighter green (2026-11-18). The dark
+page is deep green-charcoal. Its colour roles are its own, not Invest's:
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `bg` | The page | `#141A13` | `#F6F3EA` |
-| `surface` | Cards, sheets | `#1D251B` | `#FFFDF7` |
-| `surface2` | Sunken areas | `#10160E` | `#ECE7D7` |
-| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#2A3328`, `#59624F`, `#616854` |
-| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#E0D9C4`, `#958C6E` |
-| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#56744F`, `#4A6647` |
-| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#F8F6EE`, `#E4EBDB` |
-| `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#9A5A3A`, `#F0DFD0` |
-| `field` | Input fill | `#1D251B` | `#FFFDF7` |
+| `bg` | The page | `#0F1B14` | `#F7F2E6` |
+| `surface` | Cards, sheets | `#16241B` | `#FFFDF7` |
+| `surface2` | Sunken areas | `#0B140E` | `#EFE8D6` |
+| `header` | The header (and hero surfaces): navy in dark, the page cream in light | `#0D1B2A` | `#F7F2E6` |
+| `text`, `text2`, `text3` | Primary, secondary, muted text | `#F2ECDD`, `#A9B3C2`, `#84909F` | `#0D1B2A`, `#4C5766`, `#5D6878` |
+| `border`, `borderStrong` | Hairlines; control edges | `#24344A`, `#5F7089` | `#D6DADE`, `#6B7586` |
+| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#526F4B`, `#4A6647` |
+| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#0F1B14`, `#28351F` | `#F7F2E6`, `#E4EBDB` |
+| `clay`, `claySoft` | The warm second accent (now gold: errors, active and save states); its wash | `#D4AF37`, `#2A2410` | `#7A5E10`, `#F3EAD0` |
+| `gold`, `goldSoft` | Metallic gold; text-safe in dark only, decorative in light | `#D4AF37`, `#2A2410` | `#D4AF37`, `#EFE2B8` |
+| `field` | Input fill | `#16241B` | `#FFFDF7` |
 | `glow1`-`glow3` | The ambient light behind member surfaces | | |
 
 - **No status colours.** Soft counts only: nothing is scored or flagged.

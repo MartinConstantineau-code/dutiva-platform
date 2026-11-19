@@ -27,6 +27,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 
+import 'calendar.dart';
 import 'vault.dart';
 
 /// The window the chart reads: twelve weeks.
@@ -39,17 +40,13 @@ const moodChartSeasonDays = 21;
 const moodChartSeasonCount = 4;
 
 /// The first day of the window ending on [today].
-DateTime moodChartWindowStart(DateTime today) {
-  final d = DateTime(today.year, today.month, today.day);
-  return d.subtract(const Duration(days: moodChartDays - 1));
-}
+DateTime moodChartWindowStart(DateTime today) => addCalendarDays(today, -(moodChartDays - 1));
 
 /// Which season a day falls in: 0 is the oldest three weeks, 3 the
 /// three weeks ending today. A day outside the window reads as -1.
 int seasonIndexFor(DateTime day, DateTime today) {
   final start = moodChartWindowStart(today);
-  final d = DateTime(day.year, day.month, day.day);
-  final back = d.difference(start).inDays;
+  final back = calendarDaysBetween(start, day);
   if (back < 0 || back >= moodChartDays) return -1;
   return back ~/ moodChartSeasonDays;
 }
@@ -74,7 +71,7 @@ List<int?> moodsInWindow(List<Checkin> checkins, DateTime today) {
   for (final c in checkins) {
     final d = _parseDay(c.day);
     if (d == null) continue;
-    final i = d.difference(start).inDays;
+    final i = calendarDaysBetween(start, d);
     if (i < 0 || i >= moodChartDays) continue;
     moods[i] = c.mood;
   }
