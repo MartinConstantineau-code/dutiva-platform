@@ -93,7 +93,9 @@ product, nothing joined across products).
 6. **What isn't done:**
    - **Members' own AI keys.** They break AGENTS.md rule 5, send health
      conversations outside the product's privacy promises, and few
-     members could manage them.
+     members could manage them. (Narrowed by
+     [ADR-0011](0011-wellness-open-signup-ai-invite.md): a member's own
+     *local* model, with no key, is allowed.)
    - **Advertising, or selling or sharing data.** Neither fits a
      wellness product's privacy posture.
    - **An employer link.** An organization may buy subscriptions as

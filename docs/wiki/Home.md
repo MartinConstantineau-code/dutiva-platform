@@ -44,6 +44,11 @@ code in this repository. Read it alongside:
   corner, "Your grove", the composer card, the post header and the
   caught-up card. Public counts, a check-in counter, five places and
   post tags are listed there as open decisions, not built.
+- [ADR-0011](../adr/0011-wellness-open-signup-ai-invite.md) (accepted
+  2026-11-19): anyone may sign up for Wellness; its cloud AI (Mira's
+  server turns, the server voice, embeddings, bot replies) stays
+  invite-only, decided on the server; safety is never invite-only; a
+  member's own local model is allowed.
 - [ADR-0009](../adr/0009-wellness-feels-social.md) (proposed
   2026-11-18): Wellness looks and feels like a social network. The
   mainstream feed's form (the check-in row, For you and Following,

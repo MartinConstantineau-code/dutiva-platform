@@ -47,11 +47,13 @@ abstract final class WellnessCommon {
     'La connexion a coupé pendant la vérification. Votre compte n’a aucun problème — réessayez.',
   ); // gate_error_b
   static const signInTitle = Msg('Member sign-in', 'Connexion membre'); // auth_title
+  // Sign-up is open (ADR-0011): the same code signs in or makes the
+  // account. [FR self-authored]
   static const signInIntro = Msg(
-    'Enter the email we invited — we’ll send a one-time code. No password.',
-    'Entrez le courriel invité — nous enverrons un code à usage unique. Aucun mot de passe.',
-  ); // auth_intro
-  static const emailLabel = Msg('Invited email', 'Courriel invité'); // auth_email_label
+    'Enter your email — we’ll send a one-time code. No password. New here? The same code sets up your account.',
+    'Entrez votre courriel — nous enverrons un code à usage unique. Aucun mot de passe. Nouveau ici ? Le même code crée votre compte.',
+  ); // auth_intro (reworded: sign-up is open)
+  static const emailLabel = Msg('Email', 'Courriel'); // auth_email_label (reworded) [FR self-authored]
   static const sendCode = Msg('Send code', 'Envoyer le code'); // auth_send
   static const emailPlaceholder = Msg(
     'you@example.com',

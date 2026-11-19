@@ -34,7 +34,10 @@ apps. Invest is the first product. Backends live in the product repos.
    model-proposed memory stays a draft until the person confirms it.
    Vaults are per domain; nothing crosses between products by default.
 5. **No provider keys in any client.** Model calls go through the
-   product's server-side AI gateway and its provider chain.
+   product's server-side AI gateway and its provider chain. The one
+   exception is a member's own local model (their device or home
+   network, no key), never on a crisis turn
+   ([ADR-0011](docs/adr/0011-wellness-open-signup-ai-invite.md)).
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop

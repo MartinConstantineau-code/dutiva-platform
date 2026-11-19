@@ -20,8 +20,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `WellnessCommon.accessErrorTitle` | We couldn’t check your access | Impossible de vérifier votre accès | _not shown yet_ |
 | `WellnessCommon.accessErrorBody` | The connection dropped while we looked you up. Nothing is wrong with your account — try again. | La connexion a coupé pendant la vérification. Votre compte n’a aucun problème — réessayez. | _not shown yet_ |
 | `WellnessCommon.signInTitle` | Member sign-in | Connexion membre | Wellness: Sign-in |
-| `WellnessCommon.signInIntro` | Enter the email we invited — we’ll send a one-time code. No password. | Entrez le courriel invité — nous enverrons un code à usage unique. Aucun mot de passe. | Wellness: Sign-in |
-| `WellnessCommon.emailLabel` | Invited email | Courriel invité | Wellness: Sign-in |
+| `WellnessCommon.signInIntro` | Enter your email — we’ll send a one-time code. No password. New here? The same code sets up your account. | Entrez votre courriel — nous enverrons un code à usage unique. Aucun mot de passe. Nouveau ici ? Le même code crée votre compte. | Wellness: Sign-in |
+| `WellnessCommon.emailLabel` | Email | Courriel | Wellness: Sign-in |
 | `WellnessCommon.sendCode` | Send code | Envoyer le code | Wellness: Sign-in |
 | `WellnessCommon.emailPlaceholder` | you@example.com | vous@exemple.com | Wellness: Sign-in |
 | `WellnessCommon.backHome` | Back to the home page | Retour à l’accueil | Wellness: Sign-in |
