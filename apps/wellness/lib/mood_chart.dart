@@ -10,9 +10,10 @@
 // river breaks there. A gap never reads as a low mood.
 //
 // The chart is drawn from the member's own check-ins only (what the
-// device keeps: twelve weeks, S3a), and only the member sees it — the
-// S7 per-part journey-privacy toggle for the mood chart comes later
-// and is not built here.
+// device keeps: twelve weeks, S3a), and only the member sees it. What
+// Mira may read of those check-ins is the S7 journey-privacy switch
+// for the mood chart: closing it withdraws the check-ins from her
+// index, while the chart here keeps showing them to the member.
 //
 // Accessibility: the picture is static (no animation, so reduced
 // motion has nothing to turn off), it carries a screen-reader summary

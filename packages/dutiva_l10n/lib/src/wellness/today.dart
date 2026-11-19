@@ -234,6 +234,25 @@ abstract final class WellnessToday {
     'Journées batterie faible : {n} ce mois-ci, quelque chose de gardé chaque fois.',
   ); // guide_low_glance_each
 
+  /// The glance's worded forms, when the member hides all counts (S5):
+  /// the numbers become words, and the averages disappear with them.
+  static const glanceCheckedIn = Msg(
+    'You checked in this week.',
+    'Vous avez fait un bilan cette semaine.',
+  ); // [FR self-authored]
+  static const glanceKept = Msg(
+    'You kept some small kindnesses.',
+    'Vous avez gardé quelques petites gentillesses.',
+  ); // [FR self-authored]
+  static const glanceLowDays = Msg(
+    'Some low-battery days this month.',
+    'Quelques journées batterie faible ce mois-ci.',
+  ); // [FR self-authored]
+  static const glanceLowDaysEach = Msg(
+    'Some low-battery days this month, something kept on each.',
+    'Quelques journées batterie faible ce mois-ci, quelque chose de gardé chaque fois.',
+  ); // [FR self-authored]
+
   // Your days: the days before today, newest first.
   static const daysTitle = Msg('Your days', 'Vos journées'); // home_stream_t
   static const daysEarlier = Msg(

@@ -3,12 +3,23 @@
 //! outside Canada, a copy of everything, and erasing the account.
 //!
 //! The rules live here, not in the apps:
-//! - the count is what this device knows Mira may read: journal pages and
-//!   record items the member shared;
+//! - the count is what this device knows Mira may read: journal pages,
+//!   record items and check-ins the member shared, with a part whose
+//!   journey switch is off counting nothing;
 //! - stopping all sharing lands on the device at once, as any change does,
 //!   and goes out with the next sync; each page is withdrawn from Mira's
 //!   index as it goes. A page shared on another device since the last
 //!   sync comes back shared with that sync and is counted again;
+//! - the journey switches ([`JOURNEY_PARTS`]) are the master switches
+//!   over what Mira may read, one per part of the journey. A part that is
+//!   off withdraws its items from Mira's index (or, for record events,
+//!   from the column Mira reads) with the next sync, while the member's
+//!   per-entry choice stays as they set it — turning the part back on
+//!   shares those items again. Pattern memories are the exception: their
+//!   consent is a timestamp, so turning patterns off records which ones
+//!   were withdrawn and turning it back on restores those, and only those;
+//! - consent to services outside Canada (`cloud_ai_consent_at`) is off by
+//!   default, read and written online only, never guessed;
 //! - consent to services outside Canada (`cloud_ai_consent_at`) is off by
 //!   default, read and written online only, never guessed;
 //! - the copy holds only the member's own rows, filtered by owner (read
@@ -17,11 +28,14 @@
 //! - erasing is the server's (`portal-account`: media, every row, then
 //!   the account); this device forgets everything only after it succeeded.
 
+use rusqlite::{OptionalExtension, params};
+
 use serde_json::{Map, Value, json};
 use time::OffsetDateTime;
 
 use crate::api::Core;
 use crate::error::{CoreError, Result};
+use crate::store::Store;
 
 /// What "everything the member owns" means, table by table: the owner
 /// column(s) and the columns to take (the web's `EXPORT_PLAN`).
@@ -65,6 +79,76 @@ const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("community_note_reports", &["reporter_id"], "*"),
 ];
 
+/// The four parts of the journey the member can open or close to Mira
+/// (S7): the mood chart (check-ins), the milestones (record events), the
+/// journal, and Mira's patterns (pattern memories).
+pub const JOURNEY_PARTS: [&str; 4] = ["mood_chart", "milestones", "journal", "patterns"];
+
+/// Which parts of the journey Mira may read: one switch per part, all
+/// open until the member closes one.
+#[derive(Debug, Clone, PartialEq, Eq)]
+#[allow(clippy::struct_excessive_bools)] // Four independent switches:
+// one per part, each flipped on its own; enums would be ceremony.
+pub struct JourneyPrivacy {
+    /// The twelve-week mood chart: the member's check-ins.
+    pub mood_chart: bool,
+    /// The milestone timeline: the moments from Your record.
+    pub milestones: bool,
+    /// The journal pages.
+    pub journal: bool,
+    /// The patterns Mira noticed: her pattern memories.
+    pub patterns: bool,
+}
+
+impl JourneyPrivacy {
+    /// Everything open, as before these switches existed.
+    #[must_use]
+    pub fn all_allowed() -> Self {
+        Self {
+            mood_chart: true,
+            milestones: true,
+            journal: true,
+            patterns: true,
+        }
+    }
+}
+
+impl Store {
+    /// Whether Mira may read one part of the journey: the switch for it,
+    /// or shared when the member never touched it (today's behaviour).
+    pub(crate) fn journey_allowed(&self, part: &str) -> Result<bool> {
+        let allowed: Option<i64> = self
+            .conn
+            .query_row(
+                "SELECT allowed FROM journey_privacy WHERE part = ?1",
+                [part],
+                |r| r.get(0),
+            )
+            .optional()?;
+        Ok(allowed.unwrap_or(1) == 1)
+    }
+
+    /// All four switches.
+    pub(crate) fn journey_privacy(&self) -> Result<JourneyPrivacy> {
+        Ok(JourneyPrivacy {
+            mood_chart: self.journey_allowed("mood_chart")?,
+            milestones: self.journey_allowed("milestones")?,
+            journal: self.journey_allowed("journal")?,
+            patterns: self.journey_allowed("patterns")?,
+        })
+    }
+
+    /// Writes one switch.
+    pub(crate) fn set_journey_gate(&self, part: &str, allowed: bool) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO journey_privacy (part, allowed) VALUES (?1, ?2)
+             ON CONFLICT (part) DO UPDATE SET allowed = excluded.allowed",
+            params![part, i64::from(allowed)],
+        )?;
+        Ok(())
+    }
+}
+
 fn wellness(core: &Core) -> Result<()> {
     if core.remote.domain() == "wellness" {
         Ok(())
@@ -101,25 +185,153 @@ impl Core {
         }
     }
 
-    /// How many journal pages and record items Mira may read, as this
-    /// device knows them.
+    /// How many journal pages, record items and check-ins Mira may read,
+    /// as this device knows them. A part whose journey switch is off
+    /// counts nothing: a check-in counts only while the mood chart is
+    /// open, a record event only while milestones are open, a page only
+    /// while the journal is open. (S7: check-ins belong in the count —
+    /// a member who shares check-ins with Mira would otherwise read
+    /// "Nothing is shared with Mira" while their notes sit in her
+    /// index. Memories are not counted: each has its own consent switch
+    /// in "What Mira knows".)
     ///
     /// # Errors
     /// Any store failure.
     pub fn shared_with_mira_count(&self) -> Result<u32> {
         let n: i64 = self.db().conn.query_row(
             "SELECT (SELECT count(*) FROM journal_entries
-                       WHERE deleted = 0 AND shared_at IS NOT NULL)
-                  + (SELECT count(*) FROM record_items WHERE deleted = 0 AND mira_shared = 1)",
+                       WHERE deleted = 0 AND shared_at IS NOT NULL
+                         AND COALESCE((SELECT allowed FROM journey_privacy
+                                        WHERE part = 'journal'), 1) = 1)
+                  + (SELECT count(*) FROM record_items
+                       WHERE deleted = 0 AND mira_shared = 1
+                         AND (kind != 'event'
+                              OR COALESCE((SELECT allowed FROM journey_privacy
+                                            WHERE part = 'milestones'), 1) = 1))
+                  + (SELECT count(*) FROM checkins WHERE mira_reads = 1
+                       AND COALESCE((SELECT allowed FROM journey_privacy
+                                      WHERE part = 'mood_chart'), 1) = 1)",
             [],
             |r| r.get(0),
         )?;
         Ok(u32::try_from(n).unwrap_or(u32::MAX))
     }
 
-    /// Stops Mira reading every page and record item at once; how many
-    /// there were. Lands here at once; each page is withdrawn from Mira's
-    /// index with the next sync.
+    /// Which parts of the journey Mira may read (S7): one switch per
+    /// part, all open until the member closes one.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for a product without them; any store
+    /// failure.
+    pub fn journey_privacy(&self) -> Result<JourneyPrivacy> {
+        wellness(self)?;
+        self.db().journey_privacy()
+    }
+
+    /// Opens or closes one part of the journey to Mira. Closing a part
+    /// withdraws its items with the next sync — check-ins and journal
+    /// pages from Mira's index, record events from the column she reads,
+    /// pattern memories by withdrawing their consent — while the
+    /// member's per-entry choice stays as they set it, so opening the
+    /// part again shares those items again. The one exception is
+    /// patterns: consent is a timestamp, so what closing withdrew is
+    /// remembered and opening restores those memories, and only those;
+    /// a pattern confirmed while patterns are closed never gains
+    /// consent, and a memory forgotten or no longer a pattern stays
+    /// withdrawn. Closing an already-closed part (or opening an
+    /// already-open one) does nothing.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidCheckin`] for an unknown part, or a product
+    /// without them; any store failure.
+    pub fn set_journey_privacy(&self, part: &str, allowed: bool) -> Result<()> {
+        wellness(self)?;
+        if !JOURNEY_PARTS.contains(&part) {
+            return Err(CoreError::InvalidCheckin);
+        }
+        let db = self.db();
+        if db.journey_allowed(part)? == allowed {
+            return Ok(());
+        }
+        db.set_journey_gate(part, allowed)?;
+        match part {
+            "mood_chart" => {
+                // Every check-in Mira may read goes out again: the next
+                // sync carries the gate, and portal-embed indexes or
+                // withdraws it. The per-entry choice stays as set.
+                db.conn.execute(
+                    "UPDATE checkins SET revision = revision + 1 WHERE mira_reads = 1",
+                    [],
+                )?;
+            }
+            "journal" => {
+                db.conn.execute(
+                    "UPDATE journal_entries SET embed = 1, revision = revision + 1
+                     WHERE deleted = 0 AND shared_at IS NOT NULL",
+                    [],
+                )?;
+            }
+            "milestones" => {
+                db.conn.execute(
+                    "UPDATE record_items SET revision = revision + 1
+                     WHERE deleted = 0 AND kind = 'event' AND mira_shared = 1",
+                    [],
+                )?;
+            }
+            "patterns" => {
+                if allowed {
+                    let ids: Vec<String> = db
+                        .conn
+                        .prepare(
+                            "SELECT item_id FROM journey_privacy_withdrawn
+                             WHERE part = 'patterns'",
+                        )?
+                        .query_map([], |r| r.get(0))?
+                        .collect::<std::result::Result<_, _>>()?;
+                    for id in ids {
+                        // A memory forgotten since, or no longer a
+                        // pattern, stays withdrawn: consent is the
+                        // member's, not the gate's, and the gate never
+                        // grants it by itself.
+                        let still: bool = db
+                            .conn
+                            .query_row(
+                                "SELECT 1 FROM memories WHERE id = ?1 AND deleted_at IS NULL
+                                 AND kind = 'pattern' AND confirmed_at IS NOT NULL
+                                 AND scope = 'synced'",
+                                [&id],
+                                |_| Ok(()),
+                            )
+                            .optional()?
+                            .is_some();
+                        if still {
+                            let _ = db.set_memory_consent(&id, true);
+                        }
+                        db.conn.execute(
+                            "DELETE FROM journey_privacy_withdrawn
+                             WHERE part = 'patterns' AND item_id = ?1",
+                            [&id],
+                        )?;
+                    }
+                } else {
+                    for id in db.patterns_mira_may_read()? {
+                        db.set_memory_consent(&id, false)?;
+                        db.conn.execute(
+                            "INSERT OR IGNORE INTO journey_privacy_withdrawn
+                               (part, item_id) VALUES ('patterns', ?1)",
+                            [&id],
+                        )?;
+                    }
+                }
+            }
+            _ => unreachable!("JOURNEY_PARTS holds only these four"),
+        }
+        Ok(())
+    }
+
+    /// Stops Mira reading every page, record item and check-in at once;
+    /// how many there were. Lands here at once; each page is withdrawn
+    /// from Mira's index with the next sync.
     ///
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for a product without them; any store
@@ -139,8 +351,13 @@ impl Core {
              WHERE deleted = 0 AND mira_shared = 1",
             [],
         )?;
+        let checkins = tx.execute(
+            "UPDATE checkins SET mira_reads = 0, revision = revision + 1, error = NULL
+             WHERE mira_reads = 1",
+            [],
+        )?;
         tx.commit()?;
-        Ok(u32::try_from(pages + items).unwrap_or(u32::MAX))
+        Ok(u32::try_from(pages + items + checkins).unwrap_or(u32::MAX))
     }
 
     /// Whether the member lets Mira use services outside Canada (web search

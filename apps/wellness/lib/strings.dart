@@ -6,6 +6,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 
 export 'package:dutiva_l10n/wellness.dart'
     show
+        WellnessAccess,
         WellnessArrival,
         WellnessCommon,
         WellnessCommunity,
@@ -78,6 +79,10 @@ abstract final class S {
     'Un aperçu : des souvenirs d’exemple, sur cet appareil seulement. Rien n’est envoyé.',
   );
   static const waiting = Msg('{n} waiting for you', '{n} en attente de vous');
+
+  /// The waiting line's worded form, when the member hides all counts
+  /// (S5): something waits, without saying how much.
+  static const waitingWords = Msg('Something is waiting for you', 'Quelque chose vous attend');
   static const miraSuggested = Msg('Mira suggested', 'Mira a proposé');
   static const notAnymore = Msg('Not anymore', 'Plus maintenant');
   static const miraMayRead = Msg('Mira may read this', 'Mira peut le lire');

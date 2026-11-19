@@ -32,6 +32,7 @@ abstract final class WellnessPause {
   ); // pause_intro
   static const titles = {
     'breathe': Msg('Breathe', 'Respirer'),
+    'box': Msg('Box breathing', 'Respiration en carré'), // [FR self-authored]
     'ground': Msg('Ground', 'S’ancrer'),
     'soften': Msg('Soften', 'Relâcher'),
   }; // pause_*_t
@@ -40,6 +41,10 @@ abstract final class WellnessPause {
       'One slow minute, longer out than in.',
       'Une minute lente, l’expiration plus longue.',
     ),
+    'box': Msg(
+      'Four counts in, hold, out, hold — steady and even.',
+      'Quatre temps : inspirez, retenez, expirez, retenez — régulier et égal.',
+    ), // [FR self-authored]
     'ground': Msg('Five senses, back to the room.', 'Cinq sens, de retour dans la pièce.'),
     'soften': Msg(
       'Let your body unclench, one place at a time.',
@@ -61,6 +66,20 @@ abstract final class WellnessPause {
     'C’était une minute, juste pour vous. Restez aussi longtemps que vous voulez.',
   ); // breathe_done
   static const breatheAgain = Msg('Another minute', 'Encore une minute'); // breathe_again
+
+  /// Box breathing (4-4-4-4): four counts in, hold, out, hold, four
+  /// rounds. Its own words, so it is never confused with the slow minute
+  /// above — the phases are plain words, never bare numbers.
+  /// [FR self-authored]
+  static const boxInhale = Msg('Inhale', 'Inspirez');
+  static const boxHold = Msg('Hold', 'Retenez');
+  static const boxExhale = Msg('Exhale', 'Expirez');
+  static const boxRound = Msg('Round {n} of {total}', 'Tour {n} sur {total}');
+  static const boxDone = Msg(
+    'Steady now — four sides, four rounds. Take a little of that steadiness with you.',
+    'Plus calme maintenant — quatre côtés, quatre tours. Gardez un peu de ce calme avec vous.',
+  );
+  static const boxAgain = Msg('Once more', 'Encore une fois');
 
   /// Steps, then the closing line, per practice (ground_1..5, soften_1..5).
   static const steps = {
@@ -175,6 +194,16 @@ abstract final class WellnessPaths {
     '{done} of {total} steps',
     '{done} étapes sur {total}',
   ); // paths_progress
+
+  /// The paths card's worded forms, when the member hides all counts
+  /// (S5): the step totals and the done-of-total become words. The
+  /// checkboxes themselves still show which steps are done.
+  static const stepsWords = Msg(
+    'A few steps, one at a time.',
+    'Quelques étapes, une à la fois.',
+  ); // [FR self-authored]
+  static const progressWords = Msg('On your way through it.', 'En chemin.'); // [FR self-authored]
+  static const othersWords = Msg('More paths', 'D’autres parcours'); // [FR self-authored]
   static const finished = Msg(
     'finished — yours to revisit',
     'terminé — à revisiter quand vous voulez',

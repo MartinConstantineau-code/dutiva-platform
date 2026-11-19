@@ -1219,8 +1219,15 @@ class _ThreadsState extends State<_Threads> {
   }
 }
 
-String _photoLine(BuildContext context, int n) =>
-    n == 1 ? context.t(WellnessMira.photoOne) : context.tf(WellnessMira.photoMany, {'n': '$n'});
+String _photoLine(BuildContext context, int n) {
+  // Hide all counts (S5): photos are attached, without saying how many.
+  if (PrefsScope.maybeOf(context)?.hideCounts ?? false) {
+    return context.t(WellnessMira.photoWords);
+  }
+  return n == 1
+      ? context.t(WellnessMira.photoOne)
+      : context.tf(WellnessMira.photoMany, {'n': '$n'});
+}
 
 class _Centered extends StatelessWidget {
   const _Centered({required this.child});

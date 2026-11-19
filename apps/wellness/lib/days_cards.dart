@@ -54,10 +54,19 @@ class _GlanceCardState extends State<GlanceCard> {
     final t = WellnessTokens.of(context);
     final loc = MaterialLocalizations.of(context);
     final small = TextStyle(color: t.text2, height: 1.6);
+    // Hide all counts (S5): the numbers become words — the week was
+    // checked in, some kindnesses kept — and the averages disappear
+    // with them, dots and all.
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     final pieces = [
       if (g.checkins > 0)
-        context.tf(_count(WellnessToday.glanceCheckins, g.checkins), {'n': '${g.checkins}'}),
-      if (g.keeps > 0) context.tf(_count(WellnessToday.glanceKeeps, g.keeps), {'n': '${g.keeps}'}),
+        hideCounts
+            ? context.t(WellnessToday.glanceCheckedIn)
+            : context.tf(_count(WellnessToday.glanceCheckins, g.checkins), {'n': '${g.checkins}'}),
+      if (g.keeps > 0)
+        hideCounts
+            ? context.t(WellnessToday.glanceKept)
+            : context.tf(_count(WellnessToday.glanceKeeps, g.keeps), {'n': '${g.keeps}'}),
     ];
     final line = g.empty
         ? context.t(WellnessToday.glanceEmpty)
@@ -65,11 +74,20 @@ class _GlanceCardState extends State<GlanceCard> {
         ? context.t(WellnessToday.glanceDetailsHint)
         : context.tf(WellnessToday.glanceLead, {'pieces': pieces.join(', ')});
     final low = widget.vault.hasModes && g.lowDays > 0
-        ? context.tf(
-            g.lowKept == g.lowDays ? WellnessToday.lowGlanceEach : WellnessToday.lowGlance,
-            {'n': '${g.lowDays}'},
-          )
+        ? hideCounts
+              ? context.t(
+                  g.lowKept == g.lowDays
+                      ? WellnessToday.glanceLowDaysEach
+                      : WellnessToday.glanceLowDays,
+                )
+              : context.tf(
+                  g.lowKept == g.lowDays ? WellnessToday.lowGlanceEach : WellnessToday.lowGlance,
+                  {'n': '${g.lowDays}'},
+                )
         : null;
+    // With counts hidden the details hold only the habit names, so the
+    // button goes away when there is nothing worded left to show.
+    final details = !hideCounts || g.habitKeeps.isNotEmpty;
     return Card(
       key: const ValueKey('glance'),
       child: Padding(
@@ -85,7 +103,7 @@ class _GlanceCardState extends State<GlanceCard> {
                     style: wellnessDisplay(size: 20, color: t.text),
                   ),
                 ),
-                if (!g.empty)
+                if (!g.empty && details)
                   TextButton(
                     key: const ValueKey('glance-details'),
                     onPressed: () => setState(() => _open = !_open),
@@ -165,27 +183,29 @@ class _GlanceCardState extends State<GlanceCard> {
                 low,
                 style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label, height: 1.6),
               ),
-            if (_open && !g.empty) ...[
+            if (_open && !g.empty && details) ...[
               const Divider(height: WellnessSpace.xl),
-              if (g.checkins > 0)
+              if (!hideCounts && g.checkins > 0)
                 _Stat(label: context.t(WellnessToday.glanceCheckinsStat), value: '${g.checkins}'),
-              if (g.moodAvgTenths case final m?)
+              if (g.moodAvgTenths case final m? when !hideCounts)
                 _Stat(
                   label: context.tf(WellnessToday.glanceMoodStat, {'v': _tenths(context, m)}),
                   dots: m,
                 ),
-              if (g.energyAvgTenths case final e?)
+              if (g.energyAvgTenths case final e? when !hideCounts)
                 _Stat(
                   label: context.tf(WellnessToday.glanceEnergyStat, {'v': _tenths(context, e)}),
                   dots: e,
                 ),
               for (final h in g.habitKeeps)
-                _Stat(
-                  label: h.name,
-                  value: context.tf(_count(WellnessToday.glanceHabitKept, h.days), {
-                    'n': '${h.days}',
-                  }),
-                ),
+                hideCounts
+                    ? _Stat(label: h.name)
+                    : _Stat(
+                        label: h.name,
+                        value: context.tf(_count(WellnessToday.glanceHabitKept, h.days), {
+                          'n': '${h.days}',
+                        }),
+                      ),
             ],
           ],
         ),
