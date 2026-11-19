@@ -38,7 +38,7 @@ use time::format_description::well_known::Rfc3339;
 
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
-use crate::safety::CrisisSignal;
+use crate::safety::{CrisisSignal, crisis_signal};
 use crate::store::Store;
 
 /// The longest message the member can send (the web's composer limit).
@@ -616,6 +616,58 @@ impl Core {
         self.wellness_only()?;
         let lang = check_lang(lang)?;
         let text = self.online(|t| self.remote.mira_greeting(t, lang))?;
+        let text = text.trim();
+        Ok((!text.is_empty()).then(|| text.to_owned()))
+    }
+
+    /// Mira's reflection on the check-in just saved (`mira-chat`, `kind:
+    /// checkin_reflection`): one short reflection in her own words, from
+    /// the saved check-in — mood, energy and sensory load as 1 to 5, the
+    /// note in the member's words — rendered as words by the server,
+    /// never numbers, never a score. The server guards the words;
+    /// nothing is stored, no thread is touched, no memory is written.
+    /// `None` when she has nothing (or nothing was said): the app shows
+    /// nothing then, never an error.
+    ///
+    /// The device's crisis rule runs first: a note that trips it never
+    /// leaves the device — `None`, and the app's support card answers
+    /// instead. The note is Mira-readable by the consent line where it
+    /// is written, so sending it to `mira-chat` stays inside what the
+    /// member chose to share.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a scale outside 1–5, an unknown
+    /// language or a product without Mira; the online errors.
+    pub fn mira_checkin_reflection(
+        &self,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: &str,
+        lang: &str,
+    ) -> Result<Option<String>> {
+        self.wellness_only()?;
+        let lang = check_lang(lang)?;
+        if [mood, energy, sensory_load]
+            .iter()
+            .flatten()
+            .any(|v| !(1..=5).contains(v))
+        {
+            return Err(CoreError::InvalidMessage);
+        }
+        let note = note.trim();
+        // Before any text leaves the device: crisis language gets the
+        // fixed 988 care response first — never a model reflection.
+        if crisis_signal(note).any() {
+            return Ok(None);
+        }
+        if mood.is_none() && energy.is_none() && sensory_load.is_none() && note.is_empty() {
+            return Ok(None);
+        }
+        let text = self.online(|t| {
+            self.remote
+                .mira_checkin_reflection(t, mood, energy, sensory_load, note, lang)
+        })?;
         let text = text.trim();
         Ok((!text.is_empty()).then(|| text.to_owned()))
     }

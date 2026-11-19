@@ -63,6 +63,13 @@ abstract final class WellnessData {
     '{count} entries shared with Mira.',
     '{count} notes partagées avec Mira.',
   ); // you_shared_many
+
+  /// The shared line's worded form, when the member hides all counts
+  /// (S5): something is shared, without saying how much.
+  static const sharedSome = Msg(
+    'Some entries are shared with Mira.',
+    'Quelques notes sont partagées avec Mira.',
+  ); // [FR self-authored]
   static const stopSharing = Msg(
     'Stop sharing everything',
     'Tout retirer du partage',
@@ -88,4 +95,46 @@ abstract final class WellnessData {
   ); // you_delete_d
   static const delete = Msg('Delete my account', 'Supprimer mon compte'); // you_delete
   static const deleteYes = Msg('Yes, delete everything', 'Oui, tout supprimer'); // you_delete_yes
+
+  /// "Who can see your journey" (S7): one switch per part of the
+  /// journey, over what Mira may read — the mood chart (check-ins), the
+  /// milestones (record events), the journal, and Mira's patterns
+  /// (pattern memories). Audiences beyond Mira are unavailable until
+  /// Phases 2–3, said so here as in the per-entry choice (S2d), with no
+  /// date promised. All French is [FR self-authored].
+  static const journeyTitle = Msg(
+    'Who can see your journey',
+    'Qui peut voir votre cheminement',
+  ); // [FR self-authored]
+  static const journeyIntro = Msg(
+    'Mira reads only the parts you leave open. Each part has its own switch, beside the choices you already made for each entry. Closing a part takes it back from Mira; opening it again shares what you had shared.',
+    'Mira ne lit que les parties que vous laissez ouvertes. Chaque partie a son propre interrupteur, en plus des choix que vous avez déjà faits pour chaque note. Fermer une partie la retire à Mira; la rouvrir repartage ce que vous aviez partagé.',
+  ); // [FR self-authored]
+  static const journeyMoodChart = Msg('Mood chart', 'Graphique d’humeur'); // [FR self-authored]
+  static const journeyMoodChartHint = Msg(
+    'Your check-ins across twelve weeks — the moods and notes Mira may read.',
+    'Vos bilans sur douze semaines — les humeurs et les notes que Mira peut lire.',
+  ); // [FR self-authored]
+  static const journeyMilestones = Msg('Your milestones', 'Vos jalons'); // [FR self-authored]
+  static const journeyMilestonesHint = Msg(
+    'The events you added to Your record.',
+    'Les événements ajoutés à votre dossier.',
+  ); // [FR self-authored]
+  static const journeyJournal = Msg('Journal', 'Journal'); // [FR self-authored]
+  static const journeyJournalHint = Msg(
+    'The pages you wrote in Your days.',
+    'Les pages écrites dans Vos journées.',
+  ); // [FR self-authored]
+  static const journeyPatterns = Msg(
+    'Mira’s patterns',
+    'Les tendances vues par Mira',
+  ); // [FR self-authored]
+  static const journeyPatternsHint = Msg(
+    'The patterns Mira noticed in what you shared — what she remembers about how things tend to go.',
+    'Les tendances que Mira a remarquées dans ce que vous avez partagé — ce qu’elle retient de la façon dont les choses se passent.',
+  ); // [FR self-authored]
+  static const journeyUnavailable = Msg(
+    'Listeners and circles aren’t here yet. For now, Mira is the only one who can read any of this, and only what you leave open. Nothing is shared with anyone else.',
+    'Les écoutants et les cercles ne sont pas encore là. Pour l’instant, Mira est la seule à pouvoir lire tout cela, et seulement ce que vous laissez ouvert. Rien n’est partagé avec qui que ce soit d’autre.',
+  ); // [FR self-authored]
 }

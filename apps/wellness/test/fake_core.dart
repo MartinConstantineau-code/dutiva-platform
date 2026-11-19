@@ -446,6 +446,15 @@ class FakeCore implements CorePort {
   Future<void> setMemoryConsent(String id, bool allow) async {
     final i = memoryList.indexWhere((m) => m.id == id);
     final m = memoryList[i];
+    // As the core: letting Mira read a pattern while the patterns
+    // journey switch is closed is refused.
+    if (allow &&
+        m.kind == 'pattern' &&
+        m.confirmed &&
+        !m.deviceOnly &&
+        !journeyPrivacyState.patterns) {
+      throw const Failure(kind: FailureKind.invalidMemory, code: 'invalid_memory');
+    }
     memoryList[i] = Memory(
       id: m.id,
       kind: m.kind,
@@ -538,20 +547,38 @@ class FakeCore implements CorePort {
   @override
   Future<Checkin?> checkin(String day) async => checkins[day];
 
+  /// What Story's mood chart reads; empty by default. Tests set the
+  /// twelve weeks they want to see.
+  List<Checkin> historyCheckins = const [];
+  @override
+  Future<List<Checkin>> recentCheckins() async => List.of(historyCheckins);
+
   /// The core's rules: the scales, something said, the note trimmed.
   @override
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) async {
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+    bool miraReads = true,
+  }) async {
     if (saveFailure != null) throw saveFailure!;
     final n = note?.trim();
     final text = n == null || n.isEmpty ? null : n;
     bool bad(int? v) => v != null && (v < 1 || v > 5);
-    if (bad(mood) || bad(energy) || (mood == null && energy == null && text == null)) {
+    if (bad(mood) ||
+        bad(energy) ||
+        bad(sensoryLoad) ||
+        (mood == null && energy == null && sensoryLoad == null && text == null)) {
       throw const Failure(kind: FailureKind.invalidCheckin, code: '');
     }
     return checkins[day] = Checkin(
       day: day,
       mood: mood,
       energy: energy,
+      sensoryLoad: sensoryLoad,
+      miraReads: miraReads,
       note: text,
       pendingSync: true,
     );
@@ -843,6 +870,8 @@ class FakeCore implements CorePort {
       day: day,
       mood: c?.mood,
       energy: c?.energy,
+      sensoryLoad: c?.sensoryLoad,
+      miraReads: c?.miraReads ?? true,
       note: c?.note,
       dayMode: mode,
       pendingSync: true,
@@ -988,7 +1017,81 @@ class FakeCore implements CorePort {
 
   @override
   Future<int> sharedWithMiraCount() async =>
-      journal.where((p) => p.$2.sharedWithMira).length + record.where((r) => r.miraShared).length;
+      journal.where((p) => p.$2.sharedWithMira && journeyPrivacyState.journal).length +
+      record
+          .where((r) => r.miraShared && (r.kind != 'event' || journeyPrivacyState.milestones))
+          .length +
+      checkins.values.where((c) => c.miraReads && journeyPrivacyState.moodChart).length;
+
+  /// Who can see the journey (S7): one switch per part, all open until
+  /// the member closes one. Closing patterns withdraws the pattern
+  /// memories Mira may read, remembered so opening it again restores
+  /// those, and only those — as the core does.
+  JourneyPrivacy journeyPrivacyState = const JourneyPrivacy(
+    moodChart: true,
+    milestones: true,
+    journal: true,
+    patterns: true,
+  );
+  final List<String> _patternsWithdrawn = [];
+
+  @override
+  Future<JourneyPrivacy> journeyPrivacy() async => journeyPrivacyState;
+
+  @override
+  Future<void> setJourneyPrivacy(String part, bool allowed) async {
+    final p = journeyPrivacyState;
+    switch (part) {
+      case 'mood_chart':
+        journeyPrivacyState = JourneyPrivacy(
+          moodChart: allowed,
+          milestones: p.milestones,
+          journal: p.journal,
+          patterns: p.patterns,
+        );
+      case 'milestones':
+        journeyPrivacyState = JourneyPrivacy(
+          moodChart: p.moodChart,
+          milestones: allowed,
+          journal: p.journal,
+          patterns: p.patterns,
+        );
+      case 'journal':
+        journeyPrivacyState = JourneyPrivacy(
+          moodChart: p.moodChart,
+          milestones: p.milestones,
+          journal: allowed,
+          patterns: p.patterns,
+        );
+      case 'patterns':
+        journeyPrivacyState = JourneyPrivacy(
+          moodChart: p.moodChart,
+          milestones: p.milestones,
+          journal: p.journal,
+          patterns: allowed,
+        );
+      default:
+        throw const Failure(kind: FailureKind.invalidCheckin, code: '');
+    }
+    if (part != 'patterns') return;
+    if (allowed) {
+      for (final id in List.of(_patternsWithdrawn)) {
+        final i = memoryList.indexWhere((m) => m.id == id);
+        if (i >= 0 && memoryList[i].kind == 'pattern' && memoryList[i].confirmed) {
+          await setMemoryConsent(id, true);
+        }
+        _patternsWithdrawn.remove(id);
+      }
+    } else {
+      for (final m in List.of(memoryList)) {
+        if (m.kind == 'pattern' && m.confirmed && m.assistantMayRead && !m.deviceOnly) {
+          _patternsWithdrawn.add(m.id);
+          await setMemoryConsent(m.id, false);
+        }
+      }
+    }
+  }
+
   @override
   Future<int> stopSharingEverything() async {
     final n = await sharedWithMiraCount();
@@ -997,6 +1100,18 @@ class FakeCore implements CorePort {
     }
     for (final r in List.of(record)) {
       if (r.miraShared) await shareRecordItem(r.id, false);
+    }
+    for (final c in List.of(checkins.values)) {
+      if (c.miraReads) {
+        await saveCheckin(
+          c.day,
+          mood: c.mood,
+          energy: c.energy,
+          note: c.note,
+          sensoryLoad: c.sensoryLoad,
+          miraReads: false,
+        );
+      }
     }
     return n;
   }
@@ -1307,6 +1422,30 @@ class FakeCore implements CorePort {
 
   @override
   Future<String?> miraGreeting(String lang) async => greetingText;
+
+  /// Mira's reflection on a saved check-in: what the card shows next.
+  String? reflectionText;
+
+  /// Thrown by [miraCheckinReflection] while set.
+  Failure? reflectionFailure;
+
+  /// Every reflection request, in order (mood, energy, sensory load,
+  /// note, lang).
+  final reflectionCalls = <(int?, int?, int?, String?, String)>[];
+
+  @override
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  }) async {
+    reflectionCalls.add((mood, energy, sensoryLoad, note, lang));
+    if (reflectionFailure != null) throw reflectionFailure!;
+    return reflectionText;
+  }
+
   @override
   Future<List<Exercise>> exercises() async => const [exercise];
   @override
@@ -1319,8 +1458,13 @@ class FakeCore implements CorePort {
   @override
   Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing) async =>
       finished[runId] = (answers, closing);
+
+  /// The paths on offer; a test adds a second one to see "Other paths".
+  List<GrowthPath> pathsList = [path];
+
   @override
-  Future<Paths> paths() async => Paths(paths: [path], enrollments: List.of(enrollments));
+  Future<Paths> paths() async =>
+      Paths(paths: List.of(pathsList), enrollments: List.of(enrollments));
   @override
   Future<String> startPath(String pathId) async {
     enrollments.add(
@@ -1330,6 +1474,7 @@ class FakeCore implements CorePort {
         status: 'active',
         donePositions: Uint32List(0),
         startedAt: 'x',
+        finishedAt: null,
       ),
     );
     return 'e1';
@@ -1340,12 +1485,16 @@ class FakeCore implements CorePort {
     final e = enrollments.single;
     final next = <int>{...e.donePositions.where((p) => p != position), if (done) position}.toList()
       ..sort();
+    // The fake's clock is the tests' morning (10 November 2026): a
+    // finished path is dated then, a reopened one carries no date.
+    final finished = next.length == 2;
     enrollments[0] = PathEnrollment(
       id: e.id,
       pathId: e.pathId,
-      status: next.length == 2 ? 'finished' : 'active',
+      status: finished ? 'finished' : 'active',
       donePositions: Uint32List.fromList(next),
       startedAt: e.startedAt,
+      finishedAt: finished ? '2026-11-10T09:00:00Z' : null,
     );
   }
 

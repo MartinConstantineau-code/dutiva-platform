@@ -6,6 +6,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:flutter/material.dart';
 
+import 'settings.dart';
 import 'strings.dart';
 
 /// Where the member's day is, from the local clock only (the web's
@@ -34,6 +35,16 @@ class Atmosphere extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = WellnessTokens.of(context);
+    // Low stimulation (S5): the glow pools go quiet entirely — the page
+    // keeps its background colour and nothing else. The setting is read
+    // here, at the one place that draws the ambience, so every screen
+    // that sits on it quiets together.
+    if (PrefsScope.maybeOf(context)?.lowStimulation ?? false) {
+      return DecoratedBox(
+        decoration: BoxDecoration(color: t.bg),
+        child: child,
+      );
+    }
     RadialGradient pool(Alignment at, Color c, double radius) =>
         RadialGradient(center: at, radius: radius, colors: [c, c.withValues(alpha: 0)]);
     return DecoratedBox(

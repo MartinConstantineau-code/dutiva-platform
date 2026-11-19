@@ -20,6 +20,8 @@ import 'package:share_plus/share_plus.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'journey_privacy.dart';
+import 'settings.dart';
 import 'vault.dart';
 
 /// Hands the copy over; returns where it was saved when it was saved
@@ -151,8 +153,13 @@ class _YourDataScreenState extends State<YourDataScreen> {
           listenable: vault,
           builder: (context, _) {
             final n = vault.sharedCount;
+            // Hide all counts (S5): something is shared, without
+            // saying how much.
+            final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
             final shared = n == 0
                 ? context.t(WellnessData.sharedNone)
+                : hideCounts
+                ? context.t(WellnessData.sharedSome)
                 : n == 1
                 ? context.t(WellnessData.sharedOne)
                 : context.tf(WellnessData.sharedMany, {'count': '$n'});
@@ -167,6 +174,8 @@ class _YourDataScreenState extends State<YourDataScreen> {
                       context.t(WellnessData.intro),
                       style: TextStyle(color: t.text2, height: 1.6),
                     ),
+                    const SizedBox(height: WellnessSpace.lg),
+                    JourneyPrivacyCard(vault: vault),
                     const SizedBox(height: WellnessSpace.lg),
                     Card(
                       child: Padding(

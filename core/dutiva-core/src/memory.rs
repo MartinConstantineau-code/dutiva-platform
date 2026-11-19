@@ -675,7 +675,11 @@ impl Store {
     }
 
     /// Confirms a draft the model proposed, and lets the assistant read it
-    /// in the same act. Confirming twice is fine.
+    /// in the same act. Confirming twice is fine. A pattern confirmed
+    /// while the patterns journey switch is closed gains no consent:
+    /// the member closed that part, and confirming is not reopening it.
+    /// The server is told the same, in case its confirm grants consent
+    /// on its side.
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`].
@@ -691,13 +695,22 @@ impl Store {
             .review_at
             .clone()
             .or_else(|| default_review(row.kind.as_deref(), confirmed));
+        let pattern_closed =
+            row.kind.as_deref() == Some("pattern") && !self.journey_allowed("patterns")?;
+        let consent: Option<String> = (!pattern_closed).then(|| stamp(confirmed));
         self.conn.execute(
-            "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?2, review_at = ?3 \
+            "UPDATE memories SET confirmed_at = ?2, assistant_consent_at = ?3, review_at = ?4 \
              WHERE id = ?1",
-            params![id, stamp(confirmed), review_at],
+            params![id, stamp(confirmed), consent, review_at],
         )?;
         if row.synced() {
             self.queue(&MemoryOp::Confirm { id: id.to_owned() })?;
+            if pattern_closed {
+                self.queue(&MemoryOp::Consent {
+                    id: id.to_owned(),
+                    allow: false,
+                })?;
+            }
         }
         Ok(())
     }
@@ -706,8 +719,9 @@ impl Store {
     ///
     /// # Errors
     /// [`CoreError::MemoryNotFound`]; [`CoreError::InvalidMemory`] for a
-    /// draft, or a device-only memory (which reaches the assistant only
-    /// when the member shares it in a turn).
+    /// draft, a device-only memory (which reaches the assistant only
+    /// when the member shares it in a turn), or letting the assistant
+    /// read a pattern while the patterns journey switch is closed.
     pub fn set_memory_consent(&self, id: &str, allow: bool) -> Result<()> {
         let row = self.live_row(id)?;
         if row.confirmed_at.is_none() || !row.synced() {
@@ -715,6 +729,9 @@ impl Store {
         }
         if row.assistant_consent_at.is_some() == allow {
             return Ok(());
+        }
+        if allow && row.kind.as_deref() == Some("pattern") && !self.journey_allowed("patterns")? {
+            return Err(CoreError::InvalidMemory);
         }
         self.conn.execute(
             "UPDATE memories SET assistant_consent_at = ?2 WHERE id = ?1",
@@ -724,6 +741,19 @@ impl Store {
             id: id.to_owned(),
             allow,
         })
+    }
+
+    /// The pattern memories Mira may read now: confirmed, live, with her
+    /// consent. What closing the patterns switch withdraws.
+    pub(crate) fn patterns_mira_may_read(&self) -> Result<Vec<String>> {
+        Ok(self
+            .rows(
+                "deleted_at IS NULL AND kind = 'pattern' \
+                 AND confirmed_at IS NOT NULL AND assistant_consent_at IS NOT NULL",
+            )?
+            .into_iter()
+            .map(|r| r.id)
+            .collect())
     }
 
     /// Withdraws the assistant's access to every memory at once.
@@ -1468,6 +1498,33 @@ mod tests {
             s.decline_memory("d1"),
             Err(CoreError::InvalidMemory)
         ));
+    }
+
+    #[test]
+    fn confirming_a_pattern_while_its_switch_is_closed_gives_no_consent() {
+        let mut s = store();
+        let pattern = ServerMemory {
+            kind: Some("pattern".into()),
+            text: Some("Walks help me settle".into()),
+            ..server("p1", "2026-11-10T00:00:01Z")
+        };
+        s.apply_memory_changes("invest", &[pattern]).unwrap();
+        s.set_journey_gate("patterns", false).unwrap();
+        s.confirm_memory("p1").unwrap();
+        let m = s.memory("p1").unwrap();
+        assert!(m.confirmed && !m.assistant_may_read);
+        // The server is told the same, after the confirm: its confirm
+        // grants consent on its side, so the refusal follows it.
+        assert_eq!(ops(&s), ["confirm", "consent"]);
+        // And the per-memory switch refuses while the part is closed.
+        assert!(matches!(
+            s.set_memory_consent("p1", true),
+            Err(CoreError::InvalidMemory)
+        ));
+        // Opening the part does not grant consent to a pattern confirmed
+        // under it: the member never let Mira read this one.
+        s.set_journey_gate("patterns", true).unwrap();
+        assert!(!s.memory("p1").unwrap().assistant_may_read);
     }
 
     #[test]

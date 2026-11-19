@@ -99,9 +99,9 @@ pub trait Remote: Send + Sync {
         limit: u32,
     ) -> Result<Vec<crate::memory::ServerMemory>>;
 
-    /// Saves one day's check-in (Wellness), replacing its mood, energy and
-    /// note and keeping its day mode. One row per member per day, so a
-    /// resend is safe.
+    /// Saves one day's check-in (Wellness), replacing its mood, energy,
+    /// sensory load and note and keeping its day mode. One row per member
+    /// per day, so a resend is safe.
     ///
     /// # Errors
     /// See the trait's error contract.
@@ -658,6 +658,27 @@ pub trait Remote: Send + Sync {
     #[cfg(feature = "mira")]
     fn mira_greeting(&self, access_token: &str, lang: &str) -> Result<String> {
         let _ = (access_token, lang);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Mira's reflection on a saved check-in (`mira-chat`, `kind:
+    /// checkin_reflection`): one short guarded reflection from the
+    /// check-in's mood, energy and sensory load (1 to 5) and its note.
+    /// Nothing is stored; the server guards the words.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "mira")]
+    fn mira_checkin_reflection(
+        &self,
+        access_token: &str,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: &str,
+        lang: &str,
+    ) -> Result<String> {
+        let _ = (access_token, mood, energy, sensory_load, note, lang);
         Err(crate::CoreError::Offline)
     }
 
