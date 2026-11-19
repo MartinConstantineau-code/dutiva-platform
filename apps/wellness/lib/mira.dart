@@ -114,6 +114,12 @@ class MiraConversation extends ChangeNotifier {
   /// Asks the shell to show Mira (with [prefill] for a starting line).
   final openRequests = ValueNotifier<int>(0);
 
+  /// A voice call asked for from Talk's row (S4): her screen starts it
+  /// once she can take one — a thread loaded, her voice known — and
+  /// consumes it there. Asking again while one runs waits: ending a call
+  /// clears it, so a call never restarts itself.
+  bool callRequested = false;
+
   @override
   void dispose() {
     unawaited(_turn?.cancel());
@@ -123,6 +129,16 @@ class MiraConversation extends ChangeNotifier {
     draft.dispose();
     openRequests.dispose();
     super.dispose();
+  }
+
+  /// Opens Mira and asks for a voice call once she can take one. The
+  /// request never sends anything by itself. Notifying here matters on
+  /// a wide window, where her screen is already open beside the inbox:
+  /// without it nothing rebuilds her to notice the ask.
+  void requestCall() {
+    callRequested = true;
+    open();
+    notifyListeners();
   }
 
   /// Opens Mira with [seed] in the composer: it replaces an empty draft or

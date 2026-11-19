@@ -16,6 +16,34 @@ volunteer-first" with its refusal of a listener tier
 (`docs/PORTAL_REBUILD.md`, `docs/wiki/Roadmap.md`,
 `docs/wiki/Unified-Home.md`, `docs/wiki/Moderation.md`).
 
+## Amendment (proposed, 2026-11-18)
+
+**Status:** Proposed — approved only when the founder signs off the
+merge request that carries it (Phase 1, slice S4). It is not accepted
+yet, and nothing in it is built on the strength of this text alone.
+
+Mira is a persistent presence anchored in Talk, with her own space
+within it:
+
+- at the top of Talk's inbox she shows her figure, her last line (or
+  "Talk with Mira" when she has said nothing yet) and a voice-call
+  button;
+- the check-in reflection and every "Discuss with Mira" entry point
+  open her conversation in Talk, with the item quoted above the
+  composer — they are not a second surface;
+- her greeting stays on Home as the member arrives.
+
+What does not change: she is still not a fifth place. The four
+places — Home, Talk, Story, You — stand, and decision 2's table is
+unchanged. Talk still holds every conversation in one inbox; Mira is
+the first row in it, not a place beside it.
+
+Reason: the November 18 design, which the founder chose on the call
+that day, gives Mira a corner of her own. It is newer than this ADR
+(November 17), and the Mira corner is the part of the design the
+founder loved. The amendment records the design's prominence instead
+of redesigning it away.
+
 ## Context
 
 - **The vision changed.** Wellness is to become a social network first,

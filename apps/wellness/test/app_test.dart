@@ -504,7 +504,15 @@ void main() {
       await type(tester, 'I keep thinking about suicide');
       expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
       expect(find.text(WellnessMira.crisisRouteSelf.en), findsOneWidget);
-      expect(find.text('Noted. Walks help you.'), findsOneWidget);
+      // Her reply is in the conversation; her row in the inbox beside
+      // it shows the same line as its preview (S4).
+      expect(
+        find.descendant(
+          of: find.bySemanticsLabel(WellnessMira.logLabel.en),
+          matching: find.text('Noted. Walks help you.'),
+        ),
+        findsOneWidget,
+      );
     });
 
     testWidgets('a seed quoting crisis words meets the same check: card, no model call', (
@@ -2063,6 +2071,180 @@ void main() {
       expect(find.byKey(const ValueKey('mira-composer')), findsOneWidget);
     });
 
+    // S4: Mira prominent in Talk — her figure, her last line and a
+    // voice-call button on her pinned row; her starters and her figure
+    // beside the greeting; still no fifth place.
+    FakeSpeechDevice s4device() {
+      final d = FakeSpeechDevice(hasVoice: true);
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      return d;
+    }
+
+    for (final (size, lang, dark) in matrix) {
+      testWidgets(
+        'Talk pins Mira with her figure, her last line, a call (${tag(size, lang, dark)})',
+        (tester) async {
+          final fr = lang == 'fr';
+          s4device();
+          final core = FakeCore()
+            ..miraLog.add(
+              MiraMessage(
+                imageCount: 0,
+                id: 'r0',
+                role: 'mira',
+                content: 'Noted. Walks help you.',
+                createdAt: '2026-11-10T09:00:30Z',
+                proposals: const [],
+                sources: const [],
+              ),
+            );
+          await pumpApp(
+            tester,
+            core: core,
+            size: size,
+            language: lang,
+            theme: dark ? ThemeMode.dark : ThemeMode.light,
+          );
+          await goTo(tester, S.placeTalk, french: fr);
+          // Her figure, close, in her row — not the sparkles mark.
+          expect(find.byKey(const ValueKey('talk-mira-figure')), findsOneWidget);
+          expect(
+            tester
+                .widget<MiraFigure>(
+                  find.descendant(
+                    of: find.byKey(const ValueKey('talk-mira-figure')),
+                    matching: find.byType(MiraFigure),
+                  ),
+                )
+                .controller
+                .view,
+            MiraView.close,
+          );
+          // Her last line, in her row (the pane shows it too, on a wide
+          // window — the row's own copy is the one pinned here).
+          expect(
+            find.descendant(
+              of: find.byKey(const ValueKey('talk-mira')),
+              matching: find.text('Noted. Walks help you.'),
+            ),
+            findsOneWidget,
+          );
+          // The voice-call button, beside her.
+          expect(find.byKey(const ValueKey('talk-mira-call')), findsOneWidget);
+          // Still four places, and no fifth: the bar or the rail holds
+          // exactly Home, Talk, Story, You.
+          if (size == laptop) {
+            expect(
+              tester.widget<NavigationRail>(find.byType(NavigationRail)).destinations,
+              hasLength(4),
+            );
+          } else {
+            expect(
+              tester.widget<NavigationBar>(find.byType(NavigationBar)).destinations,
+              hasLength(4),
+            );
+          }
+        },
+      );
+
+      testWidgets('no last line yet: her row says Talk with Mira (${tag(size, lang, dark)})', (
+        tester,
+      ) async {
+        final fr = lang == 'fr';
+        s4device();
+        await pumpApp(
+          tester,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await goTo(tester, S.placeTalk, french: fr);
+        expect(find.byKey(const ValueKey('talk-mira-figure')), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byKey(const ValueKey('talk-mira')),
+            matching: find.text(
+              fr ? WellnessCommon.talkWithMira.fr : WellnessCommon.talkWithMira.en,
+            ),
+          ),
+          findsOneWidget,
+        );
+        expect(find.byKey(const ValueKey('talk-mira-call')), findsOneWidget);
+      });
+
+      testWidgets('her starters are reachable from Talk (${tag(size, lang, dark)})', (
+        tester,
+      ) async {
+        final fr = lang == 'fr';
+        await pumpApp(
+          tester,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        await goTo(tester, S.placeTalk, french: fr);
+        if (size != laptop) {
+          // A phone opens her conversation from the row.
+          await tester.tap(find.byKey(const ValueKey('talk-mira')));
+          await tester.pumpAndSettle();
+        }
+        // On a wide window she is already open beside the inbox.
+        for (final seed in [WellnessMira.seedDay, WellnessMira.seedLog, WellnessMira.seedExplain]) {
+          expect(find.text(fr ? seed.fr : seed.en), findsOneWidget);
+        }
+      });
+
+      testWidgets('Home greets with her figure beside her line (${tag(size, lang, dark)})', (
+        tester,
+      ) async {
+        await pumpApp(
+          tester,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        expect(find.byKey(const ValueKey('mira-figure-arrival')), findsOneWidget);
+        expect(find.byKey(const ValueKey('greeting')), findsOneWidget);
+      });
+    }
+
+    testWidgets('no voice on the device, no call from her row', (tester) async {
+      final d = FakeSpeechDevice(hasVoice: false);
+      speechDevice = d;
+      addTearDown(() => speechDevice = const SpeechDevice());
+      await pumpApp(tester);
+      await goTo(tester, S.placeTalk);
+      expect(find.byKey(const ValueKey('talk-mira')), findsOneWidget);
+      expect(find.byKey(const ValueKey('talk-mira-call')), findsNothing);
+    });
+
+    testWidgets('in the preview, her row keeps the sparkles mark and no call', (tester) async {
+      await pumpApp(tester, preview: true);
+      expect(find.byKey(const ValueKey('mira-figure-arrival')), findsNothing);
+      await goTo(tester, S.placeTalk);
+      expect(find.byKey(const ValueKey('talk-mira')), findsOneWidget);
+      expect(find.byKey(const ValueKey('talk-mira-figure')), findsNothing);
+      expect(find.byKey(const ValueKey('talk-mira-call')), findsNothing);
+    });
+
+    for (final (size, language) in [(phone, 'en'), (laptop, 'fr')]) {
+      testWidgets('a voice call starts from her row in Talk ($language)', (tester) async {
+        final fr = language == 'fr';
+        s4device();
+        await pumpApp(tester, size: size, language: language);
+        await goTo(tester, S.placeTalk, french: fr);
+        await tester.tap(find.byKey(const ValueKey('talk-mira-call')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('call-strip')), findsOneWidget);
+        expect(find.byKey(const ValueKey('mira-composer')), findsNothing);
+        // Ending the call ends it: no restart from the same ask.
+        await tester.tap(find.byKey(const ValueKey('call-end')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('call-strip')), findsNothing);
+      });
+    }
+
     const desktop = Size(1600, 1000);
     FakeCore withThread() => FakeCore()
       ..me = const CommunityMe(
@@ -3418,6 +3600,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      // The journey card sits above the count: bring the count into
+      // view first (the list builds lazily).
+      await tester.scrollUntilVisible(find.text('2 entries shared with Mira.'), 200);
       expect(find.text('2 entries shared with Mira.'), findsOneWidget);
       await tester.tap(find.byKey(const ValueKey('data-stop-sharing')));
       await tester.pumpAndSettle();
@@ -3425,6 +3610,8 @@ void main() {
       expect(core.journal.single.$2.sharedWithMira, isFalse);
       expect(core.record.single.miraShared, isFalse);
       // Consent to services outside Canada: off by default, then on.
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('data-cloud')), 200);
+      await tester.pumpAndSettle();
       expect(
         tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud'))).value,
         isFalse,
@@ -3455,13 +3642,19 @@ void main() {
       Navigator.of(tester.element(find.byType(Scaffold).first))
           .push(MaterialPageRoute<void>(builder: (_) => YourDataScreen(vault: vault)));
       await tester.pumpAndSettle();
+      // The journey card sits above the count: bring the count into
+      // view first (the list builds lazily).
+      await tester.scrollUntilVisible(find.text(WellnessData.sharedNone.fr), 200);
+      await tester.pumpAndSettle();
       expect(find.text(WellnessData.sharedNone.fr), findsOneWidget);
-      final cloud = tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud')));
-      expect(cloud.onChanged, isNull);
       expect(
         tester.widget<OutlinedButton>(find.byKey(const ValueKey('data-stop-sharing'))).onPressed,
         isNull,
       );
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('data-cloud')), 200);
+      await tester.pumpAndSettle();
+      final cloud = tester.widget<SwitchListTile>(find.byKey(const ValueKey('data-cloud')));
+      expect(cloud.onChanged, isNull);
     });
 
     testWidgets('on a laptop, in French and the dark theme', (tester) async {
@@ -3774,7 +3967,16 @@ void main() {
         // Sentence by sentence, as her reply streamed.
         expect(d.voiceOut.said, ['Noted.', 'Walks help you.']);
         // Her reply is in the conversation too, and the mic is open again.
-        expect(find.text('Noted. Walks help you.'), findsOneWidget);
+        // (Her row in the inbox beside it shows the same line, S4.)
+        expect(
+          find.descendant(
+            of: find.bySemanticsLabel(
+              language == 'fr' ? WellnessMira.logLabel.fr : WellnessMira.logLabel.en,
+            ),
+            matching: find.text('Noted. Walks help you.'),
+          ),
+          findsOneWidget,
+        );
         expect(d.mic.listening, isTrue);
 
         await tester.tap(find.byKey(const ValueKey('call-end')));
@@ -4613,7 +4815,15 @@ void main() {
           expect(figure(tester, 'mira-figure-bar').view, MiraView.close);
           core.miraGate!.complete();
           await tester.pumpAndSettle();
-          expect(find.text('Noted. Walks help you.'), findsOneWidget);
+          // Her reply is in the conversation; her row in the inbox
+          // beside it shows the same line as its preview (S4).
+          expect(
+            find.descendant(
+              of: find.bySemanticsLabel(fr ? WellnessMira.logLabel.fr : WellnessMira.logLabel.en),
+              matching: find.text('Noted. Walks help you.'),
+            ),
+            findsOneWidget,
+          );
           expect(figure(tester, 'mira-figure-bar').expression, MiraExpression.neutral);
         },
       );

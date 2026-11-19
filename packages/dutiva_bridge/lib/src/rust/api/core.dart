@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -271,6 +271,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The journal, newest first.
   Future<List<JournalEntry>> journalEntries();
+
+  /// Which parts of the journey Mira may read (S7).
+  Future<JourneyPrivacy> journeyPrivacy();
 
   /// Keeps what the member carried in: `imported`, no assistant consent.
   Future<String> keepCarried({
@@ -588,6 +591,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Hides or shows the house bot's posts (the device keeps it at once).
   Future<void> setHideBots({required bool hidden});
 
+  /// Opens or closes one part of the journey to Mira (S7).
+  Future<void> setJourneyPrivacy({required String part_, required bool allowed});
+
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
@@ -612,7 +618,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Shares a check-in's note to the public square; the server decides it.
   Future<PostOutcome> shareToSquare({required String note});
 
-  /// How many pages and record items Mira may read, on this device.
+  /// How many pages, record items and check-ins Mira may read, on this
+  /// device (S7: the count includes check-ins, and a part whose
+  /// journey switch is off counts nothing).
   Future<int> sharedWithMiraCount();
 
   Future<void> signOut();
@@ -628,7 +636,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
 
-  /// Stops Mira reading every page and record item; how many there were.
+  /// Stops Mira reading every page, record item and check-in; how many
+  /// there were.
   Future<int> stopSharingEverything();
 
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -2122,6 +2131,42 @@ class JournalEntry {
           sharedWithMira == other.sharedWithMira &&
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync;
+}
+
+/// Which parts of the journey Mira may read (S7): one switch per part.
+class JourneyPrivacy {
+  /// The twelve-week mood chart: the member's check-ins.
+  final bool moodChart;
+
+  /// The milestone timeline: the moments from Your record.
+  final bool milestones;
+
+  /// The journal pages.
+  final bool journal;
+
+  /// The patterns Mira noticed: her pattern memories.
+  final bool patterns;
+
+  const JourneyPrivacy({
+    required this.moodChart,
+    required this.milestones,
+    required this.journal,
+    required this.patterns,
+  });
+
+  @override
+  int get hashCode =>
+      moodChart.hashCode ^ milestones.hashCode ^ journal.hashCode ^ patterns.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is JourneyPrivacy &&
+          runtimeType == other.runtimeType &&
+          moodChart == other.moodChart &&
+          milestones == other.milestones &&
+          journal == other.journal &&
+          patterns == other.patterns;
 }
 
 /// A source a Knowledge Centre topic is written from.

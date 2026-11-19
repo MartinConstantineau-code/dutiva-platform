@@ -17,7 +17,7 @@ import 'practices_screen.dart';
 import 'record_screen.dart';
 import 'vault.dart';
 
-const _practices = ['breathe', 'ground', 'soften'];
+const _practices = ['breathe', 'box', 'ground', 'soften'];
 
 final _cache = Expando<Map<String, Future<GuideCatalog>>>();
 
