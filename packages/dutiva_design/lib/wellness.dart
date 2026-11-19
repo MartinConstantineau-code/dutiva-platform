@@ -53,9 +53,8 @@ void registerWellnessFontLicenses() => LicenseRegistry.addLicense(() async* {
 ///
 /// - Sage owns interaction; clay is the warm second accent and the colour
 ///   of a problem, as on the web (errors are clay, never red).
-/// - Navy is strategic: the header (and hero surfaces) in the dark theme;
-///   the page itself is deep green-charcoal, and the light header is the
-///   page cream, so the light theme looks untouched.
+/// - The header (and hero surfaces) is the page colour: the original
+///   palette, which the founder kept over the November 18 one.
 /// - Cards and sheets are paper on the page: `surface` on `bg`, hairline
 ///   edges, no elevation.
 /// - Shapes follow the web, already round: fields 16, cards 24, sheets

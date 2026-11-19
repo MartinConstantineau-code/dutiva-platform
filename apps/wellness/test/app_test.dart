@@ -104,7 +104,12 @@ void main() {
       final core = FakeCore()..email = null;
       await pumpApp(tester, core: core);
       expect(find.text(WellnessCommon.signInTitle.en), findsOneWidget);
-      expect(find.text(WellnessCommon.disclaimer.en), findsOneWidget);
+      // As the web portal's sign-in: the brand's controls above one card,
+      // the field's words as its placeholder; the standing disclaimer is
+      // the site's footer's and the hard-day card's, not this card's.
+      expect(find.text(WellnessCommon.emailPlaceholder.en), findsOneWidget);
+      expect(find.text(WellnessCommon.langSwitch.en), findsOneWidget);
+      expect(find.text(WellnessCommon.disclaimer.en), findsNothing);
 
       await tester.enterText(find.byType(TextField), 'not an email');
       await tester.tap(find.text(WellnessCommon.sendCode.en));
@@ -120,7 +125,10 @@ void main() {
       await tester.enterText(find.byType(TextField), 'm@example.ca');
       await tester.tap(find.text(WellnessCommon.sendCode.en));
       await tester.pumpAndSettle();
-      expect(find.text('${WellnessCommon.codeSentTo.en} m@example.ca'), findsOneWidget);
+      expect(
+        find.text('${WellnessCommon.codeSentTo.en} m@example.ca', findRichText: true),
+        findsOneWidget,
+      );
 
       await tester.enterText(find.byType(TextField), '000000');
       await tester.tap(find.text(WellnessCommon.verify.en));
@@ -132,6 +140,55 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text(WellnessCommon.morning.en), findsOneWidget);
       expect(core.syncs, greaterThan(0));
+    });
+  });
+
+  group('sign-in, drawn as the web portal drew it', () {
+    const matrix = [
+      (phone, 'en', false),
+      (phone, 'en', true),
+      (phone, 'fr', false),
+      (phone, 'fr', true),
+      (laptop, 'en', false),
+      (laptop, 'en', true),
+      (laptop, 'fr', false),
+      (laptop, 'fr', true),
+    ];
+    for (final (size, lang, dark) in matrix) {
+      final tag = '${size == phone ? 'phone' : 'laptop'}/$lang/${dark ? 'dark' : 'light'}';
+      testWidgets('one card under the bar, in the words of $lang ($tag)', (tester) async {
+        await pumpApp(
+          tester,
+          core: FakeCore()..email = null,
+          size: size,
+          language: lang,
+          theme: dark ? ThemeMode.dark : ThemeMode.light,
+        );
+        String w(Msg m) => lang == 'fr' ? m.fr : m.en;
+        expect(find.text(w(WellnessCommon.signInTitle)), findsOneWidget);
+        expect(find.text(w(WellnessCommon.signInIntro)), findsOneWidget);
+        expect(find.text(w(WellnessCommon.emailPlaceholder)), findsOneWidget);
+        expect(find.text(w(WellnessCommon.sendCode)), findsOneWidget);
+        expect(find.text(w(WellnessCommon.langSwitch)), findsOneWidget);
+        // The brand's name beside the mark only where there is room.
+        expect(find.text(w(WellnessCommon.appName)), size == phone ? findsNothing : findsOneWidget);
+        // The card sits clear of the screen's edges.
+        final card = tester.getRect(find.text(w(WellnessCommon.signInTitle)));
+        expect(card.left, greaterThanOrEqualTo(WellnessSpace.lg));
+        expect(card.right, lessThanOrEqualTo(size.width - WellnessSpace.lg));
+        expect(tester.takeException(), isNull);
+      });
+    }
+
+    testWidgets('the bar switches the theme and the language', (tester) async {
+      final (_, prefs) = await pumpApp(tester, core: FakeCore()..email = null);
+      await tester.tap(find.bySemanticsLabel(WellnessCommon.themeToggle.en));
+      await tester.pumpAndSettle();
+      expect(prefs.themeMode, ThemeMode.dark);
+      await tester.tap(find.text(WellnessCommon.langSwitch.en));
+      await tester.pumpAndSettle();
+      expect(prefs.language, 'fr');
+      expect(find.text(WellnessCommon.signInTitle.fr), findsOneWidget);
     });
   });
 

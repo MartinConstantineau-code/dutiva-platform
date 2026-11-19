@@ -49,6 +49,7 @@ public struct WellnessColors: Hashable, Sendable {
     public let gold: WellnessColor
     public let goldSoft: WellnessColor
     public let field: WellnessColor
+    public let shadow: WellnessColor
     public let glow1: WellnessColor
     public let glow2: WellnessColor
     public let glow3: WellnessColor
@@ -56,55 +57,58 @@ public struct WellnessColors: Hashable, Sendable {
 
 public enum WellnessTokens {
     public static let dark = WellnessColors(
-        bg: WellnessColor(argb: 0xFF0F1B14),
-        surface: WellnessColor(argb: 0xFF16241B),
-        surface2: WellnessColor(argb: 0xFF0B140E),
-        header: WellnessColor(argb: 0xFF0D1B2A),
-        text: WellnessColor(argb: 0xFFF2ECDD),
-        text2: WellnessColor(argb: 0xFFA9B3C2),
-        text3: WellnessColor(argb: 0xFF84909F),
-        border: WellnessColor(argb: 0xFF24344A),
-        borderStrong: WellnessColor(argb: 0xFF5F7089),
+        bg: WellnessColor(argb: 0xFF141A13),
+        surface: WellnessColor(argb: 0xFF1D251B),
+        surface2: WellnessColor(argb: 0xFF10160E),
+        header: WellnessColor(argb: 0xFF141A13),
+        text: WellnessColor(argb: 0xFFE9E7DA),
+        text2: WellnessColor(argb: 0xFFA6AF97),
+        text3: WellnessColor(argb: 0xFF8A947E),
+        border: WellnessColor(argb: 0xFF2D382A),
+        borderStrong: WellnessColor(argb: 0xFF66755D),
         accent: WellnessColor(argb: 0xFF93AF8B),
         accentStrong: WellnessColor(argb: 0xFFABC5A2),
-        accentFg: WellnessColor(argb: 0xFF0F1B14),
+        accentFg: WellnessColor(argb: 0xFF141A13),
         accentSoft: WellnessColor(argb: 0xFF28351F),
-        clay: WellnessColor(argb: 0xFFD4AF37),
-        claySoft: WellnessColor(argb: 0xFF2A2410),
-        gold: WellnessColor(argb: 0xFFD4AF37),
-        goldSoft: WellnessColor(argb: 0xFF2A2410),
-        field: WellnessColor(argb: 0xFF16241B),
-        glow1: WellnessColor(argb: 0xFF2A2410),
-        glow2: WellnessColor(argb: 0xFF16241C),
-        glow3: WellnessColor(argb: 0xFF0E1C13)
+        clay: WellnessColor(argb: 0xFFCF9070),
+        claySoft: WellnessColor(argb: 0xFF36261B),
+        gold: WellnessColor(argb: 0xFFCF9070),
+        goldSoft: WellnessColor(argb: 0xFF36261B),
+        field: WellnessColor(argb: 0xFF1D251B),
+        shadow: WellnessColor(argb: 0xFF323C28),
+        glow1: WellnessColor(argb: 0xFF2C2A1C),
+        glow2: WellnessColor(argb: 0xFF1F2C1C),
+        glow3: WellnessColor(argb: 0xFF262418)
     )
 
     public static let light = WellnessColors(
-        bg: WellnessColor(argb: 0xFFF7F2E6),
+        bg: WellnessColor(argb: 0xFFF6F3EA),
         surface: WellnessColor(argb: 0xFFFFFDF7),
-        surface2: WellnessColor(argb: 0xFFEFE8D6),
-        header: WellnessColor(argb: 0xFFF7F2E6),
-        text: WellnessColor(argb: 0xFF0D1B2A),
-        text2: WellnessColor(argb: 0xFF4C5766),
-        text3: WellnessColor(argb: 0xFF5D6878),
-        border: WellnessColor(argb: 0xFFD6DADE),
-        borderStrong: WellnessColor(argb: 0xFF6B7586),
-        accent: WellnessColor(argb: 0xFF526F4B),
+        surface2: WellnessColor(argb: 0xFFECE7D7),
+        header: WellnessColor(argb: 0xFFF6F3EA),
+        text: WellnessColor(argb: 0xFF2A3328),
+        text2: WellnessColor(argb: 0xFF59624F),
+        text3: WellnessColor(argb: 0xFF616854),
+        border: WellnessColor(argb: 0xFFE0D9C4),
+        borderStrong: WellnessColor(argb: 0xFF958C6E),
+        accent: WellnessColor(argb: 0xFF526F4C),
         accentStrong: WellnessColor(argb: 0xFF4A6647),
-        accentFg: WellnessColor(argb: 0xFFF7F2E6),
+        accentFg: WellnessColor(argb: 0xFFF8F6EE),
         accentSoft: WellnessColor(argb: 0xFFE4EBDB),
-        clay: WellnessColor(argb: 0xFF7A5E10),
-        claySoft: WellnessColor(argb: 0xFFF3EAD0),
-        gold: WellnessColor(argb: 0xFFD4AF37),
-        goldSoft: WellnessColor(argb: 0xFFEFE2B8),
+        clay: WellnessColor(argb: 0xFF955738),
+        claySoft: WellnessColor(argb: 0xFFF0DFD0),
+        gold: WellnessColor(argb: 0xFF955738),
+        goldSoft: WellnessColor(argb: 0xFFF0DFD0),
         field: WellnessColor(argb: 0xFFFFFDF7),
-        glow1: WellnessColor(argb: 0xFFF1DFC0),
-        glow2: WellnessColor(argb: 0xFFDCE8D2),
-        glow3: WellnessColor(argb: 0xFFEFE6CE)
+        shadow: WellnessColor(argb: 0xFF323C28),
+        glow1: WellnessColor(argb: 0xFFF1DFC8),
+        glow2: WellnessColor(argb: 0xFFDFE9D4),
+        glow3: WellnessColor(argb: 0xFFEFE6D2)
     )
 
     /// Corner radii (points), rounded the way the platforms round.
     public enum Radius {
+        public static let mark: Double = 12.0
         public static let control: Double = 16.0
         public static let panel: Double = 24.0
         public static let sheet: Double = 32.0
@@ -118,6 +122,7 @@ public enum WellnessTokens {
         public static let body: Double = 15.0
         public static let bodyLarge: Double = 17.0
         public static let title: Double = 20.0
+        public static let titleLarge: Double = 24.0
         public static let heading: Double = 30.0
         public static let page: Double = 36.0
     }
