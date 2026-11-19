@@ -988,6 +988,28 @@ pub struct Letter {
     pub lang: String,
 }
 
+/// Which parts of the journey Mira may read (S7): one switch per part.
+#[derive(Debug, Clone)]
+pub struct JourneyPrivacy {
+    /// The twelve-week mood chart: the member's check-ins.
+    pub mood_chart: bool,
+    /// The milestone timeline: the moments from Your record.
+    pub milestones: bool,
+    /// The journal pages.
+    pub journal: bool,
+    /// The patterns Mira noticed: her pattern memories.
+    pub patterns: bool,
+}
+
+fn journey_privacy(p: dutiva_core::account::JourneyPrivacy) -> JourneyPrivacy {
+    JourneyPrivacy {
+        mood_chart: p.mood_chart,
+        milestones: p.milestones,
+        journal: p.journal,
+        patterns: p.patterns,
+    }
+}
+
 /// One item on Your record.
 #[derive(Debug, Clone)]
 pub struct RecordItem {
@@ -2228,14 +2250,27 @@ impl DutivaCore {
         Ok(self.0.synthesize(&text, &lang)?)
     }
 
-    /// How many pages and record items Mira may read, on this device.
+    /// How many pages, record items and check-ins Mira may read, on this
+    /// device (S7: the count includes check-ins, and a part whose
+    /// journey switch is off counts nothing).
     pub fn shared_with_mira_count(&self) -> Result<u32, Failure> {
         Ok(self.0.shared_with_mira_count()?)
     }
 
-    /// Stops Mira reading every page and record item; how many there were.
+    /// Stops Mira reading every page, record item and check-in; how many
+    /// there were.
     pub fn stop_sharing_everything(&self) -> Result<u32, Failure> {
         Ok(self.0.stop_sharing_everything()?)
+    }
+
+    /// Which parts of the journey Mira may read (S7).
+    pub fn journey_privacy(&self) -> Result<JourneyPrivacy, Failure> {
+        Ok(journey_privacy(self.0.journey_privacy()?))
+    }
+
+    /// Opens or closes one part of the journey to Mira (S7).
+    pub fn set_journey_privacy(&self, part: String, allowed: bool) -> Result<(), Failure> {
+        Ok(self.0.set_journey_privacy(&part, allowed)?)
     }
 
     /// Whether Mira may use services outside Canada (online).

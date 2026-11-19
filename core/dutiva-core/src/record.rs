@@ -149,6 +149,10 @@ impl Store {
     }
 
     fn queued_items(&self) -> Result<Vec<Queued<RecordPush>>> {
+        // The milestones switch gates record events: what Mira may read
+        // is the member's choice for the item, and the switch when the
+        // item is an event. Other kinds keep their own switch alone.
+        let milestones = self.journey_allowed("milestones")?;
         self.conn
             .prepare(
                 "SELECT revision, id, kind, title, note, occurred_on, mira_shared, created_at,
@@ -157,15 +161,17 @@ impl Store {
                  ORDER BY created_at, id",
             )?
             .query_map([], |r| {
+                let kind: String = r.get(2)?;
+                let shared: bool = r.get(6)?;
                 Ok(Queued {
                     revision: r.get(0)?,
                     item: RecordPush {
                         id: r.get(1)?,
-                        kind: r.get(2)?,
+                        kind: kind.clone(),
                         title: r.get(3)?,
                         note: r.get(4)?,
                         occurred_on: r.get(5)?,
-                        mira_shared: r.get(6)?,
+                        mira_shared: shared && (kind != "event" || milestones),
                         created_at: r.get(7)?,
                         deleted: r.get(8)?,
                     },
@@ -191,8 +197,23 @@ impl Store {
     }
 
     fn apply_items(&self, items: &[ServerRecordItem]) -> Result<()> {
+        let milestones = self.journey_allowed("milestones")?;
         let tx = self.conn.unchecked_transaction()?;
-        tx.execute(&format!("DELETE FROM record_items WHERE NOT {HELD}"), [])?;
+        if milestones {
+            tx.execute(&format!("DELETE FROM record_items WHERE NOT {HELD}"), [])?;
+        } else {
+            // The milestones switch is closed: the server's `mira_shared`
+            // on an event is the switch's doing, not the member's choice,
+            // so a fetched event keeps the choice this device holds.
+            // Other kinds, and rows already removed here, go as usual.
+            tx.execute(
+                &format!(
+                    "DELETE FROM record_items WHERE NOT {HELD}
+                     AND NOT (kind = 'event' AND deleted = 0)"
+                ),
+                [],
+            )?;
+        }
         for i in items {
             let title = i.title.trim();
             if title.is_empty() || !KINDS.contains(&i.kind.as_str()) {
@@ -205,12 +226,24 @@ impl Store {
                 .map(str::trim)
                 .filter(|n| !n.is_empty());
             let day = i.occurred_on.as_deref().filter(|d| valid_day(d));
-            tx.execute(
-                "INSERT INTO record_items
-                   (id, kind, title, note, occurred_on, mira_shared, created_at)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
-                params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
-            )?;
+            if !milestones && i.kind == "event" {
+                tx.execute(
+                    "INSERT INTO record_items
+                       (id, kind, title, note, occurred_on, mira_shared, created_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+                     ON CONFLICT (id) DO UPDATE SET title = excluded.title,
+                       note = excluded.note, occurred_on = excluded.occurred_on,
+                       created_at = excluded.created_at",
+                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                )?;
+            } else {
+                tx.execute(
+                    "INSERT INTO record_items
+                       (id, kind, title, note, occurred_on, mira_shared, created_at)
+                     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7) ON CONFLICT (id) DO NOTHING",
+                    params![i.id, i.kind, title, note, day, i.mira_shared, i.created_at],
+                )?;
+            }
         }
         tx.commit()?;
         Ok(())

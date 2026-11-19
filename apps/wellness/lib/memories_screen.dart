@@ -241,7 +241,10 @@ class _Kept extends StatelessWidget {
             ),
           ),
           // A memory kept on this device only never leaves it: neither
-          // Mira nor another app (the core refuses both).
+          // Mira nor another app (the core refuses both). A pattern
+          // whose journey switch is closed cannot be opened here: the
+          // core refuses that consent while the part is closed, so the
+          // button waits instead of promising it.
           if (!memory.deviceOnly) ...[
             IconButton(
               key: ValueKey('memory-read-${memory.id}'),
@@ -249,13 +252,18 @@ class _Kept extends StatelessWidget {
               isSelected: memory.assistantMayRead,
               icon: Icon(LucideIcons.eyeOff, size: 18, color: t.text3),
               selectedIcon: Icon(LucideIcons.eye, size: 18, color: t.accentStrong),
-              onPressed: () {
-                Feel.selection();
-                MemoriesScreen.act(
-                  context,
-                  () => vault.setMemoryConsent(memory.id, !memory.assistantMayRead),
-                );
-              },
+              onPressed:
+                  memory.kind == 'pattern' &&
+                      !vault.journeyPrivacy.patterns &&
+                      !memory.assistantMayRead
+                  ? null
+                  : () {
+                      Feel.selection();
+                      MemoriesScreen.act(
+                        context,
+                        () => vault.setMemoryConsent(memory.id, !memory.assistantMayRead),
+                      );
+                    },
             ),
             IconButton(
               key: ValueKey('memory-send-${memory.id}'),

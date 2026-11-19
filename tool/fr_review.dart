@@ -60,6 +60,7 @@ const _screens = {
     'mood_chart': 'Story: twelve weeks',
     'milestones': 'Story: milestones',
     'story_screen': 'Story',
+    'journey_privacy': 'Story: who can see your journey',
     'you_screen': 'You',
     'settings': 'You: preferences',
     'app_lock': 'App lock',
