@@ -65,14 +65,11 @@ void main(List<String> args) {
   final bootstrap = File('apps/${args.single}/web/flutter_bootstrap.js');
   final canvasKit =
       bootstrap.existsSync() && bootstrap.readAsStringSync().contains("renderer: 'canvaskit'");
+  // CanvasKit comes in two variants (Chrome's and the rest); the browser
+  // loads one, which the shell keeps on first use, so neither is
+  // precached (both would add about 10 MB to every install).
   final renderer = canvasKit
-      ? const {
-          'main.dart.js',
-          'canvaskit/canvaskit.js',
-          'canvaskit/canvaskit.wasm',
-          'canvaskit/chromium/canvaskit.js',
-          'canvaskit/chromium/canvaskit.wasm',
-        }
+      ? const {'main.dart.js'}
       : const {'main.dart.mjs', 'main.dart.wasm', 'canvaskit/skwasm.js', 'canvaskit/skwasm.wasm'};
   bool boot(String n) =>
       renderer.contains(n) ||
