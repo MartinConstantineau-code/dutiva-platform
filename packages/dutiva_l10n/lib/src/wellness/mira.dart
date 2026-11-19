@@ -32,6 +32,31 @@ abstract final class WellnessMira {
     'Can we talk about {day}?',
     'On peut parler du {day} ?',
   ); // mira_discuss_seed
+
+  /// A day's seed, quoting the day's own words — its note, a journal
+  /// line, a record title, a memory, or its mood and energy words —
+  /// so the member reads their own words in the composer and chooses
+  /// to send them. The seed never sends by itself.
+  static const discussDaySeed = Msg(
+    'Can we talk about {day}? “{quote}”',
+    'On peut parler du {day} ? « {quote} »',
+  ); // [FR self-authored]
+
+  /// A record item's seed, quoting the item's own title (and its note
+  /// when it has one). As the day's seed: a quote, never a new message
+  /// written for the member.
+  static const discussRecordSeed = Msg(
+    'Can we talk about “{quote}”?',
+    'On peut parler de « {quote} » ?',
+  ); // [FR self-authored]
+
+  /// A check-in reflection's seed, quoting Mira's own words back to
+  /// her — so the member reads the reflection in the composer and
+  /// chooses to talk it over. The seed never sends by itself.
+  static const discussReflectionSeed = Msg(
+    'Can we talk about what you noticed? “{quote}”',
+    'On peut parler de ce que tu as remarqué ? « {quote} »',
+  ); // [FR self-authored]
   static const seedDay = Msg(
     'Let me tell you about my day.',
     'Laisse-moi te raconter ma journée.',
@@ -115,6 +140,9 @@ abstract final class WellnessMira {
   static const photoRemove = Msg('Remove photo', 'Retirer la photo'); // mira_photo_remove
   static const photoOne = Msg('photo attached', 'photo jointe'); // mira_photo_one
   static const photoMany = Msg('{n} photos attached', '{n} photos jointes'); // mira_photo_many
+
+  /// The photo line's worded form, when the member hides all counts (S5).
+  static const photoWords = Msg('Photos attached', 'Photos jointes'); // [FR self-authored]
   static const rename = Msg('Rename', 'Renommer'); // mira_rename
 
   /// The quiet line under a knowledge-backed reply, before its titles

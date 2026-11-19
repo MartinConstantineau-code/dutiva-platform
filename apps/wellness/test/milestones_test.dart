@@ -210,8 +210,16 @@ void main() {
                       'Wed, Oct 28 Called the clinic',
                     ],
             );
-            // A condition on the record is not a milestone.
-            expect(find.text('Asthma'), findsNothing);
+            // A condition on the record is not a milestone — though
+            // S3d groups it into its day's row, it never joins the
+            // milestone timeline.
+            expect(
+              find.descendant(
+                of: find.byKey(const ValueKey('milestones')),
+                matching: find.text('Asthma'),
+              ),
+              findsNothing,
+            );
           });
         }
       }

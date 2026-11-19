@@ -17,12 +17,14 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'days_cards.dart';
 import 'guide_screen.dart';
 import 'hard_day_screen.dart';
+import 'journey_privacy.dart';
 import 'library_screen.dart';
 import 'memories_screen.dart';
 import 'milestones.dart';
 import 'mood_chart.dart';
 import 'paths_card.dart';
 import 'record_screen.dart';
+import 'settings.dart';
 import 'strings.dart';
 import 'vault.dart';
 import 'your_data.dart';
@@ -42,6 +44,7 @@ class _StoryScreenState extends State<StoryScreen> {
   /// Asks Your days for a new page.
   final _write = ValueNotifier<int>(0);
   final _scroll = ScrollController();
+  final _daysKey = GlobalKey();
 
   @override
   void dispose() {
@@ -91,10 +94,23 @@ class _StoryScreenState extends State<StoryScreen> {
     if (!context.mounted || picked == null) return;
     switch (picked) {
       case 'page':
-        // Your days sits at the end of a lazy list: bring it in first, so
-        // it is there to open its composer.
-        if (_scroll.hasClients) _scroll.jumpTo(_scroll.position.maxScrollExtent);
-        WidgetsBinding.instance.addPostFrameCallback((_) => _write.value++);
+        // Your days sits at the end of a lazy list: bring it in first,
+        // so it is there to open its composer. One jump lands short
+        // while the list still has children it has not laid out (a tall
+        // card makes the estimate worse), so jump again until it is in;
+        // each jump lays out more, so a handful is plenty.
+        var tries = 0;
+        void bringIn() {
+          if (_daysKey.currentContext != null) {
+            _write.value++;
+            return;
+          }
+          if (tries++ >= 10 || !_scroll.hasClients) return;
+          _scroll.jumpTo(_scroll.position.maxScrollExtent);
+          WidgetsBinding.instance.addPostFrameCallback((_) => bringIn());
+        }
+
+        bringIn();
       case 'record':
         await openRecord(context, vault);
       case 'guide':
@@ -107,25 +123,36 @@ class _StoryScreenState extends State<StoryScreen> {
   Widget build(BuildContext context) {
     final vault = widget.vault;
     final now = widget.now;
+    // Focus mode (S5): Story narrows to one thing at a time — the
+    // member's days, newest first. The shelves, the path, the glance,
+    // the river and the milestones wait until the member leaves it.
+    // The private line stays: it is the screen's safety information.
+    final focus = PrefsScope.maybeOf(context)?.focusMode ?? false;
+    final hideCounts = PrefsScope.maybeOf(context)?.hideCounts ?? false;
     return ListenableBuilder(
       listenable: vault,
       builder: (context, _) {
         final t = WellnessTokens.of(context);
         void open(Widget screen) =>
             Navigator.of(context).push(MaterialPageRoute<void>(builder: (_) => screen));
+        final guideLine = guideCountLine(vault.guide.lines, hideCounts: hideCounts);
         final shelves = [
           _Shelf(
             key: const ValueKey('shelf-memories'),
             icon: LucideIcons.leaf,
             title: context.t(WellnessMemoryText.whatMiraKnows),
-            line: vault.waiting == 0 ? null : context.tf(S.waiting, {'n': '${vault.waiting}'}),
+            line: vault.waiting == 0
+                ? null
+                : hideCounts
+                ? context.t(S.waitingWords)
+                : context.tf(S.waiting, {'n': '${vault.waiting}'}),
             onTap: () => open(MemoriesScreen(vault: vault)),
           ),
           _Shelf(
             key: const ValueKey('shelf-guide'),
             icon: LucideIcons.bookOpen,
             title: context.t(WellnessGuide.title),
-            line: context.t(guideCountLine(vault.guide.lines)),
+            line: guideLine == null ? null : context.t(guideLine),
             onTap: () => open(GuideScreen(vault: vault)),
           ),
           _Shelf(
@@ -197,50 +224,53 @@ class _StoryScreenState extends State<StoryScreen> {
                       ),
                     ),
                     const SizedBox(height: WellnessSpace.md),
-                    LayoutBuilder(
-                      builder: (context, box) {
-                        // Two across on phones, three when there is room; the
-                        // shelves in a row share its height.
-                        final across = box.maxWidth >= 600 ? 3 : 2;
-                        const gap = WellnessSpace.sm;
-                        return Column(
-                          children: [
-                            for (var r = 0; r < shelves.length; r += across) ...[
-                              if (r > 0) const SizedBox(height: gap),
-                              IntrinsicHeight(
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                                  children: [
-                                    for (var c = 0; c < across; c++) ...[
-                                      if (c > 0) const SizedBox(width: gap),
-                                      Expanded(
-                                        child: r + c < shelves.length
-                                            ? shelves[r + c]
-                                            : const SizedBox.shrink(),
-                                      ),
+                    if (!focus)
+                      LayoutBuilder(
+                        builder: (context, box) {
+                          // Two across on phones, three when there is room; the
+                          // shelves in a row share its height.
+                          final across = box.maxWidth >= 600 ? 3 : 2;
+                          const gap = WellnessSpace.sm;
+                          return Column(
+                            children: [
+                              for (var r = 0; r < shelves.length; r += across) ...[
+                                if (r > 0) const SizedBox(height: gap),
+                                IntrinsicHeight(
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                                    children: [
+                                      for (var c = 0; c < across; c++) ...[
+                                        if (c > 0) const SizedBox(width: gap),
+                                        Expanded(
+                                          child: r + c < shelves.length
+                                              ? shelves[r + c]
+                                              : const SizedBox.shrink(),
+                                        ),
+                                      ],
                                     ],
-                                  ],
+                                  ),
                                 ),
-                              ),
+                              ],
                             ],
-                          ],
-                        );
-                      },
-                    ),
-                    if (!vault.preview) ...[
+                          );
+                        },
+                      ),
+                    if (!vault.preview && !focus) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       PathsCard(vault: vault, now: now ?? DateTime.now),
                     ],
-                    const SizedBox(height: WellnessSpace.lg),
-                    GlanceCard(vault: vault),
-                    const SizedBox(height: WellnessSpace.lg),
-                    MoodChartCard(vault: vault),
-                    if (!vault.preview) ...[
+                    if (!focus) const SizedBox(height: WellnessSpace.lg),
+                    if (!focus) GlanceCard(vault: vault),
+                    if (!focus) const SizedBox(height: WellnessSpace.lg),
+                    if (!focus) MoodChartCard(vault: vault),
+                    if (!vault.preview && !focus) ...[
                       const SizedBox(height: WellnessSpace.lg),
                       MilestonesCard(vault: vault),
+                      const SizedBox(height: WellnessSpace.lg),
+                      JourneyPrivacyCard(vault: vault),
                     ],
                     const SizedBox(height: WellnessSpace.xl),
-                    YourDays(vault: vault, write: _write),
+                    YourDays(key: _daysKey, vault: vault, write: _write),
                   ],
                 ),
               ),

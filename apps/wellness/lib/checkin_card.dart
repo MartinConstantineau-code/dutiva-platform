@@ -27,7 +27,9 @@
 // numbers, never a score. It loads after the save and never holds it up;
 // a failure leaves the save standing and the reflection absent. A note
 // that trips the device's crisis rule is never sent: no reflection is
-// requested, and the support card answers instead.
+// requested, and the support card answers instead. The reflection can
+// be talked over with Mira (S4): "Discuss with Mira" opens her
+// conversation in Talk with her own words quoted above the composer.
 //
 // Who may read the check-in is the member's per-entry choice (S2d),
 // the same two states as a journal page or a record item: "Just me"
@@ -48,6 +50,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'community_screen.dart';
+import 'mira.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
 import 'visibility.dart';
@@ -497,7 +500,17 @@ class _CheckinCardState extends State<CheckinCard> {
             if (_ack == _Ack.saved) ...[
               _Acknowledgment(mood: _savedMood),
               if (_reflection case final reflection?)
-                _Reflection(text: reflection, onDismiss: () => setState(() => _reflection = null)),
+                _Reflection(
+                  text: reflection,
+                  onDiscuss: widget.vault.preview
+                      ? null
+                      : () => widget.vault.mira.open(
+                          context.tf(WellnessMira.discussReflectionSeed, {
+                            'quote': seedQuote(reflection),
+                          }),
+                        ),
+                  onDismiss: () => setState(() => _reflection = null),
+                ),
               if (_shareSaid case final said?)
                 Padding(
                   padding: const EdgeInsets.only(top: WellnessSpace.sm),
@@ -830,10 +843,15 @@ class _Acknowledgment extends StatelessWidget {
 /// acknowledgment: her words, in her voice, about what the member chose
 /// to share — words, never numbers, never a score or judgement.
 /// Dismissible; it never survives an edit or a new day, and it is never
-/// stored, posted or remembered anywhere.
+/// stored, posted or remembered anywhere. "Discuss with Mira" opens her
+/// conversation in Talk with the reflection quoted above the composer
+/// (S4); the member reads it and chooses whether to send it.
 class _Reflection extends StatelessWidget {
-  const _Reflection({required this.text, required this.onDismiss});
+  const _Reflection({required this.text, required this.onDiscuss, required this.onDismiss});
   final String text;
+
+  /// Null in the preview: there is no Mira there to talk to.
+  final VoidCallback? onDiscuss;
   final VoidCallback onDismiss;
 
   @override
@@ -875,6 +893,24 @@ class _Reflection extends StatelessWidget {
                     ),
                     const SizedBox(height: WellnessSpace.xs),
                     Text(text, style: TextStyle(color: t.text, height: 1.6)),
+                    if (onDiscuss case final discuss?)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('checkin-reflection-discuss'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: t.text2,
+                            visualDensity: VisualDensity.compact,
+                            textStyle: const TextStyle(
+                              fontSize: WellnessTypeScale.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onPressed: discuss,
+                          icon: const Icon(LucideIcons.messagesSquare, size: 14),
+                          label: Text(context.t(WellnessMira.discuss)),
+                        ),
+                      ),
                   ],
                 ),
               ),

@@ -13,13 +13,14 @@ import 'library_screen.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
 
-/// Three pauses, one tap away (the web's PAUSE_TILES).
+/// Four pauses, one tap away (the web's PAUSE_TILES).
 class PauseTiles extends StatelessWidget {
   const PauseTiles({super.key, required this.vault});
   final Vault vault;
 
   static const _icons = {
     'breathe': LucideIcons.wind,
+    'box': LucideIcons.square,
     'ground': LucideIcons.ear,
     'soften': LucideIcons.feather,
   };
