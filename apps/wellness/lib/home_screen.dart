@@ -170,7 +170,7 @@ class _Welcome extends StatelessWidget {
             WellnessSpace.xl,
             WellnessSpace.xl,
             WellnessSpace.xl,
-            quiet ? WellnessSpace.xl : _Hills.height + WellnessSpace.lg,
+            quiet ? WellnessSpace.xl : _Hills.height + WellnessSpace.xs,
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,

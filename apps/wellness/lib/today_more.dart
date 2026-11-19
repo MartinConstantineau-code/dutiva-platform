@@ -20,7 +20,7 @@ class PauseTiles extends StatelessWidget {
 
   static const _icons = {
     'breathe': LucideIcons.wind,
-    'box': LucideIcons.square,
+    'box': LucideIcons.timer, // as on the pause itself: a bare square read as an unticked box
     'ground': LucideIcons.ear,
     'soften': LucideIcons.feather,
   };
@@ -37,53 +37,64 @@ class PauseTiles extends StatelessWidget {
           style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
         ),
         const SizedBox(height: WellnessSpace.sm),
-        Row(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            for (final MapEntry(key: id, value: icon) in _icons.entries) ...[
-              if (id != 'breathe') const SizedBox(width: WellnessSpace.sm),
-              Expanded(
-                child: Card(
-                  key: ValueKey('pause-tile-$id'),
-                  margin: EdgeInsets.zero,
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () => openPause(context, vault, practice: id),
-                    child: Padding(
-                      padding: const EdgeInsets.all(WellnessSpace.md),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundColor: t.accentSoft,
-                            child: Icon(icon, size: 16, color: t.accentStrong),
-                          ),
-                          const SizedBox(height: WellnessSpace.sm),
-                          Text(
-                            context.t(WellnessPause.titles[id]!),
-                            style: wellnessDisplay(size: 17, color: t.text),
-                          ),
-                          if (wide) ...[
-                            const SizedBox(height: WellnessSpace.xs),
-                            Text(
-                              context.t(WellnessPause.hints[id]!),
-                              style: TextStyle(
-                                color: t.text3,
-                                fontSize: WellnessTypeScale.label,
-                                height: 1.5,
-                              ),
+        // Four across needs room for the longest title ("Box breathing"
+        // broke mid-word on a phone): two rows of two below 600.
+        for (final row
+            in wide
+                ? [_icons.entries.toList()]
+                : [_icons.entries.take(2).toList(), _icons.entries.skip(2).toList()])
+          Padding(
+            padding: const EdgeInsets.only(bottom: WellnessSpace.sm),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final MapEntry(key: id, value: icon) in row) ...[
+                    if (id != row.first.key) const SizedBox(width: WellnessSpace.sm),
+                    Expanded(
+                      child: Card(
+                        key: ValueKey('pause-tile-$id'),
+                        margin: EdgeInsets.zero,
+                        clipBehavior: Clip.antiAlias,
+                        child: InkWell(
+                          onTap: () => openPause(context, vault, practice: id),
+                          child: Padding(
+                            padding: const EdgeInsets.all(WellnessSpace.md),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                CircleAvatar(
+                                  radius: 18,
+                                  backgroundColor: t.accentSoft,
+                                  child: Icon(icon, size: 16, color: t.accentStrong),
+                                ),
+                                const SizedBox(height: WellnessSpace.sm),
+                                Text(
+                                  context.t(WellnessPause.titles[id]!),
+                                  style: wellnessDisplay(size: 17, color: t.text),
+                                ),
+                                if (wide) ...[
+                                  const SizedBox(height: WellnessSpace.xs),
+                                  Text(
+                                    context.t(WellnessPause.hints[id]!),
+                                    style: TextStyle(
+                                      color: t.text3,
+                                      fontSize: WellnessTypeScale.label,
+                                      height: 1.5,
+                                    ),
+                                  ),
+                                ],
+                              ],
                             ),
-                          ],
-                        ],
+                          ),
+                        ),
                       ),
                     ),
-                  ),
-                ),
+                  ],
+                ],
               ),
-            ],
-          ],
-        ),
+            ),
+          ),
       ],
     );
   }

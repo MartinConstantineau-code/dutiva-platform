@@ -891,48 +891,53 @@ class _PostCardState extends State<PostCard> {
                           child: Text(context.t(WellnessCommunity.appealCta)),
                         ),
                 ),
-              Wrap(
-                spacing: WellnessSpace.xs,
-                children: [
-                  if (widget.onOpen != null)
-                    TextButton(
-                      onPressed: widget.onOpen,
-                      child: Text(context.t(WellnessCommunity.reply)),
-                    ),
-                  if (p.editable)
-                    TextButton(
-                      key: ValueKey('edit-${p.id}'),
-                      onPressed: _edit,
-                      child: Text(context.t(WellnessCommunity.postEdit)),
-                    ),
-                  if (p.mine)
-                    TextButton(
-                      onPressed: () async {
-                        await widget.core.deletePost(p.id);
-                        await widget.onChange();
-                      },
-                      child: Text(context.t(WellnessCommunity.delete)),
-                    )
-                  else if (p.status == 'published' &&
-                      widget.me?.tier == 'established' &&
-                      !p.isBot &&
-                      !p.isPrompt)
-                    TextButton(
-                      key: ValueKey('note-${p.id}'),
-                      onPressed: () =>
-                          requestNoteSheet(context, widget.core, p, widget.onMira ?? () {}),
-                      child: Text(context.t(WellnessCommunity.noteCta)),
-                    ),
-                  if (!p.mine && p.status == 'published')
-                    TextButton(
-                      onPressed: _reported ? null : _report,
-                      child: Text(
-                        context.t(
-                          _reported ? WellnessCommunity.reportSent : WellnessCommunity.report,
+              // The buttons' own padding is taken back on the left, so the
+              // first action starts where the words do.
+              Transform.translate(
+                offset: const Offset(-WellnessSpace.md, 0),
+                child: Wrap(
+                  spacing: WellnessSpace.xs,
+                  children: [
+                    if (widget.onOpen != null)
+                      TextButton(
+                        onPressed: widget.onOpen,
+                        child: Text(context.t(WellnessCommunity.reply)),
+                      ),
+                    if (p.editable)
+                      TextButton(
+                        key: ValueKey('edit-${p.id}'),
+                        onPressed: _edit,
+                        child: Text(context.t(WellnessCommunity.postEdit)),
+                      ),
+                    if (p.mine)
+                      TextButton(
+                        onPressed: () async {
+                          await widget.core.deletePost(p.id);
+                          await widget.onChange();
+                        },
+                        child: Text(context.t(WellnessCommunity.delete)),
+                      )
+                    else if (p.status == 'published' &&
+                        widget.me?.tier == 'established' &&
+                        !p.isBot &&
+                        !p.isPrompt)
+                      TextButton(
+                        key: ValueKey('note-${p.id}'),
+                        onPressed: () =>
+                            requestNoteSheet(context, widget.core, p, widget.onMira ?? () {}),
+                        child: Text(context.t(WellnessCommunity.noteCta)),
+                      ),
+                    if (!p.mine && p.status == 'published')
+                      TextButton(
+                        onPressed: _reported ? null : _report,
+                        child: Text(
+                          context.t(
+                            _reported ? WellnessCommunity.reportSent : WellnessCommunity.report,
+                          ),
                         ),
                       ),
-                    ),
-                ],
+                  ],
+                ),
               ),
             ],
           ),
