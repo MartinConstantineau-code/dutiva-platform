@@ -33,6 +33,11 @@ abstract interface class CorePort {
 
   // The day's check-in; `day` is `YYYY-MM-DD`, the device's local date.
   Future<Checkin?> checkin(String day);
+
+  /// The check-ins the device keeps, newest first (twelve weeks, S3a):
+  /// what Story's mood chart reads.
+  Future<List<Checkin>> recentCheckins();
+
   Future<List<Habit>> habits(String day);
   Future<Glance> glance(String today);
   Future<List<DayCard>> yourDays(String today, int count, int offsetMinutes);
@@ -52,6 +57,10 @@ abstract interface class CorePort {
   // Your data, and the review desk's index.
   Future<int> sharedWithMiraCount();
   Future<int> stopSharingEverything();
+
+  /// Which parts of the journey Mira may read (S7).
+  Future<JourneyPrivacy> journeyPrivacy();
+  Future<void> setJourneyPrivacy(String part, bool allowed);
   Future<bool> cloudAiConsent();
   Future<void> setCloudAiConsent(bool on);
   Future<String> exportData();
@@ -61,7 +70,14 @@ abstract interface class CorePort {
   Future<void> setHabitDone(String id, String day, bool done);
   Future<void> setHabitSmallVersion(String id, String text);
   Future<void> removeHabit(String id);
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note});
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+    bool miraReads = true,
+  });
 
   // The day's mode (picked on Today) and the field guide.
   Future<Checkin> setDayMode(String day, String? mode);
@@ -90,6 +106,18 @@ abstract interface class CorePort {
 
   // Exercises, paths and the community (online; the server holds them).
   Future<String?> miraGreeting(String lang);
+
+  /// Mira's reflection on the check-in just saved, or `null` when she
+  /// has nothing (or nothing was said): the card shows nothing then,
+  /// never an error. A failure is a `Failure`, and the card treats it
+  /// the same way — the save stands, the reflection stays absent.
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  });
   Future<List<Exercise>> exercises();
   Future<String> startExercise(String exerciseId, {required bool byMira});
   Future<void> finishExercise(String runId, List<ExerciseAnswer> answers, String? closing);
@@ -374,6 +402,8 @@ class RustCore implements CorePort {
   @override
   Future<Checkin?> checkin(String day) => _core.checkin(day: day);
   @override
+  Future<List<Checkin>> recentCheckins() => _core.recentCheckins();
+  @override
   Future<List<Habit>> habits(String day) => _core.habits(day: day);
   @override
   Future<Glance> glance(String today) => _core.glance(today: today);
@@ -410,6 +440,11 @@ class RustCore implements CorePort {
   @override
   Future<int> stopSharingEverything() => _core.stopSharingEverything();
   @override
+  Future<JourneyPrivacy> journeyPrivacy() => _core.journeyPrivacy();
+  @override
+  Future<void> setJourneyPrivacy(String part, bool allowed) =>
+      _core.setJourneyPrivacy(part_: part, allowed: allowed);
+  @override
   Future<bool> cloudAiConsent() => _core.cloudAiConsent();
   @override
   Future<void> setCloudAiConsent(bool on) => _core.setCloudAiConsent(allow: on);
@@ -430,8 +465,21 @@ class RustCore implements CorePort {
   @override
   Future<void> removeHabit(String id) => _core.removeHabit(id: id);
   @override
-  Future<Checkin> saveCheckin(String day, {int? mood, int? energy, String? note}) =>
-      _core.saveCheckin(day: day, mood: mood, energy: energy, note: note);
+  Future<Checkin> saveCheckin(
+    String day, {
+    int? mood,
+    int? energy,
+    String? note,
+    int? sensoryLoad,
+    bool miraReads = true,
+  }) => _core.saveCheckin(
+    day: day,
+    mood: mood,
+    energy: energy,
+    note: note,
+    sensoryLoad: sensoryLoad,
+    miraReads: miraReads,
+  );
 
   @override
   Future<Checkin> setDayMode(String day, String? mode) => _core.setDayMode(day: day, mode: mode);
@@ -499,6 +547,20 @@ class RustCore implements CorePort {
 
   @override
   Future<String?> miraGreeting(String lang) => _core.miraGreeting(lang: lang);
+  @override
+  Future<String?> miraCheckinReflection({
+    int? mood,
+    int? energy,
+    int? sensoryLoad,
+    String? note,
+    required String lang,
+  }) => _core.miraCheckinReflection(
+    mood: mood,
+    energy: energy,
+    sensoryLoad: sensoryLoad,
+    note: note ?? '',
+    lang: lang,
+  );
   @override
   Future<List<Exercise>> exercises() => _core.exercises();
   @override

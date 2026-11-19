@@ -470,6 +470,8 @@ impl Remote for Supabase {
                 "day": checkin.day,
                 "mood": checkin.mood,
                 "energy": checkin.energy,
+                "sensory_load": checkin.sensory_load,
+                "mira_reads": checkin.mira_reads,
                 "note": checkin.note,
             }),
             Some("resolution=merge-duplicates,return=representation"),
@@ -478,13 +480,20 @@ impl Remote for Supabase {
             200..=299 => {
                 // As the web does after a save: index the note so Mira can
                 // find it (an empty note withdraws it). Best effort: the
-                // check-in is saved either way.
+                // check-in is saved either way. A "Just me" check-in is
+                // withdrawn instead, as an unshared journal page is: the
+                // note stays on the server, Mira's access is what stops.
+                // The column keeps the member's choice (`mira_reads`);
+                // the action follows what Mira may read now
+                // (`mira_may_read`: the choice, and the mood chart's
+                // journey switch), so closing the chart withdraws the
+                // check-in without rewriting the choice.
                 if let Some(id) = body.get(0).and_then(|r| r["id"].as_str()) {
                     let _ = self.write(
                         false,
                         "/functions/v1/portal-embed",
                         access_token,
-                        &json!({ "action": "index", "source_table": "portal_checkins", "source_id": id }),
+                        &json!({ "action": if checkin.mira_may_read { "index" } else { "revoke" }, "source_table": "portal_checkins", "source_id": id }),
                         None,
                     );
                 }
@@ -742,11 +751,11 @@ impl Remote for Supabase {
         )?;
         write_status_any(status, &body)?;
         if e.embed {
-            embed(if e.shared_at.is_some() {
-                "index"
-            } else {
-                "revoke"
-            });
+            // The page keeps when it was shared (`shared_at`); the action
+            // follows what Mira may read now (the choice, and the
+            // journal's journey switch), so closing the journal withdraws
+            // the page without rewriting when it was shared.
+            embed(if e.mira_may_read { "index" } else { "revoke" });
         }
         Ok(())
     }
@@ -910,7 +919,7 @@ impl Remote for Supabase {
             access_token,
         )?;
         let enrollments = self.get(
-            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at\
+            "/rest/v1/portal_path_enrollments?select=id,path_id,status,done_positions,started_at,finished_at\
              &order=started_at.desc",
             access_token,
         )?;
@@ -1243,6 +1252,43 @@ impl Remote for Supabase {
     }
 
     #[cfg(feature = "mira")]
+    fn mira_checkin_reflection(
+        &self,
+        access_token: &str,
+        mood: Option<u8>,
+        energy: Option<u8>,
+        sensory_load: Option<u8>,
+        note: &str,
+        lang: &str,
+    ) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            "/functions/v1/mira-chat",
+            access_token,
+            &json!({
+                "kind": "checkin_reflection",
+                "lang": lang,
+                "mood": mood,
+                "energy": energy,
+                "sensoryLoad": sensory_load,
+                "note": note,
+            }),
+            None,
+        )?;
+        match status {
+            200..=299 => Ok(body["text"].as_str().unwrap_or_default().trim().to_owned()),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("not_a_member".into())),
+            429 => Err(CoreError::Rejected("rate_limited".into())),
+            s => Err(CoreError::Server(
+                body["error"]
+                    .as_str()
+                    .map_or_else(|| format!("http_{s}"), str::to_owned),
+            )),
+        }
+    }
+
+    #[cfg(feature = "mira")]
     fn mira_thread(&self, access_token: &str) -> Result<String> {
         #[derive(Deserialize)]
         struct Id {
@@ -1415,7 +1461,7 @@ impl Remote for Supabase {
     ) -> Result<Vec<crate::checkin::ServerCheckin>> {
         self.get(
             &format!(
-                "/rest/v1/portal_checkins?select=day,mood,energy,note,day_mode,updated_at&order=day.desc&limit={limit}"
+                "/rest/v1/portal_checkins?select=day,mood,energy,sensory_load,mira_reads,note,day_mode,updated_at&order=day.desc&limit={limit}"
             ),
             access_token,
         )

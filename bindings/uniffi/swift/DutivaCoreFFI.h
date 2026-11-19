@@ -522,6 +522,11 @@ uint32_t uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(uint
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_journal_entries(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNEY_PRIVACY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_JOURNEY_PRIVACY
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_journey_privacy(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_CARRIED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_KEEP_CARRIED
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_keep_carried(uint64_t ptr, RustBuffer text, RustBuffer kind, int8_t device_only, RustCallStatus *_Nonnull out_status
@@ -600,6 +605,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(uin
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MEMORY
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(uint64_t ptr, RustBuffer mood, RustBuffer energy, RustBuffer sensory_load, RustBuffer note, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_MIRA_CLEAR_UNSENT
@@ -794,7 +804,7 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_revoke_all_memory_consent(uint64_
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVE_CHECKIN
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVE_CHECKIN
-RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(uint64_t ptr, RustBuffer day, RustBuffer mood, RustBuffer energy, RustBuffer note, RustCallStatus *_Nonnull out_status
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_save_checkin(uint64_t ptr, RustBuffer day, RustBuffer mood, RustBuffer energy, RustBuffer note, RustBuffer sensory_load, int8_t mira_reads, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SAVE_GUIDE_VERSION
@@ -860,6 +870,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_set_habit_small_version(uint64_t 
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_HIDE_BOTS
 void uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(uint64_t ptr, int8_t hidden, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
+void uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(uint64_t ptr, RustBuffer part, int8_t allowed, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_SET_MEMORY_CONSENT
@@ -2022,6 +2037,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journal_entries(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNEY_PRIVACY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_JOURNEY_PRIVACY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_journey_privacy(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_KEEP_CARRIED
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_keep_carried(void
@@ -2115,6 +2136,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_MIRA_CHECKIN_REFLECTION
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(void
     
 );
 #endif
@@ -2427,6 +2454,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_habit_small_version
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_HIDE_BOTS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_SET_JOURNEY_PRIVACY
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(void
     
 );
 #endif

@@ -39,6 +39,25 @@ abstract final class WellnessToday {
     Msg('Full', 'Pleine'),
   ];
 
+  /// "Not sure yet": an explicit choice that leaves the mood unset. It is
+  /// not a sixth word on the scale, so it sits apart from the five words,
+  /// under the mood row, and tapping it clears any mood word picked.
+  /// [FR self-authored]
+  static const moodNotSure = Msg('Not sure yet', 'Je ne sais pas encore');
+
+  static const sensoryLabel = Msg('Sensory load', 'Charge sensorielle'); // [FR self-authored]
+
+  /// Sensory load 1 to 5, as words along a slider, never numbers — like
+  /// mood and energy. The French agrees with "charge sensorielle".
+  /// [FR self-authored]
+  static const sensoryWords = [
+    Msg('Quiet', 'Calme'),
+    Msg('Gentle', 'Douce'),
+    Msg('Busy', 'Animée'),
+    Msg('A lot', 'Beaucoup'),
+    Msg('Too much', 'Trop'),
+  ];
+
   /// For screen readers: "Mood 3 of 5". Fill {label} and {value}.
   static const scaleAria = Msg('{label} {value} of 5', '{label} {value} sur 5'); // scale_aria
 
@@ -79,6 +98,30 @@ abstract final class WellnessToday {
     'Mira peut lire la note du jour.',
   ); // today_mira_hint
 
+  /// The per-entry visibility choice (S2d), on the check-in and on each
+  /// journal page: the same two states as a record item's Mira switch —
+  /// "Just me" (only the member) or "Mira may read" (today's behaviour).
+  /// Listeners and circles do not exist yet, so those audiences are
+  /// shown as unavailable, never promised, and no date is named.
+  /// [FR self-authored]
+  static const visibilityLabel = Msg('Who can see this?', 'Qui peut voir ceci ?');
+  static const visibilityJustMe = Msg('Just me', 'Juste moi');
+  static const visibilityMira = Msg('Mira may read', 'Mira peut lire');
+  static const visibilityListener = Msg('My listener', 'Mon écoutant');
+  static const visibilityCircle = Msg('My circle', 'Mon cercle');
+  static const visibilityUnavailable = Msg(
+    'Listeners and circles aren’t here yet.',
+    'Les écoutants et les cercles ne sont pas encore là.',
+  );
+
+  /// The consent line when the check-in is "Just me": nobody else can
+  /// read today's note — not Mira, and not the square either.
+  /// [FR self-authored]
+  static const visibilityJustMeNote = Msg(
+    'Nobody else can read today’s note.',
+    'Personne d’autre ne peut lire la note du jour.',
+  );
+
   static const save = Msg('Save today', 'Enregistrer la journée'); // today_save
   static const update = Msg('Update', 'Mettre à jour'); // today_update
   static const saving = Msg('Saving…', 'Enregistrement…'); // today_saving
@@ -99,6 +142,12 @@ abstract final class WellnessToday {
     'Saved. Something helped today — it’s worth noticing what.',
     'Enregistré. Quelque chose a aidé aujourd’hui — ça vaut la peine de remarquer quoi.',
   ); // today_saved_ack_bright
+
+  /// The label over Mira's reflection on the check-in just saved: one
+  /// short line in her own words, beside the acknowledgment. Dismissible;
+  /// a failure leaves the save standing and the reflection absent.
+  /// [FR self-authored]
+  static const reflectionLabel = Msg('Mira noticed', 'Mira a remarqué');
 
   static const saveFailed = Msg(
     'That didn’t save — your words are still here. Try again when you’re ready.',
@@ -184,6 +233,25 @@ abstract final class WellnessToday {
     'Low-battery days: {n} this month, something kept on each.',
     'Journées batterie faible : {n} ce mois-ci, quelque chose de gardé chaque fois.',
   ); // guide_low_glance_each
+
+  /// The glance's worded forms, when the member hides all counts (S5):
+  /// the numbers become words, and the averages disappear with them.
+  static const glanceCheckedIn = Msg(
+    'You checked in this week.',
+    'Vous avez fait un bilan cette semaine.',
+  ); // [FR self-authored]
+  static const glanceKept = Msg(
+    'You kept some small kindnesses.',
+    'Vous avez gardé quelques petites gentillesses.',
+  ); // [FR self-authored]
+  static const glanceLowDays = Msg(
+    'Some low-battery days this month.',
+    'Quelques journées batterie faible ce mois-ci.',
+  ); // [FR self-authored]
+  static const glanceLowDaysEach = Msg(
+    'Some low-battery days this month, something kept on each.',
+    'Quelques journées batterie faible ce mois-ci, quelque chose de gardé chaque fois.',
+  ); // [FR self-authored]
 
   // Your days: the days before today, newest first.
   static const daysTitle = Msg('Your days', 'Vos journées'); // home_stream_t

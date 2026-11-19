@@ -467,6 +467,10 @@ mod tests {
     use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
     use crate::money::{parse_server_decimal, to_wire};
 
+    /// What one `mira_checkin_reflection` call was asked (mood, energy,
+    /// sensory load, note, lang).
+    type ReflectionCall = (Option<u8>, Option<u8>, Option<u8>, String, String);
+
     /// A server that keeps a real balance, applies each op id once, and
     /// can be told to fail the next calls in scripted ways.
     #[derive(Default)]
@@ -508,6 +512,9 @@ mod tests {
         mira_images: Mutex<Vec<String>>,
         #[cfg(feature = "mira")]
         mira_fail_before_stream: Mutex<Option<CoreError>>,
+        /// What `mira_checkin_reflection` was asked, in order.
+        #[cfg(feature = "mira")]
+        reflection_calls: Mutex<Vec<ReflectionCall>>,
         /// The server's guide (lines by id, archived ones kept) and which
         /// sections Mira may read.
         #[cfg(feature = "guide")]
@@ -720,11 +727,18 @@ mod tests {
                     day: day.into(),
                     mood: None,
                     energy: None,
+                    sensory_load: None,
+                    mira_reads: None,
                     note: None,
                     day_mode: None,
                     updated_at: at.clone(),
                 });
-            if mode.is_none() && row.mood.is_none() && row.energy.is_none() && row.note.is_none() {
+            if mode.is_none()
+                && row.mood.is_none()
+                && row.energy.is_none()
+                && row.sensory_load.is_none()
+                && row.note.is_none()
+            {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
             row.day_mode = mode.map(Into::into);
@@ -807,11 +821,7 @@ mod tests {
             }
             rows.insert(e.id.clone(), e.clone());
             if e.embed {
-                let action = if e.shared_at.is_some() {
-                    "index"
-                } else {
-                    "revoke"
-                };
+                let action = if e.mira_may_read { "index" } else { "revoke" };
                 self.0
                     .embeds
                     .lock()
@@ -1133,6 +1143,30 @@ mod tests {
         }
 
         #[cfg(feature = "mira")]
+        fn mira_checkin_reflection(
+            &self,
+            _: &str,
+            mood: Option<u8>,
+            energy: Option<u8>,
+            sensory_load: Option<u8>,
+            note: &str,
+            lang: &str,
+        ) -> Result<String> {
+            self.0.reflection_calls.lock().unwrap().push((
+                mood,
+                energy,
+                sensory_load,
+                note.to_owned(),
+                lang.to_owned(),
+            ));
+            Ok(if lang == "fr" {
+                "  Une journée stable, remarquée.  ".into()
+            } else {
+                "  A steady day, noticed.  ".into()
+            })
+        }
+
+        #[cfg(feature = "mira")]
         fn mira_thread(&self, _: &str) -> Result<String> {
             Ok("t1".into())
         }
@@ -1255,7 +1289,12 @@ mod tests {
             let mut rows = self.0.checkins.lock().unwrap();
             let mode = rows.get(&c.day).and_then(|r| r.day_mode.clone());
             // The table's check: something must be logged.
-            if c.mood.is_none() && c.energy.is_none() && c.note.is_none() && mode.is_none() {
+            if c.mood.is_none()
+                && c.energy.is_none()
+                && c.sensory_load.is_none()
+                && c.note.is_none()
+                && mode.is_none()
+            {
                 return Err(CoreError::Rejected("check_violation".into()));
             }
             rows.insert(
@@ -1264,11 +1303,25 @@ mod tests {
                     day: c.day.clone(),
                     mood: c.mood,
                     energy: c.energy,
+                    sensory_load: c.sensory_load,
+                    mira_reads: Some(c.mira_reads),
                     note: c.note.clone(),
                     day_mode: mode,
                     updated_at: at,
                 },
             );
+            // As the real push: the row keeps the member's choice, and
+            // portal-embed is asked what Mira may read now (the day
+            // stands in for the server's row id).
+            #[cfg(feature = "journal")]
+            self.0.embeds.lock().unwrap().push((
+                if c.mira_may_read {
+                    "index".into()
+                } else {
+                    "revoke".into()
+                },
+                c.day.clone(),
+            ));
             Ok(())
         }
 
@@ -1791,7 +1844,14 @@ mod tests {
         let phone = wellness_device(&fake);
         let laptop = wellness_device(&fake);
         let c = phone
-            .save_checkin("2026-11-11", Some(2), Some(3), Some("  A slow start.  "))
+            .save_checkin(
+                "2026-11-11",
+                Some(2),
+                Some(3),
+                Some("  A slow start.  "),
+                Some(4),
+                true,
+            )
             .unwrap();
         assert_eq!(c.note.as_deref(), Some("A slow start."));
         assert!(c.pending_sync);
@@ -1801,17 +1861,26 @@ mod tests {
         laptop.sync().unwrap();
         let seen = laptop.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(
-            (seen.mood, seen.energy, seen.note.as_deref()),
-            (Some(2), Some(3), Some("A slow start."))
+            (
+                seen.mood,
+                seen.energy,
+                seen.note.as_deref(),
+                seen.sensory_load
+            ),
+            (Some(2), Some(3), Some("A slow start."), Some(4))
         );
-        // Saving replaces all three, as the web's Save does: energy cleared.
+        // Saving replaces all four, as the web's Save does: energy and
+        // sensory load cleared.
         laptop
-            .save_checkin("2026-11-11", Some(4), None, Some("Better now."))
+            .save_checkin("2026-11-11", Some(4), None, Some("Better now."), None, true)
             .unwrap();
         laptop.sync().unwrap();
         phone.sync().unwrap();
         let after = phone.checkin("2026-11-11").unwrap().unwrap();
-        assert_eq!((after.mood, after.energy), (Some(4), None));
+        assert_eq!(
+            (after.mood, after.energy, after.sensory_load),
+            (Some(4), None, None)
+        );
         assert_eq!(phone.recent_checkins().unwrap().len(), 1);
     }
 
@@ -1826,6 +1895,8 @@ mod tests {
                 day: "2026-11-11".into(),
                 mood: None,
                 energy: None,
+                sensory_load: None,
+                mira_reads: None,
                 note: None,
                 day_mode: Some("low".into()),
                 updated_at: "2026-11-11T08:00:00Z".into(),
@@ -1836,7 +1907,7 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Offline));
         phone
-            .save_checkin("2026-11-11", Some(1), None, None)
+            .save_checkin("2026-11-11", Some(1), None, None, None, true)
             .unwrap();
         assert!(matches!(phone.sync(), Err(CoreError::Offline)));
         assert!(phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
@@ -1850,7 +1921,7 @@ mod tests {
         assert_eq!(here.day_mode.as_deref(), Some("low"));
         // With a mode for the day, a save with nothing else is allowed.
         phone
-            .save_checkin("2026-11-11", None, None, Some("  "))
+            .save_checkin("2026-11-11", None, None, Some("  "), None, true)
             .unwrap();
     }
 
@@ -1864,14 +1935,14 @@ mod tests {
             .unwrap()
             .push_back(Some(CoreError::Rejected("check_violation".into())));
         phone
-            .save_checkin("2026-11-11", Some(3), None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
         let c = phone.checkin("2026-11-11").unwrap().unwrap();
         assert_eq!(c.refused.as_deref(), Some("check_violation"));
         // Saving again retries.
         phone
-            .save_checkin("2026-11-11", Some(3), None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sync().unwrap();
         let c = phone.checkin("2026-11-11").unwrap().unwrap();
@@ -1883,26 +1954,33 @@ mod tests {
     fn a_checkin_must_say_something_within_its_scales() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
-        for (day, mood, energy, note) in [
-            ("2026-11-11", None, None, None),
-            ("2026-11-11", None, None, Some("   ")),
-            ("2026-11-11", Some(0), None, None),
-            ("2026-11-11", None, Some(6), None),
-            ("11/11/2026", Some(3), None, None),
+        for (day, mood, energy, note, sensory_load) in [
+            ("2026-11-11", None, None, None, None),
+            ("2026-11-11", None, None, Some("   "), None),
+            ("2026-11-11", Some(0), None, None, None),
+            ("2026-11-11", None, Some(6), None, None),
+            ("2026-11-11", None, None, None, Some(0)),
+            ("2026-11-11", None, None, None, Some(6)),
+            ("11/11/2026", Some(3), None, None, None),
         ] {
             assert!(
                 matches!(
-                    phone.save_checkin(day, mood, energy, note),
+                    phone.save_checkin(day, mood, energy, note, sensory_load, true),
                     Err(CoreError::InvalidCheckin)
                 ),
-                "{day} {mood:?} {energy:?} {note:?}"
+                "{day} {mood:?} {energy:?} {note:?} {sensory_load:?}"
             );
         }
         assert!(phone.checkin("2026-11-11").unwrap().is_none());
+        // A sensory load alone is something said.
+        let c = phone
+            .save_checkin("2026-11-11", None, None, None, Some(5), true)
+            .unwrap();
+        assert_eq!(c.sensory_load, Some(5));
         // Invest has no check-ins.
         let (invest, _) = signed_in();
         assert!(matches!(
-            invest.save_checkin("2026-11-11", Some(3), None, None),
+            invest.save_checkin("2026-11-11", Some(3), None, None, None, true),
             Err(CoreError::InvalidCheckin)
         ));
     }
@@ -1913,7 +1991,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
-            .save_checkin("2026-11-11", Some(3), None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         phone.sign_out().unwrap();
         assert_eq!(phone.recent_checkins().unwrap(), vec![]);
@@ -1933,7 +2011,7 @@ mod tests {
             })
             .unwrap();
         phone
-            .save_checkin("2026-11-11", Some(3), None, None)
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
             .unwrap();
         // The memory tables are not there yet: their calls fail.
         *fake.lose_next_memory_response.lock().unwrap() = true;
@@ -2151,7 +2229,7 @@ mod tests {
         let fake = Fake::new();
         let phone = wellness_device(&fake);
         phone
-            .save_checkin("2026-11-11", Some(2), None, Some("Slow."))
+            .save_checkin("2026-11-11", Some(2), None, Some("Slow."), None, true)
             .unwrap();
         phone.sync().unwrap();
         // Another device rewrites the words; this one only picks the mode.
@@ -2256,6 +2334,76 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_checkin_reflection_is_her_line_trimmed_or_nothing() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(Some(3), Some(3), None, "A walk helped.", "en")
+                .unwrap()
+                .as_deref(),
+            Some("A steady day, noticed.")
+        );
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "Une marche a aidé.", "fr")
+                .unwrap()
+                .as_deref(),
+            Some("Une journée stable, remarquée.")
+        );
+        // Nothing said: no call, no reflection.
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "  ", "en")
+                .unwrap(),
+            None
+        );
+        let calls = fake.reflection_calls.lock().unwrap();
+        assert_eq!(calls.len(), 2);
+        // The call carried the saved check-in, the note trimmed.
+        assert_eq!(
+            calls[0],
+            (
+                Some(3),
+                Some(3),
+                None,
+                "A walk helped.".to_owned(),
+                "en".to_owned()
+            )
+        );
+        drop(calls);
+        assert!(matches!(
+            phone.mira_checkin_reflection(Some(6), None, None, "", "en"),
+            Err(CoreError::InvalidMessage)
+        ));
+        assert!(matches!(
+            phone.mira_checkin_reflection(None, None, None, "Hi", "de"),
+            Err(CoreError::InvalidMessage)
+        ));
+    }
+
+    #[cfg(feature = "mira")]
+    #[test]
+    fn a_crisis_note_never_reaches_mira_chat() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(Some(1), None, None, "I want to kill myself.", "en")
+                .unwrap(),
+            None
+        );
+        assert_eq!(
+            phone
+                .mira_checkin_reflection(None, None, None, "je veux mourir.", "fr")
+                .unwrap(),
+            None
+        );
+        assert!(fake.reflection_calls.lock().unwrap().is_empty());
+    }
+
     #[cfg(feature = "practice")]
     #[test]
     fn one_path_at_a_time_and_the_last_step_finishes_it() {
@@ -2282,6 +2430,8 @@ mod tests {
             (done.status.as_str(), done.done_positions.clone()),
             ("finished", vec![1, 2])
         );
+        // The finish is dated by its finish, never its start.
+        assert!(done.finished_at.is_some());
         // A finished path does not change; leaving is never a failure.
         assert!(matches!(
             phone.set_path_step(&e, 1, false),
@@ -2570,10 +2720,10 @@ mod tests {
         let phone = wellness_device(&fake);
         let walk = phone.add_habit("A short walk").unwrap();
         phone
-            .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"))
+            .save_checkin("2026-11-09", Some(3), Some(2), Some("Slow"), None, true)
             .unwrap();
         phone
-            .save_checkin("2026-11-11", Some(4), None, None)
+            .save_checkin("2026-11-11", Some(4), None, None, None, true)
             .unwrap();
         phone.set_day_mode("2026-11-11", Some("low")).unwrap();
         phone.set_habit_done(&walk, "2026-11-11", true).unwrap();
@@ -2598,6 +2748,43 @@ mod tests {
         assert_eq!(days[1].kept, ["A short walk"]);
         assert!(phone.glance("2026-02-30").is_err());
         assert!(phone.glance("2026-11-20").unwrap().empty);
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
+    fn the_glance_still_reads_seven_days_with_twelve_weeks_kept() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        // Ninety days of check-ins on the server, one a day.
+        let first = time::Date::from_calendar_date(2026, time::Month::August, 21).unwrap();
+        for i in 0..90 {
+            let day = (first + time::Duration::days(i)).to_string();
+            fake.checkins.lock().unwrap().insert(
+                day.clone(),
+                crate::checkin::ServerCheckin {
+                    day,
+                    mood: Some(3),
+                    energy: Some(3),
+                    sensory_load: None,
+                    mira_reads: None,
+                    note: None,
+                    day_mode: None,
+                    updated_at: "2026-11-18T12:00:00Z".into(),
+                },
+            );
+        }
+        phone.sync().unwrap();
+        // The window holds the newest 84, not the old 14.
+        assert_eq!(phone.recent_checkins().unwrap().len(), 84);
+        // The glance still reads only the seven days ending today.
+        let g = phone.glance("2026-11-18").unwrap();
+        assert_eq!(g.week.len(), 7);
+        assert_eq!(g.week[6].day, "2026-11-18");
+        assert_eq!(g.checkins, 7);
+        assert_eq!(
+            (g.mood_avg_tenths, g.energy_avg_tenths),
+            (Some(30), Some(30))
+        );
     }
 
     #[cfg(feature = "journal")]
@@ -2664,7 +2851,7 @@ mod tests {
         let now = time::OffsetDateTime::now_utc();
         let today = now.date().to_string();
         phone
-            .save_checkin(&today, Some(4), None, Some("Here"))
+            .save_checkin(&today, Some(4), None, Some("Here"), None, true)
             .unwrap();
         phone.add_journal_entry("A page").unwrap();
         let days = phone.your_days(&today, 7, 0).unwrap();
@@ -2897,25 +3084,206 @@ mod tests {
         phone.share_journal_entry(&a, true).unwrap();
         phone.share_journal_entry(&b, true).unwrap();
         phone.share_record_item(&item, true).unwrap();
+        // A shared check-in counts too (S7), and stopping stops it.
+        phone
+            .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
+            .unwrap();
         phone.sync().unwrap();
         fake.embeds.lock().unwrap().clear();
-        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
-        assert_eq!(phone.stop_sharing_everything().unwrap(), 3);
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        assert_eq!(phone.stop_sharing_everything().unwrap(), 4);
         assert_eq!(phone.shared_with_mira_count().unwrap(), 0);
         assert_eq!(phone.stop_sharing_everything().unwrap(), 0);
         phone.sync().unwrap();
         let mut revoked: Vec<_> = fake.embeds.lock().unwrap().clone();
         revoked.sort();
-        let mut want = vec![("revoke".to_owned(), a), ("revoke".to_owned(), b)];
+        let mut want = vec![
+            ("revoke".to_owned(), a),
+            ("revoke".to_owned(), b),
+            ("revoke".to_owned(), "2026-11-10".to_owned()),
+        ];
         want.sort();
         assert_eq!(revoked, want);
         assert!(!fake.record.lock().unwrap()[&item].mira_shared);
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
+            Some(false)
+        );
         assert!(
             fake.journal
                 .lock()
                 .unwrap()
                 .values()
                 .all(|e| e.shared_at.is_none())
+        );
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn journey_switches_gate_what_mira_may_read_and_the_count_follows() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        assert_eq!(
+            phone.journey_privacy().unwrap(),
+            crate::account::JourneyPrivacy::all_allowed()
+        );
+        let page = phone.add_journal_entry("One").unwrap();
+        phone.share_journal_entry(&page, true).unwrap();
+        let event = phone
+            .add_record_item("event", "First walk", None, Some("2026-11-09"))
+            .unwrap();
+        let condition = phone
+            .add_record_item("condition", "Asthma", None, None)
+            .unwrap();
+        phone.share_record_item(&event, true).unwrap();
+        phone.share_record_item(&condition, true).unwrap();
+        phone
+            .save_checkin("2026-11-10", Some(3), None, Some("A hard day."), None, true)
+            .unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        fake.embeds.lock().unwrap().clear();
+
+        // Closing the mood chart withdraws the check-in from her index,
+        // but the choice stays "Mira may read" here and on the server.
+        phone.set_journey_privacy("mood_chart", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        assert!(!phone.journey_privacy().unwrap().mood_chart);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("revoke".to_owned(), "2026-11-10".to_owned())]
+        );
+        assert!(phone.checkin("2026-11-10").unwrap().unwrap().mira_reads);
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-10"].mira_reads,
+            Some(true)
+        );
+        // Opening it again shares the check-in again, unasked.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("mood_chart", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("index".to_owned(), "2026-11-10".to_owned())]
+        );
+
+        // Closing milestones withdraws the event from the column Mira
+        // reads; the condition keeps its own switch, and the event's
+        // choice stays as the member set it.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("milestones", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        phone.sync().unwrap();
+        assert!(!fake.record.lock().unwrap()[&event].mira_shared);
+        assert!(fake.record.lock().unwrap()[&condition].mira_shared);
+        assert!(
+            phone
+                .record_items()
+                .unwrap()
+                .iter()
+                .find(|r| r.id == event)
+                .unwrap()
+                .mira_shared
+        );
+        phone.set_journey_privacy("milestones", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert!(fake.record.lock().unwrap()[&event].mira_shared);
+
+        // Closing the journal withdraws the page, and opening it again
+        // indexes it again; the page keeps when it was shared.
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("journal", false).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 3);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("revoke".to_owned(), page.clone())]
+        );
+        assert!(phone.journal_entries().unwrap()[0].shared_with_mira);
+        fake.embeds.lock().unwrap().clear();
+        phone.set_journey_privacy("journal", true).unwrap();
+        assert_eq!(phone.shared_with_mira_count().unwrap(), 4);
+        phone.sync().unwrap();
+        assert_eq!(
+            fake.embeds.lock().unwrap().clone(),
+            vec![("index".to_owned(), page)]
+        );
+
+        // An unknown part is refused, not stored.
+        assert!(matches!(
+            phone.set_journey_privacy("square", true),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn patterns_switch_withdraws_and_restores_only_what_it_withdrew() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        let pattern = phone
+            .remember(&crate::NewMemory {
+                text: "Walks help me settle".into(),
+                kind: "pattern".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        let fact = phone
+            .remember(&crate::NewMemory {
+                text: "Prefers mornings".into(),
+                kind: "fact".into(),
+                assistant_may_read: true,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        let quiet = phone
+            .remember(&crate::NewMemory {
+                text: "Evenings are harder".into(),
+                kind: "pattern".into(),
+                assistant_may_read: false,
+                ..crate::NewMemory::default()
+            })
+            .unwrap();
+        phone.sync().unwrap();
+        assert!(phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(phone.memory(&fact).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+
+        // Closing patterns withdraws the pattern Mira may read, and
+        // nothing else: the fact keeps its consent, and the pattern
+        // never shared stays unshared.
+        phone.set_journey_privacy("patterns", false).unwrap();
+        assert!(!phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(phone.memory(&fact).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+        phone.sync().unwrap();
+        assert!(
+            fake.memory(&pattern)
+                .unwrap()
+                .assistant_consent_at
+                .is_none()
+        );
+        assert!(fake.memory(&fact).unwrap().assistant_consent_at.is_some());
+        // The per-memory switch refuses while the part is closed.
+        assert!(matches!(
+            phone.set_memory_consent(&pattern, true),
+            Err(CoreError::InvalidMemory)
+        ));
+
+        // Opening it again restores the pattern withdrawn, and only it.
+        phone.set_journey_privacy("patterns", true).unwrap();
+        assert!(phone.memory(&pattern).unwrap().assistant_may_read);
+        assert!(!phone.memory(&quiet).unwrap().assistant_may_read);
+        phone.sync().unwrap();
+        assert!(
+            fake.memory(&pattern)
+                .unwrap()
+                .assistant_consent_at
+                .is_some()
         );
     }
 
@@ -3001,10 +3369,10 @@ mod tests {
             Err(CoreError::InvalidGuide)
         ));
         phone
-            .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"))
+            .save_checkin("2026-11-10", Some(2), Some(4), Some("Tired"), None, true)
             .unwrap();
         phone
-            .save_checkin("2026-09-01", Some(5), None, Some("Too old"))
+            .save_checkin("2026-09-01", Some(5), None, Some("Too old"), None, true)
             .unwrap();
         let walk = phone.add_habit("Walk").unwrap();
         phone.set_habit_done(&walk, "2026-11-09", true).unwrap();

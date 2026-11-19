@@ -48,6 +48,11 @@ pub struct JournalPush {
     pub updated_at: String,
     /// Deleted: the server drops it.
     pub deleted: bool,
+    /// Whether Mira may read it now: the member's choice, and the
+    /// journal's journey switch. Only this is what portal-embed is asked
+    /// — index or withdraw — so closing the journal withdraws the page
+    /// without rewriting when it was shared.
+    pub mira_may_read: bool,
     /// Index it for Mira (shared) or withdraw it (not shared) after saving.
     pub embed: bool,
 }
@@ -150,6 +155,7 @@ impl Store {
     }
 
     fn queued_entries(&self) -> Result<Vec<Queued<JournalPush>>> {
+        let may_read = self.journey_allowed("journal")?;
         self.conn
             .prepare(
                 "SELECT revision, id, body, shared_at, created_at, updated_at, deleted, embed
@@ -157,15 +163,17 @@ impl Store {
                  ORDER BY created_at, id",
             )?
             .query_map([], |r| {
+                let shared_at: Option<String> = r.get(3)?;
                 Ok(Queued {
                     revision: r.get(0)?,
                     item: JournalPush {
                         id: r.get(1)?,
                         body: r.get(2)?,
-                        shared_at: r.get(3)?,
+                        shared_at: shared_at.clone(),
                         created_at: r.get(4)?,
                         updated_at: r.get(5)?,
                         deleted: r.get(6)?,
+                        mira_may_read: shared_at.is_some() && may_read,
                         embed: r.get(7)?,
                     },
                 })

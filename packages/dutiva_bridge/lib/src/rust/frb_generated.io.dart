@@ -288,6 +288,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   JournalEntry dco_decode_journal_entry(dynamic raw);
 
   @protected
+  JourneyPrivacy dco_decode_journey_privacy(dynamic raw);
+
+  @protected
   KnowledgeSource dco_decode_knowledge_source(dynamic raw);
 
   @protected
@@ -870,6 +873,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   JournalEntry sse_decode_journal_entry(SseDeserializer deserializer);
+
+  @protected
+  JourneyPrivacy sse_decode_journey_privacy(SseDeserializer deserializer);
 
   @protected
   KnowledgeSource sse_decode_knowledge_source(SseDeserializer deserializer);
@@ -1471,6 +1477,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_journal_entry(JournalEntry self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_journey_privacy(JourneyPrivacy self, SseSerializer serializer);
 
   @protected
   void sse_encode_knowledge_source(KnowledgeSource self, SseSerializer serializer);

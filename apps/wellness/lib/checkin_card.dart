@@ -15,6 +15,29 @@
 // pause. A member with a community handle may also share the note to the
 // public square: off every time, never remembered, the server deciding it
 // like any post (a crisis hold is met with the support card).
+//
+// "Not sure yet" sits under the mood words, apart from the scale: an
+// explicit choice that leaves the mood null. Sensory load is words along
+// a slider, never numbers; the pick is saved with the check-in (S2b) and
+// the vault fills it back, so it never enables Save on its own.
+//
+// After a save, Mira's reflection on the check-in just saved appears
+// beside the acknowledgment (S2c): one short line in her own words,
+// from `mira-chat` with the saved check-in as context — words, never
+// numbers, never a score. It loads after the save and never holds it up;
+// a failure leaves the save standing and the reflection absent. A note
+// that trips the device's crisis rule is never sent: no reflection is
+// requested, and the support card answers instead. The reflection can
+// be talked over with Mira (S4): "Discuss with Mira" opens her
+// conversation in Talk with her own words quoted above the composer.
+//
+// Who may read the check-in is the member's per-entry choice (S2d),
+// the same two states as a journal page or a record item: "Just me"
+// or "Mira may read". "Just me" means the note goes nowhere — no
+// reflection is requested, the square share is not offered, and the
+// choice syncs so the server can keep the check-in out of Mira's
+// contexts. "Mira may read" keeps the behaviour above. Listeners and
+// circles do not exist yet, so they show as unavailable, never promised.
 
 import 'dart:async';
 
@@ -27,8 +50,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'community_screen.dart';
+import 'mira.dart';
 import 'pause_screen.dart';
 import 'vault.dart';
+import 'visibility.dart';
 import 'voice.dart';
 
 enum _Ack { none, saved, failed }
@@ -47,11 +72,36 @@ class CheckinCard extends StatefulWidget {
 class _CheckinCardState extends State<CheckinCard> {
   int? _mood;
   int? _energy;
+
+  /// Sensory load, 1 to 5, saved with the check-in; the vault fills it
+  /// back, so the card shows what the member saved.
+  int? _sensory;
+
+  /// Who may read this check-in (S2d): true is "Mira may read", false
+  /// is "Just me". Saved with the check-in; the vault fills it back,
+  /// so the card shows what the member picked. True is the default, as
+  /// the note was disclosed Mira-readable before the choice existed.
+  bool _miraReads = true;
+
+  /// The member said "Not sure yet" about the mood: an explicit choice
+  /// that leaves the mood null, not a sixth word on the scale.
+  bool _moodUncertain = false;
+
   final _note = TextEditingController();
   late int _prompt = dailyIndex(WellnessToday.prompts.length, widget.now());
   bool _saving = false;
   _Ack _ack = _Ack.none;
   int? _savedMood;
+
+  /// Mira's reflection on the check-in just saved (S2c): her words, in
+  /// her voice, about what the member chose to share. It lives only
+  /// until the next edit or a new day — the next save asks again — and
+  /// is never stored, posted or remembered anywhere.
+  String? _reflection;
+
+  /// Requests for a reflection, in order: a newer save or an edit wins,
+  /// and an older answer arriving late is dropped.
+  int _reflectionSeq = 0;
 
   /// The member changed something since the card last showed the vault's.
   bool _edited = false;
@@ -126,11 +176,32 @@ class _CheckinCardState extends State<CheckinCard> {
     super.dispose();
   }
 
+  /// The calendar day the card's "Not sure yet" choice belongs to: a new
+  /// day starts it fresh.
+  String? _shownDay;
+
   void _fill(Checkin? c) {
+    // A new day starts the card fresh; the same day keeps the
+    // "Not sure yet" choice, which the vault holds no record of — a save
+    // must not silently drop it. The sensory pick comes from the vault,
+    // which holds it since S2b.
+    final day = widget.vault.todayKey;
+    final newDay = _shownDay != null && _shownDay != day;
+    _shownDay = day;
     _shown = c;
     _mood = c?.mood;
     _energy = c?.energy;
+    _sensory = c?.sensoryLoad;
+    _miraReads = c?.miraReads ?? true;
     _note.text = c?.note ?? '';
+    if (newDay) {
+      _moodUncertain = false;
+      // A new day's card has no reflection yet: the next save asks.
+      _reflection = null;
+      _reflectionSeq++;
+    } else if (_mood != null) {
+      _moodUncertain = false;
+    }
     _edited = false;
   }
 
@@ -150,11 +221,14 @@ class _CheckinCardState extends State<CheckinCard> {
     _changed();
   }
 
-  /// Any edit takes the last acknowledgment away, as on the web.
+  /// Any edit takes the last acknowledgment away, as on the web — and
+  /// the reflection with it, which was about the words just saved.
   void _changed() => setState(() {
     _edited = true;
     _ack = _Ack.none;
     _shareSaid = null;
+    _reflection = null;
+    _reflectionSeq++;
   });
 
   bool get _hasContent => _mood != null || _energy != null || _note.text.trim().isNotEmpty;
@@ -162,9 +236,24 @@ class _CheckinCardState extends State<CheckinCard> {
   Future<void> _save() async {
     setState(() => _saving = true);
     final mood = _mood;
-    final share = _share && _note.text.trim().isNotEmpty ? _note.text : null;
+    final energy = _energy;
+    final sensory = _sensory;
+    final miraReads = _miraReads;
+    final note = _note.text;
+    final lang = Localizations.localeOf(context).languageCode;
+    final share = _share && note.trim().isNotEmpty ? note : null;
+    // The device's crisis rule runs before any text leaves it (ADR-0007,
+    // decision 5): a note that trips it gets the support card, never a
+    // model reflection — and the reflection is never requested.
+    final crisis = wordsInCrisis(widget.vault.core, note);
     try {
-      await widget.vault.saveCheckin(mood: _mood, energy: _energy, note: _note.text);
+      await widget.vault.saveCheckin(
+        mood: mood,
+        energy: energy,
+        note: note,
+        sensoryLoad: sensory,
+        miraReads: miraReads,
+      );
       Feel.commit();
       // Never remembered: the next save starts unshared.
       _share = false;
@@ -174,6 +263,7 @@ class _CheckinCardState extends State<CheckinCard> {
         setState(() {
           _ack = _Ack.saved;
           _savedMood = mood;
+          if (crisis) _shareCrisis = true;
         });
       }
       if (share != null) await _shareNote(share);
@@ -183,11 +273,51 @@ class _CheckinCardState extends State<CheckinCard> {
         _ack = _Ack.saved;
         _savedMood = mood;
       });
+      // Mira's reflection on the words just saved: it loads beside the
+      // acknowledgment and never holds the save up. A "Just me"
+      // check-in asks for none: requesting it would send the note to
+      // Mira against the member's choice.
+      if (!crisis && miraReads) {
+        unawaited(
+          _loadReflection(mood: mood, energy: energy, sensoryLoad: sensory, note: note, lang: lang),
+        );
+      }
     } on Failure {
       if (mounted) setState(() => _ack = _Ack.failed);
     } finally {
       if (mounted) setState(() => _saving = false);
     }
+  }
+
+  /// Asks Mira for her reflection on the check-in just saved. A failure,
+  /// an empty answer or a preview vault leaves the save standing and
+  /// the reflection quietly absent — never an error state. A newer
+  /// request wins; an older answer arriving late is dropped.
+  Future<void> _loadReflection({
+    required int? mood,
+    required int? energy,
+    required int? sensoryLoad,
+    required String note,
+    required String lang,
+  }) async {
+    if (widget.vault.preview || !widget.vault.signedIn) return;
+    final seq = ++_reflectionSeq;
+    final day = widget.vault.todayKey;
+    String? text;
+    try {
+      text = await widget.vault.core.miraCheckinReflection(
+        mood: mood,
+        energy: energy,
+        sensoryLoad: sensoryLoad,
+        note: note,
+        lang: lang,
+      );
+    } on Failure {
+      return;
+    }
+    if (!mounted || seq != _reflectionSeq || day != widget.vault.todayKey) return;
+    if (text == null || text.trim().isEmpty) return;
+    setState(() => _reflection = text!.trim());
   }
 
   @override
@@ -226,9 +356,26 @@ class _CheckinCardState extends State<CheckinCard> {
               words: WellnessToday.moodWords,
               value: _mood,
               onPick: (v) {
-                setState(() => _mood = v);
+                setState(() {
+                  _mood = v;
+                  if (v != null) _moodUncertain = false;
+                });
                 _changed();
               },
+              below: ChoiceChip(
+                key: const ValueKey('mood-not-sure'),
+                label: Text(context.t(WellnessToday.moodNotSure)),
+                selected: _moodUncertain,
+                showCheckmark: false,
+                onSelected: (on) {
+                  Feel.selection();
+                  setState(() {
+                    _moodUncertain = on;
+                    if (on) _mood = null;
+                  });
+                  _changed();
+                },
+              ),
             ),
             const SizedBox(height: WellnessSpace.lg + 4),
             _FeelingRow(
@@ -237,6 +384,15 @@ class _CheckinCardState extends State<CheckinCard> {
               value: _energy,
               onPick: (v) {
                 setState(() => _energy = v);
+                _changed();
+              },
+            ),
+            const SizedBox(height: WellnessSpace.lg + 4),
+            _SensoryRow(
+              value: _sensory,
+              onPick: (v) {
+                if (v != _sensory) Feel.selection();
+                setState(() => _sensory = v);
                 _changed();
               },
             ),
@@ -278,17 +434,37 @@ class _CheckinCardState extends State<CheckinCard> {
             const SizedBox(height: WellnessSpace.sm),
             Row(
               children: [
-                Icon(LucideIcons.sparkles, size: 12, color: t.text3),
+                Icon(
+                  _miraReads ? LucideIcons.sparkles : LucideIcons.lock,
+                  size: 12,
+                  color: t.text3,
+                ),
                 const SizedBox(width: WellnessSpace.xs + 2),
                 Flexible(
                   child: Text(
-                    context.t(WellnessToday.miraHint),
+                    context.t(
+                      _miraReads ? WellnessToday.miraHint : WellnessToday.visibilityJustMeNote,
+                    ),
                     style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                   ),
                 ),
               ],
             ),
-            if (_handle case final h?)
+            const SizedBox(height: WellnessSpace.lg),
+            VisibilityChoice(
+              miraReads: _miraReads,
+              keyPrefix: 'visibility',
+              onChanged: (reads) {
+                setState(() {
+                  _miraReads = reads;
+                  // "Just me" takes the note nowhere: a square share
+                  // picked earlier goes with it.
+                  if (!reads) _share = false;
+                });
+                _changed();
+              },
+            ),
+            if (_handle case final h? when _miraReads)
               SwitchListTile.adaptive(
                 key: const ValueKey('share-to-square'),
                 contentPadding: EdgeInsets.zero,
@@ -323,6 +499,18 @@ class _CheckinCardState extends State<CheckinCard> {
             ),
             if (_ack == _Ack.saved) ...[
               _Acknowledgment(mood: _savedMood),
+              if (_reflection case final reflection?)
+                _Reflection(
+                  text: reflection,
+                  onDiscuss: widget.vault.preview
+                      ? null
+                      : () => widget.vault.mira.open(
+                          context.tf(WellnessMira.discussReflectionSeed, {
+                            'quote': seedQuote(reflection),
+                          }),
+                        ),
+                  onDismiss: () => setState(() => _reflection = null),
+                ),
               if (_shareSaid case final said?)
                 Padding(
                   padding: const EdgeInsets.only(top: WellnessSpace.sm),
@@ -447,17 +635,22 @@ class _DayMode extends StatelessWidget {
 }
 
 /// Five words for one scale. Tapping the chosen word again clears it.
+/// [below], when given, sits under the words on its own row — the "Not
+/// sure yet" affordance, which is a choice about the scale, not a word
+/// on it.
 class _FeelingRow extends StatelessWidget {
   const _FeelingRow({
     required this.label,
     required this.words,
     required this.value,
     required this.onPick,
+    this.below,
   });
   final Msg label;
   final List<Msg> words;
   final int? value;
   final void Function(int?) onPick;
+  final Widget? below;
 
   @override
   Widget build(BuildContext context) {
@@ -493,6 +686,102 @@ class _FeelingRow extends StatelessWidget {
                     Feel.selection();
                     onPick(on ? i + 1 : null);
                   },
+                ),
+              ),
+          ],
+        ),
+        if (below != null) ...[const SizedBox(height: WellnessSpace.sm), below!],
+      ],
+    );
+  }
+}
+
+/// Sensory load, as words along a slider, never numbers. The slider's
+/// thumb rests in the middle until the member picks a word — by dragging
+/// or by tapping a word — and the picked word shows beside the label.
+/// The pick lives in the card's state only: nothing persists it yet
+/// (S2b), so it is not part of what enables Save.
+class _SensoryRow extends StatelessWidget {
+  const _SensoryRow({required this.value, required this.onPick});
+  final int? value;
+  final void Function(int) onPick;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    final words = WellnessToday.sensoryWords;
+    final picked = value == null ? null : words[value! - 1];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            Text(
+              context.t(WellnessToday.sensoryLabel),
+              style: TextStyle(
+                color: t.text3,
+                fontSize: WellnessTypeScale.label,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            if (picked != null) ...[
+              const SizedBox(width: WellnessSpace.sm),
+              Flexible(
+                child: Text(
+                  context.t(picked),
+                  style: TextStyle(
+                    color: t.accentStrong,
+                    fontSize: WellnessTypeScale.label,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
+          ],
+        ),
+        SliderTheme(
+          data: SliderTheme.of(context).copyWith(
+            activeTrackColor: t.accentStrong,
+            inactiveTrackColor: t.borderStrong,
+            thumbColor: t.accentStrong,
+            overlayColor: t.accentSoft,
+            trackHeight: 4,
+          ),
+          child: Slider.adaptive(
+            key: const ValueKey('sensory-slider'),
+            value: (value ?? 3).toDouble(),
+            min: 1,
+            max: 5,
+            divisions: 4,
+            label: picked == null ? null : context.t(picked),
+            semanticFormatterCallback: (v) => context.t(words[v.round() - 1]),
+            onChanged: (v) => onPick(v.round()),
+          ),
+        ),
+        Row(
+          children: [
+            for (final (i, word) in words.indexed)
+              Expanded(
+                child: Semantics(
+                  button: true,
+                  selected: value == i + 1,
+                  label: context.t(word),
+                  child: InkWell(
+                    onTap: () => onPick(i + 1),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: WellnessSpace.xs),
+                      child: Text(
+                        context.t(word),
+                        textAlign: TextAlign.center,
+                        style: TextStyle(
+                          color: value == i + 1 ? t.accentStrong : t.text3,
+                          fontSize: WellnessTypeScale.label,
+                          fontWeight: value == i + 1 ? FontWeight.w600 : FontWeight.normal,
+                          height: 1.4,
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ),
           ],
@@ -541,6 +830,94 @@ class _Acknowledgment extends StatelessWidget {
               const SizedBox(width: WellnessSpace.sm + 2),
               Expanded(
                 child: Text(context.t(words), style: TextStyle(color: t.text, height: 1.6)),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Mira's reflection on the check-in just saved, beside the
+/// acknowledgment: her words, in her voice, about what the member chose
+/// to share — words, never numbers, never a score or judgement.
+/// Dismissible; it never survives an edit or a new day, and it is never
+/// stored, posted or remembered anywhere. "Discuss with Mira" opens her
+/// conversation in Talk with the reflection quoted above the composer
+/// (S4); the member reads it and chooses whether to send it.
+class _Reflection extends StatelessWidget {
+  const _Reflection({required this.text, required this.onDiscuss, required this.onDismiss});
+  final String text;
+
+  /// Null in the preview: there is no Mira there to talk to.
+  final VoidCallback? onDiscuss;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = WellnessTokens.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: WellnessSpace.md),
+      child: Semantics(
+        liveRegion: true,
+        child: Container(
+          key: const ValueKey('checkin-reflection'),
+          padding: const EdgeInsets.symmetric(
+            horizontal: WellnessSpace.lg,
+            vertical: WellnessSpace.md,
+          ),
+          decoration: BoxDecoration(
+            color: t.accentSoft.withValues(alpha: 0.4),
+            borderRadius: BorderRadius.circular(WellnessRadii.panel),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Padding(
+                padding: const EdgeInsets.only(top: 2),
+                child: Icon(LucideIcons.sparkles, size: 15, color: t.accentStrong),
+              ),
+              const SizedBox(width: WellnessSpace.sm + 2),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.t(WellnessToday.reflectionLabel),
+                      style: TextStyle(
+                        color: t.text3,
+                        fontSize: WellnessTypeScale.label,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: WellnessSpace.xs),
+                    Text(text, style: TextStyle(color: t.text, height: 1.6)),
+                    if (onDiscuss case final discuss?)
+                      Align(
+                        alignment: AlignmentDirectional.centerStart,
+                        child: TextButton.icon(
+                          key: const ValueKey('checkin-reflection-discuss'),
+                          style: TextButton.styleFrom(
+                            foregroundColor: t.text2,
+                            visualDensity: VisualDensity.compact,
+                            textStyle: const TextStyle(
+                              fontSize: WellnessTypeScale.label,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                          onPressed: discuss,
+                          icon: const Icon(LucideIcons.messagesSquare, size: 14),
+                          label: Text(context.t(WellnessMira.discuss)),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: context.t(WellnessCommon.close),
+                onPressed: onDismiss,
+                icon: Icon(LucideIcons.x, size: 16, color: t.text3),
               ),
             ],
           ),

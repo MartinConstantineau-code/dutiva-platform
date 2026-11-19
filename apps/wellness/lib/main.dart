@@ -58,6 +58,12 @@ Future<void> main() async {
   String? background;
   String? letter;
   String? voiceReplies;
+  String? lowStimulation;
+  String? reduceMotion;
+  String? largerText;
+  String? readingType;
+  String? hideCounts;
+  String? focusMode;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
@@ -65,6 +71,12 @@ Future<void> main() async {
     background = await store.getString(backgroundKey);
     letter = await store.getString(letterKey);
     voiceReplies = await store.getString(voiceRepliesKey);
+    lowStimulation = await store.getString(lowStimulationKey);
+    reduceMotion = await store.getString(reduceMotionKey);
+    largerText = await store.getString(largerTextKey);
+    readingType = await store.getString(readingTypeKey);
+    hideCounts = await store.getString(hideCountsKey);
+    focusMode = await store.getString(focusModeKey);
   } on Object catch (e) {
     debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
   }
@@ -75,6 +87,12 @@ Future<void> main() async {
     background: background == 'on',
     letter: letter == 'on',
     voiceReplies: voiceReplies == 'on',
+    lowStimulation: lowStimulation == 'on',
+    reduceMotion: reduceMotion == 'on',
+    largerText: largerText == 'on',
+    readingType: readingType == 'on',
+    hideCounts: hideCounts == 'on',
+    focusMode: focusMode == 'on',
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   try {
@@ -169,16 +187,33 @@ class WellnessApp extends StatelessWidget {
     return MaterialApp(
       onGenerateTitle: (c) => c.t(WellnessCommon.appName),
       debugShowCheckedModeBanner: false,
-      theme: wellnessTheme(WellnessTokens.light, Brightness.light),
-      darkTheme: wellnessTheme(WellnessTokens.dark, Brightness.dark),
+      theme: _theme(WellnessTokens.light, Brightness.light),
+      darkTheme: _theme(WellnessTokens.dark, Brightness.dark),
       themeMode: prefs.themeMode,
       locale: prefs.locale,
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: systemBarsFor(Theme.of(context).brightness),
-        child: child!,
-      ),
+      builder: (context, child) {
+        // Sensory & access (S5), applied at the root so every screen
+        // reads them the same way: larger text composes with the
+        // device's scale, and reduce motion joins the OS setting —
+        // either one stills the app.
+        final data = MediaQuery.of(context);
+        var applied = data;
+        if (prefs.largerText) {
+          applied = applied.copyWith(textScaler: _LargerTextScaler(data.textScaler));
+        }
+        if (prefs.reduceMotion || data.disableAnimations) {
+          applied = applied.copyWith(disableAnimations: true);
+        }
+        return MediaQuery(
+          data: applied,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemBarsFor(Theme.of(context).brightness),
+            child: child!,
+          ),
+        );
+      },
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
       home: FutureBuilder<Vault>(
@@ -195,6 +230,63 @@ class WellnessApp extends StatelessWidget {
       ),
     );
   }
+
+  ThemeData _theme(WellnessTokens t, Brightness brightness) {
+    final base = wellnessTheme(t, brightness);
+    if (!prefs.readingType) return base;
+    return base.copyWith(textTheme: _readingText(base.textTheme));
+  }
+}
+
+/// The device's text scale, with one extra step on top (S5, larger
+/// text): it composes with the OS scale instead of replacing it, so a
+/// member who already enlarges text on their device gets one step more.
+class _LargerTextScaler extends TextScaler {
+  const _LargerTextScaler(this.base);
+  final TextScaler base;
+
+  /// The extra step.
+  static const extra = 1.25;
+
+  @override
+  double scale(double fontSize) => base.scale(fontSize) * extra;
+
+  @override
+  TextScaler clamp({double minScaleFactor = 0, double maxScaleFactor = double.infinity}) =>
+      _LargerTextScaler(
+        base.clamp(minScaleFactor: minScaleFactor / extra, maxScaleFactor: maxScaleFactor / extra),
+      );
+
+  @override
+  double get textScaleFactor => base.scale(1) * extra;
+}
+
+/// Reading-friendly type (S5): the face stays — no other reading face
+/// is bundled (Newsreader is the display face; body text is the
+/// platform face) — but every style gains room: taller lines and wider
+/// letter spacing.
+TextTheme _readingText(TextTheme base) {
+  TextStyle? loose(TextStyle? s) => s?.copyWith(
+    height: ((s.height ?? 1.4) * 1.15).clamp(1.2, 2.0),
+    letterSpacing: (s.letterSpacing ?? 0) + 0.2,
+  );
+  return base.copyWith(
+    displayLarge: loose(base.displayLarge),
+    displayMedium: loose(base.displayMedium),
+    displaySmall: loose(base.displaySmall),
+    headlineLarge: loose(base.headlineLarge),
+    headlineMedium: loose(base.headlineMedium),
+    headlineSmall: loose(base.headlineSmall),
+    titleLarge: loose(base.titleLarge),
+    titleMedium: loose(base.titleMedium),
+    titleSmall: loose(base.titleSmall),
+    bodyLarge: loose(base.bodyLarge),
+    bodyMedium: loose(base.bodyMedium),
+    bodySmall: loose(base.bodySmall),
+    labelLarge: loose(base.labelLarge),
+    labelMedium: loose(base.labelMedium),
+    labelSmall: loose(base.labelSmall),
+  );
 }
 
 /// Signed in → the shell; signed out → sign-in. Syncs when the app returns

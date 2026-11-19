@@ -81,7 +81,7 @@ Two kinds of rows live here and never mix:
 | `record_items` | `id`, `kind`, `title`, `note`, `occurred_on`, `mira_shared`, `created_at`, `deleted`, `revision`, `sent`, `error` | Migration 8. Your record, the five kinds as a `CHECK`. |
 | `letters` | `week_key`, `lang`, `body`, `created_at` | Migration 8. The Sunday letters this device has seen, one per week. |
 | `guide_sections` | `section`, `mira_shared_at`, `revision`, `sent`, `error` | Which sections Mira may read; never `s6` (a `CHECK`). |
-| `checkins` | `day`, `mood`, `energy`, `note`, `day_mode`, `updated_at`, `revision`, `sent`, `error`, `mode_revision`, `mode_sent` | Migration 3 (`src/migrations/0003_checkin.sql`). Wellness's recent check-ins, one per day, with the scales and modes as `CHECK`s. `revision > sent` is a save waiting to go out; `error` is the server's refusal. See [Core](Core.md#check-ins). |
+| `checkins` | `day`, `mood`, `energy`, `sensory_load`, `mira_reads`, `note`, `day_mode`, `updated_at`, `revision`, `sent`, `error`, `mode_revision`, `mode_sent` | Migration 3 (`src/migrations/0003_checkin.sql`), sensory load in migration 10 (`src/migrations/0010_checkin_sensory.sql`), who may read it in migration 11 (`src/migrations/0011_checkin_visibility.sql`). Wellness's recent check-ins, one per day, with the scales and modes as `CHECK`s. `revision > sent` is a save waiting to go out; `error` is the server's refusal. See [Core](Core.md#check-ins). |
 | `mira_unsent` | `thread_id`, `text`, `lang`, `self_harm`, `others`, `held_at` | Migration 9 (`src/migrations/0009_mira_unsent.sql`). A crisis turn held unsent, one per thread (`thread_id` the key, a new hold replacing the old); local only, never synced. See [Core](Core.md#mira). |
 | `mira_unsent_photos` | `thread_id`, `position`, `photo` | Migration 9. The held turn's photos as blobs, in order; `ON DELETE CASCADE` from `mira_unsent`. |
 
@@ -91,12 +91,13 @@ overwritten on disk.
 
 ## Migrations
 
-`MIGRATIONS` is an ordered list of SQL batches (migrations 2 to 9 are
+`MIGRATIONS` is an ordered list of SQL batches (migrations 2 to 11 are
 `include_str!`'d from `src/migrations/0002_memory.sql`, with its
 constraint check `check_0002.py` beside it, `0003_checkin.sql`,
 `0004_guide.sql`, `0005_guide_links.sql`, `0006_habits.sql`,
-`0007_guide_provider.sql`, `0008_journal.sql` and
-`0009_mira_unsent.sql`); `PRAGMA user_version`
+`0007_guide_provider.sql`, `0008_journal.sql`,
+`0009_mira_unsent.sql`, `0010_checkin_sensory.sql` and
+`0011_checkin_visibility.sql`); `PRAGMA user_version`
 records how many have run. Opening a database runs the missing ones in
 one transaction. A file whose `user_version` is **newer** than the app's
 `SCHEMA_VERSION` is refused (`Store("schema_newer_than_app")`) rather

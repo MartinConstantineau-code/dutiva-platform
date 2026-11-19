@@ -9,10 +9,13 @@ import 'tokens_test.dart' show contrast;
 /// Pairs below the floor in the web's own palette, measured 2026-11-10. The
 /// colours are the Wellness web's (src/index.css); fix them there first,
 /// then here, and remove the pair. A new gap, or this one fixed, fails.
-const knownGaps = {
-  'light: accent on surface2', // 4.24:1
-  'light: clay on surface2', // 4.36:1
-};
+///
+/// The November 18 palette (cream, near-black navy, metallic gold, fresh
+/// green) fixed both gaps that were here: light accent on surface2 and
+/// light clay on surface2 now hold 4.5:1, so the set is empty. The web's
+/// src/index.css still carries the old values; that file lives in the
+/// wellness repo and is out of scope for the Flutter rebuild.
+const knownGaps = <String>{};
 
 void main() {
   final gaps = <String>{};
@@ -85,7 +88,9 @@ void main() {
     expect(wellnessReadingColumn, 720);
   });
 
-  testWidgets('the Wellness theme is round, sage-led, and shows problems in clay', (tester) async {
+  testWidgets('the Wellness theme is round, green-and-gold-led, and shows problems in clay', (
+    tester,
+  ) async {
     late BuildContext context;
     await tester.pumpWidget(
       MaterialApp(
