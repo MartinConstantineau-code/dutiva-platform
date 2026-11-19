@@ -53,6 +53,9 @@ void registerWellnessFontLicenses() => LicenseRegistry.addLicense(() async* {
 ///
 /// - Sage owns interaction; clay is the warm second accent and the colour
 ///   of a problem, as on the web (errors are clay, never red).
+/// - Navy is strategic: the header (and hero surfaces) in the dark theme;
+///   the page itself is deep green-charcoal, and the light header is the
+///   page cream, so the light theme looks untouched.
 /// - Cards and sheets are paper on the page: `surface` on `bg`, hairline
 ///   edges, no elevation.
 /// - Shapes follow the web, already round: fields 16, cards 24, sheets
@@ -126,7 +129,7 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
       selectionHandleColor: t.accent,
     ),
     appBarTheme: AppBarTheme(
-      backgroundColor: Colors.transparent,
+      backgroundColor: t.header,
       foregroundColor: t.text,
       elevation: 0,
       scrolledUnderElevation: 0,
