@@ -51,3 +51,6 @@ flutter:
   assets:
     # Mira's recorded lines (ADR-0004): the pack's index and its WAV files.
     - assets/voice/
+    # The paintings (ADR-0010): Home's hills, Journey's seedbed, the
+    # listeners' bench. The founder's own images.
+    - assets/art/

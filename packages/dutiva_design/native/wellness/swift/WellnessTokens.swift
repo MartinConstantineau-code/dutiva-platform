@@ -62,6 +62,10 @@ public struct WellnessColors: Hashable, Sendable {
     public let heroText: WellnessColor
     public let heroText2: WellnessColor
     public let heroGold: WellnessColor
+    public let goldTop: WellnessColor
+    public let goldMid: WellnessColor
+    public let goldLow: WellnessColor
+    public let goldInk: WellnessColor
 }
 
 public enum WellnessTokens {
@@ -88,49 +92,57 @@ public enum WellnessTokens {
         glow1: WellnessColor(argb: 0xFF2C2A1C),
         glow2: WellnessColor(argb: 0xFF1F2C1C),
         glow3: WellnessColor(argb: 0xFF262418),
-        heroTop: WellnessColor(argb: 0xFF1F2B24),
+        heroTop: WellnessColor(argb: 0xFF141A13),
         heroGlow: WellnessColor(argb: 0xFF6E6A45),
         heroRidge: WellnessColor(argb: 0xFF2C3B3A),
         heroHill: WellnessColor(argb: 0xFF3E5A40),
         heroHillNear: WellnessColor(argb: 0xFF2A3F2E),
-        heroGround: WellnessColor(argb: 0xFF141C16),
-        heroText: WellnessColor(argb: 0xFFF8F6EE),
-        heroText2: WellnessColor(argb: 0xFFD5D8C6),
-        heroGold: WellnessColor(argb: 0xFFE3C56A)
+        heroGround: WellnessColor(argb: 0xFF0C120B),
+        heroText: WellnessColor(argb: 0xFFFDF8EC),
+        heroText2: WellnessColor(argb: 0xFFE4E9DC),
+        heroGold: WellnessColor(argb: 0xFFD4AF37),
+        goldTop: WellnessColor(argb: 0xFFE8C95C),
+        goldMid: WellnessColor(argb: 0xFFD4AF37),
+        goldLow: WellnessColor(argb: 0xFFB8932A),
+        goldInk: WellnessColor(argb: 0xFF23190A)
     )
 
     public static let light = WellnessColors(
-        bg: WellnessColor(argb: 0xFFF6F3EA),
-        surface: WellnessColor(argb: 0xFFFFFDF7),
-        surface2: WellnessColor(argb: 0xFFECE7D7),
-        header: WellnessColor(argb: 0xFFF6F3EA),
-        text: WellnessColor(argb: 0xFF2A3328),
-        text2: WellnessColor(argb: 0xFF59624F),
-        text3: WellnessColor(argb: 0xFF616854),
-        border: WellnessColor(argb: 0xFFE0D9C4),
-        borderStrong: WellnessColor(argb: 0xFF958C6E),
-        accent: WellnessColor(argb: 0xFF526F4C),
-        accentStrong: WellnessColor(argb: 0xFF4A6647),
-        accentFg: WellnessColor(argb: 0xFFF8F6EE),
-        accentSoft: WellnessColor(argb: 0xFFE4EBDB),
+        bg: WellnessColor(argb: 0xFFFDF8EC),
+        surface: WellnessColor(argb: 0xFFFFFEF9),
+        surface2: WellnessColor(argb: 0xFFF7EEDA),
+        header: WellnessColor(argb: 0xFFFDF8EC),
+        text: WellnessColor(argb: 0xFF18233A),
+        text2: WellnessColor(argb: 0xFF3D4A63),
+        text3: WellnessColor(argb: 0xFF5F6A80),
+        border: WellnessColor(argb: 0xFFDDDBD4),
+        borderStrong: WellnessColor(argb: 0xFF868C99),
+        accent: WellnessColor(argb: 0xFF3A744A),
+        accentStrong: WellnessColor(argb: 0xFF27573A),
+        accentFg: WellnessColor(argb: 0xFFFFFFFF),
+        accentSoft: WellnessColor(argb: 0xFFDDEBD6),
         clay: WellnessColor(argb: 0xFF955738),
         claySoft: WellnessColor(argb: 0xFFF0DFD0),
-        gold: WellnessColor(argb: 0xFF7D5F10),
-        goldSoft: WellnessColor(argb: 0xFFF3E7C3),
-        field: WellnessColor(argb: 0xFFFFFDF7),
-        shadow: WellnessColor(argb: 0xFF323C28),
-        glow1: WellnessColor(argb: 0xFFF1DFC8),
-        glow2: WellnessColor(argb: 0xFFDFE9D4),
-        glow3: WellnessColor(argb: 0xFFEFE6D2),
-        heroTop: WellnessColor(argb: 0xFF1F2B24),
+        gold: WellnessColor(argb: 0xFF8A6D14),
+        goldSoft: WellnessColor(argb: 0xFFF3E5B8),
+        field: WellnessColor(argb: 0xFFFFFEF9),
+        shadow: WellnessColor(argb: 0xFF0A1730),
+        glow1: WellnessColor(argb: 0xFFFDF8EC),
+        glow2: WellnessColor(argb: 0xFFFDF8EC),
+        glow3: WellnessColor(argb: 0xFFFDF8EC),
+        heroTop: WellnessColor(argb: 0xFF0A1730),
         heroGlow: WellnessColor(argb: 0xFF6E6A45),
         heroRidge: WellnessColor(argb: 0xFF2C3B3A),
         heroHill: WellnessColor(argb: 0xFF3E5A40),
         heroHillNear: WellnessColor(argb: 0xFF2A3F2E),
-        heroGround: WellnessColor(argb: 0xFF141C16),
-        heroText: WellnessColor(argb: 0xFFF8F6EE),
-        heroText2: WellnessColor(argb: 0xFFD5D8C6),
-        heroGold: WellnessColor(argb: 0xFFE3C56A)
+        heroGround: WellnessColor(argb: 0xFF060E1E),
+        heroText: WellnessColor(argb: 0xFFFDF8EC),
+        heroText2: WellnessColor(argb: 0xFFE4E9DC),
+        heroGold: WellnessColor(argb: 0xFFD4AF37),
+        goldTop: WellnessColor(argb: 0xFFE8C95C),
+        goldMid: WellnessColor(argb: 0xFFD4AF37),
+        goldLow: WellnessColor(argb: 0xFFB8932A),
+        goldInk: WellnessColor(argb: 0xFF23190A)
     )
 
     /// Corner radii (points), rounded the way the platforms round.
@@ -178,8 +190,8 @@ public enum WellnessTokens {
 
     /// Type faces, by family name.
     public enum Font {
-        public static let text = "Inter"
-        public static let display = "Newsreader"
+        public static let text = "DM Sans"
+        public static let display = "Lora"
     }
 
     /// Motion is functional: short fades and slides only.

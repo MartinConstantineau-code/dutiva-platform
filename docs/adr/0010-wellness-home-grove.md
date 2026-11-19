@@ -122,6 +122,24 @@ Not built from the concept: the count of check-ins. The device keeps
 twelve weeks of them, so a count "in your journey" would be wrong, and
 decision 2's row still stands.
 
+### 4. The prototype's look, from its source (2026-11-19)
+
+The founder sent the prototype's HTML and three paintings, and chose:
+
+- **Light reproduces the prototype's palette in full,** background
+  included: cream, paper, navy ink, forest green and gold. This replaces
+  the 2026-11-18 decision to keep sage and clay, for light only. Four
+  values are a shade darker than the prototype's so text holds 4.5:1 and
+  control edges 3:1.
+- **Dark keeps the deep moss green** the app was first built with. No
+  navy in dark.
+- **Type is the prototype's:** Lora for titles, DM Sans for the rest,
+  replacing Newsreader and the platform font (decided 2026-11-11).
+- **Cards, buttons and the gold button** follow the prototype's shadow,
+  height, weight and gradient.
+- **The paintings are the founder's images:** the hills on Home, the
+  seedbed on Journey, the bench on Listeners.
+
 ## Consequences
 
 - Home looks like the concept today wherever today's data allows it.

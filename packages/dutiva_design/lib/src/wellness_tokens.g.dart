@@ -39,6 +39,10 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.heroText,
     required this.heroText2,
     required this.heroGold,
+    required this.goldTop,
+    required this.goldMid,
+    required this.goldLow,
+    required this.goldInk,
   });
 
   final Color bg;
@@ -72,6 +76,10 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color heroText;
   final Color heroText2;
   final Color heroGold;
+  final Color goldTop;
+  final Color goldMid;
+  final Color goldLow;
+  final Color goldInk;
 
   static const dark = WellnessTokens(
     bg: Color(0xFF141A13),
@@ -96,49 +104,57 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     glow1: Color(0xFF2C2A1C),
     glow2: Color(0xFF1F2C1C),
     glow3: Color(0xFF262418),
-    heroTop: Color(0xFF1F2B24),
+    heroTop: Color(0xFF141A13),
     heroGlow: Color(0xFF6E6A45),
     heroRidge: Color(0xFF2C3B3A),
     heroHill: Color(0xFF3E5A40),
     heroHillNear: Color(0xFF2A3F2E),
-    heroGround: Color(0xFF141C16),
-    heroText: Color(0xFFF8F6EE),
-    heroText2: Color(0xFFD5D8C6),
-    heroGold: Color(0xFFE3C56A),
+    heroGround: Color(0xFF0C120B),
+    heroText: Color(0xFFFDF8EC),
+    heroText2: Color(0xFFE4E9DC),
+    heroGold: Color(0xFFD4AF37),
+    goldTop: Color(0xFFE8C95C),
+    goldMid: Color(0xFFD4AF37),
+    goldLow: Color(0xFFB8932A),
+    goldInk: Color(0xFF23190A),
   );
 
   static const light = WellnessTokens(
-    bg: Color(0xFFF6F3EA),
-    surface: Color(0xFFFFFDF7),
-    surface2: Color(0xFFECE7D7),
-    header: Color(0xFFF6F3EA),
-    text: Color(0xFF2A3328),
-    text2: Color(0xFF59624F),
-    text3: Color(0xFF616854),
-    border: Color(0xFFE0D9C4),
-    borderStrong: Color(0xFF958C6E),
-    accent: Color(0xFF526F4C),
-    accentStrong: Color(0xFF4A6647),
-    accentFg: Color(0xFFF8F6EE),
-    accentSoft: Color(0xFFE4EBDB),
+    bg: Color(0xFFFDF8EC),
+    surface: Color(0xFFFFFEF9),
+    surface2: Color(0xFFF7EEDA),
+    header: Color(0xFFFDF8EC),
+    text: Color(0xFF18233A),
+    text2: Color(0xFF3D4A63),
+    text3: Color(0xFF5F6A80),
+    border: Color(0xFFDDDBD4),
+    borderStrong: Color(0xFF868C99),
+    accent: Color(0xFF3A744A),
+    accentStrong: Color(0xFF27573A),
+    accentFg: Color(0xFFFFFFFF),
+    accentSoft: Color(0xFFDDEBD6),
     clay: Color(0xFF955738),
     claySoft: Color(0xFFF0DFD0),
-    gold: Color(0xFF7D5F10),
-    goldSoft: Color(0xFFF3E7C3),
-    field: Color(0xFFFFFDF7),
-    shadow: Color(0xFF323C28),
-    glow1: Color(0xFFF1DFC8),
-    glow2: Color(0xFFDFE9D4),
-    glow3: Color(0xFFEFE6D2),
-    heroTop: Color(0xFF1F2B24),
+    gold: Color(0xFF8A6D14),
+    goldSoft: Color(0xFFF3E5B8),
+    field: Color(0xFFFFFEF9),
+    shadow: Color(0xFF0A1730),
+    glow1: Color(0xFFFDF8EC),
+    glow2: Color(0xFFFDF8EC),
+    glow3: Color(0xFFFDF8EC),
+    heroTop: Color(0xFF0A1730),
     heroGlow: Color(0xFF6E6A45),
     heroRidge: Color(0xFF2C3B3A),
     heroHill: Color(0xFF3E5A40),
     heroHillNear: Color(0xFF2A3F2E),
-    heroGround: Color(0xFF141C16),
-    heroText: Color(0xFFF8F6EE),
-    heroText2: Color(0xFFD5D8C6),
-    heroGold: Color(0xFFE3C56A),
+    heroGround: Color(0xFF060E1E),
+    heroText: Color(0xFFFDF8EC),
+    heroText2: Color(0xFFE4E9DC),
+    heroGold: Color(0xFFD4AF37),
+    goldTop: Color(0xFFE8C95C),
+    goldMid: Color(0xFFD4AF37),
+    goldLow: Color(0xFFB8932A),
+    goldInk: Color(0xFF23190A),
   );
 
   /// The tokens of the current theme; the dark set when none is installed.
@@ -187,8 +203,8 @@ abstract final class WellnessSpace {
 
 /// Type faces: [text] for chrome and prose, [display] for page and card titles.
 abstract final class WellnessFonts {
-  static const text = 'Inter';
-  static const display = 'Newsreader';
+  static const text = 'DM Sans';
+  static const display = 'Lora';
 }
 
 /// Motion is functional: short fades and slides only.

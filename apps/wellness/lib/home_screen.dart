@@ -145,10 +145,10 @@ class HomeScreen extends StatelessWidget {
 }
 
 /// The welcome (ADR-0010): the date, "Welcome back" with the member's
-/// name, "Go gently today." in gold, and Home's line, over a dusk
-/// landscape painted from the hero tokens, the same in both themes. The
-/// type's colours are the hero's own, so its contrast never depends on
-/// the theme. Low stimulation leaves the painting out and keeps the dusk.
+/// name, "Go gently today." in gold, and Home's line, over the painting
+/// of the hills (the founder's image) under a dusk that deepens beneath
+/// the words. The type's colours are the hero's own, so its contrast
+/// never depends on the theme. Low stimulation leaves the painting out.
 class _Welcome extends StatefulWidget {
   const _Welcome({required this.vault, required this.today});
   final Vault vault;
@@ -192,177 +192,96 @@ class _WelcomeState extends State<_Welcome> {
         color: t.heroTop,
         borderRadius: BorderRadius.circular(WellnessRadii.panel),
       ),
-      child: CustomPaint(
-        painter: quiet ? null : _Dusk(t),
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(
-            WellnessSpace.xl,
-            WellnessSpace.xl,
-            WellnessSpace.xl,
-            WellnessSpace.xxl,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                date.toUpperCase(),
-                key: const ValueKey('home-date'),
-                style: TextStyle(
-                  color: t.heroGold,
-                  fontSize: WellnessTypeScale.label,
-                  fontWeight: FontWeight.w600,
-                  letterSpacing: 1.6,
+      child: Stack(
+        children: [
+          if (!quiet) ...[
+            const Positioned.fill(
+              child: ExcludeSemantics(
+                child: Image(
+                  image: AssetImage('assets/art/home_hills.webp'),
+                  fit: BoxFit.cover,
+                  alignment: Alignment(-0.38, 0),
                 ),
               ),
-              const SizedBox(height: WellnessSpace.lg),
-              Semantics(
-                header: true,
-                child: Text.rich(
-                  key: const ValueKey('home-hello'),
-                  TextSpan(
-                    style: wellnessDisplay(size: WellnessTypeScale.heading, color: t.heroText),
-                    children: [
-                      TextSpan(text: '$hello '),
-                      TextSpan(
-                        text: context.t(S.goGently),
-                        style: TextStyle(color: t.heroGold, fontStyle: FontStyle.italic),
-                      ),
+            ),
+            // As the prototype has it: the painting clear at the top, dusk
+            // rising from the bottom under the words.
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      t.heroGround.withValues(alpha: 0),
+                      t.heroGround.withValues(alpha: 0.5),
+                      t.heroGround.withValues(alpha: 0.86),
                     ],
+                    stops: const [0.05, 0.4, 1],
                   ),
                 ),
               ),
-              const SizedBox(height: WellnessSpace.md),
-              Text(
-                context.t(S.welcomeLine),
-                style: TextStyle(
-                  color: t.heroText2,
-                  fontSize: WellnessTypeScale.body,
-                  height: 1.55,
+            ),
+          ],
+          Padding(
+            // The words start below the sky, so the painting shows first.
+            padding: EdgeInsets.fromLTRB(
+              WellnessSpace.xl,
+              quiet ? WellnessSpace.xl : 88,
+              WellnessSpace.xl,
+              WellnessSpace.xl,
+            ),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  date.toUpperCase(),
+                  key: const ValueKey('home-date'),
+                  style: TextStyle(
+                    color: t.heroGold,
+                    fontSize: WellnessTypeScale.label,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 2.1,
+                    shadows: [Shadow(color: t.heroGround, blurRadius: 10)],
+                  ),
                 ),
-              ),
-            ],
+                const SizedBox(height: WellnessSpace.sm),
+                Semantics(
+                  header: true,
+                  child: Text.rich(
+                    key: const ValueKey('home-hello'),
+                    TextSpan(
+                      style: wellnessDisplay(size: 28, color: t.heroText).copyWith(
+                        shadows: [
+                          Shadow(color: t.heroGround.withValues(alpha: 0.55), blurRadius: 14),
+                        ],
+                      ),
+                      children: [
+                        TextSpan(text: '$hello '),
+                        TextSpan(
+                          text: context.t(S.goGently),
+                          style: TextStyle(color: t.heroGold, fontStyle: FontStyle.italic),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: WellnessSpace.md),
+                Text(
+                  context.t(S.welcomeLine),
+                  style: TextStyle(
+                    color: t.heroText2,
+                    fontSize: WellnessTypeScale.body,
+                    height: 1.55,
+                  ),
+                ),
+              ],
+            ),
           ),
-        ),
+        ],
       ),
     );
   }
-}
-
-/// Dusk over rolling hills: a low glow on the horizon, a far ridge, two
-/// hills with a path winding between them, a sapling, and the ground
-/// darkening under the words. Still, and drawn, so it weighs nothing and
-/// scales to any card.
-class _Dusk extends CustomPainter {
-  const _Dusk(this.t);
-  final WellnessTokens t;
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final w = size.width;
-    final h = size.height;
-    final all = Offset.zero & size;
-
-    // The sky, with the glow low on the horizon.
-    canvas.drawRect(
-      all,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [t.heroTop, t.heroGlow, t.heroRidge],
-          stops: const [0, 0.4, 0.5],
-        ).createShader(all),
-    );
-    final sun = Offset(w * 0.74, h * 0.4);
-    canvas.drawCircle(
-      sun,
-      w * 0.34,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [t.heroGold.withValues(alpha: 0.3), t.heroGold.withValues(alpha: 0)],
-        ).createShader(Rect.fromCircle(center: sun, radius: w * 0.34)),
-    );
-
-    Path land(double y, List<(double, double, double, double)> curves) {
-      final p = Path()..moveTo(0, h * y);
-      for (final (cx, cy, x, yy) in curves) {
-        p.quadraticBezierTo(w * cx, h * cy, w * x, h * yy);
-      }
-      return p
-        ..lineTo(w, h)
-        ..lineTo(0, h)
-        ..close();
-    }
-
-    // The far ridge, then the hills, each nearer and darker.
-    canvas.drawPath(
-      land(0.42, [(0.2, 0.36, 0.42, 0.42), (0.62, 0.47, 0.8, 0.4), (0.92, 0.36, 1, 0.41)]),
-      Paint()..color = t.heroRidge,
-    );
-    canvas.drawPath(
-      land(0.52, [(0.25, 0.44, 0.5, 0.52), (0.75, 0.6, 1, 0.48)]),
-      Paint()..color = t.heroHill,
-    );
-
-    // The path, wide near and thin far, winding to the glow.
-    final path = Path()
-      ..moveTo(w * 0.5, h)
-      ..cubicTo(w * 0.42, h * 0.84, w * 0.72, h * 0.76, w * 0.6, h * 0.66)
-      ..cubicTo(w * 0.52, h * 0.59, w * 0.68, h * 0.55, w * 0.66, h * 0.52)
-      ..cubicTo(w * 0.7, h * 0.56, w * 0.6, h * 0.6, w * 0.67, h * 0.66)
-      ..cubicTo(w * 0.82, h * 0.78, w * 0.58, h * 0.86, w * 0.68, h)
-      ..close();
-    canvas.drawPath(path, Paint()..color = t.heroGlow.withValues(alpha: 0.55));
-
-    canvas.drawPath(
-      land(0.7, [(0.22, 0.6, 0.46, 0.7), (0.5, 0.72, 0.5, 1)]),
-      Paint()..color = t.heroHillNear,
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(w, h * 0.66)
-        ..quadraticBezierTo(w * 0.82, h * 0.7, w * 0.68, h)
-        ..lineTo(w, h)
-        ..close(),
-      Paint()..color = t.heroHillNear,
-    );
-
-    // A sapling on the near hill.
-    final stem = Paint()
-      ..color = t.heroHill
-      ..strokeWidth = 1.5
-      ..strokeCap = StrokeCap.round;
-    final foot = Offset(w * 0.09, h * 0.7);
-    final tip = Offset(w * 0.11, h * 0.36);
-    canvas.drawLine(foot, tip, stem);
-    for (var i = 0; i < 7; i++) {
-      final at = Offset.lerp(foot, tip, 0.3 + i * 0.1)!;
-      final out = (i.isEven ? -1.0 : 1.0) * (16 - i * 1.5);
-      canvas.drawOval(
-        Rect.fromCenter(center: at.translate(out * 0.6, -4), width: out.abs(), height: 6),
-        Paint()..color = t.heroHill.withValues(alpha: 0.9),
-      );
-    }
-
-    // The ground darkens under the words.
-    canvas.drawRect(
-      all,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [
-            t.heroGround.withValues(alpha: 0),
-            t.heroGround.withValues(alpha: 0.55),
-            t.heroGround.withValues(alpha: 0.9),
-          ],
-          stops: const [0.25, 0.62, 1],
-        ).createShader(all),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_Dusk old) => old.t != t;
 }
 
 /// One quiet line (the spec's component 4.7): what waits, said softly; the

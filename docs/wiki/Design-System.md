@@ -253,11 +253,17 @@ colour roles are its own, not Invest's:
 - **No status colours.** Soft counts only: nothing is scored or flagged.
 - **Rounder than Invest,** as the web already is: the brand mark 12,
   fields 16, cards 24, the largest surfaces 32, buttons and chips pills.
-- **Two faces:** the platform's own font for chrome and prose (the web
-  uses Inter, not bundled), and **Newsreader** for page and card titles,
-  bundled in `dutiva_design` (`fonts/Newsreader.ttf`, OFL, from
-  github.com/google/fonts). It is one variable file: `wellnessDisplay`
-  sets its weight (500) and its optical size from the type size, through
+- **The prototype's look since 2026-11-19**
+  ([ADR-0010](../adr/0010-wellness-home-grove.md), decision 4): light is
+  the prototype's palette (cream, paper, navy ink, forest green, gold),
+  dark stays the deep moss; cards lift on a soft shadow; `GoldButton`
+  draws the gold pill. Where the lines above say sage and clay lead,
+  that now holds for dark only.
+- **Two faces,** both OFL, bundled in `dutiva_design` from
+  github.com/google/fonts: **DM Sans** for chrome and prose (four fixed
+  weights, `wellnessTextFamily`) and **Lora** for page and card titles
+  (`fonts/Lora.ttf` and `fonts/Lora-Italic.ttf`, unmodified variable
+  files). `wellnessDisplay` sets Lora's weight (500) through
   `wellnessDisplayFamily`; the platform's serif covers what it cannot
   draw. `registerWellnessFontLicenses()` puts its licence on the app's
   licence page.
