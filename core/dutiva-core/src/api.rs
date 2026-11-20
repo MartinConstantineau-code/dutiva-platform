@@ -2035,6 +2035,39 @@ mod tests {
 
     #[cfg(feature = "checkin")]
     #[test]
+    fn a_checkin_refused_only_for_a_missing_column_goes_back_in_the_queue() {
+        let fake = Fake::new();
+        let phone = wellness_device(&fake);
+        phone
+            .save_checkin("2026-11-11", Some(3), None, Some("Slept well"), None, true)
+            .unwrap();
+        // What an earlier core did with PostgREST's "no such column".
+        {
+            let db = phone.db();
+            let q = db.queued_checkins().unwrap().remove(0);
+            db.checkin_sent(&q.push.day, q.revision, Some("PGRST204"))
+                .unwrap();
+        }
+        assert_eq!(
+            phone
+                .checkin("2026-11-11")
+                .unwrap()
+                .unwrap()
+                .refused
+                .as_deref(),
+            Some("PGRST204")
+        );
+        phone.sync().unwrap();
+        let c = phone.checkin("2026-11-11").unwrap().unwrap();
+        assert_eq!((c.refused, c.pending_sync), (None, false));
+        assert_eq!(
+            fake.checkins.lock().unwrap()["2026-11-11"].note.as_deref(),
+            Some("Slept well")
+        );
+    }
+
+    #[cfg(feature = "checkin")]
+    #[test]
     fn a_refused_checkin_is_kept_and_does_not_block_the_sync() {
         let fake = Fake::new();
         let phone = wellness_device(&fake);

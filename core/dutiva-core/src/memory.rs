@@ -988,7 +988,7 @@ impl Store {
     pub(crate) fn requeue_vault_absent(&self) -> Result<()> {
         self.conn.execute(
             "UPDATE memory_outbox SET state = 'pending', error = NULL \
-             WHERE state = 'rejected' AND error IN ('PGRST205', 'PGRST202')",
+             WHERE state = 'rejected' AND error IN ('PGRST202', 'PGRST204', 'PGRST205', '42703', '42P01')",
             [],
         )?;
         Ok(())

@@ -70,6 +70,24 @@ projected balance, and stays in the ledger until the member dismisses it
 (`dismiss_rejected`). The app turns the code into a sentence
 ([Invest app](Invest-App.md#failures-into-words)).
 
+## A project behind the client
+
+A write the server answers with "no such column, table or function"
+(`PostgREST`'s `PGRST202`, `PGRST204`, `PGRST205`; Postgres's `42703`,
+`42P01`: `supabase::SCHEMA_ABSENT`) is the server's gap, never a refusal
+of the member's change. The core reads it as `Server(code)`: the change
+stays queued, the sync fails, and the app says the server didn't answer
+properly until the project catches up. A check-in or memory an earlier
+core marked refused with one of those codes goes back in the queue at the
+next sync. The memory vault's own 404 is read more gently still
+([Memories](#memories)): its absence never fails the sync.
+
+Found 2026-11-20: Wellness's live project lacked
+`portal_checkins.mira_reads`, which the core has sent and read since
+2026-11-18. Every check-in push and pull failed, so check-ins never left
+the device and Home showed the failure on every open. The column is
+migration `20261120000002` in the Wellness repo.
+
 ## Sessions
 
 `Session { access_token, refresh_token, expires_at, user_id, email }`
