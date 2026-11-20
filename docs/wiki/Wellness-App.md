@@ -713,15 +713,18 @@ Not tried live: signing in with an invited address. `mira-chat` already
 exposes its `x-mira-member-id` header to browsers on both of its
 streamed answers, so the core reads it in the browser as on a device.
 
-**Live sync is unverified:** the core's memory calls are written
-against the memory spec's `portal_memory_items` draft, which is not
-applied to the Wellness project yet ([Roadmap](Roadmap.md)). The
-check-in's table, `portal_checkins`, is applied there, but the native
-path has not run against it yet. The same holds for the field guide's
-tables and Mira's `mira-chat`: applied on the project, written to the
-web's contract, not yet run natively. A sync sends and pulls check-ins
-and the guide before memories, so a memory call failing against the
-unapplied draft does not hold them back.
+**The memory vault is live** on the Wellness project since 2026-11-20
+(its migration `20261120000000_portal_memory_items`, from the memory
+spec's draft): `portal_memory_items` and its functions answer, and a
+signed-in sync of memories has yet to be watched end to end. Mira's
+`mira-chat` still reads `portal_mira_memories`, which a trigger mirrors
+into the vault; a memory kept in this app reaches her context once she
+reads the vault ([Roadmap](Roadmap.md)). A project without the vault
+leaves memories queued and still lands its sync
+([Sync](Sync.md#memories)). The check-in's table, `portal_checkins`,
+the field guide's tables and `mira-chat` are applied there and written
+to the web's contract. A sync sends and pulls check-ins and the guide
+before memories, so a memory failure does not hold them back.
 
 ## Tests
 

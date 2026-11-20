@@ -225,6 +225,18 @@ fn error_code(value: &Value) -> String {
 /// The table and function prefix of a product's memory vault, following
 /// each repository's naming (memory spec, answered question 6):
 /// `invest_memory_items` in Invest, `portal_memory_items` in Wellness.
+/// `PostgREST`'s 404 for a table (`PGRST205`) or function (`PGRST202`) the
+/// project doesn't have: the memory vault isn't deployed there. Not a
+/// refusal of the member's change, so it must never mark one rejected.
+#[cfg(feature = "memory")]
+fn vault_absent(status: u16, body: &Value) -> bool {
+    status == 404
+        && matches!(
+            body.get("code").and_then(Value::as_str),
+            Some("PGRST205" | "PGRST202")
+        )
+}
+
 #[cfg(feature = "memory")]
 fn memory_prefix(domain: &str) -> &'static str {
     match domain {
@@ -414,6 +426,9 @@ impl Remote for Supabase {
                 None,
             )?,
         };
+        if vault_absent(status, &body) {
+            return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
+        }
         match status {
             200..=299 => Ok(()),
             401 => Err(CoreError::SignedOut),
@@ -450,6 +465,9 @@ impl Remote for Supabase {
             &args,
             None,
         )?;
+        if vault_absent(status, &body) {
+            return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
+        }
         match status {
             200..=299 => {
                 serde_json::from_value(body).map_err(|_| CoreError::Server("bad_response".into()))

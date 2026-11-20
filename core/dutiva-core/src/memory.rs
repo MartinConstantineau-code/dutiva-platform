@@ -982,6 +982,18 @@ impl Store {
         Ok(())
     }
 
+    /// Puts back in the queue the changes an earlier core marked rejected
+    /// when the project had no memory vault yet (`PostgREST`'s "no such
+    /// table" or "no such function"): never a refusal of the change itself.
+    pub(crate) fn requeue_vault_absent(&self) -> Result<()> {
+        self.conn.execute(
+            "UPDATE memory_outbox SET state = 'pending', error = NULL \
+             WHERE state = 'rejected' AND error IN ('PGRST205', 'PGRST202')",
+            [],
+        )?;
+        Ok(())
+    }
+
     pub(crate) fn memory_op_attempted(&self, op: &PendingMemoryOp) -> Result<()> {
         self.conn.execute(
             "UPDATE memory_outbox SET attempts = attempts + 1 WHERE seq = ?1",

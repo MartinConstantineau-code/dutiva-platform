@@ -1,5 +1,5 @@
 {
-  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. Light is the prototype's palette, reproduced (the founder's direction, 2026-11-19, replacing the 2026-11-18 decision for light): cream page, paper cards, navy ink, forest green, gold. Four values are a shade darker than the prototype's to hold the accessibility floor: `text3` and `gold` (4.5:1 as text), `accent` (4.5:1 on surface2) and `borderStrong` (3:1 as a control's edge). The glows equal the page, so light has no ambient light. Dark stays the original deep moss. The `hero*` colours are Home's banner, per its replication spec (`heroTop` behind the image, `heroGround` the scrim, `heroText` and `heroAccent` the headline's two runs, `heroText2` the dateline and sub-line, `heroGold` the rule, `heroFrame` the inner frame, `heroGoldQuiet` the gold under low stimulation): navy dusk in light, deep moss in dark, never navy there (the founder's direction, 2026-11-19: dark keeps the green the app was first built with). The `gold*` four draw the gold button and `mood1`-`mood5` with `moodUnsure` the check-in's dots, the same in both themes. `danger` is the prototype's report and block colour (lighter in dark, to hold 4.5:1). Type is DM Sans and Lora (OFL), bundled in dutiva_design. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "$comment": "Dutiva Wellness design tokens: the one source for every Wellness client. Light is the prototype's palette, reproduced (the founder's direction, 2026-11-19, replacing the 2026-11-18 decision for light): cream page, paper cards, navy ink, forest green, gold. Four values are a shade darker than the prototype's to hold the accessibility floor: `text3` and `gold` (4.5:1 as text), `accent` (4.5:1 on surface2) and `borderStrong` (3:1 as a control's edge). The glows equal the page in both themes, so neither has ambient light: dark is one even deep moss, without the olive-brown pools it had (the founder's direction, 2026-11-20). Dark stays the original deep moss. The `hero*` colours are Home's banner, per its replication spec (`heroTop` behind the image, `heroGround` the scrim, `heroText` and `heroAccent` the headline's two runs, `heroText2` the dateline and sub-line, `heroGold` the rule, `heroFrame` the inner frame, `heroGoldQuiet` the gold under low stimulation): navy dusk in light, deep moss in dark, never navy there (the founder's direction, 2026-11-19: dark keeps the green the app was first built with). The `gold*` four draw the gold button and `mood1`-`mood5` with `moodUnsure` the check-in's dots, the same in both themes. `danger` is the prototype's report and block colour (lighter in dark, to hold 4.5:1). Type is DM Sans and Lora (OFL), bundled in dutiva_design. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
   "product": "wellness",
   "color": {
     "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. The web's semantic names, camel-cased. glow1-3 are the default ambient light; the time-of-day variants are not ported yet. `header` (the header surface) is the original colour under the role the November 18 rebuild named; `gold`, `goldSoft` and `hero*` are described above. `shadow` is the soft card's shadow tone (the web's rgb(50 60 40), at 3% and 20% alpha), the same in both themes. `artTint` multiplies the paintings (painted on cream paper): white leaves them as painted in the light theme; in the dark one the paper becomes a dusk sage instead of a bright slab on the page.",
@@ -23,9 +23,9 @@
       "goldSoft": "#3A3018",
       "field": "#1D251B",
       "shadow": "#323C28",
-      "glow1": "#2C2A1C",
-      "glow2": "#1F2C1C",
-      "glow3": "#262418",
+      "glow1": "#141A13",
+      "glow2": "#141A13",
+      "glow3": "#141A13",
       "heroTop": "#141A13",
       "heroGround": "#0C120B",
       "heroText": "#FDF8EC",

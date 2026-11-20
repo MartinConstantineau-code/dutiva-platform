@@ -251,7 +251,7 @@ colour roles are its own, not Invest's:
 | `gold`, `goldSoft` | Clay under the name the November 18 rebuild gave it | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
 | `field` | Input fill | `#1D251B` | `#FFFDF7` |
 | `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#323C28` |
-| `glow1`-`glow3` | The ambient light behind member surfaces | | |
+| `glow1`-`glow3` | The ambient light behind member surfaces: equal to the page in both themes, so the page is one even colour (dark lost its olive-brown pools, 2026-11-20) | `#141A13` | `#FDF8EC` |
 
 - **No status colours.** Soft counts only: nothing is scored or flagged.
 - **Rounder than Invest,** as the web already is: the brand mark 12,
