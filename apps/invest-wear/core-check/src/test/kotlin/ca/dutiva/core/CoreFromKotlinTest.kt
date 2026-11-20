@@ -99,6 +99,15 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `a member's own model is kept only at a private address`() {
+        // ADR-0012: the core's rule, so every client refuses the same.
+        assertTrue(localModelSuggestions().contains("http://localhost:11434"))
+        assertEquals("http://localhost:1234", localModelAddress("http://LocalHost:1234/v1/"))
+        assertEquals("http://192.168.1.20:11434", localModelAddress("http://192.168.1.20:11434"))
+        assertFailsWith<DutivaException> { localModelAddress("https://api.openai.com") }
+    }
+
+    @Test
     fun `the crisis rule answers on the device before the network`() {
         // The same cases the server's detector answers, English and French.
         val self = crisisSignal("I want to kill myself")

@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 12;
+const SCHEMA_VERSION: i64 = 13;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -81,6 +81,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0011_checkin_visibility.sql"),
     // 12 — who can see your journey, per part (account.rs)
     include_str!("migrations/0012_journey_privacy.sql"),
+    // 13 — Mira with the member's own model, kept here (local.rs)
+    include_str!("migrations/0013_local_brain.sql"),
 ];
 
 /// An open, unlocked database.

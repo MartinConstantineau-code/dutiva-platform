@@ -8,12 +8,21 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
 List<String> guideSectionKinds({required String section}) =>
     RustLib.instance.api.crateApiCoreGuideSectionKinds(section: section);
+
+/// Where a member's own model usually listens (Ollama, LM Studio, and the
+/// common local ports), for "find it for me".
+List<String> localModelSuggestions() => RustLib.instance.api.crateApiCoreLocalModelSuggestions();
+
+/// A model server's address as the core would keep it, or why not
+/// (`not_private`, `bad_address`): the app checks as the member types.
+String localModelAddress({required String url}) =>
+    RustLib.instance.api.crateApiCoreLocalModelAddress(url: url);
 
 /// The core's version, for the app's "about" line.
 String coreVersion() => RustLib.instance.api.crateApiCoreCoreVersion();
@@ -186,6 +195,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
+  /// Forgets the member's own model (Mira goes back to the product's
+  /// mind); the talks kept with it go too when `forget_talks`.
+  Future<void> clearLocalModel({required bool forgetTalks});
+
+  /// Whether the product's server lets this member use its cloud AI
+  /// (invite-only for now, ADR-0011): the server decides.
+  Future<bool> cloudAiAccess();
+
   /// Whether Mira may use services outside Canada (online).
   Future<bool> cloudAiConsent();
 
@@ -325,6 +342,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// its own thread; cancelling the stream stops it within a heartbeat.
   Stream<LiveEvent> liveWatch({required String topic, String? id});
 
+  /// The member's own model, if one is kept.
+  Future<LocalModel?> localModel();
+
+  /// The models a server of the member's own offers. `Rejected`
+  /// (`not_private`, `bad_address`, `needs_token`); `Offline` when
+  /// nothing answers there.
+  Future<List<String>> localModelProbe({required String url, String? token});
+
   /// The name on the member's account, if they gave one.
   Future<String?> memberName();
 
@@ -333,6 +358,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Memory>> memoriesDueForReview();
 
   Future<Memory> memory({required String id});
+
+  /// Which mind answers Mira's turns: `dutiva` (the product's server) or
+  /// `local` (the member's own model).
+  Future<String> miraBrain();
 
   /// Mira's reflection on the check-in just saved, or `None`.
   Future<String?> miraCheckinReflection({
@@ -594,10 +623,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Opens or closes one part of the journey to Mira (S7).
   Future<void> setJourneyPrivacy({required String part_, required bool allowed});
 
+  /// Keeps the member's own model: a private address, the model's name,
+  /// and an access token (`None` keeps the kept one, empty forgets it).
+  /// `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+  /// bad name.
+  Future<void> setLocalModel({required String url, required String model, String? token});
+
   Future<void> setMemoryConsent({required String id, required bool allow});
 
   /// Returns the memory's id afterwards: moving it to the device gives it a new one.
   Future<String> setMemoryDeviceOnly({required String id, required bool deviceOnly});
+
+  /// Chooses Mira's mind; `local` needs a model kept. `Rejected`
+  /// (`unknown_brain`, `no_local_model`).
+  Future<void> setMiraBrain({required String brain});
 
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
@@ -608,6 +647,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Joins or leaves a room.
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
+
+  /// Sets where the member's own records are kept. `Rejected`
+  /// (`unknown_storage`).
+  Future<void> setStorageMode({required String mode});
 
   /// Lets Mira read an entry, or takes that back.
   Future<void> shareJournalEntry({required String id, required bool shared});
@@ -639,6 +682,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Stops Mira reading every page, record item and check-in; how many
   /// there were.
   Future<int> stopSharingEverything();
+
+  /// Where the member's own records are kept: `synced` or `device`.
+  Future<String> storageMode();
 
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
   Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
@@ -2569,6 +2615,28 @@ class LocalFacts {
           thermal == other.thermal &&
           warmupSpeed == other.warmupSpeed &&
           cpuDotprodFp16 == other.cpuDotprodFp16;
+}
+
+/// The member's own model, as kept: its server, the model's name, and
+/// whether an access token is kept (never the token itself).
+class LocalModel {
+  final String url;
+  final String model;
+  final bool hasToken;
+
+  const LocalModel({required this.url, required this.model, required this.hasToken});
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasToken.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is LocalModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasToken == other.hasToken;
 }
 
 /// The on-device engine's files, each with the hex SHA-256 its recipe

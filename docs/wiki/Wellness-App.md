@@ -40,7 +40,7 @@ memories.
 
 | File | What it does |
 |---|---|
-| `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. |
+| `main.dart` | Boot: preferences, `RustLib.init`, the vault (`DutivaCore.openWellness` with a key from the secure store under `dutiva.wellness.db_key.v1`, or `DutivaCore.wellnessPreview()`), the theme, locales, sign-in or the shell. The server is the build's or the member's own ([below](#own-server-at-boot)); a connect link in the web app's address is offered once. |
 | `core_port.dart` | `CorePort`: sign-in, sync and the memory calls the app uses; `RustCore` over the bridge. No ledger calls. |
 | `vault.dart` | `Vault`, the app's `ChangeNotifier`: email, memories split into drafts, due and kept, `waiting`, sync with its failure. |
 | `home_shell.dart` | Five places since [ADR-0010](../adr/0010-wellness-home-grove.md) (Home, Journey, Mira, Listeners, Circles; You opens from Home's header; Mira opens in her own place, Ctrl+1 to Ctrl+5), where the rest of this row says four: a bottom bar on phones (the Cupertino tab bar on iOS), a rail from 840, labels always shown and no badges. Each place has its own stack; Back pops within a place first, then goes Home. Mira opens on Talk's stack, or in Talk's second pane from 1200 wide (the shell holds which conversation is open there). Switching fades over `WellnessMotion.fast` (instant with reduced motion), and Ctrl+1 to Ctrl+5 switch places inside a focus scope that keeps them working. The ambient light sits behind all five. |
@@ -66,6 +66,8 @@ memories.
 | `mira_figure.dart`, `video_call_screen.dart` | Her figure (`package:dutiva_mira`): `CallFigure` on the call strip and in the video call, `TabFigure` on Mira's tab; and `VideoCallScreen`, the video call. |
 | `carry_screens.dart` | Sending a memory to another Dutiva app, and "Keep this?" for one that arrived ([Carrying memories](Carrying-Memories.md)). |
 | `record_screen.dart`, `your_data.dart` | Your record, and Your data (sharing, consent, the copy through the share sheet (`share_plus`), erasing). |
+| `mira_data_screen.dart`, `local_model_setup.dart`, `own_server_sheet.dart` | Mira & your data ([below](#mira--your-data)): where Mira thinks and where the words are kept; the setup page for a model of the member's own; the own-server sheet. `ChoiceCard`, `StateChip`, `SectionHeading` and `QuietNote` are its parts. |
+| `own_server.dart`, `restart.dart`, `page_address.dart` | A server of the member's own: the connect link's reading (`https` only), which server and which vault the core opens (`serverFor`, `vaultFileName`, `webVaultName`); `RestartHost` and `AppRestart`, which open the app again from a new boot (the page reloads on the web); and the web's address bar (`clearPageQuery`, `reloadPage`). |
 | `adaptive.dart` | Platform dialogs (`confirm`, and `adaptiveAction` for any `AlertDialog.adaptive` action: Cupertino on iOS and macOS), segmented choices and haptics, as in the Invest app; and `ReadingColumn`, the one reading column (720) every page keeps on a wide window, so a desktop's width goes to margins, never to longer lines. |
 | `failures.dart` | A `Failure` as a sentence; sign-in refusals read through `wellnessSignInError`. |
 | `strings.dart` | The 56 native-only strings, all `[FR self-authored]` (listed for review in [docs/review/french.md](../review/french.md)); everything else comes from `package:dutiva_l10n/wellness.dart`. |
@@ -113,8 +115,13 @@ sharing the note to the public square, off every time.
 The web's `MiraChat`, in its words (`WellnessMira`, ported at Wellness
 commit `c04af9f`), over the core's `mira_*` calls:
 
-- Her tab loads the newest conversation the first time it opens. The
-  web's drawer does the same.
+- She is readied before she is opened: once the app has settled (1.5 s
+  after the shell first draws) her artwork is recorded
+  (`warmMiraArt`), and her newest conversation and the list of
+  conversations are fetched quietly (`MiraConversation.prefetch`), so
+  going to her never waits on the network. Her messages show before her
+  thumbs arrive, and the list opens with the last one read while it
+  refreshes. Opening her before that still loads her then.
 - The member's words show at once; hers stream in. While she works:
   "Mira is thinking…", "Still working" after 45 s, or what she is looking
   up.
@@ -361,6 +368,79 @@ asked once in the platform's dialog ("Yes, delete everything"), after
 which the app is back at sign-in. The preview shows it too, with no
 account: the count and stopping it work on the sample vault; consent,
 the copy and erasing are disabled.
+
+## Mira & your data
+
+[ADR-0012](../adr/0012-wellness-own-model-own-storage.md). One row on You
+("Mira & your data", under the preferences, above Your data; not in the
+preview) opens a calm screen of two choices, each a set of large
+selectable cards (`ChoiceCard`: an icon in a soft circle, a title, one
+plain line, a state chip, and for the chosen one the accent border and a
+check, so the choice reads without colour). Nothing technical shows on
+it: addresses, tokens and keys sit under "Advanced" on the pages it
+opens.
+
+- **Where Mira thinks.** Two cards, side by side from 560 wide, stacked
+  on a phone. "Dutiva's cloud" shows "On", or "Invite only" when the
+  server's `cloud_ai_access` says no (ADR-0011), with a gentle line that
+  a model of the member's own still works; unknown (offline) shows
+  nothing rather than guess. "A model on your computer" opens the setup
+  page; once it answers, a card under the two names the model and its
+  host, with "Switch back to Dutiva's cloud", "Change model" and "Forget
+  this model" (an adaptive dialog: Cancel, keep the conversations, or
+  delete them too: `clear_local_model(forget_talks)`).
+- **The setup page** (`LocalModelSetupScreen`), three numbered cards:
+  install a model app (Ollama and LM Studio, their sites opened in the
+  browser); "Find it for me", which asks each of the core's
+  `local_model_suggestions` in turn with `local_model_probe` and says
+  what it found ("Found Ollama on this computer"), that a token is
+  needed, or "Nothing found yet" with three tips; then the found models
+  as chips, "Try it" (`set_local_model`, then one more probe) and "Use
+  this model" (`set_mira_brain('local')`, with a commit haptic). Under a
+  folded "Advanced": the server's address, checked by the core as it is
+  typed (`local_model_address`: "Only an address on this computer or your
+  home network works here"), the access token (obscured, with a show
+  button; empty keeps a kept one), the model's name, and "Look at this
+  address". On the web only, Advanced also says the model app must allow
+  the site (`OLLAMA_ORIGINS`). A quiet note closes the page: the
+  conversations stay on the device, a crisis message never reaches the
+  model (the 9-8-8 card answers), and the model is the member's own.
+- **Where your words are kept.** Three cards: "Synced with Dutiva" (the
+  default), "This device only" (asked first in the adaptive confirm, then
+  `set_storage_mode('device')`; the card links to Your data for the copy
+  that is the member's backup; back to synced asks nothing), and "Your
+  own server", which opens a sheet (a dialog from 840): paste the connect
+  link (`https://…/app/?server=…&key=…`) and the address and public key
+  fill themselves under "Advanced"; "Connect" keeps them and opens the
+  app again. "Back to Dutiva's server" asks first, then does the same.
+- **Mira.** While the brain is `local`, her header says "On your
+  computer · <model>" under her presence line and the photo button is
+  gone (a local model reads none; the core refuses `local_no_photos`).
+  Switching minds reloads her conversation (`MiraConversation.brainChanged`):
+  the core answers every Mira call from the mind chosen, so the threads
+  shown are that mind's. A model's failures read in plain words
+  (`miraFailure`: not answering, a missing model, a token needed).
+  The crisis path is unchanged.
+
+### Own server at boot
+
+The member's own server is kept in the plain preferences
+(`wellness.server_url`, `wellness.server_key`; `Prefs.ownServer`), since
+the app needs it before any vault opens. `main.dart` and the background
+sync open the core against it when both are set (`serverFor`), and
+against the build's `SUPABASE_URL` and key otherwise. Each server keeps
+its own vault, so records never mix: on a device the file is
+`wellness.db` for Dutiva's and `wellness-<host>-<tag>.db` for another
+(the tag is eight hex digits of the address); in the browser the vault
+is `dutivaVault('wellness')` or `dutivaVault('wellness-<tag>')`, each
+with its own window lock. Switching servers saves the preferences, then
+`AppRestart` opens the app again: a new tree and a new boot on a device,
+a page reload on the web. The vault for the new server starts signed
+out, and sign-in shows one quiet line, "Signing in to your own server:
+<host>", with "Use Dutiva's server". A connect link opened as the web
+app's own address is offered in a confirm ("Connect to this server?"),
+never applied unasked, and dropped from the address bar either way; a
+server that isn't `https` is refused.
 
 ## The library
 
@@ -702,5 +782,18 @@ unapplied draft does not hold them back.
   reading, and a typed memory is readable by default.
 - You: sign-out asks first; theme and language apply at once.
 - A wide window gets a rail; back pops within the tab first.
+- Mira & your data (`mira_data_test.dart`): "Find it for me" finding
+  Ollama, a model chosen, tried and used, then back to the cloud (phone
+  and laptop, English and French, light and dark); nothing found, and a
+  token needed; a public address and a non-address refused under
+  Advanced, a home address asked; the token hidden until shown;
+  forgetting the model asking first; the invite-only chip and line;
+  device-only asking first, and back to synced; a connect link filling
+  the own server's fields, an `http` one refused, and the way back to
+  Dutiva's asking first; sign-in's own-server line; a connect link as
+  the address offered, never applied unasked; Mira's "On your computer"
+  line, no photo button and the local model's reply; the connect link,
+  vault naming and server rules; and the screen's colour pairs against
+  the contrast floor in both themes.
 - `strings_test.dart`: the native strings keep Wellness's copy rule, the
   typographic apostrophe, and claim nothing the web does not.

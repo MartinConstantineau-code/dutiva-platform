@@ -49,6 +49,11 @@ code in this repository. Read it alongside:
   server turns, the server voice, embeddings, bot replies) stays
   invite-only, decided on the server; safety is never invite-only; a
   member's own local model is allowed.
+- [ADR-0012](../adr/0012-wellness-own-model-own-storage.md) (accepted
+  2026-11-19): Mira on the member's own model (a private address only;
+  the talk kept in the vault; a crisis turn never reaches it), and
+  their words where they choose: synced, this device only, or their own
+  server, with the technical parts folded away.
 - [ADR-0009](../adr/0009-wellness-feels-social.md) (proposed
   2026-11-18): Wellness looks and feels like a social network. The
   mainstream feed's form (the check-in row, For you and Following,

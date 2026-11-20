@@ -15,6 +15,7 @@ import 'adaptive.dart';
 import 'hard_day_screen.dart';
 import 'install_offer.dart';
 import 'june_debug_screen.dart';
+import 'mira_data_screen.dart';
 import 'push_offer.dart';
 import 'reminders_card.dart';
 import 'your_data.dart';
@@ -110,6 +111,27 @@ class YouScreen extends StatelessWidget {
                       ),
                     ],
                     const SizedBox(height: WellnessSpace.lg),
+                    // Where Mira thinks and where the words are kept
+                    // (ADR-0012): the preview has no server to choose.
+                    if (!vault.preview)
+                      Card(
+                        clipBehavior: Clip.antiAlias,
+                        child: ListTile(
+                          key: const ValueKey('you-mira-data'),
+                          minTileHeight: 72,
+                          contentPadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
+                          leading: Icon(LucideIcons.sparkles, color: t.accentStrong),
+                          title: Text(context.t(WellnessMind.title)),
+                          subtitle: Text(
+                            context.t(WellnessMind.youLine),
+                            style: TextStyle(color: t.text2),
+                          ),
+                          trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                          onTap: () => Navigator.of(context).push(
+                            MaterialPageRoute<void>(builder: (_) => MiraDataScreen(vault: vault)),
+                          ),
+                        ),
+                      ),
                     Card(
                       clipBehavior: Clip.antiAlias,
                       child: ListTile(

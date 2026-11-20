@@ -84,4 +84,23 @@ void main() {
     expect(mira.draft.text, contains('first'));
     expect(mira.draft.text, contains('second'));
   });
+
+  test('prefetch readies Mira and her list before she is opened', () async {
+    final core = FakeCore();
+    final mira = MiraConversation(core, preview: false);
+    expect(mira.threadId, isNull);
+    expect(mira.threadList, isNull);
+    await mira.prefetch();
+    // Opening her now shows the conversation and the list with no wait.
+    expect(mira.threadId, isNotNull);
+    expect(mira.status, MiraStatus.idle);
+    expect(mira.threadList, isNotNull);
+  });
+
+  test('a preview never fetches', () async {
+    final mira = MiraConversation(FakeCore(), preview: true);
+    await mira.prefetch();
+    expect(mira.threadId, isNull);
+    expect(mira.threadList, isNull);
+  });
 }

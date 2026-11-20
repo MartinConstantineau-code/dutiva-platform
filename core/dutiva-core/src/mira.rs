@@ -609,6 +609,9 @@ impl Core {
     /// without Mira; the online errors.
     pub fn mira_greeting(&self, lang: &str) -> Result<Option<String>> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_greeting(check_lang(lang)?);
+        }
         let lang = check_lang(lang)?;
         let text = self.online(|t| self.remote.mira_greeting(t, lang))?;
         let text = text.trim();
@@ -680,6 +683,11 @@ impl Core {
     /// without Mira.
     pub fn mira_thread(&self) -> Result<String> {
         self.wellness_only()?;
+        if self.mira_local() {
+            let id = self.local_mira_thread()?;
+            let _ = self.db().mira_adopt_unsent(&id);
+            return Ok(id);
+        }
         let id = self.online(|t| self.remote.mira_thread(t))?;
         // A vault write failing here leaves the hold where it was: the
         // next call adopts it. The thread itself is still the answer.
@@ -696,6 +704,9 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_threads(&self) -> Result<Vec<MiraThreadSummary>> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_threads();
+        }
         let threads = self.online(|t| {
             self.remote.get_rows(
                 t,
@@ -732,6 +743,9 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_new_thread(&self) -> Result<String> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_new_thread();
+        }
         let newest = self.online(|t| {
             self.remote.get_rows(
                 t,
@@ -769,6 +783,9 @@ impl Core {
     /// [`Core::mira_thread`].
     pub fn delete_mira_thread(&self, thread_id: &str) -> Result<()> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_delete_thread(plain_id(thread_id)?);
+        }
         let id = plain_id(thread_id)?;
         self.online(|t| {
             self.remote
@@ -785,6 +802,9 @@ impl Core {
     /// not the member's; as [`Core::mira_thread`].
     pub fn mira_take_back(&self, thread_id: &str, message_id: &str) -> Result<String> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_take_back(plain_id(thread_id)?, plain_id(message_id)?);
+        }
         let thread = plain_id(thread_id)?;
         let id = plain_id(message_id)?;
         let row = self.online(|t| {
@@ -823,6 +843,9 @@ impl Core {
     /// as [`Core::mira_thread`].
     pub fn mira_feedback(&self, message_id: &str, signal: &str) -> Result<()> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_feedback(plain_id(message_id)?, signal);
+        }
         let id = plain_id(message_id)?;
         if !["helpful", "unhelpful"].contains(&signal) {
             return Err(CoreError::InvalidMessage);
@@ -843,6 +866,9 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_feedback_for(&self, message_ids: &[String]) -> Result<Vec<(String, String)>> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_feedback_for(message_ids);
+        }
         let ids: Vec<&str> = message_ids
             .iter()
             .filter_map(|i| plain_id(i).ok())
@@ -878,6 +904,9 @@ impl Core {
     /// As [`Core::mira_thread`].
     pub fn mira_messages(&self, thread_id: &str, before: Option<&str>) -> Result<MiraPage> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return self.local_mira_messages(plain_id(thread_id)?, before);
+        }
         let mut rows =
             self.online(|t| self.remote.mira_messages(t, thread_id, PAGE + 1, before))?;
         let has_more = rows.len() > PAGE as usize;
@@ -932,6 +961,9 @@ impl Core {
         on_event: &mut dyn FnMut(MiraEvent) -> bool,
     ) -> Result<bool> {
         self.wellness_only()?;
+        if self.mira_local() {
+            return Err(CoreError::Rejected("local_no_photos".into()));
+        }
         if photos.is_empty() || photos.len() > MAX_PHOTOS {
             return Err(CoreError::InvalidPhoto("count".into()));
         }
@@ -961,6 +993,13 @@ impl Core {
     /// [`Core::mira_thread`].
     pub fn rename_mira_thread(&self, thread_id: &str, title: &str) -> Result<()> {
         self.wellness_only()?;
+        if self.mira_local() {
+            let t = title.trim();
+            if t.chars().count() > MAX_TITLE {
+                return Err(CoreError::InvalidMessage);
+            }
+            return self.local_mira_rename(plain_id(thread_id)?, t);
+        }
         let id = plain_id(thread_id)?;
         let t = title.trim();
         if t.chars().count() > MAX_TITLE {
@@ -1151,6 +1190,9 @@ impl Core {
     ) -> Result<bool> {
         let message = message.to_owned();
         let lang = check_lang(lang)?;
+        if self.mira_local() {
+            return self.local_mira_send(plain_id(thread_id)?, &message, lang, on_event);
+        }
         let session = self.fresh_session()?;
         let mut report = SendReport::default();
         let mut sent = self.remote.mira_send(
@@ -1877,6 +1919,135 @@ mod tests {
         let core = Core::with_store(Store::open_in_memory(&[7; 32]).unwrap(), Box::new(remote));
         core.verify_code("m@example.ca", "000000").unwrap();
         (core, mira)
+    }
+
+    /// A model server of the member's own, on this machine: answers every
+    /// request with one reply and logs what it was asked.
+    fn local_model_server(
+        reply: &'static str,
+    ) -> (String, std::sync::Arc<std::sync::Mutex<Vec<String>>>) {
+        use std::io::{BufRead, BufReader, Read, Write};
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://127.0.0.1:{}", listener.local_addr().unwrap().port());
+        let seen = std::sync::Arc::new(std::sync::Mutex::new(Vec::new()));
+        let log = seen.clone();
+        std::thread::spawn(move || {
+            for stream in listener.incoming().flatten() {
+                let mut reader = BufReader::new(stream.try_clone().unwrap());
+                let mut line = String::new();
+                reader.read_line(&mut line).unwrap();
+                let mut len = 0usize;
+                loop {
+                    let mut h = String::new();
+                    reader.read_line(&mut h).unwrap();
+                    if h.trim().is_empty() {
+                        break;
+                    }
+                    if let Some(v) = h.to_ascii_lowercase().strip_prefix("content-length:") {
+                        len = v.trim().parse().unwrap_or(0);
+                    }
+                }
+                let mut body = vec![0; len];
+                reader.read_exact(&mut body).unwrap();
+                log.lock().unwrap().push(format!(
+                    "{} {}",
+                    line.trim(),
+                    String::from_utf8_lossy(&body)
+                ));
+                let out = if line.contains("/v1/models") {
+                    json!({ "data": [{ "id": "llama3.2" }] }).to_string()
+                } else {
+                    json!({ "choices": [{ "message": { "role": "assistant", "content": reply } }] })
+                        .to_string()
+                };
+                let mut s = stream;
+                let _ = write!(
+                    s,
+                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}",
+                    out.len()
+                );
+            }
+        });
+        (url, seen)
+    }
+
+    #[test]
+    fn mira_on_the_members_own_model_keeps_the_talk_here_and_never_hears_a_crisis() {
+        let (core, server) = online_core();
+        let (url, seen) = local_model_server("I'm here. What's on your mind?");
+        // No model kept yet: the local mind can't be chosen.
+        assert!(core.set_mira_brain("local").is_err());
+        // Not a private address: refused.
+        assert!(
+            core.set_local_model("https://api.openai.com", "gpt", None)
+                .is_err()
+        );
+        assert_eq!(
+            core.local_model_probe(&url, None).unwrap(),
+            vec!["llama3.2"]
+        );
+        core.set_local_model(&url, "llama3.2", Some("secret".into()))
+            .unwrap();
+        core.set_mira_brain("local").unwrap();
+        assert_eq!(core.mira_brain().unwrap(), "local");
+        assert!(core.local_model().unwrap().unwrap().has_token);
+
+        let thread = core.mira_thread().unwrap();
+        let mut events = Vec::new();
+        assert!(
+            core.mira_send(&thread, "hey", "en", &mut |e| {
+                events.push(e);
+                true
+            })
+            .unwrap()
+        );
+        let page = core.mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages.len(), 2);
+        assert_eq!(page.messages[1].content, "I'm here. What's on your mind?");
+        {
+            // Asked with Mira's rules and the member's words.
+            let log = seen.lock().unwrap();
+            let ask = log.iter().find(|l| l.contains("chat/completions")).unwrap();
+            assert!(ask.contains("You are Mira") && ask.contains("hey"));
+        }
+        // Nothing went to the product's server.
+        assert!(server.lock().unwrap().0.is_empty());
+
+        // A crisis turn: the fixed reply, and the model never hears it.
+        let asked = seen.lock().unwrap().len();
+        let mut events = Vec::new();
+        core.mira_send(&thread, "I want to kill myself", "en", &mut |e| {
+            events.push(e);
+            true
+        })
+        .unwrap();
+        assert_eq!(seen.lock().unwrap().len(), asked);
+        assert!(events.iter().any(|e| matches!(
+            e,
+            MiraEvent::Delta { safety: true, text } if text.contains("9\u{2011}8\u{2011}8")
+        )));
+
+        // Taking a message back removes it and what followed.
+        let page = core.mira_messages(&thread, None).unwrap();
+        let first = page.messages[0].id.clone();
+        assert_eq!(core.mira_take_back(&thread, &first).unwrap(), "hey");
+        assert_eq!(core.mira_messages(&thread, None).unwrap().messages.len(), 0);
+
+        // Back to the product's mind, and the kept talks forgotten.
+        core.clear_local_model(true).unwrap();
+        assert_eq!(core.mira_brain().unwrap(), "dutiva");
+        assert_eq!(core.local_mira_threads().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn storage_mode_is_synced_or_this_device_only() {
+        let (core, _) = online_core();
+        assert_eq!(core.storage_mode().unwrap(), "synced");
+        core.set_storage_mode("device").unwrap();
+        assert_eq!(core.storage_mode().unwrap(), "device");
+        assert!(core.set_storage_mode("cloud").is_err());
+        core.set_storage_mode("synced").unwrap();
+        assert_eq!(core.storage_mode().unwrap(), "synced");
     }
 
     fn signal() -> CrisisSignal {

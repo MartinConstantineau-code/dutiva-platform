@@ -18,6 +18,14 @@ import 'rig/rig.dart';
 /// `pumpAndSettle` settles.
 bool miraAnimates = true;
 
+/// Records Mira's still pictures for [palette] ahead of her first
+/// appearance (the room, the chair, the plant: once per palette for the
+/// life of the process), so the first screen she is on opens without
+/// paying for them. Safe to call more than once.
+void warmMiraArt(MiraPalette palette) {
+  if (MiraFigureState._warm.add(palette)) MiraFigureState.art.warmUp(palette);
+}
+
 /// Mira, drawn in code and animated every frame while she is visible (she
 /// stops when hidden, in an inactive [IndexedStack] child or a [Visibility]
 /// that hides her, or when [TickerMode] is off). Under reduced motion she holds still: she
@@ -174,7 +182,7 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
   Widget build(BuildContext context) {
     rig.reduceMotion = MediaQuery.disableAnimationsOf(context);
     final palette = debugPalette = MiraPalette.of(context);
-    if (_warm.add(palette)) art.warmUp(palette);
+    warmMiraArt(palette);
     // She ticks only while she can be seen: not in an inactive IndexedStack
     // child (Visibility.of), not where tickers are off (TickerMode), and not
     // in tests that ask for still pictures. Shown again, she lands on her

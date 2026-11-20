@@ -745,6 +745,18 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func checkin(day: String) throws  -> Checkin?
     
     /**
+     * Forgets the member's own model (Mira goes back to the product's
+     * mind); the talks kept with it go too when `forget_talks`.
+     */
+    func clearLocalModel(forgetTalks: Bool) throws 
+    
+    /**
+     * Whether the product's server lets this member use its cloud AI
+     * (invite-only for now, ADR-0011): the server decides.
+     */
+    func cloudAiAccess() throws  -> Bool
+    
+    /**
      * Whether Mira may use services outside Canada (online).
      *
      * # Errors
@@ -1083,6 +1095,18 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func liveWatch(topic: String, id: String?, listener: LiveListener) throws 
     
     /**
+     * The member's own model, if one is kept.
+     */
+    func localModel() throws  -> LocalModel?
+    
+    /**
+     * The models a server of the member's own offers. `Rejected`
+     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
+     * nothing answers there.
+     */
+    func localModelProbe(url: String, token: String?) throws  -> [String]
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -1113,6 +1137,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `MemoryNotFound`.
      */
     func memory(id: String) throws  -> Memory
+    
+    /**
+     * Which mind answers Mira's turns: `dutiva` (the product's server) or
+     * `local` (the member's own model).
+     */
+    func miraBrain() throws  -> String
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -1564,6 +1594,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setJourneyPrivacy(part: String, allowed: Bool) throws 
     
     /**
+     * Keeps the member's own model: a private address, the model's name,
+     * and an access token (`None` keeps the kept one, empty forgets it).
+     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+     * bad name.
+     */
+    func setLocalModel(url: String, model: String, token: String?) throws 
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -1580,6 +1618,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMemoryDeviceOnly(id: String, deviceOnly: Bool) throws  -> String
     
     /**
+     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
+     * (`unknown_brain`, `no_local_model`).
+     */
+    func setMiraBrain(brain: String) throws 
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -1594,6 +1638,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func setSpaceJoined(spaceId: String, joined: Bool) throws 
+    
+    /**
+     * Sets where the member's own records are kept. `Rejected`
+     * (`unknown_storage`).
+     */
+    func setStorageMode(mode: String) throws 
     
     /**
      * Lets Mira read an entry, or takes that back.
@@ -1677,6 +1727,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidCheckin` for another product; a store failure.
      */
     func stopSharingEverything() throws  -> UInt32
+    
+    /**
+     * Where the member's own records are kept: `synced` or `device`.
+     */
+    func storageMode() throws  -> String
     
     /**
      * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -2120,6 +2175,32 @@ open func checkin(day: String)throws  -> Checkin?  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Forgets the member's own model (Mira goes back to the product's
+     * mind); the talks kept with it go too when `forget_talks`.
+     */
+open func clearLocalModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(forgetTalks),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Whether the product's server lets this member use its cloud AI
+     * (invite-only for now, ADR-0011): the server decides.
+     */
+open func cloudAiAccess()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -2785,6 +2866,34 @@ open func liveWatch(topic: String, id: String?, listener: LiveListener)throws   
 }
     
     /**
+     * The member's own model, if one is kept.
+     */
+open func localModel()throws  -> LocalModel?  {
+    return try  FfiConverterOptionTypeLocalModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models a server of the member's own offers. `Rejected`
+     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
+     * nothing answers there.
+     */
+open func localModelProbe(url: String, token: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(token),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -2841,6 +2950,19 @@ open func memory(id: String)throws  -> Memory  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Which mind answers Mira's turns: `dutiva` (the product's server) or
+     * `local` (the member's own model).
+     */
+open func miraBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -3751,6 +3873,23 @@ open func setJourneyPrivacy(part: String, allowed: Bool)throws   {try rustCallWi
 }
     
     /**
+     * Keeps the member's own model: a private address, the model's name,
+     * and an access token (`None` keeps the kept one, empty forgets it).
+     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+     * bad name.
+     */
+open func setLocalModel(url: String, model: String, token: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(token),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -3784,6 +3923,19 @@ open func setMemoryDeviceOnly(id: String, deviceOnly: Bool)throws  -> String  {
 }
     
     /**
+     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
+     * (`unknown_brain`, `no_local_model`).
+     */
+open func setMiraBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -3812,6 +3964,19 @@ open func setSpaceJoined(spaceId: String, joined: Bool)throws   {try rustCallWit
             self.uniffiCloneHandle(),
         FfiConverterString.lower(spaceId),
         FfiConverterBool.lower(joined),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sets where the member's own records are kept. `Rejected`
+     * (`unknown_storage`).
+     */
+open func setStorageMode(mode: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(mode),uniffiCallStatus
     )
 }
 }
@@ -3969,6 +4134,18 @@ open func stopSharingEverything()throws  -> UInt32  {
     return try  FfiConverterUInt32.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Where the member's own records are kept: `synced` or `device`.
+     */
+open func storageMode()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_storage_mode(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -9100,6 +9277,68 @@ public func FfiConverterTypeLocalFacts_lower(_ value: LocalFacts) -> RustBuffer 
 
 
 /**
+ * The member's own model, as kept: its server, the model's name, and
+ * whether an access token is kept (never the token itself).
+ */
+public struct LocalModel: Equatable, Hashable {
+    public var url: String
+    public var model: String
+    public var hasToken: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, model: String, hasToken: Bool) {
+        self.url = url
+        self.model = model
+        self.hasToken = hasToken
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LocalModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalModel {
+        return
+            try LocalModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasToken: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LocalModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasToken, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalModel_lift(_ buf: RustBuffer) throws -> LocalModel {
+    return try FfiConverterTypeLocalModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalModel_lower(_ value: LocalModel) -> RustBuffer {
+    return FfiConverterTypeLocalModel.lower(value)
+}
+
+
+/**
  * The on-device engine's files, each with the hex SHA-256 its recipe
  * recorded: checked before any load (ADR-0003: product assets in
  * app-private storage, checked by hash before use).
@@ -13114,6 +13353,30 @@ fileprivate struct FfiConverterOptionTypeLocalFacts: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeLocalModel: FfiConverterRustBuffer {
+    typealias SwiftType = LocalModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeLocalModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeLocalModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
     typealias SwiftType = MiraUnsent?
 
@@ -14392,6 +14655,29 @@ public func lipsyncSpokenForm(caption: String, lang: String) -> String  {
     )
 })
 }
+/**
+ * A model server's address as the core would keep it, or why not
+ * (`not_private`, `bad_address`): the app checks as the member types.
+ */
+public func localModelAddress(url: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_local_model_address(
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+})
+}
+/**
+ * Where a member's own model usually listens (Ollama, LM Studio, and the
+ * common local ports), for "find it for me".
+ */
+public func localModelSuggestions() -> [String]  {
+    return try!  FfiConverterSequenceString.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_local_model_suggestions(uniffiCallStatus
+    )
+})
+}
 public func thinkSource(signal: CrisisSignal, deviceOk: Bool, online: Bool) -> ThinkSource  {
     return try!  FfiConverterTypeThinkSource_lift(try! rustCall() {
         uniffiCallStatus in
@@ -14561,6 +14847,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() != 2327) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_local_model_address() != 5388) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_local_model_suggestions() != 59228) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_think_source() != 3643) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14631,6 +14923,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() != 61882) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() != 53562) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() != 41257) {
@@ -14759,6 +15057,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() != 41526) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model() != 56948) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe() != 62615) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() != 13514) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -14769,6 +15073,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() != 48354) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain() != 48124) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() != 43727) {
@@ -14933,16 +15240,25 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() != 19401) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model() != 32200) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() != 536) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() != 32373) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() != 47295) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() != 41577) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() != 65228) {
@@ -14973,6 +15289,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() != 54545) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_storage_mode() != 1902) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() != 64998) {

@@ -46,6 +46,8 @@ mod http;
 pub mod library;
 #[cfg(feature = "live")]
 pub mod live;
+#[cfg(feature = "mira")]
+pub mod local;
 #[cfg(feature = "photo")]
 pub mod media;
 #[cfg(all(feature = "memory", feature = "sync"))]
@@ -85,6 +87,8 @@ pub use checkin::CheckinView;
 pub use guide::{GuideLine, GuideView};
 #[cfg(feature = "store")]
 pub use ledger::{AccountView, CashKind, CashTotal, EntryView};
+#[cfg(feature = "mira")]
+pub use local::LocalModel;
 #[cfg(all(feature = "memory", feature = "sync"))]
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]

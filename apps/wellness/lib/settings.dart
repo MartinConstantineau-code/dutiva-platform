@@ -16,6 +16,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'june_debug_screen.dart';
+import 'own_server.dart';
 import 'strings.dart';
 import 'voice.dart';
 
@@ -31,6 +32,12 @@ const largerTextKey = 'wellness.larger_text';
 const readingTypeKey = 'wellness.reading_type';
 const hideCountsKey = 'wellness.hide_counts';
 const focusModeKey = 'wellness.focus_mode';
+
+/// The member's own server (ADR-0012): its address and public key. Kept
+/// with the preferences, not in the vault: the app needs them to know
+/// which vault to open.
+const serverUrlKey = 'wellness.server_url';
+const serverKeyKey = 'wellness.server_key';
 
 typedef PrefWriter = Future<void> Function(String key, String? value);
 
@@ -48,6 +55,7 @@ class Prefs extends ChangeNotifier {
     this.readingType = false,
     this.hideCounts = false,
     this.focusMode = false,
+    this.ownServer,
     required this.write,
   });
 
@@ -65,6 +73,8 @@ class Prefs extends ChangeNotifier {
     bool readingType = false,
     bool hideCounts = false,
     bool focusMode = false,
+    String? serverUrl,
+    String? serverKey,
     required PrefWriter write,
   }) => Prefs(
     lock: lock,
@@ -77,6 +87,12 @@ class Prefs extends ChangeNotifier {
     readingType: readingType,
     hideCounts: hideCounts,
     focusMode: focusMode,
+    ownServer: serverFor(
+      savedUrl: serverUrl,
+      savedKey: serverKey,
+      defaultUrl: '',
+      defaultKey: '',
+    ).own,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     language: language == 'en' || language == 'fr' ? language : null,
     write: write,
@@ -132,6 +148,19 @@ class Prefs extends ChangeNotifier {
 
   /// One thing at a time: today only, then the rest waits.
   bool focusMode;
+
+  /// The member's own server, when they chose one (ADR-0012); null for
+  /// Dutiva's. The core opens against it at the next boot.
+  OwnServer? ownServer;
+
+  /// Keeps (or, with null, forgets) the member's own server. The app
+  /// re-opens its core afterwards ([AppRestart]).
+  Future<void> setOwnServer(OwnServer? server) async {
+    ownServer = server;
+    notifyListeners();
+    await write(serverUrlKey, server?.url);
+    await write(serverKeyKey, server?.key);
+  }
 
   Future<void> setLowStimulation(bool on) async {
     lowStimulation = on;

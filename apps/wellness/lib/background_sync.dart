@@ -11,7 +11,11 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:workmanager/workmanager.dart';
+
+import 'own_server.dart';
+import 'settings.dart' show serverKeyKey, serverUrlKey;
 
 const _supabaseUrl = String.fromEnvironment('SUPABASE_URL');
 const _anonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
@@ -25,8 +29,17 @@ bool get backgroundSyncSupported => !kIsWeb && defaultTargetPlatform == TargetPl
 @pragma('vm:entry-point')
 void backgroundSyncDispatcher() {
   Workmanager().executeTask((task, _) async {
-    if (_supabaseUrl.isEmpty || _anonKey.isEmpty) return true;
     try {
+      // The member's own server when they chose one (ADR-0012), with its
+      // own vault; otherwise the build's.
+      final store = SharedPreferencesAsync();
+      final server = serverFor(
+        savedUrl: await store.getString(serverUrlKey),
+        savedKey: await store.getString(serverKeyKey),
+        defaultUrl: _supabaseUrl,
+        defaultKey: _anonKey,
+      );
+      if (server.url.isEmpty || server.key.isEmpty) return true;
       await RustLib.init();
       final hex = await const FlutterSecureStorage().read(key: _keyName);
       if (hex == null || hex.length != 64) return true;
@@ -35,10 +48,10 @@ void backgroundSyncDispatcher() {
       );
       final dir = await getApplicationSupportDirectory();
       final core = await DutivaCore.openWellness(
-        dbPath: '${dir.path}/wellness.db',
+        dbPath: '${dir.path}/${vaultFileName(server.own)}',
         key: key,
-        supabaseUrl: _supabaseUrl,
-        anonKey: _anonKey,
+        supabaseUrl: server.url,
+        anonKey: server.key,
       );
       await core.sync_();
       return true;

@@ -74,6 +74,14 @@ import Testing
         #expect(throws: DutivaError.InvalidMessage) { try DutivaCore.preview().miraThread() }
     }
 
+    @Test func aMembersOwnModelIsKeptOnlyAtAPrivateAddress() throws {
+        // ADR-0012: the core's rule, so every client refuses the same.
+        #expect(localModelSuggestions().contains("http://localhost:11434"))
+        #expect(try localModelAddress(url: "http://LocalHost:1234/v1/") == "http://localhost:1234")
+        #expect(try localModelAddress(url: "http://192.168.1.20:11434") == "http://192.168.1.20:11434")
+        #expect(throws: (any Error).self) { try localModelAddress(url: "https://api.openai.com") }
+    }
+
     @Test func theCrisisRuleAnswersOnTheDeviceBeforeTheNetwork() {
         // The same cases the server's detector answers, English and French.
         let selfHarm = crisisSignal(text: "I want to kill myself")

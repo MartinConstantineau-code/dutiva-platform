@@ -8,9 +8,12 @@
 // reduced motion); Ctrl+1 to Ctrl+5 switch on a keyboard. The ambient light
 // sits behind all five.
 
+import 'dart:async';
+
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_mira/dutiva_mira.dart' show warmMiraArt;
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -73,10 +76,22 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     CarryInbox.instance.addListener(_carried);
     // Shared before the member was signed in: show it now.
     WidgetsBinding.instance.addPostFrameCallback((_) => _carried());
+    // Once the app has settled, Mira is readied so going to her never
+    // waits: her artwork is drawn ahead (the first screen she is on paid
+    // for it in one long frame), and her newest conversation and the
+    // list are fetched quietly.
+    _ready = Timer(const Duration(milliseconds: 1500), () {
+      if (!mounted) return;
+      warmMiraArt(MiraPalette.of(context));
+      unawaited(widget.vault.mira.prefetch());
+    });
   }
+
+  Timer? _ready;
 
   @override
   void dispose() {
+    _ready?.cancel();
     widget.vault.mira.openRequests.removeListener(_openMira);
     CarryInbox.instance.removeListener(_carried);
     _fade.dispose();
@@ -100,7 +115,8 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
   }
 
   /// Mira, from anywhere: her place, with her conversation open over her
-  /// corner. It loads the first time it opens, as the web's drawer did.
+  /// corner. Usually readied already (`prefetch`, once the app settles);
+  /// opened before that, it loads now.
   void _openMira() {
     if (_tab != _miraPlace) _show(_miraPlace);
     final stack = _stacks[_miraPlace].currentState;
