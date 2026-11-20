@@ -112,9 +112,9 @@ pub struct ServerCheckin {
 }
 
 /// A queued save: the day and the revision being sent.
-struct Queued {
-    revision: i64,
-    push: CheckinPush,
+pub(crate) struct Queued {
+    pub(crate) revision: i64,
+    pub(crate) push: CheckinPush,
 }
 
 /// `YYYY-MM-DD`, and a real date.
@@ -207,7 +207,7 @@ impl Store {
         Ok(())
     }
 
-    fn queued_checkins(&self) -> Result<Vec<Queued>> {
+    pub(crate) fn queued_checkins(&self) -> Result<Vec<Queued>> {
         let may_read = self.journey_allowed("mood_chart")?;
         self.conn
             .prepare(
@@ -235,7 +235,19 @@ impl Store {
 
     /// The server has `revision` (or refused it, with `error`). A later
     /// save stays queued.
-    fn checkin_sent(&self, day: &str, revision: i64, error: Option<&str>) -> Result<()> {
+    /// Puts back in the queue the check-ins an earlier core marked refused
+    /// when the project lacked a column or table they need
+    /// (`supabase::SCHEMA_ABSENT`): the server's gap, never the member's.
+    fn requeue_schema_absent(&self) -> Result<()> {
+        self.conn.execute(
+            "UPDATE checkins SET sent = revision - 1, error = NULL
+             WHERE error IN ('PGRST202', 'PGRST204', 'PGRST205', '42703', '42P01')",
+            [],
+        )?;
+        Ok(())
+    }
+
+    pub(crate) fn checkin_sent(&self, day: &str, revision: i64, error: Option<&str>) -> Result<()> {
         self.conn.execute(
             "UPDATE checkins SET sent = max(sent, ?2),
                error = CASE WHEN revision = ?2 THEN ?3 ELSE error END
@@ -429,6 +441,7 @@ impl Core {
     /// Sends queued saves, then refreshes the device's recent days. Stops
     /// at the first save that cannot be delivered, as the other queues do.
     pub(crate) fn sync_checkins(&self, session: &mut crate::remote::Session) -> Result<()> {
+        self.db().requeue_schema_absent()?;
         let queued = self.db().queued_checkins()?;
         for q in queued {
             let sent = match self.remote.push_checkin(&session.access_token, &q.push) {

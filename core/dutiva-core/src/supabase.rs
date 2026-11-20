@@ -24,6 +24,24 @@ const EVENTS_SELECT: &str = "select=id,account_id,kind,amount::text,currency,bal
 /// Server error codes that mean "try again later", not "this entry is wrong".
 const RETRYABLE: &[&str] = &["ledger_write_failed", "rate_limited"];
 
+/// `PostgREST`'s and Postgres's codes for schema the project lacks: no such
+/// function (`PGRST202`), column (`PGRST204`, `42703`) or table
+/// (`PGRST205`, `42P01`). The server is behind the client, so the member's
+/// change is never refused for it: it stays queued for the next sync
+/// (Sync, A project behind the client).
+pub(crate) const SCHEMA_ABSENT: &[&str] = &["PGRST202", "PGRST204", "PGRST205", "42703", "42P01"];
+
+/// A member write's 4xx code, as the core reads it: a retryable code or a
+/// schema the project lacks waits in the queue; anything else is the
+/// server's refusal.
+fn refusal(code: String) -> CoreError {
+    if RETRYABLE.contains(&code.as_str()) || SCHEMA_ABSENT.contains(&code.as_str()) {
+        CoreError::Server(code)
+    } else {
+        CoreError::Rejected(code)
+    }
+}
+
 /// A Supabase project: Invest's, or Wellness's (one account per product,
 /// ADR-0002).
 pub struct Supabase {
@@ -350,14 +368,7 @@ impl Remote for Supabase {
         match status {
             200..=299 => Ok(()),
             401 | 403 => Err(CoreError::SignedOut),
-            400..=499 => {
-                let code = error_code(&body);
-                if RETRYABLE.contains(&code.as_str()) {
-                    Err(CoreError::Server(code))
-                } else {
-                    Err(CoreError::Rejected(code))
-                }
-            }
+            400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -432,14 +443,7 @@ impl Remote for Supabase {
         match status {
             200..=299 => Ok(()),
             401 => Err(CoreError::SignedOut),
-            400..=499 => {
-                let code = error_code(&body);
-                if RETRYABLE.contains(&code.as_str()) {
-                    Err(CoreError::Server(code))
-                } else {
-                    Err(CoreError::Rejected(code))
-                }
-            }
+            400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -525,14 +529,7 @@ impl Remote for Supabase {
                 Ok(())
             }
             401 => Err(CoreError::SignedOut),
-            400..=499 => {
-                let code = error_code(&body);
-                if RETRYABLE.contains(&code.as_str()) {
-                    Err(CoreError::Server(code))
-                } else {
-                    Err(CoreError::Rejected(code))
-                }
-            }
+            400..=499 => Err(refusal(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
     }
@@ -1500,14 +1497,7 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     match status {
         200..=299 => Ok(()),
         401 => Err(CoreError::SignedOut),
-        400..=499 => {
-            let code = error_code(body);
-            if RETRYABLE.contains(&code.as_str()) {
-                Err(CoreError::Server(code))
-            } else {
-                Err(CoreError::Rejected(code))
-            }
-        }
+        400..=499 => Err(refusal(error_code(body))),
         s => Err(CoreError::Server(format!("http_{s}"))),
     }
 }
@@ -1518,7 +1508,7 @@ fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {
         200..=299 => Ok(()),
         401 => Err(CoreError::SignedOut),
-        400..=499 => Err(CoreError::Rejected(error_code(body))),
+        400..=499 => Err(refusal(error_code(body))),
         s => Err(CoreError::Server(format!("http_{s}"))),
     }
 }
@@ -1541,6 +1531,21 @@ fn query_value(v: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_missing_schema_never_refuses_a_change() {
+        for code in SCHEMA_ABSENT {
+            assert!(matches!(refusal((*code).to_owned()), CoreError::Server(_)));
+        }
+        assert!(matches!(
+            refusal("rate_limited".into()),
+            CoreError::Server(_)
+        ));
+        assert!(matches!(
+            refusal("check_violation".into()),
+            CoreError::Rejected(_)
+        ));
+    }
 
     #[cfg(feature = "mira")]
     #[test]
