@@ -131,8 +131,10 @@ section records the measurements. This page says where each one stands.
   native words and the shared carrying words). Invest's ported strings
   carry the web's authored French
   ([Internationalization](Internationalization.md)).
-- **Mira reads the old memory table:** `portal_memory_items` is live on
-  Wellness's project (2026-11-20), mirrored from `portal_mira_memories`,
-  but `mira-chat` still reads the old table, so a memory kept in the
-  native app is not in her context yet. The housekeeping job
+- **Mira and the memory vault:** `portal_memory_items` is live on
+  Wellness's project (2026-11-20), mirrored from `portal_mira_memories`.
+  `mira-chat` reads the vault's `portal_memory_context` in the Wellness
+  repo (0afac35), live once that function and migration
+  `20261120000001` are deployed; until then a memory kept in the native
+  app is not in her context. The housekeeping job
   (`portal_memory_housekeeping`) is not scheduled.
