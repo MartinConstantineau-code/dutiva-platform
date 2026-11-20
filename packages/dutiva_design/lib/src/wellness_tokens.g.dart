@@ -49,6 +49,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     required this.mood5,
     required this.moodUnsure,
     required this.danger,
+    required this.artTint,
   });
 
   final Color bg;
@@ -92,6 +93,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
   final Color mood5;
   final Color moodUnsure;
   final Color danger;
+  final Color artTint;
 
   static const dark = WellnessTokens(
     bg: Color(0xFF141A13),
@@ -135,6 +137,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     mood5: Color(0xFFD4AF37),
     moodUnsure: Color(0xFFB9C4B2),
     danger: Color(0xFFE39A8B),
+    artTint: Color(0xFF9AA08C),
   );
 
   static const light = WellnessTokens(
@@ -179,6 +182,7 @@ class WellnessTokens extends ThemeExtension<WellnessTokens> {
     mood5: Color(0xFFD4AF37),
     moodUnsure: Color(0xFFB9C4B2),
     danger: Color(0xFF9A3B2E),
+    artTint: Color(0xFFFFFFFF),
   );
 
   /// The tokens of the current theme; the dark set when none is installed.

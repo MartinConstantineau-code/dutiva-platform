@@ -49,6 +49,7 @@ data class WellnessColors(
     val mood5: Color,
     val moodUnsure: Color,
     val danger: Color,
+    val artTint: Color,
 )
 
 object WellnessTokens {
@@ -95,6 +96,7 @@ object WellnessTokens {
             mood5 = Color(0xFFD4AF37),
             moodUnsure = Color(0xFFB9C4B2),
             danger = Color(0xFFE39A8B),
+            artTint = Color(0xFF9AA08C),
         )
 
     val light =
@@ -140,6 +142,7 @@ object WellnessTokens {
             mood5 = Color(0xFFD4AF37),
             moodUnsure = Color(0xFFB9C4B2),
             danger = Color(0xFF9A3B2E),
+            artTint = Color(0xFFFFFFFF),
         )
 
     object Radius {

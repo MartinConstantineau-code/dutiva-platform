@@ -16,6 +16,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show warmMiraArt;
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -197,13 +198,23 @@ class _HomeShellState extends State<HomeShell> with SingleTickerProviderStateMix
     return SpeechScope(
       speech: vault.speech,
       child: CallbackShortcuts(
+        // Ctrl+1 to Ctrl+5 on a device. In the browser those keys switch the
+        // browser's own tabs and never reach the app, so there it is
+        // Alt+1 to Alt+5 (Ctrl still works where the browser lets it by).
         bindings: {
-          for (var i = 0; i < _places; i++)
+          for (var i = 0; i < _places; i++) ...{
             SingleActivator(
               LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
               control: true,
             ): () =>
                 _select(i),
+            if (kIsWeb)
+              SingleActivator(
+                LogicalKeyboardKey(LogicalKeyboardKey.digit1.keyId + i),
+                alt: true,
+              ): () =>
+                  _select(i),
+          },
         },
         // A focus scope inside the shortcuts, so they work before any field
         // is touched and after a place hides the one that was.

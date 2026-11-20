@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:dutiva_wellness/vault.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -29,6 +30,24 @@ Future<void> settle() async {
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test('a vault closed for another server no longer syncs or retries', () async {
+    final core = FakeCore();
+    final network = StreamController<List<ConnectivityResult>>();
+    final vault = Vault(core, now: () => DateTime(2026, 11, 10, 9), connectivity: network.stream);
+    await vault.load();
+    await settle();
+    final syncs = core.syncs;
+    final retries = core.miraRetries;
+    await vault.close();
+    await vault.sync();
+    network.add([ConnectivityResult.wifi]);
+    await settle();
+    expect(core.syncs, syncs, reason: 'nothing goes to the server left behind');
+    expect(core.miraRetries, retries);
+    expect(vault.closed, isTrue);
+    await network.close();
+  });
 
   test('a sync asked for while one runs runs again when it ends', () async {
     final core = _SlowSync()..gate = Completer<void>();

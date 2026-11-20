@@ -1954,16 +1954,33 @@ mod tests {
                     line.trim(),
                     String::from_utf8_lossy(&body)
                 ));
-                let out = if line.contains("/v1/models") {
-                    json!({ "data": [{ "id": "llama3.2" }] }).to_string()
+                let streams = String::from_utf8_lossy(&body).contains("\"stream\":true");
+                let (kind, out) = if line.contains("/v1/models") {
+                    (
+                        "application/json",
+                        json!({ "data": [{ "id": "llama3.2" }] }).to_string(),
+                    )
+                } else if streams {
+                    // As the OpenAI API streams: a piece per word or so.
+                    let mut sse = String::new();
+                    for piece in reply.split_inclusive(' ') {
+                        let chunk = json!({ "choices": [{ "delta": { "content": piece } }] });
+                        let _ =
+                            std::fmt::Write::write_fmt(&mut sse, format_args!("data: {chunk}\n\n"));
+                    }
+                    sse.push_str("data: [DONE]\n\n");
+                    ("text/event-stream", sse)
                 } else {
-                    json!({ "choices": [{ "message": { "role": "assistant", "content": reply } }] })
-                        .to_string()
+                    (
+                        "application/json",
+                        json!({ "choices": [{ "message": { "role": "assistant", "content": reply } }] })
+                            .to_string(),
+                    )
                 };
                 let mut s = stream;
                 let _ = write!(
                     s,
-                    "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}",
+                    "HTTP/1.1 200 OK\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{out}",
                     out.len()
                 );
             }
@@ -2037,6 +2054,118 @@ mod tests {
         core.clear_local_model(true).unwrap();
         assert_eq!(core.mira_brain().unwrap(), "dutiva");
         assert_eq!(core.local_mira_threads().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn the_members_own_model_streams_hides_its_thinking_and_stops_when_asked() {
+        let (core, _) = online_core();
+        let (url, _) =
+            local_model_server("<think>They want a hello.</think>\nHi there, how was today?");
+        core.set_local_model(&url, "llama3.2", None).unwrap();
+        core.set_mira_brain("local").unwrap();
+        let thread = core.mira_thread().unwrap();
+
+        let mut pieces = Vec::new();
+        let mut last = None;
+        core.mira_send(&thread, "hey", "en", &mut |e| {
+            match e {
+                MiraEvent::Delta { text, .. } => pieces.push(text),
+                MiraEvent::Replace { text, .. } => last = Some(text),
+                _ => {}
+            }
+            true
+        })
+        .unwrap();
+        // In pieces, as the model wrote them, and never its thinking.
+        assert!(pieces.len() > 1, "{pieces:?}");
+        assert!(
+            pieces
+                .iter()
+                .all(|p| !p.contains("think") && !p.contains("hello."))
+        );
+        assert_eq!(last.as_deref(), Some("Hi there, how was today?"));
+        let page = core.mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages[1].content, "Hi there, how was today?");
+
+        // Stopped after the first piece: what had arrived is her reply.
+        let mut seen = 0;
+        let done = core
+            .mira_send(&thread, "and now?", "en", &mut |e| {
+                if matches!(e, MiraEvent::Delta { .. }) {
+                    seen += 1;
+                    return false;
+                }
+                true
+            })
+            .unwrap();
+        assert!(!done);
+        assert_eq!(seen, 1);
+        let page = core.mira_messages(&thread, None).unwrap();
+        assert_eq!(page.messages.len(), 4);
+        assert_ne!(page.messages[3].content, "");
+    }
+
+    #[cfg(feature = "journal")]
+    #[test]
+    fn the_members_own_model_writes_the_sunday_letter_from_what_mira_may_read() {
+        let (core, server) = online_core();
+        let (url, seen) = local_model_server("A quieter week, and you kept showing up.");
+        core.set_local_model(&url, "llama3.2", None).unwrap();
+        core.set_mira_brain("local").unwrap();
+        // 2026-11-15 is a Sunday. One check-in she may read, one she may not.
+        core.save_checkin(
+            "2026-11-12",
+            Some(2),
+            Some(2),
+            Some("Long day at work"),
+            None,
+            true,
+        )
+        .unwrap();
+        core.save_checkin(
+            "2026-11-13",
+            Some(4),
+            None,
+            Some("private note"),
+            None,
+            false,
+        )
+        .unwrap();
+        // Not on a Sunday, or not asked to write: none.
+        assert!(
+            core.sunday_letter("2026-11-14", "en", true)
+                .unwrap()
+                .is_none()
+        );
+        assert!(
+            core.sunday_letter("2026-11-15", "en", false)
+                .unwrap()
+                .is_none()
+        );
+
+        let letter = core
+            .sunday_letter("2026-11-15", "en", true)
+            .unwrap()
+            .unwrap();
+        assert_eq!(letter.body, "A quieter week, and you kept showing up.");
+        {
+            let log = seen.lock().unwrap();
+            let ask = log.iter().find(|l| l.contains("weekly letter")).unwrap();
+            // As words, never scores; and never what she may not read.
+            assert!(ask.contains("mood low") && ask.contains("Long day at work"));
+            assert!(!ask.contains("private note"));
+        }
+        // Kept on this device: asked again, the same letter, no new call.
+        let asked = seen.lock().unwrap().len();
+        assert_eq!(
+            core.sunday_letter("2026-11-15", "en", true)
+                .unwrap()
+                .unwrap()
+                .body,
+            letter.body
+        );
+        assert_eq!(seen.lock().unwrap().len(), asked);
+        assert!(server.lock().unwrap().0.is_empty());
     }
 
     #[test]
