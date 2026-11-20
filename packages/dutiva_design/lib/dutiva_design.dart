@@ -8,8 +8,8 @@
 /// the theme. Dark is the signature; light is a designed peer.
 library;
 
-import 'package:flutter/cupertino.dart' show CupertinoPageTransitionsBuilder;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 part 'src/tokens.g.dart';

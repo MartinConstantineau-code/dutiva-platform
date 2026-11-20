@@ -8,7 +8,7 @@ import 'dart:ui' as ui;
 
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/art.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// The straight RGBA of canvas point [p] after [draw], on transparent.

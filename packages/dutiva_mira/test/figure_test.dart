@@ -7,7 +7,7 @@ import 'package:dutiva_mira/art.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_mira/src/rig/tables.dart';
 import 'package:dutiva_mira/src/widget.dart' show MiraFigureState;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Voice implements MiraVoiceSource {
@@ -151,7 +151,10 @@ void main() {
     expect(tester.binding.hasScheduledFrame, isFalse, reason: 'nothing asks for frames');
     // Drawn once into an image and shown as that image: anything else
     // moving on the screen doesn't redraw her.
-    expect(find.byType(SnapshotWidget), findsOneWidget);
+    expect(
+      find.descendant(of: find.byType(MiraFigure), matching: find.byType(SnapshotWidget)),
+      findsOneWidget,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 
@@ -161,7 +164,10 @@ void main() {
     final c = MiraController();
     addTearDown(c.dispose);
     await tester.pumpWidget(app(MiraFigure(controller: c)));
-    expect(find.byType(SnapshotWidget), findsNothing);
+    expect(
+      find.descendant(of: find.byType(MiraFigure), matching: find.byType(SnapshotWidget)),
+      findsNothing,
+    );
     await tester.pumpWidget(const SizedBox());
   });
 

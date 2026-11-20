@@ -320,8 +320,28 @@ impl Core {
         // are neither sent nor fetched; what is queued waits for sync to
         // be turned back on.
         #[cfg(feature = "mira")]
+        #[cfg_attr(
+            not(any(
+                feature = "checkin",
+                feature = "guide",
+                feature = "habits",
+                feature = "journal",
+                feature = "memory"
+            )),
+            allow(unused_variables)
+        )]
         let personal = !self.device_only_storage();
         #[cfg(not(feature = "mira"))]
+        #[cfg_attr(
+            not(any(
+                feature = "checkin",
+                feature = "guide",
+                feature = "habits",
+                feature = "journal",
+                feature = "memory"
+            )),
+            allow(unused_variables)
+        )]
         let personal = true;
 
         #[cfg(feature = "checkin")]

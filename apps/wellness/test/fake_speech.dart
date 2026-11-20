@@ -19,8 +19,10 @@ class FakeEar implements Ear {
   int cancelled = 0;
   String lang = '';
 
-  /// Fails the next open with this (`denied`, `no-speech`, `unavailable`).
+  /// Fails the next open with this (`denied`, `no-speech`, `unavailable`,
+  /// `transcribe`, `invite-only`), and what the device said ([failDetail]).
   String? failNext;
+  String? failDetail;
 
   bool get listening => _on != null;
 
@@ -30,7 +32,8 @@ class FakeEar implements Ear {
     this.lang = lang;
     if (failNext case final f?) {
       failNext = null;
-      on(EarFailed(f));
+      on(EarFailed(f, failDetail));
+      failDetail = null;
       return;
     }
     _on = on;

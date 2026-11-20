@@ -28,3 +28,7 @@ dutiva-core = { path = "../../core/dutiva-core", default-features = false, featu
 dutiva-speech = { path = "../../core/dutiva-speech", optional = true }
 uniffi = "0.32.2"
 thiserror = "2.0.21"
+
+# Not the workspace's pedantic lints: an FFI surface takes owned values
+# and plain records the way UniFFI generates them.
+[lints]

@@ -27,7 +27,7 @@ import 'package:url_launcher_platform_interface/method_channel_url_launcher.dart
 import 'package:url_launcher_platform_interface/url_launcher_platform_interface.dart';
 import 'package:dutiva_wellness/your_data.dart';
 import 'package:flutter/gestures.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -4158,10 +4158,43 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('mira-mic')));
       await tester.pumpAndSettle();
       // Said once; then nothing that listens is offered for this visit.
-      expect(find.text(WellnessVoice.unavailable.en), findsOneWidget);
+      expect(find.text(WellnessVoice.noMic.en), findsOneWidget);
       expect(find.byKey(const ValueKey('mira-mic')), findsNothing);
       expect(find.byKey(const ValueKey('video-start')), findsNothing);
       expect(find.byKey(const ValueKey('call-start')), findsNothing);
+    });
+
+    testWidgets('a phrase the service failed keeps the mic, and says what the device said', (
+      tester,
+    ) async {
+      final d = device();
+      await pumpApp(tester);
+      await openMira(tester);
+      d.mic.failNext = 'transcribe';
+      d.mic.failDetail = 'ClientException: XMLHttpRequest error';
+      await tester.tap(find.byKey(const ValueKey('mira-mic')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.unavailable.en), findsOneWidget);
+      // The mic works: it is still offered.
+      expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mic-details')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.detailsTitle.en), findsOneWidget);
+      expect(find.text('transcribe — ClientException: XMLHttpRequest error'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('mic-detail-copy')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.detailsTitle.en), findsNothing);
+    });
+
+    testWidgets('dictation without cloud AI access says so, and keeps the mic', (tester) async {
+      final d = device();
+      await pumpApp(tester);
+      await openMira(tester);
+      d.mic.failNext = 'invite-only';
+      await tester.tap(find.byKey(const ValueKey('mira-mic')));
+      await tester.pumpAndSettle();
+      expect(find.text(WellnessVoice.inviteOnly.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('mira-mic')), findsOneWidget);
     });
 
     testWidgets('her replies read aloud, by hand or as they arrive', (tester) async {

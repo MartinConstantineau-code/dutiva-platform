@@ -35,10 +35,11 @@
        starts and asks for it (it is the largest download). -->
   <link rel="preload" href="pkg/dutiva_bridge_bg.wasm" as="fetch" type="application/wasm" crossorigin>
   <link rel="preload" href="pkg/dutiva_bridge.js" as="script">
-  <!-- The app on CanvasKit (flutter_bootstrap.js says why): its compiled
-       app downloads with the core. The renderer's own file is the browser's
-       variant, chosen at start, so it isn't guessed here. -->
-  <link rel="preload" href="main.dart.js" as="script">
+  <!-- The app compiled to WebAssembly and its renderer (skwasm) download
+       with the core. A browser without WasmGC falls back to the JavaScript
+       build and CanvasKit on its own; the preload is then unused. -->
+  <link rel="preload" href="main.dart.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="canvaskit/skwasm.wasm" as="fetch" type="application/wasm" crossorigin>
   <style>
     /* Before the app's first frame: the theme's background, never white
        in the dark. */

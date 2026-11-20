@@ -77,6 +77,11 @@ pub mod supabase;
 #[cfg(feature = "voice")]
 pub mod voice;
 
+// Linked for its C library (SQLCipher, built by its build script), not
+// for any Rust item: named here so Cargo counts it as used.
+#[cfg(all(feature = "store", not(target_arch = "wasm32")))]
+use dutiva_sqlcipher as _;
+
 pub use error::{CoreError, Result};
 
 #[cfg(feature = "sync")]

@@ -6,10 +6,11 @@ version: 0.1.0+1
 resolution: workspace
 
 environment:
-  sdk: ^3.13.7
+  sdk: ^3.14.0
 
 dependencies:
   connectivity_plus: 7.3.2
+  cupertino_ui: ^1.1.7
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:
@@ -25,12 +26,11 @@ dependencies:
     path: ../../packages/dutiva_voice
   flutter:
     sdk: flutter
-  flutter_localizations:
-    sdk: flutter
   flutter_secure_storage: ^11.2.0
   image_picker: ^1.2.4
   local_auth: ^3.0.2
   lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
   path_provider: ^2.1.6
   share_plus: ^13.3.1
   shared_preferences: ^2.5.6
