@@ -110,11 +110,18 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('wellness: background sync unavailable: ${e.runtimeType}');
   }
-  // Switching servers (ADR-0012) opens the app again from a new boot.
+  // Switching servers (ADR-0012) opens the app again from a new boot. The
+  // vault on the old server is closed first: nothing of it (a held turn's
+  // retry, a sync, Mira's timers) runs on against the server left behind.
+  Future<Vault>? current;
   runApp(
     RestartHost(
-      builder: () =>
-          WellnessApp(boot: _boot(prefs), prefs: prefs, address: kIsWeb ? Uri.base : null),
+      beforeRestart: () async => (await current)?.close(),
+      builder: () => WellnessApp(
+        boot: current = _boot(prefs),
+        prefs: prefs,
+        address: kIsWeb ? Uri.base : null,
+      ),
     ),
   );
 }

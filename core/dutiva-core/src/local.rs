@@ -691,7 +691,23 @@ impl Core {
         }) {
             return Ok(false);
         }
-        let reply = match self.ask_local_model(lang, &history, message) {
+        // Her words as the model writes them (on a device; in the browser
+        // the reply comes whole). Stopping keeps what had arrived.
+        let mut streamed = false;
+        let mut stopped = false;
+        let mut piece = |text: &str| {
+            streamed = true;
+            if on_event(MiraEvent::Delta {
+                text: text.to_owned(),
+                safety: false,
+            }) {
+                true
+            } else {
+                stopped = true;
+                false
+            }
+        };
+        let reply = match self.ask_local_model(lang, &history, message, Some(&mut piece)) {
             Ok(r) => r,
             Err(e) => {
                 // The member's words come back to the composer, as a failed
@@ -701,10 +717,23 @@ impl Core {
             }
         };
         let id = self.db().local_add_message(thread, "mira", &reply, false)?;
-        if !on_event(MiraEvent::Delta {
-            text: reply,
-            safety: false,
-        }) {
+        if stopped {
+            return Ok(false);
+        }
+        // Streamed: the saved reply (its thinking dropped, trimmed) replaces
+        // what streamed; whole: it is the one piece.
+        let last = if streamed {
+            MiraEvent::Replace {
+                text: reply,
+                safety: false,
+            }
+        } else {
+            MiraEvent::Delta {
+                text: reply,
+                safety: false,
+            }
+        };
+        if !on_event(last) {
             return Ok(false);
         }
         on_event(MiraEvent::Done {
@@ -748,17 +777,28 @@ impl Core {
         } else {
             "The member just opened the app. Write one short, warm greeting line, no question, nothing that sounds like watching them."
         };
-        let line = self.ask_local_model(lang, &[], ask)?;
+        let line = self.ask_local_model(lang, &[], ask, None)?;
         let line = line.trim();
         Ok((!line.is_empty()).then(|| line.chars().take(280).collect()))
     }
 
+    /// Asks the member's model. With [`on_piece`], on a device, the reply
+    /// streams: each piece goes to it as the model writes (its thinking
+    /// held back), and returning false stops the reply there; what had
+    /// arrived is the reply. The whole reply, thinking dropped, comes back.
     fn ask_local_model(
         &self,
         lang: &str,
         history: &[MiraMessage],
         message: &str,
+        on_piece: Option<&mut dyn FnMut(&str) -> bool>,
     ) -> Result<String> {
+        // The browser's core reads a response only whole.
+        let on_piece = if cfg!(target_arch = "wasm32") {
+            None
+        } else {
+            on_piece
+        };
         let model = self
             .local_model()?
             .ok_or_else(|| CoreError::Rejected("no_local_model".into()))?;
@@ -807,7 +847,7 @@ impl Core {
             Request::new(Method::Post, format!("{base}/v1/chat/completions")).json(&json!({
                 "model": model.model,
                 "messages": messages,
-                "stream": false,
+                "stream": on_piece.is_some(),
                 "temperature": 0.7,
             }));
         if let Some(t) = token.as_deref().filter(|t| !t.is_empty()) {
@@ -817,13 +857,21 @@ impl Core {
             .send(req)
             .map_err(|()| CoreError::Rejected("local_model_unreachable".into()))?;
         let status = resp.status;
-        let body = resp.json_value();
         match status {
             200..=299 => {}
             401 | 403 => return Err(CoreError::Rejected("needs_token".into())),
             404 => return Err(CoreError::Rejected("local_model_missing".into())),
             s => return Err(CoreError::Server(format!("local_http_{s}"))),
         }
+        if let Some(on_piece) = on_piece {
+            let text = read_stream(resp.into_reader(), on_piece);
+            let text = strip_thinking(&text);
+            if text.is_empty() {
+                return Err(CoreError::Server("local_empty".into()));
+            }
+            return Ok(text);
+        }
+        let body = resp.json_value();
         let text = body["choices"][0]["message"]["content"]
             .as_str()
             .or_else(|| body["message"]["content"].as_str())
@@ -834,6 +882,138 @@ impl Core {
             return Err(CoreError::Server("local_empty".into()));
         }
         Ok(strip_thinking(&text))
+    }
+}
+
+#[cfg(feature = "journal")]
+impl Core {
+    /// The week's letter from the member's own model: the last seven days
+    /// as this device keeps them, only what the member lets Mira read (a
+    /// check-in Mira may read, while the mood chart is open to her; a
+    /// journal page shared with her, while the journal is), told as words,
+    /// never scores. `None` when the week holds nothing she may read.
+    pub(crate) fn local_letter(&self, day: time::Date, lang: &str) -> Result<Option<String>> {
+        let from = (day - time::Duration::days(6)).to_string();
+        let to = day.to_string();
+        let fr = lang == "fr";
+        let lines = self.week_lines(&from, &to, fr)?;
+        if lines.is_empty() {
+            return Ok(None);
+        }
+        let ask = if fr {
+            format!(
+                "Voici la semaine du membre (du {from} au {to}), seulement ce qu’il t’a permis de lire :
+{}
+
+Écris la lettre hebdomadaire de Mira : trois courts paragraphes — ce que la semaine a contenu (nomme les vraies choses, n’invente rien), une observation douce offerte avec prudence, une petite suggestion ou question pour la semaine qui vient. Pas de langage clinique, pas de diagnostic, pas d’émoji, pas de point d’exclamation, pas de listes ni de titres, 120 à 180 mots.",
+                lines.join("
+")
+            )
+        } else {
+            format!(
+                "Here is the member's week ({from} to {to}), only what they let you read:
+{}
+
+Write Mira's weekly letter: three short paragraphs — what the week held (name the real things, never invent), one gentle observation offered tentatively, one small suggestion or question to carry into next week. No clinical language, no diagnosis, no emoji, no exclamation marks, no lists or headers, 120 to 180 words.",
+                lines.join("
+")
+            )
+        };
+        let letter = self.ask_local_model(lang, &[], &ask, None)?;
+        let letter = letter.trim();
+        Ok((!letter.is_empty()).then(|| letter.to_owned()))
+    }
+
+    /// The week's lines as the letter is told them (see [`Core::local_letter`]).
+    fn week_lines(&self, from: &str, to: &str, fr: bool) -> Result<Vec<String>> {
+        let words = |scale: [&'static str; 5], n: i64| {
+            usize::try_from(n - 1)
+                .ok()
+                .and_then(|i| scale.get(i).copied())
+        };
+        let mood = if fr {
+            ["en difficulté", "bas", "stable", "bien", "lumineux"]
+        } else {
+            ["struggling", "low", "steady", "good", "bright"]
+        };
+        let energy = if fr {
+            ["vidé", "fatigué", "égal", "éveillé", "plein"]
+        } else {
+            ["drained", "tired", "even", "awake", "full"]
+        };
+        let mut lines = Vec::new();
+        {
+            let db = self.db();
+            let open = |part: &str| -> Result<bool> {
+                Ok(db
+                    .conn
+                    .query_row(
+                        "SELECT allowed FROM journey_privacy WHERE part = ?1",
+                        [part],
+                        |r| r.get::<_, bool>(0),
+                    )
+                    .optional()?
+                    .unwrap_or(true))
+            };
+            if open("mood_chart")? {
+                let mut stmt = db.conn.prepare(
+                    "SELECT day, mood, energy, note FROM checkins
+                     WHERE day BETWEEN ?1 AND ?2 AND mira_reads = 1 ORDER BY day",
+                )?;
+                let rows = stmt.query_map(params![from, to], |r| {
+                    Ok((
+                        r.get::<_, String>(0)?,
+                        r.get::<_, Option<i64>>(1)?,
+                        r.get::<_, Option<i64>>(2)?,
+                        r.get::<_, Option<String>>(3)?,
+                    ))
+                })?;
+                for row in rows {
+                    let (d, m, e, note) = row?;
+                    let mut parts = Vec::new();
+                    if let Some(w) = m.and_then(|m| words(mood, m)) {
+                        parts.push(if fr {
+                            format!("humeur {w}")
+                        } else {
+                            format!("mood {w}")
+                        });
+                    }
+                    if let Some(w) = e.and_then(|e| words(energy, e)) {
+                        parts.push(if fr {
+                            format!("énergie {w}")
+                        } else {
+                            format!("energy {w}")
+                        });
+                    }
+                    if let Some(n) = note.filter(|n| !n.trim().is_empty()) {
+                        parts.push(format!("« {} »", n.trim()));
+                    }
+                    if !parts.is_empty() {
+                        lines.push(format!("{d} — {}", parts.join(", ")));
+                    }
+                }
+            }
+            if open("journal")? {
+                let mut stmt = db.conn.prepare(
+                    "SELECT substr(created_at, 1, 10), body FROM journal_entries
+                     WHERE deleted = 0 AND shared_at IS NOT NULL
+                       AND substr(created_at, 1, 10) BETWEEN ?1 AND ?2 ORDER BY created_at",
+                )?;
+                let rows = stmt.query_map(params![from, to], |r| {
+                    Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+                })?;
+                for row in rows {
+                    let (d, body) = row?;
+                    let body: String = body.chars().take(600).collect();
+                    lines.push(if fr {
+                        format!("{d} — page du journal : « {body} »")
+                    } else {
+                        format!("{d} — journal page: “{body}”")
+                    });
+                }
+            }
+        }
+        Ok(lines)
     }
 }
 
@@ -858,6 +1038,67 @@ fn model_names(v: &Value) -> Vec<String> {
     names.sort();
     names.dedup();
     names
+}
+
+/// Reads an `OpenAI`-style stream (`data: {…}` lines, `data: [DONE]` at
+/// the end), handing each piece of the reply to [`on_piece`] as it comes;
+/// returns everything read. A reasoning model's `<think>…</think>` at the
+/// start is held back from [`on_piece`] (it is its working, not its reply).
+fn read_stream(
+    body: Box<dyn std::io::Read + Send>,
+    on_piece: &mut dyn FnMut(&str) -> bool,
+) -> String {
+    use std::io::BufRead;
+    let mut all = String::new();
+    let mut shown = 0usize;
+    for line in std::io::BufReader::new(body).lines() {
+        let Ok(line) = line else { break };
+        let Some(data) = line.strip_prefix("data:") else {
+            continue;
+        };
+        let data = data.trim();
+        if data == "[DONE]" {
+            break;
+        }
+        let Ok(v) = serde_json::from_str::<Value>(data) else {
+            continue;
+        };
+        let piece = v["choices"][0]["delta"]["content"]
+            .as_str()
+            .or_else(|| v["message"]["content"].as_str())
+            .unwrap_or_default();
+        if piece.is_empty() {
+            continue;
+        }
+        all.push_str(piece);
+        // What may be shown: nothing while a leading <think> is open; after
+        // it, everything past its close.
+        let visible_from = if all.trim_start().starts_with("<think>") {
+            match all.find("</think>") {
+                Some(end) => end + "</think>".len(),
+                None => continue,
+            }
+        } else if "<think>".starts_with(all.trim_start()) {
+            // Could still become a <think>: wait for more.
+            continue;
+        } else {
+            0
+        };
+        let start = shown.max(visible_from);
+        if start < all.len() {
+            // The reply's first words lose the blank lines a model leads with.
+            let out = if shown == 0 {
+                all[start..].trim_start()
+            } else {
+                &all[start..]
+            };
+            shown = all.len();
+            if !out.is_empty() && !on_piece(out) {
+                break;
+            }
+        }
+    }
+    all
 }
 
 /// A reasoning model's `<think>…</think>` is its working, not its reply.

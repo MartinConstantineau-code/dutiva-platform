@@ -379,7 +379,7 @@ class Vault extends ChangeNotifier {
   bool _again = false;
 
   Future<void> sync() async {
-    if (!signedIn || preview) return;
+    if (!signedIn || preview || closed) return;
     if (syncing) {
       _again = true;
       return;
@@ -425,6 +425,24 @@ class Vault extends ChangeNotifier {
     journeyPrivacy = await _core.journeyPrivacy();
     notifyListeners();
   }
+
+  /// Stops everything this vault runs on its own (the reconnect retry,
+  /// Mira's timers and turn, the voice) without disposing it: the app is
+  /// leaving this server (ADR-0012), and widgets may still read it until
+  /// the next boot replaces them. After it, no request goes out from it.
+  Future<void> close() async {
+    closed = true;
+    await _connSub?.cancel();
+    _connSub = null;
+    await mira.stop();
+    mira.unwatchUnsent();
+    // Her voice and the mic stop, as when the app goes to the background.
+    speech.appPaused();
+    await speech.stopReading();
+  }
+
+  /// Closed ([close]): it no longer syncs.
+  bool closed = false;
 
   @override
   void dispose() {

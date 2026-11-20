@@ -339,6 +339,23 @@ impl Core {
         if let Some(l) = self.db().letter(&key)? {
             return Ok(Some(l));
         }
+        // Mira on the member's own model (ADR-0012): she writes it here,
+        // from what this device keeps, and it stays on this device.
+        if self.mira_local() {
+            if !write || day.weekday() != Weekday::Sunday {
+                return Ok(None);
+            }
+            let Ok(Some(body)) = self.local_letter(day, lang) else {
+                return Ok(None);
+            };
+            self.db().keep_letter(&ServerLetter {
+                week_key: key.clone(),
+                lang: lang.to_owned(),
+                body,
+                created_at: stamp(OffsetDateTime::now_utc()),
+            })?;
+            return self.db().letter(&key);
+        }
         let fetched = self.letter_online(|t| self.remote.fetch_letter(t, &key));
         if let Ok(Some(l)) = fetched {
             self.db().keep_letter(&l)?;

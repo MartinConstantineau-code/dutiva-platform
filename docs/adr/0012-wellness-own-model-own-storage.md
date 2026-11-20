@@ -29,8 +29,13 @@ technical parts (addresses, tokens) out of the way for general use.
      (`LOCAL_PROMPT_EN`/`_FR`, the server prompt's hard lines,
      shortened for a small model), the last 24 turns, and only the
      memories the member lets Mira read;
-   - the greeting comes from it too; the weekly letter, Mira's tools and
-     her proposals stay the cloud's;
+   - the greeting comes from it too, and the weekly letter (written on
+     the device from the last seven days it keeps, only what Mira may
+     read, told as words, never scores; kept on the device); Mira's
+     tools and her proposals stay the cloud's;
+   - on a device the reply streams as the model writes it (its
+     `<think>` working held back, Stop keeping what arrived); in the
+     browser, whose core reads a response only whole, it arrives whole;
    - photos are refused (a small local model reads none).
 2. **Safety comes first, as on the server.** The core checks the
    member's words and the thread's recent turns with the same crisis
@@ -74,6 +79,12 @@ technical parts (addresses, tokens) out of the way for general use.
 - **Browsers:** a model app must allow the site's origin (Ollama:
   `OLLAMA_ORIGINS=https://wellness.dutiva.ca`); Chrome may also ask the
   member to allow local network access. The setup screen says so.
-- **Not built:** streaming a local reply word by word (the reply arrives
-  whole); the letter, tools and proposals from a local model; a
-  one-command kit for running Wellness's server yourself.
+- **The export** carries the device's own copy of the member's records
+  (`on_this_device`): with their words kept on this device it is their
+  only backup. It reads every table page by page past the server's
+  1,000-row ceiling, and says whether its last sync went through.
+- **Switching server** closes the vault on the old one first (no sync,
+  no held turn's retry, no Mira timer goes on against it).
+- **Not built:** streaming in the browser; Mira's tools and proposals
+  from a local model; a one-command kit for running Wellness's server
+  yourself.

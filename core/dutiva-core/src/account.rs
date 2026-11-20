@@ -158,6 +158,86 @@ fn wellness(core: &Core) -> Result<()> {
 }
 
 /// The `PostgREST` path for one table of the copy: the member's rows only.
+/// The member's own records as this device keeps them, for the export.
+const DEVICE_TABLES: &[&str] = &[
+    "checkins",
+    "journal_entries",
+    "record_items",
+    "habits",
+    "habit_logs",
+    "guide_sections",
+    "guide_lines",
+    "letters",
+    "journey_privacy",
+    "local_mira_threads",
+    "local_mira_messages",
+];
+
+/// Rows per request: the server's default ceiling, so a page this full
+/// means there may be more.
+const EXPORT_PAGE: usize = 1000;
+
+impl Core {
+    /// Every row of one table the member owns, page by page (a single
+    /// request stops at the server's row ceiling and drops the rest).
+    /// Ordered by `id` where the table has one, so pages don't overlap.
+    fn export_table(
+        &self,
+        token: &str,
+        table: &str,
+        owners: &[&str],
+        columns: &str,
+        me: &str,
+    ) -> Result<Value> {
+        let base = export_path(table, owners, columns, me);
+        let mut all = Vec::new();
+        let mut order = "&order=id.asc";
+        loop {
+            let path = format!("{base}{order}&limit={EXPORT_PAGE}&offset={}", all.len());
+            let page = match self.remote.get_rows(token, &path) {
+                // Not in the server's schema yet: an empty slice, as the web.
+                Err(CoreError::Server(code)) if code == "http_404" => return Ok(json!([])),
+                // A table without an `id` column: its rows in the server's order.
+                Err(CoreError::Rejected(_) | CoreError::Server(_)) if !order.is_empty() => {
+                    order = "";
+                    continue;
+                }
+                other => other?,
+            };
+            let rows = page.as_array().cloned().unwrap_or_default();
+            let n = rows.len();
+            all.extend(rows);
+            if n < EXPORT_PAGE {
+                return Ok(Value::Array(all));
+            }
+        }
+    }
+}
+
+impl Store {
+    /// Every row of a vault table as JSON objects (a blob as its size:
+    /// photos and keys stay out of the copy).
+    fn dump_table(&self, table: &str) -> Result<Vec<Value>> {
+        let mut stmt = self.conn.prepare(&format!("SELECT * FROM {table}"))?;
+        let names: Vec<String> = stmt.column_names().map(str::to_owned).collect();
+        let rows = stmt.query_map([], |r| {
+            let mut row = Map::new();
+            for (i, name) in names.iter().enumerate() {
+                let v = match r.get_ref(i)? {
+                    rusqlite::types::ValueRef::Null => Value::Null,
+                    rusqlite::types::ValueRef::Integer(n) => json!(n),
+                    rusqlite::types::ValueRef::Real(f) => json!(f),
+                    rusqlite::types::ValueRef::Text(t) => json!(String::from_utf8_lossy(t)),
+                    rusqlite::types::ValueRef::Blob(b) => json!({ "bytes": b.len() }),
+                };
+                row.insert(name.clone(), v);
+            }
+            Ok(Value::Object(row))
+        })?;
+        Ok(rows.collect::<std::result::Result<_, _>>()?)
+    }
+}
+
 fn export_path(table: &str, owners: &[&str], columns: &str, me: &str) -> String {
     // The user id is the server's UUID: nothing to escape.
     let filter = match owners {
@@ -406,9 +486,17 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
     pub fn export_data(&self) -> Result<String> {
         wellness(self)?;
-        // Best effort: a sync that fails leaves the copy to say so below.
-        let _ = self.sync();
+        // Best effort: a sync that fails is said in the copy itself, so a
+        // member keeping it as a backup knows it may lack recent changes.
+        let synced = self.sync();
         let mut out = Map::new();
+        out.insert(
+            "sync".into(),
+            match &synced {
+                Ok(_) => json!("complete"),
+                Err(e) => json!(format!("incomplete: {e}")),
+            },
+        );
         out.insert(
             "exported_at".into(),
             json!(
@@ -418,18 +506,21 @@ impl Core {
             ),
         );
         for (table, owners, columns) in EXPORT_PLAN {
-            let rows = self.account_call(|t, me| {
-                match self
-                    .remote
-                    .get_rows(t, &export_path(table, owners, columns, me))
-                {
-                    // Not in the server's schema yet: an empty slice, as the web.
-                    Err(CoreError::Server(code)) if code == "http_404" => Ok(json!([])),
-                    other => other,
-                }
-            })?;
+            let rows =
+                self.account_call(|t, me| self.export_table(t, table, owners, columns, me))?;
             out.insert((*table).to_owned(), rows);
         }
+        // What this device keeps: the member's own copy of their records
+        // (the only copy when they keep their words on this device, ADR-0012)
+        // and their conversations with a model of their own.
+        let mut device = Map::new();
+        {
+            let db = self.db();
+            for table in DEVICE_TABLES {
+                device.insert((*table).to_owned(), Value::Array(db.dump_table(table)?));
+            }
+        }
+        out.insert("on_this_device".into(), Value::Object(device));
         #[cfg(feature = "memory")]
         {
             let device: Vec<Value> = self

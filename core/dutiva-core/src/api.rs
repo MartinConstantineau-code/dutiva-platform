@@ -527,6 +527,10 @@ mod tests {
         lose_next_memory_response: Mutex<bool>,
         /// Wellness's project: no cash ledger.
         wellness: Mutex<bool>,
+        /// How many export rows `portal_checkins` holds, and every export
+        /// read asked for (`get_rows`).
+        export_rows: Mutex<usize>,
+        export_reads: Mutex<Vec<String>>,
         /// The server's `portal_checkins`, by day.
         #[cfg(feature = "checkin")]
         checkins: Mutex<std::collections::BTreeMap<String, crate::checkin::ServerCheckin>>,
@@ -779,6 +783,33 @@ mod tests {
         }
 
         #[cfg(all(feature = "journal", feature = "practice"))]
+        /// The export's reads: `portal_checkins` holds [`Fake::export_rows`]
+        /// rows, served at most 1,000 at a time as the server does; every
+        /// other table is empty.
+        fn get_rows(&self, _: &str, path: &str) -> Result<serde_json::Value> {
+            // Only a test that set rows serves them; otherwise a read is
+            // offline, as the trait's default (other tests rely on it).
+            if *self.0.export_rows.lock().unwrap() == 0 {
+                return Err(CoreError::Offline);
+            }
+            self.0.export_reads.lock().unwrap().push(path.to_owned());
+            if !path.starts_with("/rest/v1/portal_checkins?") {
+                return Ok(serde_json::json!([]));
+            }
+            let param = |k: &str| {
+                path.split(['?', '&'])
+                    .find_map(|p| p.strip_prefix(k))
+                    .and_then(|v| v.parse::<usize>().ok())
+            };
+            let total = *self.0.export_rows.lock().unwrap();
+            let offset = param("offset=").unwrap_or(0);
+            let limit = param("limit=").unwrap_or(1000).min(1000);
+            let rows: Vec<_> = (offset..total.min(offset + limit))
+                .map(|i| serde_json::json!({ "id": i }))
+                .collect();
+            Ok(serde_json::json!(rows))
+        }
+
         fn rpc(&self, _: &str, name: &str, _: &serde_json::Value) -> Result<serde_json::Value> {
             match name {
                 "knowledge_index_pending" => {
@@ -1495,6 +1526,28 @@ mod tests {
         core.verify_code("m@example.ca", "123456").unwrap();
         core.sync().unwrap();
         (core, fake)
+    }
+
+    #[test]
+    fn the_export_reads_past_the_servers_row_ceiling_and_keeps_this_devices_copy() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        *fake.export_rows.lock().unwrap() = 1005;
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        let copy: serde_json::Value = serde_json::from_str(&core.export_data().unwrap()).unwrap();
+        // Every check-in, not the first thousand.
+        assert_eq!(copy["portal_checkins"].as_array().unwrap().len(), 1005);
+        let reads = fake.export_reads.lock().unwrap().clone();
+        assert!(
+            reads
+                .iter()
+                .any(|r| r.contains("portal_checkins") && r.contains("offset=1000"))
+        );
+        // The device's own copy, and whether the last sync went through.
+        assert!(copy["on_this_device"]["checkins"].is_array());
+        assert!(copy["on_this_device"]["local_mira_messages"].is_array());
+        assert!(copy["sync"].is_string());
     }
 
     #[test]

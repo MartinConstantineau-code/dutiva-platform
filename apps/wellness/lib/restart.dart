@@ -26,7 +26,10 @@ class AppRestart extends InheritedWidget {
 
 /// Holds the app and builds it again, from a new boot, on [AppRestart].
 class RestartHost extends StatefulWidget {
-  const RestartHost({super.key, required this.builder});
+  const RestartHost({super.key, required this.builder, this.beforeRestart});
+
+  /// Closes what the running app holds (its vault) before it opens again.
+  final Future<void> Function()? beforeRestart;
 
   /// Builds the app, starting its boot afresh each time it is called.
   final Widget Function() builder;
@@ -39,11 +42,17 @@ class _RestartHostState extends State<RestartHost> {
   Key _key = UniqueKey();
   late Widget _app = widget.builder();
 
-  void _restart() {
+  Future<void> _restart() async {
+    try {
+      await widget.beforeRestart?.call();
+    } on Object {
+      // Closing is best effort: the new boot goes ahead regardless.
+    }
     if (kIsWeb) {
       reloadPage();
       return;
     }
+    if (!mounted) return;
     setState(() {
       _key = UniqueKey();
       _app = widget.builder();
