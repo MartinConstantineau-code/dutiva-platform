@@ -895,6 +895,25 @@ pub struct CommunityPulse {
     pub rooms: Vec<CommunityRoomPulse>,
 }
 
+/// The member's own model, as kept: its server, the model's name, and
+/// whether an access token is kept (never the token itself).
+#[derive(Debug, Clone)]
+pub struct LocalModel {
+    pub url: String,
+    pub model: String,
+    pub has_token: bool,
+}
+
+impl From<dutiva_core::LocalModel> for LocalModel {
+    fn from(m: dutiva_core::LocalModel) -> Self {
+        Self {
+            url: m.url,
+            model: m.model,
+            has_token: m.has_token,
+        }
+    }
+}
+
 /// One of the member's conversations with Mira, for the list.
 #[derive(Debug, Clone)]
 pub struct MiraThreadSummary {
@@ -2604,6 +2623,72 @@ impl DutivaCore {
         Ok(self.0.rename_mira_thread(&thread_id, &title)?)
     }
 
+    // ── Mira's mind and where the words are kept (ADR-0012) ──────────
+
+    /// Which mind answers Mira's turns: `dutiva` (the product's server) or
+    /// `local` (the member's own model).
+    pub fn mira_brain(&self) -> Result<String, Failure> {
+        Ok(self.0.mira_brain()?)
+    }
+
+    /// Chooses Mira's mind; `local` needs a model kept. `Rejected`
+    /// (`unknown_brain`, `no_local_model`).
+    pub fn set_mira_brain(&self, brain: String) -> Result<(), Failure> {
+        Ok(self.0.set_mira_brain(&brain)?)
+    }
+
+    /// The member's own model, if one is kept.
+    pub fn local_model(&self) -> Result<Option<LocalModel>, Failure> {
+        Ok(self.0.local_model()?.map(LocalModel::from))
+    }
+
+    /// Keeps the member's own model: a private address, the model's name,
+    /// and an access token (`None` keeps the kept one, empty forgets it).
+    /// `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+    /// bad name.
+    pub fn set_local_model(
+        &self,
+        url: String,
+        model: String,
+        token: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.set_local_model(&url, &model, token)?)
+    }
+
+    /// Forgets the member's own model (Mira goes back to the product's
+    /// mind); the talks kept with it go too when `forget_talks`.
+    pub fn clear_local_model(&self, forget_talks: bool) -> Result<(), Failure> {
+        Ok(self.0.clear_local_model(forget_talks)?)
+    }
+
+    /// The models a server of the member's own offers. `Rejected`
+    /// (`not_private`, `bad_address`, `needs_token`); `Offline` when
+    /// nothing answers there.
+    pub fn local_model_probe(
+        &self,
+        url: String,
+        token: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        Ok(self.0.local_model_probe(&url, token)?)
+    }
+
+    /// Where the member's own records are kept: `synced` or `device`.
+    pub fn storage_mode(&self) -> Result<String, Failure> {
+        Ok(self.0.storage_mode()?)
+    }
+
+    /// Sets where the member's own records are kept. `Rejected`
+    /// (`unknown_storage`).
+    pub fn set_storage_mode(&self, mode: String) -> Result<(), Failure> {
+        Ok(self.0.set_storage_mode(&mode)?)
+    }
+
+    /// Whether the product's server lets this member use its cloud AI
+    /// (invite-only for now, ADR-0011): the server decides.
+    pub fn cloud_ai_access(&self) -> Result<bool, Failure> {
+        Ok(self.0.cloud_ai_access()?)
+    }
+
     /// Holds a crisis turn in the vault before its send is tried
     /// (ADR-0005, decision 3), so the words survive a restart. One per
     /// thread; a new one replaces the old. `InvalidMessage` when the
@@ -2712,6 +2797,24 @@ pub fn guide_section_kinds(section: String) -> Vec<String> {
         .iter()
         .map(|k| (*k).to_owned())
         .collect()
+}
+
+/// Where a member's own model usually listens (Ollama, LM Studio, and the
+/// common local ports), for "find it for me".
+#[frb(sync)]
+#[must_use]
+pub fn local_model_suggestions() -> Vec<String> {
+    dutiva_core::local::LOCAL_MODEL_SUGGESTIONS
+        .iter()
+        .map(|s| (*s).to_owned())
+        .collect()
+}
+
+/// A model server's address as the core would keep it, or why not
+/// (`not_private`, `bad_address`): the app checks as the member types.
+#[frb(sync)]
+pub fn local_model_address(url: String) -> Result<String, Failure> {
+    Ok(dutiva_core::local::private_endpoint(&url)?)
 }
 
 /// The core's version, for the app's "about" line.

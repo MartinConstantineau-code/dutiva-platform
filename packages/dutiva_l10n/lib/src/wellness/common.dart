@@ -53,7 +53,10 @@ abstract final class WellnessCommon {
     'Enter your email — we’ll send a one-time code. No password. New here? The same code sets up your account.',
     'Entrez votre courriel — nous enverrons un code à usage unique. Aucun mot de passe. Nouveau ici ? Le même code crée votre compte.',
   ); // auth_intro (reworded: sign-up is open)
-  static const emailLabel = Msg('Email', 'Courriel'); // auth_email_label (reworded) [FR self-authored]
+  static const emailLabel = Msg(
+    'Email',
+    'Courriel',
+  ); // auth_email_label (reworded) [FR self-authored]
   static const sendCode = Msg('Send code', 'Envoyer le code'); // auth_send
   static const emailPlaceholder = Msg(
     'you@example.com',

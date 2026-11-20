@@ -18,4 +18,4 @@ library;
 export 'src/controller.dart' show MiraController;
 export 'src/names.dart' show MiraExpression, MiraGesture, MiraPose, MiraView;
 export 'src/voice.dart' show MiraVoiceSource, VoiceFrame;
-export 'src/widget.dart' show MiraFigure, miraAnimates;
+export 'src/widget.dart' show MiraFigure, miraAnimates, warmMiraArt;

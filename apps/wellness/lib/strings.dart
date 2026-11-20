@@ -15,6 +15,7 @@ export 'package:dutiva_l10n/wellness.dart'
         WellnessKnowledge,
         WellnessLibrary,
         WellnessMemoryText,
+        WellnessMind,
         WellnessMira,
         WellnessPaths,
         WellnessPause,

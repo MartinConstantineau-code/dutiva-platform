@@ -19,6 +19,7 @@ final files = {
   'reminders': msgPairsIn(File('lib/src/wellness/reminders.dart').readAsStringSync()),
   'story': msgPairsIn(File('lib/src/wellness/story.dart').readAsStringSync()),
   'voice': msgPairsIn(File('lib/src/wellness/voice.dart').readAsStringSync()),
+  'mind': msgPairsIn(File('lib/src/wellness/mind.dart').readAsStringSync()),
 };
 
 /// The standing notices name what the product is not ("not ...
@@ -67,6 +68,9 @@ void main() {
     // portal.ts, Voice (P5): 28; then Mira's figure and the video call: 7;
     // then the call in captions and the mic opening: 3.
     expect(files['voice'], hasLength(38));
+    // ADR-0012: Mira & your data, the own-server line on sign-in and Mira's
+    // own-model line.
+    expect(files['mind'], hasLength(103));
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {

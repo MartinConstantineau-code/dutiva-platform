@@ -20,10 +20,14 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'adaptive.dart';
 import 'atmosphere.dart';
 import 'core_port.dart';
 import 'failures.dart';
 import 'home_shell.dart';
+import 'own_server.dart';
+import 'page_address.dart';
+import 'restart.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
@@ -65,6 +69,8 @@ Future<void> main() async {
   String? readingType;
   String? hideCounts;
   String? focusMode;
+  String? serverUrl;
+  String? serverKey;
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
@@ -78,6 +84,8 @@ Future<void> main() async {
     readingType = await store.getString(readingTypeKey);
     hideCounts = await store.getString(hideCountsKey);
     focusMode = await store.getString(focusModeKey);
+    serverUrl = await store.getString(serverUrlKey);
+    serverKey = await store.getString(serverKeyKey);
   } on Object catch (e) {
     debugPrint('wellness: preferences unavailable: ${e.runtimeType}');
   }
@@ -94,6 +102,8 @@ Future<void> main() async {
     readingType: readingType == 'on',
     hideCounts: hideCounts == 'on',
     focusMode: focusMode == 'on',
+    serverUrl: serverUrl,
+    serverKey: serverKey,
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   try {
@@ -101,31 +111,57 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('wellness: background sync unavailable: ${e.runtimeType}');
   }
-  runApp(WellnessApp(boot: _boot(), prefs: prefs));
+  // Switching servers (ADR-0012) opens the app again from a new boot.
+  runApp(
+    RestartHost(
+      builder: () =>
+          WellnessApp(boot: _boot(prefs), prefs: prefs, address: kIsWeb ? Uri.base : null),
+    ),
+  );
 }
+
+/// The bridge is loaded (`RustLib.init` runs once per process).
+bool _rustReady = false;
 
 /// Opens the encrypted vault. The 32-byte key is made once per install and
 /// lives only in the platform's secure store; losing it means a fresh
 /// sync, never lost account data.
-Future<Vault> _boot() async {
+Future<Vault> _boot(Prefs prefs) async {
   // The core starts here, after the first frame: the opening screen shows
   // at once instead of waiting on it.
-  await RustLib.init();
-  final vault = await _open();
+  // Once per process: a second boot (another server, ADR-0012) reuses it.
+  if (!_rustReady) {
+    await RustLib.init();
+    _rustReady = true;
+  }
+  final vault = await _open(prefs.ownServer);
   markVaultReady();
   return vault;
 }
 
-Future<Vault> _open() async {
+/// Opens the core against Dutiva's server, or the member's own when they
+/// chose one ([own], ADR-0012): each server has its own vault, so the two
+/// never mix.
+Future<Vault> _open(OwnServer? own) async {
   if (_preview) {
     final vault = Vault(RustCore(await DutivaCore.wellnessPreview()), preview: true);
     await vault.load();
     return vault;
   }
-  if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
+  final server = serverFor(
+    savedUrl: own?.url,
+    savedKey: own?.key,
+    defaultUrl: _supabaseUrl,
+    defaultKey: _anonKey,
+  );
+  if (server.url.isEmpty || server.key.isEmpty) throw const _NotConfigured();
   if (kIsWeb) {
     // The browser keeps the vault and its key its own way (ADR-0008).
-    final core = await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey);
+    final core = await openWebCore(
+      supabaseUrl: server.url,
+      anonKey: server.key,
+      vaultName: webVaultName(server.own),
+    );
     final vault = Vault(RustCore(core), connectivity: Connectivity().onConnectivityChanged);
     await vault.load();
     return vault;
@@ -142,10 +178,10 @@ Future<Vault> _open() async {
   );
   final dir = await getApplicationSupportDirectory();
   final core = await DutivaCore.openWellness(
-    dbPath: '${dir.path}/wellness.db',
+    dbPath: '${dir.path}/${vaultFileName(server.own)}',
     key: key,
-    supabaseUrl: _supabaseUrl,
-    anonKey: _anonKey,
+    supabaseUrl: server.url,
+    anonKey: server.key,
   );
   // The held crisis turn goes the moment the network returns
   // (ADR-0005, decision 3) — connectivity_plus is the platform's word
@@ -166,9 +202,14 @@ class WellnessApp extends StatelessWidget {
     required this.prefs,
     this.now,
     this.unlock = deviceUnlock,
+    this.address,
   });
   final Future<Vault> boot;
   final Prefs prefs;
+
+  /// The web app's own address, read once for a connect link
+  /// (`?server=…&key=…`, ADR-0012); null on a device.
+  final Uri? address;
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
@@ -241,7 +282,7 @@ class WellnessApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(vault: snap.data!, now: now);
+          return _Root(vault: snap.data!, now: now, address: address);
         },
       ),
     );
@@ -308,9 +349,10 @@ TextTheme _readingText(TextTheme base) {
 /// to the foreground. The app lock sits above, over the root navigator
 /// ([_LockGate]).
 class _Root extends StatefulWidget {
-  const _Root({required this.vault, this.now});
+  const _Root({required this.vault, this.now, this.address});
   final Vault vault;
   final DateTime Function()? now;
+  final Uri? address;
 
   @override
   State<_Root> createState() => _RootState();
@@ -333,6 +375,39 @@ class _RootState extends State<_Root> {
     // While the app is open it also syncs every 15 minutes; on start, after
     // a change and on return it already does.
     _every = Timer.periodic(syncEvery, (_) => unawaited(widget.vault.sync()));
+    if (widget.address case final address?) {
+      WidgetsBinding.instance.addPostFrameCallback((_) => _offerConnectLink(address));
+    }
+  }
+
+  /// A connect link opened as the app's address (ADR-0012): offered once,
+  /// never applied without the member's yes, and dropped from the bar
+  /// either way. Only an `https` server is offered.
+  Future<void> _offerConnectLink(Uri address) async {
+    final q = address.queryParameters;
+    if (!q.containsKey('server')) return;
+    clearPageQuery();
+    if (!mounted) return;
+    final server = connectQuery(q);
+    if (server == null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.t(WellnessMind.serverUrlBad))));
+      return;
+    }
+    final prefs = PrefsScope.of(context);
+    if (prefs.ownServer == server) return;
+    final restart = AppRestart.maybeOf(context);
+    final ok = await confirm(
+      context,
+      title: context.t(WellnessMind.connectTitle),
+      body: context.tf(WellnessMind.connectBody, {'host': server.host}),
+      confirmLabel: context.t(WellnessMind.connect),
+      cancelLabel: context.t(WellnessMind.notNow),
+    );
+    if (!ok) return;
+    Feel.commit();
+    await prefs.setOwnServer(server);
+    restart?.call();
   }
 
   /// How often an open app syncs on its own.

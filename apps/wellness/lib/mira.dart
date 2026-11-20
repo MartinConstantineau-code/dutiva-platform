@@ -61,6 +61,50 @@ class MiraConversation extends ChangeNotifier {
   String? threadId;
   List<MiraMessage> messages = const [];
 
+  /// Which mind answers (ADR-0012): `dutiva` (the product's server) or
+  /// `local` (the member's own model, through the core). The core routes
+  /// every call itself; the screen only says so and leaves photos out.
+  String brain = 'dutiva';
+
+  /// The member's own model's name, while it answers.
+  String? localModelName;
+
+  /// The member's own model answers now.
+  bool get local => brain == 'local';
+
+  /// Reads which mind answers (local: the vault, no network).
+  Future<void> refreshBrain() async {
+    if (preview) return;
+    try {
+      final now = await _core.miraBrain();
+      final name = now == 'local' ? (await _core.localModel())?.model : null;
+      if (now == brain && name == localModelName) return;
+      brain = now;
+      localModelName = name;
+    } on Failure {
+      // The vault answers this; if it can't, the cloud is the default.
+      return;
+    }
+    notifyListeners();
+  }
+
+  /// After the member chose another mind: the conversations shown are
+  /// that mind's (the cloud's threads, or the ones kept on the device),
+  /// so the open thread is dropped and the newest loads again. Photos
+  /// picked for the cloud go too: a model of the member's own reads none.
+  Future<void> brainChanged() async {
+    if (preview) return;
+    if (status == MiraStatus.sending) await stop();
+    threadId = null;
+    messages = const [];
+    hasMore = false;
+    feedback = const {};
+    photos = const [];
+    error = null;
+    await refreshBrain();
+    await load();
+  }
+
   /// The member's answers on Mira's replies, by message id.
   Map<String, String> feedback = const {};
   bool hasMore = false;
@@ -175,6 +219,7 @@ class MiraConversation extends ChangeNotifier {
     // Local before any network call: a held crisis turn's words and card
     // come back offline, so a restart loses neither.
     await refreshUnsent();
+    await refreshBrain();
     notifyListeners();
     try {
       // The core's `miraThread` names the thread and moves a turn held
@@ -188,7 +233,14 @@ class MiraConversation extends ChangeNotifier {
       if (gen != _loadGen || threadId != thread) return;
       messages = page.messages;
       hasMore = page.hasMore;
-      await _loadFeedback();
+      // The conversation shows now; the thumbs follow when they come.
+      status = MiraStatus.idle;
+      notifyListeners();
+      unawaited(
+        _loadFeedback().then((_) {
+          if (gen == _loadGen) notifyListeners();
+        }),
+      );
     } on Failure catch (f) {
       if (gen == _loadGen) error = miraFailure(f);
     } finally {
@@ -287,7 +339,28 @@ class MiraConversation extends ChangeNotifier {
   }
 
   /// The member's conversations, most recently active first.
-  Future<List<MiraThreadSummary>> threads() => _core.miraThreads();
+  Future<List<MiraThreadSummary>> threads() async {
+    final list = await _core.miraThreads();
+    threadList = list;
+    return list;
+  }
+
+  /// The member's conversations as last read: the list opens with these at
+  /// once and refreshes underneath.
+  List<MiraThreadSummary>? threadList;
+
+  /// Readies Mira before she is opened (the app has settled): her newest
+  /// conversation and the list, so opening her never waits on the network.
+  /// Quiet: a failure here is the next open's to show.
+  Future<void> prefetch() async {
+    if (preview) return;
+    if (threadId == null && status == MiraStatus.idle) await load();
+    try {
+      await threads();
+    } on Object {
+      // The list is asked again when it opens.
+    }
+  }
 
   /// Opens another conversation.
   Future<void> switchTo(String id) async {
@@ -808,5 +881,11 @@ String recordSeedQuote(RecordItem item) {
 Msg miraFailure(Failure f) => switch ((f.kind, f.code)) {
   (FailureKind.rejected, 'rate_limited') => WellnessMira.errorRateLimited,
   (FailureKind.server, 'mira_not_configured') => WellnessMira.errorNotConfigured,
+  // The member's own model (ADR-0012).
+  (FailureKind.rejected, 'local_model_unreachable') => WellnessMind.errUnreachable,
+  (FailureKind.rejected, 'local_model_missing') => WellnessMind.errModelMissing,
+  (FailureKind.rejected, 'local_no_photos') => WellnessMind.errNoPhotos,
+  (FailureKind.rejected, 'needs_token') => WellnessMind.errNeedsToken,
+  (FailureKind.rejected, 'no_local_model') => WellnessMind.errModelMissing,
   _ => WellnessMira.error,
 };

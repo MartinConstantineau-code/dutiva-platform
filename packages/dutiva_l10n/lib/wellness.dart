@@ -18,6 +18,7 @@ part 'src/wellness/access.dart';
 part 'src/wellness/community.dart';
 part 'src/wellness/guide.dart';
 part 'src/wellness/memories.dart';
+part 'src/wellness/mind.dart';
 part 'src/wellness/mira.dart';
 part 'src/wellness/practice.dart';
 part 'src/wellness/record.dart';

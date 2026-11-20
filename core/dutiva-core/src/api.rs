@@ -316,26 +316,36 @@ impl Core {
         // `portal_checkins` is live on Wellness's project while the memory
         // tables are still drafts, so a memory failure must not hold a
         // check-in back.
+        // Kept on this device only (local.rs): the member's own records
+        // are neither sent nor fetched; what is queued waits for sync to
+        // be turned back on.
+        #[cfg(feature = "mira")]
+        let personal = !self.device_only_storage();
+        #[cfg(not(feature = "mira"))]
+        let personal = true;
+
         #[cfg(feature = "checkin")]
-        if !self.has_ledger() {
+        if personal && !self.has_ledger() {
             self.sync_checkins(&mut session)?;
         }
         #[cfg(feature = "guide")]
-        if !self.has_ledger() {
+        if personal && !self.has_ledger() {
             self.sync_guide(&mut session)?;
         }
         #[cfg(feature = "habits")]
-        if !self.has_ledger() {
+        if personal && !self.has_ledger() {
             self.sync_habits(&mut session)?;
         }
         #[cfg(feature = "journal")]
-        if !self.has_ledger() {
+        if personal && !self.has_ledger() {
             self.sync_journal(&mut session)?;
             self.sync_record(&mut session)?;
         }
 
         #[cfg(feature = "memory")]
-        self.push_memories(&mut session)?;
+        if personal {
+            self.push_memories(&mut session)?;
+        }
 
         if self.has_ledger() {
             let accounts = self.remote.fetch_accounts(&session.access_token)?;
@@ -348,7 +358,9 @@ impl Core {
         }
 
         #[cfg(feature = "memory")]
-        self.pull_memories(&mut session)?;
+        if personal {
+            self.pull_memories(&mut session)?;
+        }
 
         self.db().meta_set(LAST_SYNC_KEY, Some(&now_rfc3339()))?;
         Ok(report)

@@ -425,6 +425,26 @@ class _MiraScreenState extends State<MiraScreen> {
                         overflow: TextOverflow.fade,
                         style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
                       ),
+                      // The member's own model answers (ADR-0012): said
+                      // quietly, under her presence line.
+                      if (mira.local && !mira.preview)
+                        Row(
+                          key: const ValueKey('mira-local-line'),
+                          children: [
+                            Icon(LucideIcons.laptop, size: 12, color: t.text3),
+                            const SizedBox(width: WellnessSpace.xs),
+                            Flexible(
+                              child: Text(
+                                context.tf(WellnessMind.miraOnComputer, {
+                                  'model': mira.localModelName ?? '',
+                                }),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+                              ),
+                            ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -1150,6 +1170,8 @@ class _ThreadsState extends State<_Threads> {
   @override
   void initState() {
     super.initState();
+    // The list as last read shows at once; the fresh one replaces it.
+    _list = widget.mira.threadList;
     _load();
   }
 
@@ -1158,7 +1180,8 @@ class _ThreadsState extends State<_Threads> {
       final list = await widget.mira.threads();
       if (mounted) setState(() => _list = list);
     } on Object {
-      if (mounted) setState(() => _failed = true);
+      // A list already shown stays; only an empty sheet says it failed.
+      if (mounted && _list == null) setState(() => _failed = true);
     }
   }
 
@@ -1697,7 +1720,8 @@ class _Composer extends StatelessWidget {
           Row(
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
-              if (!mira.preview)
+              // A model of the member's own reads no photos (ADR-0012).
+              if (!mira.preview && !mira.local)
                 IconButton(
                   key: const ValueKey('mira-attach'),
                   tooltip: context.t(WellnessMira.attach),

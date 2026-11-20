@@ -737,6 +737,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_local_model_address(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_local_model_suggestions(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_think_source(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_thread_crisis(
@@ -784,6 +788,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
     ): Int
@@ -869,6 +877,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories(
@@ -876,6 +888,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memories_due_for_review(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection(
     ): Int
@@ -985,13 +999,19 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry(
     ): Int
@@ -1012,6 +1032,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_storage_mode(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter(
     ): Int
@@ -1199,6 +1221,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_community_me(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1283,6 +1309,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_live_watch(`ptr`: Long,`topic`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`listener`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_member_name(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1290,6 +1320,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memories_due_for_review(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_mira_checkin_reflection(`ptr`: Long,`mood`: RustBuffer.ByValue,`energy`: RustBuffer.ByValue,`sensoryLoad`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1399,13 +1431,19 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(`ptr`: Long,`part`: RustBuffer.ByValue,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_consent(`ptr`: Long,`id`: RustBuffer.ByValue,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_memory_device_only(`ptr`: Long,`id`: RustBuffer.ByValue,`deviceOnly`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(`ptr`: Long,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1427,6 +1465,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_storage_mode(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sunday_letter(`ptr`: Long,`today`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`write`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sync(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1588,6 +1628,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_line_key(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_local_model_address(`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_local_model_suggestions(uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_think_source(`signal`: RustBuffer.ByValue,`deviceOk`: Byte,`online`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1755,6 +1799,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form() and 0xFFFF) != 2327) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_local_model_address() and 0xFFFF) != 5388) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_local_model_suggestions() and 0xFFFF) != 59228) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_think_source() and 0xFFFF) != 3643) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1825,6 +1875,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() and 0xFFFF) != 53562) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent() and 0xFFFF) != 41257) {
@@ -1953,6 +2009,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_live_watch() and 0xFFFF) != 41526) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model() and 0xFFFF) != 56948) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_local_model_probe() and 0xFFFF) != 62615) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_member_name() and 0xFFFF) != 13514) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1963,6 +2025,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_memory() and 0xFFFF) != 48354) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_brain() and 0xFFFF) != 48124) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_mira_checkin_reflection() and 0xFFFF) != 43727) {
@@ -2127,16 +2192,25 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() and 0xFFFF) != 19401) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_local_model() and 0xFFFF) != 32200) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_consent() and 0xFFFF) != 536) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_memory_device_only() and 0xFFFF) != 32373) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() and 0xFFFF) != 47295) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() and 0xFFFF) != 3970) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() and 0xFFFF) != 41577) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() and 0xFFFF) != 65228) {
@@ -2167,6 +2241,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() and 0xFFFF) != 54545) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_storage_mode() and 0xFFFF) != 1902) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sunday_letter() and 0xFFFF) != 64998) {
@@ -2956,6 +3033,18 @@ public interface DutivaCoreInterface {
     fun `checkin`(`day`: kotlin.String): Checkin?
     
     /**
+     * Forgets the member's own model (Mira goes back to the product's
+     * mind); the talks kept with it go too when `forget_talks`.
+     */
+    fun `clearLocalModel`(`forgetTalks`: kotlin.Boolean)
+    
+    /**
+     * Whether the product's server lets this member use its cloud AI
+     * (invite-only for now, ADR-0011): the server decides.
+     */
+    fun `cloudAiAccess`(): kotlin.Boolean
+    
+    /**
      * Whether Mira may use services outside Canada (online).
      *
      * # Errors
@@ -3294,6 +3383,18 @@ public interface DutivaCoreInterface {
     fun `liveWatch`(`topic`: kotlin.String, `id`: kotlin.String?, `listener`: LiveListener)
     
     /**
+     * The member's own model, if one is kept.
+     */
+    fun `localModel`(): LocalModel?
+    
+    /**
+     * The models a server of the member's own offers. `Rejected`
+     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
+     * nothing answers there.
+     */
+    fun `localModelProbe`(`url`: kotlin.String, `token`: kotlin.String?): List<kotlin.String>
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -3324,6 +3425,12 @@ public interface DutivaCoreInterface {
      * `MemoryNotFound`.
      */
     fun `memory`(`id`: kotlin.String): Memory
+    
+    /**
+     * Which mind answers Mira's turns: `dutiva` (the product's server) or
+     * `local` (the member's own model).
+     */
+    fun `miraBrain`(): kotlin.String
     
     /**
      * Mira's reflection on the check-in just saved, or `None`.
@@ -3775,6 +3882,14 @@ public interface DutivaCoreInterface {
     fun `setJourneyPrivacy`(`part`: kotlin.String, `allowed`: kotlin.Boolean)
     
     /**
+     * Keeps the member's own model: a private address, the model's name,
+     * and an access token (`None` keeps the kept one, empty forgets it).
+     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+     * bad name.
+     */
+    fun `setLocalModel`(`url`: kotlin.String, `model`: kotlin.String, `token`: kotlin.String?)
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -3791,6 +3906,12 @@ public interface DutivaCoreInterface {
     fun `setMemoryDeviceOnly`(`id`: kotlin.String, `deviceOnly`: kotlin.Boolean): kotlin.String
     
     /**
+     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
+     * (`unknown_brain`, `no_local_model`).
+     */
+    fun `setMiraBrain`(`brain`: kotlin.String)
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -3805,6 +3926,12 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `setSpaceJoined`(`spaceId`: kotlin.String, `joined`: kotlin.Boolean)
+    
+    /**
+     * Sets where the member's own records are kept. `Rejected`
+     * (`unknown_storage`).
+     */
+    fun `setStorageMode`(`mode`: kotlin.String)
     
     /**
      * Lets Mira read an entry, or takes that back.
@@ -3888,6 +4015,11 @@ public interface DutivaCoreInterface {
      * `InvalidCheckin` for another product; a store failure.
      */
     fun `stopSharingEverything`(): kotlin.UInt
+    
+    /**
+     * Where the member's own records are kept: `synced` or `device`.
+     */
+    fun `storageMode`(): kotlin.String
     
     /**
      * This week's Sunday letter; on a Sunday with `write`, Mira writes it.
@@ -4381,6 +4513,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Forgets the member's own model (Mira goes back to the product's
+     * mind); the talks kept with it go too when `forget_talks`.
+     */
+    @Throws(DutivaException::class)override fun `clearLocalModel`(`forgetTalks`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(
+        it,
+        
+        FfiConverterBoolean.lower(`forgetTalks`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Whether the product's server lets this member use its cloud AI
+     * (invite-only for now, ADR-0011): the server decides.
+     */
+    @Throws(DutivaException::class)override fun `cloudAiAccess`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(
+        it,
+        _status)
 }
     }
     )
@@ -5259,6 +5427,44 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The member's own model, if one is kept.
+     */
+    @Throws(DutivaException::class)override fun `localModel`(): LocalModel? {
+            return FfiConverterOptionalTypeLocalModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_local_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models a server of the member's own offers. `Rejected`
+     * (`not_private`, `bad_address`, `needs_token`); `Offline` when
+     * nothing answers there.
+     */
+    @Throws(DutivaException::class)override fun `localModelProbe`(`url`: kotlin.String, `token`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_local_model_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`token`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The name on the member's account, if they gave one.
      *
      * # Errors
@@ -5332,6 +5538,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Which mind answers Mira's turns: `dutiva` (the product's server) or
+     * `local` (the member's own model).
+     */
+    @Throws(DutivaException::class)override fun `miraBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_mira_brain(
+        it,
+        _status)
 }
     }
     )
@@ -6515,6 +6739,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Keeps the member's own model: a private address, the model's name,
+     * and an access token (`None` keeps the kept one, empty forgets it).
+     * `Rejected` (`not_private`, `bad_address`); `InvalidMessage` for a
+     * bad name.
+     */
+    @Throws(DutivaException::class)override fun `setLocalModel`(`url`: kotlin.String, `model`: kotlin.String, `token`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_local_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`token`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Lets the assistant read a memory, or stops it.
      *
      * # Errors
@@ -6558,6 +6804,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Chooses Mira's mind; `local` needs a model kept. `Rejected`
+     * (`unknown_brain`, `no_local_model`).
+     */
+    @Throws(DutivaException::class)override fun `setMiraBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -6594,6 +6858,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`spaceId`),
         FfiConverterBoolean.lower(`joined`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sets where the member's own records are kept. `Rejected`
+     * (`unknown_storage`).
+     */
+    @Throws(DutivaException::class)override fun `setStorageMode`(`mode`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(
+        it,
+        
+        FfiConverterString.lower(`mode`),_status)
 }
     }
     
@@ -6799,6 +7081,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Where the member's own records are kept: `synced` or `device`.
+     */
+    @Throws(DutivaException::class)override fun `storageMode`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_storage_mode(
         it,
         _status)
 }
@@ -12365,6 +12664,53 @@ public object FfiConverterTypeLocalFacts: FfiConverterRustBuffer<LocalFacts> {
 
 
 /**
+ * The member's own model, as kept: its server, the model's name, and
+ * whether an access token is kept (never the token itself).
+ */
+data class LocalModel (
+    var `url`: kotlin.String
+    , 
+    var `model`: kotlin.String
+    , 
+    var `hasToken`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeLocalModel: FfiConverterRustBuffer<LocalModel> {
+    override fun read(buf: ByteBuffer): LocalModel {
+        return LocalModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: LocalModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasToken`)
+    )
+
+    override fun write(value: LocalModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasToken`, buf)
+    }
+}
+
+
+
+/**
  * The on-device engine's files, each with the hex SHA-256 its recipe
  * recorded: checked before any load (ADR-0003: product assets in
  * app-private storage, checked by hash before use).
@@ -15728,6 +16074,38 @@ public object FfiConverterOptionalTypeLocalFacts: FfiConverterRustBuffer<LocalFa
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeLocalModel: FfiConverterRustBuffer<LocalModel?> {
+    override fun read(buf: ByteBuffer): LocalModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeLocalModel.read(buf)
+    }
+
+    override fun allocationSize(value: LocalModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeLocalModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: LocalModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeLocalModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUnsent?> {
     override fun read(buf: ByteBuffer): MiraUnsent? {
         if (buf.get().toInt() == 0) {
@@ -17176,6 +17554,36 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         
         FfiConverterString.lower(`caption`),
         FfiConverterString.lower(`lang`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * A model server's address as the core would keep it, or why not
+         * (`not_private`, `bad_address`): the app checks as the member types.
+         */
+    @Throws(DutivaException::class) fun `localModelAddress`(`url`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_local_model_address(
+    
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Where a member's own model usually listens (Ollama, LM Studio, and the
+         * common local ports), for "find it for me".
+         */ fun `localModelSuggestions`(): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_local_model_suggestions(
+    
+        _status)
 }
     )
     }

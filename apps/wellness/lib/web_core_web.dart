@@ -53,9 +53,15 @@ extension type _Location(JSObject _) implements JSObject {
 }
 
 /// Opens Wellness's core in the browser, with its vault as the member
-/// left it.
-Future<DutivaCore> openWebCore({required String supabaseUrl, required String anonKey}) async {
-  final store = _vault('wellness');
+/// left it. [vaultName] is the vault's own name in the page's store:
+/// `wellness` for Dutiva's server, another for a server of the member's
+/// own (ADR-0012), so the two never mix and each has its own window lock.
+Future<DutivaCore> openWebCore({
+  required String supabaseUrl,
+  required String anonKey,
+  String vaultName = 'wellness',
+}) async {
+  final store = _vault(vaultName);
   if (!(await store.claim().toDart).toDart) throw const VaultOpenElsewhere();
   final key = (await store.key().toDart).toDart;
   final saved = (await store.load().toDart)?.toDart;

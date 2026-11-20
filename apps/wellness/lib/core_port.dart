@@ -168,6 +168,50 @@ abstract interface class CorePort {
   Future<void> appeal(String kind, String id, {String? note});
   Future<void> reportNote(String messageId, String reason, String? note);
 
+  // Where Mira thinks and where the member's words are kept (ADR-0012).
+  // With the brain `local`, every Mira call below answers from the
+  // device's vault and the member's own model, in the core; a crisis turn
+  // never reaches that model.
+
+  /// `dutiva` (the product's server) or `local` (the member's own model).
+  Future<String> miraBrain();
+
+  /// Chooses Mira's mind; `local` needs a model kept (`Rejected`
+  /// `no_local_model`).
+  Future<void> setMiraBrain(String brain);
+
+  /// The member's own model, if one is kept (never its token).
+  Future<LocalModel?> localModel();
+
+  /// Keeps the member's own model. [token] null keeps the kept one, `''`
+  /// forgets it. `Rejected` `not_private` / `bad_address`;
+  /// `InvalidMessage` for a bad name.
+  Future<void> setLocalModel(String url, String model, {String? token});
+
+  /// Forgets the member's own model (Mira goes back to the cloud); its
+  /// conversations go too when [forgetTalks].
+  Future<void> clearLocalModel({required bool forgetTalks});
+
+  /// The models a server of the member's own offers. `Rejected`
+  /// `not_private` / `bad_address` / `needs_token`; `Offline` when
+  /// nothing answers.
+  Future<List<String>> localModelProbe(String url, {String? token});
+
+  /// Where a member's own model usually listens, for "Find it for me".
+  List<String> localModelSuggestions();
+
+  /// [url] as the core would keep it; throws `Failure` (`not_private`,
+  /// `bad_address`): checked as the member types.
+  String localModelAddress(String url);
+
+  /// `synced` or `device`: where the member's own records are kept.
+  Future<String> storageMode();
+  Future<void> setStorageMode(String mode);
+
+  /// Whether the server lets this member use its cloud AI (invite-only,
+  /// ADR-0011). Fails offline or signed out.
+  Future<bool> cloudAiAccess();
+
   // Mira's conversation (online only; the server keeps it).
   // Crisis detection on the member's words is the core's (ADR-0005,
   // decision 3): no network, no model — the send path asks first, and
@@ -444,6 +488,31 @@ class RustCore implements CorePort {
   @override
   Future<void> setJourneyPrivacy(String part, bool allowed) =>
       _core.setJourneyPrivacy(part_: part, allowed: allowed);
+  @override
+  Future<String> miraBrain() => _core.miraBrain();
+  @override
+  Future<void> setMiraBrain(String brain) => _core.setMiraBrain(brain: brain);
+  @override
+  Future<LocalModel?> localModel() => _core.localModel();
+  @override
+  Future<void> setLocalModel(String url, String model, {String? token}) =>
+      _core.setLocalModel(url: url, model: model, token: token);
+  @override
+  Future<void> clearLocalModel({required bool forgetTalks}) =>
+      _core.clearLocalModel(forgetTalks: forgetTalks);
+  @override
+  Future<List<String>> localModelProbe(String url, {String? token}) =>
+      _core.localModelProbe(url: url, token: token);
+  @override
+  List<String> localModelSuggestions() => _suggestions();
+  @override
+  String localModelAddress(String url) => _address(url);
+  @override
+  Future<String> storageMode() => _core.storageMode();
+  @override
+  Future<void> setStorageMode(String mode) => _core.setStorageMode(mode: mode);
+  @override
+  Future<bool> cloudAiAccess() => _core.cloudAiAccess();
   @override
   Future<bool> cloudAiConsent() => _core.cloudAiConsent();
   @override
@@ -895,6 +964,8 @@ class _RustCall implements CallMachine {
 /// The core's own table (a synchronous call), kept outside the class so the
 /// name reaches the binding's function, not the method.
 List<String> _sectionKinds(String section) => guideSectionKinds(section: section);
+List<String> _suggestions() => localModelSuggestions();
+String _address(String url) => localModelAddress(url: url);
 GentleChecks _gentle(String body, String kind) => guideGentleChecks(body: body, kind: kind);
 String? _carried(String raw) => carriedText(raw: raw);
 CrisisSignal _signal(String text) => crisisSignal(text: text);

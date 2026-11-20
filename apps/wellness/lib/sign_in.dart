@@ -8,7 +8,9 @@ import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import 'adaptive.dart';
 import 'failures.dart';
+import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
 
@@ -235,10 +237,50 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ),
                 ],
+                const _OwnServerLine(),
               ],
             ),
           ),
         ),
+      ),
+    );
+  }
+}
+
+/// Which server the member signs in to, when it is their own (ADR-0012):
+/// one quiet line, and the way back to Dutiva's. Nothing for Dutiva's.
+class _OwnServerLine extends StatelessWidget {
+  const _OwnServerLine();
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = PrefsScope.maybeOf(context);
+    final own = prefs?.ownServer;
+    if (prefs == null || own == null) return const SizedBox.shrink();
+    final t = WellnessTokens.of(context);
+    return Padding(
+      key: const ValueKey('sign-in-own-server'),
+      padding: const EdgeInsets.only(top: WellnessSpace.lg),
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: WellnessSpace.xs,
+        children: [
+          Icon(LucideIcons.server, size: 14, color: t.text3),
+          Text(
+            context.tf(WellnessMind.signInOwn, {'host': own.host}),
+            style: TextStyle(color: t.text3, fontSize: WellnessTypeScale.label),
+          ),
+          TextButton(
+            key: const ValueKey('sign-in-use-dutiva'),
+            onPressed: () async {
+              final restart = AppRestart.maybeOf(context);
+              Feel.selection();
+              await prefs.setOwnServer(null);
+              restart?.call();
+            },
+            child: Text(context.t(WellnessMind.useDutiva)),
+          ),
+        ],
       ),
     );
   }

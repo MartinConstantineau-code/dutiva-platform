@@ -586,6 +586,7 @@ class FakeCore implements CorePort {
 
   @override
   Future<String> miraThread() async {
+    if (_local) return 'local-1';
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     // As the core: a turn held before any thread existed ('') moves onto
     // the thread, its time kept; the newer hold wins if both exist.
@@ -615,7 +616,7 @@ class FakeCore implements CorePort {
   int newThreads = 0;
 
   @override
-  Future<List<MiraThreadSummary>> miraThreads() async => List.of(miraThreadList);
+  Future<List<MiraThreadSummary>> miraThreads() async => _local ? [] : List.of(miraThreadList);
   @override
   Future<String> miraNewThread() async {
     newThreads++;
@@ -647,6 +648,7 @@ class FakeCore implements CorePort {
 
   @override
   Future<MiraPage> miraMessages(String threadId, {String? before}) async {
+    if (_local) return MiraPage(messages: List.of(localLog), hasMore: false);
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     return MiraPage(messages: List.of(miraLog), hasMore: false);
   }
@@ -763,6 +765,9 @@ class FakeCore implements CorePort {
     String lang,
     List<Uint8List> photos,
   ) {
+    if (_local) {
+      return Stream.error(const Failure(kind: FailureKind.rejected, code: 'local_no_photos'));
+    }
     miraPhotoCounts.add(photos.length);
     _nextImages = photos.length;
     return miraSend(threadId, message, lang);
@@ -775,6 +780,10 @@ class FakeCore implements CorePort {
   @override
   Stream<MiraEvent> miraSend(String threadId, String message, String lang) async* {
     miraSendCalls++;
+    if (_local) {
+      yield* _localSend(message);
+      return;
+    }
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (miraFailure != null) throw miraFailure!;
     final n = miraLog.length;
@@ -1114,6 +1123,224 @@ class FakeCore implements CorePort {
       }
     }
     return n;
+  }
+
+  // Where Mira thinks and where the words are kept (ADR-0012), as the
+  // core holds them.
+
+  /// `dutiva` or `local`.
+  String brain = 'dutiva';
+
+  /// The member's own model, as kept, and its token (never shown).
+  LocalModel? keptModel;
+  String? keptToken;
+
+  /// The model servers on this computer and home network, by address as
+  /// the core keeps it, with the models each offers: Ollama with two
+  /// models, unless a test says otherwise. Any other private address
+  /// answers nothing (`Offline`).
+  Map<String, List<String>> modelServers = {
+    'http://localhost:11434': ['llama3.2:3b', 'mistral:7b'],
+  };
+
+  /// Servers that refuse a probe without an access token.
+  Set<String> tokenServers = {};
+
+  /// Nothing answers any probe, wherever it asks (the model app closed).
+  bool probeOffline = false;
+
+  /// Every address a probe asked, normalized.
+  final List<String> probed = [];
+
+  /// Whether the server lets this member use its cloud AI; null fails as
+  /// offline does.
+  bool? cloudAccess = true;
+
+  /// `synced` or `device`, and every mode set, in order.
+  String storage = 'synced';
+  final List<String> storageSets = [];
+
+  /// The member's own model's conversation (the vault's, migration 13):
+  /// one thread, and the canned line every local turn answers with.
+  final List<MiraMessage> localLog = [];
+  String localReply = 'I hear you. Take the time you need.';
+  int clearedLocal = 0;
+  bool forgotLocalTalks = false;
+
+  bool get _local => brain == 'local';
+
+  @override
+  Future<String> miraBrain() async => brain;
+
+  @override
+  Future<void> setMiraBrain(String brain) async {
+    if (brain != 'dutiva' && brain != 'local') {
+      throw const Failure(kind: FailureKind.rejected, code: 'unknown_brain');
+    }
+    if (brain == 'local' && keptModel == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_local_model');
+    }
+    this.brain = brain;
+  }
+
+  @override
+  Future<LocalModel?> localModel() async => keptModel;
+
+  @override
+  Future<void> setLocalModel(String url, String model, {String? token}) async {
+    final base = localModelAddress(url);
+    final name = model.trim();
+    if (name.isEmpty || name.length > 200) {
+      throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    }
+    if (token != null) keptToken = token.trim().isEmpty ? null : token.trim();
+    keptModel = LocalModel(url: base, model: name, hasToken: keptToken != null);
+  }
+
+  @override
+  Future<void> clearLocalModel({required bool forgetTalks}) async {
+    clearedLocal++;
+    forgotLocalTalks = forgetTalks;
+    brain = 'dutiva';
+    keptModel = null;
+    keptToken = null;
+    if (forgetTalks) localLog.clear();
+  }
+
+  @override
+  Future<List<String>> localModelProbe(String url, {String? token}) async {
+    final base = localModelAddress(url);
+    probed.add(base);
+    final models = modelServers[base];
+    if (probeOffline || models == null) throw const Failure(kind: FailureKind.offline, code: '');
+    final tok = token ?? (keptModel?.url == base ? keptToken : null);
+    if (tokenServers.contains(base) && (tok == null || tok.isEmpty)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'needs_token');
+    }
+    return List.of(models);
+  }
+
+  @override
+  List<String> localModelSuggestions() => const [
+    'http://localhost:11434',
+    'http://localhost:1234',
+    'http://localhost:8080',
+    'http://localhost:1337',
+  ];
+
+  /// The core's `private_endpoint`, as its tests hold it.
+  @override
+  String localModelAddress(String url) {
+    const bad = Failure(kind: FailureKind.rejected, code: 'bad_address');
+    final raw = url.trim();
+    final at = raw.indexOf('://');
+    if (at < 0) throw bad;
+    final scheme = raw.substring(0, at).toLowerCase();
+    if (scheme != 'http' && scheme != 'https') throw bad;
+    final rest = raw.substring(at + 3);
+    final authority = rest.split(RegExp('[/?#]')).first;
+    if (authority.isEmpty || authority.contains('@')) throw bad;
+    String host;
+    if (authority.startsWith('[')) {
+      host = authority.substring(1).split(']').first.toLowerCase();
+    } else {
+      final colon = authority.lastIndexOf(':');
+      host = colon >= 0 && RegExp(r'^\d*$').hasMatch(authority.substring(colon + 1))
+          ? authority.substring(0, colon)
+          : authority;
+      host = host.toLowerCase();
+    }
+    if (!_privateHost(host)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_private');
+    }
+    var base = '$scheme://${authority.toLowerCase()}${rest.substring(authority.length)}';
+    base = base.replaceAll(RegExp(r'/+$'), '');
+    if (base.endsWith('/v1')) base = base.substring(0, base.length - 3);
+    return base;
+  }
+
+  static bool _privateHost(String host) {
+    if (host == 'localhost' || host.endsWith('.localhost') || host.endsWith('.local')) return true;
+    final v4 = RegExp(r'^(\d+)\.(\d+)\.(\d+)\.(\d+)$').firstMatch(host);
+    if (v4 != null) {
+      final a = int.parse(v4.group(1)!);
+      final b = int.parse(v4.group(2)!);
+      return a == 127 ||
+          a == 10 ||
+          (a == 172 && b >= 16 && b <= 31) ||
+          (a == 192 && b == 168) ||
+          (a == 169 && b == 254);
+    }
+    if (host.contains(':')) {
+      return host == '::1' ||
+          host.startsWith('fc') ||
+          host.startsWith('fd') ||
+          host.startsWith('fe8');
+    }
+    return false;
+  }
+
+  @override
+  Future<String> storageMode() async => storage;
+
+  @override
+  Future<void> setStorageMode(String mode) async {
+    if (mode != 'synced' && mode != 'device') {
+      throw const Failure(kind: FailureKind.rejected, code: 'unknown_storage');
+    }
+    storageSets.add(mode);
+    storage = mode;
+  }
+
+  @override
+  Future<bool> cloudAiAccess() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return cloudAccess ?? (throw const Failure(kind: FailureKind.offline, code: ''));
+  }
+
+  /// A turn with the member's own model: the vault keeps both sides, and
+  /// the model answers with [localReply].
+  Stream<MiraEvent> _localSend(String message) async* {
+    final n = localLog.length;
+    localLog.add(
+      MiraMessage(
+        imageCount: 0,
+        id: 'lm$n',
+        role: 'member',
+        content: message,
+        createdAt: '2026-11-10T09:0$n:00Z',
+        proposals: const [],
+        sources: const [],
+      ),
+    );
+    yield MiraEvent(
+      kind: MiraEventKind.member,
+      text: '',
+      messageId: 'lm$n',
+      tools: const [],
+      proposals: const [],
+      safety: false,
+    );
+    yield _event(MiraEventKind.delta, text: localReply);
+    localLog.add(
+      MiraMessage(
+        imageCount: 0,
+        id: 'lr$n',
+        role: 'mira',
+        content: localReply,
+        createdAt: '2026-11-10T09:0$n:30Z',
+        proposals: const [],
+        sources: const [],
+      ),
+    );
+    yield MiraEvent(
+      kind: MiraEventKind.done,
+      text: '',
+      messageId: 'lr$n',
+      tools: const [],
+      proposals: const [],
+      safety: false,
+    );
   }
 
   @override
