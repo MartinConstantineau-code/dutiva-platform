@@ -133,8 +133,8 @@ section records the measurements. This page says where each one stands.
   ([Internationalization](Internationalization.md)).
 - **Mira and the memory vault:** `portal_memory_items` is live on
   Wellness's project (2026-11-20), mirrored from `portal_mira_memories`.
-  `mira-chat` reads the vault's `portal_memory_context` in the Wellness
-  repo (0afac35), live once that function and migration
-  `20261120000001` are deployed; until then a memory kept in the native
-  app is not in her context. The housekeeping job
+  `mira-chat` reads the vault's `portal_memory_context` (live
+  2026-11-20, with migration `20261120000001`), so a memory kept in the
+  native app is in her context. Not yet watched end to end with a real
+  member's turn. The housekeeping job
   (`portal_memory_housekeeping`) is not scheduled.

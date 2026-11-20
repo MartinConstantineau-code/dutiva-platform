@@ -717,9 +717,9 @@ streamed answers, so the core reads it in the browser as on a device.
 (its migration `20261120000000_portal_memory_items`, from the memory
 spec's draft): `portal_memory_items` and its functions answer, and a
 signed-in sync of memories has yet to be watched end to end. Mira's
-`mira-chat` reads the vault's `portal_memory_context` once its change
-in the Wellness repo is deployed; until then a memory kept in this app
-is not in her context ([Roadmap](Roadmap.md)). A project without the vault
+`mira-chat` reads the vault's `portal_memory_context` (live
+2026-11-20), so a memory kept in this app is in her context
+([Roadmap](Roadmap.md)). A project without the vault
 leaves memories queued and still lands its sync
 ([Sync](Sync.md#memories)). The check-in's table, `portal_checkins`,
 the field guide's tables and `mira-chat` are applied there and written
