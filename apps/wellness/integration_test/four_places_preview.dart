@@ -12,7 +12,7 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/settings.dart';
 import 'package:dutiva_wellness/vault.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../test/fake_core.dart';
 

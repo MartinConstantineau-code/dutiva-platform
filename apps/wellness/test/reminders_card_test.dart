@@ -7,8 +7,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/push_offer.dart';
 import 'package:dutiva_wellness/reminders_card.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';

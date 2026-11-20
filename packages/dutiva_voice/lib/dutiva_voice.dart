@@ -57,8 +57,27 @@ class EarEnded extends EarEvent {
 
 /// The ear could not listen: `denied`, `no-speech` or `unavailable`.
 class EarFailed extends EarEvent {
-  const EarFailed(this.failure);
+  const EarFailed(this.failure, [this.detail]);
+
+  /// `denied`, `no-speech`, `unavailable` (this device can't listen),
+  /// `transcribe` (the phrase was heard, the speech service didn't answer)
+  /// or a code the transcriber gave ([EarFailure]).
   final String failure;
+
+  /// What went wrong, as the platform said it (no words, no audio): for
+  /// the member to pass on when the mic fails on a device we can't see.
+  final String? detail;
+}
+
+/// Thrown by a [Transcribe] to fail the phrase with its own [code] (for
+/// example the speech service saying this member can't use it).
+class EarFailure implements Exception {
+  const EarFailure(this.code, [this.detail]);
+  final String code;
+  final String? detail;
+
+  @override
+  String toString() => detail == null ? code : '$code: $detail';
 }
 
 /// One phrase at a time.
@@ -569,16 +588,10 @@ class ServerEar implements Ear {
         _finish(const EarFailed('denied'));
         return;
       }
-      final stream = await rec.startStream(
-        const RecordConfig(
-          encoder: AudioEncoder.pcm16bits,
-          sampleRate: sampleRate,
-          numChannels: 1,
-          echoCancel: true,
-          noiseSuppress: true,
-          autoGain: true,
-        ),
-      );
+      final (raw, rate) = await _start(rec);
+      // A browser that records only at the device's own rate (Safari) is
+      // brought to 16 kHz here, for the detector and the service.
+      final stream = rate == sampleRate ? raw : raw.map(Resampler(rate, sampleRate).feed);
       final vad = _vad = Vad(sampleRate: sampleRate);
       _quiet = Timer(noSpeechAfter, () {
         if (!vad.speaking) unawaited(_close(const EarFailed('no-speech')));
@@ -590,9 +603,46 @@ class ServerEar implements Ear {
         }
       });
       on(const EarReady());
-    } on Object {
-      _finish(const EarFailed('unavailable'));
+    } on Object catch (e) {
+      _finish(EarFailed('unavailable', _said(e)));
     }
+  }
+
+  /// Rates tried after 16 kHz when a recorder refuses it: the common
+  /// rates a phone's microphone runs at.
+  static const fallbackRates = [48000, 44100];
+
+  /// Opens the microphone at 16 kHz, else at the device's usual rates.
+  Future<(Stream<Uint8List>, int)> _start(AudioRecorder rec) async {
+    Object? first;
+    for (final rate in [sampleRate, ...fallbackRates]) {
+      try {
+        final stream = await rec.startStream(
+          RecordConfig(
+            encoder: AudioEncoder.pcm16bits,
+            sampleRate: rate,
+            numChannels: 1,
+            echoCancel: true,
+            noiseSuppress: true,
+            autoGain: true,
+          ),
+        );
+        return (stream, rate);
+      } on Object catch (e) {
+        first ??= e;
+        try {
+          await rec.stop();
+        } on Object {
+          // Never started.
+        }
+      }
+    }
+    throw first!;
+  }
+
+  static String _said(Object e) {
+    final s = e.toString();
+    return s.length > 300 ? s.substring(0, 300) : s;
   }
 
   @override
@@ -620,8 +670,12 @@ class ServerEar implements Ear {
       final text = (await transcribe(pcm, sampleRate, _lang)).trim();
       if (text.isNotEmpty) on(Heard(text, isFinal: true));
       on(const EarEnded());
-    } on Object {
-      on(const EarFailed('unavailable'));
+    } on EarFailure catch (f) {
+      on(EarFailed(f.code, f.detail));
+    } on Object catch (e) {
+      // Heard, but not transcribed: the mic itself works, so it stays
+      // offered (`unavailable` would hide it for the session).
+      on(EarFailed('transcribe', _said(e)));
     }
   }
 
@@ -760,5 +814,39 @@ class Vad {
     if (!_speaking || _voiced < _samples(minSpeech)) return null;
     _speaking = false;
     return _phrase.takeBytes();
+  }
+}
+
+/// Converts 16-bit mono PCM from one rate to another, chunk by chunk (by
+/// linear interpolation, carrying its place across chunks): the browser's
+/// microphone at 48 or 44.1 kHz brought to the 16 kHz the detector and
+/// the speech service take.
+class Resampler {
+  Resampler(this.from, this.to) : _step = from / to;
+  final int from;
+  final int to;
+  final double _step;
+  double _at = 0;
+  int? _last;
+
+  Uint8List feed(Uint8List chunk) {
+    final input = ByteData.sublistView(chunk);
+    final n = chunk.lengthInBytes ~/ 2;
+    // The previous chunk's last sample stands at index -1.
+    int sample(int i) => i < 0 ? (_last ?? 0) : input.getInt16(i * 2, Endian.little);
+    final count = _at < n - 1 ? ((n - 1 - _at) / _step).ceil() : 0;
+    final out = ByteData(count * 2);
+    for (var k = 0; k < count; k++) {
+      final i = _at.floor();
+      final f = _at - i;
+      final v = (sample(i) * (1 - f) + sample(i + 1) * f).round().clamp(-32768, 32767);
+      out.setInt16(k * 2, v, Endian.little);
+      _at += _step;
+    }
+    if (n > 0) {
+      _last = sample(n - 1);
+      _at -= n;
+    }
+    return out.buffer.asUint8List();
   }
 }

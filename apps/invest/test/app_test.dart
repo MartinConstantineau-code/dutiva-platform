@@ -10,9 +10,9 @@ import 'package:dutiva_invest/memories_screen.dart';
 import 'package:dutiva_invest/settings.dart';
 import 'package:dutiva_invest/you_screen.dart';
 import 'package:dutiva_invest/strings.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';

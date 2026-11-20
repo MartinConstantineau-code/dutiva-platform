@@ -9,7 +9,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_mira/art.dart';
 import 'package:dutiva_mira/dutiva_mira.dart';
 import 'package:dutiva_mira/src/widget.dart' show MiraFigureState;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 

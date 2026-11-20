@@ -5,7 +5,7 @@
 
 import 'dart:js_interop';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 @JS('document')
 external _Document get _document;

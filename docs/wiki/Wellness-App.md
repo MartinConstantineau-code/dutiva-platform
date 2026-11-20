@@ -583,15 +583,17 @@ build is a new cache (the version goes into the page too, as
 it whole: a "not modified" reply carries no Content-Security-Policy, and
 a page that never changed kept the policy of the copy first cached; the
 precache is fetched from the server, never the HTTP cache), and what a cold start needs, precached (about
-18 MB raw). The app runs on CanvasKit (`web/flutter_bootstrap.js`), not
-skwasm: in Flutter 3.47.9's web engine, drawing Mira's figure under
-skwasm corrupts the renderer's memory ("memory access out of bounds" in
-`skwasm.wasm`, then a hang), in Chrome with or without a GPU, and since
-Phase 1 put her on Home every signed-in visit drew her at once; CanvasKit
-draws the same screens cleanly. Back to skwasm, the faster renderer, once
-that's fixed upstream: drop the bootstrap's `renderer` line and restore
-the skwasm preloads in `web/index.html` (`tool/web_shell.dart` follows the
-bootstrap). Mira moves only where she's large and in a call; her avatars
+18 MB raw). The app runs on skwasm, Flutter's faster renderer, which draws on its own
+thread (`flutter build web --wasm`; a browser without WasmGC falls back to
+the JavaScript build on CanvasKit by itself). From 2026-11-18 to
+2026-11-19 it was forced onto CanvasKit: Flutter 3.47.9's skwasm corrupted
+its memory drawing Mira's figure. Flutter 3.50.1 fixed it: a minute of
+her animating, in Chrome with and without a GPU, gave no error. Measured
+on a phone-size page with the CPU slowed 4x, skwasm held about 60 frames a
+second through tab switches, page changes and scrolling where CanvasKit
+dropped one to nine frames each, and opening You took a 67 to 117 ms
+frame against CanvasKit's 280 ms. `tool/web_shell.dart` precaches the
+renderer the bootstrap starts. Mira moves only where she's large and in a call; her avatars
 (Home's greeting, Talk's row, her header) and her figure atop an empty
 conversation hold a still pose that follows her expression
 (`MiraFigure.animate`): redrawn every frame, her drawing held a phone's
@@ -691,8 +693,8 @@ site, and `/fr/app` and the member community pages redirect here. How:
    `MSYS_NO_PATHCONV=1` or it rewrites `/app/`), then `dart run
    tool/web_shell.dart wellness`.
 2. Copy `build/web` without `*.symbols` and `*.d.ts` into the Wellness
-   repo's `public/app/` (about 47 MB: both builds ship, the JavaScript
-   one CanvasKit runs and the WebAssembly one for skwasm's return).
+   repo's `public/app/` (about 47 MB: both builds ship, the WebAssembly
+   one skwasm runs and the JavaScript one for browsers without WasmGC).
 3. In the Wellness repo: `npm run check`, commit, push, and `vercel
    --prod --yes` (its GitLab push doesn't deploy on its own; see its
    `docs/wiki/Deployment.md`). After a rollback, promote by hand

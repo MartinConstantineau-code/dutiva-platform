@@ -18,6 +18,10 @@
 //! caches. The model weights and the voice state are the product's own
 //! files, checked by hash before use, stored only in app-private data.
 
+// Pinned to the version `ptts` uses (its tensors cross the boundary),
+// not used by name here: named so Cargo counts it as used.
+use xn as _;
+
 pub mod approved;
 pub mod ending;
 pub mod engine;

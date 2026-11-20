@@ -2,8 +2,8 @@
 // and haptics that look and feel like the device they run on. iOS and
 // macOS get Cupertino; everything else gets Material 3.
 
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// True on Apple platforms, where Cupertino controls are the native ones.

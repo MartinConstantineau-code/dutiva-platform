@@ -49,6 +49,7 @@ const PROBE_TIMEOUT: Duration = Duration::from_secs(4);
 /// Turns of the conversation the model sees.
 const HISTORY: usize = 24;
 /// Memories the model sees, at most.
+#[cfg(feature = "memory")]
 const MEMORIES: u32 = 40;
 /// Messages per page, as the server's.
 const PAGE: usize = 50;
@@ -581,11 +582,14 @@ impl Core {
         self.storage_mode().is_ok_and(|m| m == "device")
     }
 
+    // The server's functions (`rpc`) come with `practice`; a voice-only
+    // build has no server to ask.
     /// Whether the product's server lets this member use its cloud AI
     /// (ADR-0011: invite-only for now). The server decides; the app shows.
     ///
     /// # Errors
     /// The online errors.
+    #[cfg(feature = "practice")]
     pub fn cloud_ai_access(&self) -> Result<bool> {
         let session = self.fresh_session()?;
         let ask = |tok: &str| self.remote.rpc(tok, "my_ai_access", &json!({}));

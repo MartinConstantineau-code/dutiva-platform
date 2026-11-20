@@ -18,8 +18,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_wellness/checkin_card.dart';
 import 'package:dutiva_wellness/vault.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'fake_core.dart';

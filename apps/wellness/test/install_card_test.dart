@@ -6,8 +6,7 @@ import 'package:dutiva_wellness/install_offer.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/you_screen.dart';
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 class _Offer extends InstallOffer {

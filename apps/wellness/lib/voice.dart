@@ -21,8 +21,8 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:dutiva_voice/dutiva_voice.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter/services.dart' show rootBundle;
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
@@ -412,8 +412,17 @@ class Speech extends ChangeNotifier {
     };
   }
 
-  Future<String> _transcribe(Uint8List pcm, int rate, String lang) =>
-      _core.transcribe(pcm, rate, lang);
+  /// The speech service; refused because this member has no cloud AI
+  /// access (ADR-0011), the phrase fails as `invite-only`, never as a
+  /// dead microphone.
+  Future<String> _transcribe(Uint8List pcm, int rate, String lang) async {
+    try {
+      return await _core.transcribe(pcm, rate, lang);
+    } on Failure catch (f) {
+      if (f.code == 'not_a_member') throw EarFailure('invite-only', f.code);
+      rethrow;
+    }
+  }
 
   /// The platform voice in [lang], where the plan uses it (her ordinary
   /// lines, or a safety reply with no recording).
@@ -552,13 +561,69 @@ class _MicButtonState extends State<MicButton> {
           break;
         case EarEnded():
           setState(() => _ear = null);
-        case EarFailed(:final failure):
+        case EarFailed(:final failure, :final detail):
           setState(() => _ear = null);
           if (failure == 'unavailable') widget.speech.earUnavailable();
-          ScaffoldMessenger.maybeOf(context)
-              ?.showSnackBar(SnackBar(content: Text(context.t(dictationFailure(failure)))));
+          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+            SnackBar(
+              content: Text(context.t(dictationFailure(failure))),
+              // What the device said, for the member to pass on: the
+              // mic fails on devices we can't see (an iPhone's browser).
+              action: detail == null
+                  ? null
+                  : SnackBarAction(
+                      key: const ValueKey('mic-details'),
+                      label: context.t(WellnessVoice.details),
+                      onPressed: () => _showDetail(failure, detail),
+                    ),
+            ),
+          );
       }
     });
+  }
+
+  Future<void> _showDetail(String failure, String detail) {
+    final text = '$failure — $detail';
+    return showAdaptiveDialog<void>(
+      context: context,
+      animationStyle: motionStyle(context),
+      builder: (c) => AlertDialog.adaptive(
+        title: Text(c.t(WellnessVoice.detailsTitle)),
+        content: Material(
+          type: MaterialType.transparency,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(c.t(WellnessVoice.detailsBody)),
+              const SizedBox(height: WellnessSpace.md),
+              SelectableText(
+                text,
+                key: const ValueKey('mic-detail-text'),
+                style: const TextStyle(fontFamily: 'monospace', fontSize: WellnessTypeScale.label),
+              ),
+            ],
+          ),
+        ),
+        actions: [
+          adaptiveAction(
+            c,
+            key: const ValueKey('mic-detail-copy'),
+            primary: true,
+            onPressed: () {
+              Clipboard.setData(ClipboardData(text: text));
+              Navigator.pop(c);
+            },
+            child: Text(c.t(WellnessProviderNote.copy)),
+          ),
+          adaptiveAction(
+            c,
+            onPressed: () => Navigator.pop(c),
+            child: Text(c.t(WellnessCommon.close)),
+          ),
+        ],
+      ),
+    );
   }
 
   void _write(String words) {

@@ -4,8 +4,8 @@
 // And the one reading column every page keeps on a wide window.
 
 import 'package:dutiva_design/wellness.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 /// True on Apple platforms, where Cupertino controls are the native ones.

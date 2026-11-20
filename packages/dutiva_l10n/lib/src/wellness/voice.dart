@@ -23,6 +23,24 @@ abstract final class WellnessVoice {
     'Dictation couldn’t reach the speech service — try again',
     'La dictée n’a pas pu joindre le service vocal — réessayez',
   ); // voice_unavailable
+  // The mic can't open on this device at all. [FR self-authored]
+  static const noMic = Msg(
+    'This device’s microphone couldn’t start for dictation',
+    'Le micro de cet appareil n’a pas pu démarrer pour la dictée',
+  );
+  // Sign-up is open, the speech service is invite-only (ADR-0011).
+  // [FR self-authored]
+  static const inviteOnly = Msg(
+    'Dictation uses Dutiva’s cloud, which is invite-only for now. Your keyboard’s own dictation still works.',
+    'La dictée passe par le nuage de Dutiva, sur invitation pour l’instant. La dictée de votre clavier fonctionne toujours.',
+  );
+  // What the device said when the mic failed, to pass on. [FR self-authored]
+  static const details = Msg('Details', 'Détails');
+  static const detailsTitle = Msg('What the device said', 'Ce que l’appareil a répondu');
+  static const detailsBody = Msg(
+    'If dictation keeps failing, copy this and send it to us. It holds no words and no audio.',
+    'Si la dictée échoue encore, copiez ceci et envoyez-le-nous. Il ne contient ni mots ni audio.',
+  );
 
   // Her replies, aloud.
   static const speak = Msg('Read aloud', 'Lire à voix haute'); // voice_speak
@@ -139,5 +157,7 @@ Msg? callNote(String? note) => switch (note) {
 Msg dictationFailure(String failure) => switch (failure) {
   'denied' => WellnessVoice.denied,
   'no-speech' => WellnessVoice.noSpeech,
+  'unavailable' => WellnessVoice.noMic,
+  'invite-only' => WellnessVoice.inviteOnly,
   _ => WellnessVoice.unavailable,
 };

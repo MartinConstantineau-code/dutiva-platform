@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:record/record.dart';
 
 /// [ms] of 16 kHz audio at [level] (0 to 1 of full scale): a tone, or near
 /// silence at a small level.
@@ -207,6 +209,79 @@ void main() {
     expect(heard, ['1:0', '1:end', '2:0', '2:$ensemble', '2:end']);
   });
 
+  group('the server ear on a browser that records at its own rate', () {
+    test('the resampler brings 48 kHz to 16 kHz, the same in chunks as whole', () {
+      Uint8List tone(int n, int rate) {
+        final b = ByteData(n * 2);
+        for (var i = 0; i < n; i++) {
+          b.setInt16(
+            i * 2,
+            (math.sin(2 * math.pi * 440 * i / rate) * 10000).round(),
+            Endian.little,
+          );
+        }
+        return b.buffer.asUint8List();
+      }
+
+      final input = tone(4800, 48000);
+      final whole = Resampler(48000, 16000).feed(input);
+      expect(whole.lengthInBytes ~/ 2, closeTo(1600, 1));
+      final r = Resampler(48000, 16000);
+      final parts = [
+        ...r.feed(Uint8List.sublistView(input, 0, 3002)),
+        ...r.feed(Uint8List.sublistView(input, 3002)),
+      ];
+      expect(parts.length ~/ 2, closeTo(1600, 1));
+      // Every third sample, as 48 to 16 kHz takes them.
+      final w = ByteData.sublistView(whole);
+      final i = ByteData.sublistView(input);
+      for (var k = 0; k < 100; k++) {
+        expect(w.getInt16(k * 2, Endian.little), i.getInt16(k * 6, Endian.little));
+      }
+      expect(Resampler(44100, 16000).feed(tone(4410, 44100)).lengthInBytes ~/ 2, closeTo(1600, 1));
+    });
+
+    test('a recorder that refuses 16 kHz is opened at 48 kHz', () async {
+      final rec = _Recorder(refuse16k: true);
+      final ear = ServerEar((pcm, rate, lang) async => 'hello', recorder: rec);
+      final events = <EarEvent>[];
+      await ear.open('en', events.add);
+      expect(rec.rates, [16000, 48000]);
+      expect(events.single, isA<EarReady>());
+      await ear.cancel();
+    });
+
+    test('a recorder that opens at no rate fails as unavailable, with what it said', () async {
+      final rec = _Recorder(refuseAll: true);
+      final ear = ServerEar((pcm, rate, lang) async => '', recorder: rec);
+      final events = <EarEvent>[];
+      await ear.open('en', events.add);
+      final failed = events.single as EarFailed;
+      expect(failed.failure, 'unavailable');
+      expect(failed.detail, contains('NotSupportedError'));
+    });
+
+    for (final (thrown, code) in [
+      (const EarFailure('invite-only', 'not_a_member'), 'invite-only'),
+      (Exception('offline'), 'transcribe'),
+    ]) {
+      test('a phrase the service refuses fails as $code, not as a dead mic', () async {
+        final rec = _Recorder();
+        final ear = ServerEar((pcm, rate, lang) async => throw thrown, recorder: rec);
+        final events = <EarEvent>[];
+        await ear.open('en', events.add);
+        for (var t = 0; t < 30; t++) {
+          rec.chunks.add(audio(20, 0.5));
+        }
+        await Future<void>.delayed(Duration.zero);
+        await ear.stop();
+        final failed = events.whereType<EarFailed>().single;
+        expect(failed.failure, code);
+        expect(failed.detail, isNotNull);
+      });
+    }
+  });
+
   group('the player', () {
     /// [ms] of silence at [rate], as 16-bit mono PCM.
     Uint8List pcm(int ms, {int rate = 16000}) => Uint8List(rate * ms ~/ 1000 * 2);
@@ -329,4 +404,32 @@ class _Scripted implements Ear {
 
   @override
   Future<void> cancel() async {}
+}
+
+/// A microphone: refuses some rates as a browser might, and hands out
+/// whatever chunks the test adds.
+class _Recorder implements AudioRecorder {
+  _Recorder({this.refuse16k = false, this.refuseAll = false});
+  final bool refuse16k;
+  final bool refuseAll;
+  final rates = <int>[];
+  final chunks = StreamController<Uint8List>();
+
+  @override
+  Future<bool> hasPermission({bool request = true}) async => true;
+
+  @override
+  Future<Stream<Uint8List>> startStream(RecordConfig config) async {
+    rates.add(config.sampleRate);
+    if (refuseAll || (refuse16k && config.sampleRate == 16000)) {
+      throw Exception('NotSupportedError: sample rate ${config.sampleRate}');
+    }
+    return chunks.stream;
+  }
+
+  @override
+  Future<String?> stop() async => null;
+
+  @override
+  dynamic noSuchMethod(Invocation invocation) => super.noSuchMethod(invocation);
 }
