@@ -115,14 +115,7 @@ ThemeData wellnessTheme(WellnessTokens t, Brightness brightness) {
     scaffoldBackgroundColor: t.bg,
     extensions: [t, brightness == Brightness.dark ? MiraPalette.evening : MiraPalette.day],
     dividerColor: t.border,
-    pageTransitionsTheme: const PageTransitionsTheme(
-      builders: {
-        TargetPlatform.android: PredictiveBackPageTransitionsBuilder(),
-        TargetPlatform.iOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.macOS: CupertinoPageTransitionsBuilder(),
-        TargetPlatform.linux: FadeForwardsPageTransitionsBuilder(),
-      },
-    ),
+    pageTransitionsTheme: wellnessPageTransitions,
     textSelectionTheme: TextSelectionThemeData(
       cursorColor: t.accent,
       selectionColor: t.accentSoft,
@@ -333,5 +326,62 @@ class GoldButton extends StatelessWidget {
           ? face
           : InkWell(customBorder: const StadiumBorder(), onTap: onPressed, child: face),
     );
+  }
+}
+
+/// How a page arrives and leaves, everywhere in Wellness: the
+/// platform's own (predictive back on Android, the slide on iOS and
+/// macOS, a fade forwards on Windows and Linux; the browser follows the
+/// device it runs on). With reduced motion (the system's, or the app's
+/// own setting) a page simply appears: Flutter's transitions don't ask.
+///
+/// Measured in a phone's browser (2026-11-19): the slide was no cheaper
+/// than the fade forwards. A page's cost is building and first drawing
+/// it, not the transition.
+const PageTransitionsTheme wellnessPageTransitions = PageTransitionsTheme(
+  builders: {
+    TargetPlatform.android: _StillWhenReduced(PredictiveBackPageTransitionsBuilder()),
+    TargetPlatform.iOS: _StillWhenReduced(CupertinoPageTransitionsBuilder()),
+    TargetPlatform.macOS: _StillWhenReduced(CupertinoPageTransitionsBuilder()),
+    TargetPlatform.windows: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
+    TargetPlatform.linux: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
+    TargetPlatform.fuchsia: _StillWhenReduced(FadeForwardsPageTransitionsBuilder()),
+  },
+);
+
+/// [base], unless motion is reduced: then the page is just there (the
+/// back gesture still works where [base] gives one).
+class _StillWhenReduced extends PageTransitionsBuilder {
+  const _StillWhenReduced(this.base);
+  final PageTransitionsBuilder base;
+
+  @override
+  Duration get transitionDuration => base.transitionDuration;
+
+  /// The page beneath moves as [base] moves it (the fade forwards slides
+  /// it out), and stays put with reduced motion.
+  @override
+  DelegatedTransitionBuilder? get delegatedTransition {
+    final inner = base.delegatedTransition;
+    if (inner == null) return null;
+    return (context, animation, secondaryAnimation, allowSnapshotting, child) =>
+        (MediaQuery.maybeDisableAnimationsOf(context) ?? false)
+        ? child
+        : inner(context, animation, secondaryAnimation, allowSnapshotting, child);
+  }
+
+  @override
+  Duration get reverseTransitionDuration => base.reverseTransitionDuration;
+
+  @override
+  Widget buildTransitions<T>(
+    PageRoute<T> route,
+    BuildContext context,
+    Animation<double> animation,
+    Animation<double> secondaryAnimation,
+    Widget child,
+  ) {
+    if (MediaQuery.maybeDisableAnimationsOf(context) ?? false) return child;
+    return base.buildTransitions(route, context, animation, secondaryAnimation, child);
   }
 }

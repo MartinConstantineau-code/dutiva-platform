@@ -76,6 +76,7 @@ class _GuideScreenState extends State<GuideScreen> {
                 icon: const Icon(LucideIcons.history),
                 onPressed: () => showModalBottomSheet<void>(
                   context: context,
+                  sheetAnimationStyle: motionStyle(context),
                   useRootNavigator: true,
                   isScrollControlled: true,
                   showDragHandle: true,
@@ -610,6 +611,7 @@ class _LineItem extends StatelessWidget {
     var kind = line.kind;
     final save = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => StatefulBuilder(
         builder: (c, setKind) => AlertDialog.adaptive(
           title: Text(c.t(WellnessGuide.edit)),

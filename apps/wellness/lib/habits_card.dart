@@ -223,6 +223,7 @@ Future<void> editHabitSmallVersion(BuildContext context, Vault vault, Habit h) a
   final text = TextEditingController(text: h.smallVersion ?? '');
   final save = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (c) => AlertDialog.adaptive(
       title: Text(c.t(WellnessGuide.smallVersion)),
       content: Material(

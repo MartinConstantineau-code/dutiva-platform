@@ -705,6 +705,7 @@ class _MiraScreenState extends State<MiraScreen> {
 
   Future<void> _showThreads(BuildContext context) => showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -1189,6 +1190,7 @@ class _ThreadsState extends State<_Threads> {
     final text = TextEditingController(text: th.title ?? '');
     final save = await showAdaptiveDialog<bool>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (c) => AlertDialog.adaptive(
         title: Text(c.t(WellnessMira.rename)),
         content: Material(

@@ -78,6 +78,13 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
   late MiraDriver _driver;
   late final Ticker _ticker;
   final _figureRepaint = _Repaint(), _roomRepaint = _Repaint();
+
+  /// A still figure (an avatar) is drawn once into an image and shown as
+  /// that image until she changes: her full drawing is thousands of path
+  /// operations, and in a browser every frame of anything moving on the
+  /// screen redrew it (measured: Home and Listeners, each with her avatar,
+  /// dropped eight or nine frames after every tab switch).
+  final _snapshot = SnapshotController(allowSnapshotting: true);
   double _clock = 0;
   Duration _lastElapsed = Duration.zero;
   Size? _size;
@@ -97,6 +104,8 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
     rig = MiraRig(t: 0, expression: c.expression, gesture: c.gesture, pose: c.pose, view: c.view);
     _driver = MiraDriver(rig, c);
     c.addListener(_onController);
+    _figureRepaint.addListener(_resnap);
+    _roomRepaint.addListener(_resnap);
     _ticker = createTicker(_onTick);
     MiraGrain.image().then((image) {
       if (!mounted) return;
@@ -123,7 +132,13 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
     _ticker.dispose();
     _figureRepaint.dispose();
     _roomRepaint.dispose();
+    _snapshot.dispose();
     super.dispose();
+  }
+
+  /// She changed: a still figure's image is taken again.
+  void _resnap() {
+    if (!_animates) _snapshot.clear();
   }
 
   void _onController() {
@@ -221,6 +236,15 @@ class MiraFigureState extends State<MiraFigure> with SingleTickerProviderStateMi
         );
       },
     );
+    if (!_animates) {
+      // Permissive: where an image can't be taken she is simply painted.
+      stage = SnapshotWidget(
+        controller: _snapshot,
+        mode: SnapshotMode.permissive,
+        autoresize: true,
+        child: stage,
+      );
+    }
     final label = widget.semanticLabel;
     stage = label == null
         ? ExcludeSemantics(child: stage)

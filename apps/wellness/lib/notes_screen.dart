@@ -360,6 +360,7 @@ class _NoteThreadScreenState extends State<NoteThreadScreen> {
   Future<void> _report(String messageId) async {
     final reason = await showModalBottomSheet<(String, String)>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
@@ -663,6 +664,7 @@ Future<void> requestNoteSheet(
   VoidCallback onMira,
 ) => showModalBottomSheet<void>(
   context: context,
+  sheetAnimationStyle: motionStyle(context),
   useRootNavigator: true,
   isScrollControlled: true,
   showDragHandle: true,

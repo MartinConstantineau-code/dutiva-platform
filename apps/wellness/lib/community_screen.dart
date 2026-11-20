@@ -346,6 +346,7 @@ class _HandleSetupState extends State<_HandleSetup> {
           ),
         ),
         ExpansionTile(
+          expansionAnimationStyle: motionStyle(context),
           tilePadding: EdgeInsets.zero,
           title: Text(context.t(WellnessCommunity.rulesTitle)),
           children: [
@@ -757,6 +758,7 @@ class _PostCardState extends State<PostCard> {
   Future<void> _edit() async {
     final changed = await showModalBottomSheet<bool>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       useRootNavigator: true,
       isScrollControlled: true,
       showDragHandle: true,
@@ -805,6 +807,7 @@ class _PostCardState extends State<PostCard> {
   Future<void> _report() async {
     final reason = await showModalBottomSheet<(String, String)>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       // Above the tab bar, not inside the tab, so the whole sheet shows.
       useRootNavigator: true,
       isScrollControlled: true,

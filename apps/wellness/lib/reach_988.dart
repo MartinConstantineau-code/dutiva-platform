@@ -98,6 +98,7 @@ Future<void> reach988(BuildContext context) async {
   final t = WellnessTokens.of(context);
   await showModalBottomSheet<void>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     showDragHandle: true,
     builder: (sheet) => SafeArea(
       child: Padding(

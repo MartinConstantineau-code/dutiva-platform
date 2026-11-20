@@ -103,6 +103,7 @@ Future<void> openLink(
       if (h == null) return;
       await showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: motionStyle(context),
         useRootNavigator: true,
         showDragHandle: true,
         builder: (c) => _HabitSheet(vault: vault, habit: h),
@@ -121,6 +122,7 @@ Future<void> openLink(
       if (p == null) return;
       await showModalBottomSheet<void>(
         context: context,
+        sheetAnimationStyle: motionStyle(context),
         useRootNavigator: true,
         showDragHandle: true,
         builder: (c) => _PathSheet(vault: vault, path: p),
@@ -261,6 +263,7 @@ Future<(String, String)?> pickLink(
   final fr = context.isFrench;
   return showModalBottomSheet<(String, String)>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
