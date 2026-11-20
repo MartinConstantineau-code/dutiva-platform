@@ -7,6 +7,12 @@ use serde::{Deserialize, Serialize};
 use crate::error::Result;
 use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 
+/// The `Server` code for a project that has no memory vault yet: its table
+/// or functions are not there at all. A sync leaves memories queued on the
+/// device and carries on, rather than failing every time (Sync, Memories).
+#[cfg(feature = "memory")]
+pub(crate) const VAULT_ABSENT: &str = "vault_absent";
+
 /// A signed-in session. Stored only inside the encrypted database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
@@ -77,7 +83,8 @@ pub trait Remote: Send + Sync {
 
     /// Sends one queued memory change. Each op is idempotent on its own
     /// (docs/specs/memory-record.md, section 6), so a resend is safe.
-    /// `Rejected("memory_deleted")` means the memory is a tombstone there.
+    /// `Rejected("memory_deleted")` means the memory is a tombstone there;
+    /// `Server(VAULT_ABSENT)` that the project has no memory vault yet.
     ///
     /// # Errors
     /// See the trait's error contract.

@@ -1,7 +1,7 @@
--- DRAFT, NOT APPLIED. Spec: docs/specs/memory-record.md (dutiva-platform).
--- Target: the Wellness Supabase project, as a migration in dutiva-canada/wellness
--- (supabase/migrations). Review, then run against a branch or a local reset
--- first (spec section 10). Nothing here has been executed.
+-- APPLIED 2026-11-20, sections 1-4, as dutiva-canada/wellness migration
+-- 20261120000000_portal_memory_items (which also adds portal_memory_items to
+-- erase_member). That migration is the source of truth; this is the draft it
+-- came from. Spec: docs/specs/memory-record.md (dutiva-platform).
 --
 -- 1. portal_memory_items, its invariants, RLS and grants
 -- 2. confirm / set_consent / changes / housekeeping functions, the context view

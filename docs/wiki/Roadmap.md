@@ -131,5 +131,8 @@ section records the measurements. This page says where each one stands.
   native words and the shared carrying words). Invest's ported strings
   carry the web's authored French
   ([Internationalization](Internationalization.md)).
-- **The Wellness app's sync is unverified:** its memory calls are written
-  against the `portal_memory_items` draft, not applied yet.
+- **Mira reads the old memory table:** `portal_memory_items` is live on
+  Wellness's project (2026-11-20), mirrored from `portal_mira_memories`,
+  but `mira-chat` still reads the old table, so a memory kept in the
+  native app is not in her context yet. The housekeeping job
+  (`portal_memory_housekeeping`) is not scheduled.

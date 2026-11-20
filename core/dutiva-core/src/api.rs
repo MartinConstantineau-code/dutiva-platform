@@ -362,10 +362,10 @@ impl Core {
             self.sync_record(&mut session)?;
         }
 
+        // A project without its memory vault yet: memories stay queued on
+        // the device, and the sync still lands (Sync, Memories).
         #[cfg(feature = "memory")]
-        if personal {
-            self.push_memories(&mut session)?;
-        }
+        let vault = personal && self.push_memories(&mut session)?;
 
         if self.has_ledger() {
             let accounts = self.remote.fetch_accounts(&session.access_token)?;
@@ -378,7 +378,7 @@ impl Core {
         }
 
         #[cfg(feature = "memory")]
-        if personal {
+        if vault {
             self.pull_memories(&mut session)?;
         }
 
@@ -387,9 +387,13 @@ impl Core {
     }
 
     /// Sends queued memory changes in order; stops at the first that cannot
-    /// be delivered, as the cash queue does.
+    /// be delivered, as the cash queue does. `false` when the project has
+    /// no memory vault yet: the change stays queued, untouched.
     #[cfg(feature = "memory")]
-    fn push_memories(&self, session: &mut Session) -> Result<()> {
+    fn push_memories(&self, session: &mut Session) -> Result<bool> {
+        // Changes an earlier core marked rejected only because the vault
+        // wasn't there go back in the queue, in their order.
+        self.db().requeue_vault_absent()?;
         let ops = self.db().pending_memory_ops()?;
         for op in ops {
             {
@@ -413,10 +417,13 @@ impl Core {
             match sent {
                 Ok(()) => db.memory_op_done(&op)?,
                 Err(CoreError::Rejected(code)) => db.memory_op_rejected(&op, &code)?,
+                Err(CoreError::Server(code)) if code == crate::remote::VAULT_ABSENT => {
+                    return Ok(false);
+                }
                 Err(e) => return Err(e),
             }
         }
-        Ok(())
+        Ok(true)
     }
 
     /// Pulls memory changes page by page from the cursor.
@@ -438,7 +445,14 @@ impl Core {
                     fetch(&session.access_token)
                 }
                 other => other,
-            }?;
+            };
+            let page = match page {
+                // No vault to pull from yet: nothing to apply.
+                Err(CoreError::Server(code)) if code == crate::remote::VAULT_ABSENT => {
+                    return Ok(());
+                }
+                other => other?,
+            };
             self.db().apply_memory_changes(self.domain(), &page)?;
             if page.len() < crate::memory::PAGE as usize {
                 return Ok(());
@@ -525,6 +539,9 @@ mod tests {
         clock: Mutex<u32>,
         /// Apply the next memory op but report Offline.
         lose_next_memory_response: Mutex<bool>,
+        /// The project has no memory vault yet (its table and functions
+        /// answer `PostgREST`'s "not found").
+        vault_absent: Mutex<bool>,
         /// Wellness's project: no cash ledger.
         wellness: Mutex<bool>,
         /// How many export rows `portal_checkins` holds, and every export
@@ -1415,6 +1432,9 @@ mod tests {
             if token != *self.0.token.lock().unwrap() {
                 return Err(CoreError::SignedOut);
             }
+            if *self.0.vault_absent.lock().unwrap() {
+                return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
+            }
             let at = self.0.tick();
             let s = |v: &serde_json::Value, k: &str| v[k].as_str().map(str::to_owned);
             let mut rows = self.0.memories.lock().unwrap();
@@ -1504,6 +1524,9 @@ mod tests {
             since_id: Option<&str>,
             limit: u32,
         ) -> Result<Vec<crate::memory::ServerMemory>> {
+            if *self.0.vault_absent.lock().unwrap() {
+                return Err(CoreError::Server(crate::remote::VAULT_ABSENT.into()));
+            }
             let after = (since_at.unwrap_or(""), since_id.unwrap_or(""));
             let mut rows: Vec<_> = self
                 .0
@@ -2103,6 +2126,49 @@ mod tests {
         assert!(phone.sync().is_err());
         assert!(fake.checkins.lock().unwrap().contains_key("2026-11-11"));
         assert!(!phone.checkin("2026-11-11").unwrap().unwrap().pending_sync);
+    }
+
+    #[cfg(all(feature = "checkin", feature = "memory"))]
+    #[test]
+    fn a_project_without_its_memory_vault_still_syncs_and_keeps_memories_queued() {
+        let fake = Fake::new();
+        *fake.vault_absent.lock().unwrap() = true;
+        let phone = wellness_device(&fake);
+        let id = phone
+            .remember(&typed("Kept until the vault is there"))
+            .unwrap();
+        phone
+            .save_checkin("2026-11-11", Some(3), None, None, None, true)
+            .unwrap();
+        // The sync lands: no failure to show, the check-in is sent.
+        phone.sync().unwrap();
+        assert!(phone.last_sync_at().unwrap().is_some());
+        assert!(fake.checkins.lock().unwrap().contains_key("2026-11-11"));
+        // The memory waits on the device, queued, never refused.
+        assert!(phone.memory(&id).unwrap().pending_sync);
+        assert!(fake.memory(&id).is_none());
+        // The vault arrives: the next sync sends it.
+        *fake.vault_absent.lock().unwrap() = false;
+        phone.sync().unwrap();
+        assert!(fake.memory(&id).is_some());
+        assert!(!phone.memory(&id).unwrap().pending_sync);
+    }
+
+    #[cfg(feature = "memory")]
+    #[test]
+    fn a_change_refused_only_for_a_missing_vault_goes_back_in_the_queue() {
+        let (phone, fake) = signed_in();
+        let id = phone.remember(&typed("Refused by an older core")).unwrap();
+        // What an earlier core did with PostgREST's "no such table".
+        {
+            let db = phone.db();
+            let op = db.pending_memory_ops().unwrap().remove(0);
+            db.memory_op_rejected(&op, "PGRST205").unwrap();
+            assert_eq!(db.pending_memory_ops().unwrap().len(), 0);
+        }
+        phone.sync().unwrap();
+        assert!(fake.memory(&id).is_some());
+        assert!(!phone.memory(&id).unwrap().pending_sync);
     }
 
     #[cfg(feature = "mira")]

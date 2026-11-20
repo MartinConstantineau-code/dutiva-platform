@@ -158,9 +158,10 @@ reasoning. Watches leave it out.
 
 ## Next steps
 
-- **Run the two Postgres drafts** against a scratch copy of each schema
-  (spec section 10), then apply Invest's. The core's Supabase calls for
-  memories are written against it and untested until then.
+- **Apply Invest's Postgres draft** after a scratch run (spec section
+  10). Wellness's is live (migration `20261120000000_portal_memory_items`
+  in the Wellness repo, 2026-11-20). The core's Supabase calls for
+  Invest's memories are untested until then.
 - **The share and receive flows of ADR-0002,** once a second native
   app exists, and memory screens in the Wear client.
 - **ADR-0002's share action and receive screen,** once both native apps
