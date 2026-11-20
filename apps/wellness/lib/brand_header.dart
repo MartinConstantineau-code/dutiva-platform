@@ -105,20 +105,23 @@ class ArtBanner extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (PrefsScope.maybeOf(context)?.lowStimulation ?? false) return const SizedBox.shrink();
+    final tint = WellnessTokens.of(context).artTint;
+    // The paintings are on cream paper: in the dark theme they are toned
+    // (the paper becomes a dusk sage), never a bright slab on the page.
+    // White, the light theme's tint, leaves them as painted (and costs no
+    // filter layer).
+    Widget art = Image.asset(
+      asset,
+      fit: BoxFit.cover,
+      alignment: alignment,
+      color: tint.toARGB32() == 0xFFFFFFFF ? null : tint,
+      colorBlendMode: BlendMode.multiply,
+    );
+    art = height == null
+        ? AspectRatio(aspectRatio: aspect, child: art)
+        : SizedBox(height: height, width: double.infinity, child: art);
     return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(WellnessRadii.panel),
-        child: height == null
-            ? AspectRatio(
-                aspectRatio: aspect,
-                child: Image.asset(asset, fit: BoxFit.cover, alignment: alignment),
-              )
-            : SizedBox(
-                height: height,
-                width: double.infinity,
-                child: Image.asset(asset, fit: BoxFit.cover, alignment: alignment),
-              ),
-      ),
+      child: ClipRRect(borderRadius: BorderRadius.circular(WellnessRadii.panel), child: art),
     );
   }
 }

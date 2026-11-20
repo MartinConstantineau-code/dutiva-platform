@@ -72,6 +72,7 @@ public struct WellnessColors: Hashable, Sendable {
     public let mood5: WellnessColor
     public let moodUnsure: WellnessColor
     public let danger: WellnessColor
+    public let artTint: WellnessColor
 }
 
 public enum WellnessTokens {
@@ -116,7 +117,8 @@ public enum WellnessTokens {
         mood4: WellnessColor(argb: 0xFF8FCB7A),
         mood5: WellnessColor(argb: 0xFFD4AF37),
         moodUnsure: WellnessColor(argb: 0xFFB9C4B2),
-        danger: WellnessColor(argb: 0xFFE39A8B)
+        danger: WellnessColor(argb: 0xFFE39A8B),
+        artTint: WellnessColor(argb: 0xFF9AA08C)
     )
 
     public static let light = WellnessColors(
@@ -160,7 +162,8 @@ public enum WellnessTokens {
         mood4: WellnessColor(argb: 0xFF8FCB7A),
         mood5: WellnessColor(argb: 0xFFD4AF37),
         moodUnsure: WellnessColor(argb: 0xFFB9C4B2),
-        danger: WellnessColor(argb: 0xFF9A3B2E)
+        danger: WellnessColor(argb: 0xFF9A3B2E),
+        artTint: WellnessColor(argb: 0xFFFFFFFF)
     )
 
     /// Corner radii (points), rounded the way the platforms round.
