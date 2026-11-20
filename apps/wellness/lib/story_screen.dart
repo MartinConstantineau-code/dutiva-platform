@@ -14,6 +14,8 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
+
 import 'brand_header.dart';
 import 'days_cards.dart';
 import 'guide_screen.dart';
@@ -71,6 +73,7 @@ class _StoryScreenState extends State<StoryScreen> {
     final vault = widget.vault;
     final picked = await showModalBottomSheet<String>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       useRootNavigator: true,
       showDragHandle: true,
       builder: (c) {

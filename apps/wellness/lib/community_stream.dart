@@ -243,6 +243,7 @@ class _CommunityStreamState extends State<CommunityStream> {
   Future<void> _compose(CommunityMe me, CommunitySpace room) async {
     await showModalBottomSheet<void>(
       context: context,
+      sheetAnimationStyle: motionStyle(context),
       // Above the bar, so the whole sheet shows.
       useRootNavigator: true,
       isScrollControlled: true,

@@ -149,6 +149,19 @@ void main() {
     }
     expect(state.debugTicks, 0);
     expect(tester.binding.hasScheduledFrame, isFalse, reason: 'nothing asks for frames');
+    // Drawn once into an image and shown as that image: anything else
+    // moving on the screen doesn't redraw her.
+    expect(find.byType(SnapshotWidget), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+  });
+
+  testWidgets('a moving figure is painted each frame, never from an image', (tester) async {
+    miraAnimates = true;
+    setSize(tester, phone);
+    final c = MiraController();
+    addTearDown(c.dispose);
+    await tester.pumpWidget(app(MiraFigure(controller: c)));
+    expect(find.byType(SnapshotWidget), findsNothing);
     await tester.pumpWidget(const SizedBox());
   });
 

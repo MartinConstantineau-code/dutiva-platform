@@ -12,6 +12,8 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import 'adaptive.dart';
+
 import 'own_server.dart';
 
 /// Asks for a server of the member's own; null when they leave it.
@@ -20,6 +22,7 @@ Future<OwnServer?> showOwnServerSheet(BuildContext context, {OwnServer? current}
   if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) {
     return showDialog<OwnServer>(
       context: context,
+      animationStyle: motionStyle(context),
       builder: (_) => Dialog(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 480),
@@ -30,6 +33,7 @@ Future<OwnServer?> showOwnServerSheet(BuildContext context, {OwnServer? current}
   }
   return showModalBottomSheet<OwnServer>(
     context: context,
+    sheetAnimationStyle: motionStyle(context),
     useRootNavigator: true,
     isScrollControlled: true,
     showDragHandle: true,
@@ -142,6 +146,7 @@ class _OwnServerFormState extends State<OwnServerForm> {
             Theme(
               data: Theme.of(context).copyWith(dividerColor: Colors.transparent),
               child: ExpansionTile(
+                expansionAnimationStyle: motionStyle(context),
                 key: const ValueKey('server-advanced'),
                 tilePadding: EdgeInsets.zero,
                 childrenPadding: const EdgeInsets.only(bottom: WellnessSpace.sm),

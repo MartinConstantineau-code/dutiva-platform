@@ -373,6 +373,7 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
 /// it: null when they keep it, else whether the conversations go too.
 Future<bool?> askForgetModel(BuildContext context) => showAdaptiveDialog<bool>(
   context: context,
+  animationStyle: motionStyle(context),
   builder: (c) => AlertDialog.adaptive(
     key: const ValueKey('mind-forget-dialog'),
     title: Text(c.t(WellnessMind.forgetTitle)),

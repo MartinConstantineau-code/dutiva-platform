@@ -24,6 +24,7 @@ Future<bool> confirm(
 }) async {
   final ok = await showAdaptiveDialog<bool>(
     context: context,
+    animationStyle: motionStyle(context),
     builder: (c) => AlertDialog.adaptive(
       title: Text(title),
       content: Text(body),
@@ -141,3 +142,9 @@ abstract final class Feel {
   static void commit() => HapticFeedback.mediumImpact();
   static void warning() => HapticFeedback.heavyImpact();
 }
+
+/// The animation a sheet, a dialog or a fold-out runs: the platform's,
+/// or none when motion is reduced (the system's setting or the app's own):
+/// Flutter's sheets and dialogs don't ask on their own.
+AnimationStyle? motionStyle(BuildContext context) =>
+    MediaQuery.disableAnimationsOf(context) ? AnimationStyle.noAnimation : null;

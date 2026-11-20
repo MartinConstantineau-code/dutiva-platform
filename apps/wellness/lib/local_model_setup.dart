@@ -449,6 +449,7 @@ class _LocalModelSetupScreenState extends State<LocalModelSetupScreen> {
                   key: const ValueKey('local-advanced'),
                   clipBehavior: Clip.antiAlias,
                   child: ExpansionTile(
+                    expansionAnimationStyle: motionStyle(context),
                     tilePadding: const EdgeInsets.symmetric(horizontal: WellnessSpace.lg),
                     childrenPadding: const EdgeInsets.fromLTRB(
                       WellnessSpace.lg,
