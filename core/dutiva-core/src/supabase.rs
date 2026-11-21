@@ -316,14 +316,17 @@ impl Remote for Supabase {
 
     fn request_code(&self, email: &str) -> Result<()> {
         /* The emailed link lands back in the app, not the marketing site:
-        redirect_to beats the project's site_url. Only Invest's allow
-        list covers its /app — asking for another surface's URL would
-        have GoTrue refuse the whole request. */
-        let mut body = json!({ "email": email, "create_user": self.open_signup() });
-        if self.domain == "invest" {
-            body["redirect_to"] = "https://invest.dutiva.ca/app".into();
-        }
-        let (status, body) = self.post("/auth/v1/otp", None, &body)?;
+        redirect_to beats the project's site_url. GoTrue reads it from the
+        query string only (a JSON body field is ignored), and drops back
+        to site_url when the URL is not on the project's allow list, so
+        only Invest, whose list covers /app, names one. */
+        let path = if self.domain == "invest" {
+            "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp"
+        } else {
+            "/auth/v1/otp"
+        };
+        let body = json!({ "email": email, "create_user": self.open_signup() });
+        let (status, body) = self.post(path, None, &body)?;
         match status {
             200..=299 => Ok(()),
             429 => Err(CoreError::Rejected("rate_limited".into())),
