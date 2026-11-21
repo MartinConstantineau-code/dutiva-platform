@@ -1,6 +1,6 @@
 # ADR-0004: Where Mira's voice comes from: one contract for every source
 
-**Status:** Proposed (implemented in `hear-june`; pending founder acceptance after the June listening test)
+**Status:** Proposed (implemented in `hear-june`); the listening test ran 2026-11-21 and chose Pocket TTS ([below](#amendment-2026-11-21-the-listening-test-and-june-on-every-phone))
 **Date:** 2026-11-12
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva app that speaks; first Dutiva Wellness
@@ -562,3 +562,32 @@ behind a crate and a feature.
    EOS frames, a v1 track on the written sentence. The device check
    (`LocalFacts`, `local_voice_ok`) and `local` in `speak_plan` are in
    the core; both bindings expose them.
+
+## Amendment (2026-11-21): the listening test, and June on every phone
+
+- **The listening test.** The founder heard June's three lines
+  (greeting, presence line, the 9-8-8 care line) in English and French
+  from Pocket TTS and NeuTTS, blind: each pair labelled A and B, the
+  order shuffled per pair, the key kept off the device he listened on.
+  His answer: "Mostly A". A was Pocket TTS in all six pairs (the
+  shuffle landed that way by chance, about 1 in 64; he did not know
+  it). **Pocket TTS is June's engine**, `june-pocket@1` the approved
+  voice, as the first engines amendment already assumed. The clips came
+  from the earlier run (`clips_2t`, two threads, about 2.4 times faster
+  than real time on a 12-core desktop CPU).
+- **June runs on every member's phone, not on a server** (the founder,
+  2026-11-21: "it needs to run locally on everybody's phone"). The
+  speaking order keeps `server` for later, but no voice server is built
+  for June: `local` is her source. Where a phone doesn't qualify
+  (`local_voice_ok`), a call speaks with the phone's own voice, a
+  woman's ([Voice](../wiki/Voice.md)), or in captions.
+- **What this leaves open:** the founder's acceptance of
+  [how June's files reach a phone](#amendment-2026-11-14-how-junes-files-reach-a-phone)
+  (store-delivered packs, off by default, the member turns her on);
+  the engine in release builds (today debug only,
+  `tool/check_voice_builds.dart`); French (`june-pocket@1` is planned
+  English-only, though the French clips used the same voice); and iOS
+  (not started). The browser can't run her live on a phone today: a
+  model this size on one WebAssembly thread is slower than real time,
+  so the web app keeps the phone's own voice.
+
