@@ -1045,4 +1045,18 @@ class FakeCore implements CorePort {
     charterCalls.add(('answer', (id, outcome, note)));
     decisionAnswered = true;
   }
+
+  // ── your data ────────────────────────────────────────────────────────
+
+  bool erased = false;
+
+  @override
+  Future<String> exportData() async => '{"sync":"complete","invest_orders":[]}';
+
+  @override
+  Future<void> deleteAccount() async {
+    await _online();
+    erased = true;
+    email = null;
+  }
 }

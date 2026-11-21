@@ -39,6 +39,40 @@ use crate::store::Store;
 
 /// What "everything the member owns" means, table by table: the owner
 /// column(s) and the columns to take (the web's `EXPORT_PLAN`).
+/// Invest's copy (phase 6 of the native plan): every table the web
+/// app's export reads, plus the three it misses (check-up answers, a
+/// check-up's history, chat attachments' records; their stored bytes stay
+/// out, as photos do here). Each is the holder's own rows, by `user_id`.
+const INVEST_EXPORT_PLAN: &[&str] = &[
+    "invest_accounts",
+    "invest_positions",
+    "invest_watchlist",
+    "invest_strategies",
+    "invest_signals",
+    "invest_orders",
+    "invest_order_fills",
+    "invest_bot_runs",
+    "invest_theses",
+    "invest_check_answers",
+    "invest_thesis_events",
+    "invest_goals",
+    "invest_charters",
+    "invest_decisions",
+    "invest_scan_items",
+    "invest_memories",
+    "invest_book_snapshots",
+    "invest_cash_events",
+    "invest_recurring_contributions",
+    "invest_stress_scenarios",
+    "agent_suggestions",
+    "invest_chat_threads",
+    "invest_chat_messages",
+    "invest_chat_attachments",
+    "invest_news_source_mutes",
+    "invest_user_profile",
+    "invest_market_snapshots",
+];
+
 const EXPORT_PLAN: &[(&str, &[&str], &str)] = &[
     ("portal_members", &["user_id"], "*"),
     ("portal_checkins", &["user_id"], "*"),
@@ -485,6 +519,9 @@ impl Core {
     /// # Errors
     /// [`CoreError::InvalidCheckin`] for another product; the online errors.
     pub fn export_data(&self) -> Result<String> {
+        if self.remote.domain() == "invest" {
+            return self.export_invest();
+        }
         wellness(self)?;
         // Best effort: a sync that fails is said in the copy itself, so a
         // member keeping it as a backup knows it may lack recent changes.
@@ -550,9 +587,63 @@ impl Core {
     /// [`CoreError::InvalidCheckin`] for another product; the online
     /// errors, and then nothing here is forgotten.
     pub fn delete_account(&self) -> Result<()> {
+        #[cfg(feature = "trades")]
+        if self.remote.domain() == "invest" {
+            // invest-bot deletes the stored attachments first, then every
+            // row and the account; only then does this device forget.
+            let body = json!({ "action": "delete-account" });
+            let (status, answer) = self.account_call(|t, _| self.remote.invest_bot(t, &body))?;
+            if !(200..300).contains(&status) {
+                return Err(CoreError::Rejected(
+                    answer["error"].as_str().unwrap_or("unknown").to_owned(),
+                ));
+            }
+            return self.sign_out();
+        }
         wellness(self)?;
         self.account_call(|t, _| self.remote.call_function(t, "portal-account", &json!({})))?;
         self.sign_out()
+    }
+}
+
+impl Core {
+    /// Invest's copy: each table's own rows, the device's own settings for
+    /// steadying (its money check-ins live only here), and when it was
+    /// made. Syncs first, as Wellness's does.
+    fn export_invest(&self) -> Result<String> {
+        let synced = self.sync();
+        let mut out = Map::new();
+        out.insert(
+            "sync".into(),
+            match &synced {
+                Ok(_) => json!("complete"),
+                Err(e) => json!(format!("incomplete: {e}")),
+            },
+        );
+        out.insert(
+            "exported_at".into(),
+            json!(
+                OffsetDateTime::now_utc()
+                    .format(&time::format_description::well_known::Rfc3339)
+                    .unwrap_or_default()
+            ),
+        );
+        for table in INVEST_EXPORT_PLAN {
+            let rows =
+                self.account_call(|t, me| self.export_table(t, table, &["user_id"], "*", me))?;
+            out.insert((*table).to_owned(), rows);
+        }
+        let mut device = Map::new();
+        {
+            let db = self.db();
+            // How the holder felt about money: kept only on this device.
+            if let Ok(rows) = db.dump_table("money_feelings") {
+                device.insert("money_feelings".to_owned(), Value::Array(rows));
+            }
+        }
+        out.insert("on_this_device".into(), Value::Object(device));
+        serde_json::to_string_pretty(&Value::Object(out))
+            .map_err(|_| CoreError::Store("export".into()))
     }
 }
 

@@ -236,6 +236,19 @@ class Book extends ChangeNotifier {
   Future<void> acceptSuggestion(String id) => _online(() => _core.acceptSuggestion(id));
   Future<void> dismissSuggestion(String id) => _online(() => _core.dismissSuggestion(id));
 
+  // ── your data ───────────────────────────────────────────────────────
+
+  /// A copy of everything, as JSON (the core syncs first).
+  Future<String> exportData() => _core.exportData();
+
+  /// Erases the account on the server, then this device forgets it all.
+  Future<void> deleteAccount() async {
+    await _core.deleteAccount();
+    email = null;
+    syncFailure = null;
+    await _reload();
+  }
+
   // ── the Charter (straight to the server) ─────────────────────────────
 
   Future<void> signCharter(String draftId, String name, String? reason) =>

@@ -3855,6 +3855,30 @@ mod tests {
         assert_eq!(left, ["s1"]);
     }
 
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn invests_copy_has_the_tables_the_web_misses_and_erasing_goes_through_invest_bot() {
+        let (core, fake) = signed_in();
+        // The fake serves the export's reads once a test asks it to.
+        *fake.export_rows.lock().unwrap() = 1;
+        let copy: serde_json::Value = serde_json::from_str(&core.export_data().unwrap()).unwrap();
+        for table in [
+            "invest_orders",
+            "invest_check_answers",
+            "invest_thesis_events",
+            "invest_chat_attachments",
+            "invest_charters",
+        ] {
+            assert!(copy[table].is_array(), "{table}");
+        }
+        assert!(copy["on_this_device"]["money_feelings"].is_array());
+        assert!(copy.get("portal_checkins").is_none());
+        core.delete_account().unwrap();
+        let erased = fake.trade_writes.lock().unwrap().last().unwrap().clone();
+        assert_eq!(erased.0, "delete-account");
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
     #[cfg(feature = "charter")]
     #[test]
     fn the_charter_is_read_on_sync_and_its_writes_go_through_the_server() {

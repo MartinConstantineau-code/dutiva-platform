@@ -91,6 +91,10 @@ abstract interface class CorePort {
   Future<void> confirmCharter(String id);
   Future<void> withdrawCharter(String id);
   Future<void> answerDecision(String id, String outcome, String? note);
+
+  // Your data: a copy of everything, and erasing the account.
+  Future<String> exportData();
+  Future<void> deleteAccount();
 }
 
 /// The Rust core.
@@ -265,6 +269,11 @@ class RustCore implements CorePort {
   @override
   Future<void> answerDecision(String id, String outcome, String? note) =>
       _core.answerDecision(id: id, outcome: outcome, note: note);
+
+  @override
+  Future<String> exportData() => _core.exportData();
+  @override
+  Future<void> deleteAccount() => _core.deleteAccount();
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

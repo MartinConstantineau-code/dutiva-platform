@@ -115,6 +115,17 @@ DUTIVA_LIB_DIR=target/debug bindings/uniffi/swift-check/run.sh                  
 Point `DUTIVA_LIB_DIR` at wherever Cargo put `libdutiva_uniffi`: when
 `CARGO_TARGET_DIR` is set, that directory's `debug/`.
 
+### Today on the watch
+
+Phase 6 of the native Invest plan. The home list opens with Today,
+from the same core: in drop mode (the server's `stress`), the plan
+first, with the line crossed and the holder's own words; the
+portfolio's value and its change since the last check; and how many
+trades wait for an OK. Then cash and each account, as before. The
+words are generated from the catalogue (`tool/gen_strings.dart`'s
+Invest set). Its Kotlin compiles (`:app:compileDebugKotlin`); not yet
+seen on a watch.
+
 ## What comes next for the watch
 
 - **A run** on a Wear OS emulator or a watch, recorded in the ADR.

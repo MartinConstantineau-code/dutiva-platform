@@ -133,6 +133,22 @@ abstract final class S {
     'Vos réponses sont supprimées.',
   );
   static const delete = Msg('Delete', 'Supprimer');
+  static const yourData = Msg('Your data', 'Vos données'); // [FR self-authored]
+  static const exportHint = Msg(
+    'A copy of everything Dutiva Invest keeps for you, as one file: your portfolio, trades, check-ups and their answers, your Charter, Tally\'s conversations and what stays on this device.',
+    'Une copie de tout ce que Dutiva Invest garde pour vous, en un fichier : votre portefeuille, vos opérations, vos suivis et leurs réponses, votre charte, les conversations avec Tally et ce qui reste sur cet appareil.',
+  ); // [FR self-authored]
+  static const exportAction = Msg('Get a copy', 'Obtenir une copie'); // [FR self-authored]
+  static const eraseHint = Msg(
+    'Erasing your account deletes it and everything in it from Dutiva Invest. Your other Dutiva apps are not touched.',
+    'Effacer votre compte le supprime de Dutiva Invest, avec tout son contenu. Vos autres apps Dutiva ne sont pas touchées.',
+  ); // [FR self-authored]
+  static const eraseTitle = Msg('Erase my account', 'Effacer mon compte'); // [FR self-authored]
+  static const eraseBody = Msg(
+    'Your account, portfolio, trades, check-ups, Charter, conversations and memories are deleted for good, then this device forgets them. This cannot be undone. Get a copy first if you want one.',
+    'Votre compte, portefeuille, opérations, suivis, charte, conversations et mémos sont supprimés pour de bon, puis cet appareil les oublie. C\'est irréversible. Obtenez d\'abord une copie si vous en voulez une.',
+  ); // [FR self-authored]
+  static const eraseConfirm = Msg('Erase everything', 'Tout effacer'); // [FR self-authored]
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
 
   /// Invest docs/FACTS.md: informational and educational, not investment

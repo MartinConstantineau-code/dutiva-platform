@@ -22,6 +22,7 @@ memories and sync.
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
+| `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
@@ -428,6 +429,20 @@ memory record ([Core](Core.md#memory)).
 - **Removing is undoable:** the memory leaves the screen at once with a
   "Removed: …" notice and **Undo**, and is deleted only when the notice
   closes without Undo (it times out; it is not left on screen).
+
+### Your data
+
+Phase 6 (`S.yourData`). Under the account on Your plan:
+
+- **Get a copy:** the core syncs, then hands over one JSON file
+  (`dutiva-invest-export-<day>.json`) through the share sheet: every
+  table the web's export has plus check-up answers, a check-up's
+  history and chat attachments' records, and the money check-ins kept
+  only on this device. In the browser, from memory.
+- **Erase my account** asks first in the platform's dialog (the
+  destructive action in red on iOS), then the server deletes
+  everything and the app returns to sign-in. Other Dutiva apps are not
+  touched.
 
 ### You
 

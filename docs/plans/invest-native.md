@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1 to 5 built (2026-11-21); the rest is not.
+phases 1 to 6 built (2026-11-21).
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -113,7 +113,7 @@ server's: the sweep writes the Charter's `eval_state`, `stress` with
 the fired pre-commitment, so no new server work was needed. Left on
 the web for now: writing the Charter (the builder and the interview).
 
-**6. Your data, the web and the watch.** Export (the web's list misses
+**6. Your data, the web and the watch (built).** Export (the web's list misses
 `invest_check_answers`, `invest_thesis_events` and
 `invest_chat_attachments`; the native export includes them),
 `delete-account`, the web build (ADR-0008), the Wear app's Today. The
@@ -122,7 +122,12 @@ is an installable, offline web app that `tool/check_pwa.dart` guards,
 the book is kept in the browser through `dutiva_web`, and Your plan
 offers the install. What phase 6 adds is serving it in place of the
 Invest repo's web app, checked signed in, in Chrome and Safari,
-installed and in a tab.
+installed and in a tab. Built: the export (with the three tables the
+web misses) and erasing through the core, Your data on Your plan, and
+Today on the watch. The web build is served beside the Invest repo's
+web app at `/app/` rather than in its place: writing a check-up or the
+Charter, attachments and managing conversations are still the web
+app's, so it is not yet parity.
 
 ## Server work this needs (Invest repo)
 

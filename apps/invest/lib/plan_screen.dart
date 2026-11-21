@@ -14,6 +14,7 @@ import 'adaptive.dart';
 import 'book.dart';
 import 'charter_screen.dart' show CharterCard;
 import 'settings.dart';
+import 'your_data.dart';
 import 'strings.dart';
 
 /// The browser's install offer, one for the app.
@@ -68,7 +69,6 @@ class PlanScreen extends StatelessWidget {
                     const SizedBox(height: Space.md),
                     _Steadying(book: book),
                     const SizedBox(height: Space.md),
-                    const SizedBox(height: Space.md),
                     InstallCard(offer: install ?? appInstallOffer),
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),
@@ -88,6 +88,7 @@ class PlanScreen extends StatelessWidget {
                         icon: const Icon(LucideIcons.logOut, size: 18),
                         label: Text(context.t(S.signOut)),
                       ),
+                      YourData(book: book),
                     ],
                     const SizedBox(height: Space.xl),
                     if (version.isNotEmpty)

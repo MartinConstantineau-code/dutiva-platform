@@ -175,6 +175,78 @@
         }
       }
     },
+    "down_since_last" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Down %1$@ since the last check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En baisse de %1$@ depuis la dernière vérification"
+          }
+        }
+      }
+    },
+    "drop_calm" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nothing needs doing today. Read it once more before you act."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rien ne presse aujourd'hui. Relisez-le avant d'agir."
+          }
+        }
+      }
+    },
+    "drop_kicker" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "YOUR PLAN FOR THIS DROP"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "VOTRE PLAN POUR CETTE BAISSE"
+          }
+        }
+      }
+    },
+    "drop_line" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Your portfolio has crossed a drop line you set at %1$@. You wrote:"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Votre portefeuille a franchi une ligne de baisse fixée à %1$@. Vous avez écrit :"
+          }
+        }
+      }
+    },
     "err_already_sent" : {
       "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
       "extractionState" : "manual",
@@ -229,6 +301,42 @@
         }
       }
     },
+    "flat_since_last" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "No change since the last check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aucun changement depuis la dernière vérification"
+          }
+        }
+      }
+    },
+    "portfolio_value" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Portfolio value"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Valeur du portefeuille"
+          }
+        }
+      }
+    },
     "preview_note" : {
       "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
       "extractionState" : "manual",
@@ -261,6 +369,72 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Récents"
+          }
+        }
+      }
+    },
+    "trades_waiting" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld trade is waiting for your OK."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld trades are waiting for your OK."
+                }
+              }
+            }
+          }
+        },
+        "fr" : {
+          "variations" : {
+            "plural" : {
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld opérations attendent votre accord."
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld opération attend votre accord."
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%1$lld opérations attendent votre accord."
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "up_since_last" : {
+      "comment" : "Generated from the dutiva_l10n catalogue by gen_strings. Do not edit.",
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Up %1$@ since the last check"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "En hausse de %1$@ depuis la dernière vérification"
           }
         }
       }
