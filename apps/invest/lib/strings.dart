@@ -133,10 +133,6 @@ abstract final class S {
     'Vos réponses sont supprimées.',
   );
   static const delete = Msg('Delete', 'Supprimer');
-  static const planComing = Msg(
-    'Your Charter, the decision log and what happens on a market drop come to this app next. The web app has them now.',
-    'Votre Charte, le journal des décisions et ce qui se passe lors d’une baisse des marchés arrivent bientôt dans cette app. L’app Web les a déjà.',
-  );
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
 
   /// Invest docs/FACTS.md: informational and educational, not investment

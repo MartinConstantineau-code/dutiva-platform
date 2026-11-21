@@ -155,6 +155,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText dco_decode_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CharterWaiting dco_decode_box_autoadd_charter_waiting(dynamic raw);
+
+  @protected
   Checkin dco_decode_box_autoadd_checkin(dynamic raw);
 
   @protected
@@ -162,6 +165,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CrisisSignal dco_decode_box_autoadd_crisis_signal(dynamic raw);
+
+  @protected
+  DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
+
+  @protected
+  PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
   Letter dco_decode_box_autoadd_letter(dynamic raw);
@@ -236,6 +245,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CashTotal dco_decode_cash_total(dynamic raw);
 
   @protected
+  Charter dco_decode_charter(dynamic raw);
+
+  @protected
+  CharterDecision dco_decode_charter_decision(dynamic raw);
+
+  @protected
+  CharterRule dco_decode_charter_rule(dynamic raw);
+
+  @protected
+  CharterWaiting dco_decode_charter_waiting(dynamic raw);
+
+  @protected
   Checkin dco_decode_checkin(dynamic raw);
 
   @protected
@@ -270,6 +291,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DayCard dco_decode_day_card(dynamic raw);
+
+  @protected
+  DropLine dco_decode_drop_line(dynamic raw);
 
   @protected
   Entry dco_decode_entry(dynamic raw);
@@ -329,6 +353,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_i_32(dynamic raw);
 
   @protected
+  PlatformInt64 dco_decode_i_64(dynamic raw);
+
+  @protected
   InvestAlert dco_decode_invest_alert(dynamic raw);
 
   @protected
@@ -383,6 +410,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CashTotal> dco_decode_list_cash_total(dynamic raw);
 
   @protected
+  List<CharterDecision> dco_decode_list_charter_decision(dynamic raw);
+
+  @protected
+  List<CharterRule> dco_decode_list_charter_rule(dynamic raw);
+
+  @protected
   List<Checkin> dco_decode_list_checkin(dynamic raw);
 
   @protected
@@ -399,6 +432,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DayCard> dco_decode_list_day_card(dynamic raw);
+
+  @protected
+  List<DropLine> dco_decode_list_drop_line(dynamic raw);
 
   @protected
   List<Entry> dco_decode_list_entry(dynamic raw);
@@ -647,10 +683,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText? dco_decode_opt_box_autoadd_bi_text(dynamic raw);
 
   @protected
+  CharterWaiting? dco_decode_opt_box_autoadd_charter_waiting(dynamic raw);
+
+  @protected
   Checkin? dco_decode_opt_box_autoadd_checkin(dynamic raw);
 
   @protected
   CommunitySpace? dco_decode_opt_box_autoadd_community_space(dynamic raw);
+
+  @protected
+  DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
+
+  @protected
+  PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
   Letter? dco_decode_opt_box_autoadd_letter(dynamic raw);
@@ -955,6 +1000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText sse_decode_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
+  CharterWaiting sse_decode_box_autoadd_charter_waiting(SseDeserializer deserializer);
+
+  @protected
   Checkin sse_decode_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
@@ -962,6 +1010,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CrisisSignal sse_decode_box_autoadd_crisis_signal(SseDeserializer deserializer);
+
+  @protected
+  DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   Letter sse_decode_box_autoadd_letter(SseDeserializer deserializer);
@@ -1036,6 +1090,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   CashTotal sse_decode_cash_total(SseDeserializer deserializer);
 
   @protected
+  Charter sse_decode_charter(SseDeserializer deserializer);
+
+  @protected
+  CharterDecision sse_decode_charter_decision(SseDeserializer deserializer);
+
+  @protected
+  CharterRule sse_decode_charter_rule(SseDeserializer deserializer);
+
+  @protected
+  CharterWaiting sse_decode_charter_waiting(SseDeserializer deserializer);
+
+  @protected
   Checkin sse_decode_checkin(SseDeserializer deserializer);
 
   @protected
@@ -1070,6 +1136,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   DayCard sse_decode_day_card(SseDeserializer deserializer);
+
+  @protected
+  DropLine sse_decode_drop_line(SseDeserializer deserializer);
 
   @protected
   Entry sse_decode_entry(SseDeserializer deserializer);
@@ -1129,6 +1198,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_i_32(SseDeserializer deserializer);
 
   @protected
+  PlatformInt64 sse_decode_i_64(SseDeserializer deserializer);
+
+  @protected
   InvestAlert sse_decode_invest_alert(SseDeserializer deserializer);
 
   @protected
@@ -1183,6 +1255,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<CashTotal> sse_decode_list_cash_total(SseDeserializer deserializer);
 
   @protected
+  List<CharterDecision> sse_decode_list_charter_decision(SseDeserializer deserializer);
+
+  @protected
+  List<CharterRule> sse_decode_list_charter_rule(SseDeserializer deserializer);
+
+  @protected
   List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
 
   @protected
@@ -1199,6 +1277,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<DayCard> sse_decode_list_day_card(SseDeserializer deserializer);
+
+  @protected
+  List<DropLine> sse_decode_list_drop_line(SseDeserializer deserializer);
 
   @protected
   List<Entry> sse_decode_list_entry(SseDeserializer deserializer);
@@ -1447,10 +1528,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   BiText? sse_decode_opt_box_autoadd_bi_text(SseDeserializer deserializer);
 
   @protected
+  CharterWaiting? sse_decode_opt_box_autoadd_charter_waiting(SseDeserializer deserializer);
+
+  @protected
   Checkin? sse_decode_opt_box_autoadd_checkin(SseDeserializer deserializer);
 
   @protected
   CommunitySpace? sse_decode_opt_box_autoadd_community_space(SseDeserializer deserializer);
+
+  @protected
+  DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
+
+  @protected
+  PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
   Letter? sse_decode_opt_box_autoadd_letter(SseDeserializer deserializer);
@@ -1772,6 +1862,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_bi_text(BiText self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_charter_waiting(CharterWaiting self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_checkin(Checkin self, SseSerializer serializer);
 
   @protected
@@ -1779,6 +1872,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_crisis_signal(CrisisSignal self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_drop_line(DropLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_letter(Letter self, SseSerializer serializer);
@@ -1853,6 +1952,18 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_cash_total(CashTotal self, SseSerializer serializer);
 
   @protected
+  void sse_encode_charter(Charter self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_charter_decision(CharterDecision self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_charter_rule(CharterRule self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_charter_waiting(CharterWaiting self, SseSerializer serializer);
+
+  @protected
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
 
   @protected
@@ -1887,6 +1998,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_day_card(DayCard self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_entry(Entry self, SseSerializer serializer);
@@ -1946,6 +2060,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_i_32(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_i_64(PlatformInt64 self, SseSerializer serializer);
+
+  @protected
   void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer);
 
   @protected
@@ -2000,6 +2117,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_cash_total(List<CashTotal> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_charter_decision(List<CharterDecision> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_charter_rule(List<CharterRule> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
 
   @protected
@@ -2019,6 +2142,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_day_card(List<DayCard> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_drop_line(List<DropLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_entry(List<Entry> self, SseSerializer serializer);
@@ -2267,10 +2393,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_bi_text(BiText? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_charter_waiting(CharterWaiting? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_checkin(Checkin? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_community_space(CommunitySpace? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_drop_line(DropLine? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_i_64(PlatformInt64? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_letter(Letter? self, SseSerializer serializer);

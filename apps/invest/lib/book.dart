@@ -71,6 +71,12 @@ class Book extends ChangeNotifier {
   /// contributions and kept "what ifs" (the core's copy, as of now).
   Trades? trades;
 
+  /// The Charter as the server reads it, the decision log, drop mode.
+  Charter? charter;
+
+  /// The server says a drop line was crossed: Today opens plan-first.
+  bool get dropMode => charter?.state == 'stress';
+
   Tally? _tallyEn;
   Tally? _tallyFr;
 
@@ -230,6 +236,15 @@ class Book extends ChangeNotifier {
   Future<void> acceptSuggestion(String id) => _online(() => _core.acceptSuggestion(id));
   Future<void> dismissSuggestion(String id) => _online(() => _core.dismissSuggestion(id));
 
+  // ── the Charter (straight to the server) ─────────────────────────────
+
+  Future<void> signCharter(String draftId, String name, String? reason) =>
+      _online(() => _core.signCharter(draftId, name, reason));
+  Future<void> confirmCharter(String id) => _online(() => _core.confirmCharter(id));
+  Future<void> withdrawCharter(String id) => _online(() => _core.withdrawCharter(id));
+  Future<void> answerDecision(String id, String outcome, String? note) =>
+      _online(() => _core.answerDecision(id, outcome, note));
+
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
@@ -322,6 +337,7 @@ class Book extends ChangeNotifier {
     _checkupsEn = await _core.checkups('en', now);
     _checkupsFr = await _core.checkups('fr', now);
     trades = await _core.trades(now);
+    charter = await _core.charter(now);
     _tallyEn = await _core.tally('en');
     _tallyFr = await _core.tally('fr');
     _overnightEn = await _core.overnight('en');

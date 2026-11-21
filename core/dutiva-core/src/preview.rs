@@ -129,6 +129,8 @@ impl Core {
         store.replace_trades(&preview_trades())?;
         #[cfg(feature = "tally")]
         store.replace_tally(&preview_tally())?;
+        #[cfg(feature = "charter")]
+        store.replace_charters(&preview_charter())?;
         Ok(Self::with_store(store, Box::new(Offline("invest"))))
     }
 
@@ -201,6 +203,57 @@ impl Core {
             }],
         )?;
         Ok(Self::with_store(store, Box::new(Offline("wellness"))))
+    }
+}
+
+/// A signed Charter the server reads as in policy, two drop lines in the
+/// holder's words, and one decision asking how it went.
+#[cfg(feature = "charter")]
+fn preview_charter() -> crate::charter::ServerCharters {
+    use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+    ServerCharters {
+        charters: vec![ServerCharter {
+            id: "preview-charter".into(),
+            version: 1,
+            status: "signed".into(),
+            body: serde_json::json!({
+                "behaviour": {
+                    "coolingOffHours": 48,
+                    "precommitments": [
+                        { "id": "p1", "drawdownPct": 15, "myWords": "I read my check-ups before I sell anything (sample)." },
+                        { "id": "p2", "drawdownPct": 30, "myWords": "I keep my monthly contribution going (sample)." },
+                    ],
+                },
+                "governance": { "annualReview": "2027-01-10" },
+            }),
+            change_reason: None,
+            signed_at: Some("2026-01-10T15:00:00Z".into()),
+            signed_name: Some("Sample".into()),
+            stress_edit: false,
+            effective_at: None,
+            confirmed_at: None,
+            eval_state: Some("in_policy".into()),
+            eval_detail: Some(serde_json::json!({
+                "state": "in_policy",
+                "drawdownPct": 2.1,
+                "monitors": [
+                    { "key": "drawdown", "status": "on_track", "op": "above", "limit": 15, "now": 2.1 },
+                    { "key": "position", "ref": "XEQT.TO", "status": "on_track", "op": "above", "limit": 40, "now": 32.2 },
+                ],
+            })),
+            last_evaluated_at: Some("2026-11-20T06:00:00Z".into()),
+        }],
+        decisions: vec![ServerDecision {
+            id: "preview-dec".into(),
+            kind: "override".into(),
+            what: "buy 5 VTI".into(),
+            why: "Adding to the US fund ahead of plan (sample).".into(),
+            expected: Some("It holds its share (sample).".into()),
+            check_at: Some("2026-11-01".into()),
+            outcome: None,
+            outcome_note: None,
+            created_at: "2026-08-03T15:00:00Z".into(),
+        }],
     }
 }
 

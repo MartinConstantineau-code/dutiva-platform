@@ -46,6 +46,9 @@ All through `core/dutiva-core/src/supabase.rs`
 | Rule runs | `GET /rest/v1/invest_bot_runs` | `id, strategy_id, status, created_at`, newest first, limit 100 |
 | Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
+| Charter | `GET /rest/v1/invest_charters` | `id, version, status, body, change_reason, signed_at, signed_name, stress_edit, effective_at, confirmed_at, eval_state, eval_detail, last_evaluated_at`, newest version first |
+| Decisions | `GET /rest/v1/invest_decisions` | `id, kind, what, why, expected, check_at, outcome, outcome_note, created_at`, newest first, limit 200 |
+| Sign, confirm, withdraw, answer | `POST /functions/v1/invest-bot` | `{ action: "sign-charter", draftId, name, reason }`; `{ action: "confirm-charter" \| "withdraw-charter", id }`; `{ action: "answer-decision", id, outcome, note }` |
 | Conversations | `GET /rest/v1/invest_chat_threads` | `id, title, closed_at, updated_at`, most recent first, limit 50 |
 | Messages | `GET /rest/v1/invest_chat_messages` | `id, thread_id, role, content, action, action_undone, sources, feedback, created_at` for those threads, newest first, limit 600; one thread's, oldest first, after a turn |
 | Review inbox | `GET /rest/v1/agent_suggestions` | `id, kind, title, title_fr, payload, created_at`, status `pending`, newest first, limit 100 |

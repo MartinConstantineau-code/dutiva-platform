@@ -14,6 +14,7 @@ import 'src/msg.dart';
 
 export 'src/msg.dart';
 
+part 'src/invest/charter.dart';
 part 'src/invest/checkups.dart';
 part 'src/invest/common.dart';
 part 'src/invest/errors.dart';

@@ -156,6 +156,8 @@ void main() {
       await pumpApp(tester, core: core, language: 'fr');
       await openYou(tester, french: true);
       await tester.scrollUntilVisible(find.text(S.forgetFeelings.fr), 200);
+      await tester.ensureVisible(find.text(S.forgetFeelings.fr));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(S.forgetFeelings.fr));
       await tester.pumpAndSettle();
       expect(find.text(S.forgetFeelingsBody.fr), findsOneWidget);

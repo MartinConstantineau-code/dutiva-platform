@@ -84,6 +84,13 @@ abstract interface class CorePort {
   Future<void> tallyUndo(String threadId, String messageId);
   Future<void> acceptSuggestion(String id);
   Future<void> dismissSuggestion(String id);
+
+  // The Charter (Invest; the server reads it and keeps every change).
+  Future<Charter> charter(String now);
+  Future<void> signCharter(String draftId, String name, String? reason);
+  Future<void> confirmCharter(String id);
+  Future<void> withdrawCharter(String id);
+  Future<void> answerDecision(String id, String outcome, String? note);
 }
 
 /// The Rust core.
@@ -245,6 +252,19 @@ class RustCore implements CorePort {
   Future<void> acceptSuggestion(String id) => _core.acceptSuggestion(id: id);
   @override
   Future<void> dismissSuggestion(String id) => _core.dismissSuggestion(id: id);
+
+  @override
+  Future<Charter> charter(String now) => _core.charter(now: now);
+  @override
+  Future<void> signCharter(String draftId, String name, String? reason) =>
+      _core.signCharter(draftId: draftId, name: name, reason: reason);
+  @override
+  Future<void> confirmCharter(String id) => _core.confirmCharter(id: id);
+  @override
+  Future<void> withdrawCharter(String id) => _core.withdrawCharter(id: id);
+  @override
+  Future<void> answerDecision(String id, String outcome, String? note) =>
+      _core.answerDecision(id: id, outcome: outcome, note: note);
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

@@ -567,6 +567,16 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the preview's Charter reads as the server left it`() {
+        DutivaCore.preview().use { core ->
+            val c = core.charter("2026-11-21T12:00:00Z")
+            assertEquals("in_policy", c.state)
+            assertEquals(listOf("15", "30"), c.dropLines.map { it.drawdownPct })
+            assertEquals(1u, c.due)
+        }
+    }
+
+    @Test
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
     }

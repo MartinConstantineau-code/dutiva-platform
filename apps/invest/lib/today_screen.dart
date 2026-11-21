@@ -10,6 +10,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'charter_screen.dart' show DropCard;
 import 'checkups_screen.dart' show HeldByStateCard;
 import 'portfolio_view.dart';
 import 'strings.dart';
@@ -70,6 +71,8 @@ class _TodayScreenState extends State<TodayScreen> {
                         padding: const EdgeInsets.only(bottom: Space.md),
                         child: Text(context.t(S.previewBanner), style: TextStyle(color: t.text2)),
                       ),
+                    // Drop mode: the holder's plan first, before any number.
+                    DropCard(book: book),
                     if (ask)
                       _CheckIn(onFeel: _feel)
                     else if (feeling != null)

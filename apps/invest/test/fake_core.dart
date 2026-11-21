@@ -969,4 +969,80 @@ class FakeCore implements CorePort {
     tallyCalls.add(('dismiss', id));
     inbox.removeWhere((s) => s.id == id);
   }
+
+  // ── the Charter ──────────────────────────────────────────────────────
+
+  String charterState = 'in_policy';
+  final charterCalls = <(String, Object?)>[];
+  bool decisionAnswered = false;
+
+  @override
+  Future<Charter> charter(String now) async => Charter(
+    state: charterState,
+    version: 1,
+    signedAt: '2026-01-10T15:00:00Z',
+    signedName: 'Sam',
+    drawdownPct: charterState == 'stress' ? '17.3' : null,
+    fired: charterState == 'stress'
+        ? const DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.')
+        : null,
+    dropLines: const [
+      DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.'),
+      DropLine(drawdownPct: '30', words: 'I keep my monthly contribution going.'),
+    ],
+    rules: const [
+      CharterRule(
+        key: 'position',
+        subject: 'SHOP.TO',
+        status: 'broken',
+        now: '14.1',
+        limit: '10',
+        op: 'above',
+      ),
+    ],
+    coolingOffHours: 48,
+    annualReview: '2027-01-10',
+    reviewDue: false,
+    draftId: 'draft-2',
+    needsReason: true,
+    decisions: [
+      CharterDecision(
+        id: 'dec1',
+        kind: 'override',
+        what: 'buy 5 VTI',
+        why: 'Adding ahead of plan.',
+        expected: 'It holds its share.',
+        checkAt: '2026-11-01',
+        due: !decisionAnswered,
+        outcome: decisionAnswered ? 'partly' : null,
+        createdAt: '2026-08-03T15:00:00Z',
+      ),
+    ],
+    due: decisionAnswered ? 0 : 1,
+  );
+
+  @override
+  Future<void> signCharter(String draftId, String name, String? reason) async {
+    await _online();
+    charterCalls.add(('sign', (draftId, name, reason)));
+  }
+
+  @override
+  Future<void> confirmCharter(String id) async {
+    await _online();
+    charterCalls.add(('confirm', id));
+  }
+
+  @override
+  Future<void> withdrawCharter(String id) async {
+    await _online();
+    charterCalls.add(('withdraw', id));
+  }
+
+  @override
+  Future<void> answerDecision(String id, String outcome, String? note) async {
+    await _online();
+    charterCalls.add(('answer', (id, outcome, note)));
+    decisionAnswered = true;
+  }
 }

@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1 to 4 built (2026-11-21); the rest is not.
+phases 1 to 5 built (2026-11-21); the rest is not.
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -104,10 +104,14 @@ export). A turn is read whole rather than streamed: the server's
 stream only slices the finished reply. Left on the web for now:
 attachments and managing conversations.
 
-**5. The Charter and drop mode.** `invest_charters`,
+**5. The Charter and drop mode (built).** `invest_charters`,
 `invest_decisions`; the builder, `sign-charter`, `confirm-charter`,
 `withdraw-charter`, `answer-decision`, the annual review. Today opens
-plan-first once the sweep says the drop line was crossed.
+plan-first once the sweep says the drop line was crossed. Built as core
+`charter.rs` (migration 19). The drop verdict was already the
+server's: the sweep writes the Charter's `eval_state`, `stress` with
+the fired pre-commitment, so no new server work was needed. Left on
+the web for now: writing the Charter (the builder and the interview).
 
 **6. Your data, the web and the watch.** Export (the web's list misses
 `invest_check_answers`, `invest_thesis_events` and
@@ -126,8 +130,9 @@ installed and in a tab.
   the core's export (`core/dutiva-core/export/crisis.json`) as Wellness
   does, so the server and the device agree, and answer a crisis turn
   with fixed words, never a model.
-- **The drop line and quiet hours** in `profiles.prefs`, and the sweep
-  writing "the drop line was crossed" as a verdict (phase 5).
+- **The drop line and quiet hours** (not needed, 2026-11-21: they live in
+  the Charter's body, and the sweep already writes the drop as the
+  Charter's `stress` state).
 - **Sign-up:** invite-only today (`invest-invite`, `invest_access`);
   AGENTS.md asks for self-serve. A decision for the founder, open in
   ADR-0013.

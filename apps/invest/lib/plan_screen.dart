@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'charter_screen.dart' show CharterCard;
 import 'settings.dart';
 import 'strings.dart';
 
@@ -63,13 +64,11 @@ class PlanScreen extends StatelessWidget {
                 child: ListView(
                   padding: const EdgeInsets.all(Space.lg),
                   children: [
+                    CharterCard(book: book),
+                    const SizedBox(height: Space.md),
                     _Steadying(book: book),
                     const SizedBox(height: Space.md),
-                    Text(
-                      context.t(S.planComing),
-                      style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-                    ),
-                    const SizedBox(height: Space.xl),
+                    const SizedBox(height: Space.md),
                     InstallCard(offer: install ?? appInstallOffer),
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),

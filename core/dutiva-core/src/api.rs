@@ -385,6 +385,8 @@ impl Core {
             self.read_trades(&session)?;
             #[cfg(feature = "tally")]
             self.read_tally(&session)?;
+            #[cfg(feature = "charter")]
+            self.read_charters(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -654,6 +656,9 @@ mod tests {
         tally: Mutex<crate::tally::ServerTally>,
         #[cfg(feature = "tally")]
         ai_calls: Mutex<Vec<serde_json::Value>>,
+        /// The Charter as the server holds it.
+        #[cfg(feature = "charter")]
+        charters: Mutex<crate::charter::ServerCharters>,
     }
 
     impl Fake {
@@ -1065,6 +1070,10 @@ mod tests {
                 });
             }
             Ok((200, serde_json::json!({ "ok": true, "threadId": thread })))
+        }
+        #[cfg(feature = "charter")]
+        fn fetch_charters(&self, _: &str) -> Result<crate::charter::ServerCharters> {
+            Ok(self.0.charters.lock().unwrap().clone())
         }
         #[cfg(feature = "tally")]
         fn dismiss_suggestion(&self, _: &str, id: &str) -> Result<()> {
@@ -3844,6 +3853,73 @@ mod tests {
             .map(|x| x.id)
             .collect();
         assert_eq!(left, ["s1"]);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn the_charter_is_read_on_sync_and_its_writes_go_through_the_server() {
+        use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+        let fake = Fake::new();
+        let signed = |id: &str, version: i64| ServerCharter {
+            id: id.into(),
+            version,
+            status: if version == 0 { "draft" } else { "signed" }.into(),
+            body: serde_json::json!({
+                "behaviour": { "precommitments": [
+                    { "id": "p1", "drawdownPct": 20, "myWords": "I keep buying." },
+                ] },
+            }),
+            change_reason: None,
+            signed_at: None,
+            signed_name: None,
+            stress_edit: false,
+            effective_at: None,
+            confirmed_at: None,
+            eval_state: (version > 0).then(|| "stress".into()),
+            eval_detail: Some(serde_json::json!({ "precommitmentId": "p1", "drawdownPct": 21 })),
+            last_evaluated_at: None,
+        };
+        *fake.charters.lock().unwrap() = ServerCharters {
+            charters: vec![signed("c1", 1), signed("d", 0)],
+            decisions: vec![ServerDecision {
+                id: "dec".into(),
+                kind: "override".into(),
+                what: "buy 10 SHOP.TO".into(),
+                why: "…".into(),
+                expected: None,
+                check_at: Some("2026-01-01".into()),
+                outcome: None,
+                outcome_note: None,
+                created_at: "2025-10-01T10:00:00Z".into(),
+            }],
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let v = core.charter("").unwrap();
+        assert_eq!(v.state, "stress");
+        assert_eq!(v.fired.unwrap().words, "I keep buying.");
+        assert_eq!(v.due, 1);
+
+        assert!(matches!(
+            core.answer_decision("dec", "great", None),
+            Err(CoreError::Rejected(c)) if c == "bad_outcome"
+        ));
+        core.answer_decision("dec", "partly", Some("  Slower than I hoped. "))
+            .unwrap();
+        let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(sent["action"], "answer-decision");
+        assert_eq!(sent["note"], "Slower than I hoped.");
+
+        // A Charter is in force: signing the draft needs the reason.
+        assert!(matches!(
+            core.sign_charter("d", "Sam", Some("tighter")),
+            Err(CoreError::Rejected(c)) if c == "reason_required"
+        ));
+        assert!(matches!(
+            core.confirm_charter("c1"),
+            Err(CoreError::Rejected(c)) if c == "nothing_waiting"
+        ));
     }
 
     #[cfg(feature = "trades")]

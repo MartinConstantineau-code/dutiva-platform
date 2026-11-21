@@ -792,6 +792,28 @@ impl Remote for Supabase {
         }
     }
 
+    // The Charter: invest_charters and invest_decisions (the Invest
+    // repo's 0023_charter.sql, 0024).
+    #[cfg(feature = "charter")]
+    fn fetch_charters(&self, access_token: &str) -> Result<crate::charter::ServerCharters> {
+        use crate::charter::{DECISIONS_KEPT, ServerCharters};
+        Ok(ServerCharters {
+            charters: self.get(
+                "/rest/v1/invest_charters?select=id,version,status,body,change_reason,signed_at,\
+                 signed_name,stress_edit,effective_at,confirmed_at,eval_state,eval_detail,\
+                 last_evaluated_at&order=version.desc",
+                access_token,
+            )?,
+            decisions: self.get(
+                &format!(
+                    "/rest/v1/invest_decisions?select=id,kind,what,why,expected,check_at,outcome,\
+                     outcome_note,created_at&order=created_at.desc&limit={DECISIONS_KEPT}"
+                ),
+                access_token,
+            )?,
+        })
+    }
+
     #[cfg(feature = "tally")]
     fn dismiss_suggestion(&self, access_token: &str, id: &str) -> Result<()> {
         let resolved = time::OffsetDateTime::now_utc()

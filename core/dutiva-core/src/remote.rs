@@ -251,6 +251,17 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// The Charter: every version (newest first) and the decision log
+    /// (newest first).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "charter")]
+    fn fetch_charters(&self, access_token: &str) -> Result<crate::charter::ServerCharters> {
+        let _ = access_token;
+        Ok(crate::charter::ServerCharters::default())
+    }
+
     /// Dismisses a pending proposal (`agent_suggestions`).
     ///
     /// # Errors

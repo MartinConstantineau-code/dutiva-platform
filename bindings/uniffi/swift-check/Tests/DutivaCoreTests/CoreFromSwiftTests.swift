@@ -530,6 +530,14 @@ import Testing
         #expect(sent.threadId == nil)
     }
 
+    @Test func thePreviewsCharterReadsAsTheServerLeftIt() throws {
+        let core = try DutivaCore.preview()
+        let c = try core.charter(now: "2026-11-21T12:00:00Z")
+        #expect(c.state == "in_policy")
+        #expect(c.dropLines.map { $0.drawdownPct } == ["15", "30"])
+        #expect(c.due == 1)
+    }
+
     @Test func theVersionIsTheCores() {
         #expect(coreVersion() == "0.1.0")
     }

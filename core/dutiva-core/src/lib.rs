@@ -38,6 +38,8 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(feature = "charter")]
+pub mod charter;
 #[cfg(feature = "checkups")]
 pub mod checkups;
 #[cfg(feature = "community")]
@@ -98,6 +100,8 @@ pub use error::{CoreError, Result};
 
 #[cfg(feature = "sync")]
 pub use api::{Core, SyncReport};
+#[cfg(feature = "charter")]
+pub use charter::{CharterView, DecisionView, DropLineView, MonitorView, WaitingView};
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub use checkin::CheckinView;
 #[cfg(feature = "checkups")]

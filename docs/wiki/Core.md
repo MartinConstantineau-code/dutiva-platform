@@ -38,6 +38,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
 | `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
+| `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
@@ -170,6 +171,10 @@ Every app and both adapters hold one `Core` per product per device.
 | `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
 | `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
 | `checkups(lang, now)` | Everything Check-ups shows in `en` or `fr` as of `now` (RFC 3339; empty for the clock): check-ups needing a look first, each with its shown status, reason and questions scheduled; goals, topics, alerts, rules; every holding by its check-up's state; the questions waiting. | `InvalidMessage` (another product, a bad language or time) |
+| `charter(now)` | The Charter: `none`, `draft`, `unscanned` or the server's state; in `stress`, the drop and the crossed line with the holder's words; every drop line, the rules, the cooling-off, the annual review, a waiting risk edit, a draft to sign, the decision log (due first). | `InvalidMessage` (another product, a bad time) |
+| `sign_charter(draft_id, name, reason)` | Signs the draft (`sign-charter`); a reason of twenty words once a Charter is in force. | `Rejected` (`draft_not_found`, `name_required`, `reason_required`, the server's own), online errors |
+| `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
+| `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
 | `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
 | `tally_send(thread_id, text)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise `invest-ai` `chat`, then the thread is read again. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, the server's own), online errors |
 | `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
@@ -906,6 +911,27 @@ it has answered: `answer-check` (its new status is kept),
 reached one's removal without a reason, `rewrite_reason_required`),
 and an alert's triage by `PATCH` of `invest_signals.status`. None takes
 an operation id on the server, so none is queued offline.
+
+## The Charter
+
+`charter.rs` is phase 5 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync reads every
+Charter version and up to 200 decisions whole through
+`Remote::fetch_charters` (migration 19). The server's sweep writes
+each signed Charter's state (`eval_state`) and its detail; the core
+reads it as it is. Drop mode is that verdict: `stress` once the
+portfolio has fallen past a drop line the holder set, with the fired
+pre-commitment and the drop. The core finds the holder's words for
+that line in the Charter's body, so Today can put them before any
+number. What it works out itself is the web's: which version is in
+force (`activeCharter`: the newest signed one not waiting), which risk
+edit waits (`waitingCharter`) and whether its wait is over
+(`waitOver`), and which decisions are due (`planAnswer`).
+
+Writes go to `invest-bot` and land after a sync: `sign-charter` (a
+draft written on the web or with Tally; a reason of twenty words once
+a Charter is in force), `confirm-charter`, `withdraw-charter`,
+`answer-decision`. Writing the Charter itself stays on the web.
 
 ## Tally
 
