@@ -806,6 +806,7 @@ Les publications qui enfreignent les règles peuvent être retenues, retirées o
 "Dutiva Wellness","WellnessVoice.unavailable","Dictation couldn’t reach the speech service — try again","La dictée n’a pas pu joindre le service vocal — réessayez","",,
 "Dutiva Wellness","WellnessVoice.noMic","This device’s microphone couldn’t start for dictation","Le micro de cet appareil n’a pas pu démarrer pour la dictée","",,
 "Dutiva Wellness","WellnessVoice.inviteOnly","Dictation uses Dutiva’s cloud, which is invite-only for now. Your keyboard’s own dictation still works.","La dictée passe par le nuage de Dutiva, sur invitation pour l’instant. La dictée de votre clavier fonctionne toujours.","",,
+"Dutiva Wellness","WellnessVoice.preparing","Getting dictation ready on this device — a one-time download. After that, what you say is recognized on the device.","Préparation de la dictée sur cet appareil — un téléchargement unique. Ensuite, ce que vous dites est reconnu sur l’appareil.","Wellness: Mira: voice",,
 "Dutiva Wellness","WellnessVoice.details","Details","Détails","Wellness: Mira: voice",,
 "Dutiva Wellness","WellnessVoice.detailsTitle","What the device said","Ce que l’appareil a répondu","Wellness: Mira: voice",,
 "Dutiva Wellness","WellnessVoice.detailsBody","If dictation keeps failing, copy this and send it to us. It holds no words and no audio.","Si la dictée échoue encore, copiez ceci et envoyez-le-nous. Il ne contient ni mots ni audio.","Wellness: Mira: voice",,

@@ -71,6 +71,10 @@ matters:
 - **The web differs** (Chrome's recognizer without the consent switch).
   Bringing the web in line is a change for the Wellness repo, noted
   there, not made here.
+  The platform's native web app (ADR-0008) is in line since 2026-11-21:
+  it listens on the device with its own speech model, Dutiva's service
+  only while that model first downloads, and never the browser's
+  recognizer ([Voice](../wiki/Voice.md#the-ear-in-a-browser)).
 
 ## Rules for code (binding until superseded)
 

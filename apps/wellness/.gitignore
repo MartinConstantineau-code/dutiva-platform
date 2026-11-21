@@ -49,3 +49,4 @@ app.*.map.json
 
 # The core built for the web (tool/build_web_core.sh), never committed.
 web/pkg/
+web/ear/vendor/

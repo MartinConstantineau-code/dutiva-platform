@@ -4153,6 +4153,50 @@ void main() {
       expect(d.ears, ['server']);
     });
 
+    testWidgets('the ear on the device has Dutiva’s service behind it, for its first download', (
+      tester,
+    ) async {
+      final d = device();
+      final core = FakeCore()..voice = const VoiceCaps(stt: true, tts: false);
+      await pumpApp(tester, core: core);
+      await scrollTo(tester, find.byKey(const ValueKey('checkin-mic')));
+      await tester.tap(find.byKey(const ValueKey('checkin-mic')));
+      await tester.pumpAndSettle();
+      expect(d.ears.first, 'device');
+      expect(d.earFallback, isNotNull);
+    });
+
+    for (final (size, language, theme) in [
+      (phone, 'en', ThemeMode.light),
+      (phone, 'fr', ThemeMode.dark),
+      (laptop, 'en', ThemeMode.dark),
+    ]) {
+      testWidgets('the model’s first download shows on the mic, said once '
+          '($language, ${theme.name}, ${size.width.round()})', (tester) async {
+        final d = device();
+        await pumpApp(tester, size: size, language: language, theme: theme);
+        await openMira(tester, french: language == 'fr');
+        await tester.tap(find.byKey(const ValueKey('mira-mic')));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('mira-mic-download')), findsNothing);
+        d.download.value = 0.25;
+        await tester.pump();
+        expect(find.byKey(const ValueKey('mira-mic-download')), findsOneWidget);
+        final said = language == 'fr' ? WellnessVoice.preparing.fr : WellnessVoice.preparing.en;
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(said), findsOneWidget);
+        d.download.value = 0.8;
+        await tester.pump(const Duration(milliseconds: 400));
+        expect(find.text(said), findsOneWidget, reason: 'said once, not on every step');
+        d.download.value = null;
+        await tester.pumpAndSettle(const Duration(seconds: 5));
+        expect(find.byKey(const ValueKey('mira-mic-download')), findsNothing);
+        expect(tester.takeException(), isNull);
+        d.mic.say('Bonjour');
+        await tester.pumpAndSettle();
+      });
+    }
+
     testWidgets('a blocked mic says how to allow it', (tester) async {
       final d = device();
       await pumpApp(tester);

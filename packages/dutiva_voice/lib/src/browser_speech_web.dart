@@ -3,8 +3,10 @@
 // - caps: a voice when the browser has an on-device one (`localService`)
 //   for the language, so her words never go to a third party's speech
 //   service; a player wherever Web Audio exists. The browser's own
-//   recognizer is not offered (it sends audio away); the product's speech
-//   service listens instead.
+//   recognizer is not offered (it sends audio away). The ear is on the
+//   device instead: a speech model in a worker (the web app's
+//   `ear/worker.js`), with the product's speech service only while the
+//   model downloads the first time.
 // - the voice: `speechSynthesis`, with word starts from its `boundary`
 //   events where the browser sends them.
 // - the player: Web Audio. Lines play in the order they were opened, the
@@ -13,8 +15,10 @@
 
 import 'dart:async';
 import 'dart:js_interop';
+import 'dart:js_interop_unsafe';
 import 'dart:math' as math;
-import 'dart:typed_data';
+
+import 'package:flutter/foundation.dart';
 
 import '../dutiva_voice.dart';
 
@@ -30,6 +34,7 @@ extension type _Synth(JSObject _) implements JSObject {
 }
 
 extension type _SynthVoice(JSObject _) implements JSObject {
+  external String get name;
   external String get lang;
   external bool get localService;
 }
@@ -65,12 +70,18 @@ Future<List<_SynthVoice>> _voices() async {
   return const [];
 }
 
-/// An on-device voice for [lang], a Canadian one first.
+/// An on-device voice for [lang] that can be Mira's ([herVoice]): a
+/// woman's first, then one whose name doesn't say; a Canadian one first
+/// within each. Never one known to be a man's.
 Future<_SynthVoice?> _voiceFor(String lang) async {
   final base = _base(lang);
-  final local = (await _voices()).where((v) => v.localService && _base(v.lang) == base).toList();
+  final local = [
+    for (final v in await _voices())
+      if (v.localService && _base(v.lang) == base && herVoice(v.name) > 0) v,
+  ];
   if (local.isEmpty) return null;
-  return local.firstWhere((v) => v.lang.toUpperCase().endsWith('CA'), orElse: () => local.first);
+  int rank(_SynthVoice v) => herVoice(v.name) * 2 + (v.lang.toUpperCase().endsWith('CA') ? 1 : 0);
+  return local.reduce((a, b) => rank(b) > rank(a) ? b : a);
 }
 
 class _BrowserVoice implements Voice {
@@ -343,11 +354,212 @@ class _BrowserLine implements PlayerLine {
   }
 }
 
+// ── the ear on the device: a speech model in a worker ────────────────
+
+@JS('Worker')
+extension type _Worker._(JSObject _) implements JSObject {
+  external factory _Worker(String url, JSObject options);
+  external void postMessage(JSAny? message);
+  external set onmessage(JSFunction? f);
+  external set onerror(JSFunction? f);
+}
+
+extension type _Message(JSObject _) implements JSObject {
+  external JSAny? get data;
+}
+
+@JS('WebAssembly')
+external JSObject? get _wasm;
+
+@JS('Worker')
+external JSFunction? get _workerClass;
+
+@JS('caches')
+external JSObject? get _caches;
+
+@JS('navigator')
+external _Navigator get _navigator;
+
+extension type _Navigator(JSObject _) implements JSObject {
+  /// GB of memory, rounded down (Chrome); null where not reported.
+  external num? get deviceMemory;
+  external _Connection? get connection;
+}
+
+extension type _Connection(JSObject _) implements JSObject {
+  external bool? get saveData;
+}
+
+/// The models the worker has (`ear/worker.js`).
+const _earLangs = {'en', 'fr'};
+
+/// The browser can run the ear's models: WebAssembly in a module worker,
+/// a cache to keep them in, and at least 2 GB of memory where the browser
+/// says (Chrome does; Safari doesn't).
+bool _earRuns(String lang) {
+  if (!_earLangs.contains(lang)) return false;
+  if (_wasm == null || _workerClass == null || _caches == null) return false;
+  final gb = _navigator.deviceMemory;
+  return gb == null || gb >= 2;
+}
+
+final _progress = ValueNotifier<double?>(null);
+
+class _WorkerModel implements LocalModel {
+  _Worker? _worker;
+  int _next = 0;
+  final _waiting = <int, Completer<JSAny?>>{};
+  final _loads = <String, Completer<void>>{};
+  final _loaded = <String>{};
+
+  _Worker get _w => _worker ??= _start();
+
+  _Worker _start() {
+    final options = JSObject()..['type'] = 'module'.toJS;
+    final w = _Worker('ear/worker.js', options);
+    w.onmessage = ((_Message e) => _on(e.data as JSObject)).toJS;
+    w.onerror = ((JSObject _) => _fail('worker')).toJS;
+    return w;
+  }
+
+  /// The worker died (it failed to start, or the page lost it): all that
+  /// waits on it fails, and the next call starts a new one.
+  void _fail(String why) {
+    _worker = null;
+    _loaded.clear();
+    _progress.value = null;
+    for (final c in _waiting.values) {
+      c.completeError(EarFailure('transcribe', why));
+    }
+    _waiting.clear();
+    for (final c in _loads.values) {
+      if (!c.isCompleted) c.completeError(EarFailure('transcribe', why));
+    }
+    _loads.clear();
+  }
+
+  void _on(JSObject m) {
+    String str(String k) => (m[k] as JSString?)?.toDart ?? '';
+    final lang = str('lang');
+    switch (str('type')) {
+      case 'progress':
+        _progress.value = (m['p'] as JSNumber?)?.toDartDouble;
+      case 'loaded':
+        _loaded.add(lang);
+        _progress.value = null;
+        _loads.remove(lang)?.complete();
+      case 'failed':
+        _progress.value = null;
+        _loads.remove(lang)?.completeError(EarFailure('transcribe', str('error')));
+      case 'kept' || 'text':
+        final id = (m['id'] as JSNumber).toDartInt;
+        _waiting.remove(id)?.complete(m[str('type') == 'kept' ? 'value' : 'text']);
+      case 'error':
+        final id = (m['id'] as JSNumber).toDartInt;
+        _waiting.remove(id)?.completeError(EarFailure('transcribe', str('error')));
+    }
+  }
+
+  Future<JSAny?> _ask(String type, String lang, [JSFloat32Array? audio]) {
+    final id = ++_next;
+    final c = _waiting[id] = Completer<JSAny?>();
+    final m = JSObject()
+      ..['type'] = type.toJS
+      ..['id'] = id.toJS
+      ..['lang'] = lang.toJS;
+    // A phrase is about 100 KB: copied, not handed over.
+    if (audio != null) m['audio'] = audio;
+    _w.postMessage(m);
+    return c.future;
+  }
+
+  @override
+  Future<bool> kept(String lang) async {
+    if (_loaded.contains(lang)) return true;
+    try {
+      return ((await _ask('kept', lang)) as JSBoolean?)?.toDart ?? false;
+    } on Object {
+      return false;
+    }
+  }
+
+  @override
+  Future<void> load(String lang) {
+    if (_loaded.contains(lang)) return Future.value();
+    final pending = _loads[lang];
+    if (pending != null) return pending.future;
+    final c = _loads[lang] = Completer<void>();
+    // One model in memory: loading this one drops the other.
+    _loaded.clear();
+    _w.postMessage(
+      JSObject()
+        ..['type'] = 'load'.toJS
+        ..['lang'] = lang.toJS,
+    );
+    return c.future;
+  }
+
+  @override
+  Future<String> transcribe(Uint8List pcm, int sampleRate, String lang) async {
+    final audio = _float(pcm, sampleRate);
+    if (audio.isEmpty) return '';
+    final text = await _ask('run', lang, audio.toJS);
+    _loaded.add(lang);
+    return (text as JSString?)?.toDart ?? '';
+  }
+
+  @override
+  bool get saveData => _navigator.connection?.saveData ?? false;
+}
+
+/// 16-bit PCM to the 16 kHz floats the models take.
+Float32List _float(Uint8List pcm, int rate) {
+  final count = pcm.length ~/ 2;
+  final data = ByteData.sublistView(pcm);
+  final samples = Float32List(count);
+  for (var i = 0; i < count; i++) {
+    samples[i] = data.getInt16(i * 2, Endian.little) / 32768;
+  }
+  return rate == 16000 ? samples : _resample(samples, rate, 16000);
+}
+
+Float32List _resample(Float32List x, int from, int to) {
+  final n = (x.length * to / from).floor();
+  final out = Float32List(n);
+  final step = from / to;
+  for (var i = 0; i < n; i++) {
+    final at = i * step;
+    final j = at.floor();
+    final f = at - j;
+    final a = x[j];
+    final b = j + 1 < x.length ? x[j + 1] : a;
+    out[i] = a + (b - a) * f;
+  }
+  return out;
+}
+
+final _model = _WorkerModel();
+
+/// The ear on the device in a browser: the microphone, the voice
+/// detector, then the model in a worker ([LocalFirst], with [fallback]
+/// while the model is not here yet); null where the browser can't run it.
+Ear? browserEar({Transcribe? fallback}) {
+  final first = LocalFirst(_model, fallback: fallback);
+  return ServerEar(first.call, warm: first.warm);
+}
+
+/// How far the ear's model has downloaded (0 to 1) while it downloads;
+/// null otherwise.
+ValueListenable<double?> get browserEarProgress => _progress;
+
 // ── what the rest of the package asks for ────────────────────────────
 
 /// What this browser can do for [lang].
-Future<DeviceCaps>? browserCaps(String lang) async =>
-    DeviceCaps(voice: await _voiceFor(lang) != null, player: _audioContextClass != null);
+Future<DeviceCaps>? browserCaps(String lang) async => DeviceCaps(
+  onDeviceEar: _earRuns(lang),
+  voice: await _voiceFor(lang) != null,
+  player: _audioContextClass != null,
+);
 
 final _voice = _BrowserVoice();
 final _player = _BrowserPlayer();

@@ -29,6 +29,7 @@ import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
 
@@ -329,6 +330,120 @@ class DeviceSpeech {
   }
 }
 
+/// Whether a voice, by its name, can be Mira's: she is a woman. 2 for a
+/// voice known to be a woman's, 1 for one whose name doesn't say, 0 for
+/// one known to be a man's (never hers: her words show as captions
+/// rather). Platforms don't report a voice's gender, so it goes by the
+/// names browsers and systems give their voices ("Microsoft Zira",
+/// "Samantha", "Google UK English Female"; "Microsoft David", "Thomas").
+int herVoice(String name) {
+  final words = name.toLowerCase().split(RegExp(r'[^a-zà-ÿ]+')).toSet();
+  if (words.any(_women.contains)) return 2;
+  if (words.any(_men.contains)) return 0;
+  return 1;
+}
+
+const _women = {
+  'female',
+  'femme',
+  'woman',
+  'zira',
+  'linda',
+  'heather',
+  'hazel',
+  'susan',
+  'samantha',
+  'allison',
+  'ava',
+  'karen',
+  'moira',
+  'tessa',
+  'fiona',
+  'victoria',
+  'serena',
+  'kate',
+  'aria',
+  'jenny',
+  'michelle',
+  'clara',
+  'emma',
+  'libby',
+  'sonia',
+  'natasha',
+  'catherine',
+  'amélie',
+  'amelie',
+  'chantal',
+  'sylvie',
+  'hortense',
+  'julie',
+  'denise',
+  'eloise',
+  'audrey',
+  'aurélie',
+  'aurelie',
+  'marie',
+  'virginie',
+  'caroline',
+  'ariane',
+  'océane',
+  'oceane',
+};
+
+const _men = {
+  'male',
+  'homme',
+  'man',
+  'david',
+  'mark',
+  'richard',
+  'george',
+  'james',
+  'daniel',
+  'thomas',
+  'alex',
+  'fred',
+  'aaron',
+  'arthur',
+  'oliver',
+  'gordon',
+  'lee',
+  'tom',
+  'rishi',
+  'ravi',
+  'guy',
+  'ryan',
+  'liam',
+  'william',
+  'eric',
+  'brian',
+  'christopher',
+  'paul',
+  'claude',
+  'nicolas',
+  'henri',
+  'jean',
+  'antoine',
+  'guillaume',
+  'jérôme',
+  'jerome',
+  'mathieu',
+  'reed',
+  'eddy',
+  'rocko',
+  'grandpa',
+};
+
+/// The ear on the device where the device is a browser: a speech model in
+/// a worker, with [fallback] (the product's service) only while the model
+/// is not on the device yet. Null on a phone or a desktop app, where
+/// [DeviceEar] is the device's own.
+Ear? modelEar({Transcribe? fallback}) => browserEar(fallback: fallback);
+
+/// How far the browser ear's model has downloaded (0 to 1) while it
+/// downloads the first time; null otherwise (and always off the web).
+ValueListenable<double?> get modelEarDownload => browserEarProgress;
+
 /// The platform's recognizer: on the device ([onDevice]), or the
 /// platform's own, which may send audio away (only with consent; the app
 /// decides through the core's route).
@@ -566,12 +681,83 @@ class FallbackEar implements Ear {
 /// Turns one phrase of 16-bit mono PCM into text (the core's `transcribe`).
 typedef Transcribe = Future<String> Function(Uint8List pcm, int sampleRate, String lang);
 
+/// A speech model on this device, for an ear that records the phrase
+/// itself (the browser's: `ear/worker.js` in the web app, ADR-0008).
+abstract class LocalModel {
+  /// The model for [lang] is already on the device (downloaded before),
+  /// or loaded.
+  Future<bool> kept(String lang);
+
+  /// Loads the model for [lang], downloading it the first time; joins a
+  /// load already under way.
+  Future<void> load(String lang);
+
+  /// One phrase of 16-bit mono PCM to text.
+  Future<String> transcribe(Uint8List pcm, int sampleRate, String lang);
+
+  /// The member's browser asks to save data (a metered connection): a
+  /// download waits until the model is needed.
+  bool get saveData;
+}
+
+/// One phrase on the device first ([LocalModel]); the product's service
+/// ([fallback]) only while the model is not on the device yet, or when
+/// it fails. With no fallback, the phrase waits for the model.
+class LocalFirst {
+  LocalFirst(this.model, {this.fallback});
+  final LocalModel model;
+  final Transcribe? fallback;
+
+  /// Readies the model as the ear opens, so the phrase does not wait for
+  /// it: loaded from the device when kept; downloaded only when nothing
+  /// else could listen, or the connection is not metered.
+  Future<void> warm(String lang) async {
+    try {
+      if (await model.kept(lang) || fallback == null || !model.saveData) {
+        await model.load(lang);
+      }
+    } on Object {
+      // The phrase finds out, and falls back.
+    }
+  }
+
+  Future<String> call(Uint8List pcm, int sampleRate, String lang) async {
+    final fallback = this.fallback;
+    if (fallback == null) return model.transcribe(pcm, sampleRate, lang);
+    if (await model.kept(lang)) {
+      try {
+        return await model.transcribe(pcm, sampleRate, lang);
+      } on Object {
+        return fallback(pcm, sampleRate, lang);
+      }
+    }
+    // Still downloading: this phrase goes to the service; if the service
+    // can't take it, it waits for the model instead.
+    if (!model.saveData) unawaited(model.load(lang).catchError((Object _) {}));
+    try {
+      return await fallback(pcm, sampleRate, lang);
+    } on Object {
+      return model.transcribe(pcm, sampleRate, lang);
+    }
+  }
+}
+
 /// The product's own speech service: the microphone through `record`, a
-/// [Vad] for the end of the phrase, then [transcribe].
+/// [Vad] for the end of the phrase, then [transcribe]. A model on the
+/// device uses the same ear ([LocalFirst]), with [warm] to ready it as
+/// the microphone opens.
 class ServerEar implements Ear {
-  ServerEar(this.transcribe, {this.recorder, this.noSpeechAfter = const Duration(seconds: 15)});
+  ServerEar(
+    this.transcribe, {
+    this.recorder,
+    this.noSpeechAfter = const Duration(seconds: 15),
+    this.warm,
+  });
 
   final Transcribe transcribe;
+
+  /// Started (not awaited) as the ear opens for a language.
+  final Future<void> Function(String lang)? warm;
 
   /// The microphone; one of its own when none is given.
   final AudioRecorder? recorder;
@@ -593,6 +779,7 @@ class ServerEar implements Ear {
     await cancel();
     _on = on;
     _lang = lang;
+    if (warm case final w?) unawaited(w(lang));
     final rec = _recorder ??= recorder ?? AudioRecorder();
     try {
       if (!await rec.hasPermission()) {
