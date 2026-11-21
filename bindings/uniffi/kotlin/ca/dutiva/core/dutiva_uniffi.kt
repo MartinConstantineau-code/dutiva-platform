@@ -761,6 +761,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voices_match(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check(
@@ -832,6 +834,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_delete_scenario(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade(
     ): Int
@@ -1103,6 +1107,18 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_threads(
@@ -1265,6 +1281,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`question`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1336,6 +1354,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_delete_scenario(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(`ptr`: Long,`opId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_draft_trade(`ptr`: Long,`trade`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1607,6 +1627,18 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_synthesize(`ptr`: Long,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_react(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_thread(`ptr`: Long,`postId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_threads(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`before`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1979,6 +2011,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voices_match() and 0xFFFF) != 43349) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion() and 0xFFFF) != 41752) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2085,6 +2120,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() and 0xFFFF) != 52252) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion() and 0xFFFF) != 26179) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade() and 0xFFFF) != 38489) {
@@ -2490,6 +2528,24 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize() and 0xFFFF) != 27586) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally() and 0xFFFF) != 51387) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() and 0xFFFF) != 33597) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() and 0xFFFF) != 31703) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() and 0xFFFF) != 34032) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() and 0xFFFF) != 39336) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo() and 0xFFFF) != 37150) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() and 0xFFFF) != 45607) {
@@ -3170,6 +3226,15 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
 public interface DutivaCoreInterface {
     
     /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+    fun `acceptSuggestion`(`id`: kotlin.String)
+    
+    /**
      * Accounts with synced and projected balances.
      *
      * # Errors
@@ -3459,6 +3524,14 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `dismissRejected`(`opId`: kotlin.String)
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `dismissSuggestion`(`id`: kotlin.String)
     
     /**
      * Drafts a trade for the holder to review; its id.
@@ -4561,6 +4634,56 @@ public interface DutivaCoreInterface {
     fun `synthesize`(`text`: kotlin.String, `lang`: kotlin.String): kotlin.ByteArray
     
     /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    fun `tally`(`lang`: kotlin.String): Tally
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    fun `tallyAvailable`(): kotlin.Boolean
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    fun `tallyMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<TallyMessage>
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+    fun `tallyReact`(`threadId`: kotlin.String, `messageId`: kotlin.String, `event`: kotlin.String)
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+    fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String): TallySent
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+    fun `tallyUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+    
+    /**
      * A thread with its replies.
      *
      * # Errors
@@ -4777,6 +4900,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             UniffiLib.uniffi_dutiva_uniffi_fn_clone_dutivacore(handle, status)
         }
     }
+
+    
+    /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+    @Throws(DutivaException::class)override fun `acceptSuggestion`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_accept_suggestion(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
 
     
     /**
@@ -5518,6 +5662,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`opId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `dismissSuggestion`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
 }
     }
     
@@ -8393,6 +8557,136 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `tally`(`lang`: kotlin.String): Tally {
+            return FfiConverterTypeTally.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    @Throws(DutivaException::class)override fun `tallyAvailable`(): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `tallyMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<TallyMessage> {
+            return FfiConverterSequenceTypeTallyMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_messages(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+    @Throws(DutivaException::class)override fun `tallyReact`(`threadId`: kotlin.String, `messageId`: kotlin.String, `event`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_react(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),
+        FfiConverterString.lower(`event`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+    @Throws(DutivaException::class)override fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String): TallySent {
+            return FfiConverterTypeTallySent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `tallyUndo`(`threadId`: kotlin.String, `messageId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_undo(
+        it,
+        
+        FfiConverterString.lower(`threadId`),
+        FfiConverterString.lower(`messageId`),_status)
+}
+    }
+    
     
 
     
@@ -17958,6 +18252,290 @@ public object FfiConverterTypeSyncResult: FfiConverterRustBuffer<SyncResult> {
 
 
 /**
+ * Tally's tab (Invest).
+ */
+data class Tally (
+    var `threads`: List<TallyThread>
+    , 
+    var `suggestions`: List<TallySuggestion>
+    , 
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTally: FfiConverterRustBuffer<Tally> {
+    override fun read(buf: ByteBuffer): Tally {
+        return Tally(
+            FfiConverterSequenceTypeTallyThread.read(buf),
+            FfiConverterSequenceTypeTallySuggestion.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Tally) = (
+            FfiConverterSequenceTypeTallyThread.allocationSize(value.`threads`) +
+            FfiConverterSequenceTypeTallySuggestion.allocationSize(value.`suggestions`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: Tally, buf: ByteBuffer) {
+            FfiConverterSequenceTypeTallyThread.write(value.`threads`, buf)
+            FfiConverterSequenceTypeTallySuggestion.write(value.`suggestions`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
+    }
+}
+
+
+
+/**
+ * One message in a conversation, in the holder's language (Invest).
+ */
+data class TallyMessage (
+    var `id`: kotlin.String
+    , 
+    /**
+     * `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    var `text`: kotlin.String
+    , 
+    var `proposed`: kotlin.UInt
+    , 
+    var `warnings`: List<kotlin.String>
+    , 
+    var `undone`: kotlin.Boolean
+    , 
+    var `canUndo`: kotlin.Boolean
+    , 
+    var `feedback`: kotlin.String?
+    , 
+    /**
+     * A crisis turn's fixed reply: show the 9-8-8 card with it.
+     */
+    var `crisis`: kotlin.Boolean
+    , 
+    var `createdAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallyMessage: FfiConverterRustBuffer<TallyMessage> {
+    override fun read(buf: ByteBuffer): TallyMessage {
+        return TallyMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallyMessage) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterUInt.allocationSize(value.`proposed`) +
+            FfiConverterSequenceString.allocationSize(value.`warnings`) +
+            FfiConverterBoolean.allocationSize(value.`undone`) +
+            FfiConverterBoolean.allocationSize(value.`canUndo`) +
+            FfiConverterOptionalString.allocationSize(value.`feedback`) +
+            FfiConverterBoolean.allocationSize(value.`crisis`) +
+            FfiConverterString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: TallyMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterUInt.write(value.`proposed`, buf)
+            FfiConverterSequenceString.write(value.`warnings`, buf)
+            FfiConverterBoolean.write(value.`undone`, buf)
+            FfiConverterBoolean.write(value.`canUndo`, buf)
+            FfiConverterOptionalString.write(value.`feedback`, buf)
+            FfiConverterBoolean.write(value.`crisis`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * How sending a message went (Invest): `reply` or `crisis`.
+ */
+data class TallySent (
+    var `kind`: kotlin.String
+    , 
+    var `threadId`: kotlin.String?
+    , 
+    /**
+     * A crisis about someone else being hurt: 911 first.
+     */
+    var `others`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallySent: FfiConverterRustBuffer<TallySent> {
+    override fun read(buf: ByteBuffer): TallySent {
+        return TallySent(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallySent) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterBoolean.allocationSize(value.`others`)
+    )
+
+    override fun write(value: TallySent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+    }
+}
+
+
+
+/**
+ * One proposal in the review inbox (Invest).
+ */
+data class TallySuggestion (
+    var `id`: kotlin.String
+    , 
+    var `kind`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallySuggestion: FfiConverterRustBuffer<TallySuggestion> {
+    override fun read(buf: ByteBuffer): TallySuggestion {
+        return TallySuggestion(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallySuggestion) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: TallySuggestion, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * One conversation with Tally (Invest).
+ */
+data class TallyThread (
+    var `id`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `updatedAt`: kotlin.String
+    , 
+    var `closed`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
+    override fun read(buf: ByteBuffer): TallyThread {
+        return TallyThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallyThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`closed`)
+    )
+
+    override fun write(value: TallyThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`closed`, buf)
+    }
+}
+
+
+
+/**
  * One trade from draft to done (Invest).
  */
 data class Trade (
@@ -21519,6 +22097,90 @@ public object FfiConverterSequenceTypeStressShock: FfiConverterRustBuffer<List<S
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeStressShock.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeTallyMessage: FfiConverterRustBuffer<List<TallyMessage>> {
+    override fun read(buf: ByteBuffer): List<TallyMessage> {
+        val len = buf.getInt()
+        return List<TallyMessage>(len) {
+            FfiConverterTypeTallyMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TallyMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeTallyMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TallyMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTallyMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeTallySuggestion: FfiConverterRustBuffer<List<TallySuggestion>> {
+    override fun read(buf: ByteBuffer): List<TallySuggestion> {
+        val len = buf.getInt()
+        return List<TallySuggestion>(len) {
+            FfiConverterTypeTallySuggestion.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TallySuggestion>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeTallySuggestion.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TallySuggestion>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTallySuggestion.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeTallyThread: FfiConverterRustBuffer<List<TallyThread>> {
+    override fun read(buf: ByteBuffer): List<TallyThread> {
+        val len = buf.getInt()
+        return List<TallyThread>(len) {
+            FfiConverterTypeTallyThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TallyThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeTallyThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TallyThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTallyThread.write(it, buf)
         }
     }
 }

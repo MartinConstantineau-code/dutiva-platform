@@ -208,6 +208,59 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Tally's conversations (most recent first), their messages (newest
+    /// first) and the pending review inbox (newest first).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "tally")]
+    fn fetch_tally(&self, access_token: &str) -> Result<crate::tally::ServerTally> {
+        let _ = access_token;
+        Ok(crate::tally::ServerTally::default())
+    }
+
+    /// One conversation and its messages, oldest first.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "tally")]
+    fn fetch_thread(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+    ) -> Result<(
+        Option<crate::tally::ServerThread>,
+        Vec<crate::tally::ServerMessage>,
+    )> {
+        let _ = (access_token, thread_id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// One `invest-ai` action, read whole like [`Remote::invest_bot`]; a
+    /// chat turn may take up to two minutes.
+    ///
+    /// # Errors
+    /// `SignedOut` for 401 and 403; `Server` for a 5xx; `Offline`.
+    #[cfg(feature = "tally")]
+    fn invest_ai(
+        &self,
+        access_token: &str,
+        body: &serde_json::Value,
+    ) -> Result<(u16, serde_json::Value)> {
+        let _ = (access_token, body);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Dismisses a pending proposal (`agent_suggestions`).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "tally")]
+    fn dismiss_suggestion(&self, access_token: &str, id: &str) -> Result<()> {
+        let _ = (access_token, id);
+        Err(crate::CoreError::Offline)
+    }
+
     /// One `invest-bot` action whose answer the caller reads whole: the
     /// status and body of a 2xx or a 4xx (a refusal, with its details).
     ///

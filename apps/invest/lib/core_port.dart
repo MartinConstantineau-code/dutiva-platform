@@ -75,6 +75,15 @@ abstract interface class CorePort {
   Future<void> deleteScenario(String id);
   Future<String> realizedCsv(String now);
   int reasonWords(String text);
+
+  // Tally (Invest; a crisis turn never leaves the device).
+  Future<Tally> tally(String lang);
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang);
+  Future<TallySent> tallySend(String? threadId, String text);
+  Future<void> tallyReact(String threadId, String messageId, String event);
+  Future<void> tallyUndo(String threadId, String messageId);
+  Future<void> acceptSuggestion(String id);
+  Future<void> dismissSuggestion(String id);
 }
 
 /// The Rust core.
@@ -217,6 +226,25 @@ class RustCore implements CorePort {
   Future<String> realizedCsv(String now) => _core.realizedCsv(now: now);
   @override
   int reasonWords(String text) => _core.reasonWords(text: text);
+
+  @override
+  Future<Tally> tally(String lang) => _core.tally(lang: lang);
+  @override
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) =>
+      _core.tallyMessages(threadId: threadId, lang: lang);
+  @override
+  Future<TallySent> tallySend(String? threadId, String text) =>
+      _core.tallySend(threadId: threadId, text: text);
+  @override
+  Future<void> tallyReact(String threadId, String messageId, String event) =>
+      _core.tallyReact(threadId: threadId, messageId: messageId, event: event);
+  @override
+  Future<void> tallyUndo(String threadId, String messageId) =>
+      _core.tallyUndo(threadId: threadId, messageId: messageId);
+  @override
+  Future<void> acceptSuggestion(String id) => _core.acceptSuggestion(id: id);
+  @override
+  Future<void> dismissSuggestion(String id) => _core.dismissSuggestion(id: id);
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

@@ -46,6 +46,13 @@ All through `core/dutiva-core/src/supabase.rs`
 | Rule runs | `GET /rest/v1/invest_bot_runs` | `id, strategy_id, status, created_at`, newest first, limit 100 |
 | Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
+| Conversations | `GET /rest/v1/invest_chat_threads` | `id, title, closed_at, updated_at`, most recent first, limit 50 |
+| Messages | `GET /rest/v1/invest_chat_messages` | `id, thread_id, role, content, action, action_undone, sources, feedback, created_at` for those threads, newest first, limit 600; one thread's, oldest first, after a turn |
+| Review inbox | `GET /rest/v1/agent_suggestions` | `id, kind, title, title_fr, payload, created_at`, status `pending`, newest first, limit 100 |
+| A turn | `POST /functions/v1/invest-ai` | `{ action: "chat", text, threadId }` (never a crisis turn: the device keeps it); answers `{ ok, threadId, messageId, reply, actions, warnings, crisis? }` |
+| Reaction, undo, status | `POST /functions/v1/invest-ai` | `{ action: "reaction", messageId, event }`; `{ action: "undo-chat-action", messageId }`; `{ action: "model-status" }` |
+| Accept a proposal | `POST /functions/v1/invest-bot` | `{ action: "accept-suggestion", suggestionId }` |
+| Dismiss a proposal | `PATCH /rest/v1/agent_suggestions?id=eq.…&status=eq.pending` | `{ status: "dismissed", resolved_at }` |
 | Orders | `GET /rest/v1/invest_orders` | `id, account_id, asset_class, symbol, side, quantity::text, mode, order_type, limit_price::text, status, signal_id, strategy_id, requested_price::text, executed_price::text, executed_at, note, error, cooling_until, override_reason, created_at`, newest first, limit 500 |
 | Fills | `GET /rest/v1/invest_order_fills` | `id, order_id, account_id, asset_class, symbol, side, quantity::text, price::text, avg_cost_at_fill::text, filled_at`, newest first, limit 2000 |
 | Watchlist | `GET /rest/v1/invest_watchlist` | `id, asset_class, symbol, created_at`, oldest first |

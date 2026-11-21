@@ -1,0 +1,97 @@
+// Tally (phase 4): a conversation, a crisis turn that never leaves the
+// device and shows the 9-8-8 route, reactions and undo, and the review
+// inbox. Phone and laptop, English and French, light and dark.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_invest/strings.dart';
+import 'package:dutiva_invest/tally_screen.dart';
+import 'package:dutiva_l10n/invest.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_test.dart' show laptop, openTab, pumpApp;
+import 'fake_core.dart';
+
+Future<void> tap(WidgetTester tester, Finder f) async {
+  await tester.ensureVisible(f);
+  await tester.pumpAndSettle();
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> openTally(WidgetTester tester, {bool french = false}) async {
+  await openTab(tester, S.tallyTab, french: french);
+  expect(find.byType(TallyScreen), findsOneWidget);
+}
+
+void main() {
+  testWidgets('a conversation opens; a new question gets Tally\'s answer', (tester) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('thread-c1')));
+    expect(find.text('XEQT is about 32% of your portfolio.'), findsOneWidget);
+    expect(find.text('1 ${InvestTally.proposed.en}'), findsOneWidget);
+
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'Is VTI too big?');
+    await tap(tester, find.byKey(const ValueKey('chat-send')));
+    expect(core.tallyCalls.last, ('send', 'Is VTI too big?'));
+    expect(find.text('Here is what I see.'), findsOneWidget);
+
+    await tap(tester, find.byKey(const ValueKey('react-m2')));
+    await tap(tester, find.text(InvestTally.risky.en).last);
+    expect(core.tallyCalls.last, ('react', 'risky'));
+    await tap(tester, find.byKey(const ValueKey('undo-m2')));
+    expect(core.tallyCalls.last, ('undo', 'm2'));
+  });
+
+  testWidgets('a crisis turn stays on the device and shows the route (French, dark)', (
+    tester,
+  ) async {
+    final core = FakeCore();
+    await pumpApp(tester, core: core, language: 'fr', theme: ThemeMode.dark);
+    await openTally(tester, french: true);
+    await tap(tester, find.byKey(const ValueKey('tally-new')));
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'je veux mourir');
+    await tap(tester, find.byKey(const ValueKey('chat-send')));
+    expect(core.tallyCalls, isEmpty);
+    expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+    expect(find.text(InvestTally.crisisSelf.fr), findsOneWidget);
+    expect(find.text(InvestTally.crisisNotSent.fr), findsOneWidget);
+    expect(find.text(InvestTally.call988.fr), findsOneWidget);
+  });
+
+  testWidgets('offline, the words stay and nothing is sent again', (tester) async {
+    final core = FakeCore()..onlineFailure = const Failure(kind: FailureKind.offline, code: '');
+    await pumpApp(tester, core: core);
+    await openTally(tester);
+    await tap(tester, find.byKey(const ValueKey('tally-new')));
+    await tester.enterText(find.byKey(const ValueKey('chat-input')), 'Is VTI too big?');
+    await tap(tester, find.byKey(const ValueKey('chat-send')));
+    expect(find.text(InvestTally.sendMaybe.en), findsOneWidget);
+    expect(find.text('Is VTI too big?'), findsOneWidget);
+    expect(core.tallyCalls, isEmpty);
+  });
+
+  testWidgets('the review inbox accepts and dismisses, on a laptop', (tester) async {
+    final core = FakeCore()
+      ..inbox.add(
+        const TallySuggestion(
+          id: 's2',
+          kind: 'watchlist',
+          title: 'Watch VFV.TO',
+          createdAt: '2026-11-19T00:00:00Z',
+        ),
+      );
+    await pumpApp(tester, core: core, size: laptop);
+    await openTally(tester);
+    expect(find.text(InvestTally.inboxCount.en.replaceAll('{n}', '2')), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('tally-inbox')));
+    expect(find.text('Keep XEQT near 40% of the portfolio'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('accept-s1')));
+    expect(core.tallyCalls.last, ('accept', 's1'));
+    await tap(tester, find.byKey(const ValueKey('dismiss-s2')));
+    expect(core.tallyCalls.last, ('dismiss', 's2'));
+    expect(find.text(InvestTally.inboxEmpty.en), findsOneWidget);
+  });
+}

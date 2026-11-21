@@ -36,6 +36,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
+| `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
@@ -169,6 +170,11 @@ Every app and both adapters hold one `Core` per product per device.
 | `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
 | `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
 | `checkups(lang, now)` | Everything Check-ups shows in `en` or `fr` as of `now` (RFC 3339; empty for the clock): check-ups needing a look first, each with its shown status, reason and questions scheduled; goals, topics, alerts, rules; every holding by its check-up's state; the questions waiting. | `InvalidMessage` (another product, a bad language or time) |
+| `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
+| `tally_send(thread_id, text)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise `invest-ai` `chat`, then the thread is read again. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, the server's own), online errors |
+| `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
+| `accept_suggestion(id)`, `dismiss_suggestion(id)` | A proposal from the inbox: `accept-suggestion` (the book is read again), or dismissed. | `Rejected` (`suggestion_not_found`, the server's own), online errors |
+| `tally_available()` | `model-status`: whether Tally can answer now. | online errors |
 | `trades(now)` | Everything Trades shows as of `now` (RFC 3339; empty for the clock): orders waiting for the holder's OK, approved, done and closed, each with its name, origin, fills and average price, a draft ending soon, a cooling-off still running; the watchlist with last prices; recurring contributions; kept scenarios. | `InvalidMessage` (another product, a bad time) |
 | `draft_trade(trade)` | Drafts a trade for the holder's OK (`invest_orders`, status `draft`); its id. A typed `,` or `.` decimal mark, the ticker upper-cased. | `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`, `invalid_mode`, `invalid_order_type`, `limit_price_required`, `invalid_symbol`, `invalid_asset_class`, `account_not_found`), online errors |
 | `approve_trade(id)`, `cancel_trade(id)` | Moves an open order to `queued` or `cancelled`; only an open one moves. | `Rejected` (`order_not_found`, `order_not_open`), online errors |
@@ -900,6 +906,33 @@ it has answered: `answer-check` (its new status is kept),
 reached one's removal without a reason, `rewrite_reason_required`),
 and an alert's triage by `PATCH` of `invest_signals.status`. None takes
 an operation id on the server, so none is queued offline.
+
+## Tally
+
+`tally.rs` is phase 4 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync reads Tally
+whole through `Remote::fetch_tally` and replaces the device's copy
+(migration 18): the 50 most recent conversations, up to 600 of their
+messages and up to 100 pending proposals. Sign-out wipes it.
+
+Safety comes first. Every message goes through `crisis_signal` (the
+core's crisis data, `safety.rs`) before it leaves the
+device: a crisis turn is never sent, no model sees it, and the app
+shows fixed words with the 9-8-8 and 911 route. The Invest repo's
+`invest-ai` runs the same matcher over the same export
+(`_shared/crisis.ts`, synced from `export/crisis.json`) and answers a
+crisis turn that reaches it with the same words, filed with
+`meta.crisis`, which the app shows with the same card.
+
+Any other turn goes to `invest-ai` `chat` (a two-minute client, the
+server allows a turn 100 s) and lands once the server answers: its
+thread is read again, so the device shows what was filed. A failed
+turn is never posted again on its own (it may have arrived); the
+holder sends it again if the next sync doesn't show it. Proposals
+never apply themselves: accepting goes through `invest-bot`
+`accept-suggestion`, dismissing patches `agent_suggestions`, and the
+book is read again after an accept or an undo. Attachments are sent
+from the web app for now; what they propose shows in the inbox here.
 
 ## Trades
 

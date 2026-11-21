@@ -18,7 +18,7 @@ use rusqlite::{Connection, OptionalExtension, params};
 use crate::error::{CoreError, Result};
 
 /// Schema version this build writes. Bump with a new entry in [`MIGRATIONS`].
-const SCHEMA_VERSION: i64 = 17;
+const SCHEMA_VERSION: i64 = 18;
 
 const MIGRATIONS: &[&str] = &[
     // 1 — accounts, cash events, outbox, meta
@@ -91,6 +91,8 @@ const MIGRATIONS: &[&str] = &[
     include_str!("migrations/0016_checkups.sql"),
     // 17 — trades as the device last read them (trades.rs)
     include_str!("migrations/0017_trades.sql"),
+    // 18 — Tally as the device last read her (tally.rs)
+    include_str!("migrations/0018_tally.sql"),
 ];
 
 /// An open, unlocked database.
@@ -204,7 +206,9 @@ impl Store {
              DELETE FROM checkups; DELETE FROM check_answers; DELETE FROM goals;
              DELETE FROM topics; DELETE FROM alerts; DELETE FROM alert_rules;
              DELETE FROM rule_runs; DELETE FROM orders; DELETE FROM order_fills;
-             DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;",
+             DELETE FROM watchlist; DELETE FROM recurring; DELETE FROM scenarios;
+             DELETE FROM tally_threads; DELETE FROM tally_messages;
+             DELETE FROM tally_suggestions;",
         )?;
         Ok(())
     }

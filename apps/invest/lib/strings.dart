@@ -103,11 +103,6 @@ abstract final class S {
     'Tally proposes; you decide. Her drafts wait here until you say yes.',
     'Tally propose; vous décidez. Ses ébauches attendent ici votre accord.',
   );
-  static const tallyChatComing = Msg(
-    'Talking with Tally comes to this app next. The web app has it now.',
-    'Les conversations avec Tally arrivent bientôt dans cette app. L’app Web les a déjà.',
-  );
-
   // Your plan: steadying (ADR-0013) [FR self-authored].
   static const steadyTitle = Msg('Steadying', 'Garder le cap');
   static const steadyHint = Msg(

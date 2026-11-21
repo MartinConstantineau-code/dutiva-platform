@@ -82,6 +82,8 @@ pub mod speech;
 pub mod steady;
 #[cfg(feature = "sync")]
 pub mod supabase;
+#[cfg(feature = "tally")]
+pub mod tally;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]
@@ -123,6 +125,8 @@ pub use safety::{
 };
 #[cfg(all(feature = "steady", feature = "sync"))]
 pub use steady::SteadyView;
+#[cfg(feature = "tally")]
+pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

@@ -22,6 +22,7 @@ memories and sync.
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
+| `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
@@ -243,6 +244,30 @@ question comes back ([Core](Core.md#check-ups)).
 - **Today** lists every holding by its check-up's state (needs a look,
   waiting for your answers, not checked yet, on track; a holding with
   no check-up says so), how many questions wait, and **Open Check-ups**.
+
+### Tally
+
+Phase 4 of the plan, in the web app's words (`InvestTally`).
+
+- **The tab:** the review inbox with how many proposals wait, the
+  memories, and the conversations (open first); **New conversation**.
+- **A conversation:** the holder's words and Tally's answers in the
+  holder's language, each answer's warnings, how many proposals it
+  filed ("proposed": nothing changes until accepted), **Undo**, and a
+  menu to say it was helpful, wrong, unclear or risky. The composer
+  sends on Enter. A failed turn keeps its words and says it may have
+  arrived; nothing is sent again on its own.
+- **A crisis turn** never leaves the device: the core's check catches
+  it before sending, and the screen shows fixed words, the 9-8-8 route
+  (911 first when someone else could be hurt) with buttons to call or
+  text, that the portfolio will wait, and that the message stayed on
+  the phone. A crisis reply from the server shows the same card.
+- **The review inbox:** each proposal with its kind and title,
+  **Accept** (the server applies it; the book is read again) or
+  **Dismiss** (or swipe).
+
+Left on the web for now: attachments, renaming, closing and deleting
+conversations, and the inbox's history.
 
 ### Trades
 

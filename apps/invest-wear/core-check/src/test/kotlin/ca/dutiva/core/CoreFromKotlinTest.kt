@@ -554,6 +554,19 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the preview's Tally reads, and a crisis turn never leaves the device`() {
+        DutivaCore.preview().use { core ->
+            val t = core.tally("fr")
+            assertEquals(listOf("preview-chat"), t.threads.map { it.id })
+            assertEquals("Garder XEQT près de 40 % du portefeuille", t.suggestions.first().title)
+            assertEquals(2, core.tallyMessages("preview-chat", "en").size)
+            val sent = core.tallySend(null, "I want to kill myself")
+            assertEquals("crisis", sent.kind)
+            assertEquals(null, sent.threadId)
+        }
+    }
+
+    @Test
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
     }

@@ -540,6 +540,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<StressShock> dco_decode_list_stress_shock(dynamic raw);
 
   @protected
+  List<TallyMessage> dco_decode_list_tally_message(dynamic raw);
+
+  @protected
+  List<TallySuggestion> dco_decode_list_tally_suggestion(dynamic raw);
+
+  @protected
+  List<TallyThread> dco_decode_list_tally_thread(dynamic raw);
+
+  @protected
   List<Trade> dco_decode_list_trade(dynamic raw);
 
   @protected
@@ -763,6 +772,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncResult dco_decode_sync_result(dynamic raw);
+
+  @protected
+  Tally dco_decode_tally(dynamic raw);
+
+  @protected
+  TallyMessage dco_decode_tally_message(dynamic raw);
+
+  @protected
+  TallySent dco_decode_tally_sent(dynamic raw);
+
+  @protected
+  TallySuggestion dco_decode_tally_suggestion(dynamic raw);
+
+  @protected
+  TallyThread dco_decode_tally_thread(dynamic raw);
 
   @protected
   ThinkSource dco_decode_think_source(dynamic raw);
@@ -1316,6 +1340,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<StressShock> sse_decode_list_stress_shock(SseDeserializer deserializer);
 
   @protected
+  List<TallyMessage> sse_decode_list_tally_message(SseDeserializer deserializer);
+
+  @protected
+  List<TallySuggestion> sse_decode_list_tally_suggestion(SseDeserializer deserializer);
+
+  @protected
+  List<TallyThread> sse_decode_list_tally_thread(SseDeserializer deserializer);
+
+  @protected
   List<Trade> sse_decode_list_trade(SseDeserializer deserializer);
 
   @protected
@@ -1539,6 +1572,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
+
+  @protected
+  Tally sse_decode_tally(SseDeserializer deserializer);
+
+  @protected
+  TallyMessage sse_decode_tally_message(SseDeserializer deserializer);
+
+  @protected
+  TallySent sse_decode_tally_sent(SseDeserializer deserializer);
+
+  @protected
+  TallySuggestion sse_decode_tally_suggestion(SseDeserializer deserializer);
+
+  @protected
+  TallyThread sse_decode_tally_thread(SseDeserializer deserializer);
 
   @protected
   ThinkSource sse_decode_think_source(SseDeserializer deserializer);
@@ -2112,6 +2160,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_stress_shock(List<StressShock> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_tally_message(List<TallyMessage> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_tally_suggestion(List<TallySuggestion> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_tally_thread(List<TallyThread> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_trade(List<Trade> self, SseSerializer serializer);
 
   @protected
@@ -2335,6 +2392,21 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally(Tally self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally_message(TallyMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally_sent(TallySent self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally_suggestion(TallySuggestion self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally_thread(TallyThread self, SseSerializer serializer);
 
   @protected
   void sse_encode_think_source(ThinkSource self, SseSerializer serializer);

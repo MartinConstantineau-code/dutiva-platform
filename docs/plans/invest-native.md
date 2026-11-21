@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1, 2 and 3 built (2026-11-21); the rest is not.
+phases 1 to 4 built (2026-11-21); the rest is not.
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -92,13 +92,17 @@ marking; the realized-gains CSV goes out through the share sheet.
 Left on the web for now: per-holding shocks typed in and the deeper
 stress.
 
-**4. Tally.** `invest-ai` `chat` over SSE (never re-post a failed
+**4. Tally (built).** `invest-ai` `chat` over SSE (never re-post a failed
 turn), threads, attachments as review cards, reactions,
 `undo-chat-action`, `model-status`; the review inbox through
 `agent_suggestions` and `accept-suggestion`. Crisis: the core's
 `crisis_signal` runs on every message before it leaves the device; a
 crisis turn gets fixed words and the 9-8-8 card and is never sent to a
-model.
+model. Built as core `tally.rs` (migration 18); the server's crisis
+rule landed first in the Invest repo (`_shared/crisis.ts`, the same
+export). A turn is read whole rather than streamed: the server's
+stream only slices the finished reply. Left on the web for now:
+attachments and managing conversations.
 
 **5. The Charter and drop mode.** `invest_charters`,
 `invest_decisions`; the builder, `sign-charter`, `confirm-charter`,
@@ -118,7 +122,7 @@ installed and in a tab.
 
 ## Server work this needs (Invest repo)
 
-- **A crisis rule in `invest-ai`.** It has none today. It should load
+- **A crisis rule in `invest-ai`** (done, 2026-11-21: `_shared/crisis.ts`). It should load
   the core's export (`core/dutiva-core/export/crisis.json`) as Wellness
   does, so the server and the device agree, and answer a crisis turn
   with fixed words, never a model.

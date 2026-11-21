@@ -630,6 +630,15 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 public protocol DutivaCoreProtocol: AnyObject, Sendable {
     
     /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+    func acceptSuggestion(id: String) throws 
+    
+    /**
      * Accounts with synced and projected balances.
      *
      * # Errors
@@ -919,6 +928,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func dismissRejected(opId: String) throws 
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func dismissSuggestion(id: String) throws 
     
     /**
      * Drafts a trade for the holder to review; its id.
@@ -2021,6 +2038,56 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func synthesize(text: String, lang: String) throws  -> Data
     
     /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    func tally(lang: String) throws  -> Tally
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+    func tallyAvailable() throws  -> Bool
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+    func tallyMessages(threadId: String, lang: String) throws  -> [TallyMessage]
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+    func tallyReact(threadId: String, messageId: String, event: String) throws 
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+    func tallySend(threadId: String?, text: String) throws  -> TallySent
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+    func tallyUndo(threadId: String, messageId: String) throws 
+    
+    /**
      * A thread with its replies.
      *
      * # Errors
@@ -2255,6 +2322,22 @@ public static func wellnessPreview()throws  -> DutivaCore  {
 }
     
 
+    
+    /**
+     * Accepts a proposal from the review inbox.
+     *
+     * # Errors
+     * `Rejected` (`suggestion_not_found`, the server's own), the online
+     * errors.
+     */
+open func acceptSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_accept_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
     
     /**
      * Accounts with synced and projected balances.
@@ -2817,6 +2900,21 @@ open func dismissRejected(opId: String)throws   {try rustCallWithError(FfiConver
     uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_rejected(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(opId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Dismisses a proposal.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func dismissSuggestion(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_dismiss_suggestion(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
     )
 }
 }
@@ -5017,6 +5115,106 @@ open func synthesize(text: String, lang: String)throws  -> Data  {
         FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Tally's tab in `lang`: conversations and the review inbox.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+open func tally(lang: String)throws  -> Tally  {
+    return try  FfiConverterTypeTally_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Whether Tally can answer now.
+     *
+     * # Errors
+     * The online errors.
+     */
+open func tallyAvailable()throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One conversation's messages, oldest first, in `lang`.
+     *
+     * # Errors
+     * Another product or language; a store failure.
+     */
+open func tallyMessages(threadId: String, lang: String)throws  -> [TallyMessage]  {
+    return try  FfiConverterSequenceTypeTallyMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+     *
+     * # Errors
+     * `Rejected` (`unknown_reaction`, `message_not_found`), the online
+     * errors.
+     */
+open func tallyReact(threadId: String, messageId: String, event: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_react(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),
+        FfiConverterString.lower(event),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sends a message to Tally; a crisis turn is never sent.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`, the server's own),
+     * the online errors.
+     */
+open func tallySend(threadId: String?, text: String)throws  -> TallySent  {
+    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Takes back the proposals one answer filed.
+     *
+     * # Errors
+     * `Rejected` (`already_undone`), the online errors.
+     */
+open func tallyUndo(threadId: String, messageId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_undo(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),
+        FfiConverterString.lower(messageId),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -15122,6 +15320,365 @@ public func FfiConverterTypeSyncResult_lower(_ value: SyncResult) -> RustBuffer 
 
 
 /**
+ * Tally's tab (Invest).
+ */
+public struct Tally: Equatable, Hashable {
+    public var threads: [TallyThread]
+    public var suggestions: [TallySuggestion]
+    public var readAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(threads: [TallyThread], suggestions: [TallySuggestion], readAt: String?) {
+        self.threads = threads
+        self.suggestions = suggestions
+        self.readAt = readAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Tally: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTally: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Tally {
+        return
+            try Tally(
+                threads: FfiConverterSequenceTypeTallyThread.read(from: &buf), 
+                suggestions: FfiConverterSequenceTypeTallySuggestion.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Tally, into buf: inout [UInt8]) {
+        FfiConverterSequenceTypeTallyThread.write(value.threads, into: &buf)
+        FfiConverterSequenceTypeTallySuggestion.write(value.suggestions, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTally_lift(_ buf: RustBuffer) throws -> Tally {
+    return try FfiConverterTypeTally.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTally_lower(_ value: Tally) -> RustBuffer {
+    return FfiConverterTypeTally.lower(value)
+}
+
+
+/**
+ * One message in a conversation, in the holder's language (Invest).
+ */
+public struct TallyMessage: Equatable, Hashable {
+    public var id: String
+    /**
+     * `user` or `assistant`.
+     */
+    public var role: String
+    public var text: String
+    public var proposed: UInt32
+    public var warnings: [String]
+    public var undone: Bool
+    public var canUndo: Bool
+    public var feedback: String?
+    /**
+     * A crisis turn's fixed reply: show the 9-8-8 card with it.
+     */
+    public var crisis: Bool
+    public var createdAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, 
+        /**
+         * `user` or `assistant`.
+         */role: String, text: String, proposed: UInt32, warnings: [String], undone: Bool, canUndo: Bool, feedback: String?, 
+        /**
+         * A crisis turn's fixed reply: show the 9-8-8 card with it.
+         */crisis: Bool, createdAt: String) {
+        self.id = id
+        self.role = role
+        self.text = text
+        self.proposed = proposed
+        self.warnings = warnings
+        self.undone = undone
+        self.canUndo = canUndo
+        self.feedback = feedback
+        self.crisis = crisis
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallyMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallyMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyMessage {
+        return
+            try TallyMessage(
+                id: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf), 
+                proposed: FfiConverterUInt32.read(from: &buf), 
+                warnings: FfiConverterSequenceString.read(from: &buf), 
+                undone: FfiConverterBool.read(from: &buf), 
+                canUndo: FfiConverterBool.read(from: &buf), 
+                feedback: FfiConverterOptionString.read(from: &buf), 
+                crisis: FfiConverterBool.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallyMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+        FfiConverterUInt32.write(value.proposed, into: &buf)
+        FfiConverterSequenceString.write(value.warnings, into: &buf)
+        FfiConverterBool.write(value.undone, into: &buf)
+        FfiConverterBool.write(value.canUndo, into: &buf)
+        FfiConverterOptionString.write(value.feedback, into: &buf)
+        FfiConverterBool.write(value.crisis, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyMessage_lift(_ buf: RustBuffer) throws -> TallyMessage {
+    return try FfiConverterTypeTallyMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyMessage_lower(_ value: TallyMessage) -> RustBuffer {
+    return FfiConverterTypeTallyMessage.lower(value)
+}
+
+
+/**
+ * How sending a message went (Invest): `reply` or `crisis`.
+ */
+public struct TallySent: Equatable, Hashable {
+    public var kind: String
+    public var threadId: String?
+    /**
+     * A crisis about someone else being hurt: 911 first.
+     */
+    public var others: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(kind: String, threadId: String?, 
+        /**
+         * A crisis about someone else being hurt: 911 first.
+         */others: Bool) {
+        self.kind = kind
+        self.threadId = threadId
+        self.others = others
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallySent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallySent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallySent {
+        return
+            try TallySent(
+                kind: FfiConverterString.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallySent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallySent_lift(_ buf: RustBuffer) throws -> TallySent {
+    return try FfiConverterTypeTallySent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallySent_lower(_ value: TallySent) -> RustBuffer {
+    return FfiConverterTypeTallySent.lower(value)
+}
+
+
+/**
+ * One proposal in the review inbox (Invest).
+ */
+public struct TallySuggestion: Equatable, Hashable {
+    public var id: String
+    public var kind: String
+    public var title: String
+    public var createdAt: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, kind: String, title: String, createdAt: String) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallySuggestion: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallySuggestion: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallySuggestion {
+        return
+            try TallySuggestion(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                createdAt: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallySuggestion, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallySuggestion_lift(_ buf: RustBuffer) throws -> TallySuggestion {
+    return try FfiConverterTypeTallySuggestion.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallySuggestion_lower(_ value: TallySuggestion) -> RustBuffer {
+    return FfiConverterTypeTallySuggestion.lower(value)
+}
+
+
+/**
+ * One conversation with Tally (Invest).
+ */
+public struct TallyThread: Equatable, Hashable {
+    public var id: String
+    public var title: String
+    public var updatedAt: String
+    public var closed: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, title: String, updatedAt: String, closed: Bool) {
+        self.id = id
+        self.title = title
+        self.updatedAt = updatedAt
+        self.closed = closed
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallyThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallyThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyThread {
+        return
+            try TallyThread(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterString.read(from: &buf), 
+                closed: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallyThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.closed, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyThread_lift(_ buf: RustBuffer) throws -> TallyThread {
+    return try FfiConverterTypeTallyThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyThread_lower(_ value: TallyThread) -> RustBuffer {
+    return FfiConverterTypeTallyThread.lower(value)
+}
+
+
+/**
  * One trade from draft to done (Invest).
  */
 public struct Trade: Equatable, Hashable {
@@ -18636,6 +19193,81 @@ fileprivate struct FfiConverterSequenceTypeStressShock: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeTallyMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [TallyMessage]
+
+    public static func write(_ value: [TallyMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTallyMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TallyMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TallyMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTallyMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTallySuggestion: FfiConverterRustBuffer {
+    typealias SwiftType = [TallySuggestion]
+
+    public static func write(_ value: [TallySuggestion], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTallySuggestion.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TallySuggestion] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TallySuggestion]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTallySuggestion.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTallyThread: FfiConverterRustBuffer {
+    typealias SwiftType = [TallyThread]
+
+    public static func write(_ value: [TallyThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTallyThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TallyThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TallyThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTallyThread.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeTrade: FfiConverterRustBuffer {
     typealias SwiftType = [Trade]
 
@@ -19119,6 +19751,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_voices_match() != 43349) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion() != 41752) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() != 22182) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -19225,6 +19860,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_rejected() != 52252) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_dismiss_suggestion() != 26179) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_draft_trade() != 38489) {
@@ -19630,6 +20268,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_synthesize() != 27586) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally() != 51387) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() != 33597) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() != 31703) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() != 34032) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() != 39336) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo() != 37150) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_thread() != 45607) {

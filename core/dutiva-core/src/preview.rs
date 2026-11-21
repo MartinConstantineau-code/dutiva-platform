@@ -127,6 +127,8 @@ impl Core {
         store.replace_checkups(&preview_checkups())?;
         #[cfg(feature = "trades")]
         store.replace_trades(&preview_trades())?;
+        #[cfg(feature = "tally")]
+        store.replace_tally(&preview_tally())?;
         Ok(Self::with_store(store, Box::new(Offline("invest"))))
     }
 
@@ -199,6 +201,61 @@ impl Core {
             }],
         )?;
         Ok(Self::with_store(store, Box::new(Offline("wellness"))))
+    }
+}
+
+/// One conversation with Tally and one proposal in the review inbox.
+#[cfg(feature = "tally")]
+fn preview_tally() -> crate::tally::ServerTally {
+    use crate::tally::{ServerMessage, ServerSuggestion, ServerTally, ServerThread};
+    let message =
+        |id: &str, role: &str, content: &str, action: Option<serde_json::Value>| ServerMessage {
+            id: id.into(),
+            thread_id: "preview-chat".into(),
+            role: role.into(),
+            content: content.into(),
+            action,
+            action_undone: false,
+            sources: None,
+            feedback: None,
+            created_at: format!("2026-11-20T15:0{}:00Z", i32::from(role != "user")),
+        };
+    ServerTally {
+        threads: vec![ServerThread {
+            id: "preview-chat".into(),
+            title: Some("How much of my portfolio is XEQT?".into()),
+            closed_at: None,
+            updated_at: "2026-11-20T15:01:00Z".into(),
+        }],
+        messages: vec![
+            message(
+                "preview-m1",
+                "user",
+                "How much of my portfolio is XEQT?",
+                None,
+            ),
+            message(
+                "preview-m2",
+                "assistant",
+                "XEQT is about 32% of your portfolio (sample). You set a 40% target, so it is \
+                 below it. I drafted a goal to keep it near 40%; it waits in your review inbox.",
+                Some(serde_json::json!({
+                    "fr": "XEQT représente environ 32 % de votre portefeuille (exemple). Votre \
+                           cible est de 40 %, il est donc en dessous. J'ai préparé un objectif \
+                           pour le garder près de 40 %; il attend dans votre boîte de révision.",
+                    "actions": [{ "kind": "draft_goal" }],
+                    "warnings": [],
+                })),
+            ),
+        ],
+        suggestions: vec![ServerSuggestion {
+            id: "preview-s1".into(),
+            kind: "goal".into(),
+            title: "Keep XEQT near 40% of the portfolio".into(),
+            title_fr: Some("Garder XEQT près de 40 % du portefeuille".into()),
+            payload: serde_json::json!({}),
+            created_at: "2026-11-20T15:01:00Z".into(),
+        }],
     }
 }
 

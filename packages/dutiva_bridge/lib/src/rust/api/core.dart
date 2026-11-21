@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -145,6 +145,13 @@ ThinkSource thinkSource({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
+  /// Accepts a proposal from the review inbox.
+  ///
+  /// # Errors
+  /// `Rejected` (`suggestion_not_found`, the server's own), the online
+  /// errors.
+  Future<void> acceptSuggestion({required String id});
+
   Future<List<Account>> accounts();
 
   /// Adds a question (`break` or `drift`) to a check-up.
@@ -292,6 +299,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> deleteScenario({required String id});
 
   Future<void> dismissRejected({required String opId});
+
+  /// Dismisses a proposal.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> dismissSuggestion({required String id});
 
   /// Drafts a trade for the holder to review; its id.
   ///
@@ -877,6 +890,48 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// A text said aloud by the product's own service: the audio.
   Future<Uint8List> synthesize({required String text, required String lang});
+
+  /// Tally's tab in `lang`: conversations and the review inbox.
+  ///
+  /// # Errors
+  /// Another product or language; a store failure.
+  Future<Tally> tally({required String lang});
+
+  /// Whether Tally can answer now.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<bool> tallyAvailable();
+
+  /// One conversation's messages, oldest first, in `lang`.
+  ///
+  /// # Errors
+  /// Another product or language; a store failure.
+  Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
+
+  /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+  ///
+  /// # Errors
+  /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
+  /// errors.
+  Future<void> tallyReact({
+    required String threadId,
+    required String messageId,
+    required String event,
+  });
+
+  /// Sends a message to Tally; a crisis turn is never sent.
+  ///
+  /// # Errors
+  /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+  /// the online errors.
+  Future<TallySent> tallySend({String? threadId, required String text});
+
+  /// Takes back the proposals one answer filed.
+  ///
+  /// # Errors
+  /// `Rejected` (`already_undone`), the online errors.
+  Future<void> tallyUndo({required String threadId, required String messageId});
 
   /// A thread with its replies.
   Future<CommunityThread> thread({required String postId});
@@ -5345,6 +5400,166 @@ class SyncResult {
           rejected == other.rejected &&
           accounts == other.accounts &&
           events == other.events;
+}
+
+/// Tally's tab (Invest).
+class Tally {
+  final List<TallyThread> threads;
+  final List<TallySuggestion> suggestions;
+  final String? readAt;
+
+  const Tally({required this.threads, required this.suggestions, this.readAt});
+
+  @override
+  int get hashCode => threads.hashCode ^ suggestions.hashCode ^ readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Tally &&
+          runtimeType == other.runtimeType &&
+          threads == other.threads &&
+          suggestions == other.suggestions &&
+          readAt == other.readAt;
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+class TallyMessage {
+  final String id;
+
+  /// `user` or `assistant`.
+  final String role;
+  final String text;
+  final int proposed;
+  final List<String> warnings;
+  final bool undone;
+  final bool canUndo;
+  final String? feedback;
+
+  /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+  final bool crisis;
+  final String createdAt;
+
+  const TallyMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.proposed,
+    required this.warnings,
+    required this.undone,
+    required this.canUndo,
+    this.feedback,
+    required this.crisis,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      role.hashCode ^
+      text.hashCode ^
+      proposed.hashCode ^
+      warnings.hashCode ^
+      undone.hashCode ^
+      canUndo.hashCode ^
+      feedback.hashCode ^
+      crisis.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyMessage &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          role == other.role &&
+          text == other.text &&
+          proposed == other.proposed &&
+          warnings == other.warnings &&
+          undone == other.undone &&
+          canUndo == other.canUndo &&
+          feedback == other.feedback &&
+          crisis == other.crisis &&
+          createdAt == other.createdAt;
+}
+
+/// How sending a message went (Invest): `reply` or `crisis`.
+class TallySent {
+  final String kind;
+  final String? threadId;
+
+  /// A crisis about someone else being hurt: 911 first.
+  final bool others;
+
+  const TallySent({required this.kind, this.threadId, required this.others});
+
+  @override
+  int get hashCode => kind.hashCode ^ threadId.hashCode ^ others.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          others == other.others;
+}
+
+/// One proposal in the review inbox (Invest).
+class TallySuggestion {
+  final String id;
+  final String kind;
+  final String title;
+  final String createdAt;
+
+  const TallySuggestion({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ kind.hashCode ^ title.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          createdAt == other.createdAt;
+}
+
+/// One conversation with Tally (Invest).
+class TallyThread {
+  final String id;
+  final String title;
+  final String updatedAt;
+  final bool closed;
+
+  const TallyThread({
+    required this.id,
+    required this.title,
+    required this.updatedAt,
+    required this.closed,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          closed == other.closed;
 }
 
 /// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports

@@ -1488,6 +1488,58 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     }
 }
 
+/// One conversation with Tally (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyThread {
+    pub id: String,
+    pub title: String,
+    pub updated_at: String,
+    pub closed: bool,
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyMessage {
+    pub id: String,
+    /// `user` or `assistant`.
+    pub role: String,
+    pub text: String,
+    pub proposed: u32,
+    pub warnings: Vec<String>,
+    pub undone: bool,
+    pub can_undo: bool,
+    pub feedback: Option<String>,
+    /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+    pub crisis: bool,
+    pub created_at: String,
+}
+
+/// One proposal in the review inbox (Invest).
+#[derive(Debug, Clone)]
+pub struct TallySuggestion {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub created_at: String,
+}
+
+/// Tally's tab (Invest).
+#[derive(Debug, Clone)]
+pub struct Tally {
+    pub threads: Vec<TallyThread>,
+    pub suggestions: Vec<TallySuggestion>,
+    pub read_at: Option<String>,
+}
+
+/// How sending a message went (Invest): `reply` or `crisis`.
+#[derive(Debug, Clone)]
+pub struct TallySent {
+    pub kind: String,
+    pub thread_id: Option<String>,
+    /// A crisis about someone else being hurt: 911 first.
+    pub others: bool,
+}
+
 /// How one trade went through (Invest).
 #[derive(Debug, Clone)]
 pub struct TradeFill {
@@ -2736,6 +2788,132 @@ impl DutivaCore {
     /// A bad time; a store failure.
     pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
         Ok(self.0.realized_csv(&now)?)
+    }
+
+    // ── Tally (Invest) ────────────────────────────────────────────────
+
+    /// Tally's tab in `lang`: conversations and the review inbox.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    pub fn tally(&self, lang: String) -> Result<Tally, Failure> {
+        let v = self.0.tally(&lang)?;
+        Ok(Tally {
+            threads: v
+                .threads
+                .into_iter()
+                .map(|t| TallyThread {
+                    id: t.id,
+                    title: t.title,
+                    updated_at: t.updated_at,
+                    closed: t.closed,
+                })
+                .collect(),
+            suggestions: v
+                .suggestions
+                .into_iter()
+                .map(|s| TallySuggestion {
+                    id: s.id,
+                    kind: s.kind,
+                    title: s.title,
+                    created_at: s.created_at,
+                })
+                .collect(),
+            read_at: v.read_at,
+        })
+    }
+
+    /// One conversation's messages, oldest first, in `lang`.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    pub fn tally_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<TallyMessage>, Failure> {
+        Ok(self
+            .0
+            .tally_messages(&thread_id, &lang)?
+            .into_iter()
+            .map(|m| TallyMessage {
+                id: m.id,
+                role: m.role,
+                text: m.text,
+                proposed: m.proposed,
+                warnings: m.warnings,
+                undone: m.undone,
+                can_undo: m.can_undo,
+                feedback: m.feedback,
+                crisis: m.crisis,
+                created_at: m.created_at,
+            })
+            .collect())
+    }
+
+    /// Sends a message to Tally; a crisis turn is never sent.
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+    /// the online errors.
+    pub fn tally_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+    ) -> Result<TallySent, Failure> {
+        let s = self.0.tally_send(thread_id.as_deref(), &text)?;
+        Ok(TallySent {
+            kind: s.kind,
+            thread_id: s.thread_id,
+            others: s.others,
+        })
+    }
+
+    /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
+    /// errors.
+    pub fn tally_react(
+        &self,
+        thread_id: String,
+        message_id: String,
+        event: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.tally_react(&thread_id, &message_id, &event)?)
+    }
+
+    /// Takes back the proposals one answer filed.
+    ///
+    /// # Errors
+    /// `Rejected` (`already_undone`), the online errors.
+    pub fn tally_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
+        Ok(self.0.tally_undo(&thread_id, &message_id)?)
+    }
+
+    /// Accepts a proposal from the review inbox.
+    ///
+    /// # Errors
+    /// `Rejected` (`suggestion_not_found`, the server's own), the online
+    /// errors.
+    pub fn accept_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.accept_suggestion(&id)?)
+    }
+
+    /// Dismisses a proposal.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.dismiss_suggestion(&id)?)
+    }
+
+    /// Whether Tally can answer now.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn tally_available(&self) -> Result<bool, Failure> {
+        Ok(self.0.tally_available()?)
     }
 
     /// Words in a reason, as the server counts them.

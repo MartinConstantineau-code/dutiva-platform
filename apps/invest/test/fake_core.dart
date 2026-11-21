@@ -870,4 +870,103 @@ class FakeCore implements CorePort {
 
   @override
   int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+
+  // ── Tally ────────────────────────────────────────────────────────────
+
+  final threads = <TallyThread>[
+    const TallyThread(
+      id: 'c1',
+      title: 'How much of my portfolio is XEQT?',
+      updatedAt: '2026-11-20T15:01:00Z',
+      closed: false,
+    ),
+  ];
+
+  final chat = <String, List<TallyMessage>>{
+    'c1': [
+      _msg('m1', 'user', 'How much of my portfolio is XEQT?'),
+      _msg('m2', 'assistant', 'XEQT is about 32% of your portfolio.', proposed: 1),
+    ],
+  };
+
+  final inbox = <TallySuggestion>[
+    const TallySuggestion(
+      id: 's1',
+      kind: 'goal',
+      title: 'Keep XEQT near 40% of the portfolio',
+      createdAt: '2026-11-20T15:01:00Z',
+    ),
+  ];
+
+  /// Every Tally call (what, and its argument).
+  final tallyCalls = <(String, Object?)>[];
+
+  static TallyMessage _msg(String id, String role, String text, {int proposed = 0}) => TallyMessage(
+    id: id,
+    role: role,
+    text: text,
+    proposed: proposed,
+    warnings: const [],
+    undone: false,
+    canUndo: proposed > 0,
+    crisis: false,
+    createdAt: '2026-11-20T15:00:00Z',
+  );
+
+  @override
+  Future<Tally> tally(String lang) async =>
+      Tally(threads: List.of(threads), suggestions: List.of(inbox), readAt: null);
+
+  @override
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) async =>
+      List.of(chat[threadId] ?? const []);
+
+  @override
+  Future<TallySent> tallySend(String? threadId, String text) async {
+    // The core's crisis check, as the fake knows it: never sent.
+    final lower = text.toLowerCase();
+    if (lower.contains('kill myself') || lower.contains('mourir')) {
+      return const TallySent(kind: 'crisis', others: false);
+    }
+    await _online();
+    tallyCalls.add(('send', text));
+    final id = threadId ?? 'c${threads.length + 1}';
+    if (!threads.any((t) => t.id == id)) {
+      threads.insert(
+        0,
+        TallyThread(id: id, title: text, updatedAt: '2026-11-21T10:00:00Z', closed: false),
+      );
+    }
+    final list = chat.putIfAbsent(id, () => []);
+    list
+      ..add(_msg('u${list.length}', 'user', text))
+      ..add(_msg('a${list.length}', 'assistant', 'Here is what I see.'));
+    return TallySent(kind: 'reply', threadId: id, others: false);
+  }
+
+  @override
+  Future<void> tallyReact(String threadId, String messageId, String event) async {
+    await _online();
+    tallyCalls.add(('react', event));
+  }
+
+  @override
+  Future<void> tallyUndo(String threadId, String messageId) async {
+    await _online();
+    tallyCalls.add(('undo', messageId));
+  }
+
+  @override
+  Future<void> acceptSuggestion(String id) async {
+    await _online();
+    tallyCalls.add(('accept', id));
+    inbox.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<void> dismissSuggestion(String id) async {
+    await _online();
+    tallyCalls.add(('dismiss', id));
+    inbox.removeWhere((s) => s.id == id);
+  }
 }

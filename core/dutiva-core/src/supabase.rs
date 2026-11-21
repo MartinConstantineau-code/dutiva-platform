@@ -48,8 +48,9 @@ pub struct Supabase {
     base: String,
     anon_key: String,
     agent: Client,
-    /// For Mira's streamed replies: the server allows a turn 100 s.
-    #[cfg(feature = "mira")]
+    /// For Mira's streamed replies and Tally's turns: the server allows
+    /// a turn 100 s.
+    #[cfg(any(feature = "mira", feature = "tally"))]
     stream_agent: Client,
     domain: &'static str,
 }
@@ -82,7 +83,7 @@ impl Supabase {
             base: base_url.trim_end_matches('/').to_owned(),
             anon_key: anon_key.to_owned(),
             agent,
-            #[cfg(feature = "mira")]
+            #[cfg(any(feature = "mira", feature = "tally"))]
             stream_agent: Client::new(Duration::from_secs(130)),
             domain,
         }
@@ -700,6 +701,113 @@ impl Remote for Supabase {
             401 | 403 => Err(CoreError::SignedOut),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
+    }
+
+    // Tally: invest_chat_threads, invest_chat_messages and
+    // agent_suggestions (the Invest repo's 0002_invest.sql, 0005).
+    #[cfg(feature = "tally")]
+    fn fetch_tally(&self, access_token: &str) -> Result<crate::tally::ServerTally> {
+        use crate::tally::{MESSAGES_KEPT, SUGGESTIONS_KEPT, ServerTally, THREADS_KEPT};
+        let threads: Vec<crate::tally::ServerThread> = self.get(
+            &format!(
+                "/rest/v1/invest_chat_threads?select=id,title,closed_at,updated_at\
+                 &order=updated_at.desc&limit={THREADS_KEPT}"
+            ),
+            access_token,
+        )?;
+        let messages = if threads.is_empty() {
+            Vec::new()
+        } else {
+            let ids: Vec<String> = threads.iter().map(|t| query_value(&t.id)).collect();
+            self.get(
+                &format!(
+                    "/rest/v1/invest_chat_messages?select=id,thread_id,role,content,action,\
+                     action_undone,sources,feedback,created_at&thread_id=in.({})\
+                     &order=created_at.desc&limit={MESSAGES_KEPT}",
+                    ids.join(",")
+                ),
+                access_token,
+            )?
+        };
+        Ok(ServerTally {
+            threads,
+            messages,
+            suggestions: self.get(
+                &format!(
+                    "/rest/v1/agent_suggestions?select=id,kind,title,title_fr,payload,created_at\
+                     &status=eq.pending&order=created_at.desc&limit={SUGGESTIONS_KEPT}"
+                ),
+                access_token,
+            )?,
+        })
+    }
+
+    #[cfg(feature = "tally")]
+    fn fetch_thread(
+        &self,
+        access_token: &str,
+        thread_id: &str,
+    ) -> Result<(
+        Option<crate::tally::ServerThread>,
+        Vec<crate::tally::ServerMessage>,
+    )> {
+        let id = query_value(thread_id);
+        let mut threads: Vec<crate::tally::ServerThread> = self.get(
+            &format!(
+                "/rest/v1/invest_chat_threads?select=id,title,closed_at,updated_at&id=eq.{id}"
+            ),
+            access_token,
+        )?;
+        let messages = self.get(
+            &format!(
+                "/rest/v1/invest_chat_messages?select=id,thread_id,role,content,action,\
+                 action_undone,sources,feedback,created_at&thread_id=eq.{id}&order=created_at.asc"
+            ),
+            access_token,
+        )?;
+        Ok((threads.pop(), messages))
+    }
+
+    #[cfg(feature = "tally")]
+    fn invest_ai(&self, access_token: &str, body: &Value) -> Result<(u16, Value)> {
+        let resp = self
+            .stream_agent
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/functions/v1/invest-ai", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .header("Accept", "application/json")
+                .json(body),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        let answer = resp.json_value();
+        match status {
+            401 | 403 => Err(CoreError::SignedOut),
+            200..=499 => Ok((status, answer)),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "tally")]
+    fn dismiss_suggestion(&self, access_token: &str, id: &str) -> Result<()> {
+        let resolved = time::OffsetDateTime::now_utc()
+            .format(&time::format_description::well_known::Rfc3339)
+            .unwrap_or_default();
+        let (code, body) = self.write(
+            true,
+            &format!(
+                "/rest/v1/agent_suggestions?id=eq.{}&status=eq.pending",
+                query_value(id)
+            ),
+            access_token,
+            &json!({ "status": "dismissed", "resolved_at": resolved }),
+            Some("return=minimal"),
+        )?;
+        write_status_any(code, &body)
     }
 
     // Memories: the table and functions of docs/specs/memory/invest.sql
