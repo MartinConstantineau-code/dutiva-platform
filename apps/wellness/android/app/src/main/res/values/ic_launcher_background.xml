@@ -2,6 +2,8 @@
 <resources>
     <!-- The mark's ground, sage (the web's favicon). -->
     <color name="ic_launcher_background">#5C7A57</color>
-    <!-- The launch screen: the app's own background, light and dark. -->
-    <color name="launch_background">#F6F3EA</color>
+    <!-- The launch screen and the window behind the app (seen while a
+         window or bubble resizes): the app's own page colour, `bg` in
+         dutiva_design's wellness tokens, light and dark. -->
+    <color name="launch_background">#FDF8EC</color>
 </resources>

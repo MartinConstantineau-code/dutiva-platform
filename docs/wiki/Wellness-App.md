@@ -212,6 +212,21 @@ commit `c04af9f`), over the core's `mira_*` calls:
   the video call (the camera button beside the phone), Mira full screen
   with captions, opening with her greeting. The member's camera is never
   opened ([Mira's voice](Voice.md#the-call)).
+- **A bubble (Android 11+):** "Float as a bubble" in her menu (a button
+  on a wide window) floats her conversation over other apps, as
+  messaging apps' chat heads do. Only when the member asks; hidden where
+  the device has no bubbles and inside the bubble itself. When bubbles
+  are off for the app it says so and opens the system's setting; on
+  Android 13+ it asks for notifications first. The bubble's window
+  (`MiraBubbleActivity`) draws the same Flutter engine as the app
+  (`WellnessEngine.kt`): one vault, one conversation, one app lock, never
+  a second open of the encrypted database. An engine draws in one window
+  at a time, so the window left behind rebuilds when it's next shown; the
+  Dart side (`mira_bubble.dart`, `bubble_view.dart`) is told which window
+  it draws in and shows only her conversation in the bubble. The
+  notification carries her name, her presence line and her face (drawn
+  off screen), nothing from the member's record, and stays out of the
+  shade. Tests: `test/mira_bubble_test.dart`, over a fake port.
 
 ## Arriving, pauses, practices and paths
 
@@ -552,7 +567,7 @@ The launcher icon is the web's favicon, a leaf with its stem and veins
 on sage: an adaptive icon (`mipmap-anydpi-v26`, vector foreground) with a
 themed variant for Android 13's tinted icons, and bitmaps for Android 7
 and iOS drawn by `tool/brand_icons.py`. The launch screen is the app's
-own background (`#F6F3EA`, dark `#141A13`) with the mark: the system
+own background (`#FDF8EC`, dark `#141A13`, the tokens' `bg`; the window behind the app uses it too, so a resize never flashes white) with the mark: the system
 splash on Android 12 and later, a layer list before, a storyboard colour
 asset on iOS. Seen on the Android 17 emulator.
 

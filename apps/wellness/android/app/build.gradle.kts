@@ -56,3 +56,9 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+dependencies {
+    // Mira's bubble: NotificationCompat's bubble metadata and conversation
+    // shortcuts. The version the plugins already resolve, so no second copy.
+    implementation("androidx.core:core-ktx:1.18.0")
+}

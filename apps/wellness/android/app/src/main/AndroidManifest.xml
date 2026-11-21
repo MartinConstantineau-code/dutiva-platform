@@ -1,6 +1,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <!-- The app lock: the device checks a fingerprint or face; the app never sees it. -->
     <uses-permission android:name="android.permission.USE_BIOMETRIC"/>
+    <!-- Mira's bubble (Android 11+): its conversation notification needs
+         this on Android 13+. Asked only when the member floats her. -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
     <!-- Laptops (Googlebook OS, Chromebooks) and desktops have no
          touchscreen: never let Play filter the app out for lacking one. -->
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -27,6 +30,13 @@
               android:name="io.flutter.embedding.android.NormalTheme"
               android:resource="@style/NormalTheme"
               />
+            <!-- One window at a time: the app and Mira's bubble share one
+                 Flutter engine (WellnessEngine.kt), so system UI never offers
+                 a second instance. App bubbles still work: the one window
+                 floats. -->
+            <property
+                android:name="android.window.PROPERTY_SUPPORTS_MULTI_INSTANCE_SYSTEM_UI"
+                android:value="false"/>
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
@@ -41,6 +51,21 @@
                 <data android:mimeType="text/plain"/>
             </intent-filter>
         </activity>
+        <!-- Mira's bubble: her conversation in a small window over other
+             apps, when the member floats her from Mira's menu. Embedded and
+             resizable, as Android requires of a bubble's activity; one
+             window per bubble. Same engine, vault and app lock as the app. -->
+        <activity
+            android:name=".MiraBubbleActivity"
+            android:exported="false"
+            android:allowEmbedded="true"
+            android:resizeableActivity="true"
+            android:documentLaunchMode="always"
+            android:label="Mira"
+            android:theme="@style/NormalTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize"/>
         <!-- Don't delete the meta-data below.
              This is used by the Flutter tool to generate GeneratedPluginRegistrant.java -->
         <meta-data
