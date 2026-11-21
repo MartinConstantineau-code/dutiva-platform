@@ -20,6 +20,7 @@ part 'src/wellness/guide.dart';
 part 'src/wellness/memories.dart';
 part 'src/wellness/mind.dart';
 part 'src/wellness/mira.dart';
+part 'src/wellness/own_voice.dart';
 part 'src/wellness/practice.dart';
 part 'src/wellness/record.dart';
 part 'src/wellness/reminders.dart';

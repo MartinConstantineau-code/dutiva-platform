@@ -375,6 +375,8 @@ impl Core {
             self.db().replace_server_rows(&accounts, &events)?;
             report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
             report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
+            #[cfg(feature = "portfolio")]
+            self.read_portfolio(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -618,6 +620,14 @@ mod tests {
         submitted: Mutex<Vec<serde_json::Value>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
+        /// The portfolio the server holds, how the next read fails
+        /// (`None` = it answers), and how many reads there were.
+        #[cfg(feature = "portfolio")]
+        portfolio: Mutex<crate::portfolio::ServerPortfolio>,
+        #[cfg(feature = "portfolio")]
+        portfolio_fails: Mutex<Option<CoreError>>,
+        #[cfg(feature = "portfolio")]
+        portfolio_reads: Mutex<u32>,
     }
 
     impl Fake {
@@ -768,6 +778,14 @@ mod tests {
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
+        }
+        #[cfg(feature = "portfolio")]
+        fn fetch_portfolio(&self, _: &str, _: u32) -> Result<crate::portfolio::ServerPortfolio> {
+            *self.0.portfolio_reads.lock().unwrap() += 1;
+            if let Some(e) = self.0.portfolio_fails.lock().unwrap().take() {
+                return Err(e);
+            }
+            Ok(self.0.portfolio.lock().unwrap().clone())
         }
 
         #[cfg(feature = "guide")]
@@ -3202,6 +3220,67 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "portfolio")]
+    #[test]
+    fn sync_reads_the_portfolio_whole_and_a_failed_read_keeps_the_last_copy() {
+        use crate::portfolio::{ServerBookMark, ServerPortfolio, ServerPosition};
+        let fake = Fake::new();
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![ServerPosition {
+                id: "p1".into(),
+                account_id: "a1".into(),
+                asset_class: "etf".into(),
+                symbol: "XEQT.TO".into(),
+                quantity: "10".into(),
+                avg_cost: "30".into(),
+                currency: "CAD".into(),
+                target_weight_pct: Some("60".into()),
+                last_price: Some("32.5".into()),
+            }],
+            book: vec![ServerBookMark {
+                mark_date: "2026-11-20".into(),
+                value: "325".into(),
+                currency: "CAD".into(),
+            }],
+            ..ServerPortfolio::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        // Nothing read yet: no holdings, no read time.
+        assert!(core.portfolio().unwrap().read_at.is_none());
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let p = core.portfolio().unwrap();
+        assert_eq!(p.holdings[0].value.as_deref(), Some("325.00"));
+        assert_eq!(p.holdings[0].account_name, "TFSA");
+        assert_eq!(p.holdings[0].target_pct.as_deref(), Some("60"));
+        assert!(p.read_at.is_some());
+        assert_eq!(core.value_trend(30).unwrap().latest.as_deref(), Some("325"));
+
+        // The server is down for the portfolio: the sync says so, and the
+        // device keeps what it read.
+        *fake.portfolio_fails.lock().unwrap() = Some(CoreError::Server("http_503".into()));
+        assert!(matches!(core.sync(), Err(CoreError::Server(_))));
+        assert_eq!(core.portfolio().unwrap().holdings.len(), 1);
+
+        // Sold: the next read replaces the copy whole.
+        fake.portfolio.lock().unwrap().positions.clear();
+        core.sync().unwrap();
+        assert_eq!(core.portfolio().unwrap().holdings.len(), 0);
+
+        // Signing out leaves nothing behind.
+        core.sign_out().unwrap();
+        assert_eq!(core.value_trend(30).unwrap().points.len(), 0);
+
+        // Wellness has no portfolio: its sync never asks.
+        let wellness_fake = Fake::new();
+        *wellness_fake.wellness.lock().unwrap() = true;
+        let wellness = Core::in_memory(Box::new(Shared(wellness_fake.clone())));
+        wellness.verify_code("m@example.ca", "123456").unwrap();
+        let _ = wellness.sync();
+        assert_eq!(*wellness_fake.portfolio_reads.lock().unwrap(), 0);
+        assert_eq!(*fake.portfolio_reads.lock().unwrap(), 3);
+    }
+
     #[cfg(feature = "steady")]
     #[test]
     fn steadying_is_invest_s_alone_and_never_syncs() {
@@ -3228,6 +3307,68 @@ mod tests {
             wellness.set_steady_settings(false, false),
             Err(CoreError::InvalidCheckin)
         ));
+    }
+
+    #[cfg(feature = "voice")]
+    #[test]
+    fn the_member_s_own_voice_keeps_its_key_and_starts_switched_off() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake)));
+        assert_eq!(phone.own_voice().unwrap(), None);
+        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert!(matches!(
+            phone.set_own_voice_use(true, false),
+            Err(CoreError::Rejected(c)) if c == "no_own_voice"
+        ));
+        phone
+            .set_own_voice(
+                "https://openrouter.ai/api/v1/",
+                Some("sk-or-member".into()),
+                "openai/gpt-4o-mini-tts",
+                "alloy",
+                "",
+            )
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert_eq!(own.url, "https://openrouter.ai/api/v1");
+        assert_eq!(own.host, "openrouter.ai");
+        assert!(own.has_key && !own.speak && !own.listen);
+        // No listening model: her ears can't be turned on.
+        assert!(matches!(
+            phone.set_own_voice_use(true, true),
+            Err(CoreError::Rejected(c)) if c == "no_model"
+        ));
+        phone.set_own_voice_use(true, false).unwrap();
+        assert_eq!(phone.voice_server_voice("fr").unwrap(), crate::OWN_VOICE);
+        // The same address keeps the key and the switches.
+        phone
+            .set_own_voice(
+                "https://openrouter.ai/api/v1",
+                None,
+                "openai/gpt-4o-mini-tts",
+                "nova",
+                "",
+            )
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert!(own.has_key && own.speak && own.voice == "nova");
+        // Another address: the key never follows, and both switches go off.
+        phone
+            .set_own_voice("http://localhost:8880/v1", None, "kokoro", "af_heart", "")
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert!(!own.has_key && !own.speak);
+        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert!(matches!(
+            phone.set_own_voice("http://api.openai.com/v1", None, "tts-1", "", ""),
+            Err(CoreError::Rejected(c)) if c == "not_private"
+        ));
+        phone.clear_own_voice().unwrap();
+        assert_eq!(phone.own_voice().unwrap(), None);
+        // Another product has no own voice.
+        let invest = Core::in_memory(Box::new(Shared(Fake::new())));
+        assert!(matches!(invest.own_voice(), Err(CoreError::InvalidMessage)));
     }
 
     #[cfg(feature = "memory")]

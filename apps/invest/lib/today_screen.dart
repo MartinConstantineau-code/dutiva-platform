@@ -1,5 +1,6 @@
-// Today: the money check-in first (ADR-0013), then the portfolio's cash,
-// the one next step, and what comes next. Finite: the list ends.
+// Today: the money check-in first (ADR-0013), then the portfolio's value
+// and trend, the one next step, and what changed overnight. Finite: the
+// list ends.
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -7,8 +8,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
-import 'amounts.dart';
 import 'book.dart';
+import 'portfolio_view.dart';
 import 'strings.dart';
 
 class TodayScreen extends StatefulWidget {
@@ -67,8 +68,9 @@ class _TodayScreenState extends State<TodayScreen> {
                         onShow: book.showAmountsToday,
                         onChange: () => setState(() => _changing = true),
                       ),
-                    _Cash(book: book),
+                    TodayWorth(book: book),
                     _NextStep(waiting: book.waiting, openTally: widget.openTally),
+                    OvernightCard(book: book),
                     const SizedBox(height: Space.lg),
                     Text(
                       context.t(S.todayComing),
@@ -207,48 +209,6 @@ class _Answered extends StatelessWidget {
             ],
           ),
         ],
-      ),
-    );
-  }
-}
-
-/// Cash across accounts, per currency: what the core knows today.
-class _Cash extends StatelessWidget {
-  const _Cash({required this.book});
-  final Book book;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = DutivaTokens.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: Space.lg),
-      child: Padding(
-        padding: const EdgeInsets.all(Space.lg),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(context.t(S.totalCash), style: TextStyle(color: t.text2)),
-            const SizedBox(height: Space.xs),
-            if (book.totals.isEmpty)
-              Text(context.t(S.noAccounts), style: TextStyle(color: t.text2)),
-            for (final total in book.totals)
-              Text(
-                shownMoney(context, book, total.synced, total.currency),
-                style: book.amountsHidden
-                    ? TextStyle(color: t.text2, fontStyle: FontStyle.italic)
-                    : dataStyle(size: TypeScale.heroSmall, weight: FontWeight.w600),
-              ),
-            if (book.accounts.isNotEmpty) ...[
-              const SizedBox(height: Space.xs),
-              Text(
-                context.tf(plural(book.accounts.length, S.totalAccountsOne, S.totalAccounts), {
-                  'count': '${book.accounts.length}',
-                }),
-                style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
-              ),
-            ],
-          ],
-        ),
       ),
     );
   }

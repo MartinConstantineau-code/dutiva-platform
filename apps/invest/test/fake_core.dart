@@ -320,4 +320,92 @@ class FakeCore implements CorePort {
     feelings.clear();
     shownDays.clear();
   }
+
+  // The portfolio: what the core returns after a sync (portfolio.rs). The
+  // numbers are the core's preview book's, computed there.
+
+  /// Nothing read from the server yet (before the first sync).
+  bool portfolioRead = true;
+
+  /// The server has no daily value yet.
+  bool noDailyValues = false;
+
+  /// An exchange rate is missing, so there is no total.
+  bool noRate = false;
+
+  List<OvernightItem> overnightItems = const [
+    OvernightItem(id: 'i1', text: 'XEQT.TO did most of the lifting this week.'),
+  ];
+
+  static const _up = ValueChange(direction: 'up', pct: '0.2');
+
+  @override
+  Future<Portfolio> portfolio() async => Portfolio(
+    baseCurrency: 'CAD',
+    total: noRate ? null : '11628.00',
+    holdingsValue: noRate ? null : '10378.00',
+    cash: '1250.00',
+    paid: noRate ? null : '9800.00',
+    vsPaid: noRate ? null : const ValueChange(direction: 'up', pct: '5.9'),
+    holdings: [
+      const Holding(
+        id: 'h1',
+        accountId: 'a2',
+        accountName: 'TFSA',
+        symbol: 'XEQT.TO',
+        name: 'iShares Core Equity ETF Portfolio',
+        assetClass: 'etf',
+        quantity: '120',
+        value: '3744.00',
+        gain: '324.00',
+        gainChange: ValueChange(direction: 'up', pct: '9.5'),
+        sharePct: '32.2',
+        targetPct: '40',
+        priceSource: 'snapshot',
+      ),
+      Holding(
+        id: 'h2',
+        accountId: 'a2',
+        accountName: 'TFSA',
+        symbol: 'VTI',
+        name: 'VTI',
+        assetClass: 'etf',
+        quantity: '10',
+        value: noRate ? null : '3710.00',
+        gain: noRate ? null : '350.00',
+        gainChange: noRate ? null : const ValueChange(direction: 'up', pct: '10.4'),
+        sharePct: noRate ? null : '31.9',
+        priceSource: 'avg_cost',
+      ),
+    ],
+    unpriced: const ['VTI'],
+    unconverted: noRate ? const ['USD'] : const [],
+    pricesAt: '2026-11-20T07:45:00Z',
+    readAt: portfolioRead ? '2026-11-20T08:00:00Z' : null,
+  );
+
+  @override
+  Future<ValueTrend> valueTrend(int days) async {
+    if (noDailyValues || !portfolioRead) {
+      return const ValueTrend(points: [], indexSymbol: 'XEQT.TO');
+    }
+    return const ValueTrend(
+      currency: 'CAD',
+      latest: '11628.00',
+      latestDay: '2026-11-20',
+      sinceLast: _up,
+      points: [
+        TrendPoint(day: '2026-10-22', value: '11500.00'),
+        TrendPoint(day: '2026-11-19', value: '11600.00'),
+        TrendPoint(day: '2026-11-20', value: '11628.00'),
+      ],
+      over: ValueChange(direction: 'up', pct: '1.1'),
+      index: ValueChange(direction: 'down', pct: '0.8'),
+      indexSymbol: 'XEQT.TO',
+    );
+  }
+
+  @override
+  Future<List<OvernightItem>> overnight(String lang) async =>
+      portfolioRead ? overnightItems : const [];
 }

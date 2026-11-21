@@ -1,7 +1,8 @@
 /// Dutiva Invest's shared catalogue, ported from the web app: chrome and
 /// sign-in copy ([InvestCommon]), status words ([investStatus]), the
 /// sentence for each server error code ([investErrorMessage]), what the web
-/// says about memories ([InvestMemoryText]), the words that never reach the
+/// says about memories ([InvestMemoryText]), what Today and Portfolio say
+/// about the portfolio's value ([InvestPortfolio]), the words that never reach the
 /// screen ([bannedIn]), and the native apps' own cash-ledger strings
 /// ([InvestLedger], self-authored).
 ///
@@ -17,6 +18,7 @@ part 'src/invest/common.dart';
 part 'src/invest/errors.dart';
 part 'src/invest/ledger.dart';
 part 'src/invest/memories.dart';
+part 'src/invest/portfolio.dart';
 part 'src/invest/status.dart';
 part 'src/invest/vocabulary.dart';
 

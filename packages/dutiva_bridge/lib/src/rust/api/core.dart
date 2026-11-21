@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -198,6 +198,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets the member's own model (Mira goes back to the product's
   /// mind); the talks kept with it go too when `forget_talks`.
   Future<void> clearLocalModel({required bool forgetTalks});
+
+  /// Forgets the member's provider, its key and both switches.
+  Future<void> clearOwnVoice();
 
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
@@ -478,6 +481,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// What changed overnight, in `lang` (`en` or `fr`), at most five.
+  Future<List<OvernightItem>> overnight({required String lang});
+
+  /// What Mira says in the member's voice: one part per sentence, in order.
+  Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
+
+  /// The member's own speech provider, if one is kept.
+  Future<OwnVoice?> ownVoice();
+
   /// Pairs a move in s5 with the sign it answers, or unpairs it.
   Future<void> pairGuideLine({required String id, String? signId});
 
@@ -486,6 +498,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// A link to show a photo, good for an hour.
   Future<String> photoUrl({required String path});
+
+  /// The book marked at the last prices the device read.
+  Future<Portfolio> portfolio();
 
   /// Posts or replies; the server decides what happens to it.
   Future<PostOutcome> post({
@@ -645,6 +660,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// or `skipped`. Stays on this device.
   Future<Steady> setMoneyFeeling({required String day, required String feeling});
 
+  /// Keeps the member's own provider: `https` anywhere or `http` at a private
+  /// address, the models and the voice's name, and their key (`None` keeps
+  /// the kept one, empty forgets it). A new address turns both switches off.
+  Future<void> setOwnVoice({
+    required String url,
+    String? key,
+    required String ttsModel,
+    required String voice,
+    required String sttModel,
+  });
+
+  /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
+  Future<void> setOwnVoiceUse({required bool speak, required bool listen});
+
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
     required String enrollmentId,
@@ -730,6 +759,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Uploads a photo the member picked (re-encoded, no metadata); its path.
   Future<String> uploadPhoto({required List<int> bytes});
 
+  /// The whole book's value over the last `days` daily checks (2 to
+  /// 400), with the market index over the same days.
+  Future<ValueTrend> valueTrend({required int days});
+
   /// How many changes the vault has taken since it opened; a new
   /// snapshot is worth keeping when this moves.
   Future<BigInt> vaultChanges();
@@ -742,6 +775,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// What the product's speech service can do.
   Future<VoiceCaps> voiceCaps();
+
+  /// The voice the service speaks a call in: `own@1` while the member's
+  /// provider speaks, else empty.
+  Future<String> voiceServerVoice({required String lang});
 
   /// Wellness's seeded, always-offline preview vault: sample memories in
   /// every state, no ledger, nobody signed in.
@@ -2159,6 +2196,87 @@ class HabitKeep {
           days == other.days;
 }
 
+/// One holding, marked at the last price the device read (Invest).
+/// Amounts are in the portfolio's base currency.
+class Holding {
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String symbol;
+
+  /// The company or fund's name; the ticker when the feed has none.
+  final String name;
+  final String assetClass;
+  final String quantity;
+
+  /// None without an exchange rate.
+  final String? value;
+
+  /// Value less what was paid, signed.
+  final String? gain;
+  final ValueChange? gainChange;
+
+  /// Share of the whole book, cash included, in percent.
+  final String? sharePct;
+
+  /// The share the holder aims for.
+  final String? targetPct;
+
+  /// `snapshot`, `last_price` or `avg_cost`.
+  final String priceSource;
+
+  const Holding({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.symbol,
+    required this.name,
+    required this.assetClass,
+    required this.quantity,
+    this.value,
+    this.gain,
+    this.gainChange,
+    this.sharePct,
+    this.targetPct,
+    required this.priceSource,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      accountName.hashCode ^
+      symbol.hashCode ^
+      name.hashCode ^
+      assetClass.hashCode ^
+      quantity.hashCode ^
+      value.hashCode ^
+      gain.hashCode ^
+      gainChange.hashCode ^
+      sharePct.hashCode ^
+      targetPct.hashCode ^
+      priceSource.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Holding &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          accountName == other.accountName &&
+          symbol == other.symbol &&
+          name == other.name &&
+          assetClass == other.assetClass &&
+          quantity == other.quantity &&
+          value == other.value &&
+          gain == other.gain &&
+          gainChange == other.gainChange &&
+          sharePct == other.sharePct &&
+          targetPct == other.targetPct &&
+          priceSource == other.priceSource;
+}
+
 /// One journal entry.
 class JournalEntry {
   final String id;
@@ -3439,6 +3557,102 @@ class NotesInbox {
           blocked == other.blocked;
 }
 
+/// One thing the daily check found overnight, in the holder's language.
+class OvernightItem {
+  final String id;
+  final String text;
+
+  const OvernightItem({required this.id, required this.text});
+
+  @override
+  int get hashCode => id.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OvernightItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          text == other.text;
+}
+
+/// One sentence in the member's own voice: its lip track (JSON, version 1)
+/// and its WAV.
+class OwnSpeechPart {
+  final String track;
+  final Uint8List wav;
+
+  const OwnSpeechPart({required this.track, required this.wav});
+
+  @override
+  int get hashCode => track.hashCode ^ wav.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnSpeechPart &&
+          runtimeType == other.runtimeType &&
+          track == other.track &&
+          wav == other.wav;
+}
+
+/// The member's own speech provider (ADR-0014): where it is, whether a
+/// key is kept (never the key), the models, and the two switches.
+class OwnVoice {
+  final String url;
+
+  /// The provider's host, for the screen's plain words.
+  final String host;
+  final bool hasKey;
+  final String ttsModel;
+
+  /// The voice's name at that provider.
+  final String voice;
+  final String sttModel;
+
+  /// Her voice is the member's provider.
+  final bool speak;
+
+  /// Her ears are the member's provider.
+  final bool listen;
+
+  const OwnVoice({
+    required this.url,
+    required this.host,
+    required this.hasKey,
+    required this.ttsModel,
+    required this.voice,
+    required this.sttModel,
+    required this.speak,
+    required this.listen,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^
+      host.hashCode ^
+      hasKey.hashCode ^
+      ttsModel.hashCode ^
+      voice.hashCode ^
+      sttModel.hashCode ^
+      speak.hashCode ^
+      listen.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnVoice &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          host == other.host &&
+          hasKey == other.hasKey &&
+          ttsModel == other.ttsModel &&
+          voice == other.voice &&
+          sttModel == other.sttModel &&
+          speak == other.speak &&
+          listen == other.listen;
+}
+
 /// The member on a path (`active` or `finished`).
 class PathEnrollment {
   final String id;
@@ -3536,6 +3750,75 @@ class Paths {
           runtimeType == other.runtimeType &&
           paths == other.paths &&
           enrollments == other.enrollments;
+}
+
+/// The book marked at the last prices (Invest): the total, holdings and
+/// cash, what the holdings cost, and every holding, biggest share first.
+class Portfolio {
+  final String baseCurrency;
+
+  /// None when any part has no exchange rate.
+  final String? total;
+  final String? holdingsValue;
+  final String? cash;
+  final String? paid;
+  final ValueChange? vsPaid;
+  final List<Holding> holdings;
+
+  /// Symbols with no price, valued at what was paid.
+  final List<String> unpriced;
+
+  /// Currencies with no rate to the base currency.
+  final List<String> unconverted;
+  final String? pricesAt;
+
+  /// None before the first sync.
+  final String? readAt;
+
+  const Portfolio({
+    required this.baseCurrency,
+    this.total,
+    this.holdingsValue,
+    this.cash,
+    this.paid,
+    this.vsPaid,
+    required this.holdings,
+    required this.unpriced,
+    required this.unconverted,
+    this.pricesAt,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      baseCurrency.hashCode ^
+      total.hashCode ^
+      holdingsValue.hashCode ^
+      cash.hashCode ^
+      paid.hashCode ^
+      vsPaid.hashCode ^
+      holdings.hashCode ^
+      unpriced.hashCode ^
+      unconverted.hashCode ^
+      pricesAt.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Portfolio &&
+          runtimeType == other.runtimeType &&
+          baseCurrency == other.baseCurrency &&
+          total == other.total &&
+          holdingsValue == other.holdingsValue &&
+          cash == other.cash &&
+          paid == other.paid &&
+          vsPaid == other.vsPaid &&
+          holdings == other.holdings &&
+          unpriced == other.unpriced &&
+          unconverted == other.unconverted &&
+          pricesAt == other.pricesAt &&
+          readAt == other.readAt;
 }
 
 /// What the server decided about a post. `crisis`: show support (9-8-8).
@@ -4188,6 +4471,99 @@ enum ThinkSource {
 
   /// Nothing reachable and nothing to say: the app's own words.
   offline,
+}
+
+/// One day on the trend: the server's value of the whole book.
+class TrendPoint {
+  final String day;
+  final String value;
+
+  const TrendPoint({required this.day, required this.value});
+
+  @override
+  int get hashCode => day.hashCode ^ value.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TrendPoint &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          value == other.value;
+}
+
+/// A change said in words (Invest): `up`, `down` or `flat` (under
+/// 0.05 %), and its size in percent, one decimal, never signed.
+class ValueChange {
+  final String direction;
+  final String pct;
+
+  const ValueChange({required this.direction, required this.pct});
+
+  @override
+  int get hashCode => direction.hashCode ^ pct.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ValueChange &&
+          runtimeType == other.runtimeType &&
+          direction == other.direction &&
+          pct == other.pct;
+}
+
+/// The whole book's value over the daily checks (Invest).
+class ValueTrend {
+  final String? currency;
+  final String? latest;
+  final String? latestDay;
+
+  /// The latest value against the one before.
+  final ValueChange? sinceLast;
+  final List<TrendPoint> points;
+
+  /// The first point against the last.
+  final ValueChange? over;
+
+  /// The market index over the same days, said in words.
+  final ValueChange? index;
+  final String indexSymbol;
+
+  const ValueTrend({
+    this.currency,
+    this.latest,
+    this.latestDay,
+    this.sinceLast,
+    required this.points,
+    this.over,
+    this.index,
+    required this.indexSymbol,
+  });
+
+  @override
+  int get hashCode =>
+      currency.hashCode ^
+      latest.hashCode ^
+      latestDay.hashCode ^
+      sinceLast.hashCode ^
+      points.hashCode ^
+      over.hashCode ^
+      index.hashCode ^
+      indexSymbol.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ValueTrend &&
+          runtimeType == other.runtimeType &&
+          currency == other.currency &&
+          latest == other.latest &&
+          latestDay == other.latestDay &&
+          sinceLast == other.sinceLast &&
+          points == other.points &&
+          over == other.over &&
+          index == other.index &&
+          indexSymbol == other.indexSymbol;
 }
 
 /// What the product's speech service can do.

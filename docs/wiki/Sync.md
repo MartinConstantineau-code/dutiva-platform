@@ -41,7 +41,10 @@ product's Supabase project: `api.rs`, `ledger.rs`, `remote.rs` and
       attempt and stops. Later entries wait, so entries always reach the
       server in the order the member made them.
 4. **Refreshes the device's copy** of accounts and the 500 most recent
-   cash events, and records the time as `last_sync_at`.
+   cash events, then (Invest) the portfolio, read whole and replaced in
+   one transaction ([Core](Core.md#the-portfolio)), and records the time
+   as `last_sync_at`. A failed portfolio read fails the sync and keeps
+   the last copy.
 
 It returns `SyncReport { pushed, rejected, accounts, events }`.
 

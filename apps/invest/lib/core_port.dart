@@ -43,6 +43,11 @@ abstract interface class CorePort {
   Future<Steady> showAmountsToday(String day);
   Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts});
   Future<void> forgetMoneyFeelings();
+
+  // The portfolio (phase 1): the core's copy of the server's rows, marked.
+  Future<Portfolio> portfolio();
+  Future<ValueTrend> valueTrend(int days);
+  Future<List<OvernightItem>> overnight(String lang);
 }
 
 /// The Rust core.
@@ -123,6 +128,13 @@ class RustCore implements CorePort {
       _core.setSteadySettings(checkinOn: checkinOn, hideAmounts: hideAmounts);
   @override
   Future<void> forgetMoneyFeelings() => _core.forgetMoneyFeelings();
+
+  @override
+  Future<Portfolio> portfolio() => _core.portfolio();
+  @override
+  Future<ValueTrend> valueTrend(int days) => _core.valueTrend(days: days);
+  @override
+  Future<List<OvernightItem>> overnight(String lang) => _core.overnight(lang: lang);
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

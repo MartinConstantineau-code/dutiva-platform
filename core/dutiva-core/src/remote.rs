@@ -81,6 +81,23 @@ pub trait Remote: Send + Sync {
     /// See the trait's error contract.
     fn fetch_cash_events(&self, access_token: &str, limit: u32) -> Result<Vec<ServerCashEvent>>;
 
+    /// Everything the portfolio reads (Invest): holdings, their prices,
+    /// exchange rates, the whole book's daily values and the market
+    /// index's closes (the last `marks` of each, oldest first), and the
+    /// daily check's new insights (newest first).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "portfolio")]
+    fn fetch_portfolio(
+        &self,
+        access_token: &str,
+        marks: u32,
+    ) -> Result<crate::portfolio::ServerPortfolio> {
+        let _ = (access_token, marks);
+        Ok(crate::portfolio::ServerPortfolio::default())
+    }
+
     /// Sends one queued memory change. Each op is idempotent on its own
     /// (docs/specs/memory-record.md, section 6), so a resend is safe.
     /// `Rejected("memory_deleted")` means the memory is a tombstone there;

@@ -92,9 +92,10 @@ abstract final class S {
     'You’re all caught up. This list ends here.',
     'Vous êtes à jour. Cette liste s’arrête ici.',
   );
+  // [FR self-authored]
   static const todayComing = Msg(
-    'Holdings, their check-ups and the overnight brief come to this app next. The web app has them now.',
-    'Les placements, leur suivi et le bilan de la nuit arrivent bientôt dans cette app. L’app Web les a déjà.',
+    'Check-ups for your holdings, trades and headlines come to this app next. The web app has them now.',
+    'Le suivi de vos placements, les opérations et les manchettes arrivent bientôt dans cette app. L’app Web les a déjà.',
   );
 
   // Check-ups, until they come to this app [FR self-authored].

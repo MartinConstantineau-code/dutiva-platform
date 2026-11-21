@@ -22,6 +22,7 @@ import 'adaptive.dart';
 import 'failures.dart';
 import 'local_model_setup.dart';
 import 'own_server_sheet.dart';
+import 'own_voice_setup.dart';
 import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
@@ -51,6 +52,7 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
   String _brain = 'dutiva';
   LocalModel? _model;
   String _storage = 'synced';
+  OwnVoice? _voice;
 
   /// Whether the server lets this member use the cloud AI: null while
   /// unknown (offline, or still asking), so nothing is guessed.
@@ -70,11 +72,13 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
       final brain = await core.miraBrain();
       final model = await core.localModel();
       final storage = await core.storageMode();
+      final voice = await core.ownVoice();
       if (!mounted) return;
       setState(() {
         _brain = brain;
         _model = model;
         _storage = storage;
+        _voice = voice;
         _read = true;
       });
     } on Failure catch (f) {
@@ -134,6 +138,12 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     );
     await _load();
     if (switched == true) _said(WellnessMind.switchedLocal);
+  }
+
+  Future<void> _ownVoice() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => OwnVoiceScreen(vault: widget.vault)));
+    await _load();
   }
 
   Future<void> _forget() async {
@@ -295,6 +305,28 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
                     onForget: _forget,
                   ),
                 ],
+                const SizedBox(height: WellnessSpace.xxl),
+                SectionHeading(
+                  icon: LucideIcons.audioLines,
+                  title: context.t(WellnessOwnVoice.sectionTitle),
+                  line: context.t(WellnessOwnVoice.sectionIntro),
+                ),
+                const SizedBox(height: WellnessSpace.md),
+                ChoiceCard(
+                  key: const ValueKey('voice-own'),
+                  icon: LucideIcons.audioLines,
+                  title: context.t(WellnessOwnVoice.cardTitle),
+                  line: _voice == null
+                      ? context.t(WellnessOwnVoice.cardLine)
+                      : context.tf(WellnessOwnVoice.cardOn, {'host': _voice!.host}),
+                  selected: _voice?.speak == true || _voice?.listen == true,
+                  chip: _voice?.speak == true || _voice?.listen == true
+                      ? context.t(WellnessMind.chipOn)
+                      : _voice != null
+                      ? context.t(WellnessMind.chipReady)
+                      : null,
+                  onTap: busy ? null : _ownVoice,
+                ),
                 const SizedBox(height: WellnessSpace.xxl),
                 SectionHeading(
                   icon: LucideIcons.hardDrive,

@@ -54,6 +54,12 @@ code in this repository. Read it alongside:
   the talk kept in the vault; a crisis turn never reaches it), and
   their words where they choose: synced, this device only, or their own
   server, with the technical parts folded away.
+- [ADR-0014](../adr/0014-wellness-own-voice.md) (accepted 2026-11-21):
+  a member may give Mira their own voice service, on their own
+  computer or in the cloud with their own key (OpenRouter, OpenAI),
+  kept in the vault and sent only to that provider; two switches,
+  her voice and her ears; never a safety reply. Amends ADR-0006,
+  decision 6, and AGENTS.md rule 5, for speech only.
 - [ADR-0013](../adr/0013-invest-steadying.md) (proposed 2026-11-20):
   Invest keeps every feature and steadies hard days: a daily check-in,
   plan first on a drop, "Sleep on it", fewer reasons to keep looking,
