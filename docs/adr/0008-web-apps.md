@@ -68,7 +68,7 @@ on-device engine never ships in a web build),
    | Face ID / fingerprint app lock | A passkey (WebAuthn, platform authenticator, user verification required) unlocks the app; like the device lock it covers the app, and the vault's key is kept apart |
    | APNs / FCM push | Web Push (VAPID), which the products' servers already send |
    | The OS share sheet carries a memory (ADR-0002) | The Web Share API to send; the manifest's share target to receive, shown in full and kept only if the member says so |
-   | June's on-device voice (ADR-0004) | Not in the web build; the server's voice, as on a laptop without the engine |
+   | June's on-device voice (ADR-0004) | Not in the web build; the server's voice, as on a laptop without the engine, played through Web Audio; else the browser's on-device voice (`speechSynthesis`) |
    | Health Connect / HealthKit (ADR-0007) | Not available in a browser; Story says where to add it (the phone app) |
    | Haptics | None; motion and sound cues only, as on a laptop |
 
