@@ -4,6 +4,7 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
+import 'amounts.dart';
 import 'book.dart';
 import 'failures.dart';
 import 'strings.dart';
@@ -89,7 +90,7 @@ class _RecordFormState extends State<_RecordForm> {
             Text(context.t(S.record), style: Theme.of(context).textTheme.titleLarge),
             const SizedBox(height: Space.xs),
             Text(
-              '${a.name} · ${formatMoney(a.projectedBalance, a.currency, french: context.isFrench)}',
+              '${a.name} · ${shownMoney(context, widget.book, a.projectedBalance, a.currency)}',
               style: dataStyle(color: t.text2),
             ),
             const SizedBox(height: Space.lg),

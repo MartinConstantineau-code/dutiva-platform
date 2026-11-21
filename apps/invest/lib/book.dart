@@ -9,9 +9,11 @@ import 'package:flutter/foundation.dart';
 import 'core_port.dart';
 
 class Book extends ChangeNotifier {
-  Book(this._core, {this.preview = false});
+  Book(this._core, {this.preview = false, DateTime Function()? clock})
+    : _clock = clock ?? DateTime.now;
 
   final CorePort _core;
+  final DateTime Function() _clock;
 
   /// The core's preview book: sample accounts, no sign-in, never syncs.
   final bool preview;
@@ -47,6 +49,22 @@ class Book extends ChangeNotifier {
   }
 
   bool get signedIn => preview || email != null;
+
+  /// Today as the steadying rules see it (ADR-0013), from the core.
+  Steady? steady;
+
+  /// The holder's own calendar day, as the device reads it.
+  String get today {
+    final d = _clock();
+    String two(int n) => n.toString().padLeft(2, '0');
+    return '${d.year}-${two(d.month)}-${two(d.day)}';
+  }
+
+  /// The core says to show states instead of amounts today.
+  bool get amountsHidden => steady?.amountsHidden ?? false;
+
+  /// Memories and Tally's drafts waiting for the holder.
+  int get waiting => memoryDrafts.length + memoriesDue.length;
 
   int get pendingCount => accounts.fold(0, (n, a) => n + a.pendingCount);
 
@@ -125,6 +143,30 @@ class Book extends ChangeNotifier {
   Future<void> answerMemoryReview(String id, bool stillTrue) =>
       _change(() => _core.answerMemoryReview(id, stillTrue));
 
+  // ── steadying (on this device only; never synced) ───────────────────
+
+  Future<void> setMoneyFeeling(String feeling) async {
+    steady = await _core.setMoneyFeeling(today, feeling);
+    notifyListeners();
+  }
+
+  Future<void> showAmountsToday() async {
+    steady = await _core.showAmountsToday(today);
+    notifyListeners();
+  }
+
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts}) async {
+    await _core.setSteadySettings(checkinOn: checkinOn, hideAmounts: hideAmounts);
+    steady = await _core.steady(today);
+    notifyListeners();
+  }
+
+  Future<void> forgetMoneyFeelings() async {
+    await _core.forgetMoneyFeelings();
+    steady = await _core.steady(today);
+    notifyListeners();
+  }
+
   Future<T> _change<T>(Future<T> Function() call) async {
     try {
       return await call();
@@ -159,6 +201,7 @@ class Book extends ChangeNotifier {
     lastSyncAt = await _core.lastSyncAt();
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
+    steady = await _core.steady(today);
     revision++;
     notifyListeners();
   }

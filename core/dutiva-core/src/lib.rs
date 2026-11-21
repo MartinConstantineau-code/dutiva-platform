@@ -72,6 +72,8 @@ pub mod safety;
 pub mod snapshot;
 #[cfg(feature = "voice")]
 pub mod speech;
+#[cfg(all(feature = "steady", feature = "sync"))]
+pub mod steady;
 #[cfg(feature = "sync")]
 pub mod supabase;
 #[cfg(feature = "voice")]
@@ -102,6 +104,8 @@ pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,
 };
+#[cfg(all(feature = "steady", feature = "sync"))]
+pub use steady::SteadyView;
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

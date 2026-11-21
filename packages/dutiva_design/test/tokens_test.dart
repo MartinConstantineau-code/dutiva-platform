@@ -65,10 +65,12 @@ void main() {
     });
   }
 
-  test('the contrast maths matches the ratios BRAND.md publishes', () {
-    // "the tightest pairs are --text-3 on --ink-3 (4.72:1) and --neg on --paper-1 (4.57:1)"
-    expect(contrast(DutivaTokens.dark.text3, DutivaTokens.dark.raised), closeTo(4.72, 0.01));
-    expect(contrast(DutivaTokens.light.neg, DutivaTokens.light.floor), closeTo(4.57, 0.01));
+  test("the contrast maths matches the calm palette's tightest pairs", () {
+    // The calm palette (ADR-0013): text3 on floor is the tightest text pair
+    // in light, text3 on raised in dark; lineStrong on raised in dark.
+    expect(contrast(DutivaTokens.light.text3, DutivaTokens.light.floor), closeTo(5.0, 0.01));
+    expect(contrast(DutivaTokens.dark.text3, DutivaTokens.dark.raised), closeTo(6.69, 0.01));
+    expect(contrast(DutivaTokens.dark.lineStrong, DutivaTokens.dark.raised), closeTo(3.76, 0.01));
   });
 
   test('each status has one fixed colour', () {

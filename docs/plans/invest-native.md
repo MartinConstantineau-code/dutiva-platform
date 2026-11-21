@@ -1,0 +1,115 @@
+# Plan: the native Invest app, redesigned
+
+Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20); the
+rest is not.
+
+The native Invest app (`apps/invest`) is redesigned from the ground up
+to reach parity with the Invest web app, with the steadying layer of
+[ADR-0013](../adr/0013-invest-steadying.md) on top. The prototype
+[`docs/prototypes/invest-calm.html`](../prototypes/invest-calm.html)
+is the reference for what each screen holds. The founder's choices
+(2026-11-20): the prototype's five tabs; its palette from
+`dutiva_design` tokens with native shapes and the platform's own font;
+a plan and a first slice before the rest.
+
+## Shape
+
+Five destinations, a bottom bar on phones and a rail on wide windows,
+each with its own stack (as today):
+
+| Tab | Holds | Today's code it absorbs |
+|---|---|---|
+| Today | The check-in, the portfolio's value and trend, the one next step, holdings by state, what changed overnight, headlines | — |
+| Portfolio | Holdings, accounts, the cash ledger, watchlist, recurring, stress test, trades and orders | `ledger_screen.dart`, `record_sheet.dart` |
+| Check-ups | Check-ups per holding, business checks, goals, topics, alerts | — |
+| Tally | Chat, the review inbox, memories | `memories_screen.dart`, `carry_screens.dart` |
+| Your plan | The Charter, steadying, the decision log, preferences, the lock, account, your data | `you_screen.dart`, `settings.dart` |
+
+Rules that hold in every phase: the core owns state and rules (AGENTS.md
+rule 1), the server writes verdicts (rule 3), money is the core's
+decimal formatted by `formatMoney`, every string is a `Msg` pair, and
+every screen gets widget tests at phone and laptop size, EN and FR,
+light and dark, over `FakeCore`.
+
+## The server already there
+
+Everything the app needs exists in the Invest repo: `invest-bot` and
+`invest-ai` (one POST endpoint each, an `action` field, the holder's
+JWT, `invest_access` checked) and RLS tables read directly. Verdicts the
+client never computes: check-up status, goal verdicts, alert firing,
+Charter monitors, the sweep's outputs, and every ledger (fills, cash,
+balances). `record-cash` already takes an `opId`, so an offline entry is
+never applied twice.
+
+## Phases
+
+Each phase is one branch: core module(s) with Rust tests against the
+fake server, both bindings regenerated, the screens, widget tests, the
+wiki page updated in the same commit.
+
+**0. The shell and steadying (built).** The five tabs; Today with the
+money check-in (core `steady.rs`, on this device only), cash across
+accounts, sync state and the one next step; Portfolio holds the cash
+ledger; Tally holds memories and Tally's drafts; Your plan holds
+steadying, preferences, the lock, account; Check-ups says what comes and
+where it lives today.
+
+**1. Reading the portfolio.** Core `portfolio.rs`: pull
+`invest_positions`, `invest_accounts`, `invest_market_snapshots`,
+`fx_rates`, `invest_book_snapshots`, `invest_benchmark_marks` and
+`invest_signals` into the store, offline-readable. Today gains the
+value, the week's change in words (D20: never coloured), the trend (D21:
+no red fill), holdings by state and the overnight list; Portfolio gains
+holdings and accounts. Amounts honour `Steady.amounts_hidden`.
+
+**2. Check-ups.** `invest_theses`, `invest_check_answers`,
+`invest_thesis_events`, `invest_goals`, `invest_scan_items`,
+`invest_strategies`, `invest_bot_runs`; writes through `answer-check`,
+`save-checks` (a loosening needs a reason), and signal triage. Unsure is
+a fine answer; an unanswered check never reads as fine (D15).
+
+**3. Trades.** `invest_orders`, `invest_order_fills`; drafts, queue,
+cancel, `execute-order` (human only, a calm confirm, never a
+countdown), `import-fill`, `record-dividend`, `record-split`,
+watchlist, recurring, the stress test, CSV export. "Sleep on it" beside
+every yes; an out-of-plan trade takes its reason and shows the
+cooling-off date (D34).
+
+**4. Tally.** `invest-ai` `chat` over SSE (never re-post a failed
+turn), threads, attachments as review cards, reactions,
+`undo-chat-action`, `model-status`; the review inbox through
+`agent_suggestions` and `accept-suggestion`. Crisis: the core's
+`crisis_signal` runs on every message before it leaves the device; a
+crisis turn gets fixed words and the 9-8-8 card and is never sent to a
+model.
+
+**5. The Charter and drop mode.** `invest_charters`,
+`invest_decisions`; the builder, `sign-charter`, `confirm-charter`,
+`withdraw-charter`, `answer-decision`, the annual review. Today opens
+plan-first once the sweep says the drop line was crossed.
+
+**6. Your data, the web and the watch.** Export (the web's list misses
+`invest_check_answers`, `invest_thesis_events` and
+`invest_chat_attachments`; the native export includes them),
+`delete-account`, the web build (ADR-0008), the Wear app's Today.
+
+## Server work this needs (Invest repo)
+
+- **A crisis rule in `invest-ai`.** It has none today. It should load
+  the core's export (`core/dutiva-core/export/crisis.json`) as Wellness
+  does, so the server and the device agree, and answer a crisis turn
+  with fixed words, never a model.
+- **The drop line and quiet hours** in `profiles.prefs`, and the sweep
+  writing "the drop line was crossed" as a verdict (phase 5).
+- **Sign-up:** invite-only today (`invest-invite`, `invest_access`);
+  AGENTS.md asks for self-serve. A decision for the founder, open in
+  ADR-0013.
+
+## Decisions taken in phase 0
+
+- **Money check-ins stay on the device** and never sync (ADR-0013,
+  decision 7). If they ever sync, that is a new decision.
+- **"Show amounts anyway" holds for the rest of the day**, whatever the
+  holder answers again.
+- **Check-ups is a placeholder** until phase 2: it says what will be
+  there and that the web app has it now, with no dead buttons.

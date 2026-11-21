@@ -3202,6 +3202,34 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "steady")]
+    #[test]
+    fn steadying_is_invest_s_alone_and_never_syncs() {
+        let fake = Fake::new();
+        let invest = Core::in_memory(Box::new(Shared(fake.clone())));
+        let v = invest.set_money_feeling("2026-11-20", "anxious").unwrap();
+        assert!(v.amounts_hidden && !v.ask);
+        assert!(matches!(
+            invest.set_money_feeling("2026-11-20", "fine"),
+            Err(CoreError::InvalidCheckin)
+        ));
+        assert!(matches!(
+            invest.steady("20-11-2026"),
+            Err(CoreError::InvalidCheckin)
+        ));
+        let wellness_fake = Fake::new();
+        *wellness_fake.wellness.lock().unwrap() = true;
+        let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
+        assert!(matches!(
+            wellness.steady("2026-11-20"),
+            Err(CoreError::InvalidCheckin)
+        ));
+        assert!(matches!(
+            wellness.set_steady_settings(false, false),
+            Err(CoreError::InvalidCheckin)
+        ));
+    }
+
     #[cfg(feature = "memory")]
     #[test]
     fn a_memory_is_carried_as_its_words_alone_and_kept_only_as_a_copy() {

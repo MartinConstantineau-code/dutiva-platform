@@ -273,4 +273,51 @@ class FakeCore implements CorePort {
       pendingSync: true,
     );
   }
+
+  // Steadying: the core's rules (steady.rs), mirrored so screens can be
+  // driven; the rules themselves are tested in Rust.
+  final feelings = <String, String>{};
+  final shownDays = <String>{};
+  bool checkinOn = true;
+  bool hideAmounts = false;
+
+  Steady _steady(String day) {
+    final f = feelings[day];
+    final shown = shownDays.contains(day);
+    return Steady(
+      day: day,
+      feeling: f,
+      ask: checkinOn && f == null,
+      amountsHidden: (hideAmounts || f == 'anxious') && !shown,
+      amountsShownToday: shown,
+      checkinOn: checkinOn,
+      hideAmounts: hideAmounts,
+    );
+  }
+
+  @override
+  Future<Steady> steady(String day) async => _steady(day);
+  @override
+  Future<Steady> setMoneyFeeling(String day, String feeling) async {
+    feelings[day] = feeling;
+    return _steady(day);
+  }
+
+  @override
+  Future<Steady> showAmountsToday(String day) async {
+    shownDays.add(day);
+    return _steady(day);
+  }
+
+  @override
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts}) async {
+    this.checkinOn = checkinOn;
+    this.hideAmounts = hideAmounts;
+  }
+
+  @override
+  Future<void> forgetMoneyFeelings() async {
+    feelings.clear();
+    shownDays.clear();
+  }
 }

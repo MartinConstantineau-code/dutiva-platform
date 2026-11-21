@@ -34,6 +34,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `speech.rs` | `voice` | Exact speech (ADR-0004): voice ids (`june@1`) and recipes (`recipe_problems`, `pack_voice`: a recorded pack plays only with an approved recipe for its voice), `voices_match`, `SpeechPart` (one sentence: its track, 16-bit mono PCM, sample rate and voice), the WAV reader, and `SpeechStream`, the pull stream of parts read from `portal-voice`'s answer (NDJSON, defined in the module) or made on the device. Pure. See [Mira's voice](#miras-voice). |
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
+| `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
@@ -155,6 +156,11 @@ Every app and both adapters hold one `Core` per product per device.
 | `keep_mira_guide_line(message_id, index, body)` | Adds a guide line Mira proposed, in the member's final words, as `mira_proposed`. Never in s6. | `InvalidMessage`, `InvalidGuide` |
 | `decline_mira_proposal(message_id, index)` | Declines a proposal; nothing is written. | `InvalidMessage` |
 | `save_checkin(day, mood, energy, note, sensory_load, mira_reads)` | Saves the day's check-in, replacing its mood, energy, sensory load, note and who may read it ("Mira may read" or "Just me") and keeping its day mode; returns it. Lands at once, syncs with the next `sync`. | `InvalidCheckin` |
+| `steady(day)` | Today as the steadying rules see it (Invest): the day's feeling, `ask`, `amounts_hidden`, and the settings. | `InvalidCheckin` |
+| `set_money_feeling(day, feeling)` | Records `settled`, `uneasy`, `anxious` or `skipped` for the day, replacing an earlier answer; returns the day. | `InvalidCheckin` |
+| `show_amounts_today(day)` | "Show amounts anyway", for the rest of the day. | `InvalidCheckin` |
+| `set_steady_settings(checkin_on, hide_amounts)` | The daily check-in on or off, and "Hide dollar amounts". | `InvalidCheckin` |
+| `forget_money_feelings()` | Deletes every answer on this device; the settings stay. | `Store` |
 | `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
@@ -358,6 +364,26 @@ in Wellness's project, one row per member per day.
   (queued or refused) keeps the member's words and takes only the
   server's day mode; any other day is replaced, and days the server no
   longer has are removed.
+
+## Steadying
+
+`steady.rs` is Invest's side of [ADR-0013](../adr/0013-invest-steadying.md):
+how the holder feels about money today, and what that changes on
+Today. It changes only how a screen looks, never a rule, an alert, an
+order or a verdict.
+
+- **One answer a day**, the holder's own calendar day as the device
+  reads it: `settled`, `uneasy`, `anxious`, or `skipped` (not asked
+  again that day). A new answer replaces the old one.
+- **The question asks** only while the daily check-in is on (the
+  default) and the day has no answer.
+- **Amounts are hidden** with "Hide dollar amounts" on, or on an
+  `anxious` day, unless the holder chose "Show amounts anyway"; that
+  choice holds for the rest of the day, whatever they answer again.
+- **On this device only.** Nothing syncs; Wellness (or any other
+  product) gets `InvalidCheckin`; `forget_money_feelings` deletes the
+  answers on their own. The device keeps the last 84 days
+  (`money_feelings`, migration 14; the settings are `meta` keys).
 
 ## The field guide
 

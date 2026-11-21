@@ -8,7 +8,8 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_invest/main.dart';
 import 'package:dutiva_invest/memories_screen.dart';
 import 'package:dutiva_invest/settings.dart';
-import 'package:dutiva_invest/you_screen.dart';
+import 'package:dutiva_invest/plan_screen.dart';
+import 'package:dutiva_invest/today_screen.dart';
 import 'package:dutiva_invest/strings.dart';
 import 'package:cupertino_ui/cupertino_ui.dart';
 import 'package:flutter/foundation.dart';
@@ -41,18 +42,126 @@ Future<(Book, Prefs, Map<String, String?>)> pumpApp(
   return (book, prefs, written);
 }
 
-/// The You tab, from the bottom bar (or the rail).
-Future<void> openYou(WidgetTester tester, {bool french = false}) async {
-  await tester.tap(find.text(french ? S.youTab.fr : S.youTab.en));
+/// A tab, from the bottom bar (or the rail).
+Future<void> openTab(WidgetTester tester, Msg tab, {bool french = false}) async {
+  await tester.tap(find.text(french ? tab.fr : tab.en).last);
   await tester.pumpAndSettle();
 }
 
-Future<void> openTfsa(WidgetTester tester) async {
+/// Your plan (the old You), from the bottom bar (or the rail).
+Future<void> openYou(WidgetTester tester, {bool french = false}) =>
+    openTab(tester, S.youTab, french: french);
+
+Future<void> openPortfolio(WidgetTester tester, {bool french = false}) =>
+    openTab(tester, S.portfolioTab, french: french);
+
+/// The TFSA ledger, from Portfolio.
+Future<void> openTfsa(WidgetTester tester, {bool french = false}) async {
+  if (find.text('TFSA').evaluate().isEmpty) await openPortfolio(tester, french: french);
   await tester.tap(find.text('TFSA'));
   await tester.pumpAndSettle();
 }
 
 void main() {
+  group('today and steadying', () {
+    testWidgets('opens on Today, asking how money feels before the numbers', (tester) async {
+      await pumpApp(tester);
+      expect(find.byType(TodayScreen), findsOneWidget);
+      expect(find.text(S.checkinQuestion.en), findsOneWidget);
+      expect(find.text(r'CA$1,250.00'), findsOneWidget);
+    });
+
+    testWidgets('anxious hides amounts on Today and in Portfolio until shown anyway', (
+      tester,
+    ) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('feel-anxious')));
+      await tester.pumpAndSettle();
+      expect(core.feelings.values, ['anxious']);
+      expect(find.text(S.checkinQuestion.en), findsNothing);
+      expect(find.text(S.replyAnxious.en), findsOneWidget);
+      expect(find.text(r'CA$1,250.00'), findsNothing);
+      expect(find.text(S.amountHidden.en), findsOneWidget);
+
+      await openPortfolio(tester);
+      expect(find.text(r'CA$1,250.00'), findsNothing);
+      expect(find.text(S.amountHidden.en), findsWidgets);
+
+      await openTab(tester, S.todayTab);
+      await tester.tap(find.text(S.showAmountsAnyway.en));
+      await tester.pumpAndSettle();
+      expect(find.text(r'CA$1,250.00'), findsOneWidget);
+      expect(find.text(S.showAmountsAnyway.en), findsNothing);
+    });
+
+    testWidgets('skipping in French, dark, on a laptop; the answer can be changed', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark, language: 'fr');
+      final context = tester.element(find.byType(TodayScreen));
+      expect(Theme.of(context).brightness, Brightness.dark);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      await tester.tap(find.text(S.feelSkip.fr));
+      await tester.pumpAndSettle();
+      expect(core.feelings.values, ['skipped']);
+      expect(find.text(S.replySkipped.fr), findsOneWidget);
+      // Skipping never hides anything.
+      expect(find.text(formatMoney('1250.00', 'CAD', french: true)), findsOneWidget);
+      await tester.tap(find.text(S.changeAnswer.fr));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.feelSettled.fr));
+      await tester.pumpAndSettle();
+      expect(core.feelings.values, ['settled']);
+      expect(find.text(S.replySettled.fr), findsOneWidget);
+    });
+
+    testWidgets('the one next step opens Tally, where the drafts wait', (tester) async {
+      await pumpApp(tester);
+      expect(find.text(S.nextStepWaiting.en.replaceAll('{n}', '2')), findsOneWidget);
+      await tester.ensureVisible(find.text(S.openTally.en));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(S.openTally.en));
+      await tester.pumpAndSettle();
+      expect(find.text(S.tallyIntro.en), findsOneWidget);
+      expect(find.text('2 waiting'), findsOneWidget);
+    });
+
+    testWidgets('Your plan turns the check-in off and hides amounts every day', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await openYou(tester);
+      expect(find.text(S.steadyPrivacy.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('steady-checkin')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('steady-hide')));
+      await tester.pumpAndSettle();
+      expect((core.checkinOn, core.hideAmounts), (false, true));
+      await openTab(tester, S.todayTab);
+      expect(find.text(S.checkinQuestion.en), findsNothing);
+      expect(find.text(S.amountHidden.en), findsOneWidget);
+    });
+
+    testWidgets('deleting the check-ins confirms first', (tester) async {
+      final core = FakeCore()..feelings['2026-01-01'] = 'uneasy';
+      await pumpApp(tester, core: core, language: 'fr');
+      await openYou(tester, french: true);
+      await tester.scrollUntilVisible(find.text(S.forgetFeelings.fr), 200);
+      await tester.tap(find.text(S.forgetFeelings.fr));
+      await tester.pumpAndSettle();
+      expect(find.text(S.forgetFeelingsBody.fr), findsOneWidget);
+      await tester.tap(find.widgetWithText(FilledButton, S.delete.fr));
+      await tester.pumpAndSettle();
+      expect(core.feelings, isEmpty);
+      expect(find.text(S.forgetFeelingsDone.fr), findsOneWidget);
+    });
+
+    testWidgets('Check-ups says what comes, in French', (tester) async {
+      await pumpApp(tester, language: 'fr');
+      await openTab(tester, S.checkupsTab, french: true);
+      expect(find.text(S.checkupsComing.fr), findsOneWidget);
+    });
+  });
+
   group('preview book', () {
     testWidgets('says so, never syncs, and has no sign-out', (tester) async {
       final core = FakeCore()..email = null;
@@ -62,7 +171,7 @@ void main() {
       expect(find.byTooltip(S.syncNow.fr), findsNothing);
       expect(core.syncs, 0);
       // The account page on a phone has its own app bar; no sync there either.
-      await openTfsa(tester);
+      await openTfsa(tester, french: true);
       expect(find.byTooltip(S.syncNow.fr), findsNothing);
       await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
@@ -74,6 +183,7 @@ void main() {
   group('account list', () {
     testWidgets('totals cash per currency, in English', (tester) async {
       await pumpApp(tester);
+      await openPortfolio(tester);
       expect(find.text(S.totalCash.en), findsOneWidget);
       // Never a bare dollar sign: CAD reads CA$.
       expect(find.text(r'CA$1,250.00'), findsOneWidget);
@@ -83,6 +193,7 @@ void main() {
     testWidgets('the standing disclaimer shows on the ledger and at sign-in', (tester) async {
       final core = FakeCore();
       await pumpApp(tester, core: core);
+      await openPortfolio(tester);
       await tester.scrollUntilVisible(find.text(S.disclaimer.en), 200);
       expect(find.text(S.disclaimer.en), findsOneWidget);
 
@@ -94,6 +205,7 @@ void main() {
 
     testWidgets('and in French, dark', (tester) async {
       await pumpApp(tester, theme: ThemeMode.dark, language: 'fr');
+      await openPortfolio(tester, french: true);
       final context = tester.element(find.byType(LedgerScreen));
       expect(Theme.of(context).brightness, Brightness.dark);
       expect(find.text(S.totalCash.fr), findsOneWidget);
@@ -109,6 +221,7 @@ void main() {
       testWidgets('a failed sync ($kind) is a chip, not a full-width banner', (tester) async {
         final core = FakeCore()..syncFailure = Failure(kind: kind, code: '');
         final (book, _, _) = await pumpApp(tester, core: core);
+        await openPortfolio(tester);
         await book.sync();
         await tester.pumpAndSettle();
         final chip = find.byKey(const ValueKey('sync-chip'));
@@ -134,7 +247,7 @@ void main() {
 
     testWidgets('French month headers', (tester) async {
       await pumpApp(tester, language: 'fr');
-      await openTfsa(tester);
+      await openTfsa(tester, french: true);
       expect(find.text('novembre 2026'), findsOneWidget);
       expect(find.text('octobre 2026'), findsOneWidget);
     });
@@ -167,7 +280,7 @@ void main() {
       final core = FakeCore()
         ..cancelFailure = const Failure(kind: FailureKind.alreadySent, code: '');
       await pumpApp(tester, core: core, language: 'fr');
-      await openTfsa(tester);
+      await openTfsa(tester, french: true);
       await tester.tap(find.widgetWithText(TextButton, S.cancelEntry.fr));
       await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(FilledButton, S.cancelEntry.fr));
@@ -190,6 +303,7 @@ void main() {
 
     testWidgets('a laptop window shows list and ledger side by side', (tester) async {
       await pumpApp(tester, size: laptop);
+      await openPortfolio(tester);
       // The first account is selected; picking TFSA shows its ledger
       // without leaving the list.
       expect(find.text('RRSP'), findsOneWidget);
@@ -213,7 +327,7 @@ void main() {
       await pumpApp(tester);
       await openTfsa(tester);
       expect(find.text('November 2026'), findsOneWidget);
-      await tester.tap(find.text(S.portfolioTab.en));
+      await tester.tap(find.text(S.portfolioTab.en).last);
       await tester.pumpAndSettle();
       expect(find.text('November 2026'), findsNothing);
       expect(find.text(S.totalCash.en), findsOneWidget);
@@ -223,7 +337,7 @@ void main() {
       await pumpApp(tester);
       await openTfsa(tester);
       await openYou(tester);
-      await tester.tap(find.text(S.portfolioTab.en));
+      await tester.tap(find.text(S.portfolioTab.en).last);
       await tester.pumpAndSettle();
       // Back on Portfolio, still in the TFSA ledger.
       expect(find.text('November 2026'), findsOneWidget);
@@ -235,6 +349,9 @@ void main() {
         await pumpApp(tester);
         expect(find.byType(CupertinoTabBar), findsOneWidget);
         await openYou(tester);
+        await tester.scrollUntilVisible(find.text(S.signOut.en), 200);
+        await tester.ensureVisible(find.text(S.signOut.en));
+        await tester.pumpAndSettle();
         expect(find.byType(CupertinoSlidingSegmentedControl<ThemeMode>), findsOneWidget);
         await tester.tap(find.text(S.signOut.en));
         await tester.pumpAndSettle();
@@ -249,18 +366,18 @@ void main() {
 
   group('memories', () {
     Future<void> openMemories(WidgetTester tester, {bool french = false}) async {
-      await openYou(tester, french: french);
+      await openTab(tester, S.tallyTab, french: french);
       await tester.tap(find.text(french ? S.memories.fr : S.memories.en));
       await tester.pumpAndSettle();
     }
 
     Memory memory(FakeCore core, String id) => core.memoryList.firstWhere((m) => m.id == id);
 
-    testWidgets('You opens Memories, with what is waiting on the tab', (tester) async {
+    testWidgets('Tally opens Memories, with what is waiting on the tab', (tester) async {
       await pumpApp(tester);
       // One draft and one review wait for the holder: the tab says so.
       expect(find.descendant(of: find.byType(Badge), matching: find.text('2')), findsOneWidget);
-      await openYou(tester);
+      await openTab(tester, S.tallyTab);
       expect(find.text('2 waiting'), findsOneWidget);
       await tester.tap(find.text(S.memories.en));
       await tester.pumpAndSettle();
@@ -508,18 +625,21 @@ void main() {
     testWidgets('switch the language and theme, and remember them', (tester) async {
       final (_, prefs, written) = await pumpApp(tester, theme: ThemeMode.system, language: null);
       await openYou(tester);
+      await tester.scrollUntilVisible(find.text(S.french.en), 200);
+      await tester.ensureVisible(find.text(S.french.en));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(S.french.en));
       await tester.pumpAndSettle();
       expect(prefs.language, 'fr');
       expect(written[languageKey], 'fr');
       // The screen and the tab bar are now French.
       expect(find.text(S.youTab.fr), findsWidgets);
-      expect(find.text(S.portfolioTab.fr), findsOneWidget);
+      expect(find.text(S.portfolioTab.fr), findsWidgets);
 
       await tester.tap(find.text(S.dark.fr));
       await tester.pumpAndSettle();
       expect(written[themeKey], 'dark');
-      final context = tester.element(find.byType(YouScreen));
+      final context = tester.element(find.byType(PlanScreen));
       expect(Theme.of(context).brightness, Brightness.dark);
 
       await tester.tap(find.text(S.followSystem.fr).first);
@@ -531,7 +651,12 @@ void main() {
       final core = FakeCore();
       await pumpApp(tester, core: core);
       await openYou(tester);
+      await tester.scrollUntilVisible(find.text('Signed in as m@example.ca'), 200);
+      await tester.ensureVisible(find.text('Signed in as m@example.ca'));
+      await tester.pumpAndSettle();
       expect(find.text('Signed in as m@example.ca'), findsOneWidget);
+      await tester.ensureVisible(find.text(S.signOut.en));
+      await tester.pumpAndSettle();
       await tester.tap(find.widgetWithText(OutlinedButton, S.signOut.en));
       await tester.pumpAndSettle();
       expect(find.text(S.signOutPendingOne.en), findsOneWidget);

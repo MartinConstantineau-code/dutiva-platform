@@ -39,9 +39,118 @@ abstract final class S {
 
   static const appName = InvestCommon.appName;
 
-  // The two destinations, in the web's words.
+  // The five destinations, in the web's words where it has them.
+  static const todayTab = InvestCommon.brief;
   static const portfolioTab = InvestCommon.book;
-  static const youTab = InvestCommon.you;
+  static const checkupsTab = InvestCommon.intelligence;
+  static const tallyTab = InvestCommon.tally;
+  static const youTab = Msg('Your plan', 'Votre plan'); // [FR self-authored]
+
+  // Today and the money check-in (ADR-0013) [FR self-authored]. French
+  // feelings are nouns, so they read the same for anyone.
+  static const checkinKicker = Msg('Before the numbers', 'Avant les chiffres');
+  static const checkinQuestion = Msg(
+    'How do you feel about money today?',
+    'Comment vous sentez-vous face à l’argent aujourd’hui?',
+  );
+  static const checkinHint = Msg(
+    'One tap. It only changes how Today looks for you, and it stays on this device.',
+    'Un seul geste. Il change seulement l’affichage d’Aujourd’hui pour vous, et il reste sur cet appareil.',
+  );
+  static const feelSettled = Msg('Settled', 'Au calme');
+  static const feelUneasy = Msg('A bit uneasy', 'Un peu d’inquiétude');
+  static const feelAnxious = Msg('Anxious', 'De l’anxiété');
+  static const feelSkip = Msg('Skip for today', 'Passer pour aujourd’hui');
+  static const replySettled = Msg(
+    'Good. Here is today, as usual.',
+    'Bien. Voici votre journée, comme d’habitude.',
+  );
+  static const replyUneasy = Msg(
+    'Noted. Your plan is unchanged, and anything else can wait.',
+    'C’est noté. Votre plan n’a pas changé, et le reste peut attendre.',
+  );
+  static const replyAnxious = Msg(
+    'Thanks for saying so. Amounts are hidden today, and nothing needs a decision today. Your plan is unchanged.',
+    'Merci de le dire. Les montants sont masqués aujourd’hui, et rien n’exige une décision aujourd’hui. Votre plan n’a pas changé.',
+  );
+  static const replySkipped = Msg('Skipped for today.', 'Passé pour aujourd’hui.');
+  static const showAmountsAnyway = Msg('Show amounts anyway', 'Afficher les montants quand même');
+  static const changeAnswer = Msg('Change my answer', 'Changer ma réponse');
+  static const amountHidden = Msg('Amount hidden', 'Montant masqué');
+  static const nextStepKicker = Msg('Your one next step', 'Votre prochaine étape');
+  static const nextStepWaitingOne = Msg(
+    'One item is waiting for your yes in Tally.',
+    'Un élément attend votre accord dans Tally.',
+  );
+  static const nextStepWaiting = Msg(
+    '{n} items are waiting for your yes in Tally.',
+    '{n} éléments attendent votre accord dans Tally.',
+  );
+  static const openTally = Msg('Open Tally', 'Ouvrir Tally');
+  static const nextStepNone = Msg('Nothing needs you today.', 'Rien ne vous attend aujourd’hui.');
+  static const caughtUp = Msg(
+    'You’re all caught up. This list ends here.',
+    'Vous êtes à jour. Cette liste s’arrête ici.',
+  );
+  static const todayComing = Msg(
+    'Holdings, their check-ups and the overnight brief come to this app next. The web app has them now.',
+    'Les placements, leur suivi et le bilan de la nuit arrivent bientôt dans cette app. L’app Web les a déjà.',
+  );
+
+  // Check-ups, until they come to this app [FR self-authored].
+  static const checkupsTitle = Msg(
+    'Why you own each holding',
+    'Pourquoi vous détenez chaque placement',
+  );
+  static const checkupsComing = Msg(
+    'Check-ups, goals, topics and alerts come to this app next. The web app has them now, and nothing you do there is lost here.',
+    'Le suivi, les objectifs, les sujets et les alertes arrivent bientôt dans cette app. L’app Web les a déjà, et rien de ce que vous y faites n’est perdu ici.',
+  );
+
+  // Tally [FR self-authored].
+  static const tallyIntro = Msg(
+    'Tally proposes; you decide. Her drafts wait here until you say yes.',
+    'Tally propose; vous décidez. Ses ébauches attendent ici votre accord.',
+  );
+  static const tallyChatComing = Msg(
+    'Talking with Tally comes to this app next. The web app has it now.',
+    'Les conversations avec Tally arrivent bientôt dans cette app. L’app Web les a déjà.',
+  );
+
+  // Your plan: steadying (ADR-0013) [FR self-authored].
+  static const steadyTitle = Msg('Steadying', 'Garder le cap');
+  static const steadyHint = Msg(
+    'Set these on a calm day; Invest follows them on a hard one.',
+    'Réglez-les un jour calme; Invest les suit les jours difficiles.',
+  );
+  static const steadyCheckin = Msg('Daily check-in on Today', 'Question du jour sur Aujourd’hui');
+  static const steadyCheckinHint = Msg(
+    'How do you feel about money today? One tap, and you can skip it.',
+    'Comment vous sentez-vous face à l’argent aujourd’hui? Un seul geste, et vous pouvez passer.',
+  );
+  static const steadyHide = Msg('Hide dollar amounts', 'Masquer les montants');
+  static const steadyHideHint = Msg(
+    'Every day, show states and counts instead of amounts.',
+    'Chaque jour, afficher les états et les nombres plutôt que les montants.',
+  );
+  static const steadyPrivacy = Msg(
+    'Your answers stay on this device. They are never sent to another Dutiva app, and no one at Dutiva reads them.',
+    'Vos réponses restent sur cet appareil. Elles ne sont jamais envoyées à une autre app Dutiva, et personne chez Dutiva ne les lit.',
+  );
+  static const forgetFeelings = Msg('Delete my check-ins', 'Supprimer mes réponses');
+  static const forgetFeelingsBody = Msg(
+    'Every answer on this device is deleted. Your settings stay.',
+    'Toutes les réponses sur cet appareil sont supprimées. Vos réglages restent.',
+  );
+  static const forgetFeelingsDone = Msg(
+    'Your check-ins are deleted.',
+    'Vos réponses sont supprimées.',
+  );
+  static const delete = Msg('Delete', 'Supprimer');
+  static const planComing = Msg(
+    'Your Charter, the decision log and what happens on a market drop come to this app next. The web app has them now.',
+    'Votre Charte, le journal des décisions et ce qui se passe lors d’une baisse des marchés arrivent bientôt dans cette app. L’app Web les a déjà.',
+  );
   static const account = Msg('Account', 'Compte'); // [FR self-authored]
 
   /// Invest docs/FACTS.md: informational and educational, not investment

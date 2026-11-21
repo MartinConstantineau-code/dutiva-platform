@@ -611,6 +611,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart dco_decode_speech_part(dynamic raw);
 
   @protected
+  Steady dco_decode_steady(dynamic raw);
+
+  @protected
   SyncResult dco_decode_sync_result(dynamic raw);
 
   @protected
@@ -1205,6 +1208,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   SpeechPart sse_decode_speech_part(SseDeserializer deserializer);
+
+  @protected
+  Steady sse_decode_steady(SseDeserializer deserializer);
 
   @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
@@ -1821,6 +1827,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_speech_part(SpeechPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_steady(Steady self, SseSerializer serializer);
 
   @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
