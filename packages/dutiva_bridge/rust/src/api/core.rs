@@ -2545,6 +2545,14 @@ impl DutivaCore {
         sink: StreamSink<LiveEvent>,
     ) -> Result<(), Failure> {
         let watch = self.0.live_watch(&topic, id.as_deref())?;
+        // In the browser the watch runs here and ends at once (the core
+        // has no socket there), so the screen polls (ADR-0008). A browser
+        // has no threads to spawn: trying panicked the bridge's worker and
+        // left every later call on it unanswered, Mira's sends among them
+        // (2026-11-20).
+        #[cfg(target_arch = "wasm32")]
+        watch.run(&mut |e| sink.add(live_event(e)).is_ok());
+        #[cfg(not(target_arch = "wasm32"))]
         std::thread::spawn(move || {
             watch.run(&mut |e| sink.add(live_event(e)).is_ok());
         });
