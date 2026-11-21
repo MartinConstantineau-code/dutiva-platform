@@ -1488,6 +1488,371 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     }
 }
 
+/// How one trade went through (Invest).
+#[derive(Debug, Clone)]
+pub struct TradeFill {
+    pub quantity: String,
+    pub price: String,
+    pub filled_at: String,
+}
+
+/// One trade from draft to done (Invest).
+#[derive(Debug, Clone)]
+pub struct Trade {
+    pub id: String,
+    pub account_id: String,
+    pub account_name: String,
+    pub symbol: String,
+    pub name: String,
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    pub quantity: String,
+    /// `paper` (practice) or `live` (real).
+    pub mode: String,
+    /// `market` or `limit`.
+    pub order_type: String,
+    pub limit_price: Option<String>,
+    pub requested_price: Option<String>,
+    pub executed_price: Option<String>,
+    pub executed_at: Option<String>,
+    pub status: String,
+    /// `waiting`, `approved`, `done` or `closed`.
+    pub stage: String,
+    pub created_at: String,
+    pub ends_soon: bool,
+    /// The quote's currency; none when unknown.
+    pub currency: Option<String>,
+    /// `alert`, `import`, `rebalance`, `note` or `you`.
+    pub origin: String,
+    pub strategy_name: Option<String>,
+    pub rebalance_pct: Option<String>,
+    pub note: Option<String>,
+    pub cooling_until: Option<String>,
+    /// Still cooling off: it can't be recorded yet.
+    pub cooling: bool,
+    pub reason: Option<String>,
+    pub error: Option<String>,
+    pub fills: Vec<TradeFill>,
+    pub average_price: Option<String>,
+}
+
+/// One watched instrument (Invest).
+#[derive(Debug, Clone)]
+pub struct WatchItem {
+    pub id: String,
+    pub symbol: String,
+    pub name: String,
+    pub asset_class: String,
+    pub price: Option<String>,
+    pub currency: Option<String>,
+    pub held: bool,
+}
+
+/// One recurring contribution (Invest).
+#[derive(Debug, Clone)]
+pub struct Recurring {
+    pub id: String,
+    pub account_id: String,
+    pub account_name: String,
+    pub amount: String,
+    pub currency: String,
+    /// `weekly` or `monthly`.
+    pub cadence: String,
+    pub next_run_on: String,
+    pub enabled: bool,
+}
+
+/// One "what if" shock: a ticker or `ALL` moves by `pct` percent; with
+/// `fx`, the base currency moves instead (Invest).
+#[derive(Debug, Clone)]
+pub struct StressShock {
+    pub symbol: String,
+    pub pct: String,
+    pub fx: bool,
+}
+
+/// One saved "what if" (Invest).
+#[derive(Debug, Clone)]
+pub struct Scenario {
+    pub id: String,
+    pub name: String,
+    pub shocks: Vec<StressShock>,
+}
+
+/// Everything the Trades screen shows (Invest).
+#[derive(Debug, Clone)]
+pub struct Trades {
+    pub waiting: Vec<Trade>,
+    pub approved: Vec<Trade>,
+    pub done: Vec<Trade>,
+    pub closed: Vec<Trade>,
+    pub ending_soon: u32,
+    pub watchlist: Vec<WatchItem>,
+    pub recurring: Vec<Recurring>,
+    pub scenarios: Vec<Scenario>,
+    pub read_at: Option<String>,
+}
+
+/// One holding under a "what if" (Invest).
+#[derive(Debug, Clone)]
+pub struct StressLeg {
+    pub symbol: String,
+    pub name: String,
+    pub before: Option<String>,
+    pub after: Option<String>,
+    pub change: Option<String>,
+}
+
+/// The book under a "what if" (Invest).
+#[derive(Debug, Clone)]
+pub struct Stress {
+    pub base_currency: String,
+    pub before: Option<String>,
+    pub after: Option<String>,
+    pub change: Option<String>,
+    pub change_pct: Option<String>,
+    pub legs: Vec<StressLeg>,
+}
+
+/// A trade the holder drafts (Invest).
+#[derive(Debug, Clone)]
+pub struct NewTrade {
+    pub account_id: String,
+    pub symbol: String,
+    pub asset_class: String,
+    pub side: String,
+    pub quantity: String,
+    pub mode: String,
+    pub order_type: String,
+    pub limit_price: Option<String>,
+    pub requested_price: Option<String>,
+    pub note: Option<String>,
+}
+
+/// A trade already made elsewhere (Invest).
+#[derive(Debug, Clone)]
+pub struct NewPastTrade {
+    pub account_id: String,
+    pub symbol: String,
+    pub asset_class: String,
+    pub side: String,
+    pub quantity: String,
+    pub price: String,
+    /// `YYYY-MM-DD`; today when none.
+    pub filled_on: Option<String>,
+}
+
+/// What "I made this trade" sends (Invest).
+#[derive(Debug, Clone)]
+pub struct RecordTrade {
+    pub price: Option<String>,
+    pub reason: Option<String>,
+    pub expected: Option<String>,
+    pub glass_reason: Option<String>,
+    pub glass: Vec<String>,
+}
+
+/// One part of the Charter's answer (Invest).
+#[derive(Debug, Clone)]
+pub struct TradeBreak {
+    pub key: String,
+    pub symbol: Option<String>,
+    pub after_pct: Option<String>,
+    pub limit_pct: Option<String>,
+    pub drawdown_pct: Option<String>,
+    pub used: Option<u32>,
+    pub limit: Option<u32>,
+    pub days: Option<u32>,
+    pub rose_pct: Option<String>,
+    pub hours: Option<u32>,
+    pub from: Option<String>,
+    pub to: Option<String>,
+}
+
+/// How "I made this trade" went (Invest): `done`, `cooling`,
+/// `needs_reason`, `reason_short`, `waiting` or `guardrail`.
+#[derive(Debug, Clone)]
+pub struct TradeOutcome {
+    pub kind: String,
+    pub cooling_until: Option<String>,
+    pub min_words: u32,
+    pub words: Vec<String>,
+    pub breaks: Vec<TradeBreak>,
+    pub glass: Vec<TradeBreak>,
+    pub needs: Vec<String>,
+}
+
+/// A recurring contribution to add (no `id`) or change (Invest).
+#[derive(Debug, Clone)]
+pub struct RecurringInput {
+    pub id: Option<String>,
+    pub account_id: String,
+    pub amount: String,
+    pub cadence: String,
+    pub next_run_on: Option<String>,
+    pub enabled: bool,
+}
+
+fn trade_of(o: dutiva_core::OrderView) -> Trade {
+    Trade {
+        id: o.id,
+        account_id: o.account_id,
+        account_name: o.account_name,
+        symbol: o.symbol,
+        name: o.name,
+        asset_class: o.asset_class,
+        side: o.side,
+        quantity: o.quantity,
+        mode: o.mode,
+        order_type: o.order_type,
+        limit_price: o.limit_price,
+        requested_price: o.requested_price,
+        executed_price: o.executed_price,
+        executed_at: o.executed_at,
+        status: o.status,
+        stage: o.stage,
+        created_at: o.created_at,
+        ends_soon: o.ends_soon,
+        currency: o.currency,
+        origin: o.origin,
+        strategy_name: o.strategy_name,
+        rebalance_pct: o.rebalance_pct,
+        note: o.note,
+        cooling_until: o.cooling_until,
+        cooling: o.cooling,
+        reason: o.reason,
+        error: o.error,
+        fills: o
+            .fills
+            .into_iter()
+            .map(|f| TradeFill {
+                quantity: f.quantity,
+                price: f.price,
+                filled_at: f.filled_at,
+            })
+            .collect(),
+        average_price: o.average_price,
+    }
+}
+
+fn shock_of(s: dutiva_core::Shock) -> StressShock {
+    StressShock {
+        symbol: s.symbol,
+        pct: s.pct,
+        fx: s.fx,
+    }
+}
+
+fn shocks_in(shocks: Vec<StressShock>) -> Vec<dutiva_core::Shock> {
+    shocks
+        .into_iter()
+        .map(|s| dutiva_core::Shock {
+            symbol: s.symbol,
+            pct: s.pct,
+            fx: s.fx,
+        })
+        .collect()
+}
+
+fn trades_of(v: dutiva_core::TradesView) -> Trades {
+    let list = |l: Vec<dutiva_core::OrderView>| l.into_iter().map(trade_of).collect();
+    Trades {
+        waiting: list(v.waiting),
+        approved: list(v.approved),
+        done: list(v.done),
+        closed: list(v.closed),
+        ending_soon: v.ending_soon,
+        watchlist: v
+            .watchlist
+            .into_iter()
+            .map(|w| WatchItem {
+                id: w.id,
+                symbol: w.symbol,
+                name: w.name,
+                asset_class: w.asset_class,
+                price: w.price,
+                currency: w.currency,
+                held: w.held,
+            })
+            .collect(),
+        recurring: v
+            .recurring
+            .into_iter()
+            .map(|r| Recurring {
+                id: r.id,
+                account_id: r.account_id,
+                account_name: r.account_name,
+                amount: r.amount,
+                currency: r.currency,
+                cadence: r.cadence,
+                next_run_on: r.next_run_on,
+                enabled: r.enabled,
+            })
+            .collect(),
+        scenarios: v
+            .scenarios
+            .into_iter()
+            .map(|s| Scenario {
+                id: s.id,
+                name: s.name,
+                shocks: s.shocks.into_iter().map(shock_of).collect(),
+            })
+            .collect(),
+        read_at: v.read_at,
+    }
+}
+
+fn break_of(b: dutiva_core::trades::TradeBreak) -> TradeBreak {
+    TradeBreak {
+        key: b.key,
+        symbol: b.symbol,
+        after_pct: b.after_pct,
+        limit_pct: b.limit_pct,
+        drawdown_pct: b.drawdown_pct,
+        used: b.used,
+        limit: b.limit,
+        days: b.days,
+        rose_pct: b.rose_pct,
+        hours: b.hours,
+        from: b.from,
+        to: b.to,
+    }
+}
+
+fn outcome_of(o: dutiva_core::TradeOutcome) -> TradeOutcome {
+    TradeOutcome {
+        kind: o.kind,
+        cooling_until: o.cooling_until,
+        min_words: o.min_words,
+        words: o.words,
+        breaks: o.breaks.into_iter().map(break_of).collect(),
+        glass: o.glass.into_iter().map(break_of).collect(),
+        needs: o.needs,
+    }
+}
+
+fn stress_of(s: dutiva_core::StressView) -> Stress {
+    Stress {
+        base_currency: s.base_currency,
+        before: s.before,
+        after: s.after,
+        change: s.change,
+        change_pct: s.change_pct,
+        legs: s
+            .legs
+            .into_iter()
+            .map(|l| StressLeg {
+                symbol: l.symbol,
+                name: l.name,
+                before: l.before,
+                after: l.after,
+                change: l.change,
+            })
+            .collect(),
+    }
+}
+
 /// One business check on a check-up, scheduled (Invest): when it is next
 /// asked and whether it was reached.
 #[derive(Debug, Clone)]
@@ -2187,6 +2552,197 @@ impl DutivaCore {
     /// `Rejected("invalid_status")`, the online errors.
     pub fn set_alert_status(&self, id: String, status: String) -> Result<(), Failure> {
         Ok(self.0.set_alert_status(&id, &status)?)
+    }
+
+    // ── trades (Invest) ───────────────────────────────────────────────
+
+    /// Everything the Trades screen shows, as of `now` (RFC 3339; empty
+    /// for the device's clock).
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    pub fn trades(&self, now: String) -> Result<Trades, Failure> {
+        Ok(trades_of(self.0.trades(&now)?))
+    }
+
+    /// Drafts a trade for the holder to review; its id.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
+    /// `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
+    /// the online errors.
+    pub fn draft_trade(&self, trade: NewTrade) -> Result<String, Failure> {
+        Ok(self.0.draft_trade(&dutiva_core::NewTrade {
+            account_id: trade.account_id,
+            symbol: trade.symbol,
+            asset_class: trade.asset_class,
+            side: trade.side,
+            quantity: trade.quantity,
+            mode: trade.mode,
+            order_type: trade.order_type,
+            limit_price: trade.limit_price,
+            requested_price: trade.requested_price,
+            note: trade.note,
+        })?)
+    }
+
+    /// Approves a draft for later.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    pub fn approve_trade(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.approve_trade(&id)?)
+    }
+
+    /// Cancels an open trade.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+    pub fn cancel_trade(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.cancel_trade(&id)?)
+    }
+
+    /// "I made this trade", through the server and its Charter.
+    ///
+    /// # Errors
+    /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
+    /// the online errors.
+    pub fn record_trade(&self, id: String, record: RecordTrade) -> Result<TradeOutcome, Failure> {
+        Ok(outcome_of(self.0.record_trade(
+            &id,
+            &dutiva_core::trades::RecordTrade {
+                price: record.price,
+                reason: record.reason,
+                expected: record.expected,
+                glass_reason: record.glass_reason,
+                glass: record.glass,
+            },
+        )?))
+    }
+
+    /// Records a trade already made elsewhere.
+    ///
+    /// # Errors
+    /// `Rejected` (as a draft, `invalid_date`, the server's own), the
+    /// online errors.
+    pub fn record_past_trade(&self, trade: NewPastTrade) -> Result<(), Failure> {
+        Ok(self.0.record_past_trade(&dutiva_core::NewPastTrade {
+            account_id: trade.account_id,
+            symbol: trade.symbol,
+            asset_class: trade.asset_class,
+            side: trade.side,
+            quantity: trade.quantity,
+            price: trade.price,
+            filled_on: trade.filled_on,
+        })?)
+    }
+
+    /// A dividend paid on a holding.
+    ///
+    /// # Errors
+    /// `InvalidAmount`; `Rejected` (`position_not_found`), the online
+    /// errors.
+    pub fn record_dividend(
+        &self,
+        account_id: String,
+        symbol: String,
+        amount: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.record_dividend(&account_id, &symbol, &amount)?)
+    }
+
+    /// A split on a holding: `ratio` new units for each one held.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_ratio`, `position_not_found`), the online
+    /// errors.
+    pub fn record_split(
+        &self,
+        account_id: String,
+        symbol: String,
+        ratio: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.record_split(&account_id, &symbol, &ratio)?)
+    }
+
+    /// Adds an instrument to the watchlist.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+    pub fn watch(&self, symbol: String, asset_class: String) -> Result<(), Failure> {
+        Ok(self.0.watch(&symbol, &asset_class)?)
+    }
+
+    /// Takes an instrument off the watchlist.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn unwatch(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.unwatch(&id)?)
+    }
+
+    /// Adds or changes a recurring contribution.
+    ///
+    /// # Errors
+    /// `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
+    /// `account_not_found`), the online errors.
+    pub fn save_recurring(&self, recurring: RecurringInput) -> Result<(), Failure> {
+        Ok(self.0.save_recurring(&dutiva_core::RecurringInput {
+            id: recurring.id,
+            account_id: recurring.account_id,
+            amount: recurring.amount,
+            cadence: recurring.cadence,
+            next_run_on: recurring.next_run_on,
+            enabled: recurring.enabled,
+        })?)
+    }
+
+    /// Stops a recurring contribution.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_recurring(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_recurring(&id)?)
+    }
+
+    /// The book under `shocks`, beside the book as it is.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_shock")`; a store failure.
+    pub fn stress(&self, shocks: Vec<StressShock>) -> Result<Stress, Failure> {
+        Ok(stress_of(self.0.stress(&shocks_in(shocks))?))
+    }
+
+    /// Keeps a "what if" by name.
+    ///
+    /// # Errors
+    /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+    pub fn save_scenario(&self, name: String, shocks: Vec<StressShock>) -> Result<(), Failure> {
+        Ok(self.0.save_scenario(&name, &shocks_in(shocks))?)
+    }
+
+    /// Forgets a saved "what if".
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_scenario(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.delete_scenario(&id)?)
+    }
+
+    /// This year's realized gains on sales, as CSV text, in `now`'s
+    /// calendar year (RFC 3339 with the device's offset).
+    ///
+    /// # Errors
+    /// A bad time; a store failure.
+    pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
+        Ok(self.0.realized_csv(&now)?)
+    }
+
+    /// Words in a reason, as the server counts them.
+    #[frb(sync)]
+    #[must_use]
+    pub fn reason_words(&self, text: String) -> u32 {
+        dutiva_core::trades::reason_words(&text)
     }
 
     // ── exercises and paths (Wellness) ────────────────────────────────

@@ -585,4 +585,289 @@ class FakeCore implements CorePort {
     await _online();
     triaged.add((id, status));
   }
+
+  // ── trades ───────────────────────────────────────────────────────────
+
+  /// The trades the "server" holds, newest first.
+  final orders = <Trade>[
+    _trade('o1', 'XEQT.TO', 'iShares Core Equity ETF Portfolio', 'draft', origin: 'alert'),
+    _trade('o2', 'VTI', 'VTI', 'queued', side: 'sell', quantity: '2'),
+    _trade(
+      'o3',
+      'XEQT.TO',
+      'iShares Core Equity ETF Portfolio',
+      'executed',
+      fills: const [TradeFill(quantity: '5', price: '30.10', filledAt: '2026-11-02T15:30:00Z')],
+    ),
+  ];
+
+  /// What "I made this trade" answers next, in order (then `done`).
+  final outcomes = <TradeOutcome>[];
+
+  /// Every trades call (what, and its argument).
+  final tradeCalls = <(String, Object?)>[];
+
+  final watched = <WatchItem>[
+    const WatchItem(
+      id: 'w1',
+      symbol: 'VFV.TO',
+      name: 'Vanguard S&P 500 Index ETF',
+      assetClass: 'etf',
+      price: '140.20',
+      currency: 'CAD',
+      held: false,
+    ),
+  ];
+
+  final contributions = <Recurring>[
+    const Recurring(
+      id: 'rc1',
+      accountId: 'a2',
+      accountName: 'TFSA',
+      amount: '250.00',
+      currency: 'CAD',
+      cadence: 'monthly',
+      nextRunOn: '2026-12-15',
+      enabled: true,
+    ),
+  ];
+
+  final kept = <Scenario>[];
+
+  static Trade _trade(
+    String id,
+    String symbol,
+    String name,
+    String status, {
+    String side = 'buy',
+    String quantity = '10',
+    String origin = 'you',
+    List<TradeFill> fills = const [],
+    String? coolingUntil,
+    bool cooling = false,
+    String? reason,
+  }) => Trade(
+    id: id,
+    accountId: 'a2',
+    accountName: 'TFSA',
+    symbol: symbol,
+    name: name,
+    assetClass: 'etf',
+    side: side,
+    quantity: quantity,
+    mode: 'live',
+    orderType: 'market',
+    requestedPrice: '31.20',
+    status: status,
+    stage: switch (status) {
+      'draft' => 'waiting',
+      'queued' => 'approved',
+      'executed' => 'done',
+      _ => 'closed',
+    },
+    createdAt: '2026-11-19T14:00:00Z',
+    endsSoon: false,
+    currency: 'CAD',
+    origin: origin,
+    strategyName: origin == 'alert' ? 'Big daily drop' : null,
+    coolingUntil: coolingUntil,
+    cooling: cooling,
+    reason: reason,
+    fills: fills,
+    averagePrice: fills.isEmpty ? null : fills.first.price,
+  );
+
+  Trade _moved(Trade t, String status, {String? coolingUntil, String? reason}) => _trade(
+    t.id,
+    t.symbol,
+    t.name,
+    status,
+    side: t.side,
+    quantity: t.quantity,
+    origin: t.origin,
+    fills: t.fills,
+    coolingUntil: coolingUntil ?? t.coolingUntil,
+    cooling: coolingUntil != null || t.cooling,
+    reason: reason ?? t.reason,
+  );
+
+  void _set(String id, Trade Function(Trade) change) {
+    final i = orders.indexWhere((o) => o.id == id);
+    orders[i] = change(orders[i]);
+  }
+
+  @override
+  Future<Trades> trades(String now) async {
+    List<Trade> stage(String s) => orders.where((o) => o.stage == s).toList();
+    return Trades(
+      waiting: stage('waiting'),
+      approved: stage('approved'),
+      done: stage('done'),
+      closed: stage('closed'),
+      endingSoon: 0,
+      watchlist: List.of(watched),
+      recurring: List.of(contributions),
+      scenarios: List.of(kept),
+      readAt: '2026-11-20T08:00:00Z',
+    );
+  }
+
+  @override
+  Future<String> draftTrade(NewTrade trade) async {
+    await _online();
+    tradeCalls.add(('draft', trade));
+    final id = 'new${orders.length}';
+    final symbol = trade.symbol.toUpperCase();
+    orders.insert(
+      0,
+      _trade(id, symbol, symbol, 'draft', side: trade.side, quantity: trade.quantity),
+    );
+    return id;
+  }
+
+  @override
+  Future<void> approveTrade(String id) async {
+    await _online();
+    tradeCalls.add(('approve', id));
+    _set(id, (t) => _moved(t, 'queued'));
+  }
+
+  @override
+  Future<void> cancelTrade(String id) async {
+    await _online();
+    tradeCalls.add(('cancel', id));
+    _set(id, (t) => _moved(t, 'cancelled'));
+  }
+
+  @override
+  Future<TradeOutcome> recordTrade(String id, RecordTrade record) async {
+    await _online();
+    tradeCalls.add(('record', record));
+    final next = outcomes.isEmpty
+        ? const TradeOutcome(
+            kind: 'done',
+            minWords: 20,
+            words: [],
+            breaks: [],
+            glass: [],
+            needs: [],
+          )
+        : outcomes.removeAt(0);
+    if (next.kind == 'done') _set(id, (t) => _moved(t, 'executed'));
+    if (next.kind == 'cooling') {
+      _set(id, (t) => _moved(t, t.status, coolingUntil: next.coolingUntil, reason: record.reason));
+    }
+    return next;
+  }
+
+  @override
+  Future<void> recordPastTrade(NewPastTrade trade) async {
+    await _online();
+    tradeCalls.add(('past', trade));
+  }
+
+  @override
+  Future<void> recordDividend(String accountId, String symbol, String amount) async {
+    await _online();
+    tradeCalls.add(('dividend', (accountId, symbol, amount)));
+  }
+
+  @override
+  Future<void> recordSplit(String accountId, String symbol, String ratio) async {
+    await _online();
+    tradeCalls.add(('split', (accountId, symbol, ratio)));
+  }
+
+  @override
+  Future<void> watch(String symbol, String assetClass) async {
+    await _online();
+    tradeCalls.add(('watch', symbol));
+    watched.add(
+      WatchItem(
+        id: 'w${watched.length + 1}',
+        symbol: symbol.toUpperCase(),
+        name: symbol.toUpperCase(),
+        assetClass: assetClass,
+        held: false,
+      ),
+    );
+  }
+
+  @override
+  Future<void> unwatch(String id) async {
+    await _online();
+    tradeCalls.add(('unwatch', id));
+    watched.removeWhere((w) => w.id == id);
+  }
+
+  @override
+  Future<void> saveRecurring(RecurringInput recurring) async {
+    await _online();
+    tradeCalls.add(('recurring', recurring));
+    final i = contributions.indexWhere((c) => c.id == recurring.id);
+    final r = Recurring(
+      id: recurring.id ?? 'rc${contributions.length + 1}',
+      accountId: recurring.accountId,
+      accountName: 'TFSA',
+      amount: recurring.amount,
+      currency: 'CAD',
+      cadence: recurring.cadence,
+      nextRunOn: recurring.nextRunOn ?? '2026-12-15',
+      enabled: recurring.enabled,
+    );
+    if (i < 0) {
+      contributions.add(r);
+    } else {
+      contributions[i] = r;
+    }
+  }
+
+  @override
+  Future<void> deleteRecurring(String id) async {
+    await _online();
+    tradeCalls.add(('stop', id));
+    contributions.removeWhere((c) => c.id == id);
+  }
+
+  @override
+  Future<Stress> stress(List<StressShock> shocks) async {
+    tradeCalls.add(('stress', shocks.first.pct));
+    return const Stress(
+      baseCurrency: 'CAD',
+      before: '11628.00',
+      after: '9552.40',
+      change: '-2075.60',
+      changePct: '-17.8',
+      legs: [
+        StressLeg(
+          symbol: 'XEQT.TO',
+          name: 'iShares Core Equity ETF Portfolio',
+          before: '3744.00',
+          after: '2995.20',
+          change: '-748.80',
+        ),
+      ],
+    );
+  }
+
+  @override
+  Future<void> saveScenario(String name, List<StressShock> shocks) async {
+    await _online();
+    tradeCalls.add(('scenario', name));
+    kept.add(Scenario(id: 's${kept.length + 1}', name: name, shocks: shocks));
+  }
+
+  @override
+  Future<void> deleteScenario(String id) async {
+    await _online();
+    tradeCalls.add(('forget', id));
+    kept.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<String> realizedCsv(String now) async =>
+      'order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at';
+
+  @override
+  int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
 }

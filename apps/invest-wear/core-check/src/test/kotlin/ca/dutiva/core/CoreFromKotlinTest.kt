@@ -539,6 +539,21 @@ class CoreFromKotlinTest {
     }
 
     @Test
+    fun `the preview's trades read, and a what-if replays on the device`() {
+        DutivaCore.preview().use { core ->
+            val t = core.trades("")
+            assertEquals(listOf("preview-o1"), t.waiting.map { it.id })
+            assertEquals("alert", t.waiting.first().origin)
+            assertEquals("rebalance", t.approved.first().origin)
+            assertEquals("255.1", t.done.first().averagePrice)
+            assertEquals(listOf("VFV.TO"), t.watchlist.map { it.symbol })
+            val s = core.stress(listOf(StressShock("ALL", "-20", false)))
+            assertEquals(true, s.changePct?.startsWith("-"))
+            assertEquals(3u, core.reasonWords("one two  three"))
+        }
+    }
+
+    @Test
     fun `the version is the core's`() {
         assertEquals("0.1.0", coreVersion())
     }

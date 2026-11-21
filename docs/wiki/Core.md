@@ -36,6 +36,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
+| `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
@@ -168,6 +169,17 @@ Every app and both adapters hold one `Core` per product per device.
 | `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
 | `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
 | `checkups(lang, now)` | Everything Check-ups shows in `en` or `fr` as of `now` (RFC 3339; empty for the clock): check-ups needing a look first, each with its shown status, reason and questions scheduled; goals, topics, alerts, rules; every holding by its check-up's state; the questions waiting. | `InvalidMessage` (another product, a bad language or time) |
+| `trades(now)` | Everything Trades shows as of `now` (RFC 3339; empty for the clock): orders waiting for the holder's OK, approved, done and closed, each with its name, origin, fills and average price, a draft ending soon, a cooling-off still running; the watchlist with last prices; recurring contributions; kept scenarios. | `InvalidMessage` (another product, a bad time) |
+| `draft_trade(trade)` | Drafts a trade for the holder's OK (`invest_orders`, status `draft`); its id. A typed `,` or `.` decimal mark, the ticker upper-cased. | `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`, `invalid_mode`, `invalid_order_type`, `limit_price_required`, `invalid_symbol`, `invalid_asset_class`, `account_not_found`), online errors |
+| `approve_trade(id)`, `cancel_trade(id)` | Moves an open order to `queued` or `cancelled`; only an open one moves. | `Rejected` (`order_not_found`, `order_not_open`), online errors |
+| `record_trade(id, record)` | "I made this trade" through `execute-order`, at the price got or the price asked. A `TradeOutcome`: `done` (the book is read again), `cooling` (the wait started), or what the Charter asks for (`needs_reason`, `reason_short`, `waiting`, `guardrail`, with its parts). | `Rejected` (`order_not_open`, `invalid_price`, the server's own), online errors |
+| `record_past_trade(trade)` | A trade made elsewhere: filed as a draft (`import`), then `import-fill` on its day; a refused fill cancels the draft. | `Rejected` (as a draft, `invalid_date`, the server's own), online errors |
+| `record_dividend(account_id, symbol, amount)`, `record_split(account_id, symbol, ratio)` | Through `record-dividend` (with an operation id) and `record-split`, on a holding the device has; the book is read again. | `InvalidAmount`; `Rejected` (`invalid_ratio`, `position_not_found`, the server's own), online errors |
+| `watch(symbol, asset_class)`, `unwatch(id)` | The watchlist. | `Rejected` (`invalid_symbol`, `already_watched`), online errors |
+| `save_recurring(input)`, `delete_recurring(id)` | Adds or changes a recurring contribution; a change without a new day never moves it, a new day re-anchors it. | `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`, `account_not_found`), online errors |
+| `stress(shocks)` | The book under price or base-currency shocks, beside the book as it is, through the portfolio's own marking; nothing sent or kept. | `Rejected` (`invalid_shock`) |
+| `save_scenario(name, shocks)`, `delete_scenario(id)` | Keeps or forgets a named "what if". | `Rejected` (`scenario_name`, `invalid_shock`), online errors |
+| `realized_csv(now)` | This year's realized gains on sales as the web's CSV, in `now`'s calendar year (its offset). | `InvalidMessage` (a bad time) |
 | `answer_check(thesis_id, check_id, answer)` | `yes`, `no` or `unsure` through `answer-check`; the server evaluates again and its status is kept. Never queued. | `Rejected` (`invalid_answer`, `check_not_found`, `thesis_not_found`), online errors |
 | `add_check(thesis_id, question, bucket)` | A new question, `break` or `drift`, through `save-checks`. | `Rejected` (`check_question`, `check_bucket`, `check_max`), online errors |
 | `remove_check(thesis_id, check_id, reason)` | Removes one; a reached one needs `reason`, kept in the check-up's history. | `Rejected` (`rewrite_reason_required`, `check_not_found`), online errors |
@@ -889,6 +901,44 @@ reached one's removal without a reason, `rewrite_reason_required`),
 and an alert's triage by `PATCH` of `invest_signals.status`. None takes
 an operation id on the server, so none is queued offline.
 
+## Trades
+
+`trades.rs` is phase 3 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync, after the
+check-ups, reads the trades whole through `Remote::fetch_trades` and
+replaces the device's copy in one transaction (migration 17): up to
+500 orders and 2,000 fills, newest first, the watchlist, recurring
+contributions and saved scenarios. Numbers are read as text; one that
+doesn't parse keeps the last copy. Sign-out wipes it.
+
+Only the holder makes a trade, at their broker; every settlement is
+the server's. Recording one (`execute-order`), a past one
+(`import-fill`), a dividend and a split go to `invest-bot`, which moves
+the positions and the cash, and the core then syncs to read the book
+again. The Charter's out-of-plan gate (D34, A8.2 to A8.4) is the
+server's too: a 409 `charter_*` answer comes back as a
+`TradeOutcome` with the ways the trade is outside the plan, the rules
+it goes past, the holder's own words and the fewest words a reason
+takes (`reason_words` counts them as the server does). A reason starts
+the cooling-off; recording after it ends logs the override there.
+
+What the core works out is what the web's Trades page works out:
+the group (`waiting`, `approved`, `done`, `closed`), a draft older
+than seven days ending soon (`draftExpired`), where an order came from
+(an alert, `import`, `rebalance → N%`, the holder's note), the quote's
+currency from the feed (never guessed) and the average price of its
+fills. "What if prices moved?" is the web's `replayStress` through the
+portfolio's marking (`portfolio::Shocks`): a price shock moves every
+matching holding, a base-currency shock divides the foreign ones and
+foreign cash, a shock can wipe a value out but never flip its sign.
+The deeper stress (alerts, check-ups and goals at those prices) is not
+ported.
+
+Drafts, approvals and cancels, the watchlist, recurring contributions
+and scenarios are the holder's own rows, written by `PostgREST` with
+their `user_id` and kept here from the server's answer. None takes an
+operation id there, so none is queued offline.
+
 ## The preview book
 
 `Core::open_preview()` (feature `preview`) gives a self-contained book:
@@ -898,7 +948,9 @@ portfolio (two ETFs in CAD, one in USD at a sample rate of 1.40, thirty
 daily values ending at 11,628.00, the index over the same days and two
 overnight insights), sample check-ups (one on track, one waiting for
 its first answer, the bond fund without one; a goal, a topic, a rule
-and an alert), and a `Remote` whose every call returns `Offline`. Every local rule runs for
+and an alert), sample trades (a draft from an alert, an approved
+rebalance, one done with its fill, a watched fund and a monthly
+contribution), and a `Remote` whose every call returns `Offline`. Every local rule runs for
 real: recording, overdraft, pending, cancelling, totals. Nothing reaches
 a network, and nothing persists after the process ends.
 

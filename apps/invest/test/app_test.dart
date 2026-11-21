@@ -122,7 +122,9 @@ void main() {
     });
 
     testWidgets('the one next step opens Tally, where the drafts wait', (tester) async {
-      await pumpApp(tester);
+      // With no trade waiting for an OK (a waiting trade comes first).
+      final core = FakeCore()..orders.removeWhere((o) => o.stage == 'waiting');
+      await pumpApp(tester, core: core);
       final waiting = find.text(S.nextStepWaiting.en.replaceAll('{n}', '2'));
       await tester.scrollUntilVisible(waiting, 200);
       expect(waiting, findsOneWidget);

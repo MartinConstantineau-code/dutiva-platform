@@ -125,6 +125,8 @@ impl Core {
         store.replace_portfolio(&preview_portfolio())?;
         #[cfg(feature = "checkups")]
         store.replace_checkups(&preview_checkups())?;
+        #[cfg(feature = "trades")]
+        store.replace_trades(&preview_trades())?;
         Ok(Self::with_store(store, Box::new(Offline("invest"))))
     }
 
@@ -197,6 +199,96 @@ impl Core {
             }],
         )?;
         Ok(Self::with_store(store, Box::new(Offline("wellness"))))
+    }
+}
+
+/// A draft from an alert, one approved, one done with its fill, a
+/// watched fund and a monthly contribution.
+#[cfg(feature = "trades")]
+fn preview_trades() -> crate::trades::ServerTrades {
+    use crate::trades::{ServerFill, ServerOrder, ServerRecurring, ServerTrades, ServerWatch};
+    let order =
+        |id: &str, symbol: &str, side: &str, qty: &str, status: &str, at: &str| ServerOrder {
+            id: id.into(),
+            account_id: "preview-tfsa".into(),
+            asset_class: "etf".into(),
+            symbol: symbol.into(),
+            side: side.into(),
+            quantity: qty.into(),
+            mode: "live".into(),
+            order_type: "market".into(),
+            limit_price: None,
+            status: status.into(),
+            signal_id: None,
+            strategy_id: None,
+            requested_price: None,
+            executed_price: None,
+            executed_at: None,
+            note: None,
+            error: None,
+            cooling_until: None,
+            override_reason: None,
+            created_at: at.into(),
+        };
+    let mut alert = order(
+        "preview-o1",
+        "XEQT.TO",
+        "buy",
+        "10",
+        "draft",
+        "2026-11-19T14:00:00Z",
+    );
+    alert.strategy_id = Some("preview-r1".into());
+    alert.requested_price = Some("31.20".into());
+    let mut queued = order(
+        "preview-o2",
+        "ZAG.TO",
+        "sell",
+        "20",
+        "queued",
+        "2026-11-18T14:00:00Z",
+    );
+    queued.account_id = "preview-rrsp".into();
+    queued.note = Some("rebalance → 30%".into());
+    let mut done = order(
+        "preview-o3",
+        "VTI",
+        "buy",
+        "2",
+        "executed",
+        "2026-11-02T14:00:00Z",
+    );
+    done.executed_price = Some("255.10".into());
+    done.executed_at = Some("2026-11-02T15:30:00Z".into());
+    ServerTrades {
+        orders: vec![alert, queued, done],
+        fills: vec![ServerFill {
+            id: "preview-f1".into(),
+            order_id: Some("preview-o3".into()),
+            account_id: Some("preview-tfsa".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("VTI".into()),
+            side: Some("buy".into()),
+            quantity: "2".into(),
+            price: "255.10".into(),
+            avg_cost_at_fill: Some("240.00".into()),
+            filled_at: "2026-11-02T15:30:00Z".into(),
+        }],
+        watchlist: vec![ServerWatch {
+            id: "preview-w1".into(),
+            asset_class: "etf".into(),
+            symbol: "VFV.TO".into(),
+            created_at: "2026-11-01T12:00:00Z".into(),
+        }],
+        recurring: vec![ServerRecurring {
+            id: "preview-rc1".into(),
+            account_id: "preview-tfsa".into(),
+            amount: "250.00".into(),
+            cadence: "monthly".into(),
+            next_run_on: "2026-12-15".into(),
+            enabled: true,
+        }],
+        scenarios: Vec::new(),
     }
 }
 

@@ -597,6 +597,111 @@ impl Remote for Supabase {
         write_status_any(code, &body)
     }
 
+    // Trades: the tables of the Invest repo's supabase/migrations
+    // (0002_invest.sql, 0015, 0024), read as its web app reads them,
+    // numerics as text so no digit is lost.
+    #[cfg(feature = "trades")]
+    fn fetch_trades(&self, access_token: &str) -> Result<crate::trades::ServerTrades> {
+        use crate::trades::{FILLS_KEPT, ORDERS_KEPT, ServerTrades};
+        Ok(ServerTrades {
+            orders: self.get(
+                &format!(
+                    "/rest/v1/invest_orders?select=id,account_id,asset_class,symbol,side,                     quantity::text,mode,order_type,limit_price::text,status,signal_id,                     strategy_id,requested_price::text,executed_price::text,executed_at,note,                     error,cooling_until,override_reason,created_at                     &order=created_at.desc&limit={ORDERS_KEPT}"
+                ),
+                access_token,
+            )?,
+            fills: self.get(
+                &format!(
+                    "/rest/v1/invest_order_fills?select=id,order_id,account_id,asset_class,                     symbol,side,quantity::text,price::text,avg_cost_at_fill::text,filled_at                     &order=filled_at.desc,id.desc&limit={FILLS_KEPT}"
+                ),
+                access_token,
+            )?,
+            watchlist: self.get(
+                "/rest/v1/invest_watchlist?select=id,asset_class,symbol,created_at                 &order=created_at.asc",
+                access_token,
+            )?,
+            recurring: self.get(
+                "/rest/v1/invest_recurring_contributions?select=id,account_id,amount::text,                 cadence,next_run_on,enabled&order=created_at.asc",
+                access_token,
+            )?,
+            scenarios: self.get(
+                "/rest/v1/invest_stress_scenarios?select=id,name,shocks&order=created_at.asc",
+                access_token,
+            )?,
+        })
+    }
+
+    #[cfg(feature = "trades")]
+    fn put_trade_row(&self, access_token: &str, table: &str, row: &Value) -> Result<Value> {
+        let id = row.get("id").and_then(Value::as_str);
+        let path = id.map_or_else(
+            || format!("/rest/v1/{table}"),
+            |id| format!("/rest/v1/{table}?id=eq.{}", query_value(id)),
+        );
+        let (status, body) = self.write(
+            id.is_some(),
+            &path,
+            access_token,
+            row,
+            Some("return=representation"),
+        )?;
+        write_status_any(status, &body)?;
+        body.as_array()
+            .and_then(|a| a.first())
+            .cloned()
+            .ok_or_else(|| CoreError::Rejected("not_found".into()))
+    }
+
+    #[cfg(feature = "trades")]
+    fn delete_trade_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
+        let resp = self
+            .agent
+            .send(
+                Request::new(
+                    Method::Delete,
+                    format!("{}/rest/v1/{table}?id=eq.{}", self.base, query_value(id)),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}")),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        let body = resp.json_value();
+        write_status_any(status, &body)
+    }
+
+    #[cfg(feature = "trades")]
+    fn set_order_status(&self, access_token: &str, id: &str, status: &str) -> Result<bool> {
+        // Only an open order moves (the server's guard says the same).
+        let (code, body) = self.write(
+            true,
+            &format!(
+                "/rest/v1/invest_orders?id=eq.{}&status=in.(draft,queued)",
+                query_value(id)
+            ),
+            access_token,
+            &json!({ "status": status }),
+            Some("return=representation"),
+        )?;
+        if (400..500).contains(&code)
+            && body.get("message").and_then(Value::as_str) == Some("order_not_open")
+        {
+            return Ok(false);
+        }
+        write_status_any(code, &body)?;
+        Ok(body.as_array().is_some_and(|a| !a.is_empty()))
+    }
+
+    #[cfg(feature = "trades")]
+    fn invest_bot(&self, access_token: &str, body: &Value) -> Result<(u16, Value)> {
+        let (status, answer) = self.post("/functions/v1/invest-bot", Some(access_token), body)?;
+        match status {
+            200..=499 if status != 401 && status != 403 => Ok((status, answer)),
+            401 | 403 => Err(CoreError::SignedOut),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
     // Memories: the table and functions of docs/specs/memory/invest.sql
     // (or wellness.sql, by the backend's domain).
 

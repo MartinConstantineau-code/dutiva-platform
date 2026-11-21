@@ -381,6 +381,8 @@ impl Core {
             self.read_portfolio(&session)?;
             #[cfg(feature = "checkups")]
             self.read_checkups(&session)?;
+            #[cfg(feature = "trades")]
+            self.read_trades(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -637,6 +639,14 @@ mod tests {
         checkups: Mutex<crate::checkups::ServerCheckups>,
         #[cfg(feature = "checkups")]
         checkup_writes: Mutex<Vec<serde_json::Value>>,
+        /// The trades the server holds, every trades write (table or
+        /// action, and its body), and what `invest-bot` answers next.
+        #[cfg(feature = "trades")]
+        trades: Mutex<crate::trades::ServerTrades>,
+        #[cfg(feature = "trades")]
+        trade_writes: Mutex<Vec<(String, serde_json::Value)>>,
+        #[cfg(feature = "trades")]
+        bot_answers: Mutex<Vec<(u16, serde_json::Value)>>,
     }
 
     impl Fake {
@@ -860,6 +870,123 @@ mod tests {
                     "signal": id, "status": status,
                 }));
             Ok(())
+        }
+
+        #[cfg(feature = "trades")]
+        fn fetch_trades(&self, _: &str) -> Result<crate::trades::ServerTrades> {
+            Ok(self.0.trades.lock().unwrap().clone())
+        }
+        #[cfg(feature = "trades")]
+        fn put_trade_row(
+            &self,
+            _: &str,
+            table: &str,
+            row: &serde_json::Value,
+        ) -> Result<serde_json::Value> {
+            self.0
+                .trade_writes
+                .lock()
+                .unwrap()
+                .push((table.into(), row.clone()));
+            let mut t = self.0.trades.lock().unwrap();
+            let mut row = row.clone();
+            if row.get("id").is_none() {
+                let n = t.orders.len() + t.watchlist.len() + t.recurring.len() + t.scenarios.len();
+                row["id"] = serde_json::json!(format!("new{n}"));
+            }
+            row["created_at"] = serde_json::json!(self.0.tick());
+            let id = row["id"].as_str().unwrap().to_string();
+            match table {
+                "invest_orders" => {
+                    // As PostgREST does: numbers come back as numbers.
+                    row["quantity"] =
+                        serde_json::from_str(row["quantity"].as_str().unwrap()).unwrap();
+                    t.orders.insert(
+                        0,
+                        serde_json::from_value(crate::trades::stringify_numbers(row.clone()))
+                            .unwrap(),
+                    );
+                }
+                "invest_watchlist" => t
+                    .watchlist
+                    .push(serde_json::from_value(row.clone()).unwrap()),
+                "invest_recurring_contributions" => {
+                    // A change answers with the whole row, its day kept.
+                    if let Some(old) = t.recurring.iter().find(|r| r.id == id)
+                        && row.get("next_run_on").is_none()
+                    {
+                        row["next_run_on"] = serde_json::json!(old.next_run_on);
+                    }
+                    t.recurring.retain(|r| r.id != id);
+                    t.recurring
+                        .push(serde_json::from_value(row.clone()).unwrap());
+                }
+                _ => t
+                    .scenarios
+                    .push(serde_json::from_value(row.clone()).unwrap()),
+            }
+            Ok(row)
+        }
+        #[cfg(feature = "trades")]
+        fn delete_trade_row(&self, _: &str, table: &str, id: &str) -> Result<()> {
+            self.0
+                .trade_writes
+                .lock()
+                .unwrap()
+                .push((format!("delete {table}"), serde_json::json!(id)));
+            let mut t = self.0.trades.lock().unwrap();
+            t.watchlist.retain(|w| w.id != id);
+            t.recurring.retain(|w| w.id != id);
+            t.scenarios.retain(|w| w.id != id);
+            Ok(())
+        }
+        #[cfg(feature = "trades")]
+        fn set_order_status(&self, _: &str, id: &str, status: &str) -> Result<bool> {
+            self.0
+                .trade_writes
+                .lock()
+                .unwrap()
+                .push((format!("status {status}"), serde_json::json!(id)));
+            let mut t = self.0.trades.lock().unwrap();
+            let Some(o) = t.orders.iter_mut().find(|o| o.id == id) else {
+                return Ok(false);
+            };
+            if !matches!(o.status.as_str(), "draft" | "queued") {
+                return Ok(false);
+            }
+            o.status = status.into();
+            Ok(true)
+        }
+        #[cfg(feature = "trades")]
+        fn invest_bot(
+            &self,
+            _: &str,
+            body: &serde_json::Value,
+        ) -> Result<(u16, serde_json::Value)> {
+            let action = body["action"].as_str().unwrap_or_default().to_string();
+            self.0
+                .trade_writes
+                .lock()
+                .unwrap()
+                .push((action.clone(), body.clone()));
+            let queued = {
+                let mut a = self.0.bot_answers.lock().unwrap();
+                (!a.is_empty()).then(|| a.remove(0))
+            };
+            if let Some(answer) = queued {
+                return Ok(answer);
+            }
+            if matches!(action.as_str(), "execute-order" | "import-fill") {
+                let mut t = self.0.trades.lock().unwrap();
+                if let Some(o) = t
+                    .orders
+                    .iter_mut()
+                    .find(|o| Some(o.id.as_str()) == body["orderId"].as_str())
+                {
+                    o.status = "executed".into();
+                }
+            }
+            Ok((200, serde_json::json!({ "ok": true })))
         }
 
         #[cfg(feature = "guide")]
@@ -3353,6 +3480,271 @@ mod tests {
         let _ = wellness.sync();
         assert_eq!(*wellness_fake.portfolio_reads.lock().unwrap(), 0);
         assert_eq!(*fake.portfolio_reads.lock().unwrap(), 3);
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn a_trade_goes_from_draft_to_done_through_the_server_and_its_charter() {
+        use crate::trades::{NewPastTrade, NewTrade, RecordTrade, RecurringInput, Shock};
+        let (core, fake) = signed_in();
+        let new = |side: &str, qty: &str| NewTrade {
+            account_id: "a1".into(),
+            symbol: "xeqt.to".into(),
+            asset_class: "etf".into(),
+            side: side.into(),
+            quantity: qty.into(),
+            mode: "live".into(),
+            order_type: "market".into(),
+            limit_price: None,
+            requested_price: Some("30,50".into()),
+            note: None,
+        };
+        // The device checks what it can before anything is sent.
+        assert!(matches!(
+            core.draft_trade(&new("hold", "1")),
+            Err(CoreError::Rejected(c)) if c == "invalid_side"
+        ));
+        assert!(matches!(
+            core.draft_trade(&new("buy", "0")),
+            Err(CoreError::Rejected(c)) if c == "invalid_quantity"
+        ));
+        let mut limit = new("buy", "1");
+        limit.order_type = "limit".into();
+        assert!(matches!(
+            core.draft_trade(&limit),
+            Err(CoreError::Rejected(c)) if c == "limit_price_required"
+        ));
+        assert!(fake.trade_writes.lock().unwrap().is_empty());
+
+        let id = core.draft_trade(&new("buy", "10")).unwrap();
+        let (table, row) = fake.trade_writes.lock().unwrap()[0].clone();
+        assert_eq!(table, "invest_orders");
+        assert_eq!(row["symbol"], "XEQT.TO");
+        assert_eq!(row["requested_price"], "30.5");
+        assert_eq!(row["user_id"], "u1");
+        let view = core.trades("").unwrap();
+        assert_eq!(view.waiting[0].id, id);
+        // PostgREST's number came back as exact text.
+        assert_eq!(view.waiting[0].quantity, "10");
+
+        core.approve_trade(&id).unwrap();
+        assert_eq!(core.trades("").unwrap().approved[0].id, id);
+
+        // Outside the plan: the Charter asks why, then for the wait.
+        fake.bot_answers.lock().unwrap().extend([
+            (
+                409,
+                serde_json::json!({
+                    "error": "charter_out_of_plan", "minWords": 20,
+                    "breaks": [{ "key": "unchecked", "symbol": "XEQT.TO" }],
+                    "words": [], "glass": [], "needs": [],
+                }),
+            ),
+            (
+                200,
+                serde_json::json!({
+                    "ok": true, "status": "cooling", "coolingUntil": "2099-01-02T10:00:00Z",
+                }),
+            ),
+        ]);
+        let asked = core.record_trade(&id, &RecordTrade::default()).unwrap();
+        assert_eq!(asked.kind, "needs_reason");
+        assert_eq!(asked.breaks[0].key, "unchecked");
+        let reason = "I have read the annual report and the fund still fits the plan I wrote \
+                      down for the long run, so adding now is a choice I can explain";
+        let wait = core
+            .record_trade(
+                &id,
+                &RecordTrade {
+                    price: Some("30.40".into()),
+                    reason: Some(reason.into()),
+                    ..RecordTrade::default()
+                },
+            )
+            .unwrap();
+        assert_eq!(wait.kind, "cooling");
+        let open = core.trades("").unwrap().approved[0].clone();
+        assert!(open.cooling);
+        assert_eq!(open.reason.as_deref(), Some(reason));
+        let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(sent["fillPrice"], "30.4");
+        assert_eq!(sent["reason"], reason);
+
+        // After the wait: recorded, and the book is read again.
+        let reads = *fake.ledger_reads.lock().unwrap();
+        let done = core.record_trade(&id, &RecordTrade::default()).unwrap();
+        assert_eq!(done.kind, "done");
+        assert!(*fake.ledger_reads.lock().unwrap() > reads);
+        assert_eq!(core.trades("").unwrap().done[0].id, id);
+        assert!(matches!(
+            core.cancel_trade(&id),
+            Err(CoreError::Rejected(c)) if c == "order_not_open"
+        ));
+
+        // Any other refusal is the server's code.
+        let other = core.draft_trade(&new("sell", "500")).unwrap();
+        fake.bot_answers
+            .lock()
+            .unwrap()
+            .push((400, serde_json::json!({ "error": "insufficient_position" })));
+        assert!(matches!(
+            core.record_trade(&other, &RecordTrade::default()),
+            Err(CoreError::Rejected(c)) if c == "insufficient_position"
+        ));
+        core.cancel_trade(&other).unwrap();
+        assert_eq!(core.trades("").unwrap().closed[0].id, other);
+
+        // A past trade: filed as a draft, then filled on its day.
+        let past = |day: &str| NewPastTrade {
+            account_id: "a1".into(),
+            symbol: "VFV.TO".into(),
+            asset_class: "etf".into(),
+            side: "buy".into(),
+            quantity: "3".into(),
+            price: "140".into(),
+            filled_on: Some(day.into()),
+        };
+        assert!(matches!(
+            core.record_past_trade(&past("2099-01-01")),
+            Err(CoreError::Rejected(c)) if c == "invalid_date"
+        ));
+        core.record_past_trade(&past("2026-11-02")).unwrap();
+        let fill = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(fill["action"], "import-fill");
+        assert_eq!(fill["filledAt"], "2026-11-02");
+        assert_eq!(core.trades("").unwrap().done[0].origin, "import");
+
+        // A dividend needs a holding there.
+        assert!(matches!(
+            core.record_dividend("a1", "XEQT.TO", "12.40"),
+            Err(CoreError::Rejected(c)) if c == "position_not_found"
+        ));
+
+        // The watchlist, a recurring contribution, a saved scenario.
+        core.watch("vfv.to", "etf").unwrap();
+        assert!(matches!(
+            core.watch("VFV.TO", "etf"),
+            Err(CoreError::Rejected(c)) if c == "already_watched"
+        ));
+        let watched = core.trades("").unwrap().watchlist[0].clone();
+        assert_eq!((watched.symbol.as_str(), watched.held), ("VFV.TO", false));
+        core.unwatch(&watched.id).unwrap();
+        assert_eq!(core.trades("").unwrap().watchlist.len(), 0);
+
+        core.save_recurring(&RecurringInput {
+            id: None,
+            account_id: "a1".into(),
+            amount: "250".into(),
+            cadence: "monthly".into(),
+            next_run_on: Some("2026-12-15".into()),
+            enabled: true,
+        })
+        .unwrap();
+        let saved = core.trades("").unwrap().recurring[0].clone();
+        assert_eq!(
+            (saved.amount.as_str(), saved.currency.as_str()),
+            ("250.00", "CAD")
+        );
+        let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(row["anchor_day"], 15);
+        // Pausing it leaves its day alone.
+        core.save_recurring(&RecurringInput {
+            id: Some(saved.id.clone()),
+            account_id: "a1".into(),
+            amount: "250".into(),
+            cadence: "monthly".into(),
+            next_run_on: None,
+            enabled: false,
+        })
+        .unwrap();
+        let row = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert!(row.get("next_run_on").is_none());
+        let saved = core.trades("").unwrap().recurring[0].clone();
+        assert!(!saved.enabled);
+        assert_eq!(saved.next_run_on, "2026-12-15");
+
+        let shocks = [Shock {
+            symbol: "ALL".into(),
+            pct: "-20".into(),
+            fx: false,
+        }];
+        core.save_scenario("A bad year", &shocks).unwrap();
+        let kept = core.trades("").unwrap().scenarios[0].clone();
+        assert_eq!(kept.shocks, shocks);
+        assert!(matches!(
+            core.stress(&[]),
+            Err(CoreError::Rejected(c)) if c == "invalid_shock"
+        ));
+    }
+
+    #[cfg(feature = "trades")]
+    #[test]
+    fn what_if_moves_the_holdings_and_a_currency_move_only_foreign_ones() {
+        use crate::portfolio::{ServerFxRate, ServerPortfolio, ServerPosition, ServerPriceMark};
+        use crate::trades::Shock;
+        let fake = Fake::new();
+        let position = |id: &str, symbol: &str, ccy: &str| ServerPosition {
+            id: id.into(),
+            account_id: "a1".into(),
+            asset_class: "equity".into(),
+            symbol: symbol.into(),
+            quantity: "10".into(),
+            avg_cost: "10".into(),
+            currency: ccy.into(),
+            target_weight_pct: None,
+            last_price: None,
+        };
+        let mark = |symbol: &str, ccy: &str| ServerPriceMark {
+            asset_class: "equity".into(),
+            symbol: symbol.into(),
+            source: "yahoo".into(),
+            price: "10".into(),
+            currency: Some(ccy.into()),
+            quote_name: None,
+            as_of: "2026-11-20T00:00:00Z".into(),
+        };
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![
+                position("p1", "SHOP.TO", "CAD"),
+                position("p2", "AAPL", "USD"),
+            ],
+            prices: vec![mark("SHOP.TO", "CAD"), mark("AAPL", "USD")],
+            fx: vec![ServerFxRate {
+                from_ccy: "USD".into(),
+                to_ccy: "CAD".into(),
+                rate: "1.5".into(),
+                as_of: "2026-11-20T00:00:00Z".into(),
+            }],
+            ..ServerPortfolio::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        // 100 cash + 100 SHOP + 150 AAPL; every holding down 20 %.
+        let s = core
+            .stress(&[Shock {
+                symbol: "ALL".into(),
+                pct: "-20%".into(),
+                fx: false,
+            }])
+            .unwrap();
+        assert_eq!(s.before.as_deref(), Some("350.00"));
+        assert_eq!(s.after.as_deref(), Some("300.00"));
+        assert_eq!(s.change.as_deref(), Some("-50.00"));
+        assert_eq!(s.change_pct.as_deref(), Some("-14.3"));
+        // The Canadian dollar up 25 %: only the US holding moves.
+        let s = core
+            .stress(&[Shock {
+                symbol: "ALL".into(),
+                pct: "25".into(),
+                fx: true,
+            }])
+            .unwrap();
+        let aapl = s.legs.iter().find(|l| l.symbol == "AAPL").unwrap();
+        assert_eq!(aapl.after.as_deref(), Some("120.00"));
+        let shop = s.legs.iter().find(|l| l.symbol == "SHOP.TO").unwrap();
+        assert_eq!(shop.change.as_deref(), Some("0.00"));
     }
 
     #[cfg(feature = "checkups")]

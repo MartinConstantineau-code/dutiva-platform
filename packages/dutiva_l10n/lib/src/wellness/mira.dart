@@ -125,7 +125,10 @@ abstract final class WellnessMira {
 
   /// Mira as an Android bubble: her conversation floats over other apps
   /// in a small window, when the member asks (Android 11+).
-  static const floatBubble = Msg('Float as a bubble', 'Faire flotter en bulle'); // [FR self-authored]
+  static const floatBubble = Msg(
+    'Float as a bubble',
+    'Faire flotter en bulle',
+  ); // [FR self-authored]
   static const bubbleChannel = Msg('Mira’s bubble', 'La bulle de Mira'); // [FR self-authored]
   static const bubbleYou = Msg('You', 'Vous'); // [FR self-authored]
   static const bubblesOff = Msg(

@@ -46,6 +46,17 @@ All through `core/dutiva-core/src/supabase.rs`
 | Rule runs | `GET /rest/v1/invest_bot_runs` | `id, strategy_id, status, created_at`, newest first, limit 100 |
 | Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
 | Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
+| Orders | `GET /rest/v1/invest_orders` | `id, account_id, asset_class, symbol, side, quantity::text, mode, order_type, limit_price::text, status, signal_id, strategy_id, requested_price::text, executed_price::text, executed_at, note, error, cooling_until, override_reason, created_at`, newest first, limit 500 |
+| Fills | `GET /rest/v1/invest_order_fills` | `id, order_id, account_id, asset_class, symbol, side, quantity::text, price::text, avg_cost_at_fill::text, filled_at`, newest first, limit 2000 |
+| Watchlist | `GET /rest/v1/invest_watchlist` | `id, asset_class, symbol, created_at`, oldest first |
+| Recurring | `GET /rest/v1/invest_recurring_contributions` | `id, account_id, amount::text, cadence, next_run_on, enabled`, oldest first |
+| Scenarios | `GET /rest/v1/invest_stress_scenarios` | `id, name, shocks`, oldest first |
+| Draft, watch, contribution, scenario | `POST` (new) or `PATCH ?id=eq.…` (change) on the table | the holder's own row with `user_id`, `Prefer: return=representation` |
+| Approve or cancel | `PATCH /rest/v1/invest_orders?id=eq.…&status=in.(draft,queued)` | `{ status: "queued" \| "cancelled" }`; an empty answer (or `order_not_open`) means it was no longer open |
+| Unwatch, stop, forget | `DELETE` on the table `?id=eq.…` | |
+| Record a trade | `POST /functions/v1/invest-bot` | `{ action: "execute-order", orderId, fillPrice, quantity: null, reason?, expected?, glass? }`; answers `{ ok }`, `{ ok, status: "cooling", coolingUntil }`, or 409 `charter_out_of_plan`, `charter_reason_short`, `charter_cooling`, `charter_guardrail_*` with `breaks, glass, needs, words, minWords, coolingUntil` |
+| A past trade | `POST /functions/v1/invest-bot` | `{ action: "import-fill", orderId, price, quantity, filledAt? }` on a draft filed with note `import` |
+| Dividend, split | `POST /functions/v1/invest-bot` | `{ action: "record-dividend", opId, accountId, symbol, amount }`; `{ action: "record-split", accountId, symbol, ratio }` |
 | Alert triage | `PATCH /rest/v1/invest_signals?id=eq.…` | `{ status, dismissed_at }` (the day only when dismissed) |
 | Overnight | `GET /rest/v1/invest_signals` | `id, title, body, title_fr, body_fr, created_at`, kind `insight`, status `new`, in the feed, newest first, limit 5 |
 

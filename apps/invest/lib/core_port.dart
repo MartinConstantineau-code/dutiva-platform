@@ -56,6 +56,25 @@ abstract interface class CorePort {
   Future<void> addCheck(String thesisId, String question, String bucket);
   Future<void> removeCheck(String thesisId, String checkId, String? reason);
   Future<void> setAlertStatus(String id, String status);
+
+  // Trades (Invest; every settlement is the server's, never queued).
+  Future<Trades> trades(String now);
+  Future<String> draftTrade(NewTrade trade);
+  Future<void> approveTrade(String id);
+  Future<void> cancelTrade(String id);
+  Future<TradeOutcome> recordTrade(String id, RecordTrade record);
+  Future<void> recordPastTrade(NewPastTrade trade);
+  Future<void> recordDividend(String accountId, String symbol, String amount);
+  Future<void> recordSplit(String accountId, String symbol, String ratio);
+  Future<void> watch(String symbol, String assetClass);
+  Future<void> unwatch(String id);
+  Future<void> saveRecurring(RecurringInput recurring);
+  Future<void> deleteRecurring(String id);
+  Future<Stress> stress(List<StressShock> shocks);
+  Future<void> saveScenario(String name, List<StressShock> shocks);
+  Future<void> deleteScenario(String id);
+  Future<String> realizedCsv(String now);
+  int reasonWords(String text);
 }
 
 /// The Rust core.
@@ -158,6 +177,46 @@ class RustCore implements CorePort {
   @override
   Future<void> setAlertStatus(String id, String status) =>
       _core.setAlertStatus(id: id, status: status);
+
+  @override
+  Future<Trades> trades(String now) => _core.trades(now: now);
+  @override
+  Future<String> draftTrade(NewTrade trade) => _core.draftTrade(trade: trade);
+  @override
+  Future<void> approveTrade(String id) => _core.approveTrade(id: id);
+  @override
+  Future<void> cancelTrade(String id) => _core.cancelTrade(id: id);
+  @override
+  Future<TradeOutcome> recordTrade(String id, RecordTrade record) =>
+      _core.recordTrade(id: id, record: record);
+  @override
+  Future<void> recordPastTrade(NewPastTrade trade) => _core.recordPastTrade(trade: trade);
+  @override
+  Future<void> recordDividend(String accountId, String symbol, String amount) =>
+      _core.recordDividend(accountId: accountId, symbol: symbol, amount: amount);
+  @override
+  Future<void> recordSplit(String accountId, String symbol, String ratio) =>
+      _core.recordSplit(accountId: accountId, symbol: symbol, ratio: ratio);
+  @override
+  Future<void> watch(String symbol, String assetClass) =>
+      _core.watch(symbol: symbol, assetClass: assetClass);
+  @override
+  Future<void> unwatch(String id) => _core.unwatch(id: id);
+  @override
+  Future<void> saveRecurring(RecurringInput recurring) => _core.saveRecurring(recurring: recurring);
+  @override
+  Future<void> deleteRecurring(String id) => _core.deleteRecurring(id: id);
+  @override
+  Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks: shocks);
+  @override
+  Future<void> saveScenario(String name, List<StressShock> shocks) =>
+      _core.saveScenario(name: name, shocks: shocks);
+  @override
+  Future<void> deleteScenario(String id) => _core.deleteScenario(id: id);
+  @override
+  Future<String> realizedCsv(String now) => _core.realizedCsv(now: now);
+  @override
+  int reasonWords(String text) => _core.reasonWords(text: text);
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

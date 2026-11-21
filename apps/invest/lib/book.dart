@@ -67,6 +67,13 @@ class Book extends ChangeNotifier {
   /// (the core's copy of the server's rows, scheduled as of now).
   Checkups? checkupsIn({required bool french}) => french ? _checkupsFr : _checkupsEn;
 
+  /// Every trade from draft to done, the watchlist, recurring
+  /// contributions and kept "what ifs" (the core's copy, as of now).
+  Trades? trades;
+
+  /// Drafts waiting for the holder's OK.
+  int get tradesWaiting => trades?.waiting.length ?? 0;
+
   List<OvernightItem> _overnightEn = const [];
   List<OvernightItem> _overnightFr = const [];
 
@@ -176,9 +183,54 @@ class Book extends ChangeNotifier {
   Future<void> setAlertStatus(String id, String status) =>
       _online(() => _core.setAlertStatus(id, status));
 
-  Future<void> _online(Future<Object?> Function() call) async {
-    await call();
+  // ── trades (straight to the server; never queued) ────────────────────
+  // Only the holder makes a trade, at their broker; the server records it
+  // and settles the book. A failure reaches the caller to explain.
+
+  Future<String> draftTrade(NewTrade trade) => _online(() => _core.draftTrade(trade));
+  Future<void> approveTrade(String id) => _online(() => _core.approveTrade(id));
+  Future<void> cancelTrade(String id) => _online(() => _core.cancelTrade(id));
+  Future<TradeOutcome> recordTrade(String id, RecordTrade record) =>
+      _online(() => _core.recordTrade(id, record));
+  Future<void> recordPastTrade(NewPastTrade trade) => _online(() => _core.recordPastTrade(trade));
+  Future<void> recordDividend(String accountId, String symbol, String amount) =>
+      _online(() => _core.recordDividend(accountId, symbol, amount));
+  Future<void> recordSplit(String accountId, String symbol, String ratio) =>
+      _online(() => _core.recordSplit(accountId, symbol, ratio));
+  Future<void> watch(String symbol, String assetClass) =>
+      _online(() => _core.watch(symbol, assetClass));
+  Future<void> unwatch(String id) => _online(() => _core.unwatch(id));
+  Future<void> saveRecurring(RecurringInput recurring) =>
+      _online(() => _core.saveRecurring(recurring));
+  Future<void> deleteRecurring(String id) => _online(() => _core.deleteRecurring(id));
+  Future<void> saveScenario(String name, List<StressShock> shocks) =>
+      _online(() => _core.saveScenario(name, shocks));
+  Future<void> deleteScenario(String id) => _online(() => _core.deleteScenario(id));
+
+  /// The book under [shocks], on this device; nothing is sent or kept.
+  Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
+
+  /// This year's gains on sales as CSV, in the holder's own calendar year.
+  Future<String> realizedCsv() => _core.realizedCsv(_localNow());
+
+  /// Words in a reason, as the server counts them.
+  int reasonWords(String text) => _core.reasonWords(text);
+
+  /// Now with the device's offset (RFC 3339), so "this year" is the
+  /// holder's.
+  String _localNow() {
+    final d = _clock();
+    final o = d.timeZoneOffset;
+    String two(int n) => n.abs().toString().padLeft(2, '0');
+    final sign = o.isNegative ? '-' : '+';
+    final base = d.toIso8601String().split('.').first;
+    return '$base$sign${two(o.inHours)}:${two(o.inMinutes % 60)}';
+  }
+
+  Future<T> _online<T>(Future<T> Function() call) async {
+    final result = await call();
     await _reload();
+    return result;
   }
 
   // ── steadying (on this device only; never synced) ───────────────────
@@ -246,6 +298,7 @@ class Book extends ChangeNotifier {
     final now = _clock().toUtc().toIso8601String();
     _checkupsEn = await _core.checkups('en', now);
     _checkupsFr = await _core.checkups('fr', now);
+    trades = await _core.trades(now);
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');
     revision++;

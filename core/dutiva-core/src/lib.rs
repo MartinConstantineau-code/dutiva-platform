@@ -82,6 +82,8 @@ pub mod speech;
 pub mod steady;
 #[cfg(feature = "sync")]
 pub mod supabase;
+#[cfg(feature = "trades")]
+pub mod trades;
 #[cfg(feature = "voice")]
 pub mod voice;
 
@@ -121,6 +123,11 @@ pub use safety::{
 };
 #[cfg(all(feature = "steady", feature = "sync"))]
 pub use steady::SteadyView;
+#[cfg(feature = "trades")]
+pub use trades::{
+    FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,
+    Shock, StressLeg, StressView, TradeOutcome, TradesView, WatchView,
+};
 
 /// The core's version, as built. Every app shows it in its "about" view
 /// and every sync request carries it, so the server can refuse a client

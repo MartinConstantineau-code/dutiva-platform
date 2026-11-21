@@ -12,6 +12,7 @@ import 'record_sheet.dart';
 import 'adaptive.dart';
 import 'amounts.dart';
 import 'strings.dart';
+import 'trades_screen.dart';
 
 /// The cash ledger. Phone: account list, tap through to its ledger.
 /// Wide (tablet, laptop window, desktop): list and ledger side by side.
@@ -256,6 +257,7 @@ class _AccountList extends StatelessWidget {
           _SyncStatus(book: book),
           PortfolioHero(book: book),
           HoldingsCard(book: book),
+          TradesCard(book: book),
           Padding(
             padding: const EdgeInsets.only(bottom: Space.sm),
             child: Text(

@@ -21,6 +21,7 @@ part 'src/invest/ledger.dart';
 part 'src/invest/memories.dart';
 part 'src/invest/portfolio.dart';
 part 'src/invest/status.dart';
+part 'src/invest/trades.dart';
 part 'src/invest/vocabulary.dart';
 
 /// Synonyms folded onto one message: the web app's own, then the codes the

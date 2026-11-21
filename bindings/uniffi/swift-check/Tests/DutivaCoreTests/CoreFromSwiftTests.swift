@@ -506,6 +506,19 @@ import Testing
         #expect(total.projected == "1314.00" && total.pendingCount == 64)
     }
 
+    @Test func thePreviewsTradesReadAndAWhatIfReplaysOnTheDevice() throws {
+        let core = try DutivaCore.preview()
+        let t = try core.trades(now: "")
+        #expect(t.waiting.map(\.id) == ["preview-o1"])
+        #expect(t.waiting.first?.origin == "alert")
+        #expect(t.approved.first?.origin == "rebalance")
+        #expect(t.done.first?.averagePrice == "255.1")
+        #expect(t.watchlist.map(\.symbol) == ["VFV.TO"])
+        let s = try core.stress(shocks: [StressShock(symbol: "ALL", pct: "-20", fx: false)])
+        #expect(s.changePct?.hasPrefix("-") == true)
+        #expect(core.reasonWords(text: "one two  three") == 3)
+    }
+
     @Test func theVersionIsTheCores() {
         #expect(coreVersion() == "0.1.0")
     }
