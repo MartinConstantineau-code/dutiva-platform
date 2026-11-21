@@ -371,8 +371,26 @@ impl Core {
     /// errors.
     pub fn voice_caps(&self) -> Result<VoiceCaps> {
         self.voice_product()?;
-        let (stt, tts) = self.voice_online(|t| self.remote.voice_caps(t))?;
-        Ok(VoiceCaps { stt, tts })
+        // The member's own provider (ADR-0014) answers for itself; the
+        // product's service is asked only for what it doesn't cover.
+        let (own_stt, own_tts) = (self.own_listens(), self.own_speaks());
+        if own_stt && own_tts {
+            return Ok(VoiceCaps {
+                stt: true,
+                tts: true,
+            });
+        }
+        match self.voice_online(|t| self.remote.voice_caps(t)) {
+            Ok((stt, tts)) => Ok(VoiceCaps {
+                stt: stt || own_stt,
+                tts: tts || own_tts,
+            }),
+            Err(_) if own_stt || own_tts => Ok(VoiceCaps {
+                stt: own_stt,
+                tts: own_tts,
+            }),
+            Err(e) => Err(e),
+        }
     }
 
     /// One phrase to text through the product's own service: `pcm` is
@@ -393,6 +411,9 @@ impl Core {
             return Err(CoreError::InvalidMessage);
         }
         let audio = wav(pcm, sample_rate);
+        if self.own_listens() {
+            return self.own_transcribe(&audio, lang);
+        }
         let text = self.voice_online(|t| self.remote.transcribe(t, &audio, lang))?;
         Ok(text.trim().to_owned())
     }

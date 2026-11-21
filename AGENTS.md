@@ -37,7 +37,11 @@ apps. Invest is the first product. Backends live in the product repos.
    product's server-side AI gateway and its provider chain. The one
    exception is a member's own local model (their device or home
    network, no key), never on a crisis turn
-   ([ADR-0011](docs/adr/0011-wellness-open-signup-ai-invite.md)).
+   ([ADR-0011](docs/adr/0011-wellness-open-signup-ai-invite.md));
+   and a member's own speech provider with their own key, typed by
+   them, kept in their vault and sent only to that provider, never
+   for a safety reply
+   ([ADR-0014](docs/adr/0014-wellness-own-voice.md)).
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop

@@ -204,6 +204,28 @@ abstract interface class CorePort {
   /// `bad_address`): checked as the member types.
   String localModelAddress(String url);
 
+  // Mira's voice and ears on the member's own provider (ADR-0014). The key
+  // is typed by the member and kept in the vault; it is never read back.
+
+  /// The member's own speech provider, if one is kept (never its key).
+  Future<OwnVoice?> ownVoice();
+
+  /// Keeps it: [key] null keeps the kept one, `''` forgets it. `Rejected`
+  /// `bad_address` / `not_private`; `InvalidMessage` for no model.
+  Future<void> setOwnVoice(
+    String url, {
+    String? key,
+    required String ttsModel,
+    required String voice,
+    required String sttModel,
+  });
+
+  /// Her voice and her ears on it. `Rejected` `no_own_voice` / `no_model`.
+  Future<void> setOwnVoiceUse({required bool speak, required bool listen});
+
+  /// Forgets it, its key and both switches.
+  Future<void> clearOwnVoice();
+
   /// `synced` or `device`: where the member's own records are kept.
   Future<String> storageMode();
   Future<void> setStorageMode(String mode);
@@ -399,6 +421,9 @@ abstract interface class CallMachine {
 }
 
 /// The Rust core.
+/// The member's own voice for a call (the core's `OWN_VOICE`, ADR-0014).
+const ownVoiceId = 'own@1';
+
 class RustCore implements CorePort {
   RustCore(this._core);
   final DutivaCore _core;
@@ -507,6 +532,21 @@ class RustCore implements CorePort {
   List<String> localModelSuggestions() => _suggestions();
   @override
   String localModelAddress(String url) => _address(url);
+  @override
+  Future<OwnVoice?> ownVoice() => _core.ownVoice();
+  @override
+  Future<void> setOwnVoice(
+    String url, {
+    String? key,
+    required String ttsModel,
+    required String voice,
+    required String sttModel,
+  }) => _core.setOwnVoice(url: url, key: key, ttsModel: ttsModel, voice: voice, sttModel: sttModel);
+  @override
+  Future<void> setOwnVoiceUse({required bool speak, required bool listen}) =>
+      _core.setOwnVoiceUse(speak: speak, listen: listen);
+  @override
+  Future<void> clearOwnVoice() => _core.clearOwnVoice();
   @override
   Future<String> storageMode() => _core.storageMode();
   @override
@@ -826,11 +866,11 @@ class RustCore implements CorePort {
     required bool isSafety,
   }) => _lineSource(plan, caption, packKeys, isSafety);
 
-  /// `portal-voice`'s speak action is not built: it names no voice, so no
-  /// call is in June's voice from the server yet (its status reports only
-  /// whether it speaks, `VoiceCaps.tts`, never which voice).
+  /// The core's answer: the member's own voice (`own@1`, ADR-0014) while
+  /// it speaks, else none — `portal-voice`'s speak action names no voice
+  /// yet, so no call is in June's voice from the server.
   @override
-  Future<String> voiceServerVoice(String lang) async => '';
+  Future<String> voiceServerVoice(String lang) => _core.voiceServerVoice(lang: lang);
   @override
   String voicePackVoice(String voice, String? recipe) => _packVoice(voice, recipe);
   @override
@@ -853,6 +893,17 @@ class RustCore implements CorePort {
     required String lang,
     required String voice,
   }) async {
+    if (voice == ownVoiceId) {
+      // The member's own provider (ADR-0014): one part per sentence, each
+      // its lip track estimated by the core from the words.
+      final parts = await _core.ownSpeech(text: text, lang: lang);
+      final stream = SpeechStream(voice: voice);
+      for (final (i, p) in parts.indexed) {
+        await stream.pushWav(index: i, voice: voice, track: p.track, wav: p.wav);
+      }
+      stream.finish();
+      return _RustParts(stream);
+    }
     // The whole answer, then its parts: the streaming body waits for the
     // server (portal-voice's NDJSON, read as it arrives).
     final body = await _core.synthesize(text: text, lang: lang);

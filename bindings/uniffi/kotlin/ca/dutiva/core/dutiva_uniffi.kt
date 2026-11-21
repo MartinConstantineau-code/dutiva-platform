@@ -791,6 +791,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
@@ -927,6 +929,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_voice(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(
@@ -1011,6 +1017,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
@@ -1064,6 +1074,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_server_voice(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days(
     ): Int
@@ -1233,6 +1245,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1369,6 +1383,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_speech(`ptr`: Long,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,`signId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_paths(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1453,6 +1471,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,`ttsModel`: RustBuffer.ByValue,`voice`: RustBuffer.ByValue,`sttModel`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(`ptr`: Long,`speak`: Byte,`listen`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1506,6 +1528,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_voice_server_voice(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_your_days(`ptr`: Long,`today`: RustBuffer.ByValue,`count`: Int,`offsetMinutes`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1900,6 +1924,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() and 0xFFFF) != 53562) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() and 0xFFFF) != 5541) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2104,6 +2131,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() and 0xFFFF) != 13149) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() and 0xFFFF) != 60616) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_voice() and 0xFFFF) != 40160) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line() and 0xFFFF) != 45955) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2230,6 +2263,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() and 0xFFFF) != 9974) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice() and 0xFFFF) != 38756) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use() and 0xFFFF) != 9437) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2309,6 +2348,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps() and 0xFFFF) != 30406) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_server_voice() and 0xFFFF) != 23950) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() and 0xFFFF) != 33016) {
@@ -3074,6 +3116,14 @@ public interface DutivaCoreInterface {
     fun `clearLocalModel`(`forgetTalks`: kotlin.Boolean)
     
     /**
+     * Forgets the member's provider, its key and both switches.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    fun `clearOwnVoice`()
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -3623,6 +3673,23 @@ public interface DutivaCoreInterface {
     fun `notes`(): NotesInbox
     
     /**
+     * What Mira says in the member's voice: one part per sentence, in order.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`);
+     * `Offline`; `Server`; `InvalidMessage` for nothing to say.
+     */
+    fun `ownSpeech`(`text`: kotlin.String, `lang`: kotlin.String): List<OwnSpeechPart>
+    
+    /**
+     * The member's own speech provider, if one is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    fun `ownVoice`(): OwnVoice?
+    
+    /**
      * Pairs a move in s5 with the sign it answers, or unpairs it.
      *
      * # Errors
@@ -3965,6 +4032,25 @@ public interface DutivaCoreInterface {
     fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady
     
     /**
+     * Keeps the member's own provider: `https` anywhere or `http` at a private
+     * address, the models and the voice's name, and their key (`None` keeps
+     * the kept one, empty forgets it). A new address turns both switches off.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
+     * model or a name over 200 characters.
+     */
+    fun `setOwnVoice`(`url`: kotlin.String, `key`: kotlin.String?, `ttsModel`: kotlin.String, `voice`: kotlin.String, `sttModel`: kotlin.String)
+    
+    /**
+     * Her voice (`speak`) and her ears (`listen`) on the member's provider.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `no_model`).
+     */
+    fun `setOwnVoiceUse`(`speak`: kotlin.Boolean, `listen`: kotlin.Boolean)
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -4178,6 +4264,15 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `voiceCaps`(): VoiceCaps
+    
+    /**
+     * The voice the service speaks a call in: `own@1` while the member's
+     * provider speaks, else empty.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    fun `voiceServerVoice`(`lang`: kotlin.String): kotlin.String
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
@@ -4609,6 +4704,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterBoolean.lower(`forgetTalks`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets the member's provider, its key and both switches.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    @Throws(DutivaException::class)override fun `clearOwnVoice`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(
+        it,
+        _status)
 }
     }
     
@@ -6042,6 +6156,49 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * What Mira says in the member's voice: one part per sentence, in order.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`);
+     * `Offline`; `Server`; `InvalidMessage` for nothing to say.
+     */
+    @Throws(DutivaException::class)override fun `ownSpeech`(`text`: kotlin.String, `lang`: kotlin.String): List<OwnSpeechPart> {
+            return FfiConverterSequenceTypeOwnSpeechPart.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_own_speech(
+        it,
+        
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own speech provider, if one is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    @Throws(DutivaException::class)override fun `ownVoice`(): OwnVoice? {
+            return FfiConverterOptionalTypeOwnVoice.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_own_voice(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Pairs a move in s5 with the sign it answers, or unpairs it.
      *
      * # Errors
@@ -6942,6 +7099,54 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Keeps the member's own provider: `https` anywhere or `http` at a private
+     * address, the models and the voice's name, and their key (`None` keeps
+     * the kept one, empty forgets it). A new address turns both switches off.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
+     * model or a name over 200 characters.
+     */
+    @Throws(DutivaException::class)override fun `setOwnVoice`(`url`: kotlin.String, `key`: kotlin.String?, `ttsModel`: kotlin.String, `voice`: kotlin.String, `sttModel`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),
+        FfiConverterString.lower(`ttsModel`),
+        FfiConverterString.lower(`voice`),
+        FfiConverterString.lower(`sttModel`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Her voice (`speak`) and her ears (`listen`) on the member's provider.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `no_model`).
+     */
+    @Throws(DutivaException::class)override fun `setOwnVoiceUse`(`speak`: kotlin.Boolean, `listen`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(
+        it,
+        
+        FfiConverterBoolean.lower(`speak`),
+        FfiConverterBoolean.lower(`listen`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -7497,6 +7702,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The voice the service speaks a call in: `own@1` while the member's
+     * provider speaks, else empty.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    @Throws(DutivaException::class)override fun `voiceServerVoice`(`lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_voice_server_voice(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -14095,6 +14322,132 @@ public object FfiConverterTypeNotesInbox: FfiConverterRustBuffer<NotesInbox> {
 
 
 /**
+ * One sentence in the member's own voice: its lip track (JSON, version 1)
+ * and its WAV.
+ */
+data class OwnSpeechPart (
+    var `track`: kotlin.String
+    , 
+    var `wav`: kotlin.ByteArray
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnSpeechPart: FfiConverterRustBuffer<OwnSpeechPart> {
+    override fun read(buf: ByteBuffer): OwnSpeechPart {
+        return OwnSpeechPart(
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnSpeechPart) = (
+            FfiConverterString.allocationSize(value.`track`) +
+            FfiConverterByteArray.allocationSize(value.`wav`)
+    )
+
+    override fun write(value: OwnSpeechPart, buf: ByteBuffer) {
+            FfiConverterString.write(value.`track`, buf)
+            FfiConverterByteArray.write(value.`wav`, buf)
+    }
+}
+
+
+
+/**
+ * The member's own speech provider (ADR-0014): where it is, whether a
+ * key is kept (never the key), the models, and the two switches.
+ */
+data class OwnVoice (
+    var `url`: kotlin.String
+    , 
+    /**
+     * The provider's host, for the screen's plain words.
+     */
+    var `host`: kotlin.String
+    , 
+    var `hasKey`: kotlin.Boolean
+    , 
+    var `ttsModel`: kotlin.String
+    , 
+    /**
+     * The voice's name at that provider.
+     */
+    var `voice`: kotlin.String
+    , 
+    var `sttModel`: kotlin.String
+    , 
+    /**
+     * Her voice is the member's provider.
+     */
+    var `speak`: kotlin.Boolean
+    , 
+    /**
+     * Her ears are the member's provider.
+     */
+    var `listen`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOwnVoice: FfiConverterRustBuffer<OwnVoice> {
+    override fun read(buf: ByteBuffer): OwnVoice {
+        return OwnVoice(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OwnVoice) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`host`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterString.allocationSize(value.`ttsModel`) +
+            FfiConverterString.allocationSize(value.`voice`) +
+            FfiConverterString.allocationSize(value.`sttModel`) +
+            FfiConverterBoolean.allocationSize(value.`speak`) +
+            FfiConverterBoolean.allocationSize(value.`listen`)
+    )
+
+    override fun write(value: OwnVoice, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`host`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterString.write(value.`ttsModel`, buf)
+            FfiConverterString.write(value.`voice`, buf)
+            FfiConverterString.write(value.`sttModel`, buf)
+            FfiConverterBoolean.write(value.`speak`, buf)
+            FfiConverterBoolean.write(value.`listen`, buf)
+    }
+}
+
+
+
+/**
  * The member on a path (`active` or `finished`).
  */
 data class PathEnrollment (
@@ -16410,6 +16763,38 @@ public object FfiConverterOptionalTypeMiraUnsent: FfiConverterRustBuffer<MiraUns
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeOwnVoice: FfiConverterRustBuffer<OwnVoice?> {
+    override fun read(buf: ByteBuffer): OwnVoice? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeOwnVoice.read(buf)
+    }
+
+    override fun allocationSize(value: OwnVoice?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeOwnVoice.allocationSize(value)
+        }
+    }
+
+    override fun write(value: OwnVoice?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeOwnVoice.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeSpeechPart: FfiConverterRustBuffer<SpeechPart?> {
     override fun read(buf: ByteBuffer): SpeechPart? {
         if (buf.get().toInt() == 0) {
@@ -17440,6 +17825,34 @@ public object FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer<List<No
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeNoteThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOwnSpeechPart: FfiConverterRustBuffer<List<OwnSpeechPart>> {
+    override fun read(buf: ByteBuffer): List<OwnSpeechPart> {
+        val len = buf.getInt()
+        return List<OwnSpeechPart>(len) {
+            FfiConverterTypeOwnSpeechPart.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OwnSpeechPart>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOwnSpeechPart.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OwnSpeechPart>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOwnSpeechPart.write(it, buf)
         }
     }
 }

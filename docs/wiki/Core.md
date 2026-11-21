@@ -26,6 +26,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `media.rs` | `photo` | Photos in the community: re-encoded to JPEG on the device (no metadata leaves it), uploaded to the private bucket, shown through hour-long signed links. Pulls in `image`. |
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite` on a device. In the browser (ADR-0008) an adapter drives the same rules over the page's socket: `LiveWatch::url`, `join`, `heartbeat` and `read`. See [The community](#the-community). |
+| `own_voice.rs` | `voice` | Mira's voice and ears on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md)): any `OpenAI` audio API, `https` anywhere with the member's own key or `http` at a private address (`own_endpoint`); the key kept in the vault and never read back; two switches off until turned on; `own@1` reported as the service's voice; each sentence spoken by the provider with a lip track estimated from its words (`own_speech`); a phrase transcribed by it (`transcribe` routes there), as an upload or, refused, as JSON. See [Mira's voice](#miras-voice). |
 | `local.rs` | `mira` | The member's own choices ([ADR-0012](../adr/0012-wellness-own-model-own-storage.md)): Mira's mind (`dutiva` or `local`), their own model (a private address only, `private_endpoint`; found with `local_model_probe`), the conversations kept in the vault when it answers (migration 13), Mira's rules for it (`LOCAL_PROMPT_EN`/`_FR`), the fixed crisis reply that answers a crisis turn instead of any model, where their records are kept (`storage_mode`: `synced` or `device`, which the sync obeys), and `cloud_ai_access` (ADR-0011). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak (ADR-0004's `SpeakSource`, `speak_plan` and `line_source`; C1's `speak_route` is gone), a reply as said aloud and the sentences of a streaming reply (re-exported from `lipsync.rs`), a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
@@ -192,6 +193,12 @@ Every app and both adapters hold one `Core` per product per device.
 | `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column and read 1,000 rows at a time ordered by `id` (a single read stopped at the server's ceiling and dropped the rest; a table without `id` is read in the server's order; a table the server lacks is empty), the device-only memories, the device's own copy of the member's records (`on_this_device`: check-ins, journal, record, habits, guide, letters, privacy switches and conversations with their own model; a blob as its size only), the only copy when they keep their words on this device, and `sync` (`complete`, or `incomplete:` and why). | `InvalidCheckin`, the online errors |
 | `voice_caps()` | What Wellness's speech service can do (`portal-voice`, `status`): to text, to speech (feature `voice`). | the online errors |
 | `transcribe(pcm, sample_rate, lang)` | One phrase of 16-bit mono PCM (8 to 48 kHz, 60 s at most) to text through `portal-voice`, sent as WAV; nothing is stored. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
+| `own_voice()` | The member's own speech provider (ADR-0014), if one is kept: its address and host, whether a key is kept (never the key), the models, the voice's name and the two switches. | `InvalidMessage` |
+| `set_own_voice(url, key, tts_model, voice, stt_model)` | Keeps it (`key` `None` keeps the kept one, empty forgets it); a new address forgets the old key and turns both switches off. | `Rejected` (`bad_address`, `not_private`), `InvalidMessage` |
+| `set_own_voice_use(speak, listen)` | Her voice and her ears on it; a switch needs its model. | `Rejected` (`no_own_voice`, `no_model`) |
+| `clear_own_voice()` | Forgets it, its key and both switches. | `InvalidMessage` |
+| `voice_server_voice(lang)` | The voice the service speaks a call in: `own@1` while the member's provider speaks, else empty. | `InvalidMessage` |
+| `own_speech(text, lang)` | What Mira says in the member's voice: one (track, WAV) part per sentence, in order. | `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`), `Offline`, `Server` |
 | `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by speech parts (`speech.rs`), and kept until `portal-voice` streams them. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
 | `delete_account()` | Erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
@@ -673,6 +680,17 @@ the server's reply and its safety mark still win.
 
 `voice.rs` and `call.rs` hold the rules of [Mira's voice](Voice.md);
 the apps only listen and speak.
+
+- **The member's own provider** (`own_voice.rs`, ADR-0014). While its
+  voice switch is on, `voice_caps` says the service speaks and
+  `voice_server_voice` names `own@1`, so the plan and the player work
+  unchanged; `own_speech` asks the provider for each sentence as 16-bit
+  PCM (read at 24 kHz, the `OpenAI` audio API's rate) or a WAV, and
+  estimates each one's lip track from its words. While its ears switch
+  is on, `transcribe` sends the phrase there instead of `portal-voice`.
+  It needs no Dutiva cloud AI (ADR-0011's invite list doesn't apply);
+  a safety reply never plays in it (the plan's safety sources never
+  list the service).
 
 - **Where to listen** (`listen_route`): on the device, then Dutiva's
   service, then the platform's recognizer only with consent to services

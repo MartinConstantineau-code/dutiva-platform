@@ -751,6 +751,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearLocalModel(forgetTalks: Bool) throws 
     
     /**
+     * Forgets the member's provider, its key and both switches.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    func clearOwnVoice() throws 
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -1300,6 +1308,23 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func notes() throws  -> NotesInbox
     
     /**
+     * What Mira says in the member's voice: one part per sentence, in order.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`);
+     * `Offline`; `Server`; `InvalidMessage` for nothing to say.
+     */
+    func ownSpeech(text: String, lang: String) throws  -> [OwnSpeechPart]
+    
+    /**
+     * The member's own speech provider, if one is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    func ownVoice() throws  -> OwnVoice?
+    
+    /**
      * Pairs a move in s5 with the sign it answers, or unpairs it.
      *
      * # Errors
@@ -1642,6 +1667,25 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMoneyFeeling(day: String, feeling: String) throws  -> Steady
     
     /**
+     * Keeps the member's own provider: `https` anywhere or `http` at a private
+     * address, the models and the voice's name, and their key (`None` keeps
+     * the kept one, empty forgets it). A new address turns both switches off.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
+     * model or a name over 200 characters.
+     */
+    func setOwnVoice(url: String, key: String?, ttsModel: String, voice: String, sttModel: String) throws 
+    
+    /**
+     * Her voice (`speak`) and her ears (`listen`) on the member's provider.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `no_model`).
+     */
+    func setOwnVoiceUse(speak: Bool, listen: Bool) throws 
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -1855,6 +1899,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func voiceCaps() throws  -> VoiceCaps
+    
+    /**
+     * The voice the service speaks a call in: `own@1` while the member's
+     * provider speaks, else empty.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+    func voiceServerVoice(lang: String) throws  -> String
     
     /**
      * "Your days": earlier days with a check-in, a habit kept or a journal
@@ -2230,6 +2283,20 @@ open func clearLocalModel(forgetTalks: Bool)throws   {try rustCallWithError(FfiC
     uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(
             self.uniffiCloneHandle(),
         FfiConverterBool.lower(forgetTalks),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets the member's provider, its key and both switches.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+open func clearOwnVoice()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -3321,6 +3388,39 @@ open func notes()throws  -> NotesInbox  {
 }
     
     /**
+     * What Mira says in the member's voice: one part per sentence, in order.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`);
+     * `Offline`; `Server`; `InvalidMessage` for nothing to say.
+     */
+open func ownSpeech(text: String, lang: String)throws  -> [OwnSpeechPart]  {
+    return try  FfiConverterSequenceTypeOwnSpeechPart.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_own_speech(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own speech provider, if one is kept.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+open func ownVoice()throws  -> OwnVoice?  {
+    return try  FfiConverterOptionTypeOwnVoice.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_own_voice(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Pairs a move in s5 with the sign it answers, or unpairs it.
      *
      * # Errors
@@ -4011,6 +4111,44 @@ open func setMoneyFeeling(day: String, feeling: String)throws  -> Steady  {
 }
     
     /**
+     * Keeps the member's own provider: `https` anywhere or `http` at a private
+     * address, the models and the voice's name, and their key (`None` keeps
+     * the kept one, empty forgets it). A new address turns both switches off.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for no
+     * model or a name over 200 characters.
+     */
+open func setOwnVoice(url: String, key: String?, ttsModel: String, voice: String, sttModel: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),
+        FfiConverterString.lower(ttsModel),
+        FfiConverterString.lower(voice),
+        FfiConverterString.lower(sttModel),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Her voice (`speak`) and her ears (`listen`) on the member's provider.
+     *
+     * # Errors
+     * `Rejected` (`no_own_voice`, `no_model`).
+     */
+open func setOwnVoiceUse(speak: Bool, listen: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_own_voice_use(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(speak),
+        FfiConverterBool.lower(listen),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -4434,6 +4572,23 @@ open func voiceCaps()throws  -> VoiceCaps  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_voice_caps(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The voice the service speaks a call in: `own@1` while the member's
+     * provider speaks, else empty.
+     *
+     * # Errors
+     * `InvalidMessage` for another product.
+     */
+open func voiceServerVoice(lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_voice_server_voice(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -11005,6 +11160,170 @@ public func FfiConverterTypeNotesInbox_lower(_ value: NotesInbox) -> RustBuffer 
 
 
 /**
+ * One sentence in the member's own voice: its lip track (JSON, version 1)
+ * and its WAV.
+ */
+public struct OwnSpeechPart: Equatable, Hashable {
+    public var track: String
+    public var wav: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(track: String, wav: Data) {
+        self.track = track
+        self.wav = wav
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnSpeechPart: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnSpeechPart: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnSpeechPart {
+        return
+            try OwnSpeechPart(
+                track: FfiConverterString.read(from: &buf), 
+                wav: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnSpeechPart, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.track, into: &buf)
+        FfiConverterData.write(value.wav, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSpeechPart_lift(_ buf: RustBuffer) throws -> OwnSpeechPart {
+    return try FfiConverterTypeOwnSpeechPart.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnSpeechPart_lower(_ value: OwnSpeechPart) -> RustBuffer {
+    return FfiConverterTypeOwnSpeechPart.lower(value)
+}
+
+
+/**
+ * The member's own speech provider (ADR-0014): where it is, whether a
+ * key is kept (never the key), the models, and the two switches.
+ */
+public struct OwnVoice: Equatable, Hashable {
+    public var url: String
+    /**
+     * The provider's host, for the screen's plain words.
+     */
+    public var host: String
+    public var hasKey: Bool
+    public var ttsModel: String
+    /**
+     * The voice's name at that provider.
+     */
+    public var voice: String
+    public var sttModel: String
+    /**
+     * Her voice is the member's provider.
+     */
+    public var speak: Bool
+    /**
+     * Her ears are the member's provider.
+     */
+    public var listen: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, 
+        /**
+         * The provider's host, for the screen's plain words.
+         */host: String, hasKey: Bool, ttsModel: String, 
+        /**
+         * The voice's name at that provider.
+         */voice: String, sttModel: String, 
+        /**
+         * Her voice is the member's provider.
+         */speak: Bool, 
+        /**
+         * Her ears are the member's provider.
+         */listen: Bool) {
+        self.url = url
+        self.host = host
+        self.hasKey = hasKey
+        self.ttsModel = ttsModel
+        self.voice = voice
+        self.sttModel = sttModel
+        self.speak = speak
+        self.listen = listen
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OwnVoice: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOwnVoice: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OwnVoice {
+        return
+            try OwnVoice(
+                url: FfiConverterString.read(from: &buf), 
+                host: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                ttsModel: FfiConverterString.read(from: &buf), 
+                voice: FfiConverterString.read(from: &buf), 
+                sttModel: FfiConverterString.read(from: &buf), 
+                speak: FfiConverterBool.read(from: &buf), 
+                listen: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OwnVoice, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.host, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterString.write(value.ttsModel, into: &buf)
+        FfiConverterString.write(value.voice, into: &buf)
+        FfiConverterString.write(value.sttModel, into: &buf)
+        FfiConverterBool.write(value.speak, into: &buf)
+        FfiConverterBool.write(value.listen, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnVoice_lift(_ buf: RustBuffer) throws -> OwnVoice {
+    return try FfiConverterTypeOwnVoice.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOwnVoice_lower(_ value: OwnVoice) -> RustBuffer {
+    return FfiConverterTypeOwnVoice.lower(value)
+}
+
+
+/**
  * The member on a path (`active` or `finished`).
  */
 public struct PathEnrollment: Equatable, Hashable {
@@ -13645,6 +13964,30 @@ fileprivate struct FfiConverterOptionTypeMiraUnsent: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeOwnVoice: FfiConverterRustBuffer {
+    typealias SwiftType = OwnVoice?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeOwnVoice.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeOwnVoice.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
     typealias SwiftType = SpeechPart?
 
@@ -14569,6 +14912,31 @@ fileprivate struct FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOwnSpeechPart: FfiConverterRustBuffer {
+    typealias SwiftType = [OwnSpeechPart]
+
+    public static func write(_ value: [OwnSpeechPart], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOwnSpeechPart.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OwnSpeechPart] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OwnSpeechPart]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOwnSpeechPart.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePathEnrollment: FfiConverterRustBuffer {
     typealias SwiftType = [PathEnrollment]
 
@@ -15172,6 +15540,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() != 53562) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() != 5541) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15376,6 +15747,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() != 13149) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() != 60616) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_voice() != 40160) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line() != 45955) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15502,6 +15879,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() != 9974) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice() != 38756) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_own_voice_use() != 9437) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15581,6 +15964,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_caps() != 30406) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_voice_server_voice() != 23950) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_your_days() != 33016) {

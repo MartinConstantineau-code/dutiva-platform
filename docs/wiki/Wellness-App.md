@@ -422,6 +422,22 @@ opens.
   (`miraFailure`: not answering, a missing model, a token needed).
   The crisis path is unchanged.
 
+### Her voice: the member's own provider
+
+A third section on Mira & your data, **Her voice**
+([ADR-0014](../adr/0014-wellness-own-voice.md)), with one card that opens
+`OwnVoiceScreen` (`own_voice_setup.dart`): presets for OpenRouter,
+OpenAI and "On my computer" (Kokoro's usual address, which speaks but
+doesn't listen) fill the address and models; the member's key is typed
+once, saved into the vault and never shown again ("A key is kept");
+after saving, the line naming where speech goes, then two switches,
+"Mira speaks with this voice" and "Mira listens through this service"
+(each off without its model), and "Forget this service" after a
+confirm. A switch asks the core again where speech goes
+(`Speech.refresh`). The card says "Through {host}" once kept. A call in
+the member's voice goes through `serverSpeech` with `own@1`
+(`core.ownSpeech`, one part per sentence). 3 tests (`own_voice_test.dart`).
+
 ### Own server at boot
 
 The member's own server is kept in the plain preferences
