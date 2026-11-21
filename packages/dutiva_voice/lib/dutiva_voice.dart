@@ -32,6 +32,8 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
 
+import 'src/browser_speech.dart';
+
 /// What an ear reports.
 sealed class EarEvent {
   const EarEvent();
@@ -196,6 +198,7 @@ class DeviceSpeech {
   /// What this device can do for [lang]; nothing where the platform has
   /// no speech (Linux, tests).
   Future<DeviceCaps> caps(String lang) async {
+    if (browserCaps(lang) case final web?) return web;
     try {
       final m = await _channel.invokeMapMethod<String, bool>('caps', {'lang': lang}) ?? {};
       return DeviceCaps(
@@ -350,7 +353,8 @@ class DeviceEar implements Ear {
 }
 
 /// A voice on the device. On Android its words come from the engine's
-/// `onRangeStart` (API 26 and up; none before).
+/// `onRangeStart` (API 26 and up; none before); in a browser it is
+/// `speechSynthesis`, an on-device voice only, words from `boundary`.
 class DeviceVoice implements Voice {
   @override
   Future<void> say(
@@ -359,10 +363,15 @@ class DeviceVoice implements Voice {
     void Function()? onStart,
     void Function(int start)? onWord,
     required void Function(bool finished) onEnd,
-  }) async => DeviceSpeech.instance._speak(text, lang, onStart, onWord, onEnd);
+  }) async {
+    if (browserVoice case final web?) {
+      return web.say(text, lang, onStart: onStart, onWord: onWord, onEnd: onEnd);
+    }
+    DeviceSpeech.instance._speak(text, lang, onStart, onWord, onEnd);
+  }
 
   @override
-  Future<void> stop() => DeviceSpeech.instance._stopSpeaking();
+  Future<void> stop() => browserVoice?.stop() ?? DeviceSpeech.instance._stopSpeaking();
 }
 
 /// Plays speech parts: 16-bit little-endian mono PCM at a sample rate,
@@ -411,17 +420,19 @@ abstract class PlayerLine {
   bool get ended;
 }
 
-/// The device's player: on Android an `AudioTrack` in streaming mode,
+/// The device's player: in a browser Web Audio; on Android an `AudioTrack` in streaming mode,
 /// whose heard time comes from the track's timestamps (or its playback
 /// head less the output latency, where the platform tells it). Where this
 /// package has no player ([DeviceCaps.player] false), a line never sounds.
 class DevicePlayer implements Player {
   @override
   PlayerLine open({void Function()? onStart, required void Function(bool finished) onEnd}) =>
+      browserPlayer?.open(onStart: onStart, onEnd: onEnd) ??
       DeviceSpeech.instance._open(onStart, onEnd);
 
   @override
   Future<void> stop() async {
+    if (browserPlayer case final web?) return web.stop();
     try {
       await DeviceSpeech.instance._stopPlaying();
     } on MissingPluginException {
