@@ -123,6 +123,8 @@ impl Core {
         )?;
         #[cfg(feature = "portfolio")]
         store.replace_portfolio(&preview_portfolio())?;
+        #[cfg(feature = "checkups")]
+        store.replace_checkups(&preview_checkups())?;
         Ok(Self::with_store(store, Box::new(Offline("invest"))))
     }
 
@@ -281,6 +283,112 @@ fn preview_portfolio() -> crate::portfolio::ServerPortfolio {
                 created_at: "2026-11-20T07:44:00Z".into(),
             },
         ],
+    }
+}
+
+/// The preview's check-ups: one on track, one waiting for its first
+/// answer, and the bond fund without one; a goal, a topic, a rule and an
+/// alert. All sample.
+#[cfg(feature = "checkups")]
+fn preview_checkups() -> crate::checkups::ServerCheckups {
+    use crate::checkups::{
+        ServerAlert, ServerCheckAnswer, ServerCheckup, ServerCheckups, ServerGoal, ServerRule,
+        ServerRun, ServerTopic,
+    };
+    use serde_json::json;
+    let checkup = |id: &str, symbol: &str, thesis: &str, checks| ServerCheckup {
+        id: id.into(),
+        asset_class: "etf".into(),
+        symbol: symbol.into(),
+        thesis: thesis.into(),
+        thesis_fr: None,
+        intent: "core".into(),
+        checks,
+        status: "unscanned".into(),
+        eval_detail: None,
+        last_evaluated_at: None,
+        reaffirmed_at: None,
+        broken_since: None,
+        next_review: None,
+    };
+    let mut xeqt = checkup(
+        "preview-t1",
+        "XEQT.TO",
+        "I own it to hold the whole world's companies in one fund, for decades (sample).",
+        json!([{
+            "id": "preview-c1", "bucket": "break", "addedAt": "2026-01-10T00:00:00Z",
+            "question": "Does it still hold thousands of companies across the world? (sample)",
+            "questionFr": "Détient-il encore des milliers d'entreprises partout dans le monde? (exemple)",
+        }]),
+    );
+    xeqt.status = "healthy".into();
+    xeqt.last_evaluated_at = Some("2026-11-20T07:45:00Z".into());
+    let mut vti = checkup(
+        "preview-t2",
+        "VTI",
+        "I own it for the whole US market at a very low fee (sample).",
+        json!([{
+            "id": "preview-c2", "bucket": "drift", "addedAt": "2026-11-15T00:00:00Z",
+            "question": "Is its fee still under 0.1%? (sample)",
+            "questionFr": "Ses frais sont-ils encore sous 0,1 %? (exemple)",
+        }]),
+    );
+    vti.thesis_fr =
+        Some("Je le détiens pour tout le marché américain à très faibles frais (exemple).".into());
+    xeqt.thesis_fr = Some(
+        "Je le détiens pour avoir toutes les entreprises du monde dans un seul fonds, pour des décennies (exemple)."
+            .into(),
+    );
+    ServerCheckups {
+        checkups: vec![xeqt, vti],
+        answers: vec![ServerCheckAnswer {
+            id: "preview-a1".into(),
+            thesis_id: "preview-t1".into(),
+            check_id: "preview-c1".into(),
+            answer: "yes".into(),
+            created_at: "2026-11-01T12:00:00Z".into(),
+        }],
+        goals: vec![ServerGoal {
+            id: "preview-g1".into(),
+            title: "Keep cash at 10% of the portfolio (sample)".into(),
+            metric: "cash_pct".into(),
+            op: "gte".into(),
+            target: "10".into(),
+            deadline: None,
+            status: "on_track".into(),
+            observed: Some("10.7".into()),
+            last_evaluated_at: Some("2026-11-20T07:45:00Z".into()),
+        }],
+        topics: vec![ServerTopic {
+            id: "preview-s1".into(),
+            theme: "currency".into(),
+            direction: "headwind".into(),
+            symbols: json!(["VTI"]),
+            note: Some("The Canadian dollar (sample)".into()),
+            last_reviewed_at: Some("2026-11-10T12:00:00Z".into()),
+        }],
+        alerts: vec![ServerAlert {
+            id: "preview-al1".into(),
+            symbol: Some("VTI".into()),
+            title: "VTI is above your weight limit (sample)".into(),
+            body: None,
+            title_fr: Some("VTI dépasse votre limite de poids (exemple)".into()),
+            body_fr: None,
+            status: "new".into(),
+            created_at: "2026-11-20T07:45:00Z".into(),
+        }],
+        rules: vec![ServerRule {
+            id: "preview-r1".into(),
+            name: "Weight limit (sample)".into(),
+            enabled: true,
+            cadence: "daily".into(),
+        }],
+        runs: vec![ServerRun {
+            id: "preview-run1".into(),
+            strategy_id: Some("preview-r1".into()),
+            status: "ok".into(),
+            created_at: "2026-11-20T07:45:00Z".into(),
+        }],
     }
 }
 

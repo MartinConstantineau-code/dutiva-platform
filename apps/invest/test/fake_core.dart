@@ -408,4 +408,181 @@ class FakeCore implements CorePort {
   @override
   Future<List<OvernightItem>> overnight(String lang) async =>
       portfolioRead ? overnightItems : const [];
+
+  // Check-ups: what the core returns after a sync (checkups.rs), and what
+  // each write sent. SHOP.TO's deal-breaker waits for its first answer;
+  // XEQT.TO is on track; VTI has no check-up.
+
+  /// The answers sent (thesis, check, answer), in order.
+  final answers = <(String, String, String)>[];
+
+  /// Questions added (thesis, question, bucket).
+  final added = <(String, String, String)>[];
+
+  /// Questions removed (thesis, check, reason).
+  final removed = <(String, String, String?)>[];
+
+  /// Alert triage (id, status).
+  final triaged = <(String, String)>[];
+
+  /// The next online write fails with this.
+  Failure? onlineFailure;
+
+  /// Removing a reached question needs a reason.
+  bool reached = false;
+
+  String _shopStatus = 'unscanned';
+
+  Future<void> _online() async {
+    final f = onlineFailure;
+    if (f != null) {
+      onlineFailure = null;
+      throw f;
+    }
+  }
+
+  @override
+  Future<Checkups> checkups(String lang, String now) async {
+    final fr = lang == 'fr';
+    final answered = answers.any((a) => a.$2 == 'c1');
+    final shop = Checkup(
+      id: 't1',
+      assetClass: 'equity',
+      symbol: 'SHOP.TO',
+      thesis: fr ? 'Les marchands continuent de passer en ligne.' : 'Merchants keep moving online.',
+      intent: 'growth',
+      shown: answered ? _shopStatus : 'awaiting',
+      reason: CheckupReason(
+        kind: answered ? 'none' : 'waiting',
+        waiting: answered ? 0 : 1,
+        healLeft: 0,
+      ),
+      checks: [
+        BusinessCheck(
+          id: 'c1',
+          bucket: 'break',
+          question: fr
+              ? 'Ses dirigeants prévoient-ils encore de la croissance?'
+              : 'Do its managers still expect growth?',
+          answer: answered ? answers.last.$3 : null,
+          answeredAt: answered ? '2026-11-20T12:00:00Z' : null,
+          dueAt: answered ? '2027-02-19T12:00:00Z' : '2026-11-01T00:00:00Z',
+          due: !answered,
+        ),
+        for (final (i, a) in added.indexed)
+          BusinessCheck(
+            id: 'n$i',
+            bucket: a.$3,
+            question: a.$2,
+            dueAt: '2026-11-20T00:00:00Z',
+            due: true,
+          ),
+      ].where((k) => !removed.any((r) => r.$2 == k.id)).toList(),
+      held: true,
+    );
+    const xeqt = Checkup(
+      id: 't2',
+      assetClass: 'etf',
+      symbol: 'XEQT.TO',
+      thesis: 'The whole world in one fund.',
+      intent: 'core',
+      shown: 'healthy',
+      reason: CheckupReason(kind: 'none', waiting: 0, healLeft: 0),
+      checks: [],
+      held: true,
+      lastEvaluatedAt: '2026-11-20T07:45:00Z',
+    );
+    return Checkups(
+      checkups: [shop, xeqt],
+      goals: const [
+        InvestGoal(
+          id: 'g1',
+          title: 'Keep cash at 10%',
+          metric: 'cash_pct',
+          op: 'gte',
+          target: '10',
+          shown: 'on_track',
+          observed: '11.8',
+        ),
+      ],
+      topics: const [
+        ScanTopic(
+          id: 's1',
+          theme: 'currency',
+          direction: 'headwind',
+          symbols: ['VTI'],
+          note: 'The Canadian dollar',
+        ),
+      ],
+      alerts: [
+        if (!triaged.any((t) => t.$1 == 'al1' && t.$2 == 'dismissed'))
+          InvestAlert(
+            id: 'al1',
+            symbol: 'VTI',
+            text: fr ? 'VTI dépasse votre limite de poids' : 'VTI is above your weight limit',
+            status: triaged.any((t) => t.$1 == 'al1') ? 'acknowledged' : 'new',
+            createdAt: '2026-11-20T07:45:00Z',
+          ),
+      ],
+      rules: const [
+        AlertRule(
+          id: 'r1',
+          name: 'Weight limit',
+          enabled: true,
+          cadence: 'daily',
+          lastRunAt: '2026-11-20T07:45:00Z',
+          lastRunStatus: 'ok',
+        ),
+      ],
+      held: [
+        if (!answered || _shopStatus != 'healthy')
+          HeldState(
+            symbol: 'SHOP.TO',
+            assetClass: 'equity',
+            state: answered ? _shopStatus : 'awaiting',
+            checkupId: 't1',
+          ),
+        const HeldState(symbol: 'VTI', assetClass: 'etf', state: 'unscanned'),
+        const HeldState(symbol: 'XEQT.TO', assetClass: 'etf', state: 'healthy', checkupId: 't2'),
+        if (answered && _shopStatus == 'healthy')
+          const HeldState(
+            symbol: 'SHOP.TO',
+            assetClass: 'equity',
+            state: 'healthy',
+            checkupId: 't1',
+          ),
+      ],
+      waiting: answered ? 0 : 1,
+      readAt: '2026-11-20T08:00:00Z',
+    );
+  }
+
+  @override
+  Future<String> answerCheck(String thesisId, String checkId, String answer) async {
+    await _online();
+    answers.add((thesisId, checkId, answer));
+    _shopStatus = answer == 'no' ? 'broken' : 'healthy';
+    return _shopStatus;
+  }
+
+  @override
+  Future<void> addCheck(String thesisId, String question, String bucket) async {
+    await _online();
+    added.add((thesisId, question, bucket));
+  }
+
+  @override
+  Future<void> removeCheck(String thesisId, String checkId, String? reason) async {
+    await _online();
+    if (reached && reason == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'rewrite_reason_required');
+    }
+    removed.add((thesisId, checkId, reason));
+  }
+
+  @override
+  Future<void> setAlertStatus(String id, String status) async {
+    await _online();
+    triaged.add((id, status));
+  }
 }

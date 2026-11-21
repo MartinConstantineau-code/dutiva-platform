@@ -48,6 +48,14 @@ abstract interface class CorePort {
   Future<Portfolio> portfolio();
   Future<ValueTrend> valueTrend(int days);
   Future<List<OvernightItem>> overnight(String lang);
+
+  // Check-ups (phase 2): the server's verdicts, scheduled by the core.
+  // Writes go straight to the server; none is queued offline.
+  Future<Checkups> checkups(String lang, String now);
+  Future<String> answerCheck(String thesisId, String checkId, String answer);
+  Future<void> addCheck(String thesisId, String question, String bucket);
+  Future<void> removeCheck(String thesisId, String checkId, String? reason);
+  Future<void> setAlertStatus(String id, String status);
 }
 
 /// The Rust core.
@@ -135,6 +143,21 @@ class RustCore implements CorePort {
   Future<ValueTrend> valueTrend(int days) => _core.valueTrend(days: days);
   @override
   Future<List<OvernightItem>> overnight(String lang) => _core.overnight(lang: lang);
+
+  @override
+  Future<Checkups> checkups(String lang, String now) => _core.checkups(lang: lang, now: now);
+  @override
+  Future<String> answerCheck(String thesisId, String checkId, String answer) =>
+      _core.answerCheck(thesisId: thesisId, checkId: checkId, answer: answer);
+  @override
+  Future<void> addCheck(String thesisId, String question, String bucket) =>
+      _core.addCheck(thesisId: thesisId, question: question, bucket: bucket);
+  @override
+  Future<void> removeCheck(String thesisId, String checkId, String? reason) =>
+      _core.removeCheck(thesisId: thesisId, checkId: checkId, reason: reason);
+  @override
+  Future<void> setAlertStatus(String id, String status) =>
+      _core.setAlertStatus(id: id, status: status);
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

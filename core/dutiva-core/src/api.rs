@@ -266,6 +266,8 @@ impl Core {
     /// [`CoreError::SignedOut`] (the member must sign in again; nothing is
     /// lost), [`CoreError::Offline`] / [`CoreError::Server`] (queued entries
     /// stay queued and are retried with the same ids).
+    // One step per product feature, in order: it reads best whole.
+    #[allow(clippy::too_many_lines)]
     pub fn sync(&self) -> Result<SyncReport> {
         let mut report = SyncReport::default();
         let mut session = self.fresh_session()?;
@@ -377,6 +379,8 @@ impl Core {
             report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
             #[cfg(feature = "portfolio")]
             self.read_portfolio(&session)?;
+            #[cfg(feature = "checkups")]
+            self.read_checkups(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -628,6 +632,11 @@ mod tests {
         portfolio_fails: Mutex<Option<CoreError>>,
         #[cfg(feature = "portfolio")]
         portfolio_reads: Mutex<u32>,
+        /// The check-ups the server holds, and what each write sent.
+        #[cfg(feature = "checkups")]
+        checkups: Mutex<crate::checkups::ServerCheckups>,
+        #[cfg(feature = "checkups")]
+        checkup_writes: Mutex<Vec<serde_json::Value>>,
     }
 
     impl Fake {
@@ -786,6 +795,71 @@ mod tests {
                 return Err(e);
             }
             Ok(self.0.portfolio.lock().unwrap().clone())
+        }
+
+        #[cfg(feature = "checkups")]
+        fn fetch_checkups(&self, _: &str) -> Result<crate::checkups::ServerCheckups> {
+            Ok(self.0.checkups.lock().unwrap().clone())
+        }
+        #[cfg(feature = "checkups")]
+        fn answer_check(&self, _: &str, thesis: &str, check: &str, answer: &str) -> Result<String> {
+            self.0.checkup_writes.lock().unwrap().push(serde_json::json!({
+                "action": "answer-check", "thesisId": thesis, "checkId": check, "answer": answer,
+            }));
+            // As the server does: one "no" reaches a deal-breaker at once.
+            Ok(if answer == "no" { "broken" } else { "healthy" }.into())
+        }
+        #[cfg(feature = "checkups")]
+        fn save_checks(
+            &self,
+            _: &str,
+            thesis: &str,
+            checks: &serde_json::Value,
+            reason: Option<&str>,
+        ) -> Result<(serde_json::Value, String)> {
+            self.0
+                .checkup_writes
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "action": "save-checks", "thesisId": thesis, "checks": checks, "reason": reason,
+                }));
+            let mut s = self.0.checkups.lock().unwrap();
+            let c = s.checkups.iter_mut().find(|c| c.id == thesis).unwrap();
+            let before = c.checks.as_array().cloned().unwrap_or_default();
+            let after = checks.as_array().cloned().unwrap_or_default();
+            // Removing the reached one loosens it: the server asks why.
+            let loosened = before
+                .iter()
+                .any(|k| k["id"] == "c1" && !after.iter().any(|a| a["id"] == "c1"));
+            if loosened && reason.is_none() {
+                return Err(CoreError::Rejected("rewrite_reason_required".into()));
+            }
+            // The server mints an id and a day for a new question.
+            let minted: Vec<serde_json::Value> = after
+                .into_iter()
+                .enumerate()
+                .map(|(i, mut k)| {
+                    if k.get("id").is_none() {
+                        k["id"] = serde_json::json!(format!("new{i}"));
+                        k["addedAt"] = serde_json::json!("2026-11-20T00:00:00Z");
+                    }
+                    k
+                })
+                .collect();
+            c.checks = serde_json::Value::Array(minted.clone());
+            Ok((serde_json::Value::Array(minted), c.status.clone()))
+        }
+        #[cfg(feature = "checkups")]
+        fn set_signal_status(&self, _: &str, id: &str, status: &str) -> Result<()> {
+            self.0
+                .checkup_writes
+                .lock()
+                .unwrap()
+                .push(serde_json::json!({
+                    "signal": id, "status": status,
+                }));
+            Ok(())
         }
 
         #[cfg(feature = "guide")]
@@ -3279,6 +3353,173 @@ mod tests {
         let _ = wellness.sync();
         assert_eq!(*wellness_fake.portfolio_reads.lock().unwrap(), 0);
         assert_eq!(*fake.portfolio_reads.lock().unwrap(), 3);
+    }
+
+    #[cfg(feature = "checkups")]
+    #[test]
+    #[allow(clippy::too_many_lines)]
+    fn check_ups_are_read_on_sync_and_answered_through_the_server() {
+        use crate::checkups::{
+            ServerAlert, ServerCheckAnswer, ServerCheckup, ServerCheckups, ServerGoal, ServerRule,
+            ServerRun,
+        };
+        use crate::portfolio::{ServerPortfolio, ServerPosition};
+        let fake = Fake::new();
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![
+                ServerPosition {
+                    id: "p1".into(),
+                    account_id: "a1".into(),
+                    asset_class: "equity".into(),
+                    symbol: "SHOP.TO".into(),
+                    quantity: "5".into(),
+                    avg_cost: "100".into(),
+                    currency: "CAD".into(),
+                    target_weight_pct: None,
+                    last_price: None,
+                },
+                ServerPosition {
+                    id: "p2".into(),
+                    account_id: "a1".into(),
+                    asset_class: "etf".into(),
+                    symbol: "XEQT.TO".into(),
+                    quantity: "5".into(),
+                    avg_cost: "30".into(),
+                    currency: "CAD".into(),
+                    target_weight_pct: None,
+                    last_price: None,
+                },
+            ],
+            ..ServerPortfolio::default()
+        };
+        *fake.checkups.lock().unwrap() = ServerCheckups {
+            checkups: vec![ServerCheckup {
+                id: "t1".into(),
+                asset_class: "equity".into(),
+                symbol: "SHOP.TO".into(),
+                thesis: "Merchants keep moving online.".into(),
+                thesis_fr: None,
+                intent: "growth".into(),
+                checks: serde_json::json!([{
+                    "id": "c1", "bucket": "break", "addedAt": "2026-01-01T00:00:00Z",
+                    "question": "Do its managers still expect growth?",
+                }]),
+                status: "healthy".into(),
+                eval_detail: None,
+                last_evaluated_at: Some("2026-11-19T06:00:00Z".into()),
+                reaffirmed_at: None,
+                broken_since: None,
+                next_review: None,
+            }],
+            answers: vec![ServerCheckAnswer {
+                id: "ans1".into(),
+                thesis_id: "t1".into(),
+                check_id: "c1".into(),
+                answer: "yes".into(),
+                created_at: "2026-11-01T00:00:00Z".into(),
+            }],
+            goals: vec![ServerGoal {
+                id: "g1".into(),
+                title: "Keep cash at 10%".into(),
+                metric: "cash_pct".into(),
+                op: "gte".into(),
+                target: "10".into(),
+                deadline: None,
+                status: "on_track".into(),
+                observed: Some("11.8".into()),
+                last_evaluated_at: Some("2026-11-19T06:00:00Z".into()),
+            }],
+            alerts: vec![ServerAlert {
+                id: "s1".into(),
+                symbol: Some("SHOP.TO".into()),
+                title: "SHOP.TO fell 6% today".into(),
+                body: None,
+                title_fr: Some("SHOP.TO a reculé de 6 % aujourd'hui".into()),
+                body_fr: None,
+                status: "new".into(),
+                created_at: "2026-11-20T06:00:00Z".into(),
+            }],
+            rules: vec![ServerRule {
+                id: "r1".into(),
+                name: "Big daily drop".into(),
+                enabled: true,
+                cadence: "daily".into(),
+            }],
+            runs: vec![ServerRun {
+                id: "run1".into(),
+                strategy_id: Some("r1".into()),
+                status: "ok".into(),
+                created_at: "2026-11-20T06:00:00Z".into(),
+            }],
+            ..ServerCheckups::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let now = "2026-11-20T12:00:00Z";
+        let v = core.checkups("en", now).unwrap();
+        assert_eq!(v.checkups[0].shown, "healthy");
+        assert_eq!(v.waiting, 0);
+        assert_eq!(v.goals[0].shown, "on_track");
+        assert_eq!(v.alerts[0].text, "SHOP.TO fell 6% today");
+        assert_eq!(
+            core.checkups("fr", now).unwrap().alerts[0].text,
+            "SHOP.TO a reculé de 6 % aujourd'hui"
+        );
+        assert_eq!(v.rules[0].last_run_status.as_deref(), Some("ok"));
+        // Holdings by state: the one without a check-up is not checked yet.
+        let held: Vec<(&str, &str)> = v
+            .held
+            .iter()
+            .map(|h| (h.symbol.as_str(), h.state.as_str()))
+            .collect();
+        assert_eq!(held, [("XEQT.TO", "unscanned"), ("SHOP.TO", "healthy")]);
+
+        // An answer goes to the server; the status it gives is kept.
+        assert!(matches!(
+            core.answer_check("t1", "c1", "maybe"),
+            Err(CoreError::Rejected(c)) if c == "invalid_answer"
+        ));
+        assert!(matches!(
+            core.answer_check("t1", "nope", "yes"),
+            Err(CoreError::Rejected(c)) if c == "check_not_found"
+        ));
+        assert_eq!(core.answer_check("t1", "c1", "no").unwrap(), "broken");
+        let c = &core.checkups("en", "").unwrap().checkups[0];
+        assert_eq!(c.checks[0].answer.as_deref(), Some("no"));
+
+        // A question added; removing the reached one asks for a reason.
+        core.add_check("t1", "Still profitable?", "drift").unwrap();
+        assert_eq!(
+            core.checkups("en", now).unwrap().checkups[0].checks.len(),
+            2
+        );
+        assert!(matches!(
+            core.remove_check("t1", "c1", None),
+            Err(CoreError::Rejected(c)) if c == "rewrite_reason_required"
+        ));
+        core.remove_check("t1", "c1", Some("The business changed."))
+            .unwrap();
+        assert_eq!(
+            core.checkups("en", now).unwrap().checkups[0].checks.len(),
+            1
+        );
+
+        // Triage: dismissed leaves the list.
+        core.set_alert_status("s1", "dismissed").unwrap();
+        assert_eq!(core.checkups("en", now).unwrap().alerts.len(), 0);
+        assert_eq!(fake.checkup_writes.lock().unwrap().len(), 5);
+
+        // Signing out leaves nothing behind; Wellness has no check-ups.
+        core.sign_out().unwrap();
+        assert_eq!(core.checkups("en", now).unwrap().checkups.len(), 0);
+        let wellness_fake = Fake::new();
+        *wellness_fake.wellness.lock().unwrap() = true;
+        let wellness = Core::in_memory(Box::new(Shared(wellness_fake)));
+        assert!(matches!(
+            wellness.checkups("en", now),
+            Err(CoreError::InvalidMessage)
+        ));
     }
 
     #[cfg(feature = "steady")]

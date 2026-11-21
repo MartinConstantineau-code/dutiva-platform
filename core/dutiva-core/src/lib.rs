@@ -38,6 +38,8 @@ pub mod store;
 
 #[cfg(feature = "sync")]
 pub mod api;
+#[cfg(feature = "checkups")]
+pub mod checkups;
 #[cfg(feature = "community")]
 pub mod community;
 #[cfg(feature = "sync")]
@@ -94,6 +96,11 @@ pub use error::{CoreError, Result};
 pub use api::{Core, SyncReport};
 #[cfg(all(feature = "checkin", feature = "sync"))]
 pub use checkin::CheckinView;
+#[cfg(feature = "checkups")]
+pub use checkups::{
+    AlertView, CheckView, CheckupReason, CheckupView, CheckupsView, GoalView, HeldState, RuleView,
+    TopicView,
+};
 #[cfg(all(feature = "guide", feature = "sync"))]
 pub use guide::{GuideLine, GuideView};
 #[cfg(feature = "store")]

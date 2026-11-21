@@ -38,6 +38,7 @@ const _sources = [
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
+  'packages/dutiva_l10n/lib/src/invest/checkups.dart',
   'apps/invest/lib/strings.dart',
 ];
 

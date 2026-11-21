@@ -36,6 +36,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
+| `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
@@ -166,6 +167,11 @@ Every app and both adapters hold one `Core` per product per device.
 | `portfolio()` | The book marked at the last prices the device read (Invest): the total, holdings and cash, what the holdings cost, every holding biggest share first, and what has no price or no rate. | `Store` |
 | `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
 | `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
+| `checkups(lang, now)` | Everything Check-ups shows in `en` or `fr` as of `now` (RFC 3339; empty for the clock): check-ups needing a look first, each with its shown status, reason and questions scheduled; goals, topics, alerts, rules; every holding by its check-up's state; the questions waiting. | `InvalidMessage` (another product, a bad language or time) |
+| `answer_check(thesis_id, check_id, answer)` | `yes`, `no` or `unsure` through `answer-check`; the server evaluates again and its status is kept. Never queued. | `Rejected` (`invalid_answer`, `check_not_found`, `thesis_not_found`), online errors |
+| `add_check(thesis_id, question, bucket)` | A new question, `break` or `drift`, through `save-checks`. | `Rejected` (`check_question`, `check_bucket`, `check_max`), online errors |
+| `remove_check(thesis_id, check_id, reason)` | Removes one; a reached one needs `reason`, kept in the check-up's history. | `Rejected` (`rewrite_reason_required`, `check_not_found`), online errors |
+| `set_alert_status(id, status)` | An alert's triage: `new`, `acknowledged` or `dismissed`. | `Rejected("invalid_status")`, online errors |
 | `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
@@ -841,6 +847,48 @@ the apps only listen and speak.
 - **Wellness only;** `portal-voice` answers 503 until its service is
   configured (`Server("voice_not_configured")`).
 
+## Check-ups
+
+`checkups.rs` is phase 2 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync, after the
+portfolio, reads the check-ups whole through `Remote::fetch_checkups`
+and replaces the device's copy in one transaction (migration 16): every
+check-up (`invest_theses`), up to 2,000 answers, goals, topics, up to
+50 alerts not dismissed, the alert rules and their last 100 runs. A
+failed read keeps the last copy; sign-out wipes it. Wellness never asks.
+
+Every verdict is the server's: a check-up's status, a goal's, an
+alert's firing, a rule's run. What the core works out is what the web
+app's screens work out from those rows, ported so every client says
+the same thing:
+
+- **When each question comes back** (`checkResult`, Invest repo
+  `src/data/checks.ts`): a new one is due at once; after "yes" in a
+  quarter (91 days, or its own cadence, 30 for a monthly figure);
+  after "not sure" in 14 days; a question asked on results comes back
+  the day after the next report; a dated one on its date. Answering
+  again within a day is a correction, not a second reading.
+- **Whether it was reached:** one "no" reaches it in its own bucket;
+  "2 quarters in a row" needs two "no" at least 60 days apart; two
+  "not sure" in a row reach it as an early warning.
+- **What a check-up shows** (`shownThesisStatus`): a warning with no
+  reason to give reads `unscanned` ("Not checked yet"), and one never
+  evaluated with questions reads `awaiting`. The spec's lint ("To
+  finish") is not ported: such a check-up reads as waiting or not
+  checked yet, never as on track.
+- **The reason** (`thesisReason`), as parts the app words: questions
+  waiting (an on-track check-up with one waiting says so, D15), the
+  question reached and how it was answered, or the clean checks still
+  needed to heal; a reached deal-breaker adds the day to decide by
+  (14 days after it went off track).
+
+Writes go straight to `invest-bot` and land on the device only once
+it has answered: `answer-check` (its new status is kept),
+`save-checks` for an added or removed question (the server refuses a
+reached one's removal without a reason, `rewrite_reason_required`),
+and an alert's triage by `PATCH` of `invest_signals.status`. None takes
+an operation id on the server, so none is queued offline.
+
 ## The preview book
 
 `Core::open_preview()` (feature `preview`) gives a self-contained book:
@@ -848,7 +896,9 @@ an encrypted **in-memory** store seeded with two CAD accounts, RRSP at
 250.00 and TFSA at 1,000.00, with a short deposit history, a sample
 portfolio (two ETFs in CAD, one in USD at a sample rate of 1.40, thirty
 daily values ending at 11,628.00, the index over the same days and two
-overnight insights), and a `Remote` whose every call returns `Offline`. Every local rule runs for
+overnight insights), sample check-ups (one on track, one waiting for
+its first answer, the bond fund without one; a goal, a topic, a rule
+and an alert), and a `Remote` whose every call returns `Offline`. Every local rule runs for
 real: recording, overdraft, pending, cancelling, totals. Nothing reaches
 a network, and nothing persists after the process ends.
 

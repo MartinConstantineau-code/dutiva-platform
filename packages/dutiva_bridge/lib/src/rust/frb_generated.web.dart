@@ -140,6 +140,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account dco_decode_account(dynamic raw);
 
   @protected
+  AlertRule dco_decode_alert_rule(dynamic raw);
+
+  @protected
   BiText dco_decode_bi_text(dynamic raw);
 
   @protected
@@ -206,6 +209,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ValueChange dco_decode_box_autoadd_value_change(dynamic raw);
 
   @protected
+  BusinessCheck dco_decode_business_check(dynamic raw);
+
+  @protected
   CallAction dco_decode_call_action(dynamic raw);
 
   @protected
@@ -219,6 +225,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkin dco_decode_checkin(dynamic raw);
+
+  @protected
+  Checkup dco_decode_checkup(dynamic raw);
+
+  @protected
+  CheckupReason dco_decode_checkup_reason(dynamic raw);
+
+  @protected
+  Checkups dco_decode_checkups(dynamic raw);
 
   @protected
   CommunityMe dco_decode_community_me(dynamic raw);
@@ -293,10 +308,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep dco_decode_habit_keep(dynamic raw);
 
   @protected
+  HeldState dco_decode_held_state(dynamic raw);
+
+  @protected
   Holding dco_decode_holding(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
+
+  @protected
+  InvestAlert dco_decode_invest_alert(dynamic raw);
+
+  @protected
+  InvestGoal dco_decode_invest_goal(dynamic raw);
 
   @protected
   JournalEntry dco_decode_journal_entry(dynamic raw);
@@ -329,10 +353,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Account> dco_decode_list_account(dynamic raw);
 
   @protected
+  List<AlertRule> dco_decode_list_alert_rule(dynamic raw);
+
+  @protected
   List<BlockedMember> dco_decode_list_blocked_member(dynamic raw);
 
   @protected
   List<bool> dco_decode_list_bool(dynamic raw);
+
+  @protected
+  List<BusinessCheck> dco_decode_list_business_check(dynamic raw);
 
   @protected
   List<CallAction> dco_decode_list_call_action(dynamic raw);
@@ -342,6 +372,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Checkin> dco_decode_list_checkin(dynamic raw);
+
+  @protected
+  List<Checkup> dco_decode_list_checkup(dynamic raw);
 
   @protected
   List<CommunityPost> dco_decode_list_community_post(dynamic raw);
@@ -383,7 +416,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
 
   @protected
+  List<HeldState> dco_decode_list_held_state(dynamic raw);
+
+  @protected
   List<Holding> dco_decode_list_holding(dynamic raw);
+
+  @protected
+  List<InvestAlert> dco_decode_list_invest_alert(dynamic raw);
+
+  @protected
+  List<InvestGoal> dco_decode_list_invest_goal(dynamic raw);
 
   @protected
   List<JournalEntry> dco_decode_list_journal_entry(dynamic raw);
@@ -468,6 +510,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ReviewTopic> dco_decode_list_review_topic(dynamic raw);
+
+  @protected
+  List<ScanTopic> dco_decode_list_scan_topic(dynamic raw);
 
   @protected
   List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
@@ -638,6 +683,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic dco_decode_review_topic(dynamic raw);
 
   @protected
+  ScanTopic dco_decode_scan_topic(dynamic raw);
+
+  @protected
   SpeakFacts dco_decode_speak_facts(dynamic raw);
 
   @protected
@@ -787,6 +835,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Account sse_decode_account(SseDeserializer deserializer);
 
   @protected
+  AlertRule sse_decode_alert_rule(SseDeserializer deserializer);
+
+  @protected
   BiText sse_decode_bi_text(SseDeserializer deserializer);
 
   @protected
@@ -853,6 +904,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ValueChange sse_decode_box_autoadd_value_change(SseDeserializer deserializer);
 
   @protected
+  BusinessCheck sse_decode_business_check(SseDeserializer deserializer);
+
+  @protected
   CallAction sse_decode_call_action(SseDeserializer deserializer);
 
   @protected
@@ -866,6 +920,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Checkin sse_decode_checkin(SseDeserializer deserializer);
+
+  @protected
+  Checkup sse_decode_checkup(SseDeserializer deserializer);
+
+  @protected
+  CheckupReason sse_decode_checkup_reason(SseDeserializer deserializer);
+
+  @protected
+  Checkups sse_decode_checkups(SseDeserializer deserializer);
 
   @protected
   CommunityMe sse_decode_community_me(SseDeserializer deserializer);
@@ -940,10 +1003,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
 
   @protected
+  HeldState sse_decode_held_state(SseDeserializer deserializer);
+
+  @protected
   Holding sse_decode_holding(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
+
+  @protected
+  InvestAlert sse_decode_invest_alert(SseDeserializer deserializer);
+
+  @protected
+  InvestGoal sse_decode_invest_goal(SseDeserializer deserializer);
 
   @protected
   JournalEntry sse_decode_journal_entry(SseDeserializer deserializer);
@@ -976,10 +1048,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Account> sse_decode_list_account(SseDeserializer deserializer);
 
   @protected
+  List<AlertRule> sse_decode_list_alert_rule(SseDeserializer deserializer);
+
+  @protected
   List<BlockedMember> sse_decode_list_blocked_member(SseDeserializer deserializer);
 
   @protected
   List<bool> sse_decode_list_bool(SseDeserializer deserializer);
+
+  @protected
+  List<BusinessCheck> sse_decode_list_business_check(SseDeserializer deserializer);
 
   @protected
   List<CallAction> sse_decode_list_call_action(SseDeserializer deserializer);
@@ -989,6 +1067,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
+
+  @protected
+  List<Checkup> sse_decode_list_checkup(SseDeserializer deserializer);
 
   @protected
   List<CommunityPost> sse_decode_list_community_post(SseDeserializer deserializer);
@@ -1030,7 +1111,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
 
   @protected
+  List<HeldState> sse_decode_list_held_state(SseDeserializer deserializer);
+
+  @protected
   List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
+
+  @protected
+  List<InvestAlert> sse_decode_list_invest_alert(SseDeserializer deserializer);
+
+  @protected
+  List<InvestGoal> sse_decode_list_invest_goal(SseDeserializer deserializer);
 
   @protected
   List<JournalEntry> sse_decode_list_journal_entry(SseDeserializer deserializer);
@@ -1115,6 +1205,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<ReviewTopic> sse_decode_list_review_topic(SseDeserializer deserializer);
+
+  @protected
+  List<ScanTopic> sse_decode_list_scan_topic(SseDeserializer deserializer);
 
   @protected
   List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
@@ -1285,6 +1378,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ReviewTopic sse_decode_review_topic(SseDeserializer deserializer);
 
   @protected
+  ScanTopic sse_decode_scan_topic(SseDeserializer deserializer);
+
+  @protected
   SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
 
   @protected
@@ -1451,6 +1547,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_account(Account self, SseSerializer serializer);
 
   @protected
+  void sse_encode_alert_rule(AlertRule self, SseSerializer serializer);
+
+  @protected
   void sse_encode_bi_text(BiText self, SseSerializer serializer);
 
   @protected
@@ -1517,6 +1616,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_value_change(ValueChange self, SseSerializer serializer);
 
   @protected
+  void sse_encode_business_check(BusinessCheck self, SseSerializer serializer);
+
+  @protected
   void sse_encode_call_action(CallAction self, SseSerializer serializer);
 
   @protected
@@ -1530,6 +1632,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup(Checkup self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkup_reason(CheckupReason self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_checkups(Checkups self, SseSerializer serializer);
 
   @protected
   void sse_encode_community_me(CommunityMe self, SseSerializer serializer);
@@ -1604,10 +1715,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
 
   @protected
+  void sse_encode_held_state(HeldState self, SseSerializer serializer);
+
+  @protected
   void sse_encode_holding(Holding self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_invest_alert(InvestAlert self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_invest_goal(InvestGoal self, SseSerializer serializer);
 
   @protected
   void sse_encode_journal_entry(JournalEntry self, SseSerializer serializer);
@@ -1640,10 +1760,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_account(List<Account> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_alert_rule(List<AlertRule> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_blocked_member(List<BlockedMember> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_bool(List<bool> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_business_check(List<BusinessCheck> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_call_action(List<CallAction> self, SseSerializer serializer);
@@ -1653,6 +1779,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_checkup(List<Checkup> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_community_post(List<CommunityPost> self, SseSerializer serializer);
@@ -1697,7 +1826,16 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_habit_keep(List<HabitKeep> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_held_state(List<HeldState> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_invest_alert(List<InvestAlert> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_invest_goal(List<InvestGoal> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_journal_entry(List<JournalEntry> self, SseSerializer serializer);
@@ -1782,6 +1920,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_review_topic(List<ReviewTopic> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_scan_topic(List<ScanTopic> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
@@ -1950,6 +2091,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_review_topic(ReviewTopic self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_scan_topic(ScanTopic self, SseSerializer serializer);
 
   @protected
   void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);

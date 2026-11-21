@@ -22,7 +22,7 @@ memories and sync.
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
-| `lib/checkups_screen.dart` | Check-ups: what comes in phase 2 and that the web app has it now. |
+| `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
@@ -74,7 +74,9 @@ generic store error.
 totals, entries, record, cancel, dismiss, last sync time and sync; the
 memory record and carrying; steadying (`steady`, `setMoneyFeeling`,
 `showAmountsToday`, `setSteadySettings`, `forgetMoneyFeelings`); and the
-portfolio (`portfolio`, `valueTrend`, `overnight`).
+portfolio (`portfolio`, `valueTrend`, `overnight`); and check-ups
+(`checkups`, `answerCheck`, `addCheck`, `removeCheck`,
+`setAlertStatus`).
 `RustCore` forwards each to the bridge. Tests use `FakeCore`, an
 in-memory implementation, so every screen can be checked in both
 languages and themes without the native library ([Testing](Testing.md)).
@@ -83,7 +85,8 @@ languages and themes without the native library ([Testing](Testing.md)).
 `lastSyncAt`, `syncing`, the last `syncFailure`, the memories, `steady`
 (today as the core's steadying rules see it), the `portfolio`, `trend`
 (the last 30 daily values) and `longTrend` (400), what changed overnight
-in each language (`overnightIn`), and a `revision` that
+in each language (`overnightIn`), the check-ups in each language as of
+now (`checkupsIn`), and a `revision` that
 open lists watch to reload. It never computes a balance, and never
 decides whether to ask or to hide amounts: `amountsHidden` and the
 question come from the core. `today` is the device's calendar day
@@ -114,7 +117,8 @@ has them ([plan](../plans/invest-native.md)):
   trend, the one next step and what changed overnight. See [Today and
   steadying](#today-and-steadying) and [The portfolio](#the-portfolio).
 - **Portfolio:** the value, the holdings, then the cash ledger.
-- **Check-ups:** what comes in phase 2, and that the web app has it now.
+- **Check-ups:** each holding's reason and its questions, goals,
+  topics, alerts and rules. See [Check-ups](#check-ups).
 - **Tally:** the way into Memories, and the count waiting on the tab.
 - **Your plan:** steadying, preferences, the lock and the account.
 
@@ -202,6 +206,39 @@ to hide amounts (`Core::steady`); the app draws it.
   only), and **Delete my check-ins** after a confirm.
 - **The one next step:** Tally's waiting items with **Open Tally**, or
   "Nothing needs you today" and "This list ends here".
+
+### Check-ups
+
+Phase 2 of the plan, in the web app's words (`InvestCheckups`, ported
+with its French; D15 in the Invest repo's `docs/EXPERIENCE.md`). The
+server writes every status; the core says which to show and when each
+question comes back ([Core](Core.md#check-ups)).
+
+- **A card per check-up,** what needs a look first: the status chip in
+  its one colour, the ticker and role, the holder's reason in their
+  words, and the reason for the status in a sentence. An on-track
+  check-up with a question waiting says "Nothing you set has been
+  reached, but 1 business check is waiting for your answer."; a
+  reached deal-breaker adds the day to decide by.
+- **Business checks:** each says deal-breaker or early warning, the
+  question, and its line ("Not answered yet", "Reached", when it was
+  answered and when it comes back). A question that is due shows **Yes,
+  still true**, **No** and **Not sure yet**; "Not sure yet" is a fine
+  answer. Answers need a connection and are never queued: offline, a
+  calm line says so and nothing changes.
+- **Add a question** opens a sheet on phones and a dialog on wide
+  windows: the question (200 characters at most) and what a "no"
+  means. **Remove** asks first; a reached one then asks why, and the
+  reason goes to the check-up's history.
+- **Goals** show the server's status and the web's sentence ("Now
+  11.8%. Target: at least 10%."); a portfolio-value goal hides its
+  amounts on an anxious day. **Topics** say their theme, effect and
+  symbols. **Alerts** can be marked **Seen** or **Dismiss**ed; the
+  alert rules list how often each runs and when it last ran, and are
+  changed on the web app for now.
+- **Today** lists every holding by its check-up's state (needs a look,
+  waiting for your answers, not checked yet, on track; a holding with
+  no check-up says so), how many questions wait, and **Open Check-ups**.
 
 ### The portfolio
 
