@@ -284,6 +284,14 @@ queued: offline, a calm line says so and nothing moves.
   again), and **this year's gains on sales** shared as the web's CSV
   through the share sheet.
 
+A refusal while a sheet or form is open shows at its foot, not behind
+it. Seen (2026-11-21, the preview at phone width, the desktop app's
+browser pane, the real core in Wasm): Today's next step, Portfolio's
+card, the groups, a trade's sheet and its confirm, a refusal in the
+sheet, the watchlist, a contribution, and everything -10 % (CA$11,628.00
+to CA$10,590.20). Not yet seen: a device, signed in, the Charter's
+pause against the server.
+
 Left on the web for now: per-holding shocks typed in, the deeper
 stress (alerts, check-ups and goals at those prices), and the
 Charter's own pages.

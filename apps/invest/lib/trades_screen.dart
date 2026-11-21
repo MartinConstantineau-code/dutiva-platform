@@ -40,16 +40,82 @@ String tradeName(BuildContext context, Trade o) => context.tf(
   {'qty': o.quantity, 'name': o.name},
 );
 
+/// Why something didn't go through: in the open sheet or dialog, where it
+/// can be seen (a snackbar would sit behind it), else at the screen's foot.
 void _explain(BuildContext context, Failure f) {
   final msg = f.kind == FailureKind.offline ? InvestTrades.offline : failureMessage(f);
-  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(context.t(msg))));
+  _note(context, context.t(msg));
+}
+
+/// A line for the holder while a sheet stays open.
+void _note(BuildContext context, String text) {
+  final note = context.getInheritedWidgetOfExactType<_SheetNote>()?.note;
+  if (note != null) {
+    note.value = text;
+  } else {
+    _say(context, text);
+  }
+}
+
+class _SheetNote extends InheritedWidget {
+  const _SheetNote({required this.note, required super.child});
+  final ValueNotifier<String?> note;
+
+  @override
+  bool updateShouldNotify(_SheetNote old) => note != old.note;
+}
+
+/// A sheet or dialog with a line at its foot for what the holder should
+/// know while it stays open.
+class _Noted extends StatefulWidget {
+  const _Noted({required this.child});
+  final Widget child;
+
+  @override
+  State<_Noted> createState() => _NotedState();
+}
+
+class _NotedState extends State<_Noted> {
+  final _note = ValueNotifier<String?>(null);
+
+  @override
+  void dispose() {
+    _note.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => _SheetNote(
+    note: _note,
+    child: Column(
+      mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        widget.child,
+        ValueListenableBuilder<String?>(
+          valueListenable: _note,
+          builder: (context, text, _) => text == null
+              ? const SizedBox.shrink()
+              : Padding(
+                  padding: const EdgeInsets.fromLTRB(Space.xl, 0, Space.xl, Space.xl),
+                  child: Text(
+                    text,
+                    key: const ValueKey('sheet-note'),
+                    style: TextStyle(color: DutivaTokens.of(context).warn),
+                  ),
+                ),
+        ),
+      ],
+    ),
+  );
 }
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 
 /// A form: a sheet on phones, a dialog when wide.
-Future<T?> _showForm<T>(BuildContext context, Widget form) {
+Future<T?> _showForm<T>(BuildContext context, Widget child) {
+  final form = _Noted(child: child);
   if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
     return showDialog<T>(
       context: context,
@@ -503,7 +569,7 @@ class _TradeSheetState extends State<_TradeSheet> {
           Feel.commit();
           setState(() => _asked = null);
           _reason.clear();
-          _say(
+          _note(
             context,
             context.tf(InvestTrades.oopStarted, {
               'date': _when(context, outcome.coolingUntil ?? ''),
@@ -1298,7 +1364,13 @@ class _Watchlist extends StatelessWidget {
                   child: ListTile(
                     title: Text(w.name),
                     subtitle: Text(
-                      [w.symbol, if (w.held) context.t(InvestTrades.held)].join(' · '),
+                      [
+                        if (w.name != w.symbol) w.symbol,
+                        if (w.held) context.t(InvestTrades.held),
+                        // A ticker the feed has no name for says its kind instead.
+                        if (w.name == w.symbol && !w.held)
+                          _classes(context)[w.assetClass] ?? w.assetClass,
+                      ].join(' · '),
                       style: TextStyle(color: t.text2),
                     ),
                     trailing: Row(
