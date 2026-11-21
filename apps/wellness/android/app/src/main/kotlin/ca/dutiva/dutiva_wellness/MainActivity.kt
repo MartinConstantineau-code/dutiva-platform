@@ -1,6 +1,7 @@
 package ca.dutiva.dutiva_wellness
 
-import io.flutter.embedding.android.FlutterFragmentActivity
-
-// local_auth (the app lock) needs a FragmentActivity.
-class MainActivity : FlutterFragmentActivity()
+// local_auth (the app lock) needs a FragmentActivity: WellnessActivity is
+// one, drawing the engine it shares with Mira's bubble (WellnessEngine).
+class MainActivity : WellnessActivity() {
+    override val surface = "app"
+}

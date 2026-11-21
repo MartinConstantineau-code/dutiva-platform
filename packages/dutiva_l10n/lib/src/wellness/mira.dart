@@ -122,6 +122,25 @@ abstract final class WellnessMira {
   /// The header's menu on a phone: her earlier conversations and the
   /// practices, so her name and presence line keep the bar.
   static const more = Msg('More', 'Plus'); // [FR self-authored]
+
+  /// Mira as an Android bubble: her conversation floats over other apps
+  /// in a small window, when the member asks (Android 11+).
+  static const floatBubble = Msg('Float as a bubble', 'Faire flotter en bulle'); // [FR self-authored]
+  static const bubbleChannel = Msg('Mira’s bubble', 'La bulle de Mira'); // [FR self-authored]
+  static const bubbleYou = Msg('You', 'Vous'); // [FR self-authored]
+  static const bubblesOff = Msg(
+    'Bubbles are off for Dutiva Wellness. Turn them on in Settings, then try again.',
+    'Les bulles sont désactivées pour Dutiva Wellness. Activez-les dans les Paramètres, puis réessayez.',
+  ); // [FR self-authored]
+  static const bubbleSettings = Msg('Settings', 'Paramètres'); // [FR self-authored]
+  static const bubbleAllow = Msg(
+    'Allow notifications for Dutiva Wellness, then choose Float as a bubble again.',
+    'Autorisez les notifications de Dutiva Wellness, puis choisissez de nouveau Faire flotter en bulle.',
+  ); // [FR self-authored]
+  static const bubbleRefused = Msg(
+    'Mira couldn’t float just now. Try again in a moment.',
+    'Mira n’a pas pu flotter pour l’instant. Réessayez dans un moment.',
+  ); // [FR self-authored]
   static const newThread = Msg('New conversation', 'Nouvelle conversation'); // mira_new_thread
   static const threadGeneric = Msg('Conversation', 'Conversation'); // mira_thread_generic
   static const noThreads = Msg(

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'app_lock.dart';
 import 'background_sync.dart';
+import 'bubble_view.dart';
 import 'browser_bar.dart';
 
 import 'dart:math';
@@ -24,6 +25,7 @@ import 'atmosphere.dart';
 import 'core_port.dart';
 import 'failures.dart';
 import 'home_shell.dart';
+import 'mira_bubble.dart';
 import 'own_server.dart';
 import 'page_address.dart';
 import 'restart.dart';
@@ -429,11 +431,16 @@ class _RootState extends State<_Root> {
 
   @override
   Widget build(BuildContext context) {
+    // In Mira's bubble window (Android 11+) the same app draws only her
+    // conversation; the app's window draws the places as ever.
+    final inBubble = BubbleScope.of(context).inBubble;
     return ListenableBuilder(
-      listenable: widget.vault,
-      builder: (context, _) => widget.vault.signedIn
-          ? HomeShell(vault: widget.vault, now: widget.now)
-          : SignInScreen(vault: widget.vault),
+      listenable: Listenable.merge([widget.vault, inBubble]),
+      builder: (context, _) => !widget.vault.signedIn
+          ? SignInScreen(vault: widget.vault)
+          : inBubble.value
+          ? MiraBubbleView(vault: widget.vault)
+          : HomeShell(vault: widget.vault, now: widget.now),
     );
   }
 }

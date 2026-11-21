@@ -46,6 +46,7 @@ import 'failures.dart';
 import 'knowledge_screen.dart';
 import 'library_screen.dart';
 import 'mira.dart';
+import 'mira_bubble.dart';
 import 'mira_figure.dart';
 import 'reach_988.dart';
 import 'settings.dart';
@@ -144,7 +145,30 @@ class _MiraScreenState extends State<MiraScreen> {
     // The app lock covered the screen (it stays mounted beneath): the
     // call ends, so no mic or wake lock runs behind the lock.
     if (AppLock.lockedOf(context) && _call != null) scheduleMicrotask(_endCall);
+    // Whether Mira can float as a bubble here (Android 11+), asked once.
+    final bubble = BubbleScope.of(context);
+    if (!identical(bubble, _bubblePort)) {
+      _bubblePort = bubble;
+      unawaited(
+        bubble.state().then((s) {
+          if (mounted) setState(() => _bubble = s);
+        }),
+      );
+    }
   }
+
+  BubblePort? _bubblePort;
+  BubbleState _bubble = BubbleState.unsupported;
+
+  /// "Float as a bubble" is offered where the device has bubbles, never
+  /// inside the bubble itself.
+  bool get _canFloat =>
+      _bubble != BubbleState.unsupported && !(_bubblePort?.inBubble.value ?? false);
+
+  /// Her face for the bubble's icon: the bar's still avatar.
+  Widget get _avatar => TabFigure(mira: mira, view: MiraView.close, room: true, animate: false);
+
+  void _float() => unawaited(floatMira(context, avatar: _avatar));
 
   @override
   void dispose() {
@@ -347,6 +371,13 @@ class _MiraScreenState extends State<MiraScreen> {
               // behind one menu, so her name and presence line keep the bar;
               // on a wide window each has its own button.
               if (MediaQuery.sizeOf(context).width >= wellnessWideBreakpoint) ...[
+                if (_canFloat && !mira.preview)
+                  IconButton(
+                    key: const ValueKey('mira-float'),
+                    tooltip: context.t(WellnessMira.floatBubble),
+                    icon: const Icon(LucideIcons.pictureInPicture2),
+                    onPressed: _float,
+                  ),
                 if (!mira.preview)
                   IconButton(
                     key: const ValueKey('mira-threads'),
@@ -368,6 +399,7 @@ class _MiraScreenState extends State<MiraScreen> {
                   onOpened: Feel.selection,
                   onSelected: (choice) => switch (choice) {
                     'threads' => _showThreads(context),
+                    'float' => _float(),
                     _ => widget.openPractices?.call(),
                   },
                   itemBuilder: (context) => [
@@ -380,6 +412,16 @@ class _MiraScreenState extends State<MiraScreen> {
                         title: Text(context.t(WellnessMira.threads)),
                       ),
                     ),
+                    if (_canFloat)
+                      PopupMenuItem(
+                        key: const ValueKey('mira-float'),
+                        value: 'float',
+                        child: ListTile(
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(LucideIcons.pictureInPicture2),
+                          title: Text(context.t(WellnessMira.floatBubble)),
+                        ),
+                      ),
                     if (widget.openPractices != null)
                       PopupMenuItem(
                         key: const ValueKey('mira-practices'),

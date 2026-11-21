@@ -12,6 +12,7 @@ import 'package:dutiva_wellness/carry_screens.dart';
 import 'package:dutiva_wellness/guide_screen.dart';
 import 'package:dutiva_wellness/hard_day_screen.dart';
 import 'package:dutiva_wellness/library_screen.dart';
+import 'package:dutiva_wellness/mira_bubble.dart';
 import 'package:dutiva_wellness/main.dart';
 import 'package:dutiva_wellness/mira_screen.dart';
 import 'package:dutiva_wellness/record_screen.dart';
@@ -50,6 +51,7 @@ Future<(Vault, Prefs)> pumpApp(
   bool preview = false,
   DateTime Function() now = morning,
   bool letter = false,
+  BubblePort? bubble,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
@@ -57,7 +59,8 @@ Future<(Vault, Prefs)> pumpApp(
   final prefs = Prefs(themeMode: theme, language: language, letter: letter, write: (_, _) async {});
   final vault = Vault(core ?? FakeCore(), preview: preview, now: now);
   await vault.load();
-  await tester.pumpWidget(WellnessApp(boot: Future.value(vault), prefs: prefs, now: now));
+  final app = WellnessApp(boot: Future.value(vault), prefs: prefs, now: now);
+  await tester.pumpWidget(bubble == null ? app : BubbleScope(port: bubble, child: app));
   await tester.pumpAndSettle();
   return (vault, prefs);
 }
