@@ -383,6 +383,10 @@ impl Core {
             self.read_checkups(&session)?;
             #[cfg(feature = "trades")]
             self.read_trades(&session)?;
+            #[cfg(feature = "tally")]
+            self.read_tally(&session)?;
+            #[cfg(feature = "charter")]
+            self.read_charters(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -647,6 +651,14 @@ mod tests {
         trade_writes: Mutex<Vec<(String, serde_json::Value)>>,
         #[cfg(feature = "trades")]
         bot_answers: Mutex<Vec<(u16, serde_json::Value)>>,
+        /// Tally as the server holds her, and every `invest-ai` call.
+        #[cfg(feature = "tally")]
+        tally: Mutex<crate::tally::ServerTally>,
+        #[cfg(feature = "tally")]
+        ai_calls: Mutex<Vec<serde_json::Value>>,
+        /// The Charter as the server holds it.
+        #[cfg(feature = "charter")]
+        charters: Mutex<crate::charter::ServerCharters>,
     }
 
     impl Fake {
@@ -987,6 +999,91 @@ mod tests {
                 }
             }
             Ok((200, serde_json::json!({ "ok": true })))
+        }
+
+        #[cfg(feature = "tally")]
+        fn fetch_tally(&self, _: &str) -> Result<crate::tally::ServerTally> {
+            Ok(self.0.tally.lock().unwrap().clone())
+        }
+        #[cfg(feature = "tally")]
+        fn fetch_thread(
+            &self,
+            _: &str,
+            thread_id: &str,
+        ) -> Result<(
+            Option<crate::tally::ServerThread>,
+            Vec<crate::tally::ServerMessage>,
+        )> {
+            let t = self.0.tally.lock().unwrap();
+            let thread = t.threads.iter().find(|x| x.id == thread_id).cloned();
+            let mut messages: Vec<_> = t
+                .messages
+                .iter()
+                .filter(|m| m.thread_id == thread_id)
+                .cloned()
+                .collect();
+            messages.sort_by(|a, b| a.created_at.cmp(&b.created_at));
+            Ok((thread, messages))
+        }
+        #[cfg(feature = "tally")]
+        fn invest_ai(&self, _: &str, body: &serde_json::Value) -> Result<(u16, serde_json::Value)> {
+            self.0.ai_calls.lock().unwrap().push(body.clone());
+            if body["action"] != "chat" {
+                return Ok((200, serde_json::json!({ "ok": true })));
+            }
+            // As the server does: a thread, the holder's words, the answer.
+            let mut t = self.0.tally.lock().unwrap();
+            let thread = body["threadId"]
+                .as_str()
+                .map_or_else(|| format!("t{}", t.threads.len() + 1), str::to_owned);
+            if !t.threads.iter().any(|x| x.id == thread) {
+                t.threads.push(crate::tally::ServerThread {
+                    id: thread.clone(),
+                    title: body["text"].as_str().map(str::to_owned),
+                    closed_at: None,
+                    updated_at: "2026-11-21T10:00:00Z".into(),
+                });
+            }
+            let n = t.messages.len();
+            for (i, (role, text)) in [
+                ("user", body["text"].as_str().unwrap_or_default().to_owned()),
+                ("assistant", "XEQT is 32% of your portfolio.".to_owned()),
+            ]
+            .into_iter()
+            .enumerate()
+            {
+                t.messages.push(crate::tally::ServerMessage {
+                    id: format!("m{}", n + i),
+                    thread_id: thread.clone(),
+                    role: role.into(),
+                    content: text,
+                    action: (role == "assistant").then(|| {
+                        serde_json::json!({
+                            "fr": "XEQT représente 32 % de votre portefeuille.",
+                            "actions": [{ "kind": "draft_goal" }],
+                        })
+                    }),
+                    action_undone: false,
+                    sources: None,
+                    feedback: None,
+                    created_at: format!("2026-11-21T10:00:{:02}Z", n + i),
+                });
+            }
+            Ok((200, serde_json::json!({ "ok": true, "threadId": thread })))
+        }
+        #[cfg(feature = "charter")]
+        fn fetch_charters(&self, _: &str) -> Result<crate::charter::ServerCharters> {
+            Ok(self.0.charters.lock().unwrap().clone())
+        }
+        #[cfg(feature = "tally")]
+        fn dismiss_suggestion(&self, _: &str, id: &str) -> Result<()> {
+            self.0
+                .tally
+                .lock()
+                .unwrap()
+                .suggestions
+                .retain(|x| x.id != id);
+            Ok(())
         }
 
         #[cfg(feature = "guide")]
@@ -3675,6 +3772,177 @@ mod tests {
         assert!(matches!(
             core.stress(&[]),
             Err(CoreError::Rejected(c)) if c == "invalid_shock"
+        ));
+    }
+
+    #[cfg(feature = "tally")]
+    #[test]
+    fn a_crisis_turn_never_leaves_the_device_and_a_reply_lands_as_filed() {
+        use crate::tally::{ServerSuggestion, ServerTally};
+        let fake = Fake::new();
+        *fake.tally.lock().unwrap() = ServerTally {
+            suggestions: vec![
+                ServerSuggestion {
+                    id: "s1".into(),
+                    kind: "goal".into(),
+                    title: "Save for a house".into(),
+                    title_fr: Some("Épargner pour une maison".into()),
+                    payload: serde_json::json!({}),
+                    created_at: "2026-11-20T00:00:00Z".into(),
+                },
+                ServerSuggestion {
+                    id: "s2".into(),
+                    kind: "watchlist".into(),
+                    title: "Watch VFV.TO".into(),
+                    title_fr: None,
+                    payload: serde_json::json!({}),
+                    created_at: "2026-11-19T00:00:00Z".into(),
+                },
+            ],
+            ..ServerTally::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        assert_eq!(
+            core.tally("fr").unwrap().suggestions[0].title,
+            "Épargner pour une maison"
+        );
+
+        // A crisis signal: nothing is sent, in either language.
+        for text in ["I want to kill myself", "je veux mourir"] {
+            let sent = core.tally_send(None, text).unwrap();
+            assert_eq!((sent.kind.as_str(), sent.thread_id), ("crisis", None));
+        }
+        assert!(fake.ai_calls.lock().unwrap().is_empty());
+
+        // A portfolio question goes, and the thread is read back as filed.
+        let sent = core.tally_send(None, "How big is XEQT?").unwrap();
+        assert_eq!(sent.kind, "reply");
+        let thread = sent.thread_id.unwrap();
+        let messages = core.tally_messages(&thread, "fr").unwrap();
+        assert_eq!(messages.len(), 2);
+        assert_eq!(
+            messages[1].text,
+            "XEQT représente 32 % de votre portefeuille."
+        );
+        assert!(messages[1].can_undo);
+        core.tally_react(&thread, &messages[1].id, "helpful")
+            .unwrap();
+        assert!(matches!(
+            core.tally_react(&thread, &messages[1].id, "love"),
+            Err(CoreError::Rejected(c)) if c == "unknown_reaction"
+        ));
+        assert!(matches!(
+            core.tally_send(Some(&thread), "   "),
+            Err(CoreError::Rejected(c)) if c == "empty_message"
+        ));
+
+        // The inbox: accepting goes to invest-bot, dismissing patches it.
+        core.accept_suggestion("s1").unwrap();
+        let accepted = fake.trade_writes.lock().unwrap().last().unwrap().clone();
+        assert_eq!(accepted.0, "accept-suggestion");
+        core.dismiss_suggestion("s2").unwrap();
+        // The fake's s1 is still pending there, as a server that refused
+        // to mark it would be; the device shows what the server holds.
+        let left: Vec<String> = core
+            .tally("en")
+            .unwrap()
+            .suggestions
+            .into_iter()
+            .map(|x| x.id)
+            .collect();
+        assert_eq!(left, ["s1"]);
+    }
+
+    #[cfg(all(feature = "journal", feature = "trades"))]
+    #[test]
+    fn invests_copy_has_the_tables_the_web_misses_and_erasing_goes_through_invest_bot() {
+        let (core, fake) = signed_in();
+        // The fake serves the export's reads once a test asks it to.
+        *fake.export_rows.lock().unwrap() = 1;
+        let copy: serde_json::Value = serde_json::from_str(&core.export_data().unwrap()).unwrap();
+        for table in [
+            "invest_orders",
+            "invest_check_answers",
+            "invest_thesis_events",
+            "invest_chat_attachments",
+            "invest_charters",
+        ] {
+            assert!(copy[table].is_array(), "{table}");
+        }
+        assert!(copy["on_this_device"]["money_feelings"].is_array());
+        assert!(copy.get("portal_checkins").is_none());
+        core.delete_account().unwrap();
+        let erased = fake.trade_writes.lock().unwrap().last().unwrap().clone();
+        assert_eq!(erased.0, "delete-account");
+        assert_eq!(core.signed_in_email().unwrap(), None);
+    }
+
+    #[cfg(feature = "charter")]
+    #[test]
+    fn the_charter_is_read_on_sync_and_its_writes_go_through_the_server() {
+        use crate::charter::{ServerCharter, ServerCharters, ServerDecision};
+        let fake = Fake::new();
+        let signed = |id: &str, version: i64| ServerCharter {
+            id: id.into(),
+            version,
+            status: if version == 0 { "draft" } else { "signed" }.into(),
+            body: serde_json::json!({
+                "behaviour": { "precommitments": [
+                    { "id": "p1", "drawdownPct": 20, "myWords": "I keep buying." },
+                ] },
+            }),
+            change_reason: None,
+            signed_at: None,
+            signed_name: None,
+            stress_edit: false,
+            effective_at: None,
+            confirmed_at: None,
+            eval_state: (version > 0).then(|| "stress".into()),
+            eval_detail: Some(serde_json::json!({ "precommitmentId": "p1", "drawdownPct": 21 })),
+            last_evaluated_at: None,
+        };
+        *fake.charters.lock().unwrap() = ServerCharters {
+            charters: vec![signed("c1", 1), signed("d", 0)],
+            decisions: vec![ServerDecision {
+                id: "dec".into(),
+                kind: "override".into(),
+                what: "buy 10 SHOP.TO".into(),
+                why: "…".into(),
+                expected: None,
+                check_at: Some("2026-01-01".into()),
+                outcome: None,
+                outcome_note: None,
+                created_at: "2025-10-01T10:00:00Z".into(),
+            }],
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let v = core.charter("").unwrap();
+        assert_eq!(v.state, "stress");
+        assert_eq!(v.fired.unwrap().words, "I keep buying.");
+        assert_eq!(v.due, 1);
+
+        assert!(matches!(
+            core.answer_decision("dec", "great", None),
+            Err(CoreError::Rejected(c)) if c == "bad_outcome"
+        ));
+        core.answer_decision("dec", "partly", Some("  Slower than I hoped. "))
+            .unwrap();
+        let sent = fake.trade_writes.lock().unwrap().last().unwrap().1.clone();
+        assert_eq!(sent["action"], "answer-decision");
+        assert_eq!(sent["note"], "Slower than I hoped.");
+
+        // A Charter is in force: signing the draft needs the reason.
+        assert!(matches!(
+            core.sign_charter("d", "Sam", Some("tighter")),
+            Err(CoreError::Rejected(c)) if c == "reason_required"
+        ));
+        assert!(matches!(
+            core.confirm_charter("c1"),
+            Err(CoreError::Rejected(c)) if c == "nothing_waiting"
         ));
     }
 

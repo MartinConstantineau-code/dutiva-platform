@@ -9,6 +9,7 @@ import ca.dutiva.core.CashTotal
 import ca.dutiva.core.DutivaCore
 import ca.dutiva.core.DutivaException
 import ca.dutiva.core.Entry
+import ca.dutiva.core.ValueChange
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +22,15 @@ data class BookState(
     val totals: List<CashTotal> = emptyList(),
     val accounts: List<Account> = emptyList(),
     val entries: Map<String, List<Entry>> = emptyMap(),
+    /** Today: the whole portfolio's value and its change since the last check. */
+    val value: String? = null,
+    val valueCurrency: String? = null,
+    val sinceLast: ValueChange? = null,
+    /** Trades waiting for the holder's OK. */
+    val tradesWaiting: Int = 0,
+    /** Drop mode, the server's verdict: the line crossed and the holder's own words. */
+    val dropLine: String? = null,
+    val dropWords: String? = null,
     @StringRes val error: Int? = null,
 )
 
@@ -65,10 +75,20 @@ class BookViewModel : ViewModel() {
             _state.value =
                 withContext(Dispatchers.IO) {
                     val accounts = core.accounts()
+                    val portfolio = core.portfolio()
+                    val trend = core.valueTrend(30u)
+                    val charter = core.charter("")
+                    val fired = charter.fired.takeIf { charter.state == "stress" }
                     BookState(
                         totals = core.cashTotals(),
                         accounts = accounts,
                         entries = accounts.associate { it.id to core.entries(it.id) },
+                        value = portfolio.total,
+                        valueCurrency = portfolio.baseCurrency,
+                        sinceLast = trend.sinceLast,
+                        tradesWaiting = core.trades("").waiting.size,
+                        dropLine = fired?.drawdownPct,
+                        dropWords = fired?.words,
                         error = error,
                     )
                 }

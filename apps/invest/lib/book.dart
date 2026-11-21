@@ -71,6 +71,22 @@ class Book extends ChangeNotifier {
   /// contributions and kept "what ifs" (the core's copy, as of now).
   Trades? trades;
 
+  /// The Charter as the server reads it, the decision log, drop mode.
+  Charter? charter;
+
+  /// The server says a drop line was crossed: Today opens plan-first.
+  bool get dropMode => charter?.state == 'stress';
+
+  Tally? _tallyEn;
+  Tally? _tallyFr;
+
+  /// Tally's conversations and the review inbox, in the holder's
+  /// language (the core's copy).
+  Tally? tallyIn({required bool french}) => french ? _tallyFr : _tallyEn;
+
+  /// Proposals waiting in the review inbox.
+  int get inboxWaiting => _tallyEn?.suggestions.length ?? 0;
+
   /// Drafts waiting for the holder's OK.
   int get tradesWaiting => trades?.waiting.length ?? 0;
 
@@ -207,6 +223,41 @@ class Book extends ChangeNotifier {
       _online(() => _core.saveScenario(name, shocks));
   Future<void> deleteScenario(String id) => _online(() => _core.deleteScenario(id));
 
+  // ── Tally (straight to the server; a crisis turn never leaves) ───────
+
+  Future<List<TallyMessage>> tallyMessages(String threadId, {required bool french}) =>
+      _core.tallyMessages(threadId, french ? 'fr' : 'en');
+  Future<TallySent> tallySend(String? threadId, String text) =>
+      _online(() => _core.tallySend(threadId, text));
+  Future<void> tallyReact(String threadId, String messageId, String event) =>
+      _online(() => _core.tallyReact(threadId, messageId, event));
+  Future<void> tallyUndo(String threadId, String messageId) =>
+      _online(() => _core.tallyUndo(threadId, messageId));
+  Future<void> acceptSuggestion(String id) => _online(() => _core.acceptSuggestion(id));
+  Future<void> dismissSuggestion(String id) => _online(() => _core.dismissSuggestion(id));
+
+  // ── your data ───────────────────────────────────────────────────────
+
+  /// A copy of everything, as JSON (the core syncs first).
+  Future<String> exportData() => _core.exportData();
+
+  /// Erases the account on the server, then this device forgets it all.
+  Future<void> deleteAccount() async {
+    await _core.deleteAccount();
+    email = null;
+    syncFailure = null;
+    await _reload();
+  }
+
+  // ── the Charter (straight to the server) ─────────────────────────────
+
+  Future<void> signCharter(String draftId, String name, String? reason) =>
+      _online(() => _core.signCharter(draftId, name, reason));
+  Future<void> confirmCharter(String id) => _online(() => _core.confirmCharter(id));
+  Future<void> withdrawCharter(String id) => _online(() => _core.withdrawCharter(id));
+  Future<void> answerDecision(String id, String outcome, String? note) =>
+      _online(() => _core.answerDecision(id, outcome, note));
+
   /// The book under [shocks], on this device; nothing is sent or kept.
   Future<Stress> stress(List<StressShock> shocks) => _core.stress(shocks);
 
@@ -299,6 +350,9 @@ class Book extends ChangeNotifier {
     _checkupsEn = await _core.checkups('en', now);
     _checkupsFr = await _core.checkups('fr', now);
     trades = await _core.trades(now);
+    charter = await _core.charter(now);
+    _tallyEn = await _core.tally('en');
+    _tallyFr = await _core.tally('fr');
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');
     revision++;

@@ -75,6 +75,26 @@ abstract interface class CorePort {
   Future<void> deleteScenario(String id);
   Future<String> realizedCsv(String now);
   int reasonWords(String text);
+
+  // Tally (Invest; a crisis turn never leaves the device).
+  Future<Tally> tally(String lang);
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang);
+  Future<TallySent> tallySend(String? threadId, String text);
+  Future<void> tallyReact(String threadId, String messageId, String event);
+  Future<void> tallyUndo(String threadId, String messageId);
+  Future<void> acceptSuggestion(String id);
+  Future<void> dismissSuggestion(String id);
+
+  // The Charter (Invest; the server reads it and keeps every change).
+  Future<Charter> charter(String now);
+  Future<void> signCharter(String draftId, String name, String? reason);
+  Future<void> confirmCharter(String id);
+  Future<void> withdrawCharter(String id);
+  Future<void> answerDecision(String id, String outcome, String? note);
+
+  // Your data: a copy of everything, and erasing the account.
+  Future<String> exportData();
+  Future<void> deleteAccount();
 }
 
 /// The Rust core.
@@ -217,6 +237,43 @@ class RustCore implements CorePort {
   Future<String> realizedCsv(String now) => _core.realizedCsv(now: now);
   @override
   int reasonWords(String text) => _core.reasonWords(text: text);
+
+  @override
+  Future<Tally> tally(String lang) => _core.tally(lang: lang);
+  @override
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) =>
+      _core.tallyMessages(threadId: threadId, lang: lang);
+  @override
+  Future<TallySent> tallySend(String? threadId, String text) =>
+      _core.tallySend(threadId: threadId, text: text);
+  @override
+  Future<void> tallyReact(String threadId, String messageId, String event) =>
+      _core.tallyReact(threadId: threadId, messageId: messageId, event: event);
+  @override
+  Future<void> tallyUndo(String threadId, String messageId) =>
+      _core.tallyUndo(threadId: threadId, messageId: messageId);
+  @override
+  Future<void> acceptSuggestion(String id) => _core.acceptSuggestion(id: id);
+  @override
+  Future<void> dismissSuggestion(String id) => _core.dismissSuggestion(id: id);
+
+  @override
+  Future<Charter> charter(String now) => _core.charter(now: now);
+  @override
+  Future<void> signCharter(String draftId, String name, String? reason) =>
+      _core.signCharter(draftId: draftId, name: name, reason: reason);
+  @override
+  Future<void> confirmCharter(String id) => _core.confirmCharter(id: id);
+  @override
+  Future<void> withdrawCharter(String id) => _core.withdrawCharter(id: id);
+  @override
+  Future<void> answerDecision(String id, String outcome, String? note) =>
+      _core.answerDecision(id: id, outcome: outcome, note: note);
+
+  @override
+  Future<String> exportData() => _core.exportData();
+  @override
+  Future<void> deleteAccount() => _core.deleteAccount();
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

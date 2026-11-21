@@ -21,4 +21,15 @@
     <string name="err_already_sent">This entry may already have reached the server, so it can’t be cancelled here. Once it syncs, record the opposite move to undo it.</string>
     <string name="err_other">Something went wrong. Nothing was recorded.</string>
     <string name="core_version">Dutiva core %1$s</string>
+    <string name="portfolio_value">Portfolio value</string>
+    <string name="up_since_last">Up %1$s since the last check</string>
+    <string name="down_since_last">Down %1$s since the last check</string>
+    <string name="flat_since_last">No change since the last check</string>
+    <plurals name="trades_waiting">
+        <item quantity="one">%1$d trade is waiting for your OK.</item>
+        <item quantity="other">%1$d trades are waiting for your OK.</item>
+    </plurals>
+    <string name="drop_kicker">YOUR PLAN FOR THIS DROP</string>
+    <string name="drop_line">Your portfolio has crossed a drop line you set at %1$s. You wrote:</string>
+    <string name="drop_calm">Nothing needs doing today. Read it once more before you act.</string>
 </resources>

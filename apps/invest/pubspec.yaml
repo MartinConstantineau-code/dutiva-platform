@@ -28,6 +28,10 @@ dependencies:
   material_ui: ^1.11.1
   path_provider: ^2.1.6
   shared_preferences: ^2.5.6
+  # Dials 9-8-8 and 911 from Tally's crisis card (phase 4).
+  url_launcher: ^6.3.3
+  # Hands Your data's copy to the share sheet as a file (phase 6), as Wellness does.
+  share_plus: ^13.3.1
   workmanager: ^0.10.10
 
 dev_dependencies:

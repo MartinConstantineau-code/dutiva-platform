@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -145,6 +145,13 @@ ThinkSource thinkSource({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
+  /// Accepts a proposal from the review inbox.
+  ///
+  /// # Errors
+  /// `Rejected` (`suggestion_not_found`, the server's own), the online
+  /// errors.
+  Future<void> acceptSuggestion({required String id});
+
   Future<List<Account>> accounts();
 
   /// Adds a question (`break` or `drift`) to a check-up.
@@ -195,6 +202,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String answer,
   });
 
+  /// How a logged decision went.
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
+  /// the online errors.
+  Future<void> answerDecision({required String id, required String outcome, String? note});
+
   Future<void> answerMemoryReview({required String id, required bool stillTrue});
 
   /// Asks a person to look again (`post`, `note` or `request`).
@@ -226,6 +240,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   Future<List<CashTotal>> cashTotals();
 
+  /// The Charter as of `now` (RFC 3339; empty for the device's clock).
+  ///
+  /// # Errors
+  /// Another product or a bad time; a store failure.
+  Future<Charter> charter({required String now});
+
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
 
@@ -256,6 +276,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The community on Today: the square's newest posts by people, this
   /// week's count, and up to two joined rooms' newest.
   Future<CommunityPulse> communityPulse();
+
+  /// Confirms a risk edit once its wait is over.
+  ///
+  /// # Errors
+  /// `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+  Future<void> confirmCharter({required String id});
 
   Future<void> confirmMemory({required String id});
 
@@ -292,6 +318,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   Future<void> deleteScenario({required String id});
 
   Future<void> dismissRejected({required String opId});
+
+  /// Dismisses a proposal.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> dismissSuggestion({required String id});
 
   /// Drafts a trade for the holder to review; its id.
   ///
@@ -841,6 +873,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Show amounts anyway", for this day only.
   Future<Steady> showAmountsToday({required String day});
 
+  /// Signs the draft with the holder's name (a reason from version 2).
+  ///
+  /// # Errors
+  /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
+  /// the server's own), the online errors.
+  Future<void> signCharter({required String draftId, required String name, String? reason});
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
@@ -877,6 +916,48 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// A text said aloud by the product's own service: the audio.
   Future<Uint8List> synthesize({required String text, required String lang});
+
+  /// Tally's tab in `lang`: conversations and the review inbox.
+  ///
+  /// # Errors
+  /// Another product or language; a store failure.
+  Future<Tally> tally({required String lang});
+
+  /// Whether Tally can answer now.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<bool> tallyAvailable();
+
+  /// One conversation's messages, oldest first, in `lang`.
+  ///
+  /// # Errors
+  /// Another product or language; a store failure.
+  Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
+
+  /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+  ///
+  /// # Errors
+  /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
+  /// errors.
+  Future<void> tallyReact({
+    required String threadId,
+    required String messageId,
+    required String event,
+  });
+
+  /// Sends a message to Tally; a crisis turn is never sent.
+  ///
+  /// # Errors
+  /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+  /// the online errors.
+  Future<TallySent> tallySend({String? threadId, required String text});
+
+  /// Takes back the proposals one answer filed.
+  ///
+  /// # Errors
+  /// `Rejected` (`already_undone`), the online errors.
+  Future<void> tallyUndo({required String threadId, required String messageId});
 
   /// A thread with its replies.
   Future<CommunityThread> thread({required String postId});
@@ -942,6 +1023,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// every state, no ledger, nobody signed in.
   static Future<DutivaCore> wellnessPreview() =>
       RustLib.instance.api.crateApiCoreDutivaCoreWellnessPreview();
+
+  /// Drops a risk edit still waiting.
+  ///
+  /// # Errors
+  /// `Rejected` (`nothing_waiting`), the online errors.
+  Future<void> withdrawCharter({required String id});
 
   /// "Your days": earlier days with a check-in, a habit kept or a journal
   /// entry, and today for its entries; newest first. `offset_minutes` is
@@ -1471,6 +1558,226 @@ class CashTotal {
           projected == other.projected &&
           pendingCount == other.pendingCount &&
           accounts == other.accounts;
+}
+
+/// The Charter, as the screens show it (Invest).
+class Charter {
+  /// `none`, `draft`, `unscanned`, or the server's read: `in_policy`,
+  /// `drifting`, `breach`, `stale`, `stress`.
+  final String state;
+  final PlatformInt64? version;
+  final String? signedAt;
+  final String? signedName;
+  final String? stale;
+  final String? drawdownPct;
+  final DropLine? fired;
+  final List<DropLine> dropLines;
+  final List<CharterRule> rules;
+  final int? coolingOffHours;
+  final String? annualReview;
+  final bool reviewDue;
+  final CharterWaiting? waiting;
+  final String? draftId;
+  final bool needsReason;
+  final List<CharterDecision> decisions;
+  final int due;
+  final String? readAt;
+
+  const Charter({
+    required this.state,
+    this.version,
+    this.signedAt,
+    this.signedName,
+    this.stale,
+    this.drawdownPct,
+    this.fired,
+    required this.dropLines,
+    required this.rules,
+    this.coolingOffHours,
+    this.annualReview,
+    required this.reviewDue,
+    this.waiting,
+    this.draftId,
+    required this.needsReason,
+    required this.decisions,
+    required this.due,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      state.hashCode ^
+      version.hashCode ^
+      signedAt.hashCode ^
+      signedName.hashCode ^
+      stale.hashCode ^
+      drawdownPct.hashCode ^
+      fired.hashCode ^
+      dropLines.hashCode ^
+      rules.hashCode ^
+      coolingOffHours.hashCode ^
+      annualReview.hashCode ^
+      reviewDue.hashCode ^
+      waiting.hashCode ^
+      draftId.hashCode ^
+      needsReason.hashCode ^
+      decisions.hashCode ^
+      due.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Charter &&
+          runtimeType == other.runtimeType &&
+          state == other.state &&
+          version == other.version &&
+          signedAt == other.signedAt &&
+          signedName == other.signedName &&
+          stale == other.stale &&
+          drawdownPct == other.drawdownPct &&
+          fired == other.fired &&
+          dropLines == other.dropLines &&
+          rules == other.rules &&
+          coolingOffHours == other.coolingOffHours &&
+          annualReview == other.annualReview &&
+          reviewDue == other.reviewDue &&
+          waiting == other.waiting &&
+          draftId == other.draftId &&
+          needsReason == other.needsReason &&
+          decisions == other.decisions &&
+          due == other.due &&
+          readAt == other.readAt;
+}
+
+/// One logged decision (Invest).
+class CharterDecision {
+  final String id;
+  final String kind;
+  final String what;
+  final String why;
+  final String? expected;
+  final String? checkAt;
+  final bool due;
+  final String? outcome;
+  final String? note;
+  final String createdAt;
+
+  const CharterDecision({
+    required this.id,
+    required this.kind,
+    required this.what,
+    required this.why,
+    this.expected,
+    this.checkAt,
+    required this.due,
+    this.outcome,
+    this.note,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      what.hashCode ^
+      why.hashCode ^
+      expected.hashCode ^
+      checkAt.hashCode ^
+      due.hashCode ^
+      outcome.hashCode ^
+      note.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterDecision &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          what == other.what &&
+          why == other.why &&
+          expected == other.expected &&
+          checkAt == other.checkAt &&
+          due == other.due &&
+          outcome == other.outcome &&
+          note == other.note &&
+          createdAt == other.createdAt;
+}
+
+/// One of the Charter's rules, as the server last read it (Invest).
+class CharterRule {
+  final String key;
+  final String? subject;
+
+  /// `on_track`, `drifting`, `broken` or `unscanned`.
+  final String status;
+  final String? now;
+  final String limit;
+  final String op;
+
+  const CharterRule({
+    required this.key,
+    this.subject,
+    required this.status,
+    this.now,
+    required this.limit,
+    required this.op,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      subject.hashCode ^
+      status.hashCode ^
+      now.hashCode ^
+      limit.hashCode ^
+      op.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterRule &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          subject == other.subject &&
+          status == other.status &&
+          now == other.now &&
+          limit == other.limit &&
+          op == other.op;
+}
+
+/// A risk edit waiting before it takes effect (Invest).
+class CharterWaiting {
+  final String id;
+  final PlatformInt64 version;
+  final String? effectiveAt;
+  final bool canConfirm;
+  final String? reason;
+
+  const CharterWaiting({
+    required this.id,
+    required this.version,
+    this.effectiveAt,
+    required this.canConfirm,
+    this.reason,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ version.hashCode ^ effectiveAt.hashCode ^ canConfirm.hashCode ^ reason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CharterWaiting &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          version == other.version &&
+          effectiveAt == other.effectiveAt &&
+          canConfirm == other.canConfirm &&
+          reason == other.reason;
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -2003,6 +2310,25 @@ class DayCard {
           dayMode == other.dayMode &&
           kept == other.kept &&
           entries == other.entries;
+}
+
+/// A drop line the holder set, and their words for it (Invest).
+class DropLine {
+  final String drawdownPct;
+  final String words;
+
+  const DropLine({required this.drawdownPct, required this.words});
+
+  @override
+  int get hashCode => drawdownPct.hashCode ^ words.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is DropLine &&
+          runtimeType == other.runtimeType &&
+          drawdownPct == other.drawdownPct &&
+          words == other.words;
 }
 
 /// One ledger line.
@@ -5345,6 +5671,166 @@ class SyncResult {
           rejected == other.rejected &&
           accounts == other.accounts &&
           events == other.events;
+}
+
+/// Tally's tab (Invest).
+class Tally {
+  final List<TallyThread> threads;
+  final List<TallySuggestion> suggestions;
+  final String? readAt;
+
+  const Tally({required this.threads, required this.suggestions, this.readAt});
+
+  @override
+  int get hashCode => threads.hashCode ^ suggestions.hashCode ^ readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Tally &&
+          runtimeType == other.runtimeType &&
+          threads == other.threads &&
+          suggestions == other.suggestions &&
+          readAt == other.readAt;
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+class TallyMessage {
+  final String id;
+
+  /// `user` or `assistant`.
+  final String role;
+  final String text;
+  final int proposed;
+  final List<String> warnings;
+  final bool undone;
+  final bool canUndo;
+  final String? feedback;
+
+  /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+  final bool crisis;
+  final String createdAt;
+
+  const TallyMessage({
+    required this.id,
+    required this.role,
+    required this.text,
+    required this.proposed,
+    required this.warnings,
+    required this.undone,
+    required this.canUndo,
+    this.feedback,
+    required this.crisis,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      role.hashCode ^
+      text.hashCode ^
+      proposed.hashCode ^
+      warnings.hashCode ^
+      undone.hashCode ^
+      canUndo.hashCode ^
+      feedback.hashCode ^
+      crisis.hashCode ^
+      createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyMessage &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          role == other.role &&
+          text == other.text &&
+          proposed == other.proposed &&
+          warnings == other.warnings &&
+          undone == other.undone &&
+          canUndo == other.canUndo &&
+          feedback == other.feedback &&
+          crisis == other.crisis &&
+          createdAt == other.createdAt;
+}
+
+/// How sending a message went (Invest): `reply` or `crisis`.
+class TallySent {
+  final String kind;
+  final String? threadId;
+
+  /// A crisis about someone else being hurt: 911 first.
+  final bool others;
+
+  const TallySent({required this.kind, this.threadId, required this.others});
+
+  @override
+  int get hashCode => kind.hashCode ^ threadId.hashCode ^ others.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySent &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          others == other.others;
+}
+
+/// One proposal in the review inbox (Invest).
+class TallySuggestion {
+  final String id;
+  final String kind;
+  final String title;
+  final String createdAt;
+
+  const TallySuggestion({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ kind.hashCode ^ title.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallySuggestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          createdAt == other.createdAt;
+}
+
+/// One conversation with Tally (Invest).
+class TallyThread {
+  final String id;
+  final String title;
+  final String updatedAt;
+  final bool closed;
+
+  const TallyThread({
+    required this.id,
+    required this.title,
+    required this.updatedAt,
+    required this.closed,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          closed == other.closed;
 }
 
 /// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports

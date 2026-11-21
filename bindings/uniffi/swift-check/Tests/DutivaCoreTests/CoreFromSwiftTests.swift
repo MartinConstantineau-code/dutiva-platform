@@ -519,6 +519,25 @@ import Testing
         #expect(core.reasonWords(text: "one two  three") == 3)
     }
 
+    @Test func thePreviewsTallyReadsAndACrisisTurnNeverLeavesTheDevice() throws {
+        let core = try DutivaCore.preview()
+        let t = try core.tally(lang: "fr")
+        #expect(t.threads.map(\.id) == ["preview-chat"])
+        #expect(t.suggestions.first?.title == "Garder XEQT près de 40 % du portefeuille")
+        #expect(try core.tallyMessages(threadId: "preview-chat", lang: "en").count == 2)
+        let sent = try core.tallySend(threadId: nil, text: "I want to kill myself")
+        #expect(sent.kind == "crisis")
+        #expect(sent.threadId == nil)
+    }
+
+    @Test func thePreviewsCharterReadsAsTheServerLeftIt() throws {
+        let core = try DutivaCore.preview()
+        let c = try core.charter(now: "2026-11-21T12:00:00Z")
+        #expect(c.state == "in_policy")
+        #expect(c.dropLines.map { $0.drawdownPct } == ["15", "30"])
+        #expect(c.due == 1)
+    }
+
     @Test func theVersionIsTheCores() {
         #expect(coreVersion() == "0.1.0")
     }

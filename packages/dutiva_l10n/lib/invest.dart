@@ -14,6 +14,7 @@ import 'src/msg.dart';
 
 export 'src/msg.dart';
 
+part 'src/invest/charter.dart';
 part 'src/invest/checkups.dart';
 part 'src/invest/common.dart';
 part 'src/invest/errors.dart';
@@ -21,6 +22,7 @@ part 'src/invest/ledger.dart';
 part 'src/invest/memories.dart';
 part 'src/invest/portfolio.dart';
 part 'src/invest/status.dart';
+part 'src/invest/tally.dart';
 part 'src/invest/trades.dart';
 part 'src/invest/vocabulary.dart';
 

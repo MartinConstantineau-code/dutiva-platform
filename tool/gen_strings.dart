@@ -77,6 +77,17 @@ final sets = [
     const Entry('err_already_sent', InvestLedger.errAlreadySent),
     const Entry('err_other', InvestLedger.errNotRecorded),
     const Entry('core_version', InvestLedger.coreVersion, [Arg.text('version')]),
+    // Today on the watch (phase 6): the value, its change, the one next step.
+    const Entry('portfolio_value', InvestPortfolio.value),
+    const Entry('up_since_last', InvestPortfolio.upSinceLast, [Arg.text('pct')]),
+    const Entry('down_since_last', InvestPortfolio.downSinceLast, [Arg.text('pct')]),
+    const Entry('flat_since_last', InvestPortfolio.flatSinceLast),
+    const Entry.plural('trades_waiting', InvestTrades.sumWaitingOne, InvestTrades.sumWaiting, [
+      Arg.count('n'),
+    ]),
+    const Entry('drop_kicker', InvestCharter.dropKicker),
+    const Entry('drop_line', InvestCharter.dropLineNoPct, [Arg.text('line')]),
+    const Entry('drop_calm', InvestCharter.dropCalm),
   ]),
 ];
 

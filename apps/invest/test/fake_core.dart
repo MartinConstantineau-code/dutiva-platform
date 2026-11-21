@@ -870,4 +870,193 @@ class FakeCore implements CorePort {
 
   @override
   int reasonWords(String text) => text.split(RegExp(r'\s+')).where((w) => w.isNotEmpty).length;
+
+  // ── Tally ────────────────────────────────────────────────────────────
+
+  final threads = <TallyThread>[
+    const TallyThread(
+      id: 'c1',
+      title: 'How much of my portfolio is XEQT?',
+      updatedAt: '2026-11-20T15:01:00Z',
+      closed: false,
+    ),
+  ];
+
+  final chat = <String, List<TallyMessage>>{
+    'c1': [
+      _msg('m1', 'user', 'How much of my portfolio is XEQT?'),
+      _msg('m2', 'assistant', 'XEQT is about 32% of your portfolio.', proposed: 1),
+    ],
+  };
+
+  final inbox = <TallySuggestion>[
+    const TallySuggestion(
+      id: 's1',
+      kind: 'goal',
+      title: 'Keep XEQT near 40% of the portfolio',
+      createdAt: '2026-11-20T15:01:00Z',
+    ),
+  ];
+
+  /// Every Tally call (what, and its argument).
+  final tallyCalls = <(String, Object?)>[];
+
+  static TallyMessage _msg(String id, String role, String text, {int proposed = 0}) => TallyMessage(
+    id: id,
+    role: role,
+    text: text,
+    proposed: proposed,
+    warnings: const [],
+    undone: false,
+    canUndo: proposed > 0,
+    crisis: false,
+    createdAt: '2026-11-20T15:00:00Z',
+  );
+
+  @override
+  Future<Tally> tally(String lang) async =>
+      Tally(threads: List.of(threads), suggestions: List.of(inbox), readAt: null);
+
+  @override
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) async =>
+      List.of(chat[threadId] ?? const []);
+
+  @override
+  Future<TallySent> tallySend(String? threadId, String text) async {
+    // The core's crisis check, as the fake knows it: never sent.
+    final lower = text.toLowerCase();
+    if (lower.contains('kill myself') || lower.contains('mourir')) {
+      return const TallySent(kind: 'crisis', others: false);
+    }
+    await _online();
+    tallyCalls.add(('send', text));
+    final id = threadId ?? 'c${threads.length + 1}';
+    if (!threads.any((t) => t.id == id)) {
+      threads.insert(
+        0,
+        TallyThread(id: id, title: text, updatedAt: '2026-11-21T10:00:00Z', closed: false),
+      );
+    }
+    final list = chat.putIfAbsent(id, () => []);
+    list
+      ..add(_msg('u${list.length}', 'user', text))
+      ..add(_msg('a${list.length}', 'assistant', 'Here is what I see.'));
+    return TallySent(kind: 'reply', threadId: id, others: false);
+  }
+
+  @override
+  Future<void> tallyReact(String threadId, String messageId, String event) async {
+    await _online();
+    tallyCalls.add(('react', event));
+  }
+
+  @override
+  Future<void> tallyUndo(String threadId, String messageId) async {
+    await _online();
+    tallyCalls.add(('undo', messageId));
+  }
+
+  @override
+  Future<void> acceptSuggestion(String id) async {
+    await _online();
+    tallyCalls.add(('accept', id));
+    inbox.removeWhere((s) => s.id == id);
+  }
+
+  @override
+  Future<void> dismissSuggestion(String id) async {
+    await _online();
+    tallyCalls.add(('dismiss', id));
+    inbox.removeWhere((s) => s.id == id);
+  }
+
+  // ── the Charter ──────────────────────────────────────────────────────
+
+  String charterState = 'in_policy';
+  final charterCalls = <(String, Object?)>[];
+  bool decisionAnswered = false;
+
+  @override
+  Future<Charter> charter(String now) async => Charter(
+    state: charterState,
+    version: 1,
+    signedAt: '2026-01-10T15:00:00Z',
+    signedName: 'Sam',
+    drawdownPct: charterState == 'stress' ? '17.3' : null,
+    fired: charterState == 'stress'
+        ? const DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.')
+        : null,
+    dropLines: const [
+      DropLine(drawdownPct: '15', words: 'I read my check-ups before I sell anything.'),
+      DropLine(drawdownPct: '30', words: 'I keep my monthly contribution going.'),
+    ],
+    rules: const [
+      CharterRule(
+        key: 'position',
+        subject: 'SHOP.TO',
+        status: 'broken',
+        now: '14.1',
+        limit: '10',
+        op: 'above',
+      ),
+    ],
+    coolingOffHours: 48,
+    annualReview: '2027-01-10',
+    reviewDue: false,
+    draftId: 'draft-2',
+    needsReason: true,
+    decisions: [
+      CharterDecision(
+        id: 'dec1',
+        kind: 'override',
+        what: 'buy 5 VTI',
+        why: 'Adding ahead of plan.',
+        expected: 'It holds its share.',
+        checkAt: '2026-11-01',
+        due: !decisionAnswered,
+        outcome: decisionAnswered ? 'partly' : null,
+        createdAt: '2026-08-03T15:00:00Z',
+      ),
+    ],
+    due: decisionAnswered ? 0 : 1,
+  );
+
+  @override
+  Future<void> signCharter(String draftId, String name, String? reason) async {
+    await _online();
+    charterCalls.add(('sign', (draftId, name, reason)));
+  }
+
+  @override
+  Future<void> confirmCharter(String id) async {
+    await _online();
+    charterCalls.add(('confirm', id));
+  }
+
+  @override
+  Future<void> withdrawCharter(String id) async {
+    await _online();
+    charterCalls.add(('withdraw', id));
+  }
+
+  @override
+  Future<void> answerDecision(String id, String outcome, String? note) async {
+    await _online();
+    charterCalls.add(('answer', (id, outcome, note)));
+    decisionAnswered = true;
+  }
+
+  // ── your data ────────────────────────────────────────────────────────
+
+  bool erased = false;
+
+  @override
+  Future<String> exportData() async => '{"sync":"complete","invest_orders":[]}';
+
+  @override
+  Future<void> deleteAccount() async {
+    await _online();
+    erased = true;
+    email = null;
+  }
 }

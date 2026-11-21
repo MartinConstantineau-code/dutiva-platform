@@ -1488,6 +1488,134 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     }
 }
 
+/// A drop line the holder set, and their words for it (Invest).
+#[derive(Debug, Clone)]
+pub struct DropLine {
+    pub drawdown_pct: String,
+    pub words: String,
+}
+
+/// One of the Charter's rules, as the server last read it (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterRule {
+    pub key: String,
+    pub subject: Option<String>,
+    /// `on_track`, `drifting`, `broken` or `unscanned`.
+    pub status: String,
+    pub now: Option<String>,
+    pub limit: String,
+    pub op: String,
+}
+
+/// One logged decision (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterDecision {
+    pub id: String,
+    pub kind: String,
+    pub what: String,
+    pub why: String,
+    pub expected: Option<String>,
+    pub check_at: Option<String>,
+    pub due: bool,
+    pub outcome: Option<String>,
+    pub note: Option<String>,
+    pub created_at: String,
+}
+
+/// A risk edit waiting before it takes effect (Invest).
+#[derive(Debug, Clone)]
+pub struct CharterWaiting {
+    pub id: String,
+    pub version: i64,
+    pub effective_at: Option<String>,
+    pub can_confirm: bool,
+    pub reason: Option<String>,
+}
+
+/// The Charter, as the screens show it (Invest).
+#[derive(Debug, Clone)]
+pub struct Charter {
+    /// `none`, `draft`, `unscanned`, or the server's read: `in_policy`,
+    /// `drifting`, `breach`, `stale`, `stress`.
+    pub state: String,
+    pub version: Option<i64>,
+    pub signed_at: Option<String>,
+    pub signed_name: Option<String>,
+    pub stale: Option<String>,
+    pub drawdown_pct: Option<String>,
+    pub fired: Option<DropLine>,
+    pub drop_lines: Vec<DropLine>,
+    pub rules: Vec<CharterRule>,
+    pub cooling_off_hours: Option<u32>,
+    pub annual_review: Option<String>,
+    pub review_due: bool,
+    pub waiting: Option<CharterWaiting>,
+    pub draft_id: Option<String>,
+    pub needs_reason: bool,
+    pub decisions: Vec<CharterDecision>,
+    pub due: u32,
+    pub read_at: Option<String>,
+}
+
+fn drop_line(l: dutiva_core::DropLineView) -> DropLine {
+    DropLine {
+        drawdown_pct: l.drawdown_pct,
+        words: l.words,
+    }
+}
+
+/// One conversation with Tally (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyThread {
+    pub id: String,
+    pub title: String,
+    pub updated_at: String,
+    pub closed: bool,
+}
+
+/// One message in a conversation, in the holder's language (Invest).
+#[derive(Debug, Clone)]
+pub struct TallyMessage {
+    pub id: String,
+    /// `user` or `assistant`.
+    pub role: String,
+    pub text: String,
+    pub proposed: u32,
+    pub warnings: Vec<String>,
+    pub undone: bool,
+    pub can_undo: bool,
+    pub feedback: Option<String>,
+    /// A crisis turn's fixed reply: show the 9-8-8 card with it.
+    pub crisis: bool,
+    pub created_at: String,
+}
+
+/// One proposal in the review inbox (Invest).
+#[derive(Debug, Clone)]
+pub struct TallySuggestion {
+    pub id: String,
+    pub kind: String,
+    pub title: String,
+    pub created_at: String,
+}
+
+/// Tally's tab (Invest).
+#[derive(Debug, Clone)]
+pub struct Tally {
+    pub threads: Vec<TallyThread>,
+    pub suggestions: Vec<TallySuggestion>,
+    pub read_at: Option<String>,
+}
+
+/// How sending a message went (Invest): `reply` or `crisis`.
+#[derive(Debug, Clone)]
+pub struct TallySent {
+    pub kind: String,
+    pub thread_id: Option<String>,
+    /// A crisis about someone else being hurt: 911 first.
+    pub others: bool,
+}
+
 /// How one trade went through (Invest).
 #[derive(Debug, Clone)]
 pub struct TradeFill {
@@ -2736,6 +2864,238 @@ impl DutivaCore {
     /// A bad time; a store failure.
     pub fn realized_csv(&self, now: String) -> Result<String, Failure> {
         Ok(self.0.realized_csv(&now)?)
+    }
+
+    // ── the Charter (Invest) ──────────────────────────────────────────
+
+    /// The Charter as of `now` (RFC 3339; empty for the device's clock).
+    ///
+    /// # Errors
+    /// Another product or a bad time; a store failure.
+    pub fn charter(&self, now: String) -> Result<Charter, Failure> {
+        let v = self.0.charter(&now)?;
+        Ok(Charter {
+            state: v.state,
+            version: v.version,
+            signed_at: v.signed_at,
+            signed_name: v.signed_name,
+            stale: v.stale,
+            drawdown_pct: v.drawdown_pct,
+            fired: v.fired.map(drop_line),
+            drop_lines: v.drop_lines.into_iter().map(drop_line).collect(),
+            rules: v
+                .monitors
+                .into_iter()
+                .map(|m| CharterRule {
+                    key: m.key,
+                    subject: m.subject,
+                    status: m.status,
+                    now: m.now,
+                    limit: m.limit,
+                    op: m.op,
+                })
+                .collect(),
+            cooling_off_hours: v.cooling_off_hours,
+            annual_review: v.annual_review,
+            review_due: v.review_due,
+            waiting: v.waiting.map(|w| CharterWaiting {
+                id: w.id,
+                version: w.version,
+                effective_at: w.effective_at,
+                can_confirm: w.can_confirm,
+                reason: w.reason,
+            }),
+            draft_id: v.draft_id,
+            needs_reason: v.needs_reason,
+            decisions: v
+                .decisions
+                .into_iter()
+                .map(|d| CharterDecision {
+                    id: d.id,
+                    kind: d.kind,
+                    what: d.what,
+                    why: d.why,
+                    expected: d.expected,
+                    check_at: d.check_at,
+                    due: d.due,
+                    outcome: d.outcome,
+                    note: d.note,
+                    created_at: d.created_at,
+                })
+                .collect(),
+            due: v.due,
+            read_at: v.read_at,
+        })
+    }
+
+    /// Signs the draft with the holder's name (a reason from version 2).
+    ///
+    /// # Errors
+    /// `Rejected` (`draft_not_found`, `name_required`, `reason_required`,
+    /// the server's own), the online errors.
+    pub fn sign_charter(
+        &self,
+        draft_id: String,
+        name: String,
+        reason: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.sign_charter(&draft_id, &name, reason.as_deref())?)
+    }
+
+    /// Confirms a risk edit once its wait is over.
+    ///
+    /// # Errors
+    /// `Rejected` (`nothing_waiting`, `still_waiting`), the online errors.
+    pub fn confirm_charter(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.confirm_charter(&id)?)
+    }
+
+    /// Drops a risk edit still waiting.
+    ///
+    /// # Errors
+    /// `Rejected` (`nothing_waiting`), the online errors.
+    pub fn withdraw_charter(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.withdraw_charter(&id)?)
+    }
+
+    /// How a logged decision went.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`),
+    /// the online errors.
+    pub fn answer_decision(
+        &self,
+        id: String,
+        outcome: String,
+        note: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.answer_decision(&id, &outcome, note.as_deref())?)
+    }
+
+    // ── Tally (Invest) ────────────────────────────────────────────────
+
+    /// Tally's tab in `lang`: conversations and the review inbox.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    pub fn tally(&self, lang: String) -> Result<Tally, Failure> {
+        let v = self.0.tally(&lang)?;
+        Ok(Tally {
+            threads: v
+                .threads
+                .into_iter()
+                .map(|t| TallyThread {
+                    id: t.id,
+                    title: t.title,
+                    updated_at: t.updated_at,
+                    closed: t.closed,
+                })
+                .collect(),
+            suggestions: v
+                .suggestions
+                .into_iter()
+                .map(|s| TallySuggestion {
+                    id: s.id,
+                    kind: s.kind,
+                    title: s.title,
+                    created_at: s.created_at,
+                })
+                .collect(),
+            read_at: v.read_at,
+        })
+    }
+
+    /// One conversation's messages, oldest first, in `lang`.
+    ///
+    /// # Errors
+    /// Another product or language; a store failure.
+    pub fn tally_messages(
+        &self,
+        thread_id: String,
+        lang: String,
+    ) -> Result<Vec<TallyMessage>, Failure> {
+        Ok(self
+            .0
+            .tally_messages(&thread_id, &lang)?
+            .into_iter()
+            .map(|m| TallyMessage {
+                id: m.id,
+                role: m.role,
+                text: m.text,
+                proposed: m.proposed,
+                warnings: m.warnings,
+                undone: m.undone,
+                can_undo: m.can_undo,
+                feedback: m.feedback,
+                crisis: m.crisis,
+                created_at: m.created_at,
+            })
+            .collect())
+    }
+
+    /// Sends a message to Tally; a crisis turn is never sent.
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+    /// the online errors.
+    pub fn tally_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+    ) -> Result<TallySent, Failure> {
+        let s = self.0.tally_send(thread_id.as_deref(), &text)?;
+        Ok(TallySent {
+            kind: s.kind,
+            thread_id: s.thread_id,
+            others: s.others,
+        })
+    }
+
+    /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_reaction`, `message_not_found`), the online
+    /// errors.
+    pub fn tally_react(
+        &self,
+        thread_id: String,
+        message_id: String,
+        event: String,
+    ) -> Result<(), Failure> {
+        Ok(self.0.tally_react(&thread_id, &message_id, &event)?)
+    }
+
+    /// Takes back the proposals one answer filed.
+    ///
+    /// # Errors
+    /// `Rejected` (`already_undone`), the online errors.
+    pub fn tally_undo(&self, thread_id: String, message_id: String) -> Result<(), Failure> {
+        Ok(self.0.tally_undo(&thread_id, &message_id)?)
+    }
+
+    /// Accepts a proposal from the review inbox.
+    ///
+    /// # Errors
+    /// `Rejected` (`suggestion_not_found`, the server's own), the online
+    /// errors.
+    pub fn accept_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.accept_suggestion(&id)?)
+    }
+
+    /// Dismisses a proposal.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn dismiss_suggestion(&self, id: String) -> Result<(), Failure> {
+        Ok(self.0.dismiss_suggestion(&id)?)
+    }
+
+    /// Whether Tally can answer now.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn tally_available(&self) -> Result<bool, Failure> {
+        Ok(self.0.tally_available()?)
     }
 
     /// Words in a reason, as the server counts them.

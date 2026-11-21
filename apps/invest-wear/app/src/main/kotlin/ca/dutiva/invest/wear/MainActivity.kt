@@ -92,11 +92,69 @@ private fun List(content: ScalingLazyListScope.() -> Unit) {
     }
 }
 
-/** Cash per currency, then each account. */
+/** Today first (drop mode's own words, the value, the one next step), then cash and each account. */
 @Composable
 fun HomeScreen(state: BookState, onAccount: (String) -> Unit) {
     val fr = french()
     List {
+        val words = state.dropWords
+        val line = state.dropLine
+        if (words != null && line != null) {
+            item { ListHeader { Text(stringResource(R.string.drop_kicker)) } }
+            item {
+                Text(
+                    stringResource(R.string.drop_line, formatPct(line, fr)),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            item {
+                Text(
+                    "\u201C$words\u201D",
+                    style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center,
+                )
+            }
+            item {
+                Text(
+                    stringResource(R.string.drop_calm),
+                    style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
+        val value = state.value
+        val ccy = state.valueCurrency
+        if (value != null && ccy != null) {
+            item { ListHeader { Text(stringResource(R.string.portfolio_value)) } }
+            item {
+                Text(formatMoney(value, ccy, fr), style = MaterialTheme.typography.displaySmall)
+            }
+            state.sinceLast?.let { change ->
+                item {
+                    val text =
+                        when (change.direction) {
+                            "up" -> stringResource(R.string.up_since_last, formatPct(change.pct, fr))
+                            "down" ->
+                                stringResource(R.string.down_since_last, formatPct(change.pct, fr))
+                            else -> stringResource(R.string.flat_since_last)
+                        }
+                    Text(text, style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center)
+                }
+            }
+        }
+        if (state.tradesWaiting > 0) {
+            item {
+                Text(
+                    pluralStringResource(
+                        R.plurals.trades_waiting,
+                        state.tradesWaiting,
+                        state.tradesWaiting,
+                    ),
+                    textAlign = TextAlign.Center,
+                )
+            }
+        }
         item { ListHeader { Text(stringResource(R.string.cash)) } }
         state.totals.forEach { total ->
             item {

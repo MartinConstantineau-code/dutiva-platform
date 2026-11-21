@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phases 1, 2 and 3 built (2026-11-21); the rest is not.
+phases 1 to 6 built (2026-11-21).
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -92,20 +92,28 @@ marking; the realized-gains CSV goes out through the share sheet.
 Left on the web for now: per-holding shocks typed in and the deeper
 stress.
 
-**4. Tally.** `invest-ai` `chat` over SSE (never re-post a failed
+**4. Tally (built).** `invest-ai` `chat` over SSE (never re-post a failed
 turn), threads, attachments as review cards, reactions,
 `undo-chat-action`, `model-status`; the review inbox through
 `agent_suggestions` and `accept-suggestion`. Crisis: the core's
 `crisis_signal` runs on every message before it leaves the device; a
 crisis turn gets fixed words and the 9-8-8 card and is never sent to a
-model.
+model. Built as core `tally.rs` (migration 18); the server's crisis
+rule landed first in the Invest repo (`_shared/crisis.ts`, the same
+export). A turn is read whole rather than streamed: the server's
+stream only slices the finished reply. Left on the web for now:
+attachments and managing conversations.
 
-**5. The Charter and drop mode.** `invest_charters`,
+**5. The Charter and drop mode (built).** `invest_charters`,
 `invest_decisions`; the builder, `sign-charter`, `confirm-charter`,
 `withdraw-charter`, `answer-decision`, the annual review. Today opens
-plan-first once the sweep says the drop line was crossed.
+plan-first once the sweep says the drop line was crossed. Built as core
+`charter.rs` (migration 19). The drop verdict was already the
+server's: the sweep writes the Charter's `eval_state`, `stress` with
+the fired pre-commitment, so no new server work was needed. Left on
+the web for now: writing the Charter (the builder and the interview).
 
-**6. Your data, the web and the watch.** Export (the web's list misses
+**6. Your data, the web and the watch (built).** Export (the web's list misses
 `invest_check_answers`, `invest_thesis_events` and
 `invest_chat_attachments`; the native export includes them),
 `delete-account`, the web build (ADR-0008), the Wear app's Today. The
@@ -114,16 +122,22 @@ is an installable, offline web app that `tool/check_pwa.dart` guards,
 the book is kept in the browser through `dutiva_web`, and Your plan
 offers the install. What phase 6 adds is serving it in place of the
 Invest repo's web app, checked signed in, in Chrome and Safari,
-installed and in a tab.
+installed and in a tab. Built: the export (with the three tables the
+web misses) and erasing through the core, Your data on Your plan, and
+Today on the watch. The web build is served beside the Invest repo's
+web app at `/app/` rather than in its place: writing a check-up or the
+Charter, attachments and managing conversations are still the web
+app's, so it is not yet parity.
 
 ## Server work this needs (Invest repo)
 
-- **A crisis rule in `invest-ai`.** It has none today. It should load
+- **A crisis rule in `invest-ai`** (done, 2026-11-21: `_shared/crisis.ts`). It should load
   the core's export (`core/dutiva-core/export/crisis.json`) as Wellness
   does, so the server and the device agree, and answer a crisis turn
   with fixed words, never a model.
-- **The drop line and quiet hours** in `profiles.prefs`, and the sweep
-  writing "the drop line was crossed" as a verdict (phase 5).
+- **The drop line and quiet hours** (not needed, 2026-11-21: they live in
+  the Charter's body, and the sweep already writes the drop as the
+  Charter's `stress` state).
 - **Sign-up:** invite-only today (`invest-invite`, `invest_access`);
   AGENTS.md asks for self-serve. A decision for the founder, open in
   ADR-0013.

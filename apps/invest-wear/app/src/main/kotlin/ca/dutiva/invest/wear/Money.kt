@@ -9,6 +9,10 @@ private const val NBSP = " "
  * `CA$1,234.50` / `1 234,50 $ CA`, `US$…` / `… $ US`, others with their code.
  * Never parsed into a floating point.
  */
+/** A percent the core already rounded (`2.3`): `2.3%` / `2,3 %`, as the Flutter app. */
+fun formatPct(pct: String, french: Boolean): String =
+    if (french) "${pct.replace('.', ',')}\u202F%" else "$pct%"
+
 fun formatMoney(amount: String, currency: String, french: Boolean): String {
     val negative = amount.startsWith("-")
     val digits = if (negative) amount.substring(1) else amount

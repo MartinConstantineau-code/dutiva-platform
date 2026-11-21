@@ -36,7 +36,9 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
+| `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
+| `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
 | `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
@@ -169,6 +171,15 @@ Every app and both adapters hold one `Core` per product per device.
 | `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
 | `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
 | `checkups(lang, now)` | Everything Check-ups shows in `en` or `fr` as of `now` (RFC 3339; empty for the clock): check-ups needing a look first, each with its shown status, reason and questions scheduled; goals, topics, alerts, rules; every holding by its check-up's state; the questions waiting. | `InvalidMessage` (another product, a bad language or time) |
+| `charter(now)` | The Charter: `none`, `draft`, `unscanned` or the server's state; in `stress`, the drop and the crossed line with the holder's words; every drop line, the rules, the cooling-off, the annual review, a waiting risk edit, a draft to sign, the decision log (due first). | `InvalidMessage` (another product, a bad time) |
+| `sign_charter(draft_id, name, reason)` | Signs the draft (`sign-charter`); a reason of twenty words once a Charter is in force. | `Rejected` (`draft_not_found`, `name_required`, `reason_required`, the server's own), online errors |
+| `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
+| `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
+| `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
+| `tally_send(thread_id, text)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise `invest-ai` `chat`, then the thread is read again. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, the server's own), online errors |
+| `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
+| `accept_suggestion(id)`, `dismiss_suggestion(id)` | A proposal from the inbox: `accept-suggestion` (the book is read again), or dismissed. | `Rejected` (`suggestion_not_found`, the server's own), online errors |
+| `tally_available()` | `model-status`: whether Tally can answer now. | online errors |
 | `trades(now)` | Everything Trades shows as of `now` (RFC 3339; empty for the clock): orders waiting for the holder's OK, approved, done and closed, each with its name, origin, fills and average price, a draft ending soon, a cooling-off still running; the watchlist with last prices; recurring contributions; kept scenarios. | `InvalidMessage` (another product, a bad time) |
 | `draft_trade(trade)` | Drafts a trade for the holder's OK (`invest_orders`, status `draft`); its id. A typed `,` or `.` decimal mark, the ticker upper-cased. | `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`, `invalid_mode`, `invalid_order_type`, `limit_price_required`, `invalid_symbol`, `invalid_asset_class`, `account_not_found`), online errors |
 | `approve_trade(id)`, `cancel_trade(id)` | Moves an open order to `queued` or `cancelled`; only an open one moves. | `Rejected` (`order_not_found`, `order_not_open`), online errors |
@@ -212,7 +223,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `set_journey_privacy(part, allowed)` | Opens or closes one part's switch. Closing it takes back what she could read there — the check-ins are unindexed, the pages withdrawn, the events unshared, the patterns' consent taken back — and opening it shares the same things again, unasked; the per-entry choices are never rewritten. An unknown part is refused. | `InvalidCheckin` |
 | `cloud_ai_consent()` | Whether Mira may use services outside Canada (`portal_members.cloud_ai_consent_at`); off by default. | `InvalidCheckin`, the online errors |
 | `set_cloud_ai_consent(on)` | Gives or takes back that consent (a time, or none). | `InvalidCheckin`, the online errors |
-| `export_data()` | Syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column and read 1,000 rows at a time ordered by `id` (a single read stopped at the server's ceiling and dropped the rest; a table without `id` is read in the server's order; a table the server lacks is empty), the device-only memories, the device's own copy of the member's records (`on_this_device`: check-ins, journal, record, habits, guide, letters, privacy switches and conversations with their own model; a blob as its size only), the only copy when they keep their words on this device, and `sync` (`complete`, or `incomplete:` and why). | `InvalidCheckin`, the online errors |
+| `export_data()` | Invest: syncs, then every table the web's export reads plus the three it misses (`invest_check_answers`, `invest_thesis_events`, `invest_chat_attachments`' records), each by `user_id` and paged as below, and the money check-ins kept only on this device. Wellness: syncs, then a copy of everything the member owns as one JSON document: each table of the web's export plan, filtered by its owner column and read 1,000 rows at a time ordered by `id` (a single read stopped at the server's ceiling and dropped the rest; a table without `id` is read in the server's order; a table the server lacks is empty), the device-only memories, the device's own copy of the member's records (`on_this_device`: check-ins, journal, record, habits, guide, letters, privacy switches and conversations with their own model; a blob as its size only), the only copy when they keep their words on this device, and `sync` (`complete`, or `incomplete:` and why). | `InvalidCheckin`, the online errors |
 | `voice_caps()` | What Wellness's speech service can do (`portal-voice`, `status`): to text, to speech (feature `voice`). | the online errors |
 | `transcribe(pcm, sample_rate, lang)` | One phrase of 16-bit mono PCM (8 to 48 kHz, 60 s at most) to text through `portal-voice`, sent as WAV; nothing is stored. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
 | `own_voice()` | The member's own speech provider (ADR-0014), if one is kept: its address and host, whether a key is kept (never the key), the models, the voice's name and the two switches. | `InvalidMessage` |
@@ -222,7 +233,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `voice_server_voice(lang)` | The voice the service speaks a call in: `own@1` while the member's provider speaks, else empty. | `InvalidMessage` |
 | `own_speech(text, lang)` | What Mira says in the member's voice: one (track, WAV) part per sentence, in order. | `Rejected` (`no_own_voice`, `own_voice_key`, `own_voice_limit`), `Offline`, `Server` |
 | `synthesize(text, lang)` | Her words (as said aloud, 2,000 characters at most) to audio through `portal-voice`. Not played by the apps; superseded by speech parts (`speech.rs`), and kept until `portal-voice` streams them. | `InvalidMessage`, `Server("voice_not_configured")`, the online errors |
-| `delete_account()` | Erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
+| `delete_account()` | Invest: `invest-bot` `delete-account` (stored attachments first, then every row and the account), then this device forgets everything. Wellness: erases the account (`portal-account`: media, every row in one transaction, then the account); then this device forgets everything. On failure nothing here is forgotten. | `InvalidCheckin`, the online errors |
 
 Both adapters expose exactly this list ([Bindings](Bindings.md)).
 
@@ -900,6 +911,54 @@ it has answered: `answer-check` (its new status is kept),
 reached one's removal without a reason, `rewrite_reason_required`),
 and an alert's triage by `PATCH` of `invest_signals.status`. None takes
 an operation id on the server, so none is queued offline.
+
+## The Charter
+
+`charter.rs` is phase 5 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync reads every
+Charter version and up to 200 decisions whole through
+`Remote::fetch_charters` (migration 19). The server's sweep writes
+each signed Charter's state (`eval_state`) and its detail; the core
+reads it as it is. Drop mode is that verdict: `stress` once the
+portfolio has fallen past a drop line the holder set, with the fired
+pre-commitment and the drop. The core finds the holder's words for
+that line in the Charter's body, so Today can put them before any
+number. What it works out itself is the web's: which version is in
+force (`activeCharter`: the newest signed one not waiting), which risk
+edit waits (`waitingCharter`) and whether its wait is over
+(`waitOver`), and which decisions are due (`planAnswer`).
+
+Writes go to `invest-bot` and land after a sync: `sign-charter` (a
+draft written on the web or with Tally; a reason of twenty words once
+a Charter is in force), `confirm-charter`, `withdraw-charter`,
+`answer-decision`. Writing the Charter itself stays on the web.
+
+## Tally
+
+`tally.rs` is phase 4 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync reads Tally
+whole through `Remote::fetch_tally` and replaces the device's copy
+(migration 18): the 50 most recent conversations, up to 600 of their
+messages and up to 100 pending proposals. Sign-out wipes it.
+
+Safety comes first. Every message goes through `crisis_signal` (the
+core's crisis data, `safety.rs`) before it leaves the
+device: a crisis turn is never sent, no model sees it, and the app
+shows fixed words with the 9-8-8 and 911 route. The Invest repo's
+`invest-ai` runs the same matcher over the same export
+(`_shared/crisis.ts`, synced from `export/crisis.json`) and answers a
+crisis turn that reaches it with the same words, filed with
+`meta.crisis`, which the app shows with the same card.
+
+Any other turn goes to `invest-ai` `chat` (a two-minute client, the
+server allows a turn 100 s) and lands once the server answers: its
+thread is read again, so the device shows what was filed. A failed
+turn is never posted again on its own (it may have arrived); the
+holder sends it again if the next sync doesn't show it. Proposals
+never apply themselves: accepting goes through `invest-bot`
+`accept-suggestion`, dismissing patches `agent_suggestions`, and the
+book is read again after an accept or an undo. Attachments are sent
+from the web app for now; what they propose shows in the inbox here.
 
 ## Trades
 

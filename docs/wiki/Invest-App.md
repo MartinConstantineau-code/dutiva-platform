@@ -22,9 +22,11 @@ memories and sync.
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
+| `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
+| `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
+| `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
-| `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed code. |
@@ -244,6 +246,58 @@ question comes back ([Core](Core.md#check-ups)).
   waiting for your answers, not checked yet, on track; a holding with
   no check-up says so), how many questions wait, and **Open Check-ups**.
 
+### The Charter and drop mode
+
+Phase 5 of the plan (`InvestCharter`). Your plan opens with **Your
+Charter**: its state in a line and how many decisions ask how they
+went.
+
+- **Drop mode:** when the server says a drop line was crossed, Today
+  opens with the plan, before the money check-in and any number: how
+  far below its high the portfolio is (hidden on a day amounts are),
+  the line the holder set, and their own words for it, then "Nothing
+  needs doing today" and **Open your Charter**.
+- **The Charter:** the server's state in words, the version and who
+  signed it, why it reads stale, every drop line with the holder's
+  words, the cooling-off, each rule as the server last read it, and
+  the annual review (due: go over it on the web).
+- **A risk edit's wait:** a change signed while markets are down says
+  when it may be confirmed; then **Confirm the change** or **Keep the
+  version in force**.
+- **A draft** (written on the web or with Tally) is signed here with
+  the holder's name and, once a Charter is in force, what changed and
+  why in twenty words at least.
+- **The decision log:** each out-of-plan trade or rule passed, why and
+  what was expected; when its day comes, **As I expected**, **Partly**
+  or **Not as I expected**, with a note.
+
+Left on the web for now: writing and editing the Charter (the builder
+and Tally's interview).
+
+### Tally
+
+Phase 4 of the plan, in the web app's words (`InvestTally`).
+
+- **The tab:** the review inbox with how many proposals wait, the
+  memories, and the conversations (open first); **New conversation**.
+- **A conversation:** the holder's words and Tally's answers in the
+  holder's language, each answer's warnings, how many proposals it
+  filed ("proposed": nothing changes until accepted), **Undo**, and a
+  menu to say it was helpful, wrong, unclear or risky. The composer
+  sends on Enter. A failed turn keeps its words and says it may have
+  arrived; nothing is sent again on its own.
+- **A crisis turn** never leaves the device: the core's check catches
+  it before sending, and the screen shows fixed words, the 9-8-8 route
+  (911 first when someone else could be hurt) with buttons to call or
+  text, that the portfolio will wait, and that the message stayed on
+  the phone. A crisis reply from the server shows the same card.
+- **The review inbox:** each proposal with its kind and title,
+  **Accept** (the server applies it; the book is read again) or
+  **Dismiss** (or swipe).
+
+Left on the web for now: attachments, renaming, closing and deleting
+conversations, and the inbox's history.
+
 ### Trades
 
 Phase 3 of the plan, in the web app's words (`InvestTrades`, ported
@@ -375,6 +429,20 @@ memory record ([Core](Core.md#memory)).
 - **Removing is undoable:** the memory leaves the screen at once with a
   "Removed: …" notice and **Undo**, and is deleted only when the notice
   closes without Undo (it times out; it is not left on screen).
+
+### Your data
+
+Phase 6 (`S.yourData`). Under the account on Your plan:
+
+- **Get a copy:** the core syncs, then hands over one JSON file
+  (`dutiva-invest-export-<day>.json`) through the share sheet: every
+  table the web's export has plus check-up answers, a check-up's
+  history and chat attachments' records, and the money check-ins kept
+  only on this device. In the browser, from memory.
+- **Erase my account** asks first in the platform's dialog (the
+  destructive action in red on iOS), then the server deletes
+  everything and the app returns to sign-in. Other Dutiva apps are not
+  touched.
 
 ### You
 

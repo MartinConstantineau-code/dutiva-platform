@@ -23,4 +23,16 @@
     <string name="err_already_sent">Ce mouvement a peut-être déjà atteint le serveur; il ne peut donc pas être annulé ici. Une fois synchronisé, inscrivez le mouvement inverse pour l’annuler.</string>
     <string name="err_other">Une erreur est survenue. Rien n’a été inscrit.</string>
     <string name="core_version">Noyau Dutiva %1$s</string>
+    <string name="portfolio_value">Valeur du portefeuille</string>
+    <string name="up_since_last">En hausse de %1$s depuis la dernière vérification</string>
+    <string name="down_since_last">En baisse de %1$s depuis la dernière vérification</string>
+    <string name="flat_since_last">Aucun changement depuis la dernière vérification</string>
+    <plurals name="trades_waiting">
+        <item quantity="one">%1$d opération attend votre accord.</item>
+        <item quantity="other">%1$d opérations attendent votre accord.</item>
+        <item quantity="many">%1$d opérations attendent votre accord.</item>
+    </plurals>
+    <string name="drop_kicker">VOTRE PLAN POUR CETTE BAISSE</string>
+    <string name="drop_line">Votre portefeuille a franchi une ligne de baisse fixée à %1$s. Vous avez écrit :</string>
+    <string name="drop_calm">Rien ne presse aujourd\'hui. Relisez-le avant d\'agir.</string>
 </resources>
