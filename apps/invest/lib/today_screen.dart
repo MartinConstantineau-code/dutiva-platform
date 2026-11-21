@@ -4,6 +4,7 @@
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/invest.dart' show InvestTrades;
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -12,6 +13,7 @@ import 'book.dart';
 import 'checkups_screen.dart' show HeldByStateCard;
 import 'portfolio_view.dart';
 import 'strings.dart';
+import 'trades_screen.dart' show openTrades, tradesSummary;
 
 class TodayScreen extends StatefulWidget {
   const TodayScreen({
@@ -79,7 +81,7 @@ class _TodayScreenState extends State<TodayScreen> {
                       ),
                     TodayWorth(book: book),
                     HeldByStateCard(book: book, openCheckups: widget.openCheckups),
-                    _NextStep(waiting: book.waiting, openTally: widget.openTally),
+                    _NextStep(book: book, waiting: book.waiting, openTally: widget.openTally),
                     OvernightCard(book: book),
                     const SizedBox(height: Space.lg),
                     Text(
@@ -225,18 +227,21 @@ class _Answered extends StatelessWidget {
 }
 
 class _NextStep extends StatelessWidget {
-  const _NextStep({required this.waiting, required this.openTally});
+  const _NextStep({required this.book, required this.waiting, required this.openTally});
+  final Book book;
   final int waiting;
   final VoidCallback openTally;
 
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
+    final trades = book.trades;
+    final tradesWaiting = book.tradesWaiting;
     return Card(
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(Radii.panel),
-        side: BorderSide(color: waiting > 0 ? t.warn : t.line),
+        side: BorderSide(color: waiting > 0 || tradesWaiting > 0 ? t.warn : t.line),
       ),
       child: Padding(
         padding: const EdgeInsets.all(Space.lg),
@@ -253,7 +258,16 @@ class _NextStep extends StatelessWidget {
               ),
             ),
             const SizedBox(height: Space.sm),
-            if (waiting > 0) ...[
+            // A trade waiting for the holder's OK comes first (D9).
+            if (trades != null && tradesWaiting > 0) ...[
+              Text(tradesSummary(context, trades), key: const ValueKey('today-trades')),
+              const SizedBox(height: Space.md),
+              FilledButton.icon(
+                onPressed: () => openTrades(context, book),
+                icon: const Icon(LucideIcons.arrowLeftRight, size: 18),
+                label: Text(context.t(InvestTrades.review)),
+              ),
+            ] else if (waiting > 0) ...[
               Text(
                 waiting == 1
                     ? context.t(S.nextStepWaitingOne)

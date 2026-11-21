@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phase 1 and phase 2 built (2026-11-21); the rest is not.
+phases 1, 2 and 3 built (2026-11-21); the rest is not.
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -80,12 +80,17 @@ Left on the web for now: writing a check-up itself (its reason,
 drivers, the spec's lint and "To finish"), editing goals, topics and
 rules, and the check-up history (`invest_thesis_events`).
 
-**3. Trades.** `invest_orders`, `invest_order_fills`; drafts, queue,
+**3. Trades (built).** `invest_orders`, `invest_order_fills`; drafts, queue,
 cancel, `execute-order` (human only, a calm confirm, never a
 countdown), `import-fill`, `record-dividend`, `record-split`,
 watchlist, recurring, the stress test, CSV export. "Sleep on it" beside
 every yes; an out-of-plan trade takes its reason and shows the
-cooling-off date (D34).
+cooling-off date (D34). Built as core `trades.rs` (migration 17): the
+Charter's gate stays the server's, its 409 read as an outcome the app
+words; "what if" replays on the device through the portfolio's
+marking; the realized-gains CSV goes out through the share sheet.
+Left on the web for now: per-holding shocks typed in and the deeper
+stress.
 
 **4. Tally.** `invest-ai` `chat` over SSE (never re-post a failed
 turn), threads, attachments as review cards, reactions,

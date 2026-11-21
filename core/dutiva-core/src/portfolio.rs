@@ -430,12 +430,63 @@ fn holding_view(
     }
 }
 
-/// Marks the book from the device's copy of the server's rows.
+/// "What if prices moved?" shocks (the Invest repo's
+/// `src/data/stressTest.ts`, `replayStress`): each `(match, pct, fx)` moves
+/// every holding whose symbol matches (`ALL` matches every one) by `pct`
+/// percent; an `fx` shock is a move of the base currency, so a foreign
+/// holding is divided by `1 + pct/100`, and foreign cash takes the `ALL`
+/// one. Shocks on the same holding add up. None: the book as it is.
+#[derive(Debug, Clone, Default)]
+pub(crate) struct Shocks(pub(crate) Vec<(String, Decimal, bool)>);
+
+impl Shocks {
+    fn pct(&self, symbol: &str, fx: bool) -> Decimal {
+        self.0
+            .iter()
+            .filter(|(m, _, k)| *k == fx && (m == "ALL" || m.eq_ignore_ascii_case(symbol)))
+            .fold(Decimal::ZERO, |t, (_, p, _)| t + *p)
+    }
+
+    fn all_fx(&self) -> Decimal {
+        self.0
+            .iter()
+            .filter(|(m, _, k)| *k && m == "ALL")
+            .fold(Decimal::ZERO, |t, (_, p, _)| t + *p)
+    }
+
+    /// `1 + pct/100`, floored at zero: a shock can wipe a value out but
+    /// never flip its sign.
+    fn factor(pct: Decimal) -> Decimal {
+        if pct <= -Decimal::ONE_HUNDRED {
+            return Decimal::ZERO;
+        }
+        Decimal::ONE + pct / Decimal::ONE_HUNDRED
+    }
+
+    /// A foreign leg under a base-currency move; none for a -100 % move,
+    /// which has no finite answer.
+    fn fx_divide(value: Decimal, pct: Decimal) -> Option<Decimal> {
+        if pct.is_zero() {
+            return Some(value);
+        }
+        let f = Self::factor(pct);
+        if f.is_zero() {
+            None
+        } else {
+            value.checked_div(f)
+        }
+    }
+}
+
+/// Marks the book from the device's copy of the server's rows, under
+/// `shocks` (none for the book as it is).
+#[allow(clippy::too_many_lines)]
 fn mark_book(
     accounts: &[Account],
     positions: &[ServerPosition],
     prices: &[ServerPriceMark],
     rates: &Rates,
+    shocks: &Shocks,
 ) -> PortfolioView {
     let base = accounts
         .iter()
@@ -451,7 +502,15 @@ fn mark_book(
 
     let mut cash = Some(Decimal::ZERO);
     for a in accounts.iter().filter(|a| a.active) {
-        let leg = dec(&a.cash).and_then(|c| rates.convert(c, &a.base_currency, &base));
+        let leg = dec(&a.cash)
+            .and_then(|c| rates.convert(c, &a.base_currency, &base))
+            .and_then(|v| {
+                if a.base_currency == base {
+                    Some(v)
+                } else {
+                    Shocks::fx_divide(v, shocks.all_fx())
+                }
+            });
         if !add_to(&mut cash, leg) {
             missing(&a.base_currency);
         }
@@ -474,6 +533,7 @@ fn mark_book(
             .get(&(p.asset_class.as_str(), p.symbol.as_str()))
             .and_then(|s| dec(&s.price).map(|price| (*s, price)));
         let (mark, mark_ccy, source) = price_of(p, snap, avg);
+        let mark = mark * Shocks::factor(shocks.pct(&p.symbol, false));
         if let Some((s, _)) = snap
             && prices_at.as_deref().is_none_or(|at| s.as_of.as_str() > at)
         {
@@ -484,7 +544,14 @@ fn mark_book(
         }
         let value = qty
             .checked_mul(mark)
-            .and_then(|v| rates.convert(v, mark_ccy, &base));
+            .and_then(|v| rates.convert(v, mark_ccy, &base))
+            .and_then(|v| {
+                if mark_ccy == base {
+                    Some(v)
+                } else {
+                    Shocks::fx_divide(v, shocks.pct(&p.symbol, true))
+                }
+            });
         let cost = qty
             .checked_mul(avg)
             .and_then(|v| rates.convert(v, &p.currency, &base));
@@ -646,6 +713,13 @@ impl Store {
     }
 
     fn portfolio(&self) -> Result<PortfolioView> {
+        let mut view = self.portfolio_under(&Shocks::default())?;
+        view.read_at = self.meta_get(READ_AT)?;
+        Ok(view)
+    }
+
+    /// The book marked under `shocks`, from the device's copy.
+    pub(crate) fn portfolio_under(&self, shocks: &Shocks) -> Result<PortfolioView> {
         let accounts = self
             .conn
             .prepare(
@@ -716,9 +790,13 @@ impl Store {
                 rates.insert((from, to), r);
             }
         }
-        let mut view = mark_book(&accounts, &positions, &prices, &Rates(rates));
-        view.read_at = self.meta_get(READ_AT)?;
-        Ok(view)
+        Ok(mark_book(
+            &accounts,
+            &positions,
+            &prices,
+            &Rates(rates),
+            shocks,
+        ))
     }
 
     fn value_trend(&self, days: u32) -> Result<ValueTrend> {

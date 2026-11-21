@@ -156,6 +156,73 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Everything the trades read (Invest): orders (newest first), their
+    /// fills (newest first), the watchlist, recurring contributions and
+    /// saved scenarios.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "trades")]
+    fn fetch_trades(&self, access_token: &str) -> Result<crate::trades::ServerTrades> {
+        let _ = access_token;
+        Ok(crate::trades::ServerTrades::default())
+    }
+
+    /// Inserts one of the holder's own rows in a trades table
+    /// (`invest_orders`, `invest_watchlist`,
+    /// `invest_recurring_contributions`, `invest_stress_scenarios`), or
+    /// replaces it when `row` carries its `id`; the row as the server
+    /// kept it.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "trades")]
+    fn put_trade_row(
+        &self,
+        access_token: &str,
+        table: &str,
+        row: &serde_json::Value,
+    ) -> Result<serde_json::Value> {
+        let _ = (access_token, table, row);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Deletes one of the holder's own rows in a trades table.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "trades")]
+    fn delete_trade_row(&self, access_token: &str, table: &str, id: &str) -> Result<()> {
+        let _ = (access_token, table, id);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// Moves an open order (`draft` or `queued`) to `queued` or
+    /// `cancelled`; false when it was no longer open.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "trades")]
+    fn set_order_status(&self, access_token: &str, id: &str, status: &str) -> Result<bool> {
+        let _ = (access_token, id, status);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// One `invest-bot` action whose answer the caller reads whole: the
+    /// status and body of a 2xx or a 4xx (a refusal, with its details).
+    ///
+    /// # Errors
+    /// `SignedOut` for 401 and 403; `Server` for a 5xx; `Offline`.
+    #[cfg(feature = "trades")]
+    fn invest_bot(
+        &self,
+        access_token: &str,
+        body: &serde_json::Value,
+    ) -> Result<(u16, serde_json::Value)> {
+        let _ = (access_token, body);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Sends one queued memory change. Each op is idempotent on its own
     /// (docs/specs/memory-record.md, section 6), so a resend is safe.
     /// `Rejected("memory_deleted")` means the memory is a tombstone there;

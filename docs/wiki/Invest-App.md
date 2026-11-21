@@ -22,6 +22,7 @@ memories and sync.
 | `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
 | `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
+| `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
@@ -242,6 +243,58 @@ question comes back ([Core](Core.md#check-ups)).
 - **Today** lists every holding by its check-up's state (needs a look,
   waiting for your answers, not checked yet, on track; a holding with
   no check-up says so), how many questions wait, and **Open Check-ups**.
+
+### Trades
+
+Phase 3 of the plan, in the web app's words (`InvestTrades`, ported
+with its French). Opened from Portfolio's **Trades** card and from
+Today, whose one next step is a trade waiting for the holder's OK
+when there is one. Every settlement is the server's
+([Core](Core.md#trades)); every write needs a connection and is never
+queued: offline, a calm line says so and nothing moves.
+
+- **The groups:** waiting for your OK, approved, done (five, then
+  "Show all") and closed, under a summary sentence ("1 trade is
+  waiting for your OK."). A row says real or practice, when it was
+  drafted, "ends soon", and "Outside your plan" once a wait started.
+- **A trade's sheet** (a sheet on phones, a dialog when wide) says
+  where it came from, the account, how many, the price asked, how it
+  went through and its average price, and that only the holder makes
+  a trade, at their broker. **I made this trade** takes the price
+  got (empty for the price asked) and asks first in the platform's
+  dialog, with **Sleep on it** as the other answer; **Approve for
+  later**, **Sleep on it** and **Cancel this trade** (asked first) sit
+  beside it. Never a countdown.
+- **The Charter's pause** (D34): when the server says the trade is
+  outside the plan, the sheet says how, shows the holder's own words,
+  and asks why in at least twenty words (counted as the server counts
+  them) and what they expect; the button stays off until the reason
+  is long enough. Then the wait starts, and the sheet says the day
+  and time it can be recorded from. A rule the holder set (quiet
+  hours, a fresh headline, a run-up, the month's cap) asks for its
+  reason the same way, and **Go ahead anyway**.
+- **Draft a trade** (the button at the bottom): account, buy or sell,
+  the ticker and its kind, how many, market or limit with its price,
+  real or practice, a note. **Record something done:** a past trade,
+  a dividend or a split on a holding.
+- **The watchlist** with last prices (swipe or the cross to stop
+  watching), **recurring contributions** (an adaptive switch pauses
+  one; tap to change or stop it), **What if prices moved?** (everything
+  -10, -20 or -30 %, replayed on the device, kept by name to run
+  again), and **this year's gains on sales** shared as the web's CSV
+  through the share sheet.
+
+A refusal while a sheet or form is open shows at its foot, not behind
+it. Seen (2026-11-21, the preview at phone width, the desktop app's
+browser pane, the real core in Wasm): Today's next step, Portfolio's
+card, the groups, a trade's sheet and its confirm, a refusal in the
+sheet, the watchlist, a contribution, and everything -10 % (CA$11,628.00
+to CA$10,590.20). Not yet seen: a device, signed in, the Charter's
+pause against the server.
+
+Left on the web for now: per-holding shocks typed in, the deeper
+stress (alerts, check-ups and goals at those prices), and the
+Charter's own pages.
 
 ### The portfolio
 

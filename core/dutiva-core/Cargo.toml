@@ -14,7 +14,7 @@ crate-type = ["rlib"]
 # Every device class picks only what fits it. A watch build is
 # `--no-default-features --features store,sync`. Each feature pulls in
 # only the libraries it needs.
-default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups"]
+default = ["store", "sync", "memory", "checkin", "mira", "guide", "practice", "community", "photo", "live", "habits", "journal", "voice", "safety", "reminders", "steady", "portfolio", "checkups", "trades"]
 # Encrypted on-device database (SQLCipher).
 store = ["dep:rusqlite", "dep:libsqlite3-sys", "dep:dutiva-sqlcipher", "dep:sqlite-wasm-rs"]
 # Supabase auth + offline-first sync over HTTPS.
@@ -82,6 +82,10 @@ portfolio = ["sync"]
 # topics, alert rules and alerts, read on every sync; answers and
 # questions written through the server, which keeps every verdict.
 checkups = ["portfolio"]
+# Trades (Invest): orders from draft to done, fills, the watchlist,
+# recurring contributions and "what if" scenarios, read on every sync;
+# every write goes through the server, which settles every trade.
+trades = ["checkups"]
 # On-device inference (embeddings, small models): phones, desktop, headsets.
 ai = ["memory"]
 

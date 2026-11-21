@@ -1,0 +1,2093 @@
+//! Trades as the device sees them (Invest; phase 3 of
+//! `docs/plans/invest-native.md`): every order from draft to done and how
+//! it went through, the watchlist, recurring contributions, and "what if
+//! prices moved?".
+//!
+//! Only the holder makes a trade, at their broker; the app records it.
+//! Every settlement is the server's (AGENTS.md rule 3): recording a trade
+//! (`execute-order`), a past one (`import-fill`), a dividend
+//! (`record-dividend`) and a split (`record-split`) all go to `invest-bot`,
+//! which moves the positions and the cash, and a sync then reads the book
+//! again. So is the Charter's out-of-plan gate (D34): a trade the Charter
+//! flags comes back asking for the holder's reason, then for the end of
+//! the cooling-off; the device says what the server said and never decides
+//! it.
+//!
+//! What the device works out is only what the web app's Trades page works
+//! out from the rows (the Invest repo's `src/surfaces/trades/Trades.tsx`,
+//! `src/data/freshness.ts`): which group each order sits in, a draft
+//! older than seven days ending soon, where it came from, the average
+//! price of its fills. "What if prices moved?" replays shocks on the
+//! device's copy of the book (`replayStress`, `src/data/stressTest.ts`),
+//! through the portfolio's own marking. The year's realized gains on sales
+//! export as the web's CSV.
+//!
+//! Drafts, approvals, cancels, the watchlist, recurring contributions and
+//! saved scenarios are the holder's own rows, written straight to the
+//! server and kept here once it answers. None takes an operation id there,
+//! so none is queued offline: the holder does it again once connected.
+
+use std::collections::HashMap;
+use std::str::FromStr;
+
+use rusqlite::{Connection, OptionalExtension, params};
+use rust_decimal::{Decimal, RoundingStrategy};
+use serde::Deserialize;
+use serde_json::{Value, json};
+use time::format_description::well_known::Rfc3339;
+use time::macros::format_description;
+use time::{Date, Duration, OffsetDateTime};
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::money::{parse_cash_amount, to_wire};
+use crate::portfolio::Shocks;
+use crate::store::Store;
+
+/// Orders the device reads, newest first (the web reads as many).
+pub(crate) const ORDERS_KEPT: u32 = 500;
+/// Fills the device reads, newest first.
+pub(crate) const FILLS_KEPT: u32 = 2000;
+/// A draft older than this ends soon (`DRAFT_EXPIRY_DAYS`).
+const DRAFT_EXPIRY_DAYS: i64 = 7;
+/// The fewest words a reason for an out-of-plan trade takes
+/// (`OVERRIDE_MIN_WORDS`); the server's answer says it too.
+pub const REASON_MIN_WORDS: u32 = 20;
+/// The longest ticker the device sends.
+const SYMBOL_MAX: usize = 32;
+/// The longest scenario name.
+const SCENARIO_NAME_MAX: usize = 80;
+/// The most shocks one scenario holds.
+const SHOCKS_MAX: usize = 20;
+/// The largest quantity, price or ratio the device sends.
+const MAX_NUMBER: i64 = 1_000_000_000_000;
+
+const READ_AT: &str = "trades.read_at";
+const ASSET_CLASSES: &[&str] = &["equity", "etf", "crypto", "bond", "cash", "other"];
+
+// ── what the server sends ─────────────────────────────────────────────
+
+/// One order (`invest_orders`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerOrder {
+    /// Server id.
+    pub id: String,
+    /// The account it is for.
+    pub account_id: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// Ticker.
+    pub symbol: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units, exact.
+    pub quantity: String,
+    /// `paper` (practice) or `live` (real).
+    pub mode: String,
+    /// `market` or `limit`.
+    pub order_type: String,
+    /// The limit, for a limit order.
+    pub limit_price: Option<String>,
+    /// `draft`, `queued`, `executed`, `cancelled`, `failed` or `expired`.
+    pub status: String,
+    /// The alert that drafted it.
+    pub signal_id: Option<String>,
+    /// The alert rule that drafted it.
+    pub strategy_id: Option<String>,
+    /// The price asked.
+    pub requested_price: Option<String>,
+    /// The price it went through at.
+    pub executed_price: Option<String>,
+    /// When it went through.
+    pub executed_at: Option<String>,
+    /// `import`, `rebalance → N%`, or the holder's own words.
+    pub note: Option<String>,
+    /// The step that failed (`step:code`), on a failed order.
+    pub error: Option<String>,
+    /// The end of its cooling-off, once an out-of-plan wait started.
+    pub cooling_until: Option<String>,
+    /// The holder's reason for going outside the plan.
+    pub override_reason: Option<String>,
+    /// When it was drafted.
+    pub created_at: String,
+}
+
+/// How an order went through (`invest_order_fills`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerFill {
+    /// Server id.
+    pub id: String,
+    /// Its order; none once the order was deleted.
+    pub order_id: Option<String>,
+    /// The account.
+    pub account_id: Option<String>,
+    /// As on the server.
+    pub asset_class: Option<String>,
+    /// Ticker.
+    pub symbol: Option<String>,
+    /// `buy` or `sell`.
+    pub side: Option<String>,
+    /// Units.
+    pub quantity: String,
+    /// The price per unit.
+    pub price: String,
+    /// What each unit had cost before this fill (a sale's gain counts
+    /// against it).
+    pub avg_cost_at_fill: Option<String>,
+    /// When it went through.
+    pub filled_at: String,
+}
+
+/// One watched instrument (`invest_watchlist`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerWatch {
+    /// Server id.
+    pub id: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// Ticker.
+    pub symbol: String,
+    /// When it was added.
+    pub created_at: String,
+}
+
+/// One recurring contribution (`invest_recurring_contributions`).
+#[derive(Debug, Clone, PartialEq, Eq, Deserialize)]
+pub struct ServerRecurring {
+    /// Server id.
+    pub id: String,
+    /// The account it pays into.
+    pub account_id: String,
+    /// In the account's currency.
+    pub amount: String,
+    /// `weekly` or `monthly`.
+    pub cadence: String,
+    /// The next day it is recorded, `YYYY-MM-DD`.
+    pub next_run_on: String,
+    /// Paused when false.
+    pub enabled: bool,
+}
+
+/// One saved "what if" (`invest_stress_scenarios`).
+#[derive(Debug, Clone, PartialEq, Deserialize)]
+pub struct ServerScenario {
+    /// Server id.
+    pub id: String,
+    /// The holder's name for it.
+    pub name: String,
+    /// `[{ match, pct, kind? }]`, as the web writes them.
+    pub shocks: Value,
+}
+
+/// Everything one read brings.
+#[derive(Debug, Clone, PartialEq, Default, Deserialize)]
+pub struct ServerTrades {
+    /// Newest first.
+    pub orders: Vec<ServerOrder>,
+    /// Newest first.
+    pub fills: Vec<ServerFill>,
+    /// Oldest first.
+    pub watchlist: Vec<ServerWatch>,
+    /// Oldest first.
+    pub recurring: Vec<ServerRecurring>,
+    /// Oldest first.
+    pub scenarios: Vec<ServerScenario>,
+}
+
+// ── what the screens get ──────────────────────────────────────────────
+
+/// How one order went through.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct FillView {
+    /// Units.
+    pub quantity: String,
+    /// The price per unit.
+    pub price: String,
+    /// RFC 3339.
+    pub filled_at: String,
+}
+
+/// One order, as the Trades screen shows it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct OrderView {
+    /// Server id.
+    pub id: String,
+    /// The account.
+    pub account_id: String,
+    /// Its name; empty when the device has not read it.
+    pub account_name: String,
+    /// Ticker.
+    pub symbol: String,
+    /// The company or fund's name; the ticker when the feed has none.
+    pub name: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units.
+    pub quantity: String,
+    /// `paper` (practice) or `live` (real).
+    pub mode: String,
+    /// `market` or `limit`.
+    pub order_type: String,
+    /// The limit, for a limit order.
+    pub limit_price: Option<String>,
+    /// The price asked.
+    pub requested_price: Option<String>,
+    /// The price it went through at.
+    pub executed_price: Option<String>,
+    /// When it went through.
+    pub executed_at: Option<String>,
+    /// As on the server.
+    pub status: String,
+    /// `waiting` (a draft, for the holder's OK), `approved` (queued),
+    /// `done` or `closed` (cancelled, failed or expired).
+    pub stage: String,
+    /// When it was drafted.
+    pub created_at: String,
+    /// A draft older than seven days: it ends soon.
+    pub ends_soon: bool,
+    /// The quote's currency, from the price feed; none when unknown
+    /// (never guessed).
+    pub currency: Option<String>,
+    /// `alert`, `import`, `rebalance`, `note` or `you`.
+    pub origin: String,
+    /// The alert rule's name, for `alert`, when the device has it.
+    pub strategy_name: Option<String>,
+    /// The share it moves back toward, for `rebalance`.
+    pub rebalance_pct: Option<String>,
+    /// The holder's own words, for `note`.
+    pub note: Option<String>,
+    /// The end of its cooling-off, once an out-of-plan wait started.
+    pub cooling_until: Option<String>,
+    /// Still cooling off as of now: it can't be recorded yet.
+    pub cooling: bool,
+    /// The holder's reason for going outside the plan.
+    pub reason: Option<String>,
+    /// The failed step, on a failed order.
+    pub error: Option<String>,
+    /// How it went through, oldest first.
+    pub fills: Vec<FillView>,
+    /// The average price over its fills.
+    pub average_price: Option<String>,
+}
+
+/// One watched instrument.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct WatchView {
+    /// Server id.
+    pub id: String,
+    /// Ticker.
+    pub symbol: String,
+    /// The company or fund's name; the ticker when the feed has none.
+    pub name: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// The last price the device read.
+    pub price: Option<String>,
+    /// That price's currency.
+    pub currency: Option<String>,
+    /// Held in an active account too.
+    pub held: bool,
+}
+
+/// One recurring contribution.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecurringView {
+    /// Server id.
+    pub id: String,
+    /// The account.
+    pub account_id: String,
+    /// Its name.
+    pub account_name: String,
+    /// Two decimals.
+    pub amount: String,
+    /// The account's currency.
+    pub currency: String,
+    /// `weekly` or `monthly`.
+    pub cadence: String,
+    /// `YYYY-MM-DD`.
+    pub next_run_on: String,
+    /// Paused when false.
+    pub enabled: bool,
+}
+
+/// One shock: `symbol` (a ticker, or `ALL` for every holding) moves by
+/// `pct` percent; with `fx`, the base currency moves instead.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Shock {
+    /// A ticker, or `ALL`.
+    pub symbol: String,
+    /// Percent points, signed (`-20`).
+    pub pct: String,
+    /// A base-currency move rather than a price move.
+    pub fx: bool,
+}
+
+/// One saved "what if".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ScenarioView {
+    /// Server id.
+    pub id: String,
+    /// The holder's name for it.
+    pub name: String,
+    /// Its shocks.
+    pub shocks: Vec<Shock>,
+}
+
+/// Everything the Trades screen shows.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct TradesView {
+    /// Drafts waiting for the holder's OK, newest first.
+    pub waiting: Vec<OrderView>,
+    /// Approved, not done yet.
+    pub approved: Vec<OrderView>,
+    /// Done.
+    pub done: Vec<OrderView>,
+    /// Cancelled, failed or expired.
+    pub closed: Vec<OrderView>,
+    /// Drafts that end soon.
+    pub ending_soon: u32,
+    /// Oldest first.
+    pub watchlist: Vec<WatchView>,
+    /// Oldest first.
+    pub recurring: Vec<RecurringView>,
+    /// Oldest first.
+    pub scenarios: Vec<ScenarioView>,
+    /// When this device last read the trades; none before the first
+    /// sync.
+    pub read_at: Option<String>,
+}
+
+/// One holding under a "what if".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StressLeg {
+    /// Ticker.
+    pub symbol: String,
+    /// The company or fund's name.
+    pub name: String,
+    /// Its value now, in the base currency.
+    pub before: Option<String>,
+    /// Its value under the shocks.
+    pub after: Option<String>,
+    /// After less before, signed.
+    pub change: Option<String>,
+}
+
+/// The book under a "what if".
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct StressView {
+    /// Every amount below is in this currency.
+    pub base_currency: String,
+    /// The whole book now, cash included; none when any part has no rate.
+    pub before: Option<String>,
+    /// The whole book under the shocks.
+    pub after: Option<String>,
+    /// After less before, signed.
+    pub change: Option<String>,
+    /// That change against the book now, percent, one decimal, signed.
+    pub change_pct: Option<String>,
+    /// Each holding, in the portfolio's order.
+    pub legs: Vec<StressLeg>,
+}
+
+/// A trade the holder drafts.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewTrade {
+    /// An active account.
+    pub account_id: String,
+    /// Ticker.
+    pub symbol: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units.
+    pub quantity: String,
+    /// `paper` (practice) or `live` (real).
+    pub mode: String,
+    /// `market` or `limit`.
+    pub order_type: String,
+    /// Needed for a limit order.
+    pub limit_price: Option<String>,
+    /// The price the holder expects.
+    pub requested_price: Option<String>,
+    /// The holder's own words.
+    pub note: Option<String>,
+}
+
+/// A trade already made elsewhere, recorded after the fact.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct NewPastTrade {
+    /// An active account.
+    pub account_id: String,
+    /// Ticker.
+    pub symbol: String,
+    /// As on the server.
+    pub asset_class: String,
+    /// `buy` or `sell`.
+    pub side: String,
+    /// Units.
+    pub quantity: String,
+    /// The price per unit it went through at.
+    pub price: String,
+    /// The day, `YYYY-MM-DD`, never in the future; today when none.
+    pub filled_on: Option<String>,
+}
+
+/// What the holder sends with "I made this trade".
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct RecordTrade {
+    /// The price they got; the price asked when none.
+    pub price: Option<String>,
+    /// Their reason, for a trade outside the plan.
+    pub reason: Option<String>,
+    /// What they expect to happen (optional).
+    pub expected: Option<String>,
+    /// Their reason for going past a rule they set.
+    pub glass_reason: Option<String>,
+    /// The rules that reason is for (the outcome's `needs`).
+    pub glass: Vec<String>,
+}
+
+/// One part of the Charter's answer: a way the trade is outside the plan,
+/// or a rule it goes past (`PlanBreak`, the Invest repo's
+/// `src/data/charterTypes.ts`). Each field is set only for the keys that
+/// carry it.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TradeBreak {
+    /// `tier_cap`, `unchecked`, `drawdown_sell`, `monthly_limit`,
+    /// `momentum`, `momentum_unknown`, `headline` or `quiet_hours`.
+    pub key: String,
+    /// The instrument.
+    pub symbol: Option<String>,
+    /// Its share of the portfolio after the trade (`tier_cap`).
+    pub after_pct: Option<String>,
+    /// The share the Charter allows new money to take it to (`tier_cap`).
+    pub limit_pct: Option<String>,
+    /// How far the portfolio is below its high (`drawdown_sell`).
+    pub drawdown_pct: Option<String>,
+    /// Out-of-plan trades passed this month, and the cap
+    /// (`monthly_limit`).
+    pub used: Option<u32>,
+    /// The cap.
+    pub limit: Option<u32>,
+    /// The run's length in days (`momentum`, `momentum_unknown`).
+    pub days: Option<u32>,
+    /// How much it rose (`momentum`).
+    pub rose_pct: Option<String>,
+    /// How fresh the headline is (`headline`).
+    pub hours: Option<u32>,
+    /// Quiet hours, `HH:MM` (`quiet_hours`).
+    pub from: Option<String>,
+    /// Quiet hours' end.
+    pub to: Option<String>,
+}
+
+/// How "I made this trade" went: the server's answer, in parts.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct TradeOutcome {
+    /// `done` (recorded; the book is read again), `cooling` (the wait has
+    /// started, until `cooling_until`), `needs_reason` (outside the plan:
+    /// say why), `reason_short` (fewer than `min_words`), `waiting` (the
+    /// wait isn't over), `guardrail` (it goes past a rule the holder set:
+    /// say why, for each of `needs`).
+    pub kind: String,
+    /// The end of the cooling-off.
+    pub cooling_until: Option<String>,
+    /// The fewest words a reason takes.
+    pub min_words: u32,
+    /// What the holder wrote in their Charter about these, to read again.
+    pub words: Vec<String>,
+    /// How it is outside the plan.
+    pub breaks: Vec<TradeBreak>,
+    /// The rules it goes past.
+    pub glass: Vec<TradeBreak>,
+    /// The rules still needing a reason.
+    pub needs: Vec<String>,
+}
+
+/// A recurring contribution to add (no `id`) or change.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RecurringInput {
+    /// The one to change; none to add one.
+    pub id: Option<String>,
+    /// An active account.
+    pub account_id: String,
+    /// In the account's currency.
+    pub amount: String,
+    /// `weekly` or `monthly`.
+    pub cadence: String,
+    /// The first (or next) day, `YYYY-MM-DD`; unchanged when none, today
+    /// for a new one. Its day of the month anchors the schedule.
+    pub next_run_on: Option<String>,
+    /// Paused when false.
+    pub enabled: bool,
+}
+
+// ── rules ─────────────────────────────────────────────────────────────
+
+/// Words in a reason, as the server counts them (`wordCount`).
+#[must_use]
+pub fn reason_words(text: &str) -> u32 {
+    u32::try_from(text.split_whitespace().count()).unwrap_or(u32::MAX)
+}
+
+fn instant(s: &str) -> Option<OffsetDateTime> {
+    OffsetDateTime::parse(s.trim(), &Rfc3339).ok().or_else(|| {
+        // PostgREST writes `2026-11-20T10:00:00+00:00` and sometimes a
+        // fraction; both parse as RFC 3339. A bare date is midnight UTC.
+        day(s).map(|d| d.midnight().assume_utc())
+    })
+}
+
+fn day(s: &str) -> Option<Date> {
+    Date::parse(s.trim(), format_description!("[year]-[month]-[day]")).ok()
+}
+
+fn iso(t: OffsetDateTime) -> String {
+    t.format(&Rfc3339).unwrap_or_default()
+}
+
+fn dec(s: &str) -> Option<Decimal> {
+    Decimal::from_str(s.trim()).ok()
+}
+
+/// A number the holder typed: positive, a `.` or a lone `,` as the
+/// decimal mark, spaces as thousands separators.
+fn typed_number(input: &str) -> Option<Decimal> {
+    let s: String = input
+        .chars()
+        .filter(|c| !c.is_whitespace() && *c != '\u{202f}')
+        .collect();
+    let s = if s.contains('.') {
+        s.replace(',', "")
+    } else {
+        s.replace(',', ".")
+    };
+    let v = Decimal::from_str(&s).ok()?;
+    (v > Decimal::ZERO && v <= Decimal::from(MAX_NUMBER)).then(|| v.normalize())
+}
+
+fn checked_number(input: &str, code: &str) -> Result<String> {
+    typed_number(input)
+        .map(|v| v.to_string())
+        .ok_or_else(|| CoreError::Rejected(code.into()))
+}
+
+fn checked_symbol(input: &str) -> Result<String> {
+    let s = input.trim().to_uppercase();
+    let ok = !s.is_empty()
+        && s.len() <= SYMBOL_MAX
+        && s.chars()
+            .all(|c| c.is_ascii_alphanumeric() || ".-^=:/".contains(c));
+    if ok {
+        Ok(s)
+    } else {
+        Err(CoreError::Rejected("invalid_symbol".into()))
+    }
+}
+
+fn checked_class(input: &str) -> Result<&str> {
+    ASSET_CLASSES
+        .iter()
+        .find(|c| **c == input)
+        .copied()
+        .ok_or_else(|| CoreError::Rejected("invalid_asset_class".into()))
+}
+
+fn checked_side(side: &str) -> Result<&str> {
+    match side {
+        "buy" | "sell" => Ok(side),
+        _ => Err(CoreError::Rejected("invalid_side".into())),
+    }
+}
+
+fn money(v: Decimal) -> String {
+    to_wire(v.round_dp_with_strategy(2, RoundingStrategy::MidpointAwayFromZero))
+}
+
+fn signed_pct(v: Decimal) -> String {
+    let mut r = v.round_dp_with_strategy(1, RoundingStrategy::MidpointAwayFromZero);
+    r.rescale(1);
+    r.to_string()
+}
+
+/// Where an order came from (`tradeOrigin`, `TradeDrawer.tsx`).
+fn origin(o: &ServerOrder) -> (&'static str, Option<String>, Option<String>) {
+    if o.strategy_id.is_some() || o.signal_id.is_some() {
+        return ("alert", None, None);
+    }
+    let note = o.note.as_deref().map_or_default(str::trim);
+    if note == "import" {
+        return ("import", None, None);
+    }
+    if let Some(pct) = note
+        .strip_prefix("rebalance → ")
+        .and_then(|r| r.strip_suffix('%'))
+        .filter(|p| dec(p).is_some())
+    {
+        return ("rebalance", Some(pct.to_string()), None);
+    }
+    if note.is_empty() {
+        ("you", None, None)
+    } else {
+        ("note", None, Some(note.to_string()))
+    }
+}
+
+fn stage(status: &str) -> &'static str {
+    match status {
+        "draft" => "waiting",
+        "queued" => "approved",
+        "executed" => "done",
+        _ => "closed",
+    }
+}
+
+fn shocks_of(v: &Value) -> Vec<Shock> {
+    v.as_array().map_or_default(|a| {
+        a.iter()
+            .filter_map(|s| {
+                let symbol = s.get("match")?.as_str()?.to_string();
+                let pct = s.get("pct")?;
+                let pct = pct
+                    .as_str()
+                    .and_then(dec)
+                    .or_else(|| Decimal::from_str(&pct.to_string()).ok())?;
+                let fx = s.get("kind").and_then(Value::as_str) == Some("fx");
+                Some(Shock {
+                    symbol,
+                    pct: pct.normalize().to_string(),
+                    fx,
+                })
+            })
+            .collect()
+    })
+}
+
+fn checked_shocks(shocks: &[Shock]) -> Result<Shocks> {
+    if shocks.is_empty() || shocks.len() > SHOCKS_MAX {
+        return Err(CoreError::Rejected("invalid_shock".into()));
+    }
+    let mut out = Vec::with_capacity(shocks.len());
+    for s in shocks {
+        let symbol = if s.symbol.trim().eq_ignore_ascii_case("ALL") {
+            "ALL".to_string()
+        } else {
+            checked_symbol(&s.symbol).map_err(|_| CoreError::Rejected("invalid_shock".into()))?
+        };
+        let raw = s.pct.trim().trim_end_matches('%').replace(',', ".");
+        let pct = Decimal::from_str(raw.trim())
+            .ok()
+            .filter(|p| p.abs() <= Decimal::from(1000))
+            .ok_or_else(|| CoreError::Rejected("invalid_shock".into()))?;
+        out.push((symbol, pct, s.fx));
+    }
+    Ok(Shocks(out))
+}
+
+fn break_of(v: &Value) -> TradeBreak {
+    let text = |k: &str| {
+        v.get(k).and_then(|x| {
+            x.as_str()
+                .map(str::to_owned)
+                .or_else(|| x.as_f64().map(|f| f.to_string()))
+        })
+    };
+    let num = |k: &str| {
+        v.get(k)
+            .and_then(Value::as_f64)
+            .filter(|f| *f >= 0.0)
+            .and_then(|f| {
+                #[allow(clippy::cast_possible_truncation, clippy::cast_sign_loss)]
+                let n = f.round() as u64;
+                u32::try_from(n).ok()
+            })
+    };
+    let pct = |k: &str| {
+        v.get(k)
+            .and_then(|x| Decimal::from_str(&x.to_string()).ok())
+            .map(signed_pct)
+    };
+    TradeBreak {
+        key: text("key").unwrap_or_default(),
+        symbol: v.get("symbol").and_then(Value::as_str).map(str::to_owned),
+        after_pct: pct("afterPct"),
+        limit_pct: pct("limitPct"),
+        drawdown_pct: pct("drawdownPct"),
+        used: num("used"),
+        limit: num("limit"),
+        days: num("days"),
+        rose_pct: pct("rosePct"),
+        hours: num("hours"),
+        from: v.get("from").and_then(Value::as_str).map(str::to_owned),
+        to: v.get("to").and_then(Value::as_str).map(str::to_owned),
+    }
+}
+
+fn strings(v: Option<&Value>) -> Vec<String> {
+    v.and_then(Value::as_array).map_or_default(|a| {
+        a.iter()
+            .filter_map(Value::as_str)
+            .map(str::to_owned)
+            .collect()
+    })
+}
+
+/// The Charter's refusal (`charter_*`, 409) as an outcome; none for any
+/// other answer.
+fn charter_outcome(body: &Value) -> Option<TradeOutcome> {
+    let code = body.get("error").and_then(Value::as_str)?;
+    let kind = match code {
+        "charter_out_of_plan" => "needs_reason",
+        "charter_reason_short" => "reason_short",
+        "charter_cooling" => "waiting",
+        c if c.starts_with("charter_guardrail_") => "guardrail",
+        _ => return None,
+    };
+    let list = |k: &str| {
+        body.get(k)
+            .and_then(Value::as_array)
+            .map_or_default(|a| a.iter().map(break_of).collect())
+    };
+    Some(TradeOutcome {
+        kind: kind.into(),
+        cooling_until: body
+            .get("coolingUntil")
+            .and_then(Value::as_str)
+            .map(str::to_owned),
+        min_words: body
+            .get("minWords")
+            .and_then(Value::as_u64)
+            .and_then(|n| u32::try_from(n).ok())
+            .unwrap_or(REASON_MIN_WORDS),
+        words: strings(body.get("words")),
+        breaks: list("breaks"),
+        glass: list("glass"),
+        needs: strings(body.get("needs")),
+    })
+}
+
+/// The server's refusal code for a 4xx answer.
+fn refusal(body: &Value) -> CoreError {
+    CoreError::Rejected(
+        body.get("error")
+            .and_then(Value::as_str)
+            .unwrap_or("unknown")
+            .to_owned(),
+    )
+}
+
+/// The year's realized gains on sales as the web's CSV
+/// (`PortfolioTools.tsx`, `exportCsv`): sells only, each against what a
+/// unit had cost before it, in the holder's calendar year (`now`'s
+/// offset).
+fn realized_csv(fills: &[ServerFill], now: OffsetDateTime) -> String {
+    let mut rows =
+        vec!["order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at".to_string()];
+    let mut sells: Vec<&ServerFill> = fills
+        .iter()
+        .filter(|f| f.side.as_deref() == Some("sell") && f.avg_cost_at_fill.is_some())
+        .filter(|f| {
+            instant(&f.filled_at).is_some_and(|t| t.to_offset(now.offset()).year() == now.year())
+        })
+        .collect();
+    sells.sort_by(|a, b| a.filled_at.cmp(&b.filled_at).then_with(|| a.id.cmp(&b.id)));
+    for f in sells {
+        let avg = f.avg_cost_at_fill.as_deref().unwrap_or_default();
+        let pnl = dec(&f.price)
+            .zip(dec(avg))
+            .zip(dec(&f.quantity))
+            .and_then(|((p, a), q)| p.checked_sub(a)?.checked_mul(q))
+            .map_or_default(money);
+        rows.push(format!(
+            "{},{},{},{},{},{}",
+            f.order_id.as_deref().unwrap_or_default(),
+            f.quantity.trim(),
+            f.price.trim(),
+            avg.trim(),
+            pnl,
+            f.filled_at
+        ));
+    }
+    rows.join("\n")
+}
+
+// ── the device's copy ─────────────────────────────────────────────────
+
+fn put_order(conn: &Connection, o: &ServerOrder) -> Result<()> {
+    conn.execute(
+        "INSERT OR REPLACE INTO orders (id, account_id, asset_class, symbol, side, quantity, mode,
+           order_type, limit_price, status, signal_id, strategy_id, requested_price,
+           executed_price, executed_at, note, error, cooling_until, override_reason, created_at)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17,
+           ?18, ?19, ?20)",
+        params![
+            o.id,
+            o.account_id,
+            o.asset_class,
+            o.symbol,
+            o.side,
+            o.quantity,
+            o.mode,
+            o.order_type,
+            o.limit_price,
+            o.status,
+            o.signal_id,
+            o.strategy_id,
+            o.requested_price,
+            o.executed_price,
+            o.executed_at,
+            o.note,
+            o.error,
+            o.cooling_until,
+            o.override_reason,
+            o.created_at
+        ],
+    )?;
+    Ok(())
+}
+
+fn put_watch(conn: &Connection, w: &ServerWatch) -> Result<()> {
+    conn.execute(
+        "INSERT OR REPLACE INTO watchlist (id, asset_class, symbol, created_at)
+         VALUES (?1, ?2, ?3, ?4)",
+        params![w.id, w.asset_class, w.symbol, w.created_at],
+    )?;
+    Ok(())
+}
+
+fn put_recurring(conn: &Connection, r: &ServerRecurring, seq: i64) -> Result<()> {
+    conn.execute(
+        "INSERT INTO recurring (id, account_id, amount, cadence, next_run_on, enabled, seq)
+         VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+         ON CONFLICT (id) DO UPDATE SET account_id = excluded.account_id,
+           amount = excluded.amount, cadence = excluded.cadence,
+           next_run_on = excluded.next_run_on, enabled = excluded.enabled",
+        params![
+            r.id,
+            r.account_id,
+            r.amount,
+            r.cadence,
+            r.next_run_on,
+            r.enabled,
+            seq
+        ],
+    )?;
+    Ok(())
+}
+
+fn put_scenario(conn: &Connection, s: &ServerScenario, seq: i64) -> Result<()> {
+    conn.execute(
+        "INSERT INTO scenarios (id, name, shocks, seq) VALUES (?1, ?2, ?3, ?4)
+         ON CONFLICT (id) DO UPDATE SET name = excluded.name, shocks = excluded.shocks",
+        params![s.id, s.name, s.shocks.to_string(), seq],
+    )?;
+    Ok(())
+}
+
+fn next_seq(conn: &Connection, table: &str) -> Result<i64> {
+    Ok(conn.query_row(
+        &format!("SELECT COALESCE(MAX(seq), -1) + 1 FROM {table}"),
+        [],
+        |r| r.get(0),
+    )?)
+}
+
+/// What the views look things up in.
+struct Lookups {
+    accounts: HashMap<String, (String, String, bool)>,
+    names: HashMap<String, String>,
+    prices: HashMap<String, (String, Option<String>)>,
+    held: Vec<String>,
+    rules: HashMap<String, String>,
+}
+
+impl Store {
+    /// Replaces the device's copy of the trades with what the server sent,
+    /// in one step. A number that doesn't parse keeps the last copy.
+    pub(crate) fn replace_trades(&mut self, s: &ServerTrades) -> Result<()> {
+        let numbers = s
+            .orders
+            .iter()
+            .flat_map(|o| {
+                [
+                    Some(&o.quantity),
+                    o.limit_price.as_ref(),
+                    o.requested_price.as_ref(),
+                    o.executed_price.as_ref(),
+                ]
+            })
+            .chain(s.fills.iter().flat_map(|f| {
+                [
+                    Some(&f.quantity),
+                    Some(&f.price),
+                    f.avg_cost_at_fill.as_ref(),
+                ]
+            }))
+            .chain(s.recurring.iter().map(|r| Some(&r.amount)))
+            .flatten();
+        for n in numbers {
+            crate::money::parse_server_decimal(n)?;
+        }
+        let tx = self.conn.transaction()?;
+        tx.execute_batch(
+            "DELETE FROM orders; DELETE FROM order_fills; DELETE FROM watchlist;
+             DELETE FROM recurring; DELETE FROM scenarios;",
+        )?;
+        for o in &s.orders {
+            put_order(&tx, o)?;
+        }
+        {
+            let mut ins = tx.prepare(
+                "INSERT OR REPLACE INTO order_fills (id, order_id, account_id, asset_class, symbol,
+                   side, quantity, price, avg_cost_at_fill, filled_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10)",
+            )?;
+            for f in s.fills.iter().take(FILLS_KEPT as usize) {
+                ins.execute(params![
+                    f.id,
+                    f.order_id,
+                    f.account_id,
+                    f.asset_class,
+                    f.symbol,
+                    f.side,
+                    f.quantity,
+                    f.price,
+                    f.avg_cost_at_fill,
+                    f.filled_at
+                ])?;
+            }
+        }
+        for w in &s.watchlist {
+            put_watch(&tx, w)?;
+        }
+        for (i, r) in s.recurring.iter().enumerate() {
+            put_recurring(&tx, r, i64::try_from(i).unwrap_or(i64::MAX))?;
+        }
+        for (i, x) in s.scenarios.iter().enumerate() {
+            put_scenario(&tx, x, i64::try_from(i).unwrap_or(i64::MAX))?;
+        }
+        tx.execute(
+            "INSERT INTO meta (key, value) VALUES (?1, ?2)
+             ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+            params![READ_AT, iso(OffsetDateTime::now_utc())],
+        )?;
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn lookups(&self) -> Result<Lookups> {
+        let mut accounts = HashMap::new();
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, name, base_currency, status FROM accounts")?;
+        for row in stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, String>(3)? == "active",
+            ))
+        })? {
+            let (id, name, ccy, active) = row?;
+            accounts.insert(id, (name, ccy, active));
+        }
+        // The holder's own mark wins over the feed's, as in the portfolio.
+        let mut names = HashMap::new();
+        let mut prices = HashMap::new();
+        let mut stmt = self.conn.prepare(
+            "SELECT asset_class, symbol, price, currency, quote_name FROM price_marks
+             ORDER BY (source = 'manual'), rowid",
+        )?;
+        for row in stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+                r.get::<_, Option<String>>(3)?,
+                r.get::<_, Option<String>>(4)?,
+            ))
+        })? {
+            let (class, symbol, price, ccy, name) = row?;
+            let key = format!("{class}:{}", symbol.to_uppercase());
+            if let Some(n) = name.filter(|n| !n.trim().is_empty()) {
+                names.insert(symbol.to_uppercase(), n);
+            }
+            prices.insert(key, (price, ccy.filter(|c| !c.is_empty())));
+        }
+        let held = self
+            .conn
+            .prepare(
+                "SELECT p.asset_class || ':' || UPPER(p.symbol) FROM positions p
+                 JOIN accounts a ON a.id = p.account_id WHERE a.status = 'active'",
+            )?
+            .query_map([], |r| r.get(0))?
+            .collect::<std::result::Result<Vec<String>, _>>()?;
+        let rules = self
+            .conn
+            .prepare("SELECT id, name FROM alert_rules")?
+            .query_map([], |r| Ok((r.get(0)?, r.get(1)?)))?
+            .collect::<std::result::Result<HashMap<String, String>, _>>()?;
+        Ok(Lookups {
+            accounts,
+            names,
+            prices,
+            held,
+            rules,
+        })
+    }
+
+    pub(crate) fn stored_order(&self, id: &str) -> Result<Option<ServerOrder>> {
+        Ok(self.orders_where("WHERE id = ?1", params![id])?.pop())
+    }
+
+    fn orders_where(&self, filter: &str, args: impl rusqlite::Params) -> Result<Vec<ServerOrder>> {
+        let mut stmt = self.conn.prepare(&format!(
+            "SELECT id, account_id, asset_class, symbol, side, quantity, mode, order_type,
+               limit_price, status, signal_id, strategy_id, requested_price, executed_price,
+               executed_at, note, error, cooling_until, override_reason, created_at
+             FROM orders {filter} ORDER BY created_at DESC, id"
+        ))?;
+        let rows = stmt
+            .query_map(args, |r| {
+                Ok(ServerOrder {
+                    id: r.get(0)?,
+                    account_id: r.get(1)?,
+                    asset_class: r.get(2)?,
+                    symbol: r.get(3)?,
+                    side: r.get(4)?,
+                    quantity: r.get(5)?,
+                    mode: r.get(6)?,
+                    order_type: r.get(7)?,
+                    limit_price: r.get(8)?,
+                    status: r.get(9)?,
+                    signal_id: r.get(10)?,
+                    strategy_id: r.get(11)?,
+                    requested_price: r.get(12)?,
+                    executed_price: r.get(13)?,
+                    executed_at: r.get(14)?,
+                    note: r.get(15)?,
+                    error: r.get(16)?,
+                    cooling_until: r.get(17)?,
+                    override_reason: r.get(18)?,
+                    created_at: r.get(19)?,
+                })
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    fn fills(&self) -> Result<Vec<ServerFill>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, order_id, account_id, asset_class, symbol, side, quantity, price,
+               avg_cost_at_fill, filled_at FROM order_fills ORDER BY filled_at, id",
+        )?;
+        let rows = stmt
+            .query_map([], |r| {
+                Ok(ServerFill {
+                    id: r.get(0)?,
+                    order_id: r.get(1)?,
+                    account_id: r.get(2)?,
+                    asset_class: r.get(3)?,
+                    symbol: r.get(4)?,
+                    side: r.get(5)?,
+                    quantity: r.get(6)?,
+                    price: r.get(7)?,
+                    avg_cost_at_fill: r.get(8)?,
+                    filled_at: r.get(9)?,
+                })
+            })?
+            .collect::<std::result::Result<Vec<_>, _>>()?;
+        Ok(rows)
+    }
+
+    #[allow(clippy::too_many_lines)]
+    pub(crate) fn trades_view(&self, now: OffsetDateTime) -> Result<TradesView> {
+        let l = self.lookups()?;
+        let fills = self.fills()?;
+        let mut by_order: HashMap<&str, Vec<&ServerFill>> = HashMap::new();
+        for f in &fills {
+            if let Some(o) = f.order_id.as_deref() {
+                by_order.entry(o).or_default().push(f);
+            }
+        }
+        let name_of = |symbol: &str| {
+            l.names
+                .get(&symbol.to_uppercase())
+                .cloned()
+                .unwrap_or_else(|| symbol.to_string())
+        };
+        let mut view = TradesView {
+            waiting: Vec::new(),
+            approved: Vec::new(),
+            done: Vec::new(),
+            closed: Vec::new(),
+            ending_soon: 0,
+            watchlist: Vec::new(),
+            recurring: Vec::new(),
+            scenarios: Vec::new(),
+            read_at: self.meta_get(READ_AT)?,
+        };
+        for o in self.orders_where("", [])? {
+            let own = by_order.get(o.id.as_str()).cloned().unwrap_or_default();
+            let mut qty = Decimal::ZERO;
+            let mut cost = Decimal::ZERO;
+            let mut ok = !own.is_empty();
+            for f in &own {
+                match (dec(&f.quantity), dec(&f.price)) {
+                    (Some(q), Some(p)) => {
+                        qty += q;
+                        cost += q * p;
+                    }
+                    _ => ok = false,
+                }
+            }
+            let average_price = (ok && qty > Decimal::ZERO)
+                .then(|| cost.checked_div(qty))
+                .flatten()
+                .map(|v| v.round_dp(6).normalize().to_string());
+            let ends_soon = o.status == "draft"
+                && instant(&o.created_at)
+                    .is_some_and(|t| now - t > Duration::days(DRAFT_EXPIRY_DAYS));
+            let cooling = o
+                .cooling_until
+                .as_deref()
+                .and_then(instant)
+                .is_some_and(|t| t > now)
+                && matches!(o.status.as_str(), "draft" | "queued");
+            let (from, rebalance_pct, note) = origin(&o);
+            let currency = l
+                .prices
+                .get(&format!("{}:{}", o.asset_class, o.symbol.to_uppercase()))
+                .and_then(|(_, c)| c.clone());
+            let stage = stage(&o.status);
+            let v = OrderView {
+                account_name: l
+                    .accounts
+                    .get(&o.account_id)
+                    .map_or_default(|a| a.0.clone()),
+                name: name_of(&o.symbol),
+                stage: stage.into(),
+                ends_soon,
+                currency,
+                origin: from.into(),
+                strategy_name: o.strategy_id.as_ref().and_then(|s| l.rules.get(s).cloned()),
+                rebalance_pct,
+                note,
+                cooling,
+                reason: o.override_reason.clone(),
+                fills: own
+                    .iter()
+                    .map(|f| FillView {
+                        quantity: f.quantity.trim().to_string(),
+                        price: f.price.trim().to_string(),
+                        filled_at: f.filled_at.clone(),
+                    })
+                    .collect(),
+                average_price,
+                id: o.id,
+                account_id: o.account_id,
+                symbol: o.symbol,
+                asset_class: o.asset_class,
+                side: o.side,
+                quantity: o.quantity.trim().to_string(),
+                mode: o.mode,
+                order_type: o.order_type,
+                limit_price: o.limit_price,
+                requested_price: o.requested_price,
+                executed_price: o.executed_price,
+                executed_at: o.executed_at,
+                status: o.status,
+                created_at: o.created_at,
+                cooling_until: o.cooling_until,
+                error: o.error,
+            };
+            if v.ends_soon {
+                view.ending_soon += 1;
+            }
+            match stage {
+                "waiting" => view.waiting.push(v),
+                "approved" => view.approved.push(v),
+                "done" => view.done.push(v),
+                _ => view.closed.push(v),
+            }
+        }
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, asset_class, symbol FROM watchlist ORDER BY created_at, id")?;
+        for row in stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })? {
+            let (id, class, symbol) = row?;
+            let key = format!("{class}:{}", symbol.to_uppercase());
+            let price = l.prices.get(&key);
+            view.watchlist.push(WatchView {
+                id,
+                name: name_of(&symbol),
+                held: l.held.contains(&key),
+                price: price.map(|p| p.0.clone()),
+                currency: price.and_then(|p| p.1.clone()),
+                symbol,
+                asset_class: class,
+            });
+        }
+        let mut stmt = self.conn.prepare(
+            "SELECT id, account_id, amount, cadence, next_run_on, enabled FROM recurring
+             ORDER BY seq",
+        )?;
+        for row in stmt.query_map([], |r| {
+            Ok(ServerRecurring {
+                id: r.get(0)?,
+                account_id: r.get(1)?,
+                amount: r.get(2)?,
+                cadence: r.get(3)?,
+                next_run_on: r.get(4)?,
+                enabled: r.get(5)?,
+            })
+        })? {
+            let r = row?;
+            let account = l.accounts.get(&r.account_id);
+            view.recurring.push(RecurringView {
+                account_name: account.map_or_default(|a| a.0.clone()),
+                currency: account.map_or_default(|a| a.1.clone()),
+                amount: dec(&r.amount).map(money).unwrap_or(r.amount),
+                id: r.id,
+                account_id: r.account_id,
+                cadence: r.cadence,
+                next_run_on: r.next_run_on,
+                enabled: r.enabled,
+            });
+        }
+        let mut stmt = self
+            .conn
+            .prepare("SELECT id, name, shocks FROM scenarios ORDER BY seq")?;
+        for row in stmt.query_map([], |r| {
+            Ok((
+                r.get::<_, String>(0)?,
+                r.get::<_, String>(1)?,
+                r.get::<_, String>(2)?,
+            ))
+        })? {
+            let (id, name, shocks) = row?;
+            view.scenarios.push(ScenarioView {
+                id,
+                name,
+                shocks: shocks_of(&serde_json::from_str(&shocks).unwrap_or(Value::Null)),
+            });
+        }
+        Ok(view)
+    }
+
+    /// The book under `shocks` beside the book as it is.
+    pub(crate) fn stress_view(&self, shocks: &Shocks) -> Result<StressView> {
+        let before = self.portfolio_under(&Shocks::default())?;
+        let after = self.portfolio_under(shocks)?;
+        let total = |v: &Option<String>| v.as_deref().and_then(dec);
+        let (b, a) = (total(&before.total), total(&after.total));
+        let change = b.zip(a).map(|(b, a)| a - b);
+        let change_pct = b
+            .zip(change)
+            .filter(|(b, _)| *b > Decimal::ZERO)
+            .and_then(|(b, c)| c.checked_div(b))
+            .map(|r| signed_pct(r * Decimal::ONE_HUNDRED));
+        let legs = before
+            .holdings
+            .iter()
+            .map(|h| {
+                let shocked = after.holdings.iter().find(|x| x.id == h.id);
+                let hb = h.value.as_deref().and_then(dec);
+                let ha = shocked.and_then(|x| x.value.as_deref()).and_then(dec);
+                StressLeg {
+                    symbol: h.symbol.clone(),
+                    name: h.name.clone(),
+                    before: hb.map(money),
+                    after: ha.map(money),
+                    change: hb.zip(ha).map(|(b, a)| money(a - b)),
+                }
+            })
+            .collect();
+        Ok(StressView {
+            base_currency: before.base_currency,
+            before: b.map(money),
+            after: a.map(money),
+            change: change.map(money),
+            change_pct,
+            legs,
+        })
+    }
+
+    fn account_active(&self, id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT status FROM accounts WHERE id = ?1",
+                params![id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .is_some_and(|s| s == "active"))
+    }
+
+    fn holds(&self, account_id: &str, symbol: &str) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM positions WHERE account_id = ?1
+               AND UPPER(symbol) = UPPER(?2))",
+            params![account_id, symbol],
+            |r| r.get(0),
+        )?)
+    }
+
+    fn watching(&self, class: &str, symbol: &str) -> Result<bool> {
+        Ok(self.conn.query_row(
+            "SELECT EXISTS (SELECT 1 FROM watchlist WHERE asset_class = ?1
+               AND UPPER(symbol) = UPPER(?2))",
+            params![class, symbol],
+            |r| r.get(0),
+        )?)
+    }
+
+    fn drop_row(&self, table: &str, id: &str) -> Result<()> {
+        self.conn
+            .execute(&format!("DELETE FROM {table} WHERE id = ?1"), params![id])?;
+        Ok(())
+    }
+
+    fn set_order_row_status(&self, id: &str, status: &str) -> Result<()> {
+        self.conn.execute(
+            "UPDATE orders SET status = ?2 WHERE id = ?1",
+            params![id, status],
+        )?;
+        Ok(())
+    }
+
+    fn cooling_started(&self, id: &str, until: &str, reason: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE orders SET cooling_until = ?2, override_reason = COALESCE(?3, override_reason)
+             WHERE id = ?1",
+            params![id, until, reason],
+        )?;
+        Ok(())
+    }
+}
+
+fn parsed<T: for<'de> Deserialize<'de>>(v: Value) -> Result<T> {
+    serde_json::from_value(v).map_err(|_| CoreError::Server("bad_response".into()))
+}
+
+/// A reason as the server takes it: trimmed, empty is none.
+fn words(s: Option<&String>) -> Option<String> {
+    s.map(|r| r.trim().to_string()).filter(|r| !r.is_empty())
+}
+
+impl Core {
+    fn trades_only(&self) -> Result<()> {
+        if self.remote.domain() == "invest" {
+            Ok(())
+        } else {
+            Err(CoreError::InvalidMessage)
+        }
+    }
+
+    /// Runs `call` with a fresh access token, renewing it once if the
+    /// server says it expired; also hands over the signed-in user's id.
+    fn trades_online<T>(&self, call: impl Fn(&str, &str) -> Result<T>) -> Result<T> {
+        let session = self.fresh_session()?;
+        match call(&session.access_token, &session.user_id) {
+            Err(CoreError::SignedOut) => {
+                let s = self.renew(&session)?;
+                call(&s.access_token, &s.user_id)
+            }
+            other => other,
+        }
+    }
+
+    /// Reads the trades whole and replaces the device's copy (a step of
+    /// Invest's sync). A failed read keeps the last copy.
+    pub(crate) fn read_trades(&self, session: &crate::remote::Session) -> Result<()> {
+        let s = self.remote.fetch_trades(&session.access_token)?;
+        self.db().replace_trades(&s)
+    }
+
+    /// After a settlement: the book, its cash and the trades read again.
+    /// The trade is already the server's, so a failed read only waits for
+    /// the next sync.
+    fn settled(&self) {
+        let _ = self.sync();
+    }
+
+    /// Everything the Trades screen shows, as of `now` (RFC 3339; the
+    /// device's clock when empty).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a bad time or another product; a
+    /// store failure.
+    pub fn trades(&self, now: &str) -> Result<TradesView> {
+        self.trades_only()?;
+        let now = if now.is_empty() {
+            OffsetDateTime::now_utc()
+        } else {
+            instant(now).ok_or(CoreError::InvalidMessage)?
+        };
+        self.db().trades_view(now)
+    }
+
+    /// Drafts a trade for the holder to review: nothing happens until they
+    /// record it as made. Its id.
+    ///
+    /// # Errors
+    /// `Rejected`: `invalid_side`, `invalid_quantity`, `invalid_price`,
+    /// `invalid_mode`, `invalid_order_type`, `limit_price_required`,
+    /// `invalid_symbol`, `invalid_asset_class`, `account_not_found`; the
+    /// online errors.
+    pub fn draft_trade(&self, t: &NewTrade) -> Result<String> {
+        self.trades_only()?;
+        let symbol = checked_symbol(&t.symbol)?;
+        let class = checked_class(&t.asset_class)?;
+        let side = checked_side(&t.side)?;
+        let quantity = checked_number(&t.quantity, "invalid_quantity")?;
+        if !matches!(t.mode.as_str(), "paper" | "live") {
+            return Err(CoreError::Rejected("invalid_mode".into()));
+        }
+        let limit = match t.order_type.as_str() {
+            "market" => None,
+            "limit" => Some(checked_number(
+                t.limit_price
+                    .as_deref()
+                    .ok_or_else(|| CoreError::Rejected("limit_price_required".into()))?,
+                "invalid_price",
+            )?),
+            _ => return Err(CoreError::Rejected("invalid_order_type".into())),
+        };
+        let requested = t
+            .requested_price
+            .as_deref()
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| checked_number(p, "invalid_price"))
+            .transpose()?;
+        if !self.db().account_active(&t.account_id)? {
+            return Err(CoreError::Rejected("account_not_found".into()));
+        }
+        let note = words(t.note.as_ref());
+        let row = self.trades_online(|token, user| {
+            self.remote.put_trade_row(
+                token,
+                "invest_orders",
+                &json!({
+                    "user_id": user,
+                    "account_id": t.account_id,
+                    "asset_class": class,
+                    "symbol": symbol,
+                    "side": side,
+                    "quantity": quantity,
+                    "mode": t.mode,
+                    "order_type": t.order_type,
+                    "status": "draft",
+                    "limit_price": limit,
+                    "requested_price": requested,
+                    "note": note,
+                }),
+            )
+        })?;
+        let o: ServerOrder = parsed(stringify_numbers(row))?;
+        put_order(&self.db().conn, &o)?;
+        Ok(o.id)
+    }
+
+    /// Approves a draft for later: it waits, approved, until the holder
+    /// records it as made or cancels it.
+    ///
+    /// # Errors
+    /// `Rejected`: `order_not_found`, `order_not_open`; the online errors.
+    pub fn approve_trade(&self, id: &str) -> Result<()> {
+        self.move_order(id, "queued")
+    }
+
+    /// Cancels an open trade.
+    ///
+    /// # Errors
+    /// `Rejected`: `order_not_found`, `order_not_open`; the online errors.
+    pub fn cancel_trade(&self, id: &str) -> Result<()> {
+        self.move_order(id, "cancelled")
+    }
+
+    fn move_order(&self, id: &str, status: &str) -> Result<()> {
+        self.trades_only()?;
+        let o = self
+            .db()
+            .stored_order(id)?
+            .ok_or_else(|| CoreError::Rejected("order_not_found".into()))?;
+        if !matches!(o.status.as_str(), "draft" | "queued") {
+            return Err(CoreError::Rejected("order_not_open".into()));
+        }
+        let moved =
+            self.trades_online(|token, _| self.remote.set_order_status(token, id, status))?;
+        if !moved {
+            return Err(CoreError::Rejected("order_not_open".into()));
+        }
+        self.db().set_order_row_status(id, status)
+    }
+
+    /// "I made this trade": the holder made it at their broker, and the
+    /// server records it (`execute-order`), at `price` or the price asked.
+    /// A trade the Charter flags comes back asking for a reason, then for
+    /// the end of the cooling-off; once done, the book is read again.
+    ///
+    /// # Errors
+    /// `Rejected`: `order_not_found`, `order_not_open`, `invalid_price`,
+    /// and the server's own (`fill_price_required`, `insufficient_cash`,
+    /// `insufficient_position`, …); the online errors.
+    pub fn record_trade(&self, id: &str, r: &RecordTrade) -> Result<TradeOutcome> {
+        self.trades_only()?;
+        let o = self
+            .db()
+            .stored_order(id)?
+            .ok_or_else(|| CoreError::Rejected("order_not_found".into()))?;
+        if !matches!(o.status.as_str(), "draft" | "queued") {
+            return Err(CoreError::Rejected("order_not_open".into()));
+        }
+        let price = r
+            .price
+            .as_deref()
+            .filter(|p| !p.trim().is_empty())
+            .map(|p| checked_number(p, "invalid_price"))
+            .transpose()?;
+        let reason = words(r.reason.as_ref());
+        let mut body = json!({
+            "action": "execute-order",
+            "orderId": id,
+            "fillPrice": price,
+            "quantity": Value::Null,
+        });
+        if let Some(reason) = &reason {
+            body["reason"] = json!(reason);
+        }
+        if let Some(expected) = words(r.expected.as_ref()) {
+            body["expected"] = json!(expected);
+        }
+        if let Some(glass) = words(r.glass_reason.as_ref()) {
+            let map: serde_json::Map<String, Value> =
+                r.glass.iter().map(|k| (k.clone(), json!(glass))).collect();
+            body["glass"] = Value::Object(map);
+        }
+        let (status, answer) =
+            self.trades_online(|token, _| self.remote.invest_bot(token, &body))?;
+        if (200..300).contains(&status) {
+            if answer.get("status").and_then(Value::as_str) == Some("cooling") {
+                let until = answer
+                    .get("coolingUntil")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
+                if let Some(u) = &until {
+                    self.db().cooling_started(id, u, reason.as_deref())?;
+                }
+                return Ok(TradeOutcome {
+                    kind: "cooling".into(),
+                    cooling_until: until,
+                    min_words: REASON_MIN_WORDS,
+                    ..TradeOutcome::default()
+                });
+            }
+            self.settled();
+            return Ok(TradeOutcome {
+                kind: "done".into(),
+                min_words: REASON_MIN_WORDS,
+                ..TradeOutcome::default()
+            });
+        }
+        if let Some(outcome) = charter_outcome(&answer) {
+            return Ok(outcome);
+        }
+        Err(refusal(&answer))
+    }
+
+    /// Records a trade already made elsewhere (`import-fill`): filed as a
+    /// draft, then filled at `price` on its day. The Charter's gate is
+    /// not asked: it was not a decision made now.
+    ///
+    /// # Errors
+    /// `Rejected`: as [`Self::draft_trade`], `invalid_price`,
+    /// `invalid_date` (a bad or future day), and the server's own; the
+    /// online errors.
+    pub fn record_past_trade(&self, t: &NewPastTrade) -> Result<()> {
+        self.trades_only()?;
+        let price = checked_number(&t.price, "invalid_price")?;
+        let filled_at = match t.filled_on.as_deref().filter(|d| !d.trim().is_empty()) {
+            None => None,
+            Some(d) => {
+                let d = day(d).ok_or_else(|| CoreError::Rejected("invalid_date".into()))?;
+                if d > OffsetDateTime::now_utc().date() {
+                    return Err(CoreError::Rejected("invalid_date".into()));
+                }
+                Some(d.to_string())
+            }
+        };
+        let id = self.draft_trade(&NewTrade {
+            account_id: t.account_id.clone(),
+            symbol: t.symbol.clone(),
+            asset_class: t.asset_class.clone(),
+            side: t.side.clone(),
+            quantity: t.quantity.clone(),
+            mode: "live".into(),
+            order_type: "market".into(),
+            limit_price: None,
+            requested_price: Some(price.clone()),
+            note: Some("import".into()),
+        })?;
+        let quantity = checked_number(&t.quantity, "invalid_quantity")?;
+        let body = json!({
+            "action": "import-fill",
+            "orderId": id,
+            "price": price,
+            "quantity": quantity,
+            "filledAt": filled_at,
+        });
+        let answer = self.trades_online(|token, _| self.remote.invest_bot(token, &body));
+        match answer {
+            Ok((s, _)) if (200..300).contains(&s) => {
+                self.settled();
+                Ok(())
+            }
+            other => {
+                // The fill didn't land: the draft it was filed as goes too,
+                // so a refused past trade leaves nothing behind.
+                let _ = self.cancel_trade(&id);
+                match other {
+                    Ok((_, body)) => Err(refusal(&body)),
+                    Err(e) => Err(e),
+                }
+            }
+        }
+    }
+
+    /// A dividend paid on a holding (`record-dividend`), into its
+    /// account's cash.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidAmount`]; `Rejected`: `position_not_found` and
+    /// the server's own; the online errors.
+    pub fn record_dividend(&self, account_id: &str, symbol: &str, amount: &str) -> Result<()> {
+        self.trades_only()?;
+        let amount = to_wire(parse_cash_amount(amount)?);
+        let symbol = checked_symbol(symbol)?;
+        if !self.db().holds(account_id, &symbol)? {
+            return Err(CoreError::Rejected("position_not_found".into()));
+        }
+        let body = json!({
+            "action": "record-dividend",
+            "opId": uuid::Uuid::new_v4().to_string(),
+            "accountId": account_id,
+            "symbol": symbol,
+            "amount": amount,
+        });
+        self.bot_settles(&body)
+    }
+
+    /// A split on a holding (`record-split`): `ratio` new units for each
+    /// one held (`2` for 2-for-1, `0.1` for a 1-for-10 reverse split).
+    ///
+    /// # Errors
+    /// `Rejected`: `invalid_ratio`, `position_not_found` and the server's
+    /// own; the online errors.
+    pub fn record_split(&self, account_id: &str, symbol: &str, ratio: &str) -> Result<()> {
+        self.trades_only()?;
+        let ratio = checked_number(ratio, "invalid_ratio")?;
+        let symbol = checked_symbol(symbol)?;
+        if !self.db().holds(account_id, &symbol)? {
+            return Err(CoreError::Rejected("position_not_found".into()));
+        }
+        let body = json!({
+            "action": "record-split",
+            "accountId": account_id,
+            "symbol": symbol,
+            "ratio": ratio,
+        });
+        self.bot_settles(&body)
+    }
+
+    fn bot_settles(&self, body: &Value) -> Result<()> {
+        let (status, answer) =
+            self.trades_online(|token, _| self.remote.invest_bot(token, body))?;
+        if (200..300).contains(&status) {
+            self.settled();
+            Ok(())
+        } else {
+            Err(refusal(&answer))
+        }
+    }
+
+    /// Adds an instrument to the watchlist.
+    ///
+    /// # Errors
+    /// `Rejected`: `invalid_symbol`, `invalid_asset_class`,
+    /// `already_watched`; the online errors.
+    pub fn watch(&self, symbol: &str, asset_class: &str) -> Result<()> {
+        self.trades_only()?;
+        let symbol = checked_symbol(symbol)?;
+        let class = checked_class(asset_class)?;
+        if self.db().watching(class, &symbol)? {
+            return Err(CoreError::Rejected("already_watched".into()));
+        }
+        let row = self.trades_online(|token, user| {
+            self.remote.put_trade_row(
+                token,
+                "invest_watchlist",
+                &json!({ "user_id": user, "asset_class": class, "symbol": symbol }),
+            )
+        })?;
+        let w: ServerWatch = parsed(row)?;
+        put_watch(&self.db().conn, &w)
+    }
+
+    /// Takes an instrument off the watchlist.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn unwatch(&self, id: &str) -> Result<()> {
+        self.trades_only()?;
+        self.trades_online(|token, _| self.remote.delete_trade_row(token, "invest_watchlist", id))?;
+        self.db().drop_row("watchlist", id)
+    }
+
+    /// Adds a recurring contribution, or changes one. Changing the amount
+    /// or pausing it never moves the next day (a same-day double
+    /// contribution); a new day re-anchors the schedule.
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidAmount`]; `Rejected`: `invalid_cadence`,
+    /// `invalid_date`, `account_not_found`; the online errors.
+    pub fn save_recurring(&self, r: &RecurringInput) -> Result<()> {
+        self.trades_only()?;
+        let amount = to_wire(parse_cash_amount(&r.amount)?);
+        if !matches!(r.cadence.as_str(), "weekly" | "monthly") {
+            return Err(CoreError::Rejected("invalid_cadence".into()));
+        }
+        let next = r
+            .next_run_on
+            .as_deref()
+            .filter(|d| !d.trim().is_empty())
+            .map(|d| day(d).ok_or_else(|| CoreError::Rejected("invalid_date".into())))
+            .transpose()?;
+        if !self.db().account_active(&r.account_id)? {
+            return Err(CoreError::Rejected("account_not_found".into()));
+        }
+        let row = self.trades_online(|token, user| {
+            let mut row = json!({
+                "user_id": user,
+                "account_id": r.account_id,
+                "amount": amount,
+                "cadence": r.cadence,
+                "enabled": r.enabled,
+            });
+            if let Some(id) = &r.id {
+                row["id"] = json!(id);
+            }
+            let next = next.or_else(|| r.id.is_none().then(|| OffsetDateTime::now_utc().date()));
+            if let Some(d) = next {
+                row["next_run_on"] = json!(d.to_string());
+                row["anchor_day"] = json!(d.day());
+            }
+            self.remote
+                .put_trade_row(token, "invest_recurring_contributions", &row)
+        })?;
+        let saved: ServerRecurring = parsed(stringify_numbers(row))?;
+        let db = self.db();
+        let seq = next_seq(&db.conn, "recurring")?;
+        put_recurring(&db.conn, &saved, seq)
+    }
+
+    /// Stops a recurring contribution.
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_recurring(&self, id: &str) -> Result<()> {
+        self.trades_only()?;
+        self.trades_online(|token, _| {
+            self.remote
+                .delete_trade_row(token, "invest_recurring_contributions", id)
+        })?;
+        self.db().drop_row("recurring", id)
+    }
+
+    /// "What if prices moved?": the book under `shocks`, on the device's
+    /// copy, beside the book as it is. Nothing is sent or kept.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_shock")`: none, more than twenty, a bad ticker
+    /// or a move past ±1000 %; a store failure.
+    pub fn stress(&self, shocks: &[Shock]) -> Result<StressView> {
+        self.trades_only()?;
+        let shocks = checked_shocks(shocks)?;
+        self.db().stress_view(&shocks)
+    }
+
+    /// Keeps a "what if" by name, to run again.
+    ///
+    /// # Errors
+    /// `Rejected`: `scenario_name` (blank or over 80 characters),
+    /// `invalid_shock`; the online errors.
+    pub fn save_scenario(&self, name: &str, shocks: &[Shock]) -> Result<()> {
+        self.trades_only()?;
+        let name = name.trim();
+        if name.is_empty() || name.chars().count() > SCENARIO_NAME_MAX {
+            return Err(CoreError::Rejected("scenario_name".into()));
+        }
+        let checked = checked_shocks(shocks)?;
+        let wire: Vec<Value> = checked
+            .0
+            .iter()
+            .map(|(m, p, fx)| {
+                let pct = p.to_string().parse::<f64>().unwrap_or(0.0);
+                json!({ "match": m, "pct": pct, "kind": if *fx { "fx" } else { "price" } })
+            })
+            .collect();
+        let row = self.trades_online(|token, user| {
+            self.remote.put_trade_row(
+                token,
+                "invest_stress_scenarios",
+                &json!({ "user_id": user, "name": name, "shocks": wire }),
+            )
+        })?;
+        let saved: ServerScenario = parsed(row)?;
+        let db = self.db();
+        let seq = next_seq(&db.conn, "scenarios")?;
+        put_scenario(&db.conn, &saved, seq)
+    }
+
+    /// Forgets a saved "what if".
+    ///
+    /// # Errors
+    /// The online errors.
+    pub fn delete_scenario(&self, id: &str) -> Result<()> {
+        self.trades_only()?;
+        self.trades_online(|token, _| {
+            self.remote
+                .delete_trade_row(token, "invest_stress_scenarios", id)
+        })?;
+        self.db().drop_row("scenarios", id)
+    }
+
+    /// This year's realized gains on sales as CSV text (the web's
+    /// `realized-pnl-<year>.csv`), in the holder's calendar year: `now`
+    /// with its offset (the device's clock, UTC, when empty).
+    ///
+    /// # Errors
+    /// [`CoreError::InvalidMessage`] for a bad time; a store failure.
+    pub fn realized_csv(&self, now: &str) -> Result<String> {
+        self.trades_only()?;
+        let now = if now.is_empty() {
+            OffsetDateTime::now_utc()
+        } else {
+            OffsetDateTime::parse(now.trim(), &Rfc3339).map_err(|_| CoreError::InvalidMessage)?
+        };
+        Ok(realized_csv(&self.db().fills()?, now))
+    }
+}
+
+/// A row the server answered with, its numbers as text (a `PostgREST`
+/// representation sends `numeric` as a JSON number).
+pub(crate) fn stringify_numbers(mut v: Value) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        for (k, x) in o.iter_mut() {
+            if x.is_number() && k != "anchor_day" {
+                *x = Value::String(x.to_string());
+            }
+        }
+    }
+    v
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn order(id: &str, status: &str, created: &str) -> ServerOrder {
+        ServerOrder {
+            id: id.into(),
+            account_id: "acc".into(),
+            asset_class: "etf".into(),
+            symbol: "XEQT".into(),
+            side: "buy".into(),
+            quantity: "10".into(),
+            mode: "live".into(),
+            order_type: "market".into(),
+            limit_price: None,
+            status: status.into(),
+            signal_id: None,
+            strategy_id: None,
+            requested_price: Some("30.00".into()),
+            executed_price: None,
+            executed_at: None,
+            note: None,
+            error: None,
+            cooling_until: None,
+            override_reason: None,
+            created_at: created.into(),
+        }
+    }
+
+    fn fill(
+        id: &str,
+        order: &str,
+        side: &str,
+        qty: &str,
+        price: &str,
+        avg: &str,
+        at: &str,
+    ) -> ServerFill {
+        ServerFill {
+            id: id.into(),
+            order_id: Some(order.into()),
+            account_id: Some("acc".into()),
+            asset_class: Some("etf".into()),
+            symbol: Some("XEQT".into()),
+            side: Some(side.into()),
+            quantity: qty.into(),
+            price: price.into(),
+            avg_cost_at_fill: Some(avg.into()),
+            filled_at: at.into(),
+        }
+    }
+
+    fn at(s: &str) -> OffsetDateTime {
+        instant(s).unwrap()
+    }
+
+    #[test]
+    fn orders_sit_in_their_group_and_an_old_draft_ends_soon() {
+        let mut store = Store::open_in_memory(&[7; 32]).unwrap();
+        let mut done = order("o3", "executed", "2026-11-01T10:00:00Z");
+        done.note = Some("rebalance → 25%".into());
+        let mut alert = order("o2", "draft", "2026-11-19T10:00:00Z");
+        alert.strategy_id = Some("r1".into());
+        store
+            .replace_trades(&ServerTrades {
+                orders: vec![
+                    order("o1", "draft", "2026-11-01T10:00:00Z"),
+                    alert,
+                    done,
+                    order("o4", "queued", "2026-11-18T10:00:00Z"),
+                    order("o5", "expired", "2026-10-01T10:00:00Z"),
+                ],
+                fills: vec![
+                    fill("f1", "o3", "buy", "4", "30", "0", "2026-11-02T10:00:00Z"),
+                    fill("f2", "o3", "buy", "6", "35", "0", "2026-11-02T10:05:00Z"),
+                ],
+                ..ServerTrades::default()
+            })
+            .unwrap();
+        let v = store.trades_view(at("2026-11-20T10:00:00Z")).unwrap();
+        assert_eq!(
+            v.waiting.iter().map(|o| o.id.as_str()).collect::<Vec<_>>(),
+            ["o2", "o1"]
+        );
+        assert_eq!(v.ending_soon, 1);
+        assert!(v.waiting[1].ends_soon && !v.waiting[0].ends_soon);
+        assert_eq!(v.waiting[0].origin, "alert");
+        assert_eq!(v.approved[0].id, "o4");
+        assert_eq!(v.done[0].origin, "rebalance");
+        assert_eq!(v.done[0].rebalance_pct.as_deref(), Some("25"));
+        // (4 × 30 + 6 × 35) / 10
+        assert_eq!(v.done[0].average_price.as_deref(), Some("33"));
+        assert_eq!(v.closed[0].stage, "closed");
+        // No feed: the name is the ticker and the currency is unknown.
+        assert_eq!(v.done[0].name, "XEQT");
+        assert_eq!(v.done[0].currency, None);
+    }
+
+    #[test]
+    fn a_bad_number_keeps_the_last_copy() {
+        let mut store = Store::open_in_memory(&[7; 32]).unwrap();
+        let good = ServerTrades {
+            orders: vec![order("o1", "draft", "2026-11-19T10:00:00Z")],
+            ..ServerTrades::default()
+        };
+        store.replace_trades(&good).unwrap();
+        let mut bad = good.clone();
+        bad.orders[0].quantity = "ten".into();
+        assert!(store.replace_trades(&bad).is_err());
+        let v = store.trades_view(at("2026-11-20T10:00:00Z")).unwrap();
+        assert_eq!(v.waiting[0].quantity, "10");
+    }
+
+    #[test]
+    fn the_csv_has_this_years_sales_only_in_the_holders_year() {
+        let fills = vec![
+            fill("f1", "o1", "sell", "2", "40", "30", "2026-03-01T10:00:00Z"),
+            // A buy carries its basis too; it is never a gain.
+            fill("f2", "o2", "buy", "5", "40", "30", "2026-03-02T10:00:00Z"),
+            // New Year's Eve in Toronto is already next year in UTC.
+            fill(
+                "f3",
+                "o3",
+                "sell",
+                "1",
+                "10",
+                "12.5",
+                "2027-01-01T03:00:00Z",
+            ),
+            fill("f4", "o4", "sell", "1", "10", "5", "2025-06-01T10:00:00Z"),
+        ];
+        let now = OffsetDateTime::parse("2026-12-31T23:30:00-05:00", &Rfc3339).unwrap();
+        let csv = realized_csv(&fills, now);
+        assert_eq!(
+            csv,
+            "order_id,quantity,price,avg_cost_at_fill,realized_pnl,filled_at\n\
+             o1,2,40,30,20.00,2026-03-01T10:00:00Z\n\
+             o3,1,10,12.5,-2.50,2027-01-01T03:00:00Z"
+        );
+    }
+
+    #[test]
+    fn the_charters_answer_reads_as_an_outcome() {
+        let body = json!({
+            "error": "charter_out_of_plan",
+            "breaks": [{ "key": "tier_cap", "symbol": "XEQT", "limitPct": 10, "afterPct": 14.25 }],
+            "glass": [],
+            "needs": [],
+            "words": ["I only add to a holding up to 10 %."],
+            "minWords": 20,
+            "coolingUntil": null,
+        });
+        let o = charter_outcome(&body).unwrap();
+        assert_eq!(o.kind, "needs_reason");
+        assert_eq!(o.breaks[0].key, "tier_cap");
+        assert_eq!(o.breaks[0].after_pct.as_deref(), Some("14.3"));
+        assert_eq!(o.breaks[0].limit_pct.as_deref(), Some("10.0"));
+        assert_eq!(o.words.len(), 1);
+        let glass = json!({
+            "error": "charter_guardrail_quiet_hours",
+            "glass": [{ "key": "quiet_hours", "from": "22:00", "to": "07:00" }],
+            "needs": ["quiet_hours"],
+        });
+        let g = charter_outcome(&glass).unwrap();
+        assert_eq!(
+            (g.kind.as_str(), g.needs[0].as_str()),
+            ("guardrail", "quiet_hours")
+        );
+        assert_eq!(g.glass[0].from.as_deref(), Some("22:00"));
+        assert!(charter_outcome(&json!({ "error": "insufficient_cash" })).is_none());
+        assert_eq!(reason_words("  one two\tthree \n four "), 4);
+    }
+
+    #[test]
+    fn typed_numbers_take_either_decimal_mark_and_never_zero() {
+        assert_eq!(
+            typed_number("1 234,5").map(|d| d.to_string()),
+            Some("1234.5".into())
+        );
+        assert_eq!(
+            typed_number("1,234.50").map(|d| d.to_string()),
+            Some("1234.5".into())
+        );
+        assert_eq!(typed_number("0"), None);
+        assert_eq!(typed_number("-3"), None);
+        assert!(checked_symbol("shop.to").is_ok_and(|s| s == "SHOP.TO"));
+        assert!(checked_symbol("<b>").is_err());
+    }
+}

@@ -185,7 +185,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
+  NewPastTrade dco_decode_box_autoadd_new_past_trade(dynamic raw);
+
+  @protected
+  NewTrade dco_decode_box_autoadd_new_trade(dynamic raw);
+
+  @protected
   OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
+
+  @protected
+  RecordTrade dco_decode_box_autoadd_record_trade(dynamic raw);
+
+  @protected
+  RecurringInput dco_decode_box_autoadd_recurring_input(dynamic raw);
 
   @protected
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
@@ -500,6 +512,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RecordLine> dco_decode_list_record_line(dynamic raw);
 
   @protected
+  List<Recurring> dco_decode_list_recurring(dynamic raw);
+
+  @protected
   List<ReviewAppraisal> dco_decode_list_review_appraisal(dynamic raw);
 
   @protected
@@ -515,10 +530,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanTopic> dco_decode_list_scan_topic(dynamic raw);
 
   @protected
+  List<Scenario> dco_decode_list_scenario(dynamic raw);
+
+  @protected
   List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
 
   @protected
+  List<StressLeg> dco_decode_list_stress_leg(dynamic raw);
+
+  @protected
+  List<StressShock> dco_decode_list_stress_shock(dynamic raw);
+
+  @protected
+  List<Trade> dco_decode_list_trade(dynamic raw);
+
+  @protected
+  List<TradeBreak> dco_decode_list_trade_break(dynamic raw);
+
+  @protected
+  List<TradeFill> dco_decode_list_trade_fill(dynamic raw);
+
+  @protected
   List<TrendPoint> dco_decode_list_trend_point(dynamic raw);
+
+  @protected
+  List<WatchItem> dco_decode_list_watch_item(dynamic raw);
 
   @protected
   LiveEvent dco_decode_live_event(dynamic raw);
@@ -567,6 +603,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory dco_decode_new_memory(dynamic raw);
+
+  @protected
+  NewPastTrade dco_decode_new_past_trade(dynamic raw);
+
+  @protected
+  NewTrade dco_decode_new_trade(dynamic raw);
 
   @protected
   NoteLine dco_decode_note_line(dynamic raw);
@@ -665,6 +707,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine dco_decode_record_line(dynamic raw);
 
   @protected
+  RecordTrade dco_decode_record_trade(dynamic raw);
+
+  @protected
+  Recurring dco_decode_recurring(dynamic raw);
+
+  @protected
+  RecurringInput dco_decode_recurring_input(dynamic raw);
+
+  @protected
   ReminderPrefs dco_decode_reminder_prefs(dynamic raw);
 
   @protected
@@ -686,6 +737,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTopic dco_decode_scan_topic(dynamic raw);
 
   @protected
+  Scenario dco_decode_scenario(dynamic raw);
+
+  @protected
   SpeakFacts dco_decode_speak_facts(dynamic raw);
 
   @protected
@@ -701,10 +755,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Steady dco_decode_steady(dynamic raw);
 
   @protected
+  Stress dco_decode_stress(dynamic raw);
+
+  @protected
+  StressLeg dco_decode_stress_leg(dynamic raw);
+
+  @protected
+  StressShock dco_decode_stress_shock(dynamic raw);
+
+  @protected
   SyncResult dco_decode_sync_result(dynamic raw);
 
   @protected
   ThinkSource dco_decode_think_source(dynamic raw);
+
+  @protected
+  Trade dco_decode_trade(dynamic raw);
+
+  @protected
+  TradeBreak dco_decode_trade_break(dynamic raw);
+
+  @protected
+  TradeFill dco_decode_trade_fill(dynamic raw);
+
+  @protected
+  TradeOutcome dco_decode_trade_outcome(dynamic raw);
+
+  @protected
+  Trades dco_decode_trades(dynamic raw);
 
   @protected
   TrendPoint dco_decode_trend_point(dynamic raw);
@@ -732,6 +810,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VoiceCaps dco_decode_voice_caps(dynamic raw);
+
+  @protected
+  WatchItem dco_decode_watch_item(dynamic raw);
 
   @protected
   AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer);
@@ -880,7 +961,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
 
   @protected
+  NewPastTrade sse_decode_box_autoadd_new_past_trade(SseDeserializer deserializer);
+
+  @protected
+  NewTrade sse_decode_box_autoadd_new_trade(SseDeserializer deserializer);
+
+  @protected
   OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
+
+  @protected
+  RecordTrade sse_decode_box_autoadd_record_trade(SseDeserializer deserializer);
+
+  @protected
+  RecurringInput sse_decode_box_autoadd_recurring_input(SseDeserializer deserializer);
 
   @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(SseDeserializer deserializer);
@@ -1195,6 +1288,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<RecordLine> sse_decode_list_record_line(SseDeserializer deserializer);
 
   @protected
+  List<Recurring> sse_decode_list_recurring(SseDeserializer deserializer);
+
+  @protected
   List<ReviewAppraisal> sse_decode_list_review_appraisal(SseDeserializer deserializer);
 
   @protected
@@ -1210,10 +1306,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<ScanTopic> sse_decode_list_scan_topic(SseDeserializer deserializer);
 
   @protected
+  List<Scenario> sse_decode_list_scenario(SseDeserializer deserializer);
+
+  @protected
   List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
 
   @protected
+  List<StressLeg> sse_decode_list_stress_leg(SseDeserializer deserializer);
+
+  @protected
+  List<StressShock> sse_decode_list_stress_shock(SseDeserializer deserializer);
+
+  @protected
+  List<Trade> sse_decode_list_trade(SseDeserializer deserializer);
+
+  @protected
+  List<TradeBreak> sse_decode_list_trade_break(SseDeserializer deserializer);
+
+  @protected
+  List<TradeFill> sse_decode_list_trade_fill(SseDeserializer deserializer);
+
+  @protected
   List<TrendPoint> sse_decode_list_trend_point(SseDeserializer deserializer);
+
+  @protected
+  List<WatchItem> sse_decode_list_watch_item(SseDeserializer deserializer);
 
   @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
@@ -1262,6 +1379,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory sse_decode_new_memory(SseDeserializer deserializer);
+
+  @protected
+  NewPastTrade sse_decode_new_past_trade(SseDeserializer deserializer);
+
+  @protected
+  NewTrade sse_decode_new_trade(SseDeserializer deserializer);
 
   @protected
   NoteLine sse_decode_note_line(SseDeserializer deserializer);
@@ -1360,6 +1483,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   RecordLine sse_decode_record_line(SseDeserializer deserializer);
 
   @protected
+  RecordTrade sse_decode_record_trade(SseDeserializer deserializer);
+
+  @protected
+  Recurring sse_decode_recurring(SseDeserializer deserializer);
+
+  @protected
+  RecurringInput sse_decode_recurring_input(SseDeserializer deserializer);
+
+  @protected
   ReminderPrefs sse_decode_reminder_prefs(SseDeserializer deserializer);
 
   @protected
@@ -1381,6 +1513,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ScanTopic sse_decode_scan_topic(SseDeserializer deserializer);
 
   @protected
+  Scenario sse_decode_scenario(SseDeserializer deserializer);
+
+  @protected
   SpeakFacts sse_decode_speak_facts(SseDeserializer deserializer);
 
   @protected
@@ -1396,10 +1531,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Steady sse_decode_steady(SseDeserializer deserializer);
 
   @protected
+  Stress sse_decode_stress(SseDeserializer deserializer);
+
+  @protected
+  StressLeg sse_decode_stress_leg(SseDeserializer deserializer);
+
+  @protected
+  StressShock sse_decode_stress_shock(SseDeserializer deserializer);
+
+  @protected
   SyncResult sse_decode_sync_result(SseDeserializer deserializer);
 
   @protected
   ThinkSource sse_decode_think_source(SseDeserializer deserializer);
+
+  @protected
+  Trade sse_decode_trade(SseDeserializer deserializer);
+
+  @protected
+  TradeBreak sse_decode_trade_break(SseDeserializer deserializer);
+
+  @protected
+  TradeFill sse_decode_trade_fill(SseDeserializer deserializer);
+
+  @protected
+  TradeOutcome sse_decode_trade_outcome(SseDeserializer deserializer);
+
+  @protected
+  Trades sse_decode_trades(SseDeserializer deserializer);
 
   @protected
   TrendPoint sse_decode_trend_point(SseDeserializer deserializer);
@@ -1427,6 +1586,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   VoiceCaps sse_decode_voice_caps(SseDeserializer deserializer);
+
+  @protected
+  WatchItem sse_decode_watch_item(SseDeserializer deserializer);
 
   @protected
   void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer);
@@ -1592,7 +1754,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_new_past_trade(NewPastTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_new_trade(NewTrade self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_record_trade(RecordTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_recurring_input(RecurringInput self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
@@ -1910,6 +2084,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_record_line(List<RecordLine> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_recurring(List<Recurring> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_review_appraisal(List<ReviewAppraisal> self, SseSerializer serializer);
 
   @protected
@@ -1925,10 +2102,31 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_scan_topic(List<ScanTopic> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_scenario(List<Scenario> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_stress_leg(List<StressLeg> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_stress_shock(List<StressShock> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_trade(List<Trade> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_trade_break(List<TradeBreak> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_trade_fill(List<TradeFill> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_trend_point(List<TrendPoint> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_watch_item(List<WatchItem> self, SseSerializer serializer);
 
   @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
@@ -1977,6 +2175,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_new_memory(NewMemory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_new_past_trade(NewPastTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_new_trade(NewTrade self, SseSerializer serializer);
 
   @protected
   void sse_encode_note_line(NoteLine self, SseSerializer serializer);
@@ -2075,6 +2279,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_record_line(RecordLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_record_trade(RecordTrade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_recurring(Recurring self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_recurring_input(RecurringInput self, SseSerializer serializer);
+
+  @protected
   void sse_encode_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
 
   @protected
@@ -2096,6 +2309,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_scan_topic(ScanTopic self, SseSerializer serializer);
 
   @protected
+  void sse_encode_scenario(Scenario self, SseSerializer serializer);
+
+  @protected
   void sse_encode_speak_facts(SpeakFacts self, SseSerializer serializer);
 
   @protected
@@ -2111,10 +2327,34 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_steady(Steady self, SseSerializer serializer);
 
   @protected
+  void sse_encode_stress(Stress self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_stress_leg(StressLeg self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_stress_shock(StressShock self, SseSerializer serializer);
+
+  @protected
   void sse_encode_sync_result(SyncResult self, SseSerializer serializer);
 
   @protected
   void sse_encode_think_source(ThinkSource self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_trade(Trade self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_trade_break(TradeBreak self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_trade_fill(TradeFill self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_trade_outcome(TradeOutcome self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_trades(Trades self, SseSerializer serializer);
 
   @protected
   void sse_encode_trend_point(TrendPoint self, SseSerializer serializer);
@@ -2142,6 +2382,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_voice_caps(VoiceCaps self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_watch_item(WatchItem self, SseSerializer serializer);
 }
 
 // Section: wire_class

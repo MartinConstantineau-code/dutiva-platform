@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -200,6 +200,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Asks a person to look again (`post`, `note` or `request`).
   Future<void> appeal({required String kind, required String id, String? note});
 
+  /// Approves a draft for later.
+  ///
+  /// # Errors
+  /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+  Future<void> approveTrade({required String id});
+
   Future<List<Memory>> assistantContext({required int limit});
 
   /// Blocks the other member in a thread.
@@ -207,6 +213,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Takes back an entry that has never left the device.
   Future<void> cancelPending({required String opId});
+
+  /// Cancels an open trade.
+  ///
+  /// # Errors
+  /// `Rejected` (`order_not_found`, `order_not_open`), the online errors.
+  Future<void> cancelTrade({required String id});
 
   /// The words to carry to another Dutiva app (a confirmed memory, not
   /// one kept on this device only).
@@ -267,7 +279,27 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Deletes one of the member's own posts.
   Future<void> deletePost({required String postId});
 
+  /// Stops a recurring contribution.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> deleteRecurring({required String id});
+
+  /// Forgets a saved "what if".
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> deleteScenario({required String id});
+
   Future<void> dismissRejected({required String opId});
+
+  /// Drafts a trade for the holder to review; its id.
+  ///
+  /// # Errors
+  /// `Rejected` (`invalid_side`, `invalid_quantity`, `invalid_price`,
+  /// `invalid_symbol`, `limit_price_required`, `account_not_found`, …),
+  /// the online errors.
+  Future<String> draftTrade({required NewTrade trade});
 
   /// Forgets a push endpoint on the server.
   Future<void> dropPushEndpoint({required String endpoint});
@@ -546,6 +578,16 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// What the provider notes hold for the `days` days ending `today`.
   Future<ProviderNote> providerNote({required String today, required int days});
 
+  /// This year's realized gains on sales, as CSV text, in `now`'s
+  /// calendar year (RFC 3339 with the device's offset).
+  ///
+  /// # Errors
+  /// A bad time; a store failure.
+  Future<String> realizedCsv({required String now});
+
+  /// Words in a reason, as the server counts them.
+  int reasonWords({required String text});
+
   /// The device's recent check-ins, newest day first.
   Future<List<Checkin>> recentCheckins();
 
@@ -556,8 +598,44 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? note,
   });
 
+  /// A dividend paid on a holding.
+  ///
+  /// # Errors
+  /// `InvalidAmount`; `Rejected` (`position_not_found`), the online
+  /// errors.
+  Future<void> recordDividend({
+    required String accountId,
+    required String symbol,
+    required String amount,
+  });
+
   /// Your record, newest first.
   Future<List<RecordItem>> recordItems();
+
+  /// Records a trade already made elsewhere.
+  ///
+  /// # Errors
+  /// `Rejected` (as a draft, `invalid_date`, the server's own), the
+  /// online errors.
+  Future<void> recordPastTrade({required NewPastTrade trade});
+
+  /// A split on a holding: `ratio` new units for each one held.
+  ///
+  /// # Errors
+  /// `Rejected` (`invalid_ratio`, `position_not_found`), the online
+  /// errors.
+  Future<void> recordSplit({
+    required String accountId,
+    required String symbol,
+    required String ratio,
+  });
+
+  /// "I made this trade", through the server and its Charter.
+  ///
+  /// # Errors
+  /// `Rejected` (`order_not_open`, `invalid_price`, the server's own),
+  /// the online errors.
+  Future<TradeOutcome> recordTrade({required String id, required RecordTrade record});
 
   Future<String> remember({required NewMemory new_});
 
@@ -641,8 +719,21 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String auth,
   });
 
+  /// Adds or changes a recurring contribution.
+  ///
+  /// # Errors
+  /// `InvalidAmount`; `Rejected` (`invalid_cadence`, `invalid_date`,
+  /// `account_not_found`), the online errors.
+  Future<void> saveRecurring({required RecurringInput recurring});
+
   /// Saves the member's reminder settings.
   Future<void> saveReminderPrefs({required ReminderPrefs prefs});
+
+  /// Keeps a "what if" by name.
+  ///
+  /// # Errors
+  /// `Rejected` (`scenario_name`, `invalid_shock`), the online errors.
+  Future<void> saveScenario({required String name, required List<StressShock> shocks});
 
   /// Published posts in a room containing the words (two characters or more).
   Future<List<CommunityPost>> searchRoom({required String spaceId, required String query});
@@ -773,6 +864,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Where the member's own records are kept: `synced` or `device`.
   Future<String> storageMode();
 
+  /// The book under `shocks`, beside the book as it is.
+  ///
+  /// # Errors
+  /// `Rejected("invalid_shock")`; a store failure.
+  Future<Stress> stress({required List<StressShock> shocks});
+
   /// This week's Sunday letter; on a Sunday with `write`, Mira writes it.
   Future<Letter?> sundayLetter({required String today, required String lang, required bool write});
 
@@ -787,6 +884,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// A room's threads, 30 at a time.
   Future<List<CommunityPost>> threads({required String spaceId, String? before});
 
+  /// Everything the Trades screen shows, as of `now` (RFC 3339; empty
+  /// for the device's clock).
+  ///
+  /// # Errors
+  /// Another product or a bad time; a store failure.
+  Future<Trades> trades({required String now});
+
   /// One phrase (16-bit mono PCM at `sample_rate`) to text, through the
   /// product's own service; nothing is kept.
   Future<String> transcribe({
@@ -797,6 +901,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Unblocks someone, by the inbox's key.
   Future<void> unblock({required String key});
+
+  /// Takes an instrument off the watchlist.
+  ///
+  /// # Errors
+  /// The online errors.
+  Future<void> unwatch({required String id});
 
   /// Uploads a photo the member picked (re-encoded, no metadata); its path.
   Future<String> uploadPhoto({required List<int> bytes});
@@ -821,6 +931,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The voice the service speaks a call in: `own@1` while the member's
   /// provider speaks, else empty.
   Future<String> voiceServerVoice({required String lang});
+
+  /// Adds an instrument to the watchlist.
+  ///
+  /// # Errors
+  /// `Rejected` (`invalid_symbol`, `already_watched`), the online errors.
+  Future<void> watch({required String symbol, required String assetClass});
 
   /// Wellness's seeded, always-offline preview vault: sample memories in
   /// every state, no ledger, nobody signed in.
@@ -3745,6 +3861,108 @@ class NewMemory {
           imported == other.imported;
 }
 
+/// A trade already made elsewhere (Invest).
+class NewPastTrade {
+  final String accountId;
+  final String symbol;
+  final String assetClass;
+  final String side;
+  final String quantity;
+  final String price;
+
+  /// `YYYY-MM-DD`; today when none.
+  final String? filledOn;
+
+  const NewPastTrade({
+    required this.accountId,
+    required this.symbol,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.price,
+    this.filledOn,
+  });
+
+  @override
+  int get hashCode =>
+      accountId.hashCode ^
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      price.hashCode ^
+      filledOn.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewPastTrade &&
+          runtimeType == other.runtimeType &&
+          accountId == other.accountId &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          price == other.price &&
+          filledOn == other.filledOn;
+}
+
+/// A trade the holder drafts (Invest).
+class NewTrade {
+  final String accountId;
+  final String symbol;
+  final String assetClass;
+  final String side;
+  final String quantity;
+  final String mode;
+  final String orderType;
+  final String? limitPrice;
+  final String? requestedPrice;
+  final String? note;
+
+  const NewTrade({
+    required this.accountId,
+    required this.symbol,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.mode,
+    required this.orderType,
+    this.limitPrice,
+    this.requestedPrice,
+    this.note,
+  });
+
+  @override
+  int get hashCode =>
+      accountId.hashCode ^
+      symbol.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      mode.hashCode ^
+      orderType.hashCode ^
+      limitPrice.hashCode ^
+      requestedPrice.hashCode ^
+      note.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is NewTrade &&
+          runtimeType == other.runtimeType &&
+          accountId == other.accountId &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          mode == other.mode &&
+          orderType == other.orderType &&
+          limitPrice == other.limitPrice &&
+          requestedPrice == other.requestedPrice &&
+          note == other.note;
+}
+
 /// A check-in note in the provider notes.
 class NoteLine {
   final String day;
@@ -4369,6 +4587,128 @@ class RecordLine {
           note == other.note;
 }
 
+/// What "I made this trade" sends (Invest).
+class RecordTrade {
+  final String? price;
+  final String? reason;
+  final String? expected;
+  final String? glassReason;
+  final List<String> glass;
+
+  const RecordTrade({
+    this.price,
+    this.reason,
+    this.expected,
+    this.glassReason,
+    required this.glass,
+  });
+
+  @override
+  int get hashCode =>
+      price.hashCode ^ reason.hashCode ^ expected.hashCode ^ glassReason.hashCode ^ glass.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecordTrade &&
+          runtimeType == other.runtimeType &&
+          price == other.price &&
+          reason == other.reason &&
+          expected == other.expected &&
+          glassReason == other.glassReason &&
+          glass == other.glass;
+}
+
+/// One recurring contribution (Invest).
+class Recurring {
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String amount;
+  final String currency;
+
+  /// `weekly` or `monthly`.
+  final String cadence;
+  final String nextRunOn;
+  final bool enabled;
+
+  const Recurring({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.amount,
+    required this.currency,
+    required this.cadence,
+    required this.nextRunOn,
+    required this.enabled,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      accountName.hashCode ^
+      amount.hashCode ^
+      currency.hashCode ^
+      cadence.hashCode ^
+      nextRunOn.hashCode ^
+      enabled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Recurring &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          accountName == other.accountName &&
+          amount == other.amount &&
+          currency == other.currency &&
+          cadence == other.cadence &&
+          nextRunOn == other.nextRunOn &&
+          enabled == other.enabled;
+}
+
+/// A recurring contribution to add (no `id`) or change (Invest).
+class RecurringInput {
+  final String? id;
+  final String accountId;
+  final String amount;
+  final String cadence;
+  final String? nextRunOn;
+  final bool enabled;
+
+  const RecurringInput({
+    this.id,
+    required this.accountId,
+    required this.amount,
+    required this.cadence,
+    this.nextRunOn,
+    required this.enabled,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      amount.hashCode ^
+      cadence.hashCode ^
+      nextRunOn.hashCode ^
+      enabled.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is RecurringInput &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          amount == other.amount &&
+          cadence == other.cadence &&
+          nextRunOn == other.nextRunOn &&
+          enabled == other.enabled;
+}
+
 /// The member's reminder settings (Wellness): one quiet daily push at
 /// `time_local` (`HH:MM`) on `days` (Monday 1 … Sunday 64; 127 is every
 /// day), paused through `quiet_until` (`YYYY-MM-DD`) when set.
@@ -4647,6 +4987,27 @@ class ScanTopic {
           lastReviewedAt == other.lastReviewedAt;
 }
 
+/// One saved "what if" (Invest).
+class Scenario {
+  final String id;
+  final String name;
+  final List<StressShock> shocks;
+
+  const Scenario({required this.id, required this.name, required this.shocks});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ shocks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Scenario &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          shocks == other.shocks;
+}
+
 /// What the app reports when a call starts, for the call's language
 /// (a voice is an id such as `june@1`; empty means none).
 class SpeakFacts {
@@ -4870,6 +5231,94 @@ class Steady {
           hideAmounts == other.hideAmounts;
 }
 
+/// The book under a "what if" (Invest).
+class Stress {
+  final String baseCurrency;
+  final String? before;
+  final String? after;
+  final String? change;
+  final String? changePct;
+  final List<StressLeg> legs;
+
+  const Stress({
+    required this.baseCurrency,
+    this.before,
+    this.after,
+    this.change,
+    this.changePct,
+    required this.legs,
+  });
+
+  @override
+  int get hashCode =>
+      baseCurrency.hashCode ^
+      before.hashCode ^
+      after.hashCode ^
+      change.hashCode ^
+      changePct.hashCode ^
+      legs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Stress &&
+          runtimeType == other.runtimeType &&
+          baseCurrency == other.baseCurrency &&
+          before == other.before &&
+          after == other.after &&
+          change == other.change &&
+          changePct == other.changePct &&
+          legs == other.legs;
+}
+
+/// One holding under a "what if" (Invest).
+class StressLeg {
+  final String symbol;
+  final String name;
+  final String? before;
+  final String? after;
+  final String? change;
+
+  const StressLeg({required this.symbol, required this.name, this.before, this.after, this.change});
+
+  @override
+  int get hashCode =>
+      symbol.hashCode ^ name.hashCode ^ before.hashCode ^ after.hashCode ^ change.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StressLeg &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          name == other.name &&
+          before == other.before &&
+          after == other.after &&
+          change == other.change;
+}
+
+/// One "what if" shock: a ticker or `ALL` moves by `pct` percent; with
+/// `fx`, the base currency moves instead (Invest).
+class StressShock {
+  final String symbol;
+  final String pct;
+  final bool fx;
+
+  const StressShock({required this.symbol, required this.pct, required this.fx});
+
+  @override
+  int get hashCode => symbol.hashCode ^ pct.hashCode ^ fx.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is StressShock &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          pct == other.pct &&
+          fx == other.fx;
+}
+
 /// What a sync did.
 class SyncResult {
   final int pushed;
@@ -4913,6 +5362,334 @@ enum ThinkSource {
 
   /// Nothing reachable and nothing to say: the app's own words.
   offline,
+}
+
+/// One trade from draft to done (Invest).
+class Trade {
+  final String id;
+  final String accountId;
+  final String accountName;
+  final String symbol;
+  final String name;
+  final String assetClass;
+
+  /// `buy` or `sell`.
+  final String side;
+  final String quantity;
+
+  /// `paper` (practice) or `live` (real).
+  final String mode;
+
+  /// `market` or `limit`.
+  final String orderType;
+  final String? limitPrice;
+  final String? requestedPrice;
+  final String? executedPrice;
+  final String? executedAt;
+  final String status;
+
+  /// `waiting`, `approved`, `done` or `closed`.
+  final String stage;
+  final String createdAt;
+  final bool endsSoon;
+
+  /// The quote's currency; none when unknown.
+  final String? currency;
+
+  /// `alert`, `import`, `rebalance`, `note` or `you`.
+  final String origin;
+  final String? strategyName;
+  final String? rebalancePct;
+  final String? note;
+  final String? coolingUntil;
+
+  /// Still cooling off: it can't be recorded yet.
+  final bool cooling;
+  final String? reason;
+  final String? error;
+  final List<TradeFill> fills;
+  final String? averagePrice;
+
+  const Trade({
+    required this.id,
+    required this.accountId,
+    required this.accountName,
+    required this.symbol,
+    required this.name,
+    required this.assetClass,
+    required this.side,
+    required this.quantity,
+    required this.mode,
+    required this.orderType,
+    this.limitPrice,
+    this.requestedPrice,
+    this.executedPrice,
+    this.executedAt,
+    required this.status,
+    required this.stage,
+    required this.createdAt,
+    required this.endsSoon,
+    this.currency,
+    required this.origin,
+    this.strategyName,
+    this.rebalancePct,
+    this.note,
+    this.coolingUntil,
+    required this.cooling,
+    this.reason,
+    this.error,
+    required this.fills,
+    this.averagePrice,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      accountId.hashCode ^
+      accountName.hashCode ^
+      symbol.hashCode ^
+      name.hashCode ^
+      assetClass.hashCode ^
+      side.hashCode ^
+      quantity.hashCode ^
+      mode.hashCode ^
+      orderType.hashCode ^
+      limitPrice.hashCode ^
+      requestedPrice.hashCode ^
+      executedPrice.hashCode ^
+      executedAt.hashCode ^
+      status.hashCode ^
+      stage.hashCode ^
+      createdAt.hashCode ^
+      endsSoon.hashCode ^
+      currency.hashCode ^
+      origin.hashCode ^
+      strategyName.hashCode ^
+      rebalancePct.hashCode ^
+      note.hashCode ^
+      coolingUntil.hashCode ^
+      cooling.hashCode ^
+      reason.hashCode ^
+      error.hashCode ^
+      fills.hashCode ^
+      averagePrice.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Trade &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          accountId == other.accountId &&
+          accountName == other.accountName &&
+          symbol == other.symbol &&
+          name == other.name &&
+          assetClass == other.assetClass &&
+          side == other.side &&
+          quantity == other.quantity &&
+          mode == other.mode &&
+          orderType == other.orderType &&
+          limitPrice == other.limitPrice &&
+          requestedPrice == other.requestedPrice &&
+          executedPrice == other.executedPrice &&
+          executedAt == other.executedAt &&
+          status == other.status &&
+          stage == other.stage &&
+          createdAt == other.createdAt &&
+          endsSoon == other.endsSoon &&
+          currency == other.currency &&
+          origin == other.origin &&
+          strategyName == other.strategyName &&
+          rebalancePct == other.rebalancePct &&
+          note == other.note &&
+          coolingUntil == other.coolingUntil &&
+          cooling == other.cooling &&
+          reason == other.reason &&
+          error == other.error &&
+          fills == other.fills &&
+          averagePrice == other.averagePrice;
+}
+
+/// One part of the Charter's answer (Invest).
+class TradeBreak {
+  final String key;
+  final String? symbol;
+  final String? afterPct;
+  final String? limitPct;
+  final String? drawdownPct;
+  final int? used;
+  final int? limit;
+  final int? days;
+  final String? rosePct;
+  final int? hours;
+  final String? from;
+  final String? to;
+
+  const TradeBreak({
+    required this.key,
+    this.symbol,
+    this.afterPct,
+    this.limitPct,
+    this.drawdownPct,
+    this.used,
+    this.limit,
+    this.days,
+    this.rosePct,
+    this.hours,
+    this.from,
+    this.to,
+  });
+
+  @override
+  int get hashCode =>
+      key.hashCode ^
+      symbol.hashCode ^
+      afterPct.hashCode ^
+      limitPct.hashCode ^
+      drawdownPct.hashCode ^
+      used.hashCode ^
+      limit.hashCode ^
+      days.hashCode ^
+      rosePct.hashCode ^
+      hours.hashCode ^
+      from.hashCode ^
+      to.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeBreak &&
+          runtimeType == other.runtimeType &&
+          key == other.key &&
+          symbol == other.symbol &&
+          afterPct == other.afterPct &&
+          limitPct == other.limitPct &&
+          drawdownPct == other.drawdownPct &&
+          used == other.used &&
+          limit == other.limit &&
+          days == other.days &&
+          rosePct == other.rosePct &&
+          hours == other.hours &&
+          from == other.from &&
+          to == other.to;
+}
+
+/// How one trade went through (Invest).
+class TradeFill {
+  final String quantity;
+  final String price;
+  final String filledAt;
+
+  const TradeFill({required this.quantity, required this.price, required this.filledAt});
+
+  @override
+  int get hashCode => quantity.hashCode ^ price.hashCode ^ filledAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeFill &&
+          runtimeType == other.runtimeType &&
+          quantity == other.quantity &&
+          price == other.price &&
+          filledAt == other.filledAt;
+}
+
+/// How "I made this trade" went (Invest): `done`, `cooling`,
+/// `needs_reason`, `reason_short`, `waiting` or `guardrail`.
+class TradeOutcome {
+  final String kind;
+  final String? coolingUntil;
+  final int minWords;
+  final List<String> words;
+  final List<TradeBreak> breaks;
+  final List<TradeBreak> glass;
+  final List<String> needs;
+
+  const TradeOutcome({
+    required this.kind,
+    this.coolingUntil,
+    required this.minWords,
+    required this.words,
+    required this.breaks,
+    required this.glass,
+    required this.needs,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      coolingUntil.hashCode ^
+      minWords.hashCode ^
+      words.hashCode ^
+      breaks.hashCode ^
+      glass.hashCode ^
+      needs.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TradeOutcome &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          coolingUntil == other.coolingUntil &&
+          minWords == other.minWords &&
+          words == other.words &&
+          breaks == other.breaks &&
+          glass == other.glass &&
+          needs == other.needs;
+}
+
+/// Everything the Trades screen shows (Invest).
+class Trades {
+  final List<Trade> waiting;
+  final List<Trade> approved;
+  final List<Trade> done;
+  final List<Trade> closed;
+  final int endingSoon;
+  final List<WatchItem> watchlist;
+  final List<Recurring> recurring;
+  final List<Scenario> scenarios;
+  final String? readAt;
+
+  const Trades({
+    required this.waiting,
+    required this.approved,
+    required this.done,
+    required this.closed,
+    required this.endingSoon,
+    required this.watchlist,
+    required this.recurring,
+    required this.scenarios,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      waiting.hashCode ^
+      approved.hashCode ^
+      done.hashCode ^
+      closed.hashCode ^
+      endingSoon.hashCode ^
+      watchlist.hashCode ^
+      recurring.hashCode ^
+      scenarios.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Trades &&
+          runtimeType == other.runtimeType &&
+          waiting == other.waiting &&
+          approved == other.approved &&
+          done == other.done &&
+          closed == other.closed &&
+          endingSoon == other.endingSoon &&
+          watchlist == other.watchlist &&
+          recurring == other.recurring &&
+          scenarios == other.scenarios &&
+          readAt == other.readAt;
 }
 
 /// One day on the trend: the server's value of the whole book.
@@ -5025,4 +5802,48 @@ class VoiceCaps {
           runtimeType == other.runtimeType &&
           stt == other.stt &&
           tts == other.tts;
+}
+
+/// One watched instrument (Invest).
+class WatchItem {
+  final String id;
+  final String symbol;
+  final String name;
+  final String assetClass;
+  final String? price;
+  final String? currency;
+  final bool held;
+
+  const WatchItem({
+    required this.id,
+    required this.symbol,
+    required this.name,
+    required this.assetClass,
+    this.price,
+    this.currency,
+    required this.held,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      symbol.hashCode ^
+      name.hashCode ^
+      assetClass.hashCode ^
+      price.hashCode ^
+      currency.hashCode ^
+      held.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is WatchItem &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          symbol == other.symbol &&
+          name == other.name &&
+          assetClass == other.assetClass &&
+          price == other.price &&
+          currency == other.currency &&
+          held == other.held;
 }
