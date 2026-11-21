@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <!-- Dutiva Invest, the web app (ADR-0008): the same Flutter app as on a
+       phone, installed from the browser. `flutter build web` fills in the
+       base href. -->
+  <base href="$FLUTTER_BASE_HREF">
+
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="Dutiva Invest">
+  <!-- The browser's bar in each theme's background (tokens/invest.json, `floor`):
+       the first for a light system scheme, the second for a dark one. A
+       theme chosen in the app repaints both (packages/dutiva_design, browser_bar). -->
+  <meta name="theme-color" content="#F7EEDA" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0F1B14" media="(prefers-color-scheme: dark)">
+  <!-- The build, stamped by tool/web_shell.dart. Each build changes this
+       page, so a browser fetches it whole, with the site's current headers,
+       rather than keeping a cached copy's (a "not modified" reply carries
+       no Content-Security-Policy, so the old one would stay). -->
+  <meta name="dutiva-build" content="dev">
+  <meta name="color-scheme" content="light dark">
+
+  <!-- Installed on iOS: its own window, drawn edge to edge. -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Invest">
+  <link rel="apple-touch-icon" href="icons/Icon-192.png">
+
+  <link rel="icon" type="image/png" href="favicon.png">
+
+  <title>Dutiva Invest</title>
+  <link rel="manifest" href="manifest.json">
+  <!-- The core downloads alongside Flutter's own files, not after Dart
+       starts and asks for it (it is the largest download). -->
+  <link rel="preload" href="pkg/dutiva_bridge_bg.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="pkg/dutiva_bridge.js" as="script">
+  <!-- The app compiled to WebAssembly and its renderer (skwasm) download
+       with the core. A browser without WasmGC falls back to the JavaScript
+       build and CanvasKit on its own; the preload is then unused. -->
+  <link rel="preload" href="main.dart.wasm" as="fetch" type="application/wasm" crossorigin>
+  <link rel="preload" href="canvaskit/skwasm.wasm" as="fetch" type="application/wasm" crossorigin>
+  <style>
+    /* Before the app's first frame: the theme's background, never white
+       in the dark. */
+    html, body { margin: 0; background: #F7EEDA; }
+    @media (prefers-color-scheme: dark) { html, body { background: #0F1B14; } }
+  </style>
+</head>
+<body>
+  <!-- Where the vault and its key are kept between visits (ADR-0008). -->
+  <script src="vault_store.js"></script>
+  <script src="install.js"></script>
+  <script src="passkey_lock.js"></script>
+  <script src="boot.js"></script>
+  <script src="flutter_bootstrap.js" async></script>
+</body>
+</html>

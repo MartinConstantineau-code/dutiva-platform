@@ -1,9 +1,12 @@
 // Your plan: steadying first (ADR-0013), then the holder's preferences,
 // the app lock and their account. The Charter and the decision log come
-// in phase 5 of the plan (docs/plans/invest-native.md).
+// in phase 5 of the plan (docs/plans/invest-native.md). In a browser
+// that can install the web app, Your plan offers it (ADR-0008).
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_web/install_offer.dart';
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
@@ -12,9 +15,15 @@ import 'book.dart';
 import 'settings.dart';
 import 'strings.dart';
 
+/// The browser's install offer, one for the app.
+final appInstallOffer = InstallOffer();
+
 class PlanScreen extends StatelessWidget {
-  const PlanScreen({super.key, required this.book});
+  const PlanScreen({super.key, required this.book, this.install});
   final Book book;
+
+  /// The install offer (a fake in tests); the app's own by default.
+  final InstallOffer? install;
 
   Future<void> _signOut(BuildContext context) async {
     final pending = book.pendingCount;
@@ -61,6 +70,7 @@ class PlanScreen extends StatelessWidget {
                       style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
                     ),
                     const SizedBox(height: Space.xl),
+                    InstallCard(offer: install ?? appInstallOffer),
                     PreferenceControls(prefs: prefs),
                     if (!book.preview) LockSwitch(prefs: prefs),
                     if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
@@ -93,6 +103,68 @@ class PlanScreen extends StatelessWidget {
                     ),
                   ],
                 ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// Installing the web app (ADR-0008), offered in the app itself: the
+/// browser's prompt where it has one, and on iPhone or iPad how to add it
+/// from Safari's Share menu. Nothing once installed, or on a device.
+class InstallCard extends StatelessWidget {
+  const InstallCard({super.key, required this.offer});
+  final InstallOffer offer;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListenableBuilder(
+      listenable: offer,
+      builder: (context, _) {
+        if (offer.installed) return const SizedBox.shrink();
+        final ios = defaultTargetPlatform == TargetPlatform.iOS;
+        if (!offer.available && !ios) return const SizedBox.shrink();
+        final t = DutivaTokens.of(context);
+        return Padding(
+          padding: const EdgeInsets.only(bottom: Space.xl),
+          child: Card(
+            key: const ValueKey('plan-install'),
+            child: Padding(
+              padding: const EdgeInsets.all(Space.lg),
+              child: Row(
+                children: [
+                  Icon(LucideIcons.monitorDown, color: t.signal),
+                  const SizedBox(width: Space.md),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          context.t(S.installTitle),
+                          style: Theme.of(context).textTheme.titleSmall,
+                        ),
+                        const SizedBox(height: Space.xs),
+                        Text(
+                          context.t(offer.available ? S.installHint : S.installIos),
+                          style: TextStyle(color: t.text2, height: 1.4),
+                        ),
+                      ],
+                    ),
+                  ),
+                  if (offer.available) ...[
+                    const SizedBox(width: Space.md),
+                    FilledButton(
+                      key: const ValueKey('plan-install-button'),
+                      onPressed: () async {
+                        if (await offer.prompt()) Feel.commit();
+                      },
+                      child: Text(context.t(S.installAction)),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),

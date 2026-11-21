@@ -240,25 +240,25 @@ ported from the Wellness repo's `src/index.css` (commit `995b633`). The
 web calls it "calm & organic": warm cream, sage and clay in light, deep
 moss in dark. The founder kept it (2026-11-18): the November 18 palette
 (navy, metallic gold, a brighter green, a green-charcoal page) was undone,
-and its role names stay on the original colours. Two light colours are a
-shade darker than the web's, `accent` (`#526F4C` for `#56744F`) and
-`clay` (`#955738` for `#9A5A3A`), to hold 4.5:1 on `surface2`. Its
-colour roles are its own, not Invest's:
+and its role names stay on the original colours. Before the prototype's
+light palette (below), two light colours were a shade darker than the
+web's to hold 4.5:1 on `surface2`. Its colour roles are its own, not
+Invest's; the table is `tokens/wellness.json` as it is:
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `bg` | The page | `#141A13` | `#F6F3EA` |
-| `surface` | Cards, sheets | `#1D251B` | `#FFFDF7` |
-| `surface2` | Sunken areas | `#10160E` | `#ECE7D7` |
-| `header` | The header (and hero surfaces): the page colour | `#141A13` | `#F6F3EA` |
-| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#2A3328`, `#59624F`, `#616854` |
-| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#E0D9C4`, `#958C6E` |
-| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#526F4C`, `#4A6647` |
-| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#F8F6EE`, `#E4EBDB` |
+| `bg` | The page | `#141A13` | `#FDF8EC` |
+| `surface` | Cards, sheets | `#1D251B` | `#FFFEF9` |
+| `surface2` | Sunken areas | `#10160E` | `#F7EEDA` |
+| `header` | The header (and hero surfaces): the page colour | `#141A13` | `#FDF8EC` |
+| `text`, `text2`, `text3` | Primary, secondary, muted text | `#E9E7DA`, `#A6AF97`, `#8A947E` | `#18233A`, `#3D4A63`, `#5F6A80` |
+| `border`, `borderStrong` | Hairlines; control edges | `#2D382A`, `#66755D` | `#DDDBD4`, `#868C99` |
+| `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#3A744A`, `#27573A` |
+| `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#FFFFFF`, `#DDEBD6` |
 | `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
 | `gold`, `goldSoft` | The gold accent; Mira's panels (dark: a moss a step above the surface, 2026-11-20) | `#D9B85C`, `#1F281B` | `#8A6D14`, `#F3E5B8` |
-| `field` | Input fill | `#1D251B` | `#FFFDF7` |
-| `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#323C28` |
+| `field` | Input fill | `#1D251B` | `#FFFEF9` |
+| `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#0A1730` |
 | `glow1`-`glow3` | The ambient light behind member surfaces: equal to the page in both themes, so the page is one even colour (dark lost its olive-brown pools, 2026-11-20) | `#141A13` | `#FDF8EC` |
 
 - **No status colours.** Soft counts only: nothing is scored or flagged.

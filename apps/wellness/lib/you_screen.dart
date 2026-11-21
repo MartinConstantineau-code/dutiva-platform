@@ -13,7 +13,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'hard_day_screen.dart';
-import 'install_offer.dart';
+
+import 'package:dutiva_web/install_offer.dart';
+
 import 'june_debug_screen.dart';
 import 'mira_data_screen.dart';
 import 'push_offer.dart';

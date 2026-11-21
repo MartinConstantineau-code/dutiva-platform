@@ -34,6 +34,9 @@ memories and sync.
 | `lib/settings.dart` | Appearance and language preferences, their shared controls, and the sign-in screen's settings sheet. |
 | `lib/failures.dart` | Every failure as one sentence. |
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
+| `lib/web_core.dart` | The book in the browser: opens the core through `dutiva_web`'s `openWebVault`, its vault named `invest` ([On the web](#on-the-web)). |
+| `lib/web_lock*.dart` | The app lock in the browser: a passkey (`web/passkey_lock.js`). |
+| `web/` | The web app's page, manifest, offline shell, icons and scripts ([On the web](#on-the-web)). |
 
 Money and date formatting comes from `dutiva_l10n`
 ([Internationalization](Internationalization.md#money-and-dates-formatmoney-formatmonth-formatwhen-formatday-formatpct)).
@@ -389,6 +392,48 @@ needed. The app says
 so on screen, hides Sync and sign-out, and never syncs. Everything else
 runs the real core: recording, overdraft, pending, cancelling, totals.
 It is for demos and device checks; nothing persists.
+
+## On the web
+
+The same app in the browser, an installable progressive web app
+([ADR-0008](../adr/0008-web-apps.md)); it replaces the Invest repo's
+web app once the plan's phases reach parity (phase 6, [plan](../plans/invest-native.md)).
+Until then it is built and checked, not served.
+
+- **`web/`** is Wellness's shell with Invest's names: the manifest
+  ("Dutiva Invest", standalone, `floor` as the page and bar colour,
+  `#F7EEDA`; the icons `tool/brand_icons.py invest` draws; the share
+  target that receives a carried memory), the page (the browser's bar
+  in each theme's `floor`, `#F7EEDA` and `#0F1B14`), the offline shell
+  `sw.js` (its caches `dutiva-invest-…`; no push handler, since
+  Invest's server sends no web push yet), `vault_store.js`,
+  `install.js`, `passkey_lock.js` and `boot.js`.
+- **The book** is kept between visits as Wellness's vault is, through
+  the shared `dutiva_web` (`openWebVault`): the core's encrypted bytes
+  in the site's private files, its key wrapped by WebCrypto, one window
+  at a time (a second says "Dutiva Invest is open in another window or
+  tab").
+- **Your plan** offers "Install Dutiva Invest" where the browser has
+  an install prompt, and on iPhone or iPad says how to add it from
+  Share (`InstallCard`); the browser's bar follows the theme chosen.
+- **`tool/check_pwa.dart`** (in the pre-commit gate) fails if either
+  app's `web/` stops being an installable, offline web app: the
+  manifest's display, colours, icons and share target, the page's
+  scripts and colours, nothing from another origin, and the offline
+  shell unstamped and same-origin.
+
+```bash
+tool/build_web_core.sh invest            # in WSL
+cd apps/invest && flutter build web --wasm --no-web-resources-cdn --dart-define=DUTIVA_PREVIEW=true
+dart run tool/web_shell.dart invest      # stamps the offline shell; from the repo root
+```
+
+Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
+`Cross-Origin-Embedder-Policy: require-corp`. Seen (2026-11-21, the
+preview, the desktop app's browser pane): Today on the real core in
+Wasm, cross-origin isolated, the manifest and both theme colours
+served. Not yet seen: the offline shell in control (the pane refuses
+service workers), installing, Safari, and the app signed in.
 
 ## Icons and assets
 

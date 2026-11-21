@@ -15,6 +15,9 @@
 //   its own copy in memory and save it over the first's, or bring back a
 //   vault the first signed out of. It says the app is open elsewhere
 //   ([VaultOpenElsewhere]) and opens once that window closes.
+//
+// Shared by every app's web build: each passes its own name and how its
+// core opens (Wellness's `openWellness`, Invest's `open`).
 
 import 'dart:async';
 import 'dart:js_interop';
@@ -22,8 +25,7 @@ import 'dart:js_interop';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
-/// The vault's name in the core's memory; one per product.
-const _dbPath = '/wellness.db';
+import 'web_vault_common.dart';
 
 @JS('dutivaVault')
 external _Store _vault(String name);
@@ -52,30 +54,26 @@ extension type _Location(JSObject _) implements JSObject {
   external void reload();
 }
 
-/// Opens Wellness's core in the browser, with its vault as the member
-/// left it. [vaultName] is the vault's own name in the page's store:
-/// `wellness` for Dutiva's server, another for a server of the member's
-/// own (ADR-0012), so the two never mix and each has its own window lock.
-Future<DutivaCore> openWebCore({
-  required String supabaseUrl,
-  required String anonKey,
-  String vaultName = 'wellness',
+/// Opens an app's core in the browser, with its vault as the member left
+/// it. [name] is the vault's own name in the page's store (`wellness`,
+/// `invest`, or another for a server of the member's own, ADR-0012), so
+/// two never mix and each has its own window lock. [dbPath] is the
+/// database's path in the core's memory; [open] opens the core there.
+Future<DutivaCore> openWebVault({
+  required String name,
+  required String dbPath,
+  required VaultOpener open,
 }) async {
-  final store = _vault(vaultName);
+  final store = _vault(name);
   if (!(await store.claim().toDart).toDart) throw const VaultOpenElsewhere();
   final key = (await store.key().toDart).toDart;
   final saved = (await store.load().toDart)?.toDart;
   if (saved != null && saved.isNotEmpty) {
-    await DutivaCore.restoreVaultSnapshot(dbPath: _dbPath, bytes: saved);
+    await DutivaCore.restoreVaultSnapshot(dbPath: dbPath, bytes: saved);
   }
   final DutivaCore core;
   try {
-    core = await DutivaCore.openWellness(
-      dbPath: _dbPath,
-      key: key,
-      supabaseUrl: supabaseUrl,
-      anonKey: anonKey,
-    );
+    core = await open(dbPath, key);
   } on Failure catch (f) {
     if (f.kind != FailureKind.storeLocked || saved == null) rethrow;
     // The key no longer opens what was saved: start fresh.
@@ -86,12 +84,6 @@ Future<DutivaCore> openWebCore({
   unawaited(store.persist().toDart);
   _Keeper(core, store).start();
   return core;
-}
-
-/// Another window of the app has the vault open; this one opens it once
-/// that one closes.
-class VaultOpenElsewhere implements Exception {
-  const VaultOpenElsewhere();
 }
 
 /// Saves the vault's bytes whenever they change.
@@ -125,7 +117,7 @@ class _Keeper {
       _saved = changes;
     } on Object catch (e) {
       // Kept again on the next tick; the vault in memory is whole.
-      debugPrint('wellness: vault not kept yet: ${e.runtimeType}');
+      debugPrint('dutiva_web: vault not kept yet: ${e.runtimeType}');
     } finally {
       _busy = false;
     }
