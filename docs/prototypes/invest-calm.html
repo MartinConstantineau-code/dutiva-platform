@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="data:,">
+<title>Dutiva Invest — Calm Prototype</title>
+<link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;1,500&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{
+--cream:#FDF8EC;--cream-2:#F7EEDA;--cream-3:#F1E6C8;--paper:#FFFEF9;--paper-2:#FBF6E9;
+--navy:#0A1730;--navy-2:#13294E;--gold:#D4AF37;--gold-deep:#9A7B1E;--gold-soft:#F3E5B8;
+--green:#3E7A4E;--green-deep:#27573A;--green-bright:#5FA06B;--sage:#DDEBD6;--sage-bg:#EDF4E6;--sage-line:#BFD8B4;
+--ink:#18233A;--ink-2:#3D4A63;--muted:#68738A;--line:rgba(10,23,48,.13);--line-strong:rgba(10,23,48,.28);--gold-line:rgba(212,175,55,.55);
+--danger:#9A3B2E;--radius:18px;--serif:"Lora",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif;
+--shadow:0 1px 2px rgba(10,23,48,.05),0 10px 30px -18px rgba(10,23,48,.25);--shadow-lg:0 2px 4px rgba(10,23,48,.05),0 26px 52px -26px rgba(10,23,48,.30);
+--bg:var(--cream);--surface:var(--paper);--surface2:var(--paper-2);--accent:var(--green-deep);--accent-bg:var(--sage-bg);
+--chart-fill:#DDEBD6;--chart-line:#27573A;--look-bg:#FBF0C8;--look-ink:#5C4A08;--off-bg:#F6DDD6;
+}
+@media(prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--bg:#0F1B14;--surface:#16241B;--surface2:#14231B;--ink:#F1EAD6;--ink-2:#D6DCCB;--muted:#A9B3A6;--line:rgba(241,234,214,.16);--line-strong:rgba(241,234,214,.32);--accent:#7FBF9A;--accent-bg:#1E3326;--sage-bg:#1E3326;--sage-line:#35553F;--cream-2:#1E3326;--chart-fill:#1E3326;--chart-line:#7FBF9A;--look-bg:#3A3112;--look-ink:#F3E5B8;--off-bg:#3A1E19;--danger:#F0A898;--gold-deep:#D9B95A}
+}
+:root[data-theme="dark"]{--bg:#0F1B14;--surface:#16241B;--surface2:#14231B;--ink:#F1EAD6;--ink-2:#D6DCCB;--muted:#A9B3A6;--line:rgba(241,234,214,.16);--line-strong:rgba(241,234,214,.32);--accent:#7FBF9A;--accent-bg:#1E3326;--sage-bg:#1E3326;--sage-line:#35553F;--cream-2:#1E3326;--chart-fill:#1E3326;--chart-line:#7FBF9A;--look-bg:#3A3112;--look-ink:#F3E5B8;--off-bg:#3A1E19;--danger:#F0A898;--gold-deep:#D9B95A}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.55;font-size:16px}
+html.large-text body{font-size:18.5px} html.reading body{font-family:"Atkinson Hyperlegible",var(--sans);letter-spacing:.01em;line-height:1.75}
+html.low-stim *{animation:none!important;transition:none!important} html.reduce-motion *{transition:none!important}
+a{color:var(--accent)} button{font:inherit;cursor:pointer;min-height:44px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 16px 150px}
+@media(max-width:640px){nav.tabs{width:calc(100vw - 12px);left:6px;transform:none;justify-content:space-between;padding:4px}nav.tabs button{flex:1 1 0;min-width:0;padding:8px 1px;font-size:12.5px;text-align:center}nav.tabs button span{display:none!important}}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:18px 0 10px}
+.brand{font-family:var(--serif);font-size:22px}.brand b{color:var(--gold-deep)} .brand span{color:var(--muted);font-size:13px;display:block;font-family:var(--sans)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:999px;padding:4px 11px;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.sample{border-color:var(--gold-line);background:var(--gold-soft);color:#23190A}
+.iconbtn{height:44px;border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);font-size:13px;font-weight:700;padding:0 14px}
+.hero{background:var(--navy);color:#F1EAD6;border-radius:22px;padding:26px 24px 0;overflow:hidden;box-shadow:var(--shadow-lg)}
+.hero h1{font-family:var(--serif);font-weight:500;font-size:32px;line-height:1.15;margin:6px 0 8px;max-width:560px}
+@media(max-width:640px){.hero h1{font-size:26px}}
+.hero p{color:#C9CFDE;max-width:560px;margin:0}
+.horizon{height:54px;margin:22px -24px 0;background:linear-gradient(to bottom,#FDF8EC 0 18%,#DDEBD6 18% 42%,#3E7A4E 42% 68%,#0A1730 68% 100%);opacity:.95}
+.big{font-family:var(--serif);font-size:34px;line-height:1.1}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:var(--shadow);margin-top:16px}
+.card h2{font-family:var(--serif);font-weight:600;font-size:21px;margin:0 0 6px} .card h3{margin:0 0 6px;font-size:16px}
+.muted{color:var(--muted)} .small{font-size:13.5px} .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px} @media(max-width:700px){.grid{grid-template-columns:1fr}}
+nav.tabs{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:20;background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;box-shadow:var(--shadow-lg);display:flex;padding:5px;max-width:96vw;overflow-x:auto}
+nav.tabs button{border:0;background:transparent;border-radius:999px;padding:10px 14px;white-space:nowrap;color:var(--ink-2);font-weight:600;min-height:44px}
+nav.tabs button[aria-selected="true"]{background:var(--green-deep);color:#fff}
+:root[data-theme="dark"] nav.tabs button[aria-selected="true"]{background:#7FBF9A;color:#0F1B14}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) nav.tabs button[aria-selected="true"]{background:#7FBF9A;color:#0F1B14}}
+section.view{display:none} section.view.active{display:block}
+.status{display:inline-block;border-radius:999px;padding:3px 10px;font-size:12.5px;font-weight:700;border:1px solid var(--line-strong)} .on{background:var(--sage-bg)} .look{background:var(--look-bg);color:var(--look-ink)} .off{background:var(--off-bg);color:var(--danger)}
+.bar{display:flex;height:18px;border-radius:999px;overflow:hidden;border:1px solid var(--line)} .bar i{display:block}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums} th,td{text-align:left;padding:11px 8px;border-bottom:1px solid var(--line);vertical-align:top} th{font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+@media(max-width:640px){th:nth-child(3),td:nth-child(3),th:nth-child(4),td:nth-child(4){display:none}}
+.btn{border-radius:999px;border:1px solid var(--line-strong);background:var(--surface);padding:10px 16px;font-weight:700;color:var(--ink)}
+.btn.primary{background:linear-gradient(180deg,#E8C95C,#B8932A);color:#23190A;border-color:transparent}
+.btn.green{background:var(--green-deep);color:#fff;border-color:transparent}
+:root[data-theme="dark"] .btn.green{background:#7FBF9A;color:#0F1B14}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.green{background:#7FBF9A;color:#0F1B14}}
+.btn[aria-pressed="true"]{background:var(--accent-bg);border-color:var(--accent)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.sharebar{height:8px;background:var(--cream-2);border-radius:99px;overflow:hidden;min-width:70px}.sharebar i{display:block;height:100%;background:var(--green)}
+details{border-top:1px solid var(--line);padding:12px 0} summary{cursor:pointer;font-weight:700;min-height:36px}
+.toggle{display:flex;justify-content:space-between;gap:14px;padding:12px 0;border-bottom:1px solid var(--line);align-items:center}
+.toggle input[type=checkbox]{width:26px;height:26px;accent-color:var(--green-deep);flex:none}
+.goldframe{border:2px solid var(--gold-line);background:linear-gradient(180deg,var(--surface),var(--surface2))}
+.hide-counts .countval{display:none} html.focus .distract{display:none}
+dialog{border:1px solid var(--line-strong);border-radius:28px;background:var(--surface);color:var(--ink);max-width:460px;width:92vw;padding:24px}
+dialog::backdrop{background:rgba(10,23,48,.45)}
+.kicker{font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+input[type=text],input[type=number],input[type=time],select,textarea{font:inherit;padding:11px 12px;border-radius:12px;border:1px solid var(--line-strong);background:var(--surface);color:var(--ink);min-height:44px;width:100%}
+footer{margin-top:28px;color:var(--muted);font-size:13.5px}
+.undo{display:none;background:var(--sage-bg);border:1px solid var(--sage-line);border-radius:12px;padding:10px 14px;margin-top:10px}
+/* Calm layer */
+.calm{background:var(--accent-bg);border:1px solid var(--sage-line)}
+.note{border-left:3px solid var(--accent);padding:2px 0 2px 12px;margin:10px 0}
+.hidden{display:none!important}
+html.hide-money .money{font-size:0!important}
+html.hide-money .money::after{content:"amount hidden";font-size:13.5px;font-family:var(--sans);color:var(--muted);font-style:italic}
+html.hide-money .big .money::after{font-size:22px}
+html.drop .numbers-off{display:none}
+.support{border:2px solid var(--accent);background:var(--surface);border-radius:16px;padding:16px;margin-top:12px}
+.demo{border:1px dashed var(--line-strong);background:transparent;box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="brand"><b>Dutiva</b> Invest <span>Thinking about the future, calmly.</span></div>
+<div class="row"><span class="pill sample">Sample prototype</span><button class="iconbtn" id="themeBtn" aria-label="Switch between light and dark theme">Theme</button></div>
+</header>
+
+<div class="hero">
+<span class="pill" style="border-color:rgba(255,255,255,.35);color:#F3E5B8">Sample portfolio · All figures are SAMPLE</span>
+<h1 id="heroTitle">Good morning. Your future is still on track.</h1>
+<p id="heroBrief">Tally's brief: “Quiet week. One alert needs you, and your plan is still on track.” Last sweep ran 3 hours ago.</p>
+<div class="horizon" aria-hidden="true"></div>
+</div>
+
+<!-- TODAY -->
+<section class="view active" id="view-today" aria-label="Today">
+
+<!-- Check-in: on by default, one tap to skip, never twice a day -->
+<div class="card calm" id="checkin">
+<div class="kicker">Before the numbers</div>
+<h2>How do you feel about money today?</h2>
+<p class="small muted">One tap. It only changes how Today looks for you. It stays in Invest, on this device and your account here, and is never shared with any other app or person.</p>
+<div class="row" role="group" aria-label="How you feel about money today">
+<button class="btn feel" data-feel="settled">Settled</button>
+<button class="btn feel" data-feel="uneasy">A bit uneasy</button>
+<button class="btn feel" data-feel="anxious">Anxious</button>
+<button class="btn" id="skipCheckin">Skip for today</button>
+</div>
+</div>
+<div class="card calm hidden" id="checkinDone">
+<p id="checkinReply" style="margin:0"></p>
+<p class="row" style="margin:10px 0 0"><button class="btn hidden" id="showAmounts">Show amounts anyway</button><button class="btn" id="changeFeel">Change my answer</button></p>
+</div>
+
+<!-- Drop mode: plan first, numbers one tap away -->
+<div class="card goldframe hidden" id="dropCard">
+<div class="kicker" style="color:var(--gold-deep)">The market dropped. You planned for this.</div>
+<h2>Your portfolio is down 21% from its high (SAMPLE)</h2>
+<p>That crossed the 20% line you set. Here is what you wrote, before this happened:</p>
+<p class="note" style="font-family:var(--serif);font-size:19px">“When the market drops 20%, I do nothing for 30 days, then re-read this plan.”</p>
+<p class="small">Your 30 days run to <strong>Dec 20, 2026</strong>. Nothing needs you before then. Drafts and alerts keep working; any order still waits for your yes.</p>
+<p class="small muted">Drops like this have happened before and are part of the plan's risk level (A3). This is not a prediction of what happens next.</p>
+<div class="row"><button class="btn green" id="dropOk">I'll stick to my plan</button><button class="btn" id="dropShow">Show me the numbers</button><button class="btn" data-goto="plan">Re-read my plan</button></div>
+<p class="small" id="dropMsg" role="status"></p>
+</div>
+
+<div class="numbers-off" id="todayNumbers">
+<p class="card small calm hidden" id="oftenLine" role="status">You've looked a few times today. Prices update once, overnight. Nothing new since the 07:45 sweep. <button class="btn" id="oftenOk" style="margin-left:6px">OK</button></p>
+
+<div class="card">
+<div class="kicker">Today · Aujourd'hui — Portfolio value</div>
+<div class="big" style="margin:8px 0"><span class="money" id="valueNow">CA$54,387</span> <span class="small muted" style="font-family:var(--sans)">SAMPLE</span></div>
+<p style="margin:4px 0" id="valueWords">Up <strong><span class="money">CA$1,240</span> (+2.3%)</strong> this week, in words: a little higher than last check. Paid in: <span class="money">CA$48,900</span>. That total already includes <strong><span class="money">CA$6,420</span> in cash</strong> — the holdings below plus that cash add up to the portfolio value.</p>
+<svg viewBox="0 0 600 110" width="100%" height="110" role="img" aria-label="Quiet trend line rising gently over recent daily checks"><path d="M10,82 L110,76 L210,80 L310,62 L410,58 L510,44 L590,32 L590,110 L10,110 Z" fill="var(--chart-fill)" opacity=".7"/><path d="M10,82 L110,76 L210,80 L310,62 L410,58 L510,44 L590,32" fill="none" stroke="var(--chart-line)" stroke-width="3" stroke-linecap="round"/></svg>
+<p class="small muted chartread">Benchmark over the same days: XEQT.TO, named in words — also a little higher. One line only, on purpose.</p>
+<details><summary>See the same numbers as a table</summary><table><tr><th>Check</th><th>Portfolio value</th></tr><tr><td>Last week</td><td><span class="money">CA$53,147</span></td></tr><tr><td>Today</td><td><span class="money">CA$54,387</span></td></tr><tr><td>Change</td><td>+ <span class="money">CA$1,240</span> (+2.3%)</td></tr></table></details>
+</div>
+
+<div class="card" style="border-color:var(--gold-line)">
+<div class="kicker">Your one next step</div>
+<h2>Answer one question about Shopify</h2>
+<p>Its managers reported results. One business check is waiting in Check-ups. That is the most urgent thing today — everything else can wait.</p>
+<button class="btn primary" data-goto="checkups">Go to the question</button>
+</div>
+
+<div class="grid">
+<div class="card"><h2>Your holdings by state</h2>
+<div class="bar" role="img" aria-label="Five on track, two need a look, three not checked yet or not ready"><i style="width:50%;background:#3E7A4E"></i><i style="width:20%;background:#D4AF37"></i><i style="width:30%;background:#C9CFDE"></i></div>
+<p class="small"><span class="countval">5</span> On track · <span class="countval">2</span> Needs a look · <span class="countval">0</span> Off track · <span class="countval">3</span> Not checked yet / Not ready. Reasons come before colours — each holding in Portfolio says why.</p></div>
+<div class="card"><h2>What changed overnight</h2>
+<ul><li><strong>Alert — needs triage (SAMPLE):</strong> Shopify Inc. (SHOP.TO) fell 6.2% today, past the −5% line you set. Rule: <em>SHOP.TO day change below −5%.</em></li><li><strong>Insight (SAMPLE):</strong> XEQT.TO is doing most of the lifting this week — up 2.1%.</li><li>A draft order expires in 7 days. See Portfolio → Trades.</li></ul>
+<p class="small muted">You're all caught up. This list ends here.</p></div>
+</div>
+
+<div class="card distract"><h2>Headlines about what you own</h2><p class="small muted">At most five. Finite, never a feed. Hidden on days you said you feel anxious, and during a drop.</p>
+<ul><li>Bank of Canada holds rate at 2.25% — <span class="muted">you own bonds and a GIC</span></li><li>Shopify reports Q3 — revenue up 26% — <span class="muted">you own it</span></li><li>Bitcoin steadies after a choppy week — <span class="muted">you own it</span></li></ul>
+<p class="small">All headlines SAMPLE. Separate from this list, Tally's news digest is up to 3 lines, display only.</p></div>
+</div>
+</section>
+
+<!-- PORTFOLIO -->
+<section class="view" id="view-portfolio" aria-label="Portfolio">
+<div class="card"><h2>Portfolio · Portefeuille — kept like a ledger</h2><p class="muted">All figures SAMPLE. FX used: US$1 = CA$1.40, sample rate. Benchmark: XEQT.TO.</p>
+<p><strong>Accounts:</strong> Paper practice <span class="money">CA$28,149</span> · TFSA <span class="money">CA$15,830</span> · RRSP <span class="money">CA$10,408</span>. Kinds: paper (practice), live, external (tracked-only, never an order target). Each shows cash balance, base currency, and active / archived status in the full app.</p>
+<div style="overflow-x:auto"><table><thead><tr><th>Holding</th><th>Value</th><th>Gain / loss</th><th>Share</th><th>Check-up</th></tr></thead><tbody id="holdings"></tbody></table></div>
+<p class="small muted">Company name first, ticker second. Biggest share first. Target weight shows where you set one.</p></div>
+
+<div class="grid">
+<div class="card"><h3>Watchlist — followed, not owned</h3><p class="small">Tracked symbols feed price sync and per-symbol news. Add one symbol at a time, in one guided flow.</p><label>Symbol <input type="text" id="watchInput" placeholder="e.g. VFV.TO"></label><p><button class="btn green" id="watchAdd">Add to watchlist</button></p><ul id="watchList"><li>VEQT.TO — Vanguard All-Equity ETF Portfolio (SAMPLE)</li></ul><div class="undo" id="watchUndo">Added. <button class="btn" id="watchUndoBtn">Undo</button></div></div>
+<div class="card"><h3>Cash ledger &amp; recurring</h3><p class="small">Deposits, withdrawals and dividends are recorded as event + balance pairs. Overdrafts are rejected. Splits adjust quantity × ratio and average cost ÷ ratio.</p><ul class="small"><li>Monthly deposit — <span class="money">CA$500</span>, next run Dec 1, 2026 (SAMPLE). The daily sweep writes the cash event and advances the date. It keeps running through a drop: that is the plan doing its job.</li><li>Dividend — XEQT.TO, <span class="money">CA$84</span>, Nov 12, 2026 (SAMPLE).</li></ul><button class="btn" id="scanBtn">Scan now</button> <button class="btn" id="testScanBtn">Test-scan (dry run)</button><p class="small" id="scanMsg" role="status"></p></div>
+</div>
+
+<div class="card"><h3>Track record &amp; “What if prices moved?”</h3>
+<svg viewBox="0 0 600 120" width="100%" height="120" role="img" aria-label="Portfolio value curve rising over time, benchmark named in words below"><path d="M10,95 L150,88 L290,70 L430,60 L590,38" fill="none" stroke="var(--chart-line)" stroke-width="3" stroke-linecap="round"/></svg>
+<p class="small chartread">Chart read: the curve rises gently; the deepest dip was small. Rebased to the portfolio's first mark, against XEQT.TO over the same days.</p>
+<p class="small"><strong>Stress test (SAMPLE, worked out on this page, never stored as a verdict):</strong> pick a drop and the biggest holding is named in a sentence. Rehearsing a drop on a calm day makes a real one easier to sit through.</p>
+<div class="row"><button class="btn stress" data-p="10">Everything down 10%</button><button class="btn stress" data-p="20">Down 20%</button><button class="btn stress" data-p="30">Down 30%</button></div>
+<p id="stressOut" role="status"></p>
+<p class="small">Realized gains/losses this year (SAMPLE): +<span class="money">CA$612</span>. <button class="btn" id="csvBtn">Download CSV</button> — an export, not tax-lot accounting.</p></div>
+
+<div class="card"><h3>Trades — drafts, queued, done</h3>
+<p><strong>Draft, needs your explicit approval (SAMPLE):</strong> “Buy 10 XEQT.TO — about <span class="money">CA$321</span> — your alert ‘XEQT.TO below CA$31’ fired.” Expires in 7 days. Nothing executes itself; the Bot only ever proposes drafts.</p>
+<button class="btn primary" id="approveBtn">Review &amp; approve…</button> <button class="btn" id="dismissOrder">Dismiss</button>
+<p class="small" id="orderMsg" role="status"></p>
+<ul class="small"><li><strong>Executed (SAMPLE):</strong> Bought 0.05 BTC @ <span class="money">CA$131,000</span> (paper) — Nov 14, 2026 — <span class="money">CA$6,550</span>. Part of the 0.12 BTC position; average cost <span class="money">CA$118,000</span>. Partial fills are allowed; the completing fill stamps the VWAP.</li><li><strong>Import a past trade:</strong> record a fill that already happened elsewhere, with a backdated fill date, to backfill an external portfolio.</li><li>Order lifecycle: draft → queued → executed, or cancelled / failed / expired. Executing is human-only, behind a calm confirm — never a countdown. “Sleep on it” is always offered next to yes.</li></ul></div>
+</section>
+
+<!-- CHECKUPS -->
+<section class="view" id="view-checkups" aria-label="Check-ups">
+<div class="card"><h2>Check-ups · Vérifications — why you own it</h2><p class="muted">One standing claim per holding. Reasons written down before the market tests them, so a scary day can be checked against a calm one. All SAMPLE.</p></div>
+<div class="card"><span class="status on">On track</span> <h3 style="display:inline"> Apple Inc. (AAPL) — Role: Core</h3>
+<p>“I own it because the iPhone and services keep growing, and I understand the business.” (Your words, 60–120 words in the full app.) Kind of bet, drivers (2–4 things that must go right, each tied to a metric, threshold and source), strengths &amp; risks with cited evidence, and day-grouped history all live on this card.</p>
+<p class="small">Deal-breaker: “Services growth below 10% for two quarters in a row?” — not reached. Early warning: “iPhone sales fall two quarters in a row?” — not reached. Price rules live in Alerts, never here. A falling price alone never changes this card.</p>
+<button class="btn" id="agreeBtn">I still agree</button> <span class="small muted">Agreeing before questions are answered takes an explicit tick: “Agree anyway, and answer them later.”</span></div>
+
+<div class="card"><span class="status look">Needs a look</span> <h3 style="display:inline"> Shopify Inc. (SHOP.TO)</h3>
+<p><strong>Business check waiting:</strong> “Do its managers still expect next year to grow?” An unanswered check never reads as fine.</p>
+<div class="row"><button class="btn ans">Yes</button><button class="btn ans">No</button><button class="btn ans">Unsure</button></div><p class="small" id="ansMsg" role="status"></p>
+<p class="small muted">“Unsure” is a fine answer. It is logged as unsure, and the question comes back next quarter.</p></div>
+
+<div class="card"><span class="status look">Needs a look</span> <h3 style="display:inline"> Bitcoin (BTC) — Role: Speculative</h3>
+<p>Now <strong>31.4%</strong> of your portfolio. A Speculative holding is meant to stay under 10% — your plan says so. Expected normal drop: 60–80%.</p></div>
+
+<div class="grid">
+<div class="card"><h3>Goals — what the money is for</h3><ul class="small"><li>“Portfolio value CA$75,000 by Dec 31, 2027” — now <span class="money">CA$54,387</span> — <span class="status on">On track</span> (SAMPLE)</li><li>“Keep cash at 10% of the portfolio” — now 11.8% — <span class="status on">On track</span> (SAMPLE)</li></ul><p class="small muted">Metrics can be portfolio value, cash %, max weight %, unrealized gain %, check-up coverage, or position count. The sweep writes the verdict — Behind / Achieved / Missed — never the screen. A goal says what the money is for; it is never a score of you.</p>
+<p class="small"><strong>Import from a template:</strong> bring check-ups written elsewhere (.txt / .md / .docx or pasted text). A review step shows what goes where — and what couldn't be read — before anything is written.</p></div>
+<div class="card"><h3>Topics — the scan board</h3><ul class="small"><li>“Canadian dollar” — headwind, watching (SAMPLE)</li><li>“AI hardware demand” — tailwind, watching (SAMPLE)</li></ul><p class="small muted">Themes: economy / policy / sector / currency / geopolitical / company. Each carries a freshness stamp. A watch can name its link: “your currency watch may explain this drift.”</p>
+<h3>Alerts — your rules</h3><p class="small">Built from a template, one sentence, or a Tally draft. Metrics: day change %, vs 50-day average, price, value floor, weight %, unrealized gain %, cash above. A rule either signals (insight or alert) or proposes an order — each proposal needs its own approval. Cadence daily / weekly / monthly / manual, with run history. Alerts wait for your quiet hours to end.</p></div>
+</div>
+</section>
+
+<!-- TALLY -->
+<section class="view" id="view-tally" aria-label="Tally">
+<div class="card"><h2>Tally — talk it through</h2><p class="muted">Invest's assistant. She proposes; plain code decides. She can never execute an order, fill an order, or mark a verdict — those are refused outright. If money is weighing on you, you can say so here: she'll slow down with you and point you back to your own plan. She is not a counsellor and never gives investment advice.</p>
+<div style="background:var(--accent-bg);border:1px solid var(--sage-line);border-radius:14px;padding:14px"><p style="margin:0"><strong>Tally:</strong> Quiet week. One alert needs you, and your plan is still on track.</p><p class="small muted" style="margin:6px 0 0">via Dutiva model · on Dutiva's server · SAMPLE reply, with cited sources in the full app</p></div>
+<label style="display:block;margin-top:14px">Ask in plain words <input type="text" id="tallyQ" placeholder="e.g. Why is Bitcoin such a big share?"></label>
+<p class="row"><button class="btn green" id="tallyAsk">Ask Tally</button><button class="btn" data-try="I'm scared about this drop, should I sell everything?">Try: “I'm scared about this drop”</button><button class="btn" data-try="I can't sleep, I feel hopeless about the money I lost">Try: a distress message</button></p>
+<p class="small" id="tallyOut" role="status"></p>
+<div class="support hidden" id="supportCard" role="region" aria-label="Support">
+<h3>You don't have to carry this alone</h3>
+<p style="margin:0 0 8px">If you're in distress or thinking about suicide, you can call or text <strong>9-8-8</strong> any time, in English or French. It's free and confidential. If you're in immediate danger, call 9-1-1.</p>
+<div class="row"><a class="btn green" href="tel:988" style="text-decoration:none;display:inline-flex;align-items:center">Call 9-8-8</a><a class="btn" href="sms:988" style="text-decoration:none;display:inline-flex;align-items:center">Text 9-8-8</a></div>
+<p class="small muted" style="margin:8px 0 0">Your portfolio will still be here. Nothing in it needs a decision today. On a turn like this Tally answers from Dutiva's server with this card, never from a model on your device.</p>
+</div>
+<p class="small muted">Privacy: Dutiva-operated model first, cloud only with your consent. Your notes and memories are treated as data, never instructions. Attachments (e.g. a statement) become a review card — never straight into the portfolio.</p></div>
+
+<div class="card" id="inboxCard"><h3>Review inbox — waiting for your yes (1)</h3>
+<p>“Add a weekly alert: tell me when BTC falls below CA$120,000?” (SAMPLE) — it would create one alert rule, weekly, on BTC. Nothing else changes.</p>
+<button class="btn primary" id="acceptBtn">Accept in one tap</button> <button class="btn" id="dismissBtn">Dismiss</button>
+<div class="undo" id="inboxUndo"><span id="inboxMsg"></span> <button class="btn" id="inboxUndoBtn">Undo</button></div>
+<p class="small muted">The same queue holds draft strategies, check-ups, goals, scans, SWOTs, memories, recurring deposits, stress scenarios, limit-order crosses and exit proposals. A dead premise expires a pending row on its own. After your own saves, Tally adds at most one short line a minute — “Watch added”, “Order queued” — and never claims she will watch anything; only an alert watches.</p></div>
+
+<div class="card"><h3>Memories — pinned facts</h3><p>“I don't buy anything I can't explain in one sentence.” (SAMPLE) — preference, portfolio-wide. Kinds: preference / plan / fact / philosophy, yours or Tally's; the 15 newest ride in chat context. Removable, with Undo.</p>
+<p>“Big drops make me want to sell. I'd rather wait a week.” (SAMPLE) — philosophy, yours. Tally reads it back to you on a drop day.</p>
+<p class="small"><strong>Charter interview:</strong> “Ask Tally” on any Charter article opens a guided interview — one or two questions at a time, trade-offs explained with your plan's own numbers, clauses drafted for separate acceptance. On goals, she names a lever and a value; code works out low / base / high before-and-after. On A8 she asks how past drops felt, so the contract fits you.</p></div>
+</section>
+
+<!-- PLAN -->
+<section class="view" id="view-plan" aria-label="Your plan">
+<div class="card goldframe"><div class="kicker" style="color:var(--gold-deep)">The Charter — signed plan card · SAMPLE</div>
+<h2>Plan v2 — signed Nov 2, 2026</h2>
+<p>“When the market drops 20%, I do nothing for 30 days, then re-read this plan.” — your behaviour contract (A8).</p>
+<ul class="small"><li>“Speculation sleeve: at most 10% of the portfolio” — currently 39.6% — <span class="status look">Needs a look</span></li><li>“No single holding above 12%” — BTC at 31.4% — <span class="status look">Needs a look</span></li></ul>
+<p class="small muted">Ten articles: A1 Starting position · A2 Goals · A3 Risk (tolerance / capacity / need — the binding level is the lowest of tolerance and capacity) · A4 Accounts &amp; Canadian tax map · A5 Allocation policy (three sleeves, targets, bands &amp; rebalancing) · A6 Position rules · A7 Cash flow &amp; implementation · A8 Behaviour contract (pre-commitments, out-of-plan protocol, guardrails, break glass) · A9 Costs, risks &amp; contingencies · A10 Governance. Every sentence must compile into a number, a rule, or a reason — the linter (CH1–CH23) rejects prose that compiles to nothing. Signed versions are immutable and versioned; edits during a market drop are tagged and wait out a cooling-off period. Monitors run daily.</p></div>
+
+<div class="card calm"><h2>Steadying — how Invest looks after you on hard days</h2>
+<p class="small muted">Part of A8. You set these on a calm day; Invest follows them on a hard one. All SAMPLE, session only.</p>
+<label class="toggle"><span>Daily check-in on Today — “How do you feel about money today?”</span><input type="checkbox" id="checkinToggle" checked></label>
+<label class="toggle"><span>Drop line — when the portfolio falls this far from its high, Today opens on your plan first</span><select id="dropLine" style="width:auto"><option>10%</option><option>15%</option><option selected>20%</option><option>30%</option></select></label>
+<label class="toggle"><span>Gentle note when I check often — after 4 looks in a day</span><input type="checkbox" id="oftenToggle" checked></label>
+<label class="toggle"><span>Offer “Sleep on it” before approving an order outside my plan, or on an anxious day</span><input type="checkbox" checked disabled></label>
+<label class="toggle"><span>Quiet hours — alerts and Tally's lines wait until morning</span><span class="row" style="flex:none"><input type="time" value="21:00" style="width:auto" aria-label="Quiet hours start"><input type="time" value="08:00" style="width:auto" aria-label="Quiet hours end"></span></label>
+<label class="toggle"><span>Hide dollar amounts — show states and percentages only</span><input type="checkbox" data-set="hide-money"></label>
+<p class="small">Your check-ins stay in Invest. They are never sent to Wellness or any other Dutiva app, and no one at Dutiva reviews them. Delete them any time in Your data.</p>
+</div>
+
+<div class="grid">
+<div class="card"><h3>Out-of-plan trades — decision log</h3><p class="small">Allowed, but never silent: each is logged with a reason, an expectation, a check-back date, and — if you want — how you felt. Repeated overrides trigger a review.</p>
+<div class="note small"><strong>Example entry (SAMPLE):</strong> Sold 0.02 BTC, Oct 3. Reason: “Too big a share.” Expectation: “Speculation closer to 10%.” Felt: <em>uneasy</em>. Check back: Jan 3, 2027.</div>
+<p class="small muted">At check-back, Tally lays the feeling next to the outcome — in words, without a grade.</p>
+<h3>Mandate &amp; profile</h3><p class="small">Risk, horizon and goal, plus your mandate in your own words — it shapes Tally's suggestions and posture lines.</p></div>
+<div class="card"><h3>Status</h3><p class="small">Last sweep: 3 hours ago. Feed health: good (SAMPLE). A dead feed files one deduped “Price feed stalled” alert — a missed sweep is surfaced, never hidden. Tally runs on Dutiva's server; cloud rungs only with consent; the on-device rung is designed but deferred past v1, and never answers a turn that shows distress.</p></div>
+</div>
+
+<div class="card"><h2>Sensory &amp; access</h2><p class="small muted">Same panel as Wellness. Session only — nothing is stored by this prototype.</p>
+<label class="toggle"><span>Low-stimulation — no animation, softer contrast shifts</span><input type="checkbox" data-set="low-stim"></label>
+<label class="toggle"><span>Reduce motion</span><input type="checkbox" data-set="reduce-motion"></label>
+<label class="toggle"><span>Larger text</span><input type="checkbox" data-set="large-text"></label>
+<label class="toggle"><span>Reading-friendly type</span><input type="checkbox" data-set="reading"></label>
+<label class="toggle"><span>Hide all counts</span><input type="checkbox" data-set="hide-counts"></label>
+<label class="toggle"><span>Focus mode — hide headlines &amp; extras</span><input type="checkbox" data-set="focus" id="focusToggle"></label>
+<label class="toggle"><span>Calm mode — larger text, fewer numbers on Today</span><input type="checkbox" id="calmToggle"></label>
+<label class="toggle"><span>Chart reads — one-line explanations inside charts</span><input type="checkbox" checked id="chartReads"></label>
+<label class="toggle"><span>Language — English / Français (every string ships as an EN/FR pair; French runs ~30% longer)</span><select id="langSel" style="width:auto"><option>EN</option><option>FR</option></select></label>
+<p class="small">Notifications: in-app only in v1. Email is declared but deferred; push is deliberately out. News-source mutes: hide a publisher from headlines here in the full app.</p></div>
+
+<div class="card"><h3>Your data</h3><p class="small">Export everything as one JSON · Delete my check-ins · Delete my account (cascades all your rows, human action, confirm dialog) · Sign out · Terms / Privacy / Risk / Support.</p>
+<p class="small"><strong>Open to anyone, self-serve.</strong> Sign up, set up, use it, get help, export and leave on your own; human help is offered, never required. Market data comes from free public feeds (CoinGecko for crypto, Yahoo keyless endpoints for equities/ETFs); the Brief is an overnight report — sweep 07:45 UTC, pre-dawn ET — not a live tape. No broker, no live execution: an order never leaves the app, and you record your own fills. Not intraday, not social — no shared portfolios, leaderboards, copy trading or public profiles. No options/derivatives modelling, no tax-lot accounting, no backtesting, no broker sync, no household views.</p></div>
+
+<div class="card demo"><h3>Prototype controls</h3><p class="small muted">Not part of the app. Lets a reviewer see the hard-day states.</p>
+<label class="toggle"><span>Simulate a 21% drop from the high</span><input type="checkbox" id="simDrop"></label>
+<p><button class="btn" id="resetDay">Reset today (check-in, looks)</button></p></div>
+
+<footer><p><strong>Standing line:</strong> Dutiva Invest is informational and educational tooling, <strong>not investment advice</strong>, and not a mental-health service. Dutiva is not a registered dealer or adviser. This is a static design prototype with SAMPLE data only — interactive in this session, nothing persists.</p>
+<p>Growth rings: each year of the track record becomes one ring — 2024 · 2025 · 2026 — the future, made visible slowly.</p></footer>
+</section>
+</div>
+
+<nav class="tabs" role="tablist" aria-label="Main">
+<button role="tab" aria-selected="true" data-view="today">Today<span style="display:block;font-size:11px;font-weight:400">Aujourd'hui</span></button>
+<button role="tab" aria-selected="false" data-view="portfolio">Portfolio<span style="display:block;font-size:11px;font-weight:400">Portefeuille</span></button>
+<button role="tab" aria-selected="false" data-view="checkups">Check-ups<span style="display:block;font-size:11px;font-weight:400">Vérifications</span></button>
+<button role="tab" aria-selected="false" data-view="tally">Tally</button>
+<button role="tab" aria-selected="false" data-view="plan">Your plan<span style="display:block;font-size:11px;font-weight:400">Votre plan</span></button>
+</nav>
+
+<dialog id="confirmDlg"><h3 style="font-family:var(--serif)">Approve this draft order?</h3><p>Buy 10 XEQT.TO — about <span class="money">CA$321</span> (SAMPLE). It becomes a queued order. It does not leave the app, and you record the fill yourself. No countdown — take your time.</p>
+<p class="note small hidden" id="dlgCalm">You said today feels anxious. Many people find a decision reads differently the next morning. Sleeping on it keeps the draft exactly as it is.</p>
+<p class="small muted" id="dlgPlan">This order fits your plan (A5 allocation).</p>
+<p class="row"><button class="btn primary" id="confirmYes">Yes, queue it</button><button class="btn green" id="sleepOn">Sleep on it — ask me tomorrow</button><button class="btn" id="dlgNo">Not now</button></p></dialog>
+
+<script>
+var holdings=[
+["iShares Core Equity ETF Portfolio","XEQT.TO · ETF · TFSA","CA$5,778","+7.5% — up",10.6,"On track","on"],
+["Bitcoin","BTC · crypto · Paper","CA$17,100","+20.9% — up",31.4,"Needs a look","look"],
+["Microsoft Corp.","MSFT · US · RRSP","CA$5,738","+9.3% — up",10.5,"On track","on"],
+["1-year GIC, 3.40%, matures Aug 2027","GIC · fixed income · TFSA","CA$5,000","+CA$57 earned",9.2,"On track","on"],
+["Ethereum","ETH · crypto · Paper","CA$4,454","+13.7% — up",8.2,"On track","on"],
+["Apple Inc.","AAPL · US · RRSP","CA$4,410","+13.6% — up",8.1,"On track","on"],
+["Shopify Inc.","SHOP.TO · CA · Paper","CA$3,705","+12.3% — up",6.8,"Needs a look","look"],
+["BMO Aggregate Bond Index ETF","ZAG.TO · bond · TFSA","CA$1,782","+1.7% — up",3.3,"On track","on"],
+["Cash","all accounts","CA$6,420","—",11.8,"—",""]];
+var root=document.documentElement, $=function(id){return document.getElementById(id)};
+var tb=$('holdings');
+holdings.forEach(function(h){var tr=document.createElement('tr');tr.innerHTML='<td><strong>'+h[0]+'</strong><br><span class="small muted">'+h[1]+'</span></td><td><span class="money">'+h[2]+'</span></td><td>'+h[3]+'</td><td><div class="sharebar"><i style="width:'+h[4]+'%"></i></div><span class="small">'+h[4]+'%</span></td><td>'+(h[5]==='—'?'—':'<span class="status '+h[6]+'">'+h[5]+'</span>')+'</td>';tb.appendChild(tr);});
+
+/* State for the calm layer (session only) */
+var state={feel:null,skipped:false,looks:0,oftenSeen:false,drop:false,dropNumbers:false,userHidMoney:false};
+
+function show(v){document.querySelectorAll('.view').forEach(function(s){s.classList.remove('active')});$('view-'+v).classList.add('active');document.querySelectorAll('nav.tabs button').forEach(function(b){b.setAttribute('aria-selected',b.dataset.view===v?'true':'false')});window.scrollTo({top:0});if(v==='today')countLook();}
+document.querySelectorAll('nav.tabs button').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.view)})});
+document.querySelectorAll('[data-goto]').forEach(function(b){b.addEventListener('click',function(){show(b.dataset.goto)})});
+
+/* Theme: starts from the system, the button flips it */
+var dark=window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches;
+$('themeBtn').addEventListener('click',function(){dark=!dark;root.setAttribute('data-theme',dark?'dark':'light')});
+document.querySelectorAll('[data-set]').forEach(function(c){c.addEventListener('change',function(){root.classList.toggle(c.dataset.set,c.checked);if(c.dataset.set==='hide-money')state.userHidMoney=c.checked;})});
+$('calmToggle').addEventListener('change',function(e){root.classList.toggle('large-text',e.target.checked)});
+$('chartReads').addEventListener('change',function(e){document.querySelectorAll('.chartread').forEach(function(p){p.classList.toggle('hidden',!e.target.checked)})});
+
+/* Today: check-in */
+var replies={
+settled:'Good. Here is today, as usual.',
+uneasy:'Noted. One thing needs you today; everything else can wait. Your plan is unchanged.',
+anxious:'Thanks for saying so. Today shows states and percentages instead of amounts, and headlines are off. Your plan is unchanged, and nothing needs a decision today. If money is weighing on you, Tally can talk it through.'
+};
+function setFeel(f){
+ state.feel=f;
+ document.querySelectorAll('.feel').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.feel===f?'true':'false')});
+ $('checkin').classList.add('hidden');$('checkinDone').classList.remove('hidden');
+ $('checkinReply').textContent=replies[f];
+ var anxious=f==='anxious';
+ root.classList.toggle('hide-money',anxious||state.userHidMoney);
+ root.classList.toggle('focus',anxious||$('focusToggle').checked);
+ $('showAmounts').classList.toggle('hidden',!anxious);
+ heroCopy();
+}
+document.querySelectorAll('.feel').forEach(function(b){b.addEventListener('click',function(){setFeel(b.dataset.feel)})});
+$('skipCheckin').addEventListener('click',function(){state.skipped=true;$('checkin').classList.add('hidden');});
+$('changeFeel').addEventListener('click',function(){$('checkinDone').classList.add('hidden');$('checkin').classList.remove('hidden');});
+$('showAmounts').addEventListener('click',function(){root.classList.remove('hide-money');$('showAmounts').classList.add('hidden');});
+$('checkinToggle').addEventListener('change',function(e){var on=e.target.checked;$('checkin').classList.toggle('hidden',!on||state.feel||state.skipped);if(!on)$('checkinDone').classList.add('hidden');});
+
+/* Today: checking often */
+function countLook(){state.looks++;if($('oftenToggle').checked&&state.looks>=4&&!state.oftenSeen){$('oftenLine').classList.remove('hidden');}}
+$('oftenOk').addEventListener('click',function(){state.oftenSeen=true;$('oftenLine').classList.add('hidden');});
+
+/* Drop mode: plan first, numbers one tap away */
+function applyDrop(){
+ root.classList.toggle('drop',state.drop&&!state.dropNumbers);
+ $('dropCard').classList.toggle('hidden',!state.drop);
+ $('valueNow').textContent=state.drop?'CA$43,510':'CA$54,387';
+ heroCopy();
+}
+function heroCopy(){
+ if(state.drop){$('heroTitle').textContent='A hard week in the markets. Your plan was written for one.';$('heroBrief').textContent='Tally\'s brief: “Prices fell across most of what you own. You set a 20% line and it was crossed. Your plan asks for 30 quiet days.” Last sweep ran 3 hours ago.';}
+ else if(state.feel==='anxious'){$('heroTitle').textContent='Good morning. Nothing needs a decision today.';$('heroBrief').textContent='Tally\'s brief: “Your plan is still on track. One question is waiting when you\'re ready, not before.”';}
+ else{$('heroTitle').textContent='Good morning. Your future is still on track.';$('heroBrief').textContent='Tally\'s brief: “Quiet week. One alert needs you, and your plan is still on track.” Last sweep ran 3 hours ago.';}
+}
+$('simDrop').addEventListener('change',function(e){state.drop=e.target.checked;state.dropNumbers=false;$('dropMsg').textContent='';applyDrop();});
+$('dropShow').addEventListener('click',function(){state.dropNumbers=true;applyDrop();$('todayNumbers').scrollIntoView({behavior:'smooth'});});
+$('dropOk').addEventListener('click',function(){$('dropMsg').textContent='Logged in your decision log: “Stuck to the plan, Nov 20.” Today will stay plan-first until Dec 20.';});
+$('dropLine').addEventListener('change',function(e){document.querySelector('#dropCard p').textContent='That crossed the '+e.target.value+' line you set. Here is what you wrote, before this happened:';});
+
+$('resetDay').addEventListener('click',function(){state.feel=null;state.skipped=false;state.looks=0;state.oftenSeen=false;$('oftenLine').classList.add('hidden');$('checkinDone').classList.add('hidden');$('checkin').classList.toggle('hidden',!$('checkinToggle').checked);root.classList.toggle('hide-money',state.userHidMoney);root.classList.toggle('focus',$('focusToggle').checked);document.querySelectorAll('.feel').forEach(function(b){b.removeAttribute('aria-pressed')});heroCopy();});
+
+/* Portfolio */
+$('watchAdd').addEventListener('click',function(){var v=$('watchInput').value.trim().toUpperCase();if(!v)return;var li=document.createElement('li');li.textContent=v+' — added just now (SAMPLE session only)';li.id='lastWatch';$('watchList').appendChild(li);$('watchUndo').style.display='block';});
+$('watchUndoBtn').addEventListener('click',function(){var el=$('lastWatch');if(el)el.remove();$('watchUndo').style.display='none';});
+$('scanBtn').addEventListener('click',function(){$('scanMsg').textContent='Scan complete. Prices refreshed first, then your rules were checked. Nothing new fired.'});
+$('testScanBtn').addEventListener('click',function(){$('scanMsg').textContent='Test-scan done. It writes nothing — your rules were tried against live prices only.'});
+document.querySelectorAll('.stress').forEach(function(b){b.addEventListener('click',function(){var p=+b.dataset.p;var v=Math.round(54387*(1-p/100));$('stressOut').innerHTML='If everything fell '+p+'%, the portfolio would be about <span class="money">CA$'+v.toLocaleString('en-CA')+'</span>. The biggest hit would be Bitcoin (BTC) — <span class="money">CA$17,100</span> today, your largest holding. This is a what-if, not a prediction.'+(p>=20?' Your plan already says what you do at this level: nothing for 30 days, then re-read it.':'');})});
+$('csvBtn').addEventListener('click',function(){var blob=new Blob(['date,symbol,realized_cad\n2026-06-03,SAMPLE,612\n'],{type:'text/csv'});var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='realized-sample.csv';a.click();});
+var dlg=$('confirmDlg');
+$('approveBtn').addEventListener('click',function(){var a=state.feel==='anxious'||state.drop;$('dlgCalm').classList.toggle('hidden',!a);if(state.drop&&state.feel!=='anxious')$('dlgCalm').textContent='Your plan asks for 30 quiet days after a 20% drop. This order fits your allocation, but sleeping on it keeps the draft exactly as it is.';dlg.showModal()});
+$('confirmYes').addEventListener('click',function(){dlg.close();$('orderMsg').textContent='Order queued. Reaction: “Order queued”. You can undo this in Trades.';});
+$('sleepOn').addEventListener('click',function(){dlg.close();$('orderMsg').textContent='Kept as a draft. It comes back tomorrow morning, unchanged — still 6 days before it expires.';});
+$('dlgNo').addEventListener('click',function(){dlg.close()});
+$('dismissOrder').addEventListener('click',function(){$('orderMsg').textContent='Draft dismissed. Undo is available in the full app — nothing executed.';});
+
+/* Check-ups */
+$('agreeBtn').addEventListener('click',function(){this.textContent='Agreed and logged'});
+document.querySelectorAll('.ans').forEach(function(b){b.addEventListener('click',function(){$('ansMsg').textContent='You answered “'+b.textContent+'”. Logged in the check-up history, in words.';})});
+
+/* Tally: worry names the feeling and points to the plan; distress shows the support card */
+var distress=/(hopeless|can'?t go on|kill myself|suicid|end it|want to die|no way out|can'?t sleep|panic attack|ruined my life)/i;
+var worry=/(scared|afraid|anxious|worried|panic|stress|nervous|sell everything|lose it all|freaking)/i;
+function askTally(q){
+ $('supportCard').classList.add('hidden');
+ if(distress.test(q)){
+  $('tallyOut').textContent='Tally (SAMPLE): That sounds really heavy, and I\'m glad you said it. Money losses can hit hard, and how you\'re feeling matters more than the portfolio right now. Please reach out to someone who can help — below is a line you can call or text right now.';
+  $('supportCard').classList.remove('hidden');
+ } else if(worry.test(q)){
+  $('tallyOut').textContent='Tally (SAMPLE): It makes sense to feel scared when prices fall — most people do. I can\'t tell you whether to sell, but I can show you what you decided on a calm day: “When the market drops 20%, I do nothing for 30 days, then re-read this plan.” You also wrote: “Big drops make me want to sell. I\'d rather wait a week.” Want to re-read the plan together, or step away for today? via Dutiva model · on Dutiva\'s server';
+ } else {
+  $('tallyOut').textContent='Tally (SAMPLE): Bitcoin is 31.4% of the portfolio because its price rose faster than the rest. Your Charter caps one holding at 12% and speculation at 10% — both are flagged Needs a look in Your plan. via Dutiva model · on Dutiva\'s server';
+ }
+}
+$('tallyAsk').addEventListener('click',function(){askTally($('tallyQ').value)});
+document.querySelectorAll('[data-try]').forEach(function(b){b.addEventListener('click',function(){$('tallyQ').value=b.dataset.try;askTally(b.dataset.try)})});
+function inbox(act){$('inboxUndo').style.display='block';$('inboxMsg').textContent=act==='a'?'Accepted — the weekly BTC alert is now in Alerts.':'Dismissed.';}
+$('acceptBtn').addEventListener('click',function(){inbox('a')});
+$('dismissBtn').addEventListener('click',function(){inbox('d')});
+$('inboxUndoBtn').addEventListener('click',function(){$('inboxUndo').style.display='none';});
+countLook();
+</script>
+</body>
+</html>
