@@ -71,7 +71,7 @@ object WellnessTokens {
             clay = Color(0xFFCF9070),
             claySoft = Color(0xFF36261B),
             gold = Color(0xFFD9B85C),
-            goldSoft = Color(0xFF3A3018),
+            goldSoft = Color(0xFF1F281B),
             field = Color(0xFF1D251B),
             shadow = Color(0xFF323C28),
             glow1 = Color(0xFF141A13),

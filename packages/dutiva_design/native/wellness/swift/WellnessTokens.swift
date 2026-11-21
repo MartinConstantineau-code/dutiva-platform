@@ -93,7 +93,7 @@ public enum WellnessTokens {
         clay: WellnessColor(argb: 0xFFCF9070),
         claySoft: WellnessColor(argb: 0xFF36261B),
         gold: WellnessColor(argb: 0xFFD9B85C),
-        goldSoft: WellnessColor(argb: 0xFF3A3018),
+        goldSoft: WellnessColor(argb: 0xFF1F281B),
         field: WellnessColor(argb: 0xFF1D251B),
         shadow: WellnessColor(argb: 0xFF323C28),
         glow1: WellnessColor(argb: 0xFF141A13),

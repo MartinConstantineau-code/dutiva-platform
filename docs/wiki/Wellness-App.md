@@ -574,8 +574,13 @@ dart run tool/web_shell.dart wellness     # stamps the offline shell; from the r
 **The installable app:** `web/sw.js` is the offline shell. The page
 tries the network first, asking the server itself rather than the
 browser's HTTP cache so its headers (the Content-Security-Policy above
-all) are always current, and falls back to the cached app; the app's own
-files come from the cache. It never touches another origin, so the
+all) are always current, and falls back to the cached app. The app's own
+files go to the network first too (a cheap "not modified" when nothing
+changed) and fall back to the cache when offline or after 4 s; the
+renderer stays cache-first, its cache named for its files. Until
+2026-11-20 the app's files were cache-first, so a page fetched fresh ran
+the previous build's code: every member was one build behind after a
+deploy, and a browser that rarely visited far behind. It never touches another origin, so the
 member's data goes only through the core. `tool/web_shell.dart` stamps
 it after each build: a version hashed from the built files, so a new
 build is a new cache (the version goes into the page too, as

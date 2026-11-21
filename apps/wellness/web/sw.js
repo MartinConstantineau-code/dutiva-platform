@@ -14,7 +14,14 @@
 //   headers (the Content-Security-Policy above all) are always the site's
 //   current ones: a page kept from before a header changed would run a
 //   new build under the old rules.
-// - The app's own files: the cache first, filled on first use.
+// - The app's own files: the network first (a "not modified" revalidation
+//   when nothing changed), the cache when offline or after APP_WAIT ms. A
+//   page fetched fresh must run the build it names: cache-first served the
+//   new page with the previous build's code, so every member ran one build
+//   behind after a deploy, and a browser that rarely visits far behind
+//   (2026-11-20).
+// - The renderer (`canvaskit/`): the cache first. Its cache is named for
+//   its files, so it can't go stale.
 // - Anything from another origin (the product's server) is never touched:
 //   the member's data goes through the core, not through this cache.
 // - Sharing into the app (the manifest's share target, ADR-0002): the
@@ -34,6 +41,8 @@ const PRECACHE = [];
 const CACHE = 'dutiva-wellness-' + VERSION;
 const RENDERER = 'dutiva-wellness-renderer-' + RENDERER_VERSION;
 
+/** How long the app's own files wait on the network before the cache answers. */
+const APP_WAIT = 4000;
 /** Where a shared text waits for the page; the page empties it. */
 const CARRY = 'dutiva-carry';
 
@@ -128,14 +137,33 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     (async () => {
       const cache = await caches.open(CACHE);
-      const kept = await cache.match(request);
-      if (kept) return kept;
-      const renderer = isRenderer(url) ? await caches.open(RENDERER) : null;
-      const rendered = renderer && (await renderer.match(request));
-      if (rendered) return rendered;
-      const fresh = await fetch(request);
-      if (fresh.ok) (renderer || cache).put(request, fresh.clone());
-      return fresh;
+      if (isRenderer(url)) {
+        const renderer = await caches.open(RENDERER);
+        const rendered = (await renderer.match(request)) || (await cache.match(request));
+        if (rendered) return rendered;
+        const fresh = await fetch(request);
+        if (fresh.ok) renderer.put(request, fresh.clone());
+        return fresh;
+      }
+      // The network first, the cache when it fails or is slow; a late
+      // answer still refreshes the cache for next time.
+      const network = fetch(request).then((fresh) => {
+        if (fresh.ok) cache.put(request, fresh.clone());
+        return fresh;
+      });
+      const kept = cache.match(request);
+      try {
+        const fresh = await Promise.race([
+          network,
+          new Promise((_, fail) => setTimeout(() => fail(new Error('slow')), APP_WAIT)),
+        ]);
+        if (fresh.ok) return fresh;
+        return (await kept) || fresh;
+      } catch (e) {
+        const cached = await kept;
+        if (cached) return cached;
+        return network;
+      }
     })(),
   );
 });
