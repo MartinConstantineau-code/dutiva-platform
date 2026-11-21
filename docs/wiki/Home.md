@@ -54,6 +54,11 @@ code in this repository. Read it alongside:
   the talk kept in the vault; a crisis turn never reaches it), and
   their words where they choose: synced, this device only, or their own
   server, with the technical parts folded away.
+- [ADR-0013](../adr/0013-invest-steadying.md) (proposed 2026-11-20):
+  Invest keeps every feature and steadies hard days: a daily check-in,
+  plan first on a drop, "Sleep on it", fewer reasons to keep looking,
+  and Tally on the core's crisis rule. Drawn in the prototype
+  (`docs/prototypes/invest-calm.html`); not built.
 - [ADR-0009](../adr/0009-wellness-feels-social.md) (proposed
   2026-11-18): Wellness looks and feels like a social network. The
   mainstream feed's form (the check-in row, For you and Following,
