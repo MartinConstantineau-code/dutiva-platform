@@ -299,6 +299,10 @@ class FakeCore implements CorePort {
     MiraProposal(index: 0, kind: 'memory', content: 'Walks help in the morning', status: 'pending'),
   ];
   Failure? miraFailure;
+
+  /// The send's stream ends with no reply and no error, as a browser's
+  /// stream can when the core's failure never arrives.
+  bool miraEndsQuietly = false;
   final Map<String, bool> keptMira = {};
 
   /// While set, her reply waits for it before it streams (she is writing).
@@ -786,6 +790,7 @@ class FakeCore implements CorePort {
     }
     if (offline) throw const Failure(kind: FailureKind.offline, code: '');
     if (miraFailure != null) throw miraFailure!;
+    if (miraEndsQuietly) return;
     final n = miraLog.length;
     miraLog.add(
       MiraMessage(

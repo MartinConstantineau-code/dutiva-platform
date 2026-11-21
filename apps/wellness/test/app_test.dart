@@ -600,6 +600,18 @@ void main() {
       expect(find.text('Noted. Walks help you.'), findsNothing);
     });
 
+    testWidgets('a turn that ends with no reply gives the words back and says so', (tester) async {
+      final core = FakeCore()..miraEndsQuietly = true;
+      await pumpApp(tester, core: core);
+      await openMira(tester);
+      await tester.enterText(composer(), 'Are you there?');
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip(WellnessMira.send.en));
+      await tester.pumpAndSettle();
+      expect(draft(tester), 'Are you there?');
+      expect(find.text(WellnessMira.error.en), findsOneWidget);
+    });
+
     testWidgets('the preview has no Mira to reach', (tester) async {
       await pumpApp(tester, core: FakeCore()..email = null, preview: true);
       await openMira(tester);
