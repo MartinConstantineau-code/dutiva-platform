@@ -1,5 +1,5 @@
-// The signed-in app: two destinations, Portfolio and You, the way a native
-// app navigates. A bottom bar on phones (Material 3's NavigationBar, or the
+// The signed-in app: five destinations (Today, Portfolio, Check-ups, Tally,
+// Your plan; docs/plans/invest-native.md), the way a native app navigates. A bottom bar on phones (Material 3's NavigationBar, or the
 // Cupertino tab bar on iOS), a navigation rail on wide windows. Each tab
 // keeps its own stack, so the bar stays while the holder drills in, and
 // back pops within the tab first.
@@ -14,9 +14,12 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'book.dart';
 import 'carry_screens.dart';
+import 'checkups_screen.dart';
 import 'ledger_screen.dart';
+import 'plan_screen.dart';
 import 'strings.dart';
-import 'you_screen.dart';
+import 'tally_screen.dart';
+import 'today_screen.dart';
 
 class HomeShell extends StatefulWidget {
   const HomeShell({super.key, required this.book});
@@ -28,7 +31,10 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> {
   int _tab = 0;
-  final _stacks = [GlobalKey<NavigatorState>(), GlobalKey<NavigatorState>()];
+  final _stacks = List.generate(_tabs, (_) => GlobalKey<NavigatorState>());
+
+  static const _tabs = 5;
+  static const _tallyTab = 3;
 
   @override
   void initState() {
@@ -84,17 +90,34 @@ class _HomeShellState extends State<HomeShell> {
     return ListenableBuilder(
       listenable: book,
       builder: (context, _) {
-        final waiting = book.memoryDrafts.length + book.memoriesDue.length;
+        final waiting = book.waiting;
         final pages = IndexedStack(
           index: _tab,
           children: [
-            _stack(0, LedgerScreen(book: book)),
-            _stack(1, YouScreen(book: book)),
+            _stack(0, TodayScreen(book: book, openTally: () => _select(_tallyTab))),
+            _stack(1, LedgerScreen(book: book)),
+            _stack(2, const CheckupsScreen()),
+            _stack(3, TallyScreen(book: book)),
+            _stack(4, PlanScreen(book: book)),
           ],
         );
-        Widget youIcon(IconData icon) =>
-            Badge(isLabelVisible: waiting > 0, label: Text('$waiting'), child: Icon(icon));
-        final labels = [context.t(S.portfolioTab), context.t(S.youTab)];
+        Widget badged(int i, Widget icon) => i == _tallyTab
+            ? Badge(isLabelVisible: waiting > 0, label: Text('$waiting'), child: icon)
+            : icon;
+        const icons = [
+          LucideIcons.sun,
+          LucideIcons.wallet,
+          LucideIcons.clipboardCheck,
+          LucideIcons.messageCircle,
+          LucideIcons.compass,
+        ];
+        final labels = [
+          context.t(S.todayTab),
+          context.t(S.portfolioTab),
+          context.t(S.checkupsTab),
+          context.t(S.tallyTab),
+          context.t(S.youTab),
+        ];
 
         if (MediaQuery.sizeOf(context).width >= wideBreakpoint) {
           final t = DutivaTokens.of(context);
@@ -108,14 +131,11 @@ class _HomeShellState extends State<HomeShell> {
                     onDestinationSelected: _select,
                     labelType: NavigationRailLabelType.all,
                     destinations: [
-                      NavigationRailDestination(
-                        icon: const Icon(LucideIcons.wallet),
-                        label: Text(labels[0]),
-                      ),
-                      NavigationRailDestination(
-                        icon: youIcon(LucideIcons.user),
-                        label: Text(labels[1]),
-                      ),
+                      for (var i = 0; i < _tabs; i++)
+                        NavigationRailDestination(
+                          icon: badged(i, Icon(icons[i])),
+                          label: Text(labels[i]),
+                        ),
                     ],
                   ),
                   VerticalDivider(width: 1, color: t.line),
@@ -135,16 +155,16 @@ class _HomeShellState extends State<HomeShell> {
                   activeColor: DutivaTokens.of(context).signal,
                   backgroundColor: DutivaTokens.of(context).panel,
                   items: [
-                    BottomNavigationBarItem(icon: const Icon(LucideIcons.wallet), label: labels[0]),
-                    BottomNavigationBarItem(icon: youIcon(LucideIcons.user), label: labels[1]),
+                    for (var i = 0; i < _tabs; i++)
+                      BottomNavigationBarItem(icon: badged(i, Icon(icons[i])), label: labels[i]),
                   ],
                 )
               : NavigationBar(
                   selectedIndex: _tab,
                   onDestinationSelected: _select,
                   destinations: [
-                    NavigationDestination(icon: const Icon(LucideIcons.wallet), label: labels[0]),
-                    NavigationDestination(icon: youIcon(LucideIcons.user), label: labels[1]),
+                    for (var i = 0; i < _tabs; i++)
+                      NavigationDestination(icon: badged(i, Icon(icons[i])), label: labels[i]),
                   ],
                 ),
         );

@@ -9,6 +9,7 @@ import 'book.dart';
 import 'failures.dart';
 import 'record_sheet.dart';
 import 'adaptive.dart';
+import 'amounts.dart';
 import 'strings.dart';
 
 /// The cash ledger. Phone: account list, tap through to its ledger.
@@ -202,7 +203,6 @@ class _Totals extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    final fr = context.isFrench;
     return Padding(
       padding: const EdgeInsets.only(bottom: Space.lg),
       child: Column(
@@ -211,7 +211,7 @@ class _Totals extends StatelessWidget {
           Text(context.t(S.totalCash), style: TextStyle(color: t.text2)),
           for (final total in book.totals) ...[
             Text(
-              formatMoney(total.synced, total.currency, french: fr),
+              shownMoney(context, book, total.synced, total.currency),
               style: dataStyle(size: TypeScale.heroSmall, weight: FontWeight.w600),
             ),
             Text(
@@ -221,7 +221,7 @@ class _Totals extends StatelessWidget {
                 }),
                 if (total.pendingCount > 0)
                   context.tf(S.afterPending, {
-                    'amount': formatMoney(total.projected, total.currency, french: fr),
+                    'amount': shownMoney(context, book, total.projected, total.currency),
                     'count': '${total.pendingCount}',
                   }),
               ].join(' · '),
@@ -247,7 +247,6 @@ class _AccountList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
-    final fr = context.isFrench;
     return RefreshIndicator.adaptive(
       onRefresh: book.sync,
       child: ListView(
@@ -282,10 +281,11 @@ class _AccountList extends StatelessWidget {
                               if (a.pendingCount > 0)
                                 Text(
                                   context.tf(S.afterPending, {
-                                    'amount': formatMoney(
+                                    'amount': shownMoney(
+                                      context,
+                                      book,
                                       a.projectedBalance,
                                       a.currency,
-                                      french: fr,
                                     ),
                                     'count': '${a.pendingCount}',
                                   }),
@@ -298,7 +298,7 @@ class _AccountList extends StatelessWidget {
                           ),
                         ),
                         Text(
-                          formatMoney(a.syncedBalance, a.currency, french: fr),
+                          shownMoney(context, book, a.syncedBalance, a.currency),
                           style: dataStyle(size: TypeScale.bodyLarge),
                         ),
                       ],
@@ -375,16 +375,17 @@ class _AccountLedger extends StatelessWidget {
                 children: [
                   Text(context.t(S.balance), style: TextStyle(color: t.text2)),
                   Text(
-                    formatMoney(account.syncedBalance, account.currency, french: fr),
+                    shownMoney(context, book, account.syncedBalance, account.currency),
                     style: dataStyle(size: TypeScale.hero, weight: FontWeight.w600),
                   ),
                   if (account.pendingCount > 0)
                     Text(
                       context.tf(S.afterPending, {
-                        'amount': formatMoney(
+                        'amount': shownMoney(
+                          context,
+                          book,
                           account.projectedBalance,
                           account.currency,
-                          french: fr,
                         ),
                         'count': '${account.pendingCount}',
                       }),
@@ -475,7 +476,7 @@ class _EntryTile extends StatelessWidget {
     };
     final pending = entry.state == 'pending';
     final rejected = entry.state == 'rejected';
-    final amount = formatMoney(entry.amount, entry.currency, french: fr);
+    final amount = shownMoney(context, book, entry.amount, entry.currency);
 
     final subtitle = <Widget>[
       Text(
@@ -559,7 +560,7 @@ class _EntryTile extends StatelessWidget {
                 if (entry.balanceAfter != null)
                   Text(
                     context.tf(S.balanceAfter, {
-                      'amount': formatMoney(entry.balanceAfter!, entry.currency, french: fr),
+                      'amount': shownMoney(context, book, entry.balanceAfter!, entry.currency),
                     }),
                     style: dataStyle(size: TypeScale.label, color: t.text3),
                   ),

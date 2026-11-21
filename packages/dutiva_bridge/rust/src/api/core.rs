@@ -1276,6 +1276,39 @@ fn checkin(c: dutiva_core::CheckinView) -> Checkin {
     }
 }
 
+/// Today, as Invest's steadying rules see it (ADR-0013): how the holder
+/// feels about money today, whether to ask, and whether amounts are
+/// hidden. On this device only; never synced.
+#[derive(Debug, Clone)]
+pub struct Steady {
+    /// `YYYY-MM-DD`, the holder's own calendar day.
+    pub day: String,
+    /// `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+    pub feeling: Option<String>,
+    /// Show the question on Today.
+    pub ask: bool,
+    /// Show states and percentages instead of amounts.
+    pub amounts_hidden: bool,
+    /// The holder chose to see amounts anyway, today only.
+    pub amounts_shown_today: bool,
+    /// The daily check-in is on (the default).
+    pub checkin_on: bool,
+    /// "Hide dollar amounts", every day.
+    pub hide_amounts: bool,
+}
+
+fn steady(v: dutiva_core::SteadyView) -> Steady {
+    Steady {
+        day: v.day,
+        feeling: v.feeling,
+        ask: v.ask,
+        amounts_hidden: v.amounts_hidden,
+        amounts_shown_today: v.amounts_shown_today,
+        checkin_on: v.checkin_on,
+        hide_amounts: v.hide_amounts,
+    }
+}
+
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
 #[derive(Debug, Clone)]
 pub struct Memory {
@@ -1632,6 +1665,34 @@ impl DutivaCore {
             sensory_load,
             mira_reads,
         )?))
+    }
+
+    // ── steadying (Invest, ADR-0013) ──────────────────────────────────
+
+    /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+    pub fn steady(&self, day: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.steady(&day)?))
+    }
+
+    /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+    /// or `skipped`. Stays on this device.
+    pub fn set_money_feeling(&self, day: String, feeling: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.set_money_feeling(&day, &feeling)?))
+    }
+
+    /// "Show amounts anyway", for this day only.
+    pub fn show_amounts_today(&self, day: String) -> Result<Steady, Failure> {
+        Ok(steady(self.0.show_amounts_today(&day)?))
+    }
+
+    /// The daily check-in on or off, and "Hide dollar amounts".
+    pub fn set_steady_settings(&self, checkin_on: bool, hide_amounts: bool) -> Result<(), Failure> {
+        Ok(self.0.set_steady_settings(checkin_on, hide_amounts)?)
+    }
+
+    /// Deletes every money check-in on this device; the settings stay.
+    pub fn forget_money_feelings(&self) -> Result<(), Failure> {
+        Ok(self.0.forget_money_feelings()?)
     }
 
     // ── exercises and paths (Wellness) ────────────────────────────────

@@ -35,6 +35,14 @@ abstract interface class CorePort {
   Future<String> setMemoryDeviceOnly(String id, bool deviceOnly);
   Future<void> forgetMemory(String id);
   Future<void> answerMemoryReview(String id, bool stillTrue);
+
+  // Steadying (ADR-0013): how the holder feels about money today, on this
+  // device only.
+  Future<Steady> steady(String day);
+  Future<Steady> setMoneyFeeling(String day, String feeling);
+  Future<Steady> showAmountsToday(String day);
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts});
+  Future<void> forgetMoneyFeelings();
 }
 
 /// The Rust core.
@@ -102,6 +110,19 @@ class RustCore implements CorePort {
       _core.keepCarried(text: text, kind: kind, deviceOnly: deviceOnly);
   @override
   String? carriedText(String raw) => _carried(raw);
+
+  @override
+  Future<Steady> steady(String day) => _core.steady(day: day);
+  @override
+  Future<Steady> setMoneyFeeling(String day, String feeling) =>
+      _core.setMoneyFeeling(day: day, feeling: feeling);
+  @override
+  Future<Steady> showAmountsToday(String day) => _core.showAmountsToday(day: day);
+  @override
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts}) =>
+      _core.setSteadySettings(checkinOn: checkinOn, hideAmounts: hideAmounts);
+  @override
+  Future<void> forgetMoneyFeelings() => _core.forgetMoneyFeelings();
 }
 
 /// The core's own cleaning (a synchronous call), outside the class so the

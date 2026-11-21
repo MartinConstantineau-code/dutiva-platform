@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -267,6 +267,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   });
 
   Future<void> forgetMemory({required String id});
+
+  /// Deletes every money check-in on this device; the settings stay.
+  Future<void> forgetMoneyFeelings();
 
   /// The glance for the seven days ending `today`.
   Future<Glance> glance({required String today});
@@ -638,6 +641,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// (`unknown_brain`, `no_local_model`).
   Future<void> setMiraBrain({required String brain});
 
+  /// How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+  /// or `skipped`. Stays on this device.
+  Future<Steady> setMoneyFeeling({required String day, required String feeling});
+
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
     required String enrollmentId,
@@ -647,6 +654,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Joins or leaves a room.
   Future<void> setSpaceJoined({required String spaceId, required bool joined});
+
+  /// The daily check-in on or off, and "Hide dollar amounts".
+  Future<void> setSteadySettings({required bool checkinOn, required bool hideAmounts});
 
   /// Sets where the member's own records are kept. `Rejected`
   /// (`unknown_storage`).
@@ -666,6 +676,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// journey switch is off counts nothing).
   Future<int> sharedWithMiraCount();
 
+  /// "Show amounts anyway", for this day only.
+  Future<Steady> showAmountsToday({required String day});
+
   Future<void> signOut();
 
   Future<String?> signedInEmail();
@@ -678,6 +691,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Starts a path (one active at a time); returns the enrolment's id.
   Future<String> startPath({required String pathId});
+
+  /// Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+  Future<Steady> steady({required String day});
 
   /// Stops Mira reading every page, record item and check-in; how many
   /// there were.
@@ -4068,6 +4084,65 @@ class SpeechPart {
           pcm == other.pcm &&
           sampleRate == other.sampleRate &&
           skew == other.skew;
+}
+
+/// Today, as Invest's steadying rules see it (ADR-0013): how the holder
+/// feels about money today, whether to ask, and whether amounts are
+/// hidden. On this device only; never synced.
+class Steady {
+  /// `YYYY-MM-DD`, the holder's own calendar day.
+  final String day;
+
+  /// `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+  final String? feeling;
+
+  /// Show the question on Today.
+  final bool ask;
+
+  /// Show states and percentages instead of amounts.
+  final bool amountsHidden;
+
+  /// The holder chose to see amounts anyway, today only.
+  final bool amountsShownToday;
+
+  /// The daily check-in is on (the default).
+  final bool checkinOn;
+
+  /// "Hide dollar amounts", every day.
+  final bool hideAmounts;
+
+  const Steady({
+    required this.day,
+    this.feeling,
+    required this.ask,
+    required this.amountsHidden,
+    required this.amountsShownToday,
+    required this.checkinOn,
+    required this.hideAmounts,
+  });
+
+  @override
+  int get hashCode =>
+      day.hashCode ^
+      feeling.hashCode ^
+      ask.hashCode ^
+      amountsHidden.hashCode ^
+      amountsShownToday.hashCode ^
+      checkinOn.hashCode ^
+      hideAmounts.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Steady &&
+          runtimeType == other.runtimeType &&
+          day == other.day &&
+          feeling == other.feeling &&
+          ask == other.ask &&
+          amountsHidden == other.amountsHidden &&
+          amountsShownToday == other.amountsShownToday &&
+          checkinOn == other.checkinOn &&
+          hideAmounts == other.hideAmounts;
 }
 
 /// What a sync did.

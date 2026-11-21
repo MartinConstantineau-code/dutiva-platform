@@ -105,24 +105,32 @@ first. The tokens set the look; the platform sets the behaviour.
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `void_` | Page void, overscroll | `#06080A` | `#F4F6F7` |
-| `floor` | App floor, app bar | `#0A0D10` | `#ECEFF1` |
-| `panel` | Panels, cards | `#0F1419` | `#FFFFFF` |
-| `raised` | Sheets, dialogs, banners | `#151B22` | `#FFFFFF` |
-| `line` | Hairline borders, decorative | `#1D2530` | `#D4DAE0` |
-| `lineStrong` | Control borders (3:1) | `#646E7C` | `#76818E` |
-| `text1` | Primary text | `#E8EDF2` | `#141A20` |
-| `text2` | Secondary text | `#9AA7B4` | `#4D5A68` |
-| `text3` | Labels, muted text, disabled controls | `#7A8794` | `#5F6B77` |
-| `signal` | Interaction accent | `#3DDC84` | `#0D7A4A` |
-| `signalSoft` | Accent wash, selections | `#3DDC84` at 12% | `#0D7A4A` at 10% |
-| `pos` | Positive deltas, outcome-positive statuses | `#3DDC84` | `#0D7A4A` |
-| `neg` | Negative deltas, failures, destructive | `#F4556B` | `#C92F47` |
-| `warn` | Stale, degraded, caution | `#E0A63F` | `#8A5F0C` |
-| `info` | In flight, informational | `#53B3E0` | `#1A6F99` |
-| `onFill` | Label on a filled control | `#06080A` | `#FFFFFF` |
-| `scrim` | Behind a modal | black at 72% | `#141A20` at 45% |
-| `ambient` | A faint signal glow over the floor | `#3DDC84` at 4.5% | `#0D7A4A` at 5% |
+| `void_` | Page void, overscroll | `#0B140E` | `#FDF8EC` (cream) |
+| `floor` | App floor, app bar | `#0F1B14` (moss) | `#F7EEDA` |
+| `panel` | Panels, cards | `#16241B` | `#FFFEF9` (paper) |
+| `raised` | Sheets, dialogs, banners | `#1C2D22` | `#FBF6E9` |
+| `line` | Hairline borders, decorative | `#2A3D30` | `#E2D9C4` |
+| `lineStrong` | Control borders (3:1) | `#71877A` | `#7A7466` |
+| `text1` | Primary text | `#F1EAD6` (parchment) | `#18233A` (navy ink) |
+| `text2` | Secondary text | `#D6DCCB` | `#3D4A63` |
+| `text3` | Labels, muted text, disabled controls | `#A9B3A6` | `#5C667B` |
+| `signal` | Interaction accent | `#7FBF9A` | `#27573A` (forest) |
+| `signalSoft` | Accent wash, selections, the check-in card | `#7FBF9A` at 14% | `#27573A` at 10% |
+| `pos` | Positive deltas, outcome-positive statuses | `#7FBF9A` | `#27573A` |
+| `neg` | Negative deltas, failures, destructive | `#F0A898` | `#9A3B2E` |
+| `warn` | Stale, degraded, caution, "needs a look" | `#D9B95A` (gold) | `#7A5B0A` |
+| `info` | In flight, informational | `#A9C2E8` | `#13294E` |
+| `onFill` | Label on a filled control | `#0F1B14` | `#FFFFFF` |
+| `scrim` | Behind a modal | black at 72% | `#0A1730` at 45% |
+| `ambient` | A faint gold warmth over the floor | `#D9B95A` at 5% | `#D4AF37` at 8% |
+
+These are the calm palette (the founder's choice, 2026-11-20,
+[ADR-0013](../adr/0013-invest-steadying.md)), drawn from
+`docs/prototypes/invest-calm.html`; they replace the web brand's
+near-black and signal green in the native apps (the phone app and the
+watch). The tightest pairs: `text3` on `floor` in light (5.0:1),
+`text3` on `raised` and `lineStrong` on `raised` in dark (6.69:1,
+3.76:1); `tokens_test.dart` measures every one.
 
 `DutivaTokens.of` falls back to `dark` when a theme carries no tokens.
 Themes switch without blending the two palettes.

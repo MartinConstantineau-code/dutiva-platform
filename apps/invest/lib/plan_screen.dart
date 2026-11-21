@@ -1,0 +1,191 @@
+// Your plan: steadying first (ADR-0013), then the holder's preferences,
+// the app lock and their account. The Charter and the decision log come
+// in phase 5 of the plan (docs/plans/invest-native.md).
+
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+
+import 'adaptive.dart';
+import 'book.dart';
+import 'settings.dart';
+import 'strings.dart';
+
+class PlanScreen extends StatelessWidget {
+  const PlanScreen({super.key, required this.book});
+  final Book book;
+
+  Future<void> _signOut(BuildContext context) async {
+    final pending = book.pendingCount;
+    final ok = await confirm(
+      context,
+      title: context.t(S.signOut),
+      body: switch (pending) {
+        0 => context.t(S.signOutConfirm),
+        1 => context.t(S.signOutPendingOne),
+        _ => context.tf(S.signOutPending, {'count': '$pending'}),
+      },
+      confirmLabel: context.t(S.signOut),
+      cancelLabel: context.t(S.cancel),
+      destructive: true,
+    );
+    if (ok) {
+      Feel.warning();
+      await book.signOut();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final prefs = PrefsScope.of(context);
+    final version = coreVersionOrEmpty();
+    return ListenableBuilder(
+      listenable: book,
+      builder: (context, _) {
+        final t = DutivaTokens.of(context);
+        return Scaffold(
+          appBar: AppBar(title: Text(context.t(S.youTab))),
+          body: SafeArea(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 720),
+                child: ListView(
+                  padding: const EdgeInsets.all(Space.lg),
+                  children: [
+                    _Steadying(book: book),
+                    const SizedBox(height: Space.md),
+                    Text(
+                      context.t(S.planComing),
+                      style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+                    ),
+                    const SizedBox(height: Space.xl),
+                    PreferenceControls(prefs: prefs),
+                    if (!book.preview) LockSwitch(prefs: prefs),
+                    if (!book.preview) BackgroundSyncSwitch(prefs: prefs),
+                    if (!book.preview) ...[
+                      const SizedBox(height: Space.xl),
+                      Text(context.t(S.account), style: TextStyle(color: t.text2)),
+                      const SizedBox(height: Space.sm),
+                      if (book.email != null)
+                        Padding(
+                          padding: const EdgeInsets.only(bottom: Space.sm),
+                          child: Text(context.tf(S.signedInAs, {'email': book.email!})),
+                        ),
+                      OutlinedButton.icon(
+                        onPressed: () => _signOut(context),
+                        style: OutlinedButton.styleFrom(foregroundColor: t.neg),
+                        icon: const Icon(LucideIcons.logOut, size: 18),
+                        label: Text(context.t(S.signOut)),
+                      ),
+                    ],
+                    const SizedBox(height: Space.xl),
+                    if (version.isNotEmpty)
+                      Text(
+                        context.tf(S.coreVersion, {'version': version}),
+                        style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+                      ),
+                    const SizedBox(height: Space.sm),
+                    Text(
+                      context.t(S.disclaimer),
+                      style: TextStyle(color: t.text3, fontSize: TypeScale.label),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+/// The steadying settings: set on a calm day, followed on a hard one.
+class _Steadying extends StatelessWidget {
+  const _Steadying({required this.book});
+  final Book book;
+
+  Future<void> _forget(BuildContext context) async {
+    final ok = await confirm(
+      context,
+      title: context.t(S.forgetFeelings),
+      body: context.t(S.forgetFeelingsBody),
+      confirmLabel: context.t(S.delete),
+      cancelLabel: context.t(S.cancel),
+      destructive: true,
+    );
+    if (!ok || !context.mounted) return;
+    Feel.warning();
+    await book.forgetMoneyFeelings();
+    if (!context.mounted) return;
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(context.t(S.forgetFeelingsDone))));
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final steady = book.steady;
+    final checkinOn = steady?.checkinOn ?? true;
+    final hide = steady?.hideAmounts ?? false;
+    return Card(
+      key: const ValueKey('steadying'),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(
+              context.t(S.steadyTitle),
+              style: const TextStyle(fontSize: TypeScale.title, fontWeight: FontWeight.w600),
+            ),
+            const SizedBox(height: Space.xs),
+            Text(
+              context.t(S.steadyHint),
+              style: TextStyle(color: t.text2, fontSize: TypeScale.bodySmall),
+            ),
+            SwitchListTile.adaptive(
+              key: const ValueKey('steady-checkin'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t(S.steadyCheckin)),
+              subtitle: Text(context.t(S.steadyCheckinHint)),
+              value: checkinOn,
+              onChanged: (on) {
+                Feel.selection();
+                book.setSteadySettings(checkinOn: on, hideAmounts: hide);
+              },
+            ),
+            SwitchListTile.adaptive(
+              key: const ValueKey('steady-hide'),
+              contentPadding: EdgeInsets.zero,
+              title: Text(context.t(S.steadyHide)),
+              subtitle: Text(context.t(S.steadyHideHint)),
+              value: hide,
+              onChanged: (on) {
+                Feel.selection();
+                book.setSteadySettings(checkinOn: checkinOn, hideAmounts: on);
+              },
+            ),
+            const SizedBox(height: Space.sm),
+            Text(
+              context.t(S.steadyPrivacy),
+              style: TextStyle(color: t.text3, fontSize: TypeScale.bodySmall),
+            ),
+            const SizedBox(height: Space.sm),
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton.icon(
+                onPressed: () => _forget(context),
+                style: TextButton.styleFrom(foregroundColor: t.neg),
+                icon: const Icon(LucideIcons.trash2, size: 18),
+                label: Text(context.t(S.forgetFeelings)),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

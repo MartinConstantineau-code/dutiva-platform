@@ -934,6 +934,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func forgetMemory(id: String) throws 
     
     /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func forgetMoneyFeelings() throws 
+    
+    /**
      * The glance for the seven days ending `today`.
      *
      * # Errors
@@ -1624,6 +1632,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setMiraBrain(brain: String) throws 
     
     /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+    func setMoneyFeeling(day: String, feeling: String) throws  -> Steady
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -1638,6 +1656,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func setSpaceJoined(spaceId: String, joined: Bool) throws 
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+    func setSteadySettings(checkinOn: Bool, hideAmounts: Bool) throws 
     
     /**
      * Sets where the member's own records are kept. `Rejected`
@@ -1680,6 +1706,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func sharedWithMiraCount() throws  -> UInt32
     
     /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    func showAmountsToday(day: String) throws  -> Steady
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -1718,6 +1752,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPractice`, the online errors.
      */
     func startPath(pathId: String) throws  -> String
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    func steady(day: String) throws  -> Steady
     
     /**
      * Stops Mira reading every page, record item and check-in; how many
@@ -2542,6 +2584,20 @@ open func forgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTy
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 }
 }
@@ -3936,6 +3992,25 @@ open func setMiraBrain(brain: String)throws   {try rustCallWithError(FfiConverte
 }
     
     /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+open func setMoneyFeeling(day: String, feeling: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),
+        FfiConverterString.lower(feeling),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -3964,6 +4039,22 @@ open func setSpaceJoined(spaceId: String, joined: Bool)throws   {try rustCallWit
             self.uniffiCloneHandle(),
         FfiConverterString.lower(spaceId),
         FfiConverterBool.lower(joined),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+open func setSteadySettings(checkinOn: Bool, hideAmounts: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_steady_settings(
+            self.uniffiCloneHandle(),
+        FfiConverterBool.lower(checkinOn),
+        FfiConverterBool.lower(hideAmounts),uniffiCallStatus
     )
 }
 }
@@ -4047,6 +4138,22 @@ open func sharedWithMiraCount()throws  -> UInt32  {
 }
     
     /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+open func showAmountsToday(day: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_show_amounts_today(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -4119,6 +4226,22 @@ open func startPath(pathId: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(pathId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+open func steady(day: String)throws  -> Steady  {
+    return try  FfiConverterTypeSteady_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_steady(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(day),uniffiCallStatus
     )
 })
 }
@@ -12163,6 +12286,127 @@ public func FfiConverterTypeSpeechPart_lower(_ value: SpeechPart) -> RustBuffer 
 
 
 /**
+ * Today, as Invest's steadying rules see it (ADR-0013): how the holder
+ * feels about money today, whether to ask, and whether amounts are
+ * hidden. On this device only; never synced.
+ */
+public struct Steady: Equatable, Hashable {
+    /**
+     * `YYYY-MM-DD`, the holder's own calendar day.
+     */
+    public var day: String
+    /**
+     * `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+     */
+    public var feeling: String?
+    /**
+     * Show the question on Today.
+     */
+    public var ask: Bool
+    /**
+     * Show states and percentages instead of amounts.
+     */
+    public var amountsHidden: Bool
+    /**
+     * The holder chose to see amounts anyway, today only.
+     */
+    public var amountsShownToday: Bool
+    /**
+     * The daily check-in is on (the default).
+     */
+    public var checkinOn: Bool
+    /**
+     * "Hide dollar amounts", every day.
+     */
+    public var hideAmounts: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `YYYY-MM-DD`, the holder's own calendar day.
+         */day: String, 
+        /**
+         * `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+         */feeling: String?, 
+        /**
+         * Show the question on Today.
+         */ask: Bool, 
+        /**
+         * Show states and percentages instead of amounts.
+         */amountsHidden: Bool, 
+        /**
+         * The holder chose to see amounts anyway, today only.
+         */amountsShownToday: Bool, 
+        /**
+         * The daily check-in is on (the default).
+         */checkinOn: Bool, 
+        /**
+         * "Hide dollar amounts", every day.
+         */hideAmounts: Bool) {
+        self.day = day
+        self.feeling = feeling
+        self.ask = ask
+        self.amountsHidden = amountsHidden
+        self.amountsShownToday = amountsShownToday
+        self.checkinOn = checkinOn
+        self.hideAmounts = hideAmounts
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Steady: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeSteady: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Steady {
+        return
+            try Steady(
+                day: FfiConverterString.read(from: &buf), 
+                feeling: FfiConverterOptionString.read(from: &buf), 
+                ask: FfiConverterBool.read(from: &buf), 
+                amountsHidden: FfiConverterBool.read(from: &buf), 
+                amountsShownToday: FfiConverterBool.read(from: &buf), 
+                checkinOn: FfiConverterBool.read(from: &buf), 
+                hideAmounts: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Steady, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.day, into: &buf)
+        FfiConverterOptionString.write(value.feeling, into: &buf)
+        FfiConverterBool.write(value.ask, into: &buf)
+        FfiConverterBool.write(value.amountsHidden, into: &buf)
+        FfiConverterBool.write(value.amountsShownToday, into: &buf)
+        FfiConverterBool.write(value.checkinOn, into: &buf)
+        FfiConverterBool.write(value.hideAmounts, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSteady_lift(_ buf: RustBuffer) throws -> Steady {
+    return try FfiConverterTypeSteady.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeSteady_lower(_ value: Steady) -> RustBuffer {
+    return FfiConverterTypeSteady.lower(value)
+}
+
+
+/**
  * What a sync did.
  */
 public struct SyncResult: Equatable, Hashable {
@@ -14997,6 +15241,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() != 50792) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() != 11331) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15252,10 +15499,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() != 47295) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() != 9974) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() != 2854) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() != 3970) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings() != 34328) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() != 41577) {
@@ -15273,6 +15526,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() != 46020) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today() != 61943) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() != 39762) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15286,6 +15542,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() != 62852) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_steady() != 15135) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() != 54545) {

@@ -97,6 +97,15 @@ the app on a hard one.
   layer has somewhere to live; the check-in and Tally's crisis route
   can come first, since they need only Today and Tally.
 
+- **The palette (2026-11-20):** the native apps take the prototype's
+  calm palette as Invest's tokens (`tokens/invest.json`): cream, paper,
+  navy ink and forest green in light, moss and parchment in dark, gold
+  for warmth. The web app keeps its own brand until its owner decides.
+- **Phase 0 is built** ([plan](../plans/invest-native.md)): the check-in,
+  hide amounts and the settings, in the core (`steady.rs`, on this
+  device only) and the native app. The drop line, Sleep on it, quiet
+  hours, the look count and Tally's replies wait for their phases.
+
 ## Open questions
 
 - **Sign-up.** The prototype says self-serve (AGENTS.md: self-serve,

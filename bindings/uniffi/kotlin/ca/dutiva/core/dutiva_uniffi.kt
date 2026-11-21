@@ -837,6 +837,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_guide(
@@ -1007,9 +1009,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode(
     ): Int
@@ -1021,6 +1027,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_signed_in_email(
@@ -1030,6 +1038,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_exercise(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_steady(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything(
     ): Int
@@ -1269,6 +1279,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_guide(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1439,9 +1451,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_mira_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(`ptr`: Long,`day`: RustBuffer.ByValue,`feeling`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_path_step(`ptr`: Long,`enrollmentId`: RustBuffer.ByValue,`position`: Int,`done`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_space_joined(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`joined`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_steady_settings(`ptr`: Long,`checkinOn`: Byte,`hideAmounts`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(`ptr`: Long,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1453,6 +1469,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_shared_with_mira_count(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_show_amounts_today(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_sign_out(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_signed_in_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1462,6 +1480,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_exercise(`ptr`: Long,`exerciseId`: RustBuffer.ByValue,`proposedByMira`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_start_path(`ptr`: Long,`pathId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_steady(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_stop_sharing_everything(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
@@ -1949,6 +1969,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() and 0xFFFF) != 41118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() and 0xFFFF) != 50792) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2204,10 +2227,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_mira_brain() and 0xFFFF) != 47295) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_money_feeling() and 0xFFFF) != 9974) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_path_step() and 0xFFFF) != 2854) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_space_joined() and 0xFFFF) != 3970) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_steady_settings() and 0xFFFF) != 34328) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() and 0xFFFF) != 41577) {
@@ -2225,6 +2254,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_shared_with_mira_count() and 0xFFFF) != 46020) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_show_amounts_today() and 0xFFFF) != 61943) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_sign_out() and 0xFFFF) != 39762) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2238,6 +2270,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_start_path() and 0xFFFF) != 62852) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_steady() and 0xFFFF) != 15135) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_stop_sharing_everything() and 0xFFFF) != 54545) {
@@ -3222,6 +3257,14 @@ public interface DutivaCoreInterface {
     fun `forgetMemory`(`id`: kotlin.String)
     
     /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `forgetMoneyFeelings`()
+    
+    /**
      * The glance for the seven days ending `today`.
      *
      * # Errors
@@ -3912,6 +3955,16 @@ public interface DutivaCoreInterface {
     fun `setMiraBrain`(`brain`: kotlin.String)
     
     /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+    fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -3926,6 +3979,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `setSpaceJoined`(`spaceId`: kotlin.String, `joined`: kotlin.Boolean)
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+    fun `setSteadySettings`(`checkinOn`: kotlin.Boolean, `hideAmounts`: kotlin.Boolean)
     
     /**
      * Sets where the member's own records are kept. `Rejected`
@@ -3968,6 +4029,14 @@ public interface DutivaCoreInterface {
     fun `sharedWithMiraCount`(): kotlin.UInt
     
     /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    fun `showAmountsToday`(`day`: kotlin.String): Steady
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -4006,6 +4075,14 @@ public interface DutivaCoreInterface {
      * `InvalidPractice`, the online errors.
      */
     fun `startPath`(`pathId`: kotlin.String): kotlin.String
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    fun `steady`(`day`: kotlin.String): Steady
     
     /**
      * Stops Mira reading every page, record item and check-in; how many
@@ -5001,6 +5078,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Deletes every money check-in on this device; the settings stay.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `forgetMoneyFeelings`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
+        it,
+        _status)
 }
     }
     
@@ -6822,6 +6918,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * How the holder feels about money today: `settled`, `uneasy`, `anxious`,
+     * or `skipped`. Stays on this device.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day, an unknown feeling or another
+     * product.
+     */
+    @Throws(DutivaException::class)override fun `setMoneyFeeling`(`day`: kotlin.String, `feeling`: kotlin.String): Steady {
+            return FfiConverterTypeSteady.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_money_feeling(
+        it,
+        
+        FfiConverterString.lower(`day`),
+        FfiConverterString.lower(`feeling`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Checks or unchecks a step of the active path.
      *
      * # Errors
@@ -6858,6 +6978,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`spaceId`),
         FfiConverterBoolean.lower(`joined`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * The daily check-in on or off, and "Hide dollar amounts".
+     *
+     * # Errors
+     * `InvalidCheckin` for another product.
+     */
+    @Throws(DutivaException::class)override fun `setSteadySettings`(`checkinOn`: kotlin.Boolean, `hideAmounts`: kotlin.Boolean)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_steady_settings(
+        it,
+        
+        FfiConverterBoolean.lower(`checkinOn`),
+        FfiConverterBoolean.lower(`hideAmounts`),_status)
 }
     }
     
@@ -6968,6 +7109,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * "Show amounts anyway", for this day only.
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    @Throws(DutivaException::class)override fun `showAmountsToday`(`day`: kotlin.String): Steady {
+            return FfiConverterTypeSteady.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_show_amounts_today(
+        it,
+        
+        FfiConverterString.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Signs out and erases this device's copy, unsynced entries included.
      *
      * # Errors
@@ -7062,6 +7224,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`pathId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Today as the steadying rules see it, for `day` (`YYYY-MM-DD`).
+     *
+     * # Errors
+     * `InvalidCheckin` for a malformed day or another product.
+     */
+    @Throws(DutivaException::class)override fun `steady`(`day`: kotlin.String): Steady {
+            return FfiConverterTypeSteady.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_steady(
+        it,
+        
+        FfiConverterString.lower(`day`),_status)
 }
     }
     )
@@ -14936,6 +15119,95 @@ public object FfiConverterTypeSpeechPart: FfiConverterRustBuffer<SpeechPart> {
             FfiConverterByteArray.write(value.`pcm`, buf)
             FfiConverterUInt.write(value.`sampleRate`, buf)
             FfiConverterDouble.write(value.`skew`, buf)
+    }
+}
+
+
+
+/**
+ * Today, as Invest's steadying rules see it (ADR-0013): how the holder
+ * feels about money today, whether to ask, and whether amounts are
+ * hidden. On this device only; never synced.
+ */
+data class Steady (
+    /**
+     * `YYYY-MM-DD`, the holder's own calendar day.
+     */
+    var `day`: kotlin.String
+    , 
+    /**
+     * `settled`, `uneasy`, `anxious` or `skipped`; none before an answer.
+     */
+    var `feeling`: kotlin.String?
+    , 
+    /**
+     * Show the question on Today.
+     */
+    var `ask`: kotlin.Boolean
+    , 
+    /**
+     * Show states and percentages instead of amounts.
+     */
+    var `amountsHidden`: kotlin.Boolean
+    , 
+    /**
+     * The holder chose to see amounts anyway, today only.
+     */
+    var `amountsShownToday`: kotlin.Boolean
+    , 
+    /**
+     * The daily check-in is on (the default).
+     */
+    var `checkinOn`: kotlin.Boolean
+    , 
+    /**
+     * "Hide dollar amounts", every day.
+     */
+    var `hideAmounts`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeSteady: FfiConverterRustBuffer<Steady> {
+    override fun read(buf: ByteBuffer): Steady {
+        return Steady(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Steady) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterOptionalString.allocationSize(value.`feeling`) +
+            FfiConverterBoolean.allocationSize(value.`ask`) +
+            FfiConverterBoolean.allocationSize(value.`amountsHidden`) +
+            FfiConverterBoolean.allocationSize(value.`amountsShownToday`) +
+            FfiConverterBoolean.allocationSize(value.`checkinOn`) +
+            FfiConverterBoolean.allocationSize(value.`hideAmounts`)
+    )
+
+    override fun write(value: Steady, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterOptionalString.write(value.`feeling`, buf)
+            FfiConverterBoolean.write(value.`ask`, buf)
+            FfiConverterBoolean.write(value.`amountsHidden`, buf)
+            FfiConverterBoolean.write(value.`amountsShownToday`, buf)
+            FfiConverterBoolean.write(value.`checkinOn`, buf)
+            FfiConverterBoolean.write(value.`hideAmounts`, buf)
     }
 }
 

@@ -3,8 +3,12 @@
 Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.
-Today it covers the Portfolio cash ledger: sign-in, accounts, totals,
-recording cash, cancelling, and sync.
+It is being redesigned to reach the web app's features
+([plan](../plans/invest-native.md)); phase 0 is built: five tabs (Today,
+Portfolio, Check-ups, Tally, Your plan), the money check-in and the
+steadying settings ([ADR-0013](../adr/0013-invest-steadying.md)), and,
+from before, sign-in, accounts, totals, recording cash, cancelling,
+memories and sync.
 
 ## Files
 
@@ -13,8 +17,12 @@ recording cash, cancelling, and sync.
 | `lib/main.dart` | Boot: preferences, the key, opening the core, `InvestApp`, the signed-in or signed-out root. |
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
-| `lib/home_shell.dart` | The signed-in app: Portfolio and You, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. |
-| `lib/you_screen.dart` | You: memories, appearance, language, account, the core's version and the disclaimer. |
+| `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder. |
+| `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, cash across accounts, the one next step (Tally's waiting items, or "Nothing needs you today"), what comes next, the disclaimer. |
+| `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in the ledger goes through it. |
+| `lib/checkups_screen.dart` | Check-ups: what comes in phase 2 and that the web app has it now. |
+| `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
+| `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed code. |
 | `lib/ledger_screen.dart` | Accounts, totals, sync status, each account's ledger, entry actions. |
@@ -60,15 +68,21 @@ generic store error.
 
 ## `CorePort` and `Book`
 
-**`CorePort`** lists the twelve calls the app needs: sign-in, accounts,
-totals, entries, record, cancel, dismiss, last sync time and sync.
+**`CorePort`** lists the calls the app needs: sign-in, accounts,
+totals, entries, record, cancel, dismiss, last sync time and sync; the
+memory record and carrying; and steadying (`steady`, `setMoneyFeeling`,
+`showAmountsToday`, `setSteadySettings`, `forgetMoneyFeelings`).
 `RustCore` forwards each to the bridge. Tests use `FakeCore`, an
 in-memory implementation, so every screen can be checked in both
 languages and themes without the native library ([Testing](Testing.md)).
 
 **`Book`** holds what the screens show: `email`, `accounts`, `totals`,
-`lastSyncAt`, `syncing`, the last `syncFailure`, and a `revision` that
-open lists watch to reload. It never computes a balance.
+`lastSyncAt`, `syncing`, the last `syncFailure`, the memories, `steady`
+(today as the core's steadying rules see it), and a `revision` that
+open lists watch to reload. It never computes a balance, and never
+decides whether to ask or to hide amounts: `amountsHidden` and the
+question come from the core. `today` is the device's calendar day
+(`clock` is injectable for tests).
 
 - `signedIn` is `preview || email != null`.
 - `record` writes through the core, reloads, then starts a sync without
@@ -88,11 +102,15 @@ The app is built to feel native on each device
 
 ### Navigation
 
-Signed in, the app has two destinations, in the web's words:
+Signed in, the app has five destinations, in the web's words where it
+has them ([plan](../plans/invest-native.md)):
 
+- **Today** (opens first): the money check-in, cash across accounts and
+  the one next step. See [Today and steadying](#today-and-steadying).
 - **Portfolio:** the cash ledger.
-- **You:** memories, preferences and the account, as on the web's You
-  page.
+- **Check-ups:** what comes in phase 2, and that the web app has it now.
+- **Tally:** the way into Memories, and the count waiting on the tab.
+- **Your plan:** steadying, preferences, the lock and the account.
 
 Here is how the shell navigates:
 
@@ -161,9 +179,27 @@ height from its own context and scrolls, so the keyboard never covers
 the form or the Record button; a widget test opens a simulated keyboard
 to hold that.
 
+### Today and steadying
+
+Today opens on **"How do you feel about money today?"**
+([ADR-0013](../adr/0013-invest-steadying.md)): Au calme / Un peu
+d'inquiétude / De l'anxiété in French, nouns so they read the same for
+anyone, and **Skip for today**. The core decides when to ask and when
+to hide amounts (`Core::steady`); the app draws it.
+
+- **An answer** folds the question into one line in the calm wash, with
+  **Change my answer**. *Anxious* hides every amount on Today and in the
+  ledger ("Amount hidden") and says nothing needs a decision today;
+  **Show amounts anyway** brings them back for the rest of the day.
+- **Your plan, Steadying:** the daily check-in on or off, **Hide dollar
+  amounts** every day, a line on where the answers stay (this device
+  only), and **Delete my check-ins** after a confirm.
+- **The one next step:** Tally's waiting items with **Open Tally**, or
+  "Nothing needs you today" and "This list ends here".
+
 ### Memories
 
-Opened from the **Memories** row at the top of You, which says how many
+Opened from the **Memories** row on Tally, which says how many
 memories are waiting ("2 waiting"). It is the web app's You page memory
 section, in its words (ported to `InvestMemoryText`), over the core's
 memory record ([Core](Core.md#memory)).
