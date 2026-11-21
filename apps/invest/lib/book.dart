@@ -126,6 +126,15 @@ class Book extends ChangeNotifier {
     await sync();
   }
 
+  /// Signs in from the emailed link: the web build opens carrying its
+  /// session in the address and hands it here.
+  Future<void> acceptLink(String url) async {
+    await _core.acceptLink(url);
+    email = await _core.signedInEmail();
+    await _reload();
+    await sync();
+  }
+
   Future<void> signOut() async {
     await _core.signOut();
     email = null;

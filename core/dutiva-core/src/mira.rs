@@ -1810,6 +1810,9 @@ mod tests {
                 email: "m@example.ca".into(),
             })
         }
+        fn get_user(&self, _: &str) -> Result<crate::remote::AuthUser> {
+            Err(CoreError::Offline)
+        }
         fn refresh(&self, _: &str) -> Result<crate::remote::Session> {
             Err(CoreError::Offline)
         }

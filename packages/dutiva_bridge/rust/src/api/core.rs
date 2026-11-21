@@ -2353,6 +2353,13 @@ impl DutivaCore {
         Ok(self.0.verify_code(&email, &code)?)
     }
 
+    /// Signs in from the emailed link's landing URL — the browser build
+    /// passes the page's address when it opens with session tokens in the
+    /// fragment.
+    pub fn accept_link(&self, url: String) -> Result<(), Failure> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
     pub fn signed_in_email(&self) -> Result<Option<String>, Failure> {
         Ok(self.0.signed_in_email()?)
     }

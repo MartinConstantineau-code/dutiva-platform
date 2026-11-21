@@ -315,11 +315,18 @@ impl Remote for Supabase {
     }
 
     fn request_code(&self, email: &str) -> Result<()> {
-        let (status, body) = self.post(
-            "/auth/v1/otp",
-            None,
-            &json!({ "email": email, "create_user": self.open_signup() }),
-        )?;
+        /* The emailed link lands back in the app, not the marketing site:
+        redirect_to beats the project's site_url. GoTrue reads it from the
+        query string only (a JSON body field is ignored), and drops back
+        to site_url when the URL is not on the project's allow list, so
+        only Invest, whose list covers /app, names one. */
+        let path = if self.domain == "invest" {
+            "/auth/v1/otp?redirect_to=https%3A%2F%2Finvest.dutiva.ca%2Fapp"
+        } else {
+            "/auth/v1/otp"
+        };
+        let body = json!({ "email": email, "create_user": self.open_signup() });
+        let (status, body) = self.post(path, None, &body)?;
         match status {
             200..=299 => Ok(()),
             429 => Err(CoreError::Rejected("rate_limited".into())),
@@ -339,6 +346,19 @@ impl Remote for Supabase {
             400..=499 => Err(CoreError::Rejected(error_code(&body))),
             s => Err(CoreError::Server(format!("http_{s}"))),
         }
+    }
+
+    fn get_user(&self, access_token: &str) -> Result<crate::remote::AuthUser> {
+        #[derive(Deserialize)]
+        struct Raw {
+            id: String,
+            email: Option<String>,
+        }
+        let raw: Raw = self.get("/auth/v1/user", access_token)?;
+        Ok(crate::remote::AuthUser {
+            id: raw.id,
+            email: raw.email.unwrap_or_default(),
+        })
     }
 
     fn refresh(&self, refresh_token: &str) -> Result<Session> {

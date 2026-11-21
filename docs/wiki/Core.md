@@ -60,8 +60,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `open_preview()` | The preview book (feature `preview`). | `Store` |
 | `open_wellness(db_path, key, url, anon_key)` | `open` against Wellness's project: its own account and memory vault, no cash ledger (ADR-0002). A Wellness sync never asks for accounts or ledger rows. | as `open` |
 | `open_wellness_preview()` | Wellness's preview vault: six sample memories in every state (kept, device-only, not readable by Mira, a plan with its review, one due for review, a Mira draft), no ledger, offline (features `preview` and `memory`). | `Store` |
-| `request_code(email)` | Emails a one-time sign-in code. Invite-only. | `Offline`, `Rejected` |
+| `request_code(email)` | Emails a one-time sign-in code — the mail's link asks GoTrue to land on the app's web surface (`redirect_to` names it, so `site_url` stays for the marketing site). Invite-only. | `Offline`, `Rejected` |
 | `verify_code(email, code)` | Signs in. A different person signing in on this device starts from an empty database. | `Rejected`, `Offline` |
+| `accept_link(url)` | Signs in from the mailed link's landing URL: the fragment carries the session tokens, `GET /auth/v1/user` says who they belong to, then `adopt_session` keeps it like a code does. The web build passes its address when it opens carrying tokens. | `Rejected` (`bad_link`, no usable tokens), `SignedOut`, `Offline` |
 | `signed_in_email()` | The signed-in email, if any. Works offline. | `Store` |
 | `sign_out()` | Erases everything the device holds for the member, unsynced entries included. | `Store` |
 | `accounts()` | Active accounts, by name, with synced and projected balances and the pending count. | `Store` |

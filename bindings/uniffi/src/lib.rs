@@ -2336,6 +2336,16 @@ impl DutivaCore {
         Ok(self.0.verify_code(&email, &code)?)
     }
 
+    /// Signs in from the emailed link's landing URL — its fragment carries
+    /// the session tokens.
+    ///
+    /// # Errors
+    /// `Rejected` when the URL has no usable tokens, `SignedOut` when the
+    /// server refuses them.
+    pub fn accept_link(&self, url: String) -> Result<()> {
+        Ok(self.0.accept_link(&url)?)
+    }
+
     /// The signed-in email, if any. Works offline.
     ///
     /// # Errors

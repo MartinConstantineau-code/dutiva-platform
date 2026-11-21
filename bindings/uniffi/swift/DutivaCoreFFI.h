@@ -307,6 +307,11 @@ uint64_t uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(RustCal
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ACCEPT_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ACCEPT_LINK
+void uniffi_dutiva_uniffi_fn_method_dutivacore_accept_link(uint64_t ptr, RustBuffer url, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ACCEPT_SUGGESTION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_ACCEPT_SUGGESTION
 void uniffi_dutiva_uniffi_fn_method_dutivacore_accept_suggestion(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
@@ -2089,6 +2094,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_voice_spoken_text(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_VOICES_MATCH
 uint16_t uniffi_dutiva_uniffi_checksum_func_voices_match(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_LINK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_ACCEPT_LINK
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link(void
     
 );
 #endif

@@ -149,6 +149,11 @@ gets the web's "This email has no invitation" message. "Use a different
 email" goes back a step. The standing disclaimer sits at the foot of the
 screen.
 
+The email also carries a link, which lands on this build (`redirect_to`
+names `/app` in the request): at boot `sign_in_link` reads the address,
+`book.acceptLink` lets the core turn its tokens into a session, and the
+address is cleaned. A refused link just shows this screen.
+
 ### Ledger
 
 - **Phone:** the account list; tapping an account opens its ledger as

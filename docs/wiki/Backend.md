@@ -26,8 +26,9 @@ All through `core/dutiva-core/src/supabase.rs`
 
 | Call | Endpoint | Body or query |
 |---|---|---|
-| Request a code | `POST /auth/v1/otp` | `{ email, create_user: false }`: invite-only, so unknown emails get no code and no account |
+| Request a code | `POST /auth/v1/otp?redirect_to=https://invest.dutiva.ca/app` (encoded) | `{ email, create_user: false }`: invite-only, so unknown emails get no code and no account; `redirect_to` lands the mailed link on the app. GoTrue reads it from the query string only, and falls back to `site_url` when it is not on the allow list |
 | Verify a code | `POST /auth/v1/verify` | `{ type: "email", email, token }` |
+| Whose tokens | `GET /auth/v1/user` | Bearer the link's `access_token` — `accept_link` checks it before keeping a session |
 | Renew a session | `POST /auth/v1/token?grant_type=refresh_token` | `{ refresh_token }` |
 | Record cash | `POST /functions/v1/invest-bot` | `{ action: "record-cash", opId, accountId, kind, amount, note }` |
 | Accounts | `GET /rest/v1/invest_accounts` | `id, name, kind, base_currency, cash_balance::text, status`, oldest first |

@@ -761,6 +761,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_voices_match(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
@@ -1291,6 +1293,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_constructor_dutivacore_wellness_preview(uniffi_out_err: UniffiRustCallStatus, 
     ): Long
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accept_link(`ptr`: Long,`url`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accept_suggestion(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2029,6 +2033,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_voices_match() and 0xFFFF) != 43349) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() and 0xFFFF) != 39338) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion() and 0xFFFF) != 41752) {
@@ -3282,6 +3289,16 @@ public object FfiConverterByteArray: FfiConverterRustBuffer<ByteArray> {
  * app's lifetime.
  */
 public interface DutivaCoreInterface {
+    
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    fun `acceptLink`(`url`: kotlin.String)
     
     /**
      * Accepts a proposal from the review inbox.
@@ -5000,6 +5017,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
             UniffiLib.uniffi_dutiva_uniffi_fn_clone_dutivacore(handle, status)
         }
     }
+
+    
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    @Throws(DutivaException::class)override fun `acceptLink`(`url`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_accept_link(
+        it,
+        
+        FfiConverterString.lower(`url`),_status)
+}
+    }
+    
+    
 
     
     /**
