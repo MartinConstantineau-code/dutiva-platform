@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -147,6 +147,17 @@ ThinkSource thinkSource({
 abstract class DutivaCore implements RustOpaqueInterface {
   Future<List<Account>> accounts();
 
+  /// Adds a question (`break` or `drift`) to a check-up.
+  ///
+  /// # Errors
+  /// `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+  /// online errors.
+  Future<void> addCheck({
+    required String thesisId,
+    required String question,
+    required String bucket,
+  });
+
   /// Adds a line in the member's words; returns its id. `kind` defaults
   /// to the section's first, `mode` (s4 only) to steady.
   Future<String> addGuideLine({
@@ -173,6 +184,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// "Still true?" — yes.
   Future<void> affirmGuideLine({required String id});
 
+  /// Answers one business check (`yes`, `no` or `unsure`) through the
+  /// server; the check-up's new status.
+  ///
+  /// # Errors
+  /// `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+  Future<String> answerCheck({
+    required String thesisId,
+    required String checkId,
+    required String answer,
+  });
+
   Future<void> answerMemoryReview({required String id, required bool stillTrue});
 
   /// Asks a person to look again (`post`, `note` or `request`).
@@ -194,6 +216,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The check-in for `day` (`YYYY-MM-DD`), if there is one.
   Future<Checkin?> checkin({required String day});
+
+  /// Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+  /// empty for the device's clock).
+  ///
+  /// # Errors
+  /// Another product, a bad language or time; a store failure.
+  Future<Checkups> checkups({required String lang, required String now});
 
   /// Forgets the member's own model (Mira goes back to the product's
   /// mind); the talks kept with it go too when `forget_talks`.
@@ -535,6 +564,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The member's reminder settings, or the web's defaults.
   Future<ReminderPrefs> reminderPrefs();
 
+  /// Removes a question; one that was reached needs a reason.
+  ///
+  /// # Errors
+  /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+  /// online errors.
+  Future<void> removeCheck({required String thesisId, required String checkId, String? reason});
+
   /// Removes a line (archived).
   Future<void> removeGuideLine({required String id});
 
@@ -613,6 +649,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Sends a note; the server decides it.
   Future<PostOutcome> sendNote({required String threadId, required String body, String? mediaPath});
+
+  /// An alert's triage: `new`, `acknowledged` or `dismissed`.
+  ///
+  /// # Errors
+  /// `Rejected("invalid_status")`, the online errors.
+  Future<void> setAlertStatus({required String id, required String status});
 
   /// Gives or takes back consent to services outside Canada.
   Future<void> setCloudAiConsent({required bool allow});
@@ -1053,6 +1095,46 @@ class Account {
           pendingCount == other.pendingCount;
 }
 
+/// One of the holder's alert rules and its last run (Invest).
+class AlertRule {
+  final String id;
+  final String name;
+  final bool enabled;
+  final String cadence;
+  final String? lastRunAt;
+  final String? lastRunStatus;
+
+  const AlertRule({
+    required this.id,
+    required this.name,
+    required this.enabled,
+    required this.cadence,
+    this.lastRunAt,
+    this.lastRunStatus,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      enabled.hashCode ^
+      cadence.hashCode ^
+      lastRunAt.hashCode ^
+      lastRunStatus.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is AlertRule &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          enabled == other.enabled &&
+          cadence == other.cadence &&
+          lastRunAt == other.lastRunAt &&
+          lastRunStatus == other.lastRunStatus;
+}
+
 /// One text in both languages.
 class BiText {
   final String en;
@@ -1086,6 +1168,65 @@ class BlockedMember {
           runtimeType == other.runtimeType &&
           key == other.key &&
           handle == other.handle;
+}
+
+/// One business check on a check-up, scheduled (Invest): when it is next
+/// asked and whether it was reached.
+class BusinessCheck {
+  final String id;
+
+  /// `break` (a deal-breaker) or `drift` (an early warning).
+  final String bucket;
+  final String question;
+  final String? label;
+
+  /// `yes`, `no` or `unsure`.
+  final String? answer;
+  final String? answeredAt;
+  final String? firedAs;
+  final String dueAt;
+
+  /// Waiting for an answer: never answered, or due.
+  final bool due;
+
+  const BusinessCheck({
+    required this.id,
+    required this.bucket,
+    required this.question,
+    this.label,
+    this.answer,
+    this.answeredAt,
+    this.firedAs,
+    required this.dueAt,
+    required this.due,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      bucket.hashCode ^
+      question.hashCode ^
+      label.hashCode ^
+      answer.hashCode ^
+      answeredAt.hashCode ^
+      firedAs.hashCode ^
+      dueAt.hashCode ^
+      due.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is BusinessCheck &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          bucket == other.bucket &&
+          question == other.question &&
+          label == other.label &&
+          answer == other.answer &&
+          answeredAt == other.answeredAt &&
+          firedAs == other.firedAs &&
+          dueAt == other.dueAt &&
+          due == other.due;
 }
 
 /// What the app must do next in a voice call. `action` is one of
@@ -1279,6 +1420,157 @@ class Checkin {
           dayMode == other.dayMode &&
           pendingSync == other.pendingSync &&
           refused == other.refused;
+}
+
+/// One check-up: a holding's standing reason and its questions (Invest).
+class Checkup {
+  final String id;
+  final String assetClass;
+  final String symbol;
+  final String thesis;
+  final String intent;
+
+  /// `healthy`, `drifting`, `broken`, `awaiting` or `unscanned`.
+  final String shown;
+  final CheckupReason reason;
+  final String? decideBy;
+  final List<BusinessCheck> checks;
+  final bool held;
+  final String? lastEvaluatedAt;
+
+  const Checkup({
+    required this.id,
+    required this.assetClass,
+    required this.symbol,
+    required this.thesis,
+    required this.intent,
+    required this.shown,
+    required this.reason,
+    this.decideBy,
+    required this.checks,
+    required this.held,
+    this.lastEvaluatedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      assetClass.hashCode ^
+      symbol.hashCode ^
+      thesis.hashCode ^
+      intent.hashCode ^
+      shown.hashCode ^
+      reason.hashCode ^
+      decideBy.hashCode ^
+      checks.hashCode ^
+      held.hashCode ^
+      lastEvaluatedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Checkup &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          assetClass == other.assetClass &&
+          symbol == other.symbol &&
+          thesis == other.thesis &&
+          intent == other.intent &&
+          shown == other.shown &&
+          reason == other.reason &&
+          decideBy == other.decideBy &&
+          checks == other.checks &&
+          held == other.held &&
+          lastEvaluatedAt == other.lastEvaluatedAt;
+}
+
+/// Why a check-up shows what it shows, as parts the app puts in words.
+class CheckupReason {
+  /// `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+  final String kind;
+  final int waiting;
+  final String? bucket;
+  final String? answer;
+  final String? question;
+  final int healLeft;
+
+  const CheckupReason({
+    required this.kind,
+    required this.waiting,
+    this.bucket,
+    this.answer,
+    this.question,
+    required this.healLeft,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      waiting.hashCode ^
+      bucket.hashCode ^
+      answer.hashCode ^
+      question.hashCode ^
+      healLeft.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is CheckupReason &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          waiting == other.waiting &&
+          bucket == other.bucket &&
+          answer == other.answer &&
+          question == other.question &&
+          healLeft == other.healLeft;
+}
+
+/// Everything Check-ups shows (Invest).
+class Checkups {
+  final List<Checkup> checkups;
+  final List<InvestGoal> goals;
+  final List<ScanTopic> topics;
+  final List<InvestAlert> alerts;
+  final List<AlertRule> rules;
+  final List<HeldState> held;
+  final int waiting;
+  final String? readAt;
+
+  const Checkups({
+    required this.checkups,
+    required this.goals,
+    required this.topics,
+    required this.alerts,
+    required this.rules,
+    required this.held,
+    required this.waiting,
+    this.readAt,
+  });
+
+  @override
+  int get hashCode =>
+      checkups.hashCode ^
+      goals.hashCode ^
+      topics.hashCode ^
+      alerts.hashCode ^
+      rules.hashCode ^
+      held.hashCode ^
+      waiting.hashCode ^
+      readAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is Checkups &&
+          runtimeType == other.runtimeType &&
+          checkups == other.checkups &&
+          goals == other.goals &&
+          topics == other.topics &&
+          alerts == other.alerts &&
+          rules == other.rules &&
+          held == other.held &&
+          waiting == other.waiting &&
+          readAt == other.readAt;
 }
 
 /// The member's handle, standing and rooms.
@@ -2196,6 +2488,34 @@ class HabitKeep {
           days == other.days;
 }
 
+/// A holding and its check-up's state, for Today (Invest).
+class HeldState {
+  final String symbol;
+  final String assetClass;
+  final String state;
+  final String? checkupId;
+
+  const HeldState({
+    required this.symbol,
+    required this.assetClass,
+    required this.state,
+    this.checkupId,
+  });
+
+  @override
+  int get hashCode => symbol.hashCode ^ assetClass.hashCode ^ state.hashCode ^ checkupId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HeldState &&
+          runtimeType == other.runtimeType &&
+          symbol == other.symbol &&
+          assetClass == other.assetClass &&
+          state == other.state &&
+          checkupId == other.checkupId;
+}
+
 /// One holding, marked at the last price the device read (Invest).
 /// Amounts are in the portfolio's base currency.
 class Holding {
@@ -2275,6 +2595,88 @@ class Holding {
           sharePct == other.sharePct &&
           targetPct == other.targetPct &&
           priceSource == other.priceSource;
+}
+
+/// One alert not dismissed, in the holder's language (Invest).
+class InvestAlert {
+  final String id;
+  final String? symbol;
+  final String text;
+
+  /// `new` or `acknowledged`.
+  final String status;
+  final String createdAt;
+
+  const InvestAlert({
+    required this.id,
+    this.symbol,
+    required this.text,
+    required this.status,
+    required this.createdAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^ symbol.hashCode ^ text.hashCode ^ status.hashCode ^ createdAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvestAlert &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          symbol == other.symbol &&
+          text == other.text &&
+          status == other.status &&
+          createdAt == other.createdAt;
+}
+
+/// One goal, with the server's verdict (Invest).
+class InvestGoal {
+  final String id;
+  final String title;
+  final String metric;
+  final String op;
+  final String target;
+  final String? deadline;
+  final String shown;
+  final String? observed;
+
+  const InvestGoal({
+    required this.id,
+    required this.title,
+    required this.metric,
+    required this.op,
+    required this.target,
+    this.deadline,
+    required this.shown,
+    this.observed,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      title.hashCode ^
+      metric.hashCode ^
+      op.hashCode ^
+      target.hashCode ^
+      deadline.hashCode ^
+      shown.hashCode ^
+      observed.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is InvestGoal &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          metric == other.metric &&
+          op == other.op &&
+          target == other.target &&
+          deadline == other.deadline &&
+          shown == other.shown &&
+          observed == other.observed;
 }
 
 /// One journal entry.
@@ -4203,6 +4605,46 @@ class ReviewTopic {
           flags == other.flags &&
           reviewNote == other.reviewNote &&
           sources == other.sources;
+}
+
+/// One topic on the scan board (Invest).
+class ScanTopic {
+  final String id;
+  final String theme;
+  final String direction;
+  final List<String> symbols;
+  final String? note;
+  final String? lastReviewedAt;
+
+  const ScanTopic({
+    required this.id,
+    required this.theme,
+    required this.direction,
+    required this.symbols,
+    this.note,
+    this.lastReviewedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      theme.hashCode ^
+      direction.hashCode ^
+      symbols.hashCode ^
+      note.hashCode ^
+      lastReviewedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ScanTopic &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          theme == other.theme &&
+          direction == other.direction &&
+          symbols == other.symbols &&
+          note == other.note &&
+          lastReviewedAt == other.lastReviewedAt;
 }
 
 /// What the app reports when a call starts, for the call's language

@@ -94,18 +94,8 @@ abstract final class S {
   );
   // [FR self-authored]
   static const todayComing = Msg(
-    'Check-ups for your holdings, trades and headlines come to this app next. The web app has them now.',
-    'Le suivi de vos placements, les opérations et les manchettes arrivent bientôt dans cette app. L’app Web les a déjà.',
-  );
-
-  // Check-ups, until they come to this app [FR self-authored].
-  static const checkupsTitle = Msg(
-    'Why you own each holding',
-    'Pourquoi vous détenez chaque placement',
-  );
-  static const checkupsComing = Msg(
-    'Check-ups, goals, topics and alerts come to this app next. The web app has them now, and nothing you do there is lost here.',
-    'Le suivi, les objectifs, les sujets et les alertes arrivent bientôt dans cette app. L’app Web les a déjà, et rien de ce que vous y faites n’est perdu ici.',
+    'Trades and headlines come to this app next. The web app has them now.',
+    'Les opérations et les manchettes arrivent bientôt dans cette app. L’app Web les a déjà.',
   );
 
   // Tally [FR self-authored].

@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
 Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
-phase 1 built (2026-11-21); the rest is not.
+phase 1 and phase 2 built (2026-11-21); the rest is not.
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -67,12 +67,18 @@ cash apart, the index in words) and the holdings. Amounts honour
 the check-ups, and without them every holding would read "not checked
 yet".
 
-**2. Check-ups.** `invest_theses`, `invest_check_answers`,
-`invest_thesis_events`, `invest_goals`, `invest_scan_items`,
-`invest_strategies`, `invest_bot_runs`; writes through `answer-check`,
-`save-checks` (a loosening needs a reason), and signal triage. Unsure is
-a fine answer; an unanswered check never reads as fine (D15). Today
-gains holdings by check-up state (moved from phase 1).
+**2. Check-ups (built).** `invest_theses`, `invest_check_answers`,
+`invest_goals`, `invest_scan_items`, `invest_strategies`,
+`invest_bot_runs` and alerts (`invest_signals`, kind `alert`); writes
+through `answer-check`, `save-checks` (a loosening needs a reason), and
+signal triage. Unsure is a fine answer; an unanswered check never reads
+as fine (D15). Today gains holdings by check-up state (moved from phase
+1). Built as core `checkups.rs` (migration 16): the web's scheduling of
+each question and its shown status ported, the writes straight to the
+server (it takes no operation id for them, so none is queued offline).
+Left on the web for now: writing a check-up itself (its reason,
+drivers, the spec's lint and "To finish"), editing goals, topics and
+rules, and the check-up history (`invest_thesis_events`).
 
 **3. Trades.** `invest_orders`, `invest_order_fills`; drafts, queue,
 cancel, `execute-order` (human only, a calm confirm, never a

@@ -162,12 +162,6 @@ void main() {
       expect(core.feelings, isEmpty);
       expect(find.text(S.forgetFeelingsDone.fr), findsOneWidget);
     });
-
-    testWidgets('Check-ups says what comes, in French', (tester) async {
-      await pumpApp(tester, language: 'fr');
-      await openTab(tester, S.checkupsTab, french: true);
-      expect(find.text(S.checkupsComing.fr), findsOneWidget);
-    });
   });
 
   group('portfolio', () {

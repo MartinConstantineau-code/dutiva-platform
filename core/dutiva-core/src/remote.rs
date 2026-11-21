@@ -98,6 +98,64 @@ pub trait Remote: Send + Sync {
         Ok(crate::portfolio::ServerPortfolio::default())
     }
 
+    /// Everything the check-ups read (Invest): check-ups, their answers
+    /// (newest first), goals, topics, alerts not dismissed (newest
+    /// first), alert rules and their runs (newest first).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkups")]
+    fn fetch_checkups(&self, access_token: &str) -> Result<crate::checkups::ServerCheckups> {
+        let _ = access_token;
+        Ok(crate::checkups::ServerCheckups::default())
+    }
+
+    /// `invest-bot` `answer-check`: keeps one answer and evaluates the
+    /// check-up again; its new status.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkups")]
+    fn answer_check(
+        &self,
+        access_token: &str,
+        thesis_id: &str,
+        check_id: &str,
+        answer: &str,
+    ) -> Result<String> {
+        let _ = (access_token, thesis_id, check_id, answer);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// `invest-bot` `save-checks`: replaces a check-up's questions; the
+    /// questions as the server kept them, and its status.
+    /// `Rejected("rewrite_reason_required")` when a reached one loosens
+    /// without a reason.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkups")]
+    fn save_checks(
+        &self,
+        access_token: &str,
+        thesis_id: &str,
+        checks: &serde_json::Value,
+        reason: Option<&str>,
+    ) -> Result<(serde_json::Value, String)> {
+        let _ = (access_token, thesis_id, checks, reason);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// An alert's triage (`invest_signals.status`).
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "checkups")]
+    fn set_signal_status(&self, access_token: &str, id: &str, status: &str) -> Result<()> {
+        let _ = (access_token, id, status);
+        Err(crate::CoreError::Offline)
+    }
+
     /// Sends one queued memory change. Each op is idempotent on its own
     /// (docs/specs/memory-record.md, section 6), so a resend is safe.
     /// `Rejected("memory_deleted")` means the memory is a tombstone there;

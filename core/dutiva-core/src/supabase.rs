@@ -130,7 +130,8 @@ impl Supabase {
         feature = "mira",
         feature = "guide",
         feature = "practice",
-        feature = "community"
+        feature = "community",
+        feature = "checkups"
     ))]
     fn write(
         &self,
@@ -461,6 +462,139 @@ impl Remote for Supabase {
             index,
             overnight,
         })
+    }
+
+    // Check-ups: the tables of the Invest repo's migrations 0002, 0019 and
+    // 0020, read as its web app reads them (src/data/provider.ts).
+    #[cfg(feature = "checkups")]
+    fn fetch_checkups(&self, access_token: &str) -> Result<crate::checkups::ServerCheckups> {
+        use crate::checkups::{ALERTS_KEPT, ANSWERS_KEPT, RUNS_KEPT, ServerCheckups};
+        Ok(ServerCheckups {
+            checkups: self.get(
+                "/rest/v1/invest_theses?select=id,asset_class,symbol,thesis,thesis_fr,intent,\
+                 checks,status,eval_detail,last_evaluated_at,reaffirmed_at,broken_since,\
+                 next_review&order=created_at.asc",
+                access_token,
+            )?,
+            answers: self.get(
+                &format!(
+                    "/rest/v1/invest_check_answers?select=id,thesis_id,check_id,answer,created_at\
+                     &order=created_at.desc&limit={ANSWERS_KEPT}"
+                ),
+                access_token,
+            )?,
+            goals: self.get(
+                "/rest/v1/invest_goals?select=id,title,metric,op,target::text,deadline,status,\
+                 observed:eval_detail->>observed,last_evaluated_at&order=created_at.asc",
+                access_token,
+            )?,
+            topics: self.get(
+                "/rest/v1/invest_scan_items?select=id,theme,direction,symbols,note,\
+                 last_reviewed_at&order=created_at.asc",
+                access_token,
+            )?,
+            alerts: self.get(
+                &format!(
+                    "/rest/v1/invest_signals?select=id,symbol,title,body,title_fr,body_fr,status,\
+                     created_at&kind=eq.alert&status=in.(new,acknowledged)\
+                     &order=created_at.desc&limit={ALERTS_KEPT}"
+                ),
+                access_token,
+            )?,
+            rules: self.get(
+                "/rest/v1/invest_strategies?select=id,name,enabled,cadence&order=created_at.asc",
+                access_token,
+            )?,
+            runs: self.get(
+                &format!(
+                    "/rest/v1/invest_bot_runs?select=id,strategy_id,status,created_at\
+                     &order=created_at.desc&limit={RUNS_KEPT}"
+                ),
+                access_token,
+            )?,
+        })
+    }
+
+    #[cfg(feature = "checkups")]
+    fn answer_check(
+        &self,
+        access_token: &str,
+        thesis_id: &str,
+        check_id: &str,
+        answer: &str,
+    ) -> Result<String> {
+        let (status, body) = self.post(
+            "/functions/v1/invest-bot",
+            Some(access_token),
+            &json!({
+                "action": "answer-check",
+                "thesisId": thesis_id,
+                "checkId": check_id,
+                "answer": answer,
+            }),
+        )?;
+        match status {
+            200..=299 => body
+                .get("status")
+                .and_then(Value::as_str)
+                .map(str::to_owned)
+                .ok_or_else(|| CoreError::Server("bad_answer".into())),
+            401 | 403 => Err(CoreError::SignedOut),
+            400..=499 => Err(refusal(error_code(&body))),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "checkups")]
+    fn save_checks(
+        &self,
+        access_token: &str,
+        thesis_id: &str,
+        checks: &Value,
+        reason: Option<&str>,
+    ) -> Result<(Value, String)> {
+        let mut req = json!({
+            "action": "save-checks",
+            "thesisId": thesis_id,
+            "checks": checks,
+        });
+        if let Some(r) = reason {
+            req["reason"] = json!(r);
+        }
+        let (status, body) = self.post("/functions/v1/invest-bot", Some(access_token), &req)?;
+        match status {
+            200..=299 => {
+                let saved = body.get("checks").cloned().filter(Value::is_array);
+                let st = body
+                    .get("status")
+                    .and_then(Value::as_str)
+                    .map(str::to_owned);
+                saved
+                    .zip(st)
+                    .ok_or_else(|| CoreError::Server("bad_answer".into()))
+            }
+            401 | 403 => Err(CoreError::SignedOut),
+            400..=499 => Err(refusal(error_code(&body))),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "checkups")]
+    fn set_signal_status(&self, access_token: &str, id: &str, status: &str) -> Result<()> {
+        // Un-dismissing clears the day, so the alert can fire again.
+        let dismissed_at = (status == "dismissed").then(|| {
+            time::OffsetDateTime::now_utc()
+                .format(&time::format_description::well_known::Rfc3339)
+                .unwrap_or_default()
+        });
+        let (code, body) = self.write(
+            true,
+            &format!("/rest/v1/invest_signals?id=eq.{}", query_value(id)),
+            access_token,
+            &json!({ "status": status, "dismissed_at": dismissed_at }),
+            Some("return=minimal"),
+        )?;
+        write_status_any(code, &body)
     }
 
     // Memories: the table and functions of docs/specs/memory/invest.sql
@@ -1579,7 +1713,12 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
 }
 
 /// A member write's answer, for any feature.
-#[cfg(any(feature = "practice", feature = "community", feature = "mira"))]
+#[cfg(any(
+    feature = "practice",
+    feature = "community",
+    feature = "mira",
+    feature = "checkups"
+))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {
         200..=299 => Ok(()),

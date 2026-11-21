@@ -1475,6 +1475,225 @@ fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
     }
 }
 
+/// One business check on a check-up, scheduled (Invest): when it is next
+/// asked and whether it was reached.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct BusinessCheck {
+    pub id: String,
+    /// `break` (a deal-breaker) or `drift` (an early warning).
+    pub bucket: String,
+    pub question: String,
+    pub label: Option<String>,
+    /// `yes`, `no` or `unsure`.
+    pub answer: Option<String>,
+    pub answered_at: Option<String>,
+    pub fired_as: Option<String>,
+    pub due_at: String,
+    /// Waiting for an answer: never answered, or due.
+    pub due: bool,
+}
+
+fn business_check(c: dutiva_core::CheckView) -> BusinessCheck {
+    BusinessCheck {
+        id: c.id,
+        bucket: c.bucket,
+        question: c.question,
+        label: c.label,
+        answer: c.answer,
+        answered_at: c.answered_at,
+        fired_as: c.fired_as,
+        due_at: c.due_at,
+        due: c.due,
+    }
+}
+
+/// Why a check-up shows what it shows, as parts the app puts in words.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct CheckupReason {
+    /// `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+    pub kind: String,
+    pub waiting: u32,
+    pub bucket: Option<String>,
+    pub answer: Option<String>,
+    pub question: Option<String>,
+    pub heal_left: u32,
+}
+
+/// One check-up: a holding's standing reason and its questions (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Checkup {
+    pub id: String,
+    pub asset_class: String,
+    pub symbol: String,
+    pub thesis: String,
+    pub intent: String,
+    /// `healthy`, `drifting`, `broken`, `awaiting` or `unscanned`.
+    pub shown: String,
+    pub reason: CheckupReason,
+    pub decide_by: Option<String>,
+    pub checks: Vec<BusinessCheck>,
+    pub held: bool,
+    pub last_evaluated_at: Option<String>,
+}
+
+fn checkup(c: dutiva_core::CheckupView) -> Checkup {
+    Checkup {
+        id: c.id,
+        asset_class: c.asset_class,
+        symbol: c.symbol,
+        thesis: c.thesis,
+        intent: c.intent,
+        shown: c.shown,
+        reason: CheckupReason {
+            kind: c.reason.kind,
+            waiting: c.reason.waiting,
+            bucket: c.reason.bucket,
+            answer: c.reason.answer,
+            question: c.reason.question,
+            heal_left: c.reason.heal_left,
+        },
+        decide_by: c.decide_by,
+        checks: c.checks.into_iter().map(business_check).collect(),
+        held: c.held,
+        last_evaluated_at: c.last_evaluated_at,
+    }
+}
+
+/// One goal, with the server's verdict (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InvestGoal {
+    pub id: String,
+    pub title: String,
+    pub metric: String,
+    pub op: String,
+    pub target: String,
+    pub deadline: Option<String>,
+    pub shown: String,
+    pub observed: Option<String>,
+}
+
+/// One topic on the scan board (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct ScanTopic {
+    pub id: String,
+    pub theme: String,
+    pub direction: String,
+    pub symbols: Vec<String>,
+    pub note: Option<String>,
+    pub last_reviewed_at: Option<String>,
+}
+
+/// One alert not dismissed, in the holder's language (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct InvestAlert {
+    pub id: String,
+    pub symbol: Option<String>,
+    pub text: String,
+    /// `new` or `acknowledged`.
+    pub status: String,
+    pub created_at: String,
+}
+
+/// One of the holder's alert rules and its last run (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct AlertRule {
+    pub id: String,
+    pub name: String,
+    pub enabled: bool,
+    pub cadence: String,
+    pub last_run_at: Option<String>,
+    pub last_run_status: Option<String>,
+}
+
+/// A holding and its check-up's state, for Today (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct HeldState {
+    pub symbol: String,
+    pub asset_class: String,
+    pub state: String,
+    pub checkup_id: Option<String>,
+}
+
+/// Everything Check-ups shows (Invest).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct Checkups {
+    pub checkups: Vec<Checkup>,
+    pub goals: Vec<InvestGoal>,
+    pub topics: Vec<ScanTopic>,
+    pub alerts: Vec<InvestAlert>,
+    pub rules: Vec<AlertRule>,
+    pub held: Vec<HeldState>,
+    pub waiting: u32,
+    pub read_at: Option<String>,
+}
+
+fn checkups_of(v: dutiva_core::CheckupsView) -> Checkups {
+    Checkups {
+        checkups: v.checkups.into_iter().map(checkup).collect(),
+        goals: v
+            .goals
+            .into_iter()
+            .map(|g| InvestGoal {
+                id: g.id,
+                title: g.title,
+                metric: g.metric,
+                op: g.op,
+                target: g.target,
+                deadline: g.deadline,
+                shown: g.shown,
+                observed: g.observed,
+            })
+            .collect(),
+        topics: v
+            .topics
+            .into_iter()
+            .map(|t| ScanTopic {
+                id: t.id,
+                theme: t.theme,
+                direction: t.direction,
+                symbols: t.symbols,
+                note: t.note,
+                last_reviewed_at: t.last_reviewed_at,
+            })
+            .collect(),
+        alerts: v
+            .alerts
+            .into_iter()
+            .map(|a| InvestAlert {
+                id: a.id,
+                symbol: a.symbol,
+                text: a.text,
+                status: a.status,
+                created_at: a.created_at,
+            })
+            .collect(),
+        rules: v
+            .rules
+            .into_iter()
+            .map(|r| AlertRule {
+                id: r.id,
+                name: r.name,
+                enabled: r.enabled,
+                cadence: r.cadence,
+                last_run_at: r.last_run_at,
+                last_run_status: r.last_run_status,
+            })
+            .collect(),
+        held: v
+            .held
+            .into_iter()
+            .map(|h| HeldState {
+                symbol: h.symbol,
+                asset_class: h.asset_class,
+                state: h.state,
+                checkup_id: h.checkup_id,
+            })
+            .collect(),
+        waiting: v.waiting,
+        read_at: v.read_at,
+    }
+}
+
 /// One thing the daily check found overnight, in the holder's language.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct OvernightItem {
@@ -2011,6 +2230,64 @@ impl DutivaCore {
                 text: i.text,
             })
             .collect())
+    }
+
+    // ── check-ups (Invest) ────────────────────────────────────────────
+
+    /// Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+    /// empty for the device's clock).
+    ///
+    /// # Errors
+    /// Another product, a bad language or time; a store failure.
+    pub fn checkups(&self, lang: String, now: String) -> Result<Checkups> {
+        Ok(checkups_of(self.0.checkups(&lang, &now)?))
+    }
+
+    /// Answers one business check (`yes`, `no` or `unsure`) through the
+    /// server; the check-up's new status.
+    ///
+    /// # Errors
+    /// `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+    pub fn answer_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        answer: String,
+    ) -> Result<String> {
+        Ok(self.0.answer_check(&thesis_id, &check_id, &answer)?)
+    }
+
+    /// Adds a question (`break` or `drift`) to a check-up.
+    ///
+    /// # Errors
+    /// `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+    /// online errors.
+    pub fn add_check(&self, thesis_id: String, question: String, bucket: String) -> Result<()> {
+        Ok(self.0.add_check(&thesis_id, &question, &bucket)?)
+    }
+
+    /// Removes a question; one that was reached needs a reason.
+    ///
+    /// # Errors
+    /// `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+    /// online errors.
+    pub fn remove_check(
+        &self,
+        thesis_id: String,
+        check_id: String,
+        reason: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .remove_check(&thesis_id, &check_id, reason.as_deref())?)
+    }
+
+    /// An alert's triage: `new`, `acknowledged` or `dismissed`.
+    ///
+    /// # Errors
+    /// `Rejected("invalid_status")`, the online errors.
+    pub fn set_alert_status(&self, id: String, status: String) -> Result<()> {
+        Ok(self.0.set_alert_status(&id, &status)?)
     }
 
     // ── exercises and paths (Wellness) ────────────────────────────────

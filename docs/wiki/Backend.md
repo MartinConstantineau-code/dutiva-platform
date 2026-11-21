@@ -37,6 +37,16 @@ All through `core/dutiva-core/src/supabase.rs`
 | Exchange rates | `GET /rest/v1/fx_rates` | `from_ccy, to_ccy, rate::text, as_of` |
 | Daily values | `GET /rest/v1/invest_book_snapshots` | `mark_date, value::text, currency`, the whole book only (`account_id=is.null`), newest first, limit 400 |
 | Market index | `GET /rest/v1/invest_benchmark_marks` | `mark_date, close::text` for `XEQT.TO`, newest first, limit 400 |
+| Check-ups | `GET /rest/v1/invest_theses` | `id, asset_class, symbol, thesis, thesis_fr, intent, checks, status, eval_detail, last_evaluated_at, reaffirmed_at, broken_since, next_review`, oldest first |
+| Answers | `GET /rest/v1/invest_check_answers` | `id, thesis_id, check_id, answer, created_at`, newest first, limit 2000 |
+| Goals | `GET /rest/v1/invest_goals` | `id, title, metric, op, target::text, deadline, status, observed:eval_detail->>observed, last_evaluated_at`, oldest first |
+| Topics | `GET /rest/v1/invest_scan_items` | `id, theme, direction, symbols, note, last_reviewed_at`, oldest first |
+| Alerts | `GET /rest/v1/invest_signals` | `id, symbol, title, body, title_fr, body_fr, status, created_at`, kind `alert`, status `new` or `acknowledged`, newest first, limit 50 |
+| Alert rules | `GET /rest/v1/invest_strategies` | `id, name, enabled, cadence`, oldest first |
+| Rule runs | `GET /rest/v1/invest_bot_runs` | `id, strategy_id, status, created_at`, newest first, limit 100 |
+| Answer a check | `POST /functions/v1/invest-bot` | `{ action: "answer-check", thesisId, checkId, answer }`; answers `{ ok, status }` |
+| Questions | `POST /functions/v1/invest-bot` | `{ action: "save-checks", thesisId, checks, reason? }`; answers `{ ok, checks, status }`, or 409 `rewrite_reason_required` |
+| Alert triage | `PATCH /rest/v1/invest_signals?id=eq.…` | `{ status, dismissed_at }` (the day only when dismissed) |
 | Overnight | `GET /rest/v1/invest_signals` | `id, title, body, title_fr, body_fr, created_at`, kind `insight`, status `new`, in the feed, newest first, limit 5 |
 
 Every request sends the anon key as `apikey`. Reads and writes carry the

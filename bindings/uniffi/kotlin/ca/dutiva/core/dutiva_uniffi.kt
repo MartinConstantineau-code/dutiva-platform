@@ -763,6 +763,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_habit(
@@ -772,6 +774,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_add_record_item(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review(
     ): Int
@@ -788,6 +792,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cash_totals(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model(
     ): Int
@@ -957,6 +963,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_check(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_habit(
@@ -992,6 +1000,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_search_room(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent(
     ): Int
@@ -1223,6 +1233,8 @@ internal object UniffiLib {
     ): Long
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`question`: RustBuffer.ByValue,`bucket`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_guide_line(`ptr`: Long,`section`: RustBuffer.ByValue,`kind`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_add_habit(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1233,6 +1245,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_affirm_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_answer_memory_review(`ptr`: Long,`id`: RustBuffer.ByValue,`stillTrue`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_appeal(`ptr`: Long,`kind`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1248,6 +1262,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cash_totals(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkin(`ptr`: Long,`day`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -1417,6 +1433,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_reminder_prefs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_check(`ptr`: Long,`thesisId`: RustBuffer.ByValue,`checkId`: RustBuffer.ByValue,`reason`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_guide_line(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_remove_habit(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1453,6 +1471,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_send_note(`ptr`: Long,`threadId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_cloud_ai_consent(`ptr`: Long,`allow`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_day_mode(`ptr`: Long,`day`: RustBuffer.ByValue,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1894,6 +1914,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_accounts() and 0xFFFF) != 22182) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_check() and 0xFFFF) != 18291) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_add_guide_line() and 0xFFFF) != 24052) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -1907,6 +1930,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_affirm_guide_line() and 0xFFFF) != 39882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_check() and 0xFFFF) != 33945) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_answer_memory_review() and 0xFFFF) != 25129) {
@@ -1931,6 +1957,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkin() and 0xFFFF) != 61882) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() and 0xFFFF) != 20582) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() and 0xFFFF) != 53562) {
@@ -2185,6 +2214,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_reminder_prefs() and 0xFFFF) != 3691) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_check() and 0xFFFF) != 21005) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_remove_guide_line() and 0xFFFF) != 64125) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2237,6 +2269,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_send_note() and 0xFFFF) != 52527) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_alert_status() and 0xFFFF) != 51600) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_cloud_ai_consent() and 0xFFFF) != 51183) {
@@ -3024,6 +3059,15 @@ public interface DutivaCoreInterface {
     fun `accounts`(): List<Account>
     
     /**
+     * Adds a question (`break` or `drift`) to a check-up.
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+     * online errors.
+     */
+    fun `addCheck`(`thesisId`: kotlin.String, `question`: kotlin.String, `bucket`: kotlin.String)
+    
+    /**
      * Adds a line in the member's words; returns its id. `kind` defaults
      * to the section's first, `mode` (s4 only) to steady.
      *
@@ -3064,6 +3108,15 @@ public interface DutivaCoreInterface {
      * `InvalidGuide` for a line that is gone.
      */
     fun `affirmGuideLine`(`id`: kotlin.String)
+    
+    /**
+     * Answers one business check (`yes`, `no` or `unsure`) through the
+     * server; the check-up's new status.
+     *
+     * # Errors
+     * `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+     */
+    fun `answerCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `answer`: kotlin.String): kotlin.String
     
     /**
      * The member's answer to "still true?".
@@ -3129,6 +3182,15 @@ public interface DutivaCoreInterface {
      * `InvalidCheckin` for a malformed day.
      */
     fun `checkin`(`day`: kotlin.String): Checkin?
+    
+    /**
+     * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+     * empty for the device's clock).
+     *
+     * # Errors
+     * Another product, a bad language or time; a store failure.
+     */
+    fun `checkups`(`lang`: kotlin.String, `now`: kotlin.String): Checkups
     
     /**
      * Forgets the member's own model (Mira goes back to the product's
@@ -3808,6 +3870,15 @@ public interface DutivaCoreInterface {
     fun `reminderPrefs`(): ReminderPrefs
     
     /**
+     * Removes a question; one that was reached needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+     * online errors.
+     */
+    fun `removeCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `reason`: kotlin.String?)
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -3954,6 +4025,14 @@ public interface DutivaCoreInterface {
      * `InvalidPost`, `Rejected`, the online errors.
      */
     fun `sendNote`(`threadId`: kotlin.String, `body`: kotlin.String, `mediaPath`: kotlin.String?): PostOutcome
+    
+    /**
+     * An alert's triage: `new`, `acknowledged` or `dismissed`.
+     *
+     * # Errors
+     * `Rejected("invalid_status")`, the online errors.
+     */
+    fun `setAlertStatus`(`id`: kotlin.String, `status`: kotlin.String)
     
     /**
      * Gives or takes back consent to services outside Canada.
@@ -4460,6 +4539,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Adds a question (`break` or `drift`) to a check-up.
+     *
+     * # Errors
+     * `Rejected` (`check_question`, `check_bucket`, `check_max`), the
+     * online errors.
+     */
+    @Throws(DutivaException::class)override fun `addCheck`(`thesisId`: kotlin.String, `question`: kotlin.String, `bucket`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_add_check(
+        it,
+        
+        FfiConverterString.lower(`thesisId`),
+        FfiConverterString.lower(`question`),
+        FfiConverterString.lower(`bucket`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Adds a line in the member's words; returns its id. `kind` defaults
      * to the section's first, `mode` (s4 only) to steady.
      *
@@ -4568,6 +4670,30 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Answers one business check (`yes`, `no` or `unsure`) through the
+     * server; the check-up's new status.
+     *
+     * # Errors
+     * `Rejected` (`invalid_answer`, `check_not_found`), the online errors.
+     */
+    @Throws(DutivaException::class)override fun `answerCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `answer`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_answer_check(
+        it,
+        
+        FfiConverterString.lower(`thesisId`),
+        FfiConverterString.lower(`checkId`),
+        FfiConverterString.lower(`answer`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -4731,6 +4857,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`day`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Everything Check-ups shows, in `lang`, as of `now` (RFC 3339;
+     * empty for the device's clock).
+     *
+     * # Errors
+     * Another product, a bad language or time; a store failure.
+     */
+    @Throws(DutivaException::class)override fun `checkups`(`lang`: kotlin.String, `now`: kotlin.String): Checkups {
+            return FfiConverterTypeCheckups.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(
+        it,
+        
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`now`),_status)
 }
     }
     )
@@ -6500,6 +6649,29 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Removes a question; one that was reached needs a reason.
+     *
+     * # Errors
+     * `Rejected` (`rewrite_reason_required`, `check_not_found`), the
+     * online errors.
+     */
+    @Throws(DutivaException::class)override fun `removeCheck`(`thesisId`: kotlin.String, `checkId`: kotlin.String, `reason`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_remove_check(
+        it,
+        
+        FfiConverterString.lower(`thesisId`),
+        FfiConverterString.lower(`checkId`),
+        FfiConverterOptionalString.lower(`reason`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Removes a line (archived).
      *
      * # Errors
@@ -6884,6 +7056,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * An alert's triage: `new`, `acknowledged` or `dismissed`.
+     *
+     * # Errors
+     * `Rejected("invalid_status")`, the online errors.
+     */
+    @Throws(DutivaException::class)override fun `setAlertStatus`(`id`: kotlin.String, `status`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_alert_status(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`status`),_status)
+}
+    }
+    
     
 
     
@@ -10745,6 +10938,67 @@ public object FfiConverterTypeAccount: FfiConverterRustBuffer<Account> {
 
 
 /**
+ * One of the holder's alert rules and its last run (Invest).
+ */
+data class AlertRule (
+    var `id`: kotlin.String
+    , 
+    var `name`: kotlin.String
+    , 
+    var `enabled`: kotlin.Boolean
+    , 
+    var `cadence`: kotlin.String
+    , 
+    var `lastRunAt`: kotlin.String?
+    , 
+    var `lastRunStatus`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeAlertRule: FfiConverterRustBuffer<AlertRule> {
+    override fun read(buf: ByteBuffer): AlertRule {
+        return AlertRule(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: AlertRule) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterBoolean.allocationSize(value.`enabled`) +
+            FfiConverterString.allocationSize(value.`cadence`) +
+            FfiConverterOptionalString.allocationSize(value.`lastRunAt`) +
+            FfiConverterOptionalString.allocationSize(value.`lastRunStatus`)
+    )
+
+    override fun write(value: AlertRule, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterBoolean.write(value.`enabled`, buf)
+            FfiConverterString.write(value.`cadence`, buf)
+            FfiConverterOptionalString.write(value.`lastRunAt`, buf)
+            FfiConverterOptionalString.write(value.`lastRunStatus`, buf)
+    }
+}
+
+
+
+/**
  * One text in both languages.
  */
 data class BiText (
@@ -10821,6 +11075,92 @@ public object FfiConverterTypeBlockedMember: FfiConverterRustBuffer<BlockedMembe
     override fun write(value: BlockedMember, buf: ByteBuffer) {
             FfiConverterString.write(value.`key`, buf)
             FfiConverterOptionalString.write(value.`handle`, buf)
+    }
+}
+
+
+
+/**
+ * One business check on a check-up, scheduled (Invest): when it is next
+ * asked and whether it was reached.
+ */
+data class BusinessCheck (
+    var `id`: kotlin.String
+    , 
+    /**
+     * `break` (a deal-breaker) or `drift` (an early warning).
+     */
+    var `bucket`: kotlin.String
+    , 
+    var `question`: kotlin.String
+    , 
+    var `label`: kotlin.String?
+    , 
+    /**
+     * `yes`, `no` or `unsure`.
+     */
+    var `answer`: kotlin.String?
+    , 
+    var `answeredAt`: kotlin.String?
+    , 
+    var `firedAs`: kotlin.String?
+    , 
+    var `dueAt`: kotlin.String
+    , 
+    /**
+     * Waiting for an answer: never answered, or due.
+     */
+    var `due`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeBusinessCheck: FfiConverterRustBuffer<BusinessCheck> {
+    override fun read(buf: ByteBuffer): BusinessCheck {
+        return BusinessCheck(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: BusinessCheck) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`bucket`) +
+            FfiConverterString.allocationSize(value.`question`) +
+            FfiConverterOptionalString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`) +
+            FfiConverterOptionalString.allocationSize(value.`answeredAt`) +
+            FfiConverterOptionalString.allocationSize(value.`firedAs`) +
+            FfiConverterString.allocationSize(value.`dueAt`) +
+            FfiConverterBoolean.allocationSize(value.`due`)
+    )
+
+    override fun write(value: BusinessCheck, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`bucket`, buf)
+            FfiConverterString.write(value.`question`, buf)
+            FfiConverterOptionalString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+            FfiConverterOptionalString.write(value.`answeredAt`, buf)
+            FfiConverterOptionalString.write(value.`firedAs`, buf)
+            FfiConverterString.write(value.`dueAt`, buf)
+            FfiConverterBoolean.write(value.`due`, buf)
     }
 }
 
@@ -11106,6 +11446,230 @@ public object FfiConverterTypeCheckin: FfiConverterRustBuffer<Checkin> {
             FfiConverterOptionalString.write(value.`dayMode`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`refused`, buf)
+    }
+}
+
+
+
+/**
+ * One check-up: a holding's standing reason and its questions (Invest).
+ */
+data class Checkup (
+    var `id`: kotlin.String
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `symbol`: kotlin.String
+    , 
+    var `thesis`: kotlin.String
+    , 
+    var `intent`: kotlin.String
+    , 
+    /**
+     * `healthy`, `drifting`, `broken`, `awaiting` or `unscanned`.
+     */
+    var `shown`: kotlin.String
+    , 
+    var `reason`: CheckupReason
+    , 
+    var `decideBy`: kotlin.String?
+    , 
+    var `checks`: List<BusinessCheck>
+    , 
+    var `held`: kotlin.Boolean
+    , 
+    var `lastEvaluatedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckup: FfiConverterRustBuffer<Checkup> {
+    override fun read(buf: ByteBuffer): Checkup {
+        return Checkup(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeCheckupReason.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeBusinessCheck.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Checkup) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`thesis`) +
+            FfiConverterString.allocationSize(value.`intent`) +
+            FfiConverterString.allocationSize(value.`shown`) +
+            FfiConverterTypeCheckupReason.allocationSize(value.`reason`) +
+            FfiConverterOptionalString.allocationSize(value.`decideBy`) +
+            FfiConverterSequenceTypeBusinessCheck.allocationSize(value.`checks`) +
+            FfiConverterBoolean.allocationSize(value.`held`) +
+            FfiConverterOptionalString.allocationSize(value.`lastEvaluatedAt`)
+    )
+
+    override fun write(value: Checkup, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`thesis`, buf)
+            FfiConverterString.write(value.`intent`, buf)
+            FfiConverterString.write(value.`shown`, buf)
+            FfiConverterTypeCheckupReason.write(value.`reason`, buf)
+            FfiConverterOptionalString.write(value.`decideBy`, buf)
+            FfiConverterSequenceTypeBusinessCheck.write(value.`checks`, buf)
+            FfiConverterBoolean.write(value.`held`, buf)
+            FfiConverterOptionalString.write(value.`lastEvaluatedAt`, buf)
+    }
+}
+
+
+
+/**
+ * Why a check-up shows what it shows, as parts the app puts in words.
+ */
+data class CheckupReason (
+    /**
+     * `none`, `waiting`, `ok_waiting`, `reached` or `healing`.
+     */
+    var `kind`: kotlin.String
+    , 
+    var `waiting`: kotlin.UInt
+    , 
+    var `bucket`: kotlin.String?
+    , 
+    var `answer`: kotlin.String?
+    , 
+    var `question`: kotlin.String?
+    , 
+    var `healLeft`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckupReason: FfiConverterRustBuffer<CheckupReason> {
+    override fun read(buf: ByteBuffer): CheckupReason {
+        return CheckupReason(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: CheckupReason) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterUInt.allocationSize(value.`waiting`) +
+            FfiConverterOptionalString.allocationSize(value.`bucket`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`) +
+            FfiConverterOptionalString.allocationSize(value.`question`) +
+            FfiConverterUInt.allocationSize(value.`healLeft`)
+    )
+
+    override fun write(value: CheckupReason, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterUInt.write(value.`waiting`, buf)
+            FfiConverterOptionalString.write(value.`bucket`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+            FfiConverterOptionalString.write(value.`question`, buf)
+            FfiConverterUInt.write(value.`healLeft`, buf)
+    }
+}
+
+
+
+/**
+ * Everything Check-ups shows (Invest).
+ */
+data class Checkups (
+    var `checkups`: List<Checkup>
+    , 
+    var `goals`: List<InvestGoal>
+    , 
+    var `topics`: List<ScanTopic>
+    , 
+    var `alerts`: List<InvestAlert>
+    , 
+    var `rules`: List<AlertRule>
+    , 
+    var `held`: List<HeldState>
+    , 
+    var `waiting`: kotlin.UInt
+    , 
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeCheckups: FfiConverterRustBuffer<Checkups> {
+    override fun read(buf: ByteBuffer): Checkups {
+        return Checkups(
+            FfiConverterSequenceTypeCheckup.read(buf),
+            FfiConverterSequenceTypeInvestGoal.read(buf),
+            FfiConverterSequenceTypeScanTopic.read(buf),
+            FfiConverterSequenceTypeInvestAlert.read(buf),
+            FfiConverterSequenceTypeAlertRule.read(buf),
+            FfiConverterSequenceTypeHeldState.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Checkups) = (
+            FfiConverterSequenceTypeCheckup.allocationSize(value.`checkups`) +
+            FfiConverterSequenceTypeInvestGoal.allocationSize(value.`goals`) +
+            FfiConverterSequenceTypeScanTopic.allocationSize(value.`topics`) +
+            FfiConverterSequenceTypeInvestAlert.allocationSize(value.`alerts`) +
+            FfiConverterSequenceTypeAlertRule.allocationSize(value.`rules`) +
+            FfiConverterSequenceTypeHeldState.allocationSize(value.`held`) +
+            FfiConverterUInt.allocationSize(value.`waiting`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: Checkups, buf: ByteBuffer) {
+            FfiConverterSequenceTypeCheckup.write(value.`checkups`, buf)
+            FfiConverterSequenceTypeInvestGoal.write(value.`goals`, buf)
+            FfiConverterSequenceTypeScanTopic.write(value.`topics`, buf)
+            FfiConverterSequenceTypeInvestAlert.write(value.`alerts`, buf)
+            FfiConverterSequenceTypeAlertRule.write(value.`rules`, buf)
+            FfiConverterSequenceTypeHeldState.write(value.`held`, buf)
+            FfiConverterUInt.write(value.`waiting`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
     }
 }
 
@@ -12455,6 +13019,57 @@ public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
 
 
 /**
+ * A holding and its check-up's state, for Today (Invest).
+ */
+data class HeldState (
+    var `symbol`: kotlin.String
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `state`: kotlin.String
+    , 
+    var `checkupId`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHeldState: FfiConverterRustBuffer<HeldState> {
+    override fun read(buf: ByteBuffer): HeldState {
+        return HeldState(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HeldState) = (
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`state`) +
+            FfiConverterOptionalString.allocationSize(value.`checkupId`)
+    )
+
+    override fun write(value: HeldState, buf: ByteBuffer) {
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`state`, buf)
+            FfiConverterOptionalString.write(value.`checkupId`, buf)
+    }
+}
+
+
+
+/**
  * One holding, marked at the last price the device read (Invest).
  * Amounts are in the portfolio's base currency.
  */
@@ -12564,6 +13179,136 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
             FfiConverterOptionalString.write(value.`sharePct`, buf)
             FfiConverterOptionalString.write(value.`targetPct`, buf)
             FfiConverterString.write(value.`priceSource`, buf)
+    }
+}
+
+
+
+/**
+ * One alert not dismissed, in the holder's language (Invest).
+ */
+data class InvestAlert (
+    var `id`: kotlin.String
+    , 
+    var `symbol`: kotlin.String?
+    , 
+    var `text`: kotlin.String
+    , 
+    /**
+     * `new` or `acknowledged`.
+     */
+    var `status`: kotlin.String
+    , 
+    var `createdAt`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvestAlert: FfiConverterRustBuffer<InvestAlert> {
+    override fun read(buf: ByteBuffer): InvestAlert {
+        return InvestAlert(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvestAlert) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterOptionalString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`text`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: InvestAlert, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterOptionalString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`text`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * One goal, with the server's verdict (Invest).
+ */
+data class InvestGoal (
+    var `id`: kotlin.String
+    , 
+    var `title`: kotlin.String
+    , 
+    var `metric`: kotlin.String
+    , 
+    var `op`: kotlin.String
+    , 
+    var `target`: kotlin.String
+    , 
+    var `deadline`: kotlin.String?
+    , 
+    var `shown`: kotlin.String
+    , 
+    var `observed`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeInvestGoal: FfiConverterRustBuffer<InvestGoal> {
+    override fun read(buf: ByteBuffer): InvestGoal {
+        return InvestGoal(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: InvestGoal) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`metric`) +
+            FfiConverterString.allocationSize(value.`op`) +
+            FfiConverterString.allocationSize(value.`target`) +
+            FfiConverterOptionalString.allocationSize(value.`deadline`) +
+            FfiConverterString.allocationSize(value.`shown`) +
+            FfiConverterOptionalString.allocationSize(value.`observed`)
+    )
+
+    override fun write(value: InvestGoal, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`metric`, buf)
+            FfiConverterString.write(value.`op`, buf)
+            FfiConverterString.write(value.`target`, buf)
+            FfiConverterOptionalString.write(value.`deadline`, buf)
+            FfiConverterString.write(value.`shown`, buf)
+            FfiConverterOptionalString.write(value.`observed`, buf)
     }
 }
 
@@ -15613,6 +16358,67 @@ public object FfiConverterTypeReviewTopic: FfiConverterRustBuffer<ReviewTopic> {
 
 
 /**
+ * One topic on the scan board (Invest).
+ */
+data class ScanTopic (
+    var `id`: kotlin.String
+    , 
+    var `theme`: kotlin.String
+    , 
+    var `direction`: kotlin.String
+    , 
+    var `symbols`: List<kotlin.String>
+    , 
+    var `note`: kotlin.String?
+    , 
+    var `lastReviewedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeScanTopic: FfiConverterRustBuffer<ScanTopic> {
+    override fun read(buf: ByteBuffer): ScanTopic {
+        return ScanTopic(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ScanTopic) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`theme`) +
+            FfiConverterString.allocationSize(value.`direction`) +
+            FfiConverterSequenceString.allocationSize(value.`symbols`) +
+            FfiConverterOptionalString.allocationSize(value.`note`) +
+            FfiConverterOptionalString.allocationSize(value.`lastReviewedAt`)
+    )
+
+    override fun write(value: ScanTopic, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`theme`, buf)
+            FfiConverterString.write(value.`direction`, buf)
+            FfiConverterSequenceString.write(value.`symbols`, buf)
+            FfiConverterOptionalString.write(value.`note`, buf)
+            FfiConverterOptionalString.write(value.`lastReviewedAt`, buf)
+    }
+}
+
+
+
+/**
  * What the app reports when a call starts, for the call's language
  * (a voice is an id such as `june@1`; empty means none).
  */
@@ -17526,6 +18332,34 @@ public object FfiConverterSequenceTypeAccount: FfiConverterRustBuffer<List<Accou
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeAlertRule: FfiConverterRustBuffer<List<AlertRule>> {
+    override fun read(buf: ByteBuffer): List<AlertRule> {
+        val len = buf.getInt()
+        return List<AlertRule>(len) {
+            FfiConverterTypeAlertRule.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<AlertRule>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeAlertRule.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<AlertRule>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeAlertRule.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeBlockedMember: FfiConverterRustBuffer<List<BlockedMember>> {
     override fun read(buf: ByteBuffer): List<BlockedMember> {
         val len = buf.getInt()
@@ -17544,6 +18378,34 @@ public object FfiConverterSequenceTypeBlockedMember: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeBlockedMember.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeBusinessCheck: FfiConverterRustBuffer<List<BusinessCheck>> {
+    override fun read(buf: ByteBuffer): List<BusinessCheck> {
+        val len = buf.getInt()
+        return List<BusinessCheck>(len) {
+            FfiConverterTypeBusinessCheck.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<BusinessCheck>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeBusinessCheck.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<BusinessCheck>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeBusinessCheck.write(it, buf)
         }
     }
 }
@@ -17628,6 +18490,34 @@ public object FfiConverterSequenceTypeCheckin: FfiConverterRustBuffer<List<Check
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCheckin.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeCheckup: FfiConverterRustBuffer<List<Checkup>> {
+    override fun read(buf: ByteBuffer): List<Checkup> {
+        val len = buf.getInt()
+        return List<Checkup>(len) {
+            FfiConverterTypeCheckup.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Checkup>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeCheckup.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Checkup>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeCheckup.write(it, buf)
         }
     }
 }
@@ -18002,6 +18892,34 @@ public object FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer<List<Hab
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHeldState: FfiConverterRustBuffer<List<HeldState>> {
+    override fun read(buf: ByteBuffer): List<HeldState> {
+        val len = buf.getInt()
+        return List<HeldState>(len) {
+            FfiConverterTypeHeldState.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HeldState>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHeldState.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HeldState>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHeldState.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holding>> {
     override fun read(buf: ByteBuffer): List<Holding> {
         val len = buf.getInt()
@@ -18020,6 +18938,62 @@ public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holdi
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHolding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeInvestAlert: FfiConverterRustBuffer<List<InvestAlert>> {
+    override fun read(buf: ByteBuffer): List<InvestAlert> {
+        val len = buf.getInt()
+        return List<InvestAlert>(len) {
+            FfiConverterTypeInvestAlert.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<InvestAlert>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeInvestAlert.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<InvestAlert>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeInvestAlert.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeInvestGoal: FfiConverterRustBuffer<List<InvestGoal>> {
+    override fun read(buf: ByteBuffer): List<InvestGoal> {
+        val len = buf.getInt()
+        return List<InvestGoal>(len) {
+            FfiConverterTypeInvestGoal.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<InvestGoal>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeInvestGoal.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<InvestGoal>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeInvestGoal.write(it, buf)
         }
     }
 }
@@ -18692,6 +19666,34 @@ public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<R
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeReviewTopic.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeScanTopic: FfiConverterRustBuffer<List<ScanTopic>> {
+    override fun read(buf: ByteBuffer): List<ScanTopic> {
+        val len = buf.getInt()
+        return List<ScanTopic>(len) {
+            FfiConverterTypeScanTopic.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ScanTopic>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeScanTopic.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ScanTopic>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeScanTopic.write(it, buf)
         }
     }
 }

@@ -60,6 +60,13 @@ class Book extends ChangeNotifier {
   ValueTrend? trend;
   ValueTrend? longTrend;
 
+  Checkups? _checkupsEn;
+  Checkups? _checkupsFr;
+
+  /// Check-ups, goals, topics, alerts and rules, in the holder's language
+  /// (the core's copy of the server's rows, scheduled as of now).
+  Checkups? checkupsIn({required bool french}) => french ? _checkupsFr : _checkupsEn;
+
   List<OvernightItem> _overnightEn = const [];
   List<OvernightItem> _overnightFr = const [];
 
@@ -156,6 +163,24 @@ class Book extends ChangeNotifier {
   Future<void> answerMemoryReview(String id, bool stillTrue) =>
       _change(() => _core.answerMemoryReview(id, stillTrue));
 
+  // ── check-ups (straight to the server; never queued) ────────────────
+  // A failure (offline, a refusal) reaches the caller to explain; nothing
+  // lands on the device until the server has answered.
+
+  Future<void> answerCheck(String thesisId, String checkId, String answer) =>
+      _online(() => _core.answerCheck(thesisId, checkId, answer));
+  Future<void> addCheck(String thesisId, String question, String bucket) =>
+      _online(() => _core.addCheck(thesisId, question, bucket));
+  Future<void> removeCheck(String thesisId, String checkId, {String? reason}) =>
+      _online(() => _core.removeCheck(thesisId, checkId, reason));
+  Future<void> setAlertStatus(String id, String status) =>
+      _online(() => _core.setAlertStatus(id, status));
+
+  Future<void> _online(Future<Object?> Function() call) async {
+    await call();
+    await _reload();
+  }
+
   // ── steadying (on this device only; never synced) ───────────────────
 
   Future<void> setMoneyFeeling(String feeling) async {
@@ -218,6 +243,9 @@ class Book extends ChangeNotifier {
     portfolio = await _core.portfolio();
     trend = await _core.valueTrend(30);
     longTrend = await _core.valueTrend(400);
+    final now = _clock().toUtc().toIso8601String();
+    _checkupsEn = await _core.checkups('en', now);
+    _checkupsFr = await _core.checkups('fr', now);
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');
     revision++;

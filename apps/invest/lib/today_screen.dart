@@ -9,12 +9,21 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
 import 'book.dart';
+import 'checkups_screen.dart' show HeldByStateCard;
 import 'portfolio_view.dart';
 import 'strings.dart';
 
 class TodayScreen extends StatefulWidget {
-  const TodayScreen({super.key, required this.book, required this.openTally});
+  const TodayScreen({
+    super.key,
+    required this.book,
+    required this.openTally,
+    required this.openCheckups,
+  });
   final Book book;
+
+  /// Switches to the Check-ups tab.
+  final VoidCallback openCheckups;
 
   /// Switches to the Tally tab.
   final VoidCallback openTally;
@@ -69,6 +78,7 @@ class _TodayScreenState extends State<TodayScreen> {
                         onChange: () => setState(() => _changing = true),
                       ),
                     TodayWorth(book: book),
+                    HeldByStateCard(book: book, openCheckups: widget.openCheckups),
                     _NextStep(waiting: book.waiting, openTally: widget.openTally),
                     OvernightCard(book: book),
                     const SizedBox(height: Space.lg),

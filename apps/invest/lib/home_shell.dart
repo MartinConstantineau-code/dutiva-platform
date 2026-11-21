@@ -94,9 +94,16 @@ class _HomeShellState extends State<HomeShell> {
         final pages = IndexedStack(
           index: _tab,
           children: [
-            _stack(0, TodayScreen(book: book, openTally: () => _select(_tallyTab))),
+            _stack(
+              0,
+              TodayScreen(
+                book: book,
+                openTally: () => _select(_tallyTab),
+                openCheckups: () => _select(2),
+              ),
+            ),
             _stack(1, LedgerScreen(book: book)),
-            _stack(2, const CheckupsScreen()),
+            _stack(2, CheckupsScreen(book: book)),
             _stack(3, TallyScreen(book: book)),
             _stack(4, PlanScreen(book: book)),
           ],
