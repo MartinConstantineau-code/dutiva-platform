@@ -25,6 +25,7 @@ import 'failures.dart';
 import 'home_shell.dart';
 import 'settings.dart';
 import 'sign_in.dart';
+import 'sign_in_link.dart';
 import 'strings.dart';
 import 'web_core.dart';
 
@@ -92,6 +93,18 @@ Future<Book> _boot() async {
   if (kIsWeb) {
     // The browser keeps the book and its key its own way (ADR-0008).
     final book = Book(RustCore(await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey)));
+    // An emailed sign-in link opens this build with the session in the
+    // address; the core turns it into a session, then it leaves the
+    // address. A link the server refuses just shows the sign-in screen.
+    final link = signInLink();
+    if (link != null) {
+      try {
+        await book.acceptLink(link);
+      } on Object catch (e) {
+        debugPrint('invest: sign-in link not accepted: ${e.runtimeType}');
+      }
+      dropSignInLink();
+    }
     await book.load();
     return book;
   }

@@ -26,6 +26,9 @@ impl Remote for Offline {
     fn verify_code(&self, _: &str, _: &str) -> Result<Session> {
         Err(CoreError::Offline)
     }
+    fn get_user(&self, _: &str) -> Result<crate::remote::AuthUser> {
+        Err(CoreError::Offline)
+    }
     fn refresh(&self, _: &str) -> Result<Session> {
         Err(CoreError::Offline)
     }

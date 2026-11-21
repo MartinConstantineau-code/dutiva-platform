@@ -646,6 +646,16 @@ fileprivate struct FfiConverterData: FfiConverterRustBuffer {
 public protocol DutivaCoreProtocol: AnyObject, Sendable {
     
     /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+    func acceptLink(url: String) throws 
+    
+    /**
      * Accepts a proposal from the review inbox.
      *
      * # Errors
@@ -2380,6 +2390,23 @@ public static func wellnessPreview()throws  -> DutivaCore  {
 }
     
 
+    
+    /**
+     * Signs in from the emailed link's landing URL — its fragment carries
+     * the session tokens.
+     *
+     * # Errors
+     * `Rejected` when the URL has no usable tokens, `SignedOut` when the
+     * server refuses them.
+     */
+open func acceptLink(url: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_accept_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
+    )
+}
+}
     
     /**
      * Accepts a proposal from the review inbox.
@@ -20459,6 +20486,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_voices_match() != 43349) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_link() != 39338) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_accept_suggestion() != 41752) {

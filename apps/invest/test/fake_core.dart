@@ -81,6 +81,8 @@ class FakeCore implements CorePort {
   @override
   Future<void> verifyCode(String email, String code) async {}
   @override
+  Future<void> acceptLink(String url) async {}
+  @override
   Future<void> signOut() async => email = null;
   @override
   Future<String> recordCash(String accountId, CashMove kind, String amount, String? note) async =>

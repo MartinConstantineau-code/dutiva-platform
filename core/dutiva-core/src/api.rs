@@ -152,6 +152,32 @@ impl Core {
     /// [`CoreError::Rejected`] for a wrong or expired code.
     pub fn verify_code(&self, email: &str, code: &str) -> Result<()> {
         let session = self.remote.verify_code(email.trim(), code)?;
+        self.adopt_session(&session)
+    }
+
+    /// Signs in from the emailed link: the landing URL it redirects to
+    /// carries the session tokens in its fragment, and the auth server
+    /// says who they belong to — the same check the code goes through.
+    ///
+    /// # Errors
+    /// [`CoreError::Rejected`] (`bad_link`) when the URL carries no usable
+    /// tokens, [`CoreError::SignedOut`] when they no longer stand, and the
+    /// usual offline/server failures.
+    pub fn accept_link(&self, url: &str) -> Result<()> {
+        let (access_token, refresh_token, expires_at) =
+            link_tokens(url).ok_or_else(|| CoreError::Rejected("bad_link".into()))?;
+        let user = self.remote.get_user(&access_token)?;
+        self.adopt_session(&Session {
+            access_token,
+            refresh_token,
+            expires_at,
+            user_id: user.id,
+            email: user.email,
+        })
+    }
+
+    /// A new person signing in starts from an empty database.
+    fn adopt_session(&self, session: &Session) -> Result<()> {
         let db = self.db();
         if db
             .meta_get(OWNER_KEY)?
@@ -160,7 +186,7 @@ impl Core {
             db.wipe()?;
         }
         db.meta_set(OWNER_KEY, Some(&session.user_id))?;
-        save_session(&db, Some(&session))
+        save_session(&db, Some(session))
     }
 
     /// The signed-in email, if any. Works offline.
@@ -496,6 +522,38 @@ impl Core {
     }
 }
 
+/// The session a sign-in link's landing URL carries, e.g.
+/// `https://invest.dutiva.ca/app#access_token=…&refresh_token=…&expires_in=3600`.
+/// `access_token` and `refresh_token` are required; the expiry falls back
+/// to `expires_in`, else the usual hour. Tokens are URL-safe characters,
+/// so no decoding is needed.
+fn link_tokens(url: &str) -> Option<(String, String, i64)> {
+    let fragment = url.split('#').nth(1)?;
+    let mut access_token = None;
+    let mut refresh_token = None;
+    let mut expires_at = None;
+    let mut expires_in = None;
+    for pair in fragment.split('&') {
+        let Some((key, value)) = pair.split_once('=') else {
+            continue;
+        };
+        match key {
+            "access_token" => access_token = Some(value.to_owned()),
+            "refresh_token" => refresh_token = Some(value.to_owned()),
+            "expires_at" => expires_at = value.parse().ok(),
+            "expires_in" => expires_in = value.parse().ok(),
+            _ => {}
+        }
+    }
+    let expires_at = expires_at
+        .or_else(|| expires_in.map(|i: i64| OffsetDateTime::now_utc().unix_timestamp() + i));
+    Some((
+        access_token?,
+        refresh_token?,
+        expires_at.unwrap_or_else(|| OffsetDateTime::now_utc().unix_timestamp() + 3600),
+    ))
+}
+
 fn load_session(db: &Store) -> Result<Option<Session>> {
     db.meta_get(SESSION_KEY)?
         .map(|s| serde_json::from_str(&s).map_err(|_| CoreError::Store("bad_session".into())))
@@ -740,6 +798,15 @@ mod tests {
                     "u1".into()
                 },
                 email: email.into(),
+            })
+        }
+        fn get_user(&self, access_token: &str) -> Result<crate::remote::AuthUser> {
+            if access_token == "dead" {
+                return Err(CoreError::SignedOut);
+            }
+            Ok(crate::remote::AuthUser {
+                id: "u1".into(),
+                email: "m@example.ca".into(),
             })
         }
         fn refresh(&self, _: &str) -> Result<Session> {
@@ -2251,6 +2318,32 @@ mod tests {
         ));
         assert!(core.signed_in_email().unwrap().is_none());
         assert!(matches!(core.sync(), Err(CoreError::SignedOut)));
+    }
+
+    #[test]
+    fn a_sign_in_link_signs_in_and_a_bad_one_cannot() {
+        let core = Core::in_memory(Box::new(Shared(Fake::new())));
+        let link = "https://invest.dutiva.ca/app#access_token=t1&token_type=bearer\
+                    &expires_in=3600&refresh_token=r1&type=magiclink";
+        core.accept_link(link).unwrap();
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("m@example.ca")
+        );
+        // Without tokens the URL is no sign-in link at all.
+        assert!(matches!(
+            core.accept_link("https://invest.dutiva.ca/app"),
+            Err(CoreError::Rejected(_))
+        ));
+        // Tokens the auth server refuses leave the person signed out.
+        assert!(matches!(
+            core.accept_link("https://invest.dutiva.ca/app#access_token=dead&refresh_token=x"),
+            Err(CoreError::SignedOut)
+        ));
+        assert_eq!(
+            core.signed_in_email().unwrap().as_deref(),
+            Some("m@example.ca")
+        );
     }
 
     #[cfg(feature = "checkin")]

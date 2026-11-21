@@ -8,6 +8,7 @@ abstract interface class CorePort {
   Future<String?> signedInEmail();
   Future<void> requestCode(String email);
   Future<void> verifyCode(String email, String code);
+  Future<void> acceptLink(String url);
   Future<void> signOut();
   Future<List<Account>> accounts();
   Future<List<CashTotal>> cashTotals();
@@ -108,6 +109,8 @@ class RustCore implements CorePort {
   Future<void> requestCode(String email) => _core.requestCode(email: email);
   @override
   Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> acceptLink(String url) => _core.acceptLink(url: url);
   @override
   Future<void> signOut() => _core.signOut();
   @override

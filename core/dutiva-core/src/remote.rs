@@ -13,6 +13,15 @@ use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
 #[cfg(feature = "memory")]
 pub(crate) const VAULT_ABSENT: &str = "vault_absent";
 
+/// Who an access token belongs to, as the auth server answers.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct AuthUser {
+    /// The auth user id (rows are scoped to it by RLS on the server).
+    pub id: String,
+    /// The email on the account.
+    pub email: String,
+}
+
 /// A signed-in session. Stored only inside the encrypted database.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Session {
@@ -55,6 +64,14 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract.
     fn verify_code(&self, email: &str, code: &str) -> Result<Session>;
+
+    /// Whose session an access token is. A sign-in link's landing carries
+    /// the tokens; asking the auth server who they belong to is what turns
+    /// them into a session — an unreadable or expired one is refused.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    fn get_user(&self, access_token: &str) -> Result<AuthUser>;
 
     /// Renews a session.
     ///

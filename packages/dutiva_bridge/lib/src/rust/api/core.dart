@@ -145,6 +145,11 @@ ThinkSource thinkSource({
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
+  /// Signs in from the emailed link's landing URL — the browser build
+  /// passes the page's address when it opens with session tokens in the
+  /// fragment.
+  Future<void> acceptLink({required String url});
+
   /// Accepts a proposal from the review inbox.
   ///
   /// # Errors
