@@ -149,6 +149,7 @@ dart run tool/gen_strings.dart --check
 dart run tool/gen_pronunciation.dart --check  # the core's pronunciation data, exported for the server
 dart run tool/gen_crisis.dart --check   # the core's crisis data, exported for the server (needs cargo)
 dart run tool/fr_review.dart --check  # the French review list (docs/review/french.md)
+dart run tool/check_pwa.dart   # each app's web/ stays an installable, offline web app (ADR-0008)
 dart run tool/check_voice_builds.dart   # nothing of June's engine in a release/Wear/Invest build (ADR-0004)
 dart run tool/frb_pool.dart --check   # the web's worker pool starts small, after every frb codegen (ADR-0008)
 ```

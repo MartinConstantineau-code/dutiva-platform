@@ -3,7 +3,8 @@ import 'dart:async';
 import 'app_lock.dart';
 import 'background_sync.dart';
 import 'bubble_view.dart';
-import 'browser_bar.dart';
+
+import 'package:dutiva_web/browser_bar.dart';
 
 import 'dart:math';
 

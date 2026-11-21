@@ -2,7 +2,7 @@
 // that can install and isn't already the installed app, in both languages.
 
 import 'package:dutiva_design/wellness.dart';
-import 'package:dutiva_wellness/install_offer.dart';
+import 'package:dutiva_web/install_offer.dart';
 import 'package:dutiva_wellness/strings.dart';
 import 'package:dutiva_wellness/you_screen.dart';
 import 'package:flutter/foundation.dart';

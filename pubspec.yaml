@@ -15,3 +15,4 @@ workspace:
   - packages/dutiva_carry
   - packages/dutiva_voice
   - packages/dutiva_mira
+  - packages/dutiva_web

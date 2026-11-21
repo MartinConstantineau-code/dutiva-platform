@@ -103,7 +103,13 @@ plan-first once the sweep says the drop line was crossed.
 **6. Your data, the web and the watch.** Export (the web's list misses
 `invest_check_answers`, `invest_thesis_events` and
 `invest_chat_attachments`; the native export includes them),
-`delete-account`, the web build (ADR-0008), the Wear app's Today.
+`delete-account`, the web build (ADR-0008), the Wear app's Today. The
+web build's shell is already in place (2026-11-21): `apps/invest/web`
+is an installable, offline web app that `tool/check_pwa.dart` guards,
+the book is kept in the browser through `dutiva_web`, and Your plan
+offers the install. What phase 6 adds is serving it in place of the
+Invest repo's web app, checked signed in, in Chrome and Safari,
+installed and in a tab.
 
 ## Server work this needs (Invest repo)
 

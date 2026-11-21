@@ -10,6 +10,9 @@ import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_web/browser_bar.dart';
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -23,6 +26,7 @@ import 'home_shell.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'strings.dart';
+import 'web_core.dart';
 
 /// Supabase project settings come from the build, never from source:
 /// `flutter run --dart-define=SUPABASE_URL=… --dart-define=SUPABASE_ANON_KEY=…`
@@ -85,6 +89,12 @@ Future<Book> _boot() async {
     return book;
   }
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
+  if (kIsWeb) {
+    // The browser keeps the book and its key its own way (ADR-0008).
+    final book = Book(RustCore(await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey)));
+    await book.load();
+    return book;
+  }
   const storage = FlutterSecureStorage();
   var hex = await storage.read(key: _keyName);
   if (hex == null || hex.length != 64) {
@@ -123,7 +133,20 @@ class InvestApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return PrefsScope(
       prefs: prefs,
-      child: ListenableBuilder(listenable: prefs, builder: (context, _) => _app()),
+      child: ListenableBuilder(
+        listenable: prefs,
+        builder: (context, _) {
+          // The browser's bar follows a theme chosen in Your plan, as the app does.
+          if (kIsWeb) {
+            paintBrowserBar(
+              prefs.themeMode,
+              light: DutivaTokens.light.floor,
+              dark: DutivaTokens.dark.floor,
+            );
+          }
+          return _app();
+        },
+      ),
     );
   }
 
@@ -263,6 +286,7 @@ class _BootError extends StatelessWidget {
   Widget build(BuildContext context) {
     final msg = switch (error) {
       _NotConfigured() => S.errConfig,
+      VaultOpenElsewhere() => S.errOpenElsewhere,
       Failure f => failureMessage(f),
       _ => S.errStore,
     };

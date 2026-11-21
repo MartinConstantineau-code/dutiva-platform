@@ -1,6 +1,6 @@
 // index.html carries two theme-color metas, the first for a light system
 // scheme, the second for a dark one. With the theme following the system
-// each keeps its own background; with light or dark chosen in You, both
+// each keeps its own background; with light or dark chosen in the app, both
 // carry that theme's, so the bar matches whatever the system says.
 
 import 'dart:js_interop';
@@ -43,6 +43,6 @@ void paintBrowserBar(ThemeMode mode, {required Color light, required Color dark}
     metas.item(1).setAttribute('content', second);
     _painted = key;
   } on Object catch (e) {
-    debugPrint('wellness: browser bar not painted: ${e.runtimeType}');
+    debugPrint('dutiva_web: browser bar not painted: ${e.runtimeType}');
   }
 }

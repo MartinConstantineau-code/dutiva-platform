@@ -701,7 +701,8 @@ browser used for checks doesn't offer one.
 Serve `build/web` with `Cross-Origin-Opener-Policy: same-origin` and
 `Cross-Origin-Embedder-Policy: require-corp` (ADR-0008, decision 6).
 Outside the preview, the browser opens the real core with its vault
-kept between visits (`web_core_web.dart`, `web/vault_store.js`): the
+kept between visits (`web_core.dart` over `dutiva_web`'s
+`openWebVault`, shared with Invest; `web/vault_store.js`): the
 core's encrypted bytes in the site's private file system, saved when
 they change and when the tab is hidden, and its key wrapped by a
 non-extractable WebCrypto key in IndexedDB. One window at a time: the
