@@ -44,4 +44,12 @@ void main() {
     expect(formatMonth('2026-02-15T12:00:00Z', french: true), 'février 2026');
     expect(formatMonth('nope', french: true), '');
   });
+
+  test('formatPct and formatDay match the web app', () {
+    expect(formatPct('2.3', french: false), '2.3%');
+    expect(formatPct('2.3', french: true), '2,3 %');
+    expect(formatDay('2026-11-01', french: false), 'Nov 1, 2026');
+    expect(formatDay('2026-11-01', french: true), '1 nov. 2026');
+    expect(formatDay('soon', french: true), 'soon');
+  });
 }

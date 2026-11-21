@@ -375,6 +375,8 @@ impl Core {
             self.db().replace_server_rows(&accounts, &events)?;
             report.accounts = u32::try_from(accounts.len()).unwrap_or(u32::MAX);
             report.events = u32::try_from(events.len()).unwrap_or(u32::MAX);
+            #[cfg(feature = "portfolio")]
+            self.read_portfolio(&session)?;
         }
 
         #[cfg(feature = "memory")]
@@ -618,6 +620,14 @@ mod tests {
         submitted: Mutex<Vec<serde_json::Value>>,
         /// Calls for the cash ledger (accounts or events).
         ledger_reads: Mutex<u32>,
+        /// The portfolio the server holds, how the next read fails
+        /// (`None` = it answers), and how many reads there were.
+        #[cfg(feature = "portfolio")]
+        portfolio: Mutex<crate::portfolio::ServerPortfolio>,
+        #[cfg(feature = "portfolio")]
+        portfolio_fails: Mutex<Option<CoreError>>,
+        #[cfg(feature = "portfolio")]
+        portfolio_reads: Mutex<u32>,
     }
 
     impl Fake {
@@ -768,6 +778,14 @@ mod tests {
         }
         fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
             Ok(self.0.events.lock().unwrap().clone())
+        }
+        #[cfg(feature = "portfolio")]
+        fn fetch_portfolio(&self, _: &str, _: u32) -> Result<crate::portfolio::ServerPortfolio> {
+            *self.0.portfolio_reads.lock().unwrap() += 1;
+            if let Some(e) = self.0.portfolio_fails.lock().unwrap().take() {
+                return Err(e);
+            }
+            Ok(self.0.portfolio.lock().unwrap().clone())
         }
 
         #[cfg(feature = "guide")]
@@ -3200,6 +3218,67 @@ mod tests {
             invest.voice_caps(),
             Err(CoreError::InvalidMessage)
         ));
+    }
+
+    #[cfg(feature = "portfolio")]
+    #[test]
+    fn sync_reads_the_portfolio_whole_and_a_failed_read_keeps_the_last_copy() {
+        use crate::portfolio::{ServerBookMark, ServerPortfolio, ServerPosition};
+        let fake = Fake::new();
+        *fake.portfolio.lock().unwrap() = ServerPortfolio {
+            positions: vec![ServerPosition {
+                id: "p1".into(),
+                account_id: "a1".into(),
+                asset_class: "etf".into(),
+                symbol: "XEQT.TO".into(),
+                quantity: "10".into(),
+                avg_cost: "30".into(),
+                currency: "CAD".into(),
+                target_weight_pct: Some("60".into()),
+                last_price: Some("32.5".into()),
+            }],
+            book: vec![ServerBookMark {
+                mark_date: "2026-11-20".into(),
+                value: "325".into(),
+                currency: "CAD".into(),
+            }],
+            ..ServerPortfolio::default()
+        };
+        let core = Core::in_memory(Box::new(Shared(fake.clone())));
+        // Nothing read yet: no holdings, no read time.
+        assert!(core.portfolio().unwrap().read_at.is_none());
+        core.verify_code("m@example.ca", "123456").unwrap();
+        core.sync().unwrap();
+        let p = core.portfolio().unwrap();
+        assert_eq!(p.holdings[0].value.as_deref(), Some("325.00"));
+        assert_eq!(p.holdings[0].account_name, "TFSA");
+        assert_eq!(p.holdings[0].target_pct.as_deref(), Some("60"));
+        assert!(p.read_at.is_some());
+        assert_eq!(core.value_trend(30).unwrap().latest.as_deref(), Some("325"));
+
+        // The server is down for the portfolio: the sync says so, and the
+        // device keeps what it read.
+        *fake.portfolio_fails.lock().unwrap() = Some(CoreError::Server("http_503".into()));
+        assert!(matches!(core.sync(), Err(CoreError::Server(_))));
+        assert_eq!(core.portfolio().unwrap().holdings.len(), 1);
+
+        // Sold: the next read replaces the copy whole.
+        fake.portfolio.lock().unwrap().positions.clear();
+        core.sync().unwrap();
+        assert_eq!(core.portfolio().unwrap().holdings.len(), 0);
+
+        // Signing out leaves nothing behind.
+        core.sign_out().unwrap();
+        assert_eq!(core.value_trend(30).unwrap().points.len(), 0);
+
+        // Wellness has no portfolio: its sync never asks.
+        let wellness_fake = Fake::new();
+        *wellness_fake.wellness.lock().unwrap() = true;
+        let wellness = Core::in_memory(Box::new(Shared(wellness_fake.clone())));
+        wellness.verify_code("m@example.ca", "123456").unwrap();
+        let _ = wellness.sync();
+        assert_eq!(*wellness_fake.portfolio_reads.lock().unwrap(), 0);
+        assert_eq!(*fake.portfolio_reads.lock().unwrap(), 3);
     }
 
     #[cfg(feature = "steady")]

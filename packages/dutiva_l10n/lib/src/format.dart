@@ -44,6 +44,28 @@ String formatMoney(String amount, String currency, {required bool french}) {
   return '$sign$marker$number';
 }
 
+/// An unsigned percent the core already rounded (`2.3`): en `2.3%`, fr
+/// `2,3 %` with the narrow no-break space fr-CA sets before `%` (the web
+/// app's `formatPct`).
+String formatPct(String pct, {required bool french}) =>
+    french ? '${pct.replaceAll('.', ',')} %' : '$pct%';
+
+/// A calendar day from `YYYY-MM-DD`: `Oct 22, 2026` / `22 oct. 2026` (the
+/// web app's `formatDay`), read as the date it names, never shifted by a
+/// time zone; the input itself when it does not parse.
+String formatDay(String day, {required bool french}) {
+  final t = DateTime.tryParse(day);
+  if (t == null) return day;
+  const en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const fr = [
+    'janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', //
+    'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.',
+  ];
+  return french
+      ? '${t.day} ${fr[t.month - 1]} ${t.year}'
+      : '${en[t.month - 1]} ${t.day}, ${t.year}';
+}
+
 /// The local month of an RFC 3339 time as `November 2026` /
 /// `novembre 2026`, or '' when it does not parse.
 String formatMonth(String rfc3339, {required bool french}) {

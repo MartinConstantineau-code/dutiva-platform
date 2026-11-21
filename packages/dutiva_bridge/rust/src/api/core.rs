@@ -1309,6 +1309,151 @@ fn steady(v: dutiva_core::SteadyView) -> Steady {
     }
 }
 
+/// A change said in words (Invest): `up`, `down` or `flat` (under
+/// 0.05 %), and its size in percent, one decimal, never signed.
+#[derive(Debug, Clone)]
+pub struct ValueChange {
+    pub direction: String,
+    pub pct: String,
+}
+
+fn value_change(c: dutiva_core::Change) -> ValueChange {
+    ValueChange {
+        direction: c.direction,
+        pct: c.pct,
+    }
+}
+
+/// One holding, marked at the last price the device read (Invest).
+/// Amounts are in the portfolio's base currency.
+#[derive(Debug, Clone)]
+pub struct Holding {
+    pub id: String,
+    pub account_id: String,
+    pub account_name: String,
+    pub symbol: String,
+    /// The company or fund's name; the ticker when the feed has none.
+    pub name: String,
+    pub asset_class: String,
+    pub quantity: String,
+    /// None without an exchange rate.
+    pub value: Option<String>,
+    /// Value less what was paid, signed.
+    pub gain: Option<String>,
+    pub gain_change: Option<ValueChange>,
+    /// Share of the whole book, cash included, in percent.
+    pub share_pct: Option<String>,
+    /// The share the holder aims for.
+    pub target_pct: Option<String>,
+    /// `snapshot`, `last_price` or `avg_cost`.
+    pub price_source: String,
+}
+
+fn holding(h: dutiva_core::HoldingView) -> Holding {
+    Holding {
+        id: h.id,
+        account_id: h.account_id,
+        account_name: h.account_name,
+        symbol: h.symbol,
+        name: h.name,
+        asset_class: h.asset_class,
+        quantity: h.quantity,
+        value: h.value,
+        gain: h.gain,
+        gain_change: h.gain_change.map(value_change),
+        share_pct: h.share_pct,
+        target_pct: h.target_pct,
+        price_source: h.price_source,
+    }
+}
+
+/// The book marked at the last prices (Invest): the total, holdings and
+/// cash, what the holdings cost, and every holding, biggest share first.
+#[derive(Debug, Clone)]
+pub struct Portfolio {
+    pub base_currency: String,
+    /// None when any part has no exchange rate.
+    pub total: Option<String>,
+    pub holdings_value: Option<String>,
+    pub cash: Option<String>,
+    pub paid: Option<String>,
+    pub vs_paid: Option<ValueChange>,
+    pub holdings: Vec<Holding>,
+    /// Symbols with no price, valued at what was paid.
+    pub unpriced: Vec<String>,
+    /// Currencies with no rate to the base currency.
+    pub unconverted: Vec<String>,
+    pub prices_at: Option<String>,
+    /// None before the first sync.
+    pub read_at: Option<String>,
+}
+
+fn portfolio(p: dutiva_core::PortfolioView) -> Portfolio {
+    Portfolio {
+        base_currency: p.base_currency,
+        total: p.total,
+        holdings_value: p.holdings_value,
+        cash: p.cash,
+        paid: p.paid,
+        vs_paid: p.vs_paid.map(value_change),
+        holdings: p.holdings.into_iter().map(holding).collect(),
+        unpriced: p.unpriced,
+        unconverted: p.unconverted,
+        prices_at: p.prices_at,
+        read_at: p.read_at,
+    }
+}
+
+/// One day on the trend: the server's value of the whole book.
+#[derive(Debug, Clone)]
+pub struct TrendPoint {
+    pub day: String,
+    pub value: String,
+}
+
+/// The whole book's value over the daily checks (Invest).
+#[derive(Debug, Clone)]
+pub struct ValueTrend {
+    pub currency: Option<String>,
+    pub latest: Option<String>,
+    pub latest_day: Option<String>,
+    /// The latest value against the one before.
+    pub since_last: Option<ValueChange>,
+    pub points: Vec<TrendPoint>,
+    /// The first point against the last.
+    pub over: Option<ValueChange>,
+    /// The market index over the same days, said in words.
+    pub index: Option<ValueChange>,
+    pub index_symbol: String,
+}
+
+fn value_trend(t: dutiva_core::ValueTrend) -> ValueTrend {
+    ValueTrend {
+        currency: t.currency,
+        latest: t.latest,
+        latest_day: t.latest_day,
+        since_last: t.since_last.map(value_change),
+        points: t
+            .points
+            .into_iter()
+            .map(|p| TrendPoint {
+                day: p.day,
+                value: p.value,
+            })
+            .collect(),
+        over: t.over.map(value_change),
+        index: t.index.map(value_change),
+        index_symbol: t.index_symbol,
+    }
+}
+
+/// One thing the daily check found overnight, in the holder's language.
+#[derive(Debug, Clone)]
+pub struct OvernightItem {
+    pub id: String,
+    pub text: String,
+}
+
 /// One memory (docs/specs/memory-record.md). Tombstones are never shown.
 #[derive(Debug, Clone)]
 pub struct Memory {
@@ -1693,6 +1838,32 @@ impl DutivaCore {
     /// Deletes every money check-in on this device; the settings stay.
     pub fn forget_money_feelings(&self) -> Result<(), Failure> {
         Ok(self.0.forget_money_feelings()?)
+    }
+
+    // ── the portfolio (Invest) ────────────────────────────────────────
+
+    /// The book marked at the last prices the device read.
+    pub fn portfolio(&self) -> Result<Portfolio, Failure> {
+        Ok(portfolio(self.0.portfolio()?))
+    }
+
+    /// The whole book's value over the last `days` daily checks (2 to
+    /// 400), with the market index over the same days.
+    pub fn value_trend(&self, days: u32) -> Result<ValueTrend, Failure> {
+        Ok(value_trend(self.0.value_trend(days)?))
+    }
+
+    /// What changed overnight, in `lang` (`en` or `fr`), at most five.
+    pub fn overnight(&self, lang: String) -> Result<Vec<OvernightItem>, Failure> {
+        Ok(self
+            .0
+            .overnight(&lang)?
+            .into_iter()
+            .map(|i| OvernightItem {
+                id: i.id,
+                text: i.text,
+            })
+            .collect())
     }
 
     // ── exercises and paths (Wellness) ────────────────────────────────

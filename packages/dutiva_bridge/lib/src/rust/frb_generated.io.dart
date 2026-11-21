@@ -198,6 +198,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int dco_decode_box_autoadd_u_8(dynamic raw);
 
   @protected
+  ValueChange dco_decode_box_autoadd_value_change(dynamic raw);
+
+  @protected
   CallAction dco_decode_call_action(dynamic raw);
 
   @protected
@@ -283,6 +286,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HabitKeep dco_decode_habit_keep(dynamic raw);
+
+  @protected
+  Holding dco_decode_holding(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -372,6 +378,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> dco_decode_list_habit_keep(dynamic raw);
 
   @protected
+  List<Holding> dco_decode_list_holding(dynamic raw);
+
+  @protected
   List<JournalEntry> dco_decode_list_journal_entry(dynamic raw);
 
   @protected
@@ -417,6 +426,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> dco_decode_list_note_thread(dynamic raw);
 
   @protected
+  List<OvernightItem> dco_decode_list_overnight_item(dynamic raw);
+
+  @protected
   List<PathEnrollment> dco_decode_list_path_enrollment(dynamic raw);
 
   @protected
@@ -451,6 +463,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SpeakSource> dco_decode_list_speak_source(dynamic raw);
+
+  @protected
+  List<TrendPoint> dco_decode_list_trend_point(dynamic raw);
 
   @protected
   LiveEvent dco_decode_live_event(dynamic raw);
@@ -558,6 +573,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
 
   @protected
+  ValueChange? dco_decode_opt_box_autoadd_value_change(dynamic raw);
+
+  @protected
+  OvernightItem dco_decode_overnight_item(dynamic raw);
+
+  @protected
   PathEnrollment dco_decode_path_enrollment(dynamic raw);
 
   @protected
@@ -565,6 +586,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Paths dco_decode_paths(dynamic raw);
+
+  @protected
+  Portfolio dco_decode_portfolio(dynamic raw);
 
   @protected
   PostOutcome dco_decode_post_outcome(dynamic raw);
@@ -618,6 +642,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ThinkSource dco_decode_think_source(dynamic raw);
 
   @protected
+  TrendPoint dco_decode_trend_point(dynamic raw);
+
+  @protected
   int dco_decode_u_32(dynamic raw);
 
   @protected
@@ -631,6 +658,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt dco_decode_usize(dynamic raw);
+
+  @protected
+  ValueChange dco_decode_value_change(dynamic raw);
+
+  @protected
+  ValueTrend dco_decode_value_trend(dynamic raw);
 
   @protected
   VoiceCaps dco_decode_voice_caps(dynamic raw);
@@ -797,6 +830,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int sse_decode_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
+  ValueChange sse_decode_box_autoadd_value_change(SseDeserializer deserializer);
+
+  @protected
   CallAction sse_decode_call_action(SseDeserializer deserializer);
 
   @protected
@@ -882,6 +918,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HabitKeep sse_decode_habit_keep(SseDeserializer deserializer);
+
+  @protected
+  Holding sse_decode_holding(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -971,6 +1010,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HabitKeep> sse_decode_list_habit_keep(SseDeserializer deserializer);
 
   @protected
+  List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
+
+  @protected
   List<JournalEntry> sse_decode_list_journal_entry(SseDeserializer deserializer);
 
   @protected
@@ -1016,6 +1058,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
 
   @protected
+  List<OvernightItem> sse_decode_list_overnight_item(SseDeserializer deserializer);
+
+  @protected
   List<PathEnrollment> sse_decode_list_path_enrollment(SseDeserializer deserializer);
 
   @protected
@@ -1050,6 +1095,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<SpeakSource> sse_decode_list_speak_source(SseDeserializer deserializer);
+
+  @protected
+  List<TrendPoint> sse_decode_list_trend_point(SseDeserializer deserializer);
 
   @protected
   LiveEvent sse_decode_live_event(SseDeserializer deserializer);
@@ -1157,6 +1205,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
 
   @protected
+  ValueChange? sse_decode_opt_box_autoadd_value_change(SseDeserializer deserializer);
+
+  @protected
+  OvernightItem sse_decode_overnight_item(SseDeserializer deserializer);
+
+  @protected
   PathEnrollment sse_decode_path_enrollment(SseDeserializer deserializer);
 
   @protected
@@ -1164,6 +1218,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Paths sse_decode_paths(SseDeserializer deserializer);
+
+  @protected
+  Portfolio sse_decode_portfolio(SseDeserializer deserializer);
 
   @protected
   PostOutcome sse_decode_post_outcome(SseDeserializer deserializer);
@@ -1217,6 +1274,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   ThinkSource sse_decode_think_source(SseDeserializer deserializer);
 
   @protected
+  TrendPoint sse_decode_trend_point(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1230,6 +1290,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   BigInt sse_decode_usize(SseDeserializer deserializer);
+
+  @protected
+  ValueChange sse_decode_value_change(SseDeserializer deserializer);
+
+  @protected
+  ValueTrend sse_decode_value_trend(SseDeserializer deserializer);
 
   @protected
   VoiceCaps sse_decode_voice_caps(SseDeserializer deserializer);
@@ -1413,6 +1479,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_u_8(int self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_value_change(ValueChange self, SseSerializer serializer);
+
+  @protected
   void sse_encode_call_action(CallAction self, SseSerializer serializer);
 
   @protected
@@ -1498,6 +1567,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_habit_keep(HabitKeep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_holding(Holding self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -1590,6 +1662,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_habit_keep(List<HabitKeep> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_journal_entry(List<JournalEntry> self, SseSerializer serializer);
 
   @protected
@@ -1635,6 +1710,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_note_thread(List<NoteThread> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_overnight_item(List<OvernightItem> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_path_enrollment(List<PathEnrollment> self, SseSerializer serializer);
 
   @protected
@@ -1669,6 +1747,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_speak_source(List<SpeakSource> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_trend_point(List<TrendPoint> self, SseSerializer serializer);
 
   @protected
   void sse_encode_live_event(LiveEvent self, SseSerializer serializer);
@@ -1776,6 +1857,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_value_change(ValueChange? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_overnight_item(OvernightItem self, SseSerializer serializer);
+
+  @protected
   void sse_encode_path_enrollment(PathEnrollment self, SseSerializer serializer);
 
   @protected
@@ -1783,6 +1870,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_paths(Paths self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_portfolio(Portfolio self, SseSerializer serializer);
 
   @protected
   void sse_encode_post_outcome(PostOutcome self, SseSerializer serializer);
@@ -1836,6 +1926,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_think_source(ThinkSource self, SseSerializer serializer);
 
   @protected
+  void sse_encode_trend_point(TrendPoint self, SseSerializer serializer);
+
+  @protected
   void sse_encode_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -1849,6 +1942,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_usize(BigInt self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_value_change(ValueChange self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_value_trend(ValueTrend self, SseSerializer serializer);
 
   @protected
   void sse_encode_voice_caps(VoiceCaps self, SseSerializer serializer);

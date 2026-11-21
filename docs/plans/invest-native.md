@@ -1,7 +1,7 @@
 # Plan: the native Invest app, redesigned
 
-Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20); the
-rest is not.
+Back to [Home](../wiki/Home.md). Status: phase 0 built (2026-11-20);
+phase 1 built (2026-11-21); the rest is not.
 
 The native Invest app (`apps/invest`) is redesigned from the ground up
 to reach parity with the Invest web app, with the steadying layer of
@@ -54,19 +54,25 @@ ledger; Tally holds memories and Tally's drafts; Your plan holds
 steadying, preferences, the lock, account; Check-ups says what comes and
 where it lives today.
 
-**1. Reading the portfolio.** Core `portfolio.rs`: pull
-`invest_positions`, `invest_accounts`, `invest_market_snapshots`,
-`fx_rates`, `invest_book_snapshots`, `invest_benchmark_marks` and
-`invest_signals` into the store, offline-readable. Today gains the
-value, the week's change in words (D20: never coloured), the trend (D21:
-no red fill), holdings by state and the overnight list; Portfolio gains
-holdings and accounts. Amounts honour `Steady.amounts_hidden`.
+**1. Reading the portfolio (built).** Core `portfolio.rs`: each sync
+reads `invest_positions`, `invest_market_snapshots` (for the symbols
+held), `fx_rates`, `invest_book_snapshots`, `invest_benchmark_marks`
+and `invest_signals` into the store (migration 15), offline-readable;
+`invest_accounts` already came with the ledger. The book is marked by
+the web's `markBook` rules. Today gains the value, its change since the
+last check in words (D20: never coloured), the trend (D21: no red fill)
+and the overnight list; Portfolio gains its top (against what was paid,
+cash apart, the index in words) and the holdings. Amounts honour
+`Steady.amounts_hidden`. Holdings by state move to phase 2: they need
+the check-ups, and without them every holding would read "not checked
+yet".
 
 **2. Check-ups.** `invest_theses`, `invest_check_answers`,
 `invest_thesis_events`, `invest_goals`, `invest_scan_items`,
 `invest_strategies`, `invest_bot_runs`; writes through `answer-check`,
 `save-checks` (a loosening needs a reason), and signal triage. Unsure is
-a fine answer; an unanswered check never reads as fine (D15).
+a fine answer; an unanswered check never reads as fine (D15). Today
+gains holdings by check-up state (moved from phase 1).
 
 **3. Trades.** `invest_orders`, `invest_order_fills`; drafts, queue,
 cancel, `execute-order` (human only, a calm confirm, never a

@@ -722,6 +722,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_note_thread(uint64_t ptr, R
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_notes(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_OVERNIGHT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_OVERNIGHT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(uint64_t ptr, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 void uniffi_dutiva_uniffi_fn_method_dutivacore_pair_guide_line(uint64_t ptr, RustBuffer id, RustBuffer sign_id, RustCallStatus *_Nonnull out_status
@@ -735,6 +740,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_paths(uint64_t ptr, RustCal
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PHOTO_URL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PHOTO_URL
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(uint64_t ptr, RustBuffer path, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PORTFOLIO
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_PORTFOLIO
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_portfolio(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_POST
@@ -1055,6 +1065,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(uint64_t ptr, RustBuffer 
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_UPLOAD_PHOTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_UPLOAD_PHOTO
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(uint64_t ptr, RustBuffer bytes, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_VALUE_TREND
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_VALUE_TREND
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_value_trend(uint64_t ptr, uint32_t days, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_VERIFY_CODE
@@ -2370,6 +2385,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OVERNIGHT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_OVERNIGHT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PAIR_GUIDE_LINE
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_pair_guide_line(void
@@ -2385,6 +2406,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PHOTO_URL
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PHOTO_URL
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PORTFOLIO
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_PORTFOLIO
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_portfolio(void
     
 );
 #endif
@@ -2769,6 +2796,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UPLOAD_PHOTO
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_UPLOAD_PHOTO
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VALUE_TREND
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_VALUE_TREND
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_value_trend(void
     
 );
 #endif

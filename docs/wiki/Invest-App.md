@@ -4,9 +4,10 @@ Back to [Home](Home.md). Dutiva Invest's Flutter app (`apps/invest`,
 package `dutiva_invest`, application id `ca.dutiva.invest`). It runs on
 iOS, Android (also the Googlebook OS and Chromebook build) and Linux.
 It is being redesigned to reach the web app's features
-([plan](../plans/invest-native.md)); phase 0 is built: five tabs (Today,
+([plan](../plans/invest-native.md)); phases 0 and 1 are built: five tabs (Today,
 Portfolio, Check-ups, Tally, Your plan), the money check-in and the
-steadying settings ([ADR-0013](../adr/0013-invest-steadying.md)), and,
+steadying settings ([ADR-0013](../adr/0013-invest-steadying.md)), the
+portfolio's value, trend and holdings and what changed overnight, and,
 from before, sign-in, accounts, totals, recording cash, cancelling,
 memories and sync.
 
@@ -18,14 +19,15 @@ memories and sync.
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core, and `RustCore`, the real one. |
 | `lib/book.dart` | `Book`, the one `ChangeNotifier` every screen reads. |
 | `lib/home_shell.dart` | The signed-in app: Today, Portfolio, Check-ups, Tally and Your plan, as a bottom bar (Cupertino on iOS) or a rail on wide windows, each tab with its own stack. Tally's tab carries the count waiting for the holder. |
-| `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, cash across accounts, the one next step (Tally's waiting items, or "Nothing needs you today"), what comes next, the disclaimer. |
-| `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in the ledger goes through it. |
+| `lib/today_screen.dart` | Today: the money check-in ("How do you feel about money today?") and its answer, the portfolio's value with its change since the last check and its trend, the one next step (Tally's waiting items, or "Nothing needs you today"), what changed overnight, what comes next, the disclaimer. |
+| `lib/portfolio_view.dart` | The portfolio as both tabs draw it: Today's value card, Portfolio's top (value, against what was paid, cash apart, the trend with the index in words), the holdings, what changed overnight, and the trend chart. |
+| `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/checkups_screen.dart` | Check-ups: what comes in phase 2 and that the web app has it now. |
 | `lib/tally_screen.dart` | Tally: what she proposed, the way into Memories, and that talking with her comes in phase 4. |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed code. |
-| `lib/ledger_screen.dart` | Accounts, totals, sync status, each account's ledger, entry actions. |
+| `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
 | `lib/carry_screens.dart` | Sending a memory to another Dutiva app, and the screen for one that arrived ([Carrying memories](Carrying-Memories.md)). |
@@ -34,7 +36,7 @@ memories and sync.
 | `lib/strings.dart` | Every string the app shows, through `S`: ported catalogue entries where the web says the same thing, native-only pairs otherwise. |
 
 Money and date formatting comes from `dutiva_l10n`
-([Internationalization](Internationalization.md#money-and-dates-formatmoney-formatmonth-formatwhen)).
+([Internationalization](Internationalization.md#money-and-dates-formatmoney-formatmonth-formatwhen-formatday-formatpct)).
 
 ## Boot
 
@@ -70,15 +72,18 @@ generic store error.
 
 **`CorePort`** lists the calls the app needs: sign-in, accounts,
 totals, entries, record, cancel, dismiss, last sync time and sync; the
-memory record and carrying; and steadying (`steady`, `setMoneyFeeling`,
-`showAmountsToday`, `setSteadySettings`, `forgetMoneyFeelings`).
+memory record and carrying; steadying (`steady`, `setMoneyFeeling`,
+`showAmountsToday`, `setSteadySettings`, `forgetMoneyFeelings`); and the
+portfolio (`portfolio`, `valueTrend`, `overnight`).
 `RustCore` forwards each to the bridge. Tests use `FakeCore`, an
 in-memory implementation, so every screen can be checked in both
 languages and themes without the native library ([Testing](Testing.md)).
 
 **`Book`** holds what the screens show: `email`, `accounts`, `totals`,
 `lastSyncAt`, `syncing`, the last `syncFailure`, the memories, `steady`
-(today as the core's steadying rules see it), and a `revision` that
+(today as the core's steadying rules see it), the `portfolio`, `trend`
+(the last 30 daily values) and `longTrend` (400), what changed overnight
+in each language (`overnightIn`), and a `revision` that
 open lists watch to reload. It never computes a balance, and never
 decides whether to ask or to hide amounts: `amountsHidden` and the
 question come from the core. `today` is the device's calendar day
@@ -105,9 +110,10 @@ The app is built to feel native on each device
 Signed in, the app has five destinations, in the web's words where it
 has them ([plan](../plans/invest-native.md)):
 
-- **Today** (opens first): the money check-in, cash across accounts and
-  the one next step. See [Today and steadying](#today-and-steadying).
-- **Portfolio:** the cash ledger.
+- **Today** (opens first): the money check-in, the portfolio's value and
+  trend, the one next step and what changed overnight. See [Today and
+  steadying](#today-and-steadying) and [The portfolio](#the-portfolio).
+- **Portfolio:** the value, the holdings, then the cash ledger.
 - **Check-ups:** what comes in phase 2, and that the web app has it now.
 - **Tally:** the way into Memories, and the count waiting on the tab.
 - **Your plan:** steadying, preferences, the lock and the account.
@@ -196,6 +202,45 @@ to hide amounts (`Core::steady`); the app draws it.
   only), and **Delete my check-ins** after a confirm.
 - **The one next step:** Tally's waiting items with **Open Tally**, or
   "Nothing needs you today" and "This list ends here".
+
+### The portfolio
+
+Phase 1 of the plan, in the web app's words (`InvestPortfolio`, ported
+with its French; D20 and D21 in the Invest repo's
+`docs/EXPERIENCE.md`). The core marks the book and words every change
+([Core](Core.md#the-portfolio)); the screens only say it.
+
+- **Today's value** is the server's latest daily value of the whole
+  book, with "Up 0.2% since the last check" beside an arrow, never a
+  colour, then the trend. Before the first daily check: "No value yet",
+  or "Add a holding to see what it's worth." with nothing held.
+- **The trend** is one quiet line with no fill, the latest check as a
+  dot in the accent, and an honest scale: the height never spans less
+  than a tenth of the value. Low and high are labelled; screen readers
+  hear "Portfolio value over the last 30 daily checks, from … to …".
+  Under it: "Since Oct 22, 2026: up 1.1%. The market index, over the
+  same days: down 0.8%." The index is words, never a second line.
+- **Portfolio's top** is the book's value at the last prices, "Your
+  holdings are up 5.9% from what you paid (CA$9,800.00)", "Plus
+  CA$1,250.00 in cash" (never paid for, so said apart), the trend over
+  up to 400 daily checks, and when the prices were checked. With a
+  missing exchange rate there is no total: "Some prices are missing, so
+  the total isn't known yet.", and the holdings name the currency.
+- **Holdings**, biggest share first: the name, then ticker and account;
+  the value under the name so a phone fits; gain or loss in percent and
+  money; the share and the holder's target. A holding priced at its
+  last trade or at what was paid says so, with why on hover or a long
+  press.
+- **What changed overnight:** the daily check's new insights in the
+  holder's language, at most five, then "This list ends here". Nothing
+  new is one quiet line, not a card.
+- **On an anxious day** every amount reads "Amount hidden"; the
+  percentages, the arrows and the trend's shape stay, and the low and
+  high labels go.
+
+Holdings by check-up state wait for phase 2: without the check-ups,
+every holding would read "not checked yet", even one with a check-up on
+the web.
 
 ### Memories
 
@@ -290,15 +335,20 @@ Amounts are formatted as text by `dutiva_l10n`'s `formatMoney` and never
 parsed into a double. A currency is never a bare `$`: `CA$1,234.50` in
 English, `1 234,50 $ CA` in French. Months read "November 2026",
 "novembre 2026"; dates "Nov 10, 2026, 15:03", "10 nov. 2026, 15 h 03"
-([Internationalization](Internationalization.md#money-and-dates-formatmoney-formatmonth-formatwhen)).
+([Internationalization](Internationalization.md#money-and-dates-formatmoney-formatmonth-formatwhen-formatday-formatpct)).
 Data values use the data face with tabular figures (`dataStyle`), at the
-token sizes ([Design system](Design-System.md#type)).
+token sizes ([Design system](Design-System.md#type)). Percentages come
+from the core rounded and are only given their decimal mark
+(`formatPct`: `2.3%`, `2,3 %`); days read "Oct 22, 2026" (`formatDay`).
+The trend chart reads the daily values as numbers only to place its
+line; every amount it labels is the core's exact text.
 
 ## Preview mode
 
 `flutter run --dart-define=DUTIVA_PREVIEW=true` (or the same flag on
 `flutter build`) opens the core's preview book: two sample CAD accounts
-in memory, nobody signed in, no Supabase settings needed. The app says
+and a sample portfolio in memory, nobody signed in, no Supabase settings
+needed. The app says
 so on screen, hides Sync and sign-out, and never syncs. Everything else
 runs the real core: recording, overdraft, pending, cancelling, totals.
 It is for demos and device checks; nothing persists.

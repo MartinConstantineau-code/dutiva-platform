@@ -5,6 +5,7 @@ import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/carry_screens.dart';
 import 'package:dutiva_invest/ledger_screen.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/invest.dart';
 import 'package:dutiva_invest/main.dart';
 import 'package:dutiva_invest/memories_screen.dart';
 import 'package:dutiva_invest/settings.dart';
@@ -57,8 +58,13 @@ Future<void> openPortfolio(WidgetTester tester, {bool french = false}) =>
 
 /// The TFSA ledger, from Portfolio.
 Future<void> openTfsa(WidgetTester tester, {bool french = false}) async {
-  if (find.text('TFSA').evaluate().isEmpty) await openPortfolio(tester, french: french);
-  await tester.tap(find.text('TFSA'));
+  if (find.byType(LedgerScreen).evaluate().isEmpty) await openPortfolio(tester, french: french);
+  // The account card, below the portfolio and its holdings.
+  final tfsa = find.descendant(of: find.byType(InkWell), matching: find.text('TFSA'));
+  await tester.scrollUntilVisible(tfsa, 200, scrollable: find.byType(Scrollable).first);
+  await tester.ensureVisible(tfsa);
+  await tester.pumpAndSettle();
+  await tester.tap(tfsa);
   await tester.pumpAndSettle();
 }
 
@@ -68,7 +74,7 @@ void main() {
       await pumpApp(tester);
       expect(find.byType(TodayScreen), findsOneWidget);
       expect(find.text(S.checkinQuestion.en), findsOneWidget);
-      expect(find.text(r'CA$1,250.00'), findsOneWidget);
+      expect(find.text(r'CA$11,628.00'), findsOneWidget);
     });
 
     testWidgets('anxious hides amounts on Today and in Portfolio until shown anyway', (
@@ -81,17 +87,17 @@ void main() {
       expect(core.feelings.values, ['anxious']);
       expect(find.text(S.checkinQuestion.en), findsNothing);
       expect(find.text(S.replyAnxious.en), findsOneWidget);
-      expect(find.text(r'CA$1,250.00'), findsNothing);
+      expect(find.text(r'CA$11,628.00'), findsNothing);
       expect(find.text(S.amountHidden.en), findsOneWidget);
 
       await openPortfolio(tester);
-      expect(find.text(r'CA$1,250.00'), findsNothing);
+      expect(find.text(r'CA$11,628.00'), findsNothing);
       expect(find.text(S.amountHidden.en), findsWidgets);
 
       await openTab(tester, S.todayTab);
       await tester.tap(find.text(S.showAmountsAnyway.en));
       await tester.pumpAndSettle();
-      expect(find.text(r'CA$1,250.00'), findsOneWidget);
+      expect(find.text(r'CA$11,628.00'), findsOneWidget);
       expect(find.text(S.showAmountsAnyway.en), findsNothing);
     });
 
@@ -106,7 +112,7 @@ void main() {
       expect(core.feelings.values, ['skipped']);
       expect(find.text(S.replySkipped.fr), findsOneWidget);
       // Skipping never hides anything.
-      expect(find.text(formatMoney('1250.00', 'CAD', french: true)), findsOneWidget);
+      expect(find.text(formatMoney('11628.00', 'CAD', french: true)), findsOneWidget);
       await tester.tap(find.text(S.changeAnswer.fr));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.feelSettled.fr));
@@ -117,7 +123,9 @@ void main() {
 
     testWidgets('the one next step opens Tally, where the drafts wait', (tester) async {
       await pumpApp(tester);
-      expect(find.text(S.nextStepWaiting.en.replaceAll('{n}', '2')), findsOneWidget);
+      final waiting = find.text(S.nextStepWaiting.en.replaceAll('{n}', '2'));
+      await tester.scrollUntilVisible(waiting, 200);
+      expect(waiting, findsOneWidget);
       await tester.ensureVisible(find.text(S.openTally.en));
       await tester.pumpAndSettle();
       await tester.tap(find.text(S.openTally.en));
@@ -162,12 +170,107 @@ void main() {
     });
   });
 
+  group('portfolio', () {
+    testWidgets('Today says the value, its change since the last check, and what changed', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(find.text(InvestPortfolio.value.en), findsOneWidget);
+      expect(find.text(r'CA$11,628.00'), findsOneWidget);
+      expect(find.text('Up 0.2% since the last check'), findsOneWidget);
+      // The trend in words, with the market index over the same days.
+      expect(
+        find.text('Since Oct 22, 2026: up 1.1%. The market index, over the same days: down 0.8%.'),
+        findsOneWidget,
+      );
+      expect(find.text(r'Low CA$11,500.00 · high CA$11,628.00'), findsOneWidget);
+      await tester.scrollUntilVisible(find.text(InvestPortfolio.changed.en), 200);
+      expect(find.text('XEQT.TO did most of the lifting this week.'), findsOneWidget);
+    });
+
+    testWidgets('an anxious day keeps the percentages and hides every amount', (tester) async {
+      final core = FakeCore();
+      await pumpApp(tester, core: core);
+      await tester.tap(find.byKey(const ValueKey('feel-anxious')));
+      await tester.pumpAndSettle();
+      expect(find.text('Up 0.2% since the last check'), findsOneWidget);
+      expect(find.textContaining(r'CA$'), findsNothing);
+
+      await openPortfolio(tester);
+      expect(find.textContaining(r'CA$'), findsNothing);
+      // Gains and shares stay as percentages.
+      expect(find.text('+9.5%'), findsOneWidget);
+      expect(find.text('32.2%'), findsOneWidget);
+    });
+
+    testWidgets('Portfolio: the value against what was paid, cash apart, biggest share first', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      await openPortfolio(tester);
+      expect(find.text(r'CA$11,628.00'), findsOneWidget);
+      expect(
+        find.text(r'Your holdings are up 5.9% from what you paid (CA$9,800.00)'),
+        findsOneWidget,
+      );
+      expect(find.text(r'Plus CA$1,250.00 in cash'), findsOneWidget);
+      final first = tester.getTopLeft(find.text('iShares Core Equity ETF Portfolio'));
+      final second = tester.getTopLeft(find.text('VTI').first);
+      expect(first.dy, lessThan(second.dy));
+      expect(find.text(r'+9.5% · CA$324.00'), findsOneWidget);
+      expect(find.text('Target 40%'), findsOneWidget);
+      // Priced at what was paid: said, with why on hover or long-press.
+      expect(find.text(InvestPortfolio.fromPaid.en), findsOneWidget);
+    });
+
+    testWidgets('in French and dark, on a laptop', (tester) async {
+      await pumpApp(tester, size: laptop, theme: ThemeMode.dark, language: 'fr');
+      String fr(String a) => formatMoney(a, 'CAD', french: true);
+      expect(find.text(fr('11628.00')), findsOneWidget);
+      expect(find.text('En hausse de 0,2 % depuis la dernière vérification'), findsOneWidget);
+      await openPortfolio(tester, french: true);
+      final context = tester.element(find.byType(LedgerScreen));
+      expect(Theme.of(context).brightness, Brightness.dark);
+      expect(find.text(fr('11628.00')), findsOneWidget);
+      expect(find.text('Plus ${fr('1250.00')} en liquidités'), findsOneWidget);
+      expect(find.text(InvestPortfolio.holdings.fr), findsOneWidget);
+    });
+
+    testWidgets('a missing exchange rate means no total, and says which currency', (tester) async {
+      await pumpApp(tester, core: FakeCore()..noRate = true);
+      await openPortfolio(tester);
+      expect(find.text(InvestPortfolio.noTotal.en), findsOneWidget);
+      await tester.scrollUntilVisible(find.textContaining('USD'), 200);
+      expect(find.textContaining(investErrorMessage('fx_missing').en), findsOneWidget);
+    });
+
+    testWidgets('before the first daily check, Today says so and nothing is made up', (
+      tester,
+    ) async {
+      await pumpApp(tester, core: FakeCore()..noDailyValues = true);
+      expect(find.text(InvestPortfolio.noValue.en), findsOneWidget);
+      expect(find.text(r'CA$11,628.00'), findsNothing);
+      await openPortfolio(tester);
+      expect(find.text(InvestPortfolio.trackEmpty.en), findsOneWidget);
+    });
+
+    testWidgets('nothing new overnight is one quiet line, not a card', (tester) async {
+      await pumpApp(tester, core: FakeCore()..overnightItems = const []);
+      await tester.scrollUntilVisible(find.byKey(const ValueKey('overnight-none')), 200);
+      expect(
+        find.text('What changed overnight: nothing new from the last daily check.'),
+        findsOneWidget,
+      );
+      expect(find.byKey(const ValueKey('overnight')), findsNothing);
+    });
+  });
+
   group('preview book', () {
     testWidgets('says so, never syncs, and has no sign-out', (tester) async {
       final core = FakeCore()..email = null;
       await pumpApp(tester, core: core, preview: true, language: 'fr');
       expect(find.text(S.previewBanner.fr), findsOneWidget);
-      expect(find.text(S.totalCash.fr), findsOneWidget);
+      expect(find.text(InvestPortfolio.value.fr), findsOneWidget);
       expect(find.byTooltip(S.syncNow.fr), findsNothing);
       expect(core.syncs, 0);
       // The account page on a phone has its own app bar; no sync there either.
@@ -184,6 +287,7 @@ void main() {
     testWidgets('totals cash per currency, in English', (tester) async {
       await pumpApp(tester);
       await openPortfolio(tester);
+      await tester.scrollUntilVisible(find.text(S.totalCash.en), 200);
       expect(find.text(S.totalCash.en), findsOneWidget);
       // Never a bare dollar sign: CAD reads CA$.
       expect(find.text(r'CA$1,250.00'), findsOneWidget);
@@ -208,6 +312,7 @@ void main() {
       await openPortfolio(tester, french: true);
       final context = tester.element(find.byType(LedgerScreen));
       expect(Theme.of(context).brightness, Brightness.dark);
+      await tester.scrollUntilVisible(find.text(S.totalCash.fr), 200);
       expect(find.text(S.totalCash.fr), findsOneWidget);
       // French amounts use a narrow no-break space; build them the same way.
       String fr(String a) => formatMoney(a, 'CAD', french: true);
@@ -306,6 +411,11 @@ void main() {
       await openPortfolio(tester);
       // The first account is selected; picking TFSA shows its ledger
       // without leaving the list.
+      await tester.scrollUntilVisible(
+        find.text('RRSP'),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('RRSP'), findsOneWidget);
       await openTfsa(tester);
       expect(find.text('RRSP'), findsOneWidget);
@@ -330,6 +440,7 @@ void main() {
       await tester.tap(find.text(S.portfolioTab.en).last);
       await tester.pumpAndSettle();
       expect(find.text('November 2026'), findsNothing);
+      await tester.scrollUntilVisible(find.text(S.totalCash.en), 200);
       expect(find.text(S.totalCash.en), findsOneWidget);
     });
 

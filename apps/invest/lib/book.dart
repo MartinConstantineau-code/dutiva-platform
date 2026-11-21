@@ -53,6 +53,19 @@ class Book extends ChangeNotifier {
   /// Today as the steadying rules see it (ADR-0013), from the core.
   Steady? steady;
 
+  /// The book marked at the last prices the device read (the core's).
+  Portfolio? portfolio;
+
+  /// The last 30 daily values (Today) and the last 400 (Portfolio).
+  ValueTrend? trend;
+  ValueTrend? longTrend;
+
+  List<OvernightItem> _overnightEn = const [];
+  List<OvernightItem> _overnightFr = const [];
+
+  /// What changed overnight, in the holder's language.
+  List<OvernightItem> overnightIn({required bool french}) => french ? _overnightFr : _overnightEn;
+
   /// The holder's own calendar day, as the device reads it.
   String get today {
     final d = _clock();
@@ -202,6 +215,11 @@ class Book extends ChangeNotifier {
     memories = await _core.memories();
     _due = await _core.memoriesDueForReview();
     steady = await _core.steady(today);
+    portfolio = await _core.portfolio();
+    trend = await _core.valueTrend(30);
+    longTrend = await _core.valueTrend(400);
+    _overnightEn = await _core.overnight('en');
+    _overnightFr = await _core.overnight('fr');
     revision++;
     notifyListeners();
   }

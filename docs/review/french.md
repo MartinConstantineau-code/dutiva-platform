@@ -1070,8 +1070,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | String | English | French | Where it shows |
 |---|---|---|---|
 | `InvestLedger.cash` | Cash | Encaisse | Invest: Portfolio |
-| `InvestLedger.accountsOne` | {count} account | {count} compte | Invest: Portfolio; Invest: today_screen |
-| `InvestLedger.accounts` | {count} accounts | {count} comptes | Invest: Portfolio; Invest: today_screen |
+| `InvestLedger.accountsOne` | {count} account | {count} compte | Invest: Portfolio |
+| `InvestLedger.accounts` | {count} accounts | {count} comptes | Invest: Portfolio |
 | `InvestLedger.afterPending` | {amount} after {count} pending | {amount} après {count} en attente | Invest: Portfolio |
 | `InvestLedger.preview` | Preview: sample accounts on this device only. Nothing syncs. | Aperçu : comptes fictifs sur cet appareil seulement. Rien ne se synchronise. | Invest: Portfolio; Invest: today_screen |
 | `InvestLedger.depositAmount` | Deposit {amount} | Déposer {amount} | _not shown yet_ |
@@ -1110,8 +1110,8 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.nextStepWaiting` | {n} items are waiting for your yes in Tally. | {n} éléments attendent votre accord dans Tally. | Invest: today_screen |
 | `S.openTally` | Open Tally | Ouvrir Tally | Invest: today_screen |
 | `S.nextStepNone` | Nothing needs you today. | Rien ne vous attend aujourd’hui. | Invest: today_screen |
-| `S.caughtUp` | You’re all caught up. This list ends here. | Vous êtes à jour. Cette liste s’arrête ici. | Invest: today_screen |
-| `S.todayComing` | Holdings, their check-ups and the overnight brief come to this app next. The web app has them now. | Les placements, leur suivi et le bilan de la nuit arrivent bientôt dans cette app. L’app Web les a déjà. | Invest: today_screen |
+| `S.caughtUp` | You’re all caught up. This list ends here. | Vous êtes à jour. Cette liste s’arrête ici. | Invest: portfolio_view; Invest: today_screen |
+| `S.todayComing` | Check-ups for your holdings, trades and headlines come to this app next. The web app has them now. | Le suivi de vos placements, les opérations et les manchettes arrivent bientôt dans cette app. L’app Web les a déjà. | Invest: today_screen |
 | `S.checkupsTitle` | Why you own each holding | Pourquoi vous détenez chaque placement | Invest: checkups_screen |
 | `S.checkupsComing` | Check-ups, goals, topics and alerts come to this app next. The web app has them now, and nothing you do there is lost here. | Le suivi, les objectifs, les sujets et les alertes arrivent bientôt dans cette app. L’app Web les a déjà, et rien de ce que vous y faites n’est perdu ici. | Invest: checkups_screen |
 | `S.tallyIntro` | Tally proposes; you decide. Her drafts wait here until you say yes. | Tally propose; vous décidez. Ses ébauches attendent ici votre accord. | Invest: tally_screen |
@@ -1130,12 +1130,12 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `S.planComing` | Your Charter, the decision log and what happens on a market drop come to this app next. The web app has them now. | Votre Charte, le journal des décisions et ce qui se passe lors d’une baisse des marchés arrivent bientôt dans cette app. L’app Web les a déjà. | Invest: plan_screen |
 | `S.account` | Account | Compte | Invest: plan_screen |
 | `S.ledgerFootnote` | This records cash you moved elsewhere. Dutiva does not move money. | Ceci consigne l’argent que vous avez déplacé ailleurs. Dutiva ne déplace pas d’argent. | Invest: Portfolio |
-| `S.noAccounts` | No accounts on this device yet. Accounts are added on the web for now; sync to bring them here. | Aucun compte sur cet appareil pour l’instant. Les comptes s’ajoutent sur le Web; synchronisez pour les voir ici. | Invest: Portfolio; Invest: today_screen |
+| `S.noAccounts` | No accounts on this device yet. Accounts are added on the web for now; sync to bring them here. | Aucun compte sur cet appareil pour l’instant. Les comptes s’ajoutent sur le Web; synchronisez pour les voir ici. | Invest: Portfolio |
 | `S.pickAccount` | Choose an account | Choisissez un compte | Invest: Portfolio |
 | `S.balance` | Balance | Solde | Invest: Portfolio |
 | `S.noEntries` | No cash entries yet. | Aucun mouvement pour l’instant. | Invest: Portfolio |
 | `S.balanceAfter` | Balance {amount} | Solde {amount} | Invest: Portfolio |
-| `S.totalCash` | Cash across all accounts | Encaisse de tous les comptes | Invest: Portfolio; Invest: today_screen |
+| `S.totalCash` | Cash across all accounts | Encaisse de tous les comptes | Invest: Portfolio |
 | `S.cancelEntryBody` | This entry has not left this device yet. Cancel it? | Ce mouvement n’a pas encore quitté cet appareil. L’annuler? | Invest: Portfolio |
 | `S.keepEntry` | Keep | Garder | Invest: Portfolio |
 | `S.entryCancelled` | Entry cancelled. | Mouvement annulé. | Invest: Portfolio |

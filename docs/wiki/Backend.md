@@ -32,6 +32,12 @@ All through `core/dutiva-core/src/supabase.rs`
 | Record cash | `POST /functions/v1/invest-bot` | `{ action: "record-cash", opId, accountId, kind, amount, note }` |
 | Accounts | `GET /rest/v1/invest_accounts` | `id, name, kind, base_currency, cash_balance::text, status`, oldest first |
 | Cash events | `GET /rest/v1/invest_cash_events` | `id, account_id, kind, amount::text, currency, balance_after::text, note, created_at`, newest first, limit 500 |
+| Holdings | `GET /rest/v1/invest_positions` | `id, account_id, asset_class, symbol, quantity::text, avg_cost::text, currency, target_weight_pct::text, last_price::text`, oldest first |
+| Prices | `GET /rest/v1/invest_market_snapshots` | `asset_class, symbol, source, price::text, currency:fundamentals->>currency, quote_name, as_of`, for the symbols held (`symbol=in.(…)`); skipped when nothing is held |
+| Exchange rates | `GET /rest/v1/fx_rates` | `from_ccy, to_ccy, rate::text, as_of` |
+| Daily values | `GET /rest/v1/invest_book_snapshots` | `mark_date, value::text, currency`, the whole book only (`account_id=is.null`), newest first, limit 400 |
+| Market index | `GET /rest/v1/invest_benchmark_marks` | `mark_date, close::text` for `XEQT.TO`, newest first, limit 400 |
+| Overnight | `GET /rest/v1/invest_signals` | `id, title, body, title_fr, body_fr, created_at`, kind `insight`, status `new`, in the feed, newest first, limit 5 |
 
 Every request sends the anon key as `apikey`. Reads and writes carry the
 member's access token as the bearer, so RLS scopes every row to them.
