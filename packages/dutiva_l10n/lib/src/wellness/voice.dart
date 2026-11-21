@@ -34,6 +34,12 @@ abstract final class WellnessVoice {
     'Dictation uses Dutiva’s cloud, which is invite-only for now. Your keyboard’s own dictation still works.',
     'La dictée passe par le nuage de Dutiva, sur invitation pour l’instant. La dictée de votre clavier fonctionne toujours.',
   );
+  // The browser's ear on the device, downloading its model the first
+  // time (ear/worker.js). [FR self-authored]
+  static const preparing = Msg(
+    'Getting dictation ready on this device — a one-time download. After that, what you say is recognized on the device.',
+    'Préparation de la dictée sur cet appareil — un téléchargement unique. Ensuite, ce que vous dites est reconnu sur l’appareil.',
+  );
   // What the device said when the mic failed, to pass on. [FR self-authored]
   static const details = Msg('Details', 'Détails');
   static const detailsTitle = Msg('What the device said', 'Ce que l’appareil a répondu');

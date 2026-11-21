@@ -22,6 +22,7 @@ import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_mira/dutiva_mira.dart' show MiraView;
 import 'package:dutiva_voice/dutiva_voice.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/foundation.dart' show ValueListenable;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData, rootBundle;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
@@ -42,10 +43,17 @@ class SpeechDevice {
   Future<DeviceCaps> caps(String lang) => DeviceSpeech.instance.caps(lang);
 
   /// The platform's recognizer, on the device or (with consent) its own.
-  Ear ear({required bool onDevice}) => DeviceEar(onDevice: onDevice);
+  /// In a browser the ear on the device is a speech model in a worker,
+  /// with [fallback] (the product's service) while the model downloads.
+  Ear ear({required bool onDevice, Transcribe? fallback}) =>
+      (onDevice ? modelEar(fallback: fallback) : null) ?? DeviceEar(onDevice: onDevice);
 
   /// The product's speech service, through the microphone.
   Ear serverEar(Transcribe transcribe) => ServerEar(transcribe);
+
+  /// How far the browser ear's model has downloaded (0 to 1), while it
+  /// downloads the first time; null otherwise.
+  ValueListenable<double?> get earDownload => modelEarDownload;
 
   Voice voice() => DeviceVoice();
 
@@ -370,6 +378,9 @@ class Speech extends ChangeNotifier {
 
   bool _earDown = false;
 
+  /// The ear's one-time download was said (once a visit, as it starts).
+  bool toldDownload = false;
+
   /// Listening could not start on this device (the mic stream or the
   /// recognizer refused): the mic, the voice call and the video call stop
   /// being offered until the app opens again, rather than failing each
@@ -402,7 +413,7 @@ class Speech extends ChangeNotifier {
     final r = _known[lang];
     return switch (r?.listen) {
       'device' when r!.serverEar => FallbackEar(
-        speechDevice.ear(onDevice: true),
+        speechDevice.ear(onDevice: true, fallback: _transcribe),
         speechDevice.serverEar(_transcribe),
       ),
       'device' => speechDevice.ear(onDevice: true),
@@ -535,7 +546,24 @@ class _MicButtonState extends State<MicButton> {
   String _before = '';
 
   @override
+  void initState() {
+    super.initState();
+    speechDevice.earDownload.addListener(_downloading);
+  }
+
+  void _downloading() {
+    final speech = widget.speech;
+    if (speech.toldDownload || _ear == null || speechDevice.earDownload.value == null || !mounted) {
+      return;
+    }
+    speech.toldDownload = true;
+    ScaffoldMessenger.maybeOf(context)
+        ?.showSnackBar(SnackBar(content: Text(context.t(WellnessVoice.preparing)), persist: false));
+  }
+
+  @override
   void dispose() {
+    speechDevice.earDownload.removeListener(_downloading);
     unawaited(_ear?.cancel());
     super.dispose();
   }
@@ -642,12 +670,37 @@ class _MicButtonState extends State<MicButton> {
       if (widget.speech.listenRoute(lang) == null) return const SizedBox.shrink();
       final on = _ear != null;
       final t = WellnessTokens.of(context);
-      return IconButton(
-        key: ValueKey(widget.id),
-        tooltip: context.t(on ? WellnessVoice.stop : WellnessVoice.mic),
-        isSelected: on,
-        onPressed: widget.enabled || on ? () => _toggle(lang) : null,
-        icon: Icon(on ? LucideIcons.square : LucideIcons.mic, color: on ? t.clay : null),
+      return ValueListenableBuilder<double?>(
+        valueListenable: speechDevice.earDownload,
+        builder: (context, download, _) {
+          final button = IconButton(
+            key: ValueKey(widget.id),
+            tooltip: context.t(
+              download != null
+                  ? WellnessVoice.preparing
+                  : (on ? WellnessVoice.stop : WellnessVoice.mic),
+            ),
+            isSelected: on,
+            onPressed: widget.enabled || on ? () => _toggle(lang) : null,
+            icon: Icon(on ? LucideIcons.square : LucideIcons.mic, color: on ? t.clay : null),
+          );
+          if (download == null) return button;
+          // The model's one-time download, around the mic.
+          return Stack(
+            alignment: Alignment.center,
+            children: [
+              SizedBox.square(
+                dimension: 40,
+                child: CircularProgressIndicator.adaptive(
+                  key: ValueKey('${widget.id}-download'),
+                  value: download,
+                  strokeWidth: 2,
+                ),
+              ),
+              button,
+            ],
+          );
+        },
       );
     },
   );

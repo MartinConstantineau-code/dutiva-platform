@@ -19,7 +19,7 @@ The core decides, and every app asks it (`voice_listen_route`;
 
 | Listening, in order | When |
 |---|---|
-| `device` | The device recognizes the language on the device (Android 12 and later, `createOnDeviceSpeechRecognizer`). If it cannot start before hearing anything, the app moves to Dutiva's service when that is set up. |
+| `device` | The device recognizes the language on the device (Android 12 and later, `createOnDeviceSpeechRecognizer`; in a browser, a speech model in a worker, [below](#the-ear-in-a-browser)). If it cannot start before hearing anything, the app moves to Dutiva's service when that is set up. |
 | `server` | Dutiva's own speech service, through Wellness's `portal-voice` (`?action=transcribe&lang=`, a 16 kHz mono WAV). Audio is relayed, never stored. |
 | `platform` | The platform's own recognizer, which may send audio to Google or Apple: only when the member has said yes to "Let Mira use services outside Canada" (`cloud_ai_consent`). |
 | none | No mic is shown anywhere. |
@@ -205,7 +205,7 @@ emulator. arm64 device numbers remain the real test.
 | Her lips | `core/dutiva-core/src/lipsync.rs` (feature `lipsync`) | `LipsyncLine`: one sentence on her mouth, on the device voice (an estimated track run at the voice's learned pace), silent (captions at reading pace), or exact (`exact`: speech parts' tracks on the player's heard clock, `frame_heard`, each part placed on its own sentence of the line, `place_part`; Wellness's recorded and server lines); the mouth and how far the caption has got, per drawn frame ([Core](Core.md#miras-voice)). |
 | Exact speech | `core/dutiva-core/src/speech.rs` (feature `voice`) | What every exact source (a recorded line, June on the server, later on the device) hands over: `SpeechPart`s, one per sentence (a version 1 track, 16-bit mono PCM, its sample rate, the voice), read from WAV (`read_wav`) and pulled from a `SpeechStream` fed `portal-voice`'s NDJSON answer or parts made on the device. Voices as data: `june@1` and its recipe (`recipe_problems`, `pack_voice`); `voices_match`. The wire format and its fixtures are below. |
 | How she says words | `core/dutiva-core/src/pronounce.rs`, `src/data/pronunciation.json` | `say_as`, respellings and a lexicon, in both languages; exported for the server ([below](#how-she-says-words)). |
-| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`; a recorder that refuses 16 kHz, as a phone's browser may, is opened at 48 or 44.1 kHz and brought to 16 kHz by `Resampler`; a failure keeps what the platform said in `EarFailed.detail`, which the app offers under "Details" to copy and send, since the mic fails on devices we can't see. Only a microphone that can't start is `unavailable` (the mic stops being offered); a heard phrase the service didn't transcribe is `transcribe`, and one refused for want of cloud AI access is `invite-only` (ADR-0011): both keep the mic), `FallbackEar`, `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first) and `DevicePlayer` (the PCM player, [below](#the-player)). `Voice.say(text, lang, onStart, onWord, onEnd)`: `onWord` reports each word's start from Android's `onRangeStart`. One channel, `ca.dutiva/voice`; `caps` says whether the device has a player. **In a browser** (ADR-0008) there is no channel: `src/browser_speech_web.dart` answers instead. `caps` reports a voice only when the browser has an on-device one for the language (`localService`, a Canadian one first, so her words never go to a third party's speech service) and a player wherever Web Audio exists; the browser's recognizer is never offered (it sends audio away), so the product's service listens. `DeviceVoice` is `speechSynthesis`, word starts from its `boundary` events; `DevicePlayer` is Web Audio, one player for the page, lines in the order they were opened and heard time from the audio clock. Until 2026-11-21 the browser answered nothing, so every web call was captions only and the server's voice was never asked for. |
+| The device | `packages/dutiva_voice` | `DeviceEar` (Android's recognizer), `ServerEar` (the microphone through `record`, a `Vad` to find the end of the phrase, then `transcribe`; a recorder that refuses 16 kHz, as a phone's browser may, is opened at 48 or 44.1 kHz and brought to 16 kHz by `Resampler`; a failure keeps what the platform said in `EarFailed.detail`, which the app offers under "Details" to copy and send, since the mic fails on devices we can't see. Only a microphone that can't start is `unavailable` (the mic stops being offered); a heard phrase the service didn't transcribe is `transcribe`, and one refused for want of cloud AI access is `invite-only` (ADR-0011): both keep the mic), `FallbackEar`, `DeviceVoice` (Android's `TextToSpeech`, local voices only, a Canadian voice first) and `DevicePlayer` (the PCM player, [below](#the-player)). `Voice.say(text, lang, onStart, onWord, onEnd)`: `onWord` reports each word's start from Android's `onRangeStart`. One channel, `ca.dutiva/voice`; `caps` says whether the device has a player. **In a browser** (ADR-0008) there is no channel: `src/browser_speech_web.dart` answers instead. `caps` reports a voice only when the browser has an on-device one for the language (`localService`, so her words never go to a third party's speech service), and one that can be Mira's: she is a woman, so `herVoice` (`dutiva_voice`) ranks a voice known by its name to be a woman's first ("Zira", "Samantha", "… Female"), then one whose name doesn't say, a Canadian one first within each, and never one known to be a man's ("David", "Thomas"): with only those, her words show as captions and a player wherever Web Audio exists; the browser's recognizer is never offered (it sends audio away); the ear on the device is a speech model instead ([below](#the-ear-in-a-browser)). `DeviceVoice` is `speechSynthesis`, word starts from its `boundary` events; `DevicePlayer` is Web Audio, one player for the page, lines in the order they were opened and heard time from the audio clock. Until 2026-11-21 the browser answered nothing, so every web call was captions only and the server's voice was never asked for. |
 | Her figure | `packages/dutiva_mira` | `MiraFigure` (a widget whose painters draw through `MiraArtPainter`, driven by the rig: expressions, gestures, poses, views, breath, blinks, the mouth) and `MiraController`; her still art is generated by `tool/gen_mira.dart`. |
 | The app | `apps/wellness/lib/voice.dart` | `Speech` (per language: the listening route, the facts and the core's speaking plan, the ear, the platform voice and the player they give, what is being read aloud), `MicButton`, `CallController` (the machine, the ear, her voice and Mira's conversation joined; she speaks through a `MiraSpeaker`), `CallControls` and `CallStrip`. |
 | Her voice with her lips | `apps/wellness/lib/mira_speaker.dart` | `MiraSpeaker`: each sentence's source from the core (`line_source`), and a `LipsyncLine` for it: the platform voice's start, words and end, or a recorded or server line's parts through the player and its heard time, or captions; the line's frames go to every figure and the captions. A line ends when its sound does (her lips may stop first); an exact line that fails finishes in captions ([below](#exact-lines-in-the-app)). |
@@ -410,6 +410,56 @@ self-authored, and "Mira" (`Meera`, `ˈmiːɹə`; French as written,
 A mic sits in the check-in note, the journal page and Mira's composer.
 What is heard joins what was written; tapping again stops. A blocked
 microphone, silence and an unreachable service each say so in a line.
+In a browser the phrase is recognized on the device once the model is
+there ([The ear in a browser](#the-ear-in-a-browser)).
+
+### The ear in a browser
+
+Since 2026-11-21 the web app listens on the device, phones first: a
+small speech model runs in a worker (`apps/wellness/web/ear/worker.js`,
+Transformers.js 4.3.2 on ONNX Runtime Web's plain CPU build, WebAssembly
+with SIMD on one thread: with two or four, loading Whisper stalled for
+good in Chrome).
+
+| Language | Model | Download, once |
+|---|---|---|
+| English | Moonshine tiny (`onnx-community/moonshine-tiny-ONNX`, 27M parameters, 8-bit) | about 28 MB |
+| French | Whisper tiny (`onnx-community/whisper-tiny`, 39M parameters, 8-bit) | about 41 MB |
+
+Measured in Chrome on a laptop, warm, under the live site's headers
+(2026-11-21): a 4-second English phrase in 0.24 s, a 6-second French one
+in 1.5 s, each word for word; switching language reloads the model in
+about 1 s. Whisper base heard the French as well but took 3.8 s (a
+phone is two to three times slower), and French Moonshine
+(`moonshine-tiny-fr-ONNX`) stopped after the first word. Not yet timed
+on a phone.
+
+- **What goes where:** the microphone and the voice detector are
+  `ServerEar`'s; the finished phrase (16 kHz floats) goes to the worker,
+  never to a server. Only the model files are fetched, from Hugging
+  Face, and kept in the browser's cache (`transformers-cache`). One model
+  is in memory at a time.
+- **The rule, `LocalFirst` (`dutiva_voice`):** a model already on the
+  device hears the phrase. The first time, the model downloads as the
+  mic opens and the phrase goes to Dutiva's service meanwhile; if the
+  service can't take it (down, or invite-only), the phrase waits for the
+  model. A model that fails falls back to the service. A browser asking
+  to save data (`navigator.connection.saveData`) downloads only when
+  nothing else could listen.
+- **What the member sees:** a ring around the mic while the model
+  downloads, and once a visit `WellnessVoice.preparing` ("a one-time
+  download. After that, what you say is recognized on the device").
+- **Who gets it:** `caps` reports `onDeviceEar` for English and French
+  where the browser has WebAssembly, module workers and the Cache API,
+  and reports at least 2 GB of memory (or none); the core's route is
+  then `device` (`modelEar` in `dutiva_voice`, through
+  `SpeechDevice.ear`).
+- **Serving it:** the runtime (`ear/vendor/`, 15 MB, git-ignored) comes
+  from `tool/fetch_web_ear.sh wellness` (pinned versions, `npm pack`
+  checks integrity, nothing runs at install) before `flutter build web`.
+  The service worker leaves `ear/` to the browser's HTTP cache, never
+  precached (so a new build of the app doesn't fetch it again); Transformers.js's own `blob:` copy of the runtime is off
+  (`useWasmCache = false`), since the site runs only its own scripts.
 
 ## Read aloud and voice replies
 
@@ -456,8 +506,9 @@ when the app returns to the foreground.
 
 ## Platforms
 
-Android today. Elsewhere `DeviceSpeech.caps` reports nothing, so the app
-offers Dutiva's service where it is set up, or no voice at all. iOS
+Android today, and the browser (its own model, [above](#the-ear-in-a-browser)).
+Elsewhere `DeviceSpeech.caps` reports nothing, so the app offers
+Dutiva's service where it is set up, or no voice at all. iOS
 (`SFSpeechRecognizer` with on-device recognition, `AVSpeechSynthesizer`)
 waits for a Mac.
 
@@ -473,7 +524,8 @@ included) and her lips (the exact line included) are Rust tests in
 from Kotlin and Swift against the real core, and also the speaking
 plan, the safety mark on a call, the recipe check, the fixture stream
 and exact lines of one and two sentences (the Swift ones written
-against the generated API, not yet run). `dutiva_voice` tests the voice detector, the fallback and the
+against the generated API, not yet run). `dutiva_voice` tests the voice detector, the fallback, `LocalFirst`
+(`local_first_test.dart`) and the
 channel (`onWord` and the player included). `dutiva_mira` tests the rig against goldens
 recorded from the prototype, and the figure at phone and laptop sizes,
 both rooms, under reduced motion. The Wellness widget tests drive

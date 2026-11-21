@@ -22,6 +22,9 @@
 //   (2026-11-20).
 // - The renderer (`canvaskit/`): the cache first. Its cache is named for
 //   its files, so it can't go stale.
+// - The ear's speech runtime (`ear/`): never touched; the browser's own
+//   HTTP cache keeps it. Its models are in the worker's own cache
+//   (`transformers-cache`), which survives new builds.
 // - Anything from another origin (the product's server) is never touched:
 //   the member's data goes through the core, not through this cache.
 // - Sharing into the app (the manifest's share target, ADR-0002): the
@@ -49,6 +52,16 @@ const CARRY = 'dutiva-carry';
 /** The renderer's files, under the app's scope. */
 function isRenderer(url) {
   return url.href.startsWith(new URL('canvaskit/', self.registration.scope).href);
+}
+
+/**
+ * The ear's speech runtime (`ear/`, 15 MB, fetched the first time the
+ * member dictates in the browser): left to the browser's HTTP cache, as
+ * it was measured, and kept out of the shell's caches (a new build of the
+ * app would otherwise fetch it again).
+ */
+function isEar(url) {
+  return url.href.startsWith(new URL('ear/', self.registration.scope).href);
 }
 
 self.addEventListener('install', (event) => {
@@ -107,7 +120,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || isEar(url)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

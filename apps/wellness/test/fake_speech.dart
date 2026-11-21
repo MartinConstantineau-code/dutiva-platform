@@ -5,6 +5,7 @@ import 'dart:typed_data';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
+import 'package:flutter/foundation.dart' show ValueListenable, ValueNotifier;
 import 'package:dutiva_wellness/core_port.dart';
 import 'package:dutiva_wellness/june_voice.dart' show LoadedLocal, LocalVoicePort;
 import 'package:dutiva_wellness/voice.dart';
@@ -207,9 +208,19 @@ class FakeSpeechDevice extends SpeechDevice {
   Future<DeviceCaps> caps(String lang) async =>
       DeviceCaps(onDeviceEar: onDevice, platformEar: platform, voice: hasVoice, player: hasPlayer);
 
+  /// The fallback the app gave the ear on the device (the service).
+  Transcribe? earFallback;
+
+  /// The browser ear's model download (0 to 1), null when none.
+  final download = ValueNotifier<double?>(null);
+
   @override
-  Ear ear({required bool onDevice}) {
+  ValueListenable<double?> get earDownload => download;
+
+  @override
+  Ear ear({required bool onDevice, Transcribe? fallback}) {
     ears.add(onDevice ? 'device' : 'platform');
+    if (onDevice) earFallback = fallback;
     return mic;
   }
 
