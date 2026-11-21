@@ -248,7 +248,7 @@ colour roles are its own, not Invest's:
 | `accent`, `accentStrong` | Sage: actions, selection; pressed | `#93AF8B`, `#ABC5A2` | `#526F4C`, `#4A6647` |
 | `accentFg`, `accentSoft` | Label on a filled button; the sage wash | `#141A13`, `#28351F` | `#F8F6EE`, `#E4EBDB` |
 | `clay`, `claySoft` | The warm second accent; its wash | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
-| `gold`, `goldSoft` | Clay under the name the November 18 rebuild gave it | `#CF9070`, `#36261B` | `#955738`, `#F0DFD0` |
+| `gold`, `goldSoft` | The gold accent; Mira's panels (dark: a moss a step above the surface, 2026-11-20) | `#D9B85C`, `#1F281B` | `#8A6D14`, `#F3E5B8` |
 | `field` | Input fill | `#1D251B` | `#FFFDF7` |
 | `shadow` | The soft card's shadow tone, at 3% and 20% | `#323C28` | `#323C28` |
 | `glow1`-`glow3` | The ambient light behind member surfaces: equal to the page in both themes, so the page is one even colour (dark lost its olive-brown pools, 2026-11-20) | `#141A13` | `#FDF8EC` |
