@@ -929,6 +929,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_notes(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_own_voice(
@@ -938,6 +940,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_paths(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_portfolio(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_post(
     ): Int
@@ -1070,6 +1074,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_unblock(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_value_trend(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code(
     ): Int
@@ -1383,6 +1389,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_notes(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_speech(`ptr`: Long,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1392,6 +1400,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_paths(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(`ptr`: Long,`path`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_portfolio(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_post(`ptr`: Long,`spaceId`: RustBuffer.ByValue,`parentId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,`mediaPath`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1524,6 +1534,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_unblock(`ptr`: Long,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(`ptr`: Long,`bytes`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_value_trend(`ptr`: Long,`days`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_verify_code(`ptr`: Long,`email`: RustBuffer.ByValue,`code`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2131,6 +2143,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() and 0xFFFF) != 13149) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() and 0xFFFF) != 45544) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() and 0xFFFF) != 60616) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2144,6 +2159,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url() and 0xFFFF) != 64682) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_portfolio() and 0xFFFF) != 57126) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_post() and 0xFFFF) != 45658) {
@@ -2342,6 +2360,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo() and 0xFFFF) != 27443) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_value_trend() and 0xFFFF) != 64217) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() and 0xFFFF) != 62943) {
@@ -3673,6 +3694,14 @@ public interface DutivaCoreInterface {
     fun `notes`(): NotesInbox
     
     /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `overnight`(`lang`: kotlin.String): List<OvernightItem>
+    
+    /**
      * What Mira says in the member's voice: one part per sentence, in order.
      *
      * # Errors
@@ -3712,6 +3741,14 @@ public interface DutivaCoreInterface {
      * The online errors.
      */
     fun `photoUrl`(`path`: kotlin.String): kotlin.String
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `portfolio`(): Portfolio
     
     /**
      * Posts or replies; the server decides what happens to it.
@@ -4248,6 +4285,15 @@ public interface DutivaCoreInterface {
      * `InvalidPhoto` (`type`, `size`), the online errors.
      */
     fun `uploadPhoto`(`bytes`: kotlin.ByteArray): kotlin.String
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+    fun `valueTrend`(`days`: kotlin.UInt): ValueTrend
     
     /**
      * Signs in with the emailed code.
@@ -6156,6 +6202,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `overnight`(`lang`: kotlin.String): List<OvernightItem> {
+            return FfiConverterSequenceTypeOvernightItem.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * What Mira says in the member's voice: one part per sentence, in order.
      *
      * # Errors
@@ -6253,6 +6320,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`path`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `portfolio`(): Portfolio {
+            return FfiConverterTypePortfolio.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_portfolio(
+        it,
+        _status)
 }
     }
     )
@@ -7661,6 +7748,28 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterByteArray.lower(`bytes`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+    @Throws(DutivaException::class)override fun `valueTrend`(`days`: kotlin.UInt): ValueTrend {
+            return FfiConverterTypeValueTrend.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_value_trend(
+        it,
+        
+        FfiConverterUInt.lower(`days`),_status)
 }
     }
     )
@@ -12346,6 +12455,121 @@ public object FfiConverterTypeHabitKeep: FfiConverterRustBuffer<HabitKeep> {
 
 
 /**
+ * One holding, marked at the last price the device read (Invest).
+ * Amounts are in the portfolio's base currency.
+ */
+data class Holding (
+    var `id`: kotlin.String
+    , 
+    var `accountId`: kotlin.String
+    , 
+    var `accountName`: kotlin.String
+    , 
+    var `symbol`: kotlin.String
+    , 
+    /**
+     * The company or fund's name; the ticker when the feed has none.
+     */
+    var `name`: kotlin.String
+    , 
+    var `assetClass`: kotlin.String
+    , 
+    var `quantity`: kotlin.String
+    , 
+    /**
+     * None without an exchange rate.
+     */
+    var `value`: kotlin.String?
+    , 
+    /**
+     * Value less what was paid, signed.
+     */
+    var `gain`: kotlin.String?
+    , 
+    var `gainChange`: ValueChange?
+    , 
+    /**
+     * Share of the whole book, cash included, in percent.
+     */
+    var `sharePct`: kotlin.String?
+    , 
+    /**
+     * The share the holder aims for.
+     */
+    var `targetPct`: kotlin.String?
+    , 
+    /**
+     * `snapshot`, `last_price` or `avg_cost`.
+     */
+    var `priceSource`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
+    override fun read(buf: ByteBuffer): Holding {
+        return Holding(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeValueChange.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Holding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`accountName`) +
+            FfiConverterString.allocationSize(value.`symbol`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`assetClass`) +
+            FfiConverterString.allocationSize(value.`quantity`) +
+            FfiConverterOptionalString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`gain`) +
+            FfiConverterOptionalTypeValueChange.allocationSize(value.`gainChange`) +
+            FfiConverterOptionalString.allocationSize(value.`sharePct`) +
+            FfiConverterOptionalString.allocationSize(value.`targetPct`) +
+            FfiConverterString.allocationSize(value.`priceSource`)
+    )
+
+    override fun write(value: Holding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`accountName`, buf)
+            FfiConverterString.write(value.`symbol`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`assetClass`, buf)
+            FfiConverterString.write(value.`quantity`, buf)
+            FfiConverterOptionalString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`gain`, buf)
+            FfiConverterOptionalTypeValueChange.write(value.`gainChange`, buf)
+            FfiConverterOptionalString.write(value.`sharePct`, buf)
+            FfiConverterOptionalString.write(value.`targetPct`, buf)
+            FfiConverterString.write(value.`priceSource`, buf)
+    }
+}
+
+
+
+/**
  * One journal entry.
  */
 data class JournalEntry (
@@ -14322,6 +14546,47 @@ public object FfiConverterTypeNotesInbox: FfiConverterRustBuffer<NotesInbox> {
 
 
 /**
+ * One thing the daily check found overnight, in the holder's language.
+ */
+data class OvernightItem (
+    var `id`: kotlin.String
+    , 
+    var `text`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOvernightItem: FfiConverterRustBuffer<OvernightItem> {
+    override fun read(buf: ByteBuffer): OvernightItem {
+        return OvernightItem(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OvernightItem) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`text`)
+    )
+
+    override fun write(value: OvernightItem, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
  * One sentence in the member's own voice: its lip track (JSON, version 1)
  * and its WAV.
  */
@@ -14605,6 +14870,105 @@ public object FfiConverterTypePaths: FfiConverterRustBuffer<Paths> {
     override fun write(value: Paths, buf: ByteBuffer) {
             FfiConverterSequenceTypeGrowthPath.write(value.`paths`, buf)
             FfiConverterSequenceTypePathEnrollment.write(value.`enrollments`, buf)
+    }
+}
+
+
+
+/**
+ * The book marked at the last prices (Invest): the total, holdings and
+ * cash, what the holdings cost, and every holding, biggest share first.
+ */
+data class Portfolio (
+    var `baseCurrency`: kotlin.String
+    , 
+    /**
+     * None when any part has no exchange rate.
+     */
+    var `total`: kotlin.String?
+    , 
+    var `holdingsValue`: kotlin.String?
+    , 
+    var `cash`: kotlin.String?
+    , 
+    var `paid`: kotlin.String?
+    , 
+    var `vsPaid`: ValueChange?
+    , 
+    var `holdings`: List<Holding>
+    , 
+    /**
+     * Symbols with no price, valued at what was paid.
+     */
+    var `unpriced`: List<kotlin.String>
+    , 
+    /**
+     * Currencies with no rate to the base currency.
+     */
+    var `unconverted`: List<kotlin.String>
+    , 
+    var `pricesAt`: kotlin.String?
+    , 
+    /**
+     * None before the first sync.
+     */
+    var `readAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypePortfolio: FfiConverterRustBuffer<Portfolio> {
+    override fun read(buf: ByteBuffer): Portfolio {
+        return Portfolio(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeValueChange.read(buf),
+            FfiConverterSequenceTypeHolding.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: Portfolio) = (
+            FfiConverterString.allocationSize(value.`baseCurrency`) +
+            FfiConverterOptionalString.allocationSize(value.`total`) +
+            FfiConverterOptionalString.allocationSize(value.`holdingsValue`) +
+            FfiConverterOptionalString.allocationSize(value.`cash`) +
+            FfiConverterOptionalString.allocationSize(value.`paid`) +
+            FfiConverterOptionalTypeValueChange.allocationSize(value.`vsPaid`) +
+            FfiConverterSequenceTypeHolding.allocationSize(value.`holdings`) +
+            FfiConverterSequenceString.allocationSize(value.`unpriced`) +
+            FfiConverterSequenceString.allocationSize(value.`unconverted`) +
+            FfiConverterOptionalString.allocationSize(value.`pricesAt`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`)
+    )
+
+    override fun write(value: Portfolio, buf: ByteBuffer) {
+            FfiConverterString.write(value.`baseCurrency`, buf)
+            FfiConverterOptionalString.write(value.`total`, buf)
+            FfiConverterOptionalString.write(value.`holdingsValue`, buf)
+            FfiConverterOptionalString.write(value.`cash`, buf)
+            FfiConverterOptionalString.write(value.`paid`, buf)
+            FfiConverterOptionalTypeValueChange.write(value.`vsPaid`, buf)
+            FfiConverterSequenceTypeHolding.write(value.`holdings`, buf)
+            FfiConverterSequenceString.write(value.`unpriced`, buf)
+            FfiConverterSequenceString.write(value.`unconverted`, buf)
+            FfiConverterOptionalString.write(value.`pricesAt`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
     }
 }
 
@@ -15612,6 +15976,169 @@ public object FfiConverterTypeSyncResult: FfiConverterRustBuffer<SyncResult> {
             FfiConverterUInt.write(value.`rejected`, buf)
             FfiConverterUInt.write(value.`accounts`, buf)
             FfiConverterUInt.write(value.`events`, buf)
+    }
+}
+
+
+
+/**
+ * One day on the trend: the server's value of the whole book.
+ */
+data class TrendPoint (
+    var `day`: kotlin.String
+    , 
+    var `value`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTrendPoint: FfiConverterRustBuffer<TrendPoint> {
+    override fun read(buf: ByteBuffer): TrendPoint {
+        return TrendPoint(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TrendPoint) = (
+            FfiConverterString.allocationSize(value.`day`) +
+            FfiConverterString.allocationSize(value.`value`)
+    )
+
+    override fun write(value: TrendPoint, buf: ByteBuffer) {
+            FfiConverterString.write(value.`day`, buf)
+            FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
+ * A change said in words (Invest): `up`, `down` or `flat` (under
+ * 0.05 %), and its size in percent, one decimal, never signed.
+ */
+data class ValueChange (
+    var `direction`: kotlin.String
+    , 
+    var `pct`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeValueChange: FfiConverterRustBuffer<ValueChange> {
+    override fun read(buf: ByteBuffer): ValueChange {
+        return ValueChange(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ValueChange) = (
+            FfiConverterString.allocationSize(value.`direction`) +
+            FfiConverterString.allocationSize(value.`pct`)
+    )
+
+    override fun write(value: ValueChange, buf: ByteBuffer) {
+            FfiConverterString.write(value.`direction`, buf)
+            FfiConverterString.write(value.`pct`, buf)
+    }
+}
+
+
+
+/**
+ * The whole book's value over the daily checks (Invest).
+ */
+data class ValueTrend (
+    var `currency`: kotlin.String?
+    , 
+    var `latest`: kotlin.String?
+    , 
+    var `latestDay`: kotlin.String?
+    , 
+    /**
+     * The latest value against the one before.
+     */
+    var `sinceLast`: ValueChange?
+    , 
+    var `points`: List<TrendPoint>
+    , 
+    /**
+     * The first point against the last.
+     */
+    var `over`: ValueChange?
+    , 
+    /**
+     * The market index over the same days, said in words.
+     */
+    var `index`: ValueChange?
+    , 
+    var `indexSymbol`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeValueTrend: FfiConverterRustBuffer<ValueTrend> {
+    override fun read(buf: ByteBuffer): ValueTrend {
+        return ValueTrend(
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalTypeValueChange.read(buf),
+            FfiConverterSequenceTypeTrendPoint.read(buf),
+            FfiConverterOptionalTypeValueChange.read(buf),
+            FfiConverterOptionalTypeValueChange.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ValueTrend) = (
+            FfiConverterOptionalString.allocationSize(value.`currency`) +
+            FfiConverterOptionalString.allocationSize(value.`latest`) +
+            FfiConverterOptionalString.allocationSize(value.`latestDay`) +
+            FfiConverterOptionalTypeValueChange.allocationSize(value.`sinceLast`) +
+            FfiConverterSequenceTypeTrendPoint.allocationSize(value.`points`) +
+            FfiConverterOptionalTypeValueChange.allocationSize(value.`over`) +
+            FfiConverterOptionalTypeValueChange.allocationSize(value.`index`) +
+            FfiConverterString.allocationSize(value.`indexSymbol`)
+    )
+
+    override fun write(value: ValueTrend, buf: ByteBuffer) {
+            FfiConverterOptionalString.write(value.`currency`, buf)
+            FfiConverterOptionalString.write(value.`latest`, buf)
+            FfiConverterOptionalString.write(value.`latestDay`, buf)
+            FfiConverterOptionalTypeValueChange.write(value.`sinceLast`, buf)
+            FfiConverterSequenceTypeTrendPoint.write(value.`points`, buf)
+            FfiConverterOptionalTypeValueChange.write(value.`over`, buf)
+            FfiConverterOptionalTypeValueChange.write(value.`index`, buf)
+            FfiConverterString.write(value.`indexSymbol`, buf)
     }
 }
 
@@ -16827,6 +17354,38 @@ public object FfiConverterOptionalTypeSpeechPart: FfiConverterRustBuffer<SpeechP
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeValueChange: FfiConverterRustBuffer<ValueChange?> {
+    override fun read(buf: ByteBuffer): ValueChange? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeValueChange.read(buf)
+    }
+
+    override fun allocationSize(value: ValueChange?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeValueChange.allocationSize(value)
+        }
+    }
+
+    override fun write(value: ValueChange?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeValueChange.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceUInt: FfiConverterRustBuffer<List<kotlin.UInt>> {
     override fun read(buf: ByteBuffer): List<kotlin.UInt> {
         val len = buf.getInt()
@@ -17443,6 +18002,34 @@ public object FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer<List<Hab
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holding>> {
+    override fun read(buf: ByteBuffer): List<Holding> {
+        val len = buf.getInt()
+        return List<Holding>(len) {
+            FfiConverterTypeHolding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<Holding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHolding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<Holding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHolding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeJournalEntry: FfiConverterRustBuffer<List<JournalEntry>> {
     override fun read(buf: ByteBuffer): List<JournalEntry> {
         val len = buf.getInt()
@@ -17835,6 +18422,34 @@ public object FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer<List<No
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer<List<OvernightItem>> {
+    override fun read(buf: ByteBuffer): List<OvernightItem> {
+        val len = buf.getInt()
+        return List<OvernightItem>(len) {
+            FfiConverterTypeOvernightItem.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OvernightItem>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOvernightItem.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OvernightItem>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOvernightItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeOwnSpeechPart: FfiConverterRustBuffer<List<OwnSpeechPart>> {
     override fun read(buf: ByteBuffer): List<OwnSpeechPart> {
         val len = buf.getInt()
@@ -18077,6 +18692,34 @@ public object FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer<List<R
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeReviewTopic.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeTrendPoint: FfiConverterRustBuffer<List<TrendPoint>> {
+    override fun read(buf: ByteBuffer): List<TrendPoint> {
+        val len = buf.getInt()
+        return List<TrendPoint>(len) {
+            FfiConverterTypeTrendPoint.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<TrendPoint>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeTrendPoint.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<TrendPoint>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeTrendPoint.write(it, buf)
         }
     }
 }

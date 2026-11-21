@@ -117,7 +117,7 @@ You (follow the system, English, French). The choice is stored
 outside the encrypted portfolio copy, so it applies before sign-in and
 after sign-out ([Invest app](Invest-App.md#you)).
 
-## Money and dates (`formatMoney`, `formatMonth`, `formatWhen`)
+## Money and dates (`formatMoney`, `formatMonth`, `formatWhen`, `formatDay`, `formatPct`)
 
 Formatted from the core's exact text, never through a double. A currency
 is never a bare `$`: a CAD and USD portfolio cannot tell CA$ from US$ by
@@ -131,6 +131,12 @@ the glyph (Invest `BRAND.md`).
 | Negative | `−CA$20.50` | `−20,50 $ CA` |
 | Month | November 2026 | novembre 2026 |
 | Date and time | Nov 10, 2026, 15:03 | 10 nov. 2026, 15 h 03 |
+| Day (`formatDay`) | Oct 22, 2026 | 22 oct. 2026 |
+| Percent (`formatPct`) | 2.3% | 2,3 % (a narrow no-break space, U+202F, before `%`) |
+
+`formatPct` takes the core's rounded, unsigned percent as text and only
+changes the decimal mark; `formatDay` reads `YYYY-MM-DD` as the date it
+names, never shifted by a time zone. Both match the web app's.
 
 - **Spaces:** French groups thousands with a no-break space (U+00A0), as
   fr-CA does, and every space inside an amount is a no-break space, so a

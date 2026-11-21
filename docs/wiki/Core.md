@@ -36,6 +36,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `pronounce.rs` | `lipsync` | How Mira says words, as data the core owns: `say_as`, respellings and a lexicon in IPA, in English and French, read from `src/data/pronunciation.json`; `tool/gen_pronunciation.dart` exports it for the server. Pure; no espeak-ng. |
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
+| `portfolio.rs` | `portfolio` | Invest's portfolio: holdings, prices, exchange rates, the whole book's daily values, the market index's closes and the overnight insights, read whole on every sync and kept for offline reading; the book marked the web app's way (`markBook`), the trend and its changes in words. Store migration 15. See [The portfolio](#the-portfolio). |
 | `checkin.rs` | `checkin` (with `sync`) | Wellness's daily check-in: one per day, its rules, the saves queued by revision and the merge of the server's recent days. See [Check-ins](#check-ins). |
 | `habits.rs` | `habits` (with `sync`) | Wellness's habits, "small kindnesses": added, ticked on a day, each with a low-battery version, archived on remove; saved on the device, queued by revision, synced (habits before ticks) and pulled for the last fortnight. Store migration 6. See [Habits and your days](#habits-and-your-days). |
 | `days.rs` | `habits` (with `sync`) | Today's glance (the last seven days: check-ins, habits kept, mood and energy averages in tenths, this month's low-battery days) and "Your days" (earlier days with a check-in, a habit kept or a journal entry, and today for its entries, each entry on the member's own day), from the device. |
@@ -162,6 +163,9 @@ Every app and both adapters hold one `Core` per product per device.
 | `show_amounts_today(day)` | "Show amounts anyway", for the rest of the day. | `InvalidCheckin` |
 | `set_steady_settings(checkin_on, hide_amounts)` | The daily check-in on or off, and "Hide dollar amounts". | `InvalidCheckin` |
 | `forget_money_feelings()` | Deletes every answer on this device; the settings stay. | `Store` |
+| `portfolio()` | The book marked at the last prices the device read (Invest): the total, holdings and cash, what the holdings cost, every holding biggest share first, and what has no price or no rate. | `Store` |
+| `value_trend(days)` | The whole book's server-written daily values over the last `days` checks (2 to 400), the latest against the one before, the first against the last, and the market index over the same days. | `Store` |
+| `overnight(lang)` | What changed overnight in `en` or `fr`: the daily check's new insights, at most five. | `Store` |
 | `reminder_prefs()` | The member's reminder settings, or the web's defaults (off, 19:30, every day). | online errors |
 | `save_reminder_prefs(prefs)` | Saves them as the member's own row. | `Rejected("invalid_reminder")`, online errors |
 | `save_push_endpoint(endpoint, p256dh, auth)` | Keeps where to reach this browser for reminders. | `Rejected("invalid_reminder")`, online errors |
@@ -391,6 +395,49 @@ order or a verdict.
   product) gets `InvalidCheckin`; `forget_money_feelings` deletes the
   answers on their own. The device keeps the last 84 days
   (`money_feelings`, migration 14; the settings are `meta` keys).
+
+## The portfolio
+
+`portfolio.rs` is phase 1 of the native Invest plan
+([plan](../plans/invest-native.md)). Each Invest sync, after the
+ledger, reads the portfolio whole through `Remote::fetch_portfolio` and
+replaces the device's copy in one transaction (migration 15). A failed
+read, or a number that is not a number, fails the sync and keeps the
+last copy; sign-out wipes it with everything else. Wellness never asks.
+
+What it reads ([Backend](Backend.md#what-the-core-calls-invest)): every
+holding, the prices for the symbols held, every exchange rate, the last
+400 whole-book daily values and closes of the market index (XEQT.TO),
+and up to five new insights from the daily check.
+
+The book is marked by the web app's rules (`markBook`, Invest repo
+`src/data/bookkeeping.ts`), ported so every client agrees:
+
+- **A holding's price** is its feed price, else the last price recorded
+  on it, else what was paid; the holder's own mark (`manual`) wins over
+  a feed's for the same instrument. `unpriced` lists the holdings
+  valued at what was paid.
+- **A feed price is in the feed's currency** (`fundamentals->>currency`),
+  not the holding's.
+- **One conversion path:** the stored rate, or the inverse of the
+  opposite one; a zero, negative or malformed rate is no rate. With no
+  rate there is no converted amount and **no total**: `unconverted`
+  names the currency. The device never adds a guess.
+- **The base currency** is the first active account's (CAD with none);
+  archived accounts and their holdings are left out.
+- **What was paid** is said only when every holding's cost converts.
+- **Shares** are of the whole book, cash included; biggest first, and a
+  holding with no value goes last.
+
+The **daily value** (`invest_book_snapshots`, the whole book) and the
+**overnight insights** (`invest_signals`, kind `insight`, status `new`)
+are the server's verdicts, read as they are: the device never
+recomputes them. `value_trend` says the latest value against the one
+before (Today, D20) and the first against the last (D21), and the
+market index from the trend's first day to its last, in words. Every
+change is `up`, `down` or `flat` (under 0.05 %), with its size in
+percent to one decimal, never signed. Money is rounded half away from
+zero to two decimals, as the web does.
 
 ## The field guide
 
@@ -798,8 +845,10 @@ the apps only listen and speak.
 
 `Core::open_preview()` (feature `preview`) gives a self-contained book:
 an encrypted **in-memory** store seeded with two CAD accounts, RRSP at
-250.00 and TFSA at 1,000.00, with a short deposit history, and a
-`Remote` whose every call returns `Offline`. Every local rule runs for
+250.00 and TFSA at 1,000.00, with a short deposit history, a sample
+portfolio (two ETFs in CAD, one in USD at a sample rate of 1.40, thirty
+daily values ending at 11,628.00, the index over the same days and two
+overnight insights), and a `Remote` whose every call returns `Offline`. Every local rule runs for
 real: recording, overdraft, pending, cancelling, totals. Nothing reaches
 a network, and nothing persists after the process ends.
 

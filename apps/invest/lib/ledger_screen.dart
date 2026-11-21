@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'book.dart';
+import 'portfolio_view.dart';
 import 'failures.dart';
 import 'record_sheet.dart';
 import 'adaptive.dart';
@@ -56,7 +57,7 @@ class _LedgerScreenState extends State<LedgerScreen> {
 
         return Scaffold(
           appBar: AppBar(
-            title: Text(context.t(S.ledgerTitle)),
+            title: Text(context.t(S.portfolioTab)),
             actions: [if (!book.preview) _SyncButton(book: book)],
           ),
           body: SafeArea(
@@ -253,6 +254,15 @@ class _AccountList extends StatelessWidget {
         padding: const EdgeInsets.all(Space.lg),
         children: [
           _SyncStatus(book: book),
+          PortfolioHero(book: book),
+          HoldingsCard(book: book),
+          Padding(
+            padding: const EdgeInsets.only(bottom: Space.sm),
+            child: Text(
+              context.t(S.ledgerTitle),
+              style: const TextStyle(fontWeight: FontWeight.w600),
+            ),
+          ),
           if (book.accounts.length > 1) _Totals(book: book),
           if (book.accounts.isEmpty)
             Padding(

@@ -58,6 +58,8 @@ pub mod mira;
 pub mod notes;
 #[cfg(feature = "voice")]
 pub mod own_voice;
+#[cfg(feature = "portfolio")]
+pub mod portfolio;
 #[cfg(feature = "practice")]
 pub mod practice;
 #[cfg(feature = "preview")]
@@ -104,6 +106,8 @@ pub use memory::{MemoryView, NewMemory};
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
 #[cfg(feature = "voice")]
 pub use own_voice::{OWN_VOICE, OwnVoice};
+#[cfg(feature = "portfolio")]
+pub use portfolio::{Change, HoldingView, OvernightItem, PortfolioView, TrendPoint, ValueTrend};
 #[cfg(feature = "safety")]
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,

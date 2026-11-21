@@ -38,6 +38,10 @@ impl Remote for Offline {
     fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
         Err(CoreError::Offline)
     }
+    #[cfg(feature = "portfolio")]
+    fn fetch_portfolio(&self, _: &str, _: u32) -> Result<crate::portfolio::ServerPortfolio> {
+        Err(CoreError::Offline)
+    }
     #[cfg(feature = "memory")]
     fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
         Err(CoreError::Offline)
@@ -117,6 +121,8 @@ impl Core {
                 ),
             ],
         )?;
+        #[cfg(feature = "portfolio")]
+        store.replace_portfolio(&preview_portfolio())?;
         Ok(Self::with_store(store, Box::new(Offline("invest"))))
     }
 
@@ -192,6 +198,92 @@ impl Core {
     }
 }
 
+/// The preview's holdings: two ETFs in Canadian dollars and one in US
+/// dollars (so a conversion shows), thirty daily values, the index over
+/// the same days, and two overnight insights. All sample.
+#[cfg(feature = "portfolio")]
+fn preview_portfolio() -> crate::portfolio::ServerPortfolio {
+    use crate::portfolio::{
+        ServerBookMark, ServerFxRate, ServerIndexMark, ServerInsight, ServerPortfolio,
+        ServerPosition, ServerPriceMark,
+    };
+    let held =
+        |id: &str, acct: &str, symbol: &str, qty: &str, cost: &str, ccy: &str| ServerPosition {
+            id: id.into(),
+            account_id: acct.into(),
+            asset_class: "etf".into(),
+            symbol: symbol.into(),
+            quantity: qty.into(),
+            avg_cost: cost.into(),
+            currency: ccy.into(),
+            target_weight_pct: None,
+            last_price: None,
+        };
+    let price = |symbol: &str, name: &str, price: &str, ccy: &str| ServerPriceMark {
+        asset_class: "etf".into(),
+        symbol: symbol.into(),
+        source: "yahoo".into(),
+        price: price.into(),
+        currency: Some(ccy.into()),
+        quote_name: Some(name.into()),
+        as_of: "2026-11-20T07:45:00Z".into(),
+    };
+    let start =
+        time::Date::from_calendar_date(2026, time::Month::October, 22).unwrap_or(time::Date::MIN);
+    let days = (0..30_i64).map(|i| (i, (start + time::Duration::days(i)).to_string()));
+    ServerPortfolio {
+        positions: vec![
+            held("preview-xeqt", "preview-tfsa", "XEQT.TO", "120", "28.50", "CAD"),
+            held("preview-vti", "preview-tfsa", "VTI", "10", "240.00", "USD"),
+            held("preview-zag", "preview-rrsp", "ZAG.TO", "200", "14.90", "CAD"),
+        ],
+        prices: vec![
+            price("XEQT.TO", "iShares Core Equity ETF Portfolio", "31.20", "CAD"),
+            price("VTI", "Vanguard Total Stock Market ETF", "265.00", "USD"),
+            price("ZAG.TO", "BMO Aggregate Bond Index ETF", "14.62", "CAD"),
+        ],
+        fx: vec![ServerFxRate {
+            from_ccy: "USD".into(),
+            to_ccy: "CAD".into(),
+            rate: "1.40".into(),
+            as_of: "2026-11-20T07:45:00Z".into(),
+        }],
+        // Rising slowly to today's 11 628.00, with a dip every fourth day.
+        book: days
+            .clone()
+            .map(|(i, day)| ServerBookMark {
+                mark_date: day,
+                value: format!("{}.00", 11_048 + 20 * i - if i % 4 == 2 { 35 } else { 0 }),
+                currency: "CAD".into(),
+            })
+            .collect(),
+        index: days
+            .map(|(i, day)| ServerIndexMark {
+                mark_date: day,
+                close: format!("{}.{:02}", (3040 + 3 * i) / 100, (3040 + 3 * i) % 100),
+            })
+            .collect(),
+        overnight: vec![
+            ServerInsight {
+                id: "preview-i1".into(),
+                title: "XEQT.TO did most of the lifting this week (sample)".into(),
+                body: Some("iShares Core Equity ETF Portfolio did most of the lifting this week, up 2.1% (sample).".into()),
+                title_fr: None,
+                body_fr: Some("iShares Core Equity ETF Portfolio a fait l'essentiel de la hausse cette semaine : +2,1 % (exemple).".into()),
+                created_at: "2026-11-20T07:45:00Z".into(),
+            },
+            ServerInsight {
+                id: "preview-i2".into(),
+                title: "ZAG.TO slipped a little (sample)".into(),
+                body: Some("BMO Aggregate Bond Index ETF slipped a little, as bonds do when rates move (sample).".into()),
+                title_fr: None,
+                body_fr: Some("BMO Aggregate Bond Index ETF a un peu reculé, comme les obligations quand les taux bougent (exemple).".into()),
+                created_at: "2026-11-20T07:44:00Z".into(),
+            },
+        ],
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -214,6 +306,18 @@ mod tests {
             Err(CoreError::Overdraft)
         ));
         core.cancel_pending(&op).unwrap();
+        // The sample portfolio adds up to the last daily value.
+        #[cfg(feature = "portfolio")]
+        {
+            let p = core.portfolio().unwrap();
+            assert_eq!(p.total.as_deref(), Some("11628.00"));
+            assert_eq!(p.holdings.len(), 3);
+            let t = core.value_trend(30).unwrap();
+            assert_eq!(t.latest.as_deref(), Some("11628.00"));
+            assert_eq!(t.points.len(), 30);
+            assert!(t.index.is_some());
+            assert_eq!(core.overnight("fr").unwrap().len(), 2);
+        }
         assert!(core.signed_in_email().unwrap().is_none());
         assert!(matches!(core.sync(), Err(CoreError::SignedOut)));
         assert!(matches!(

@@ -1308,6 +1308,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func notes() throws  -> NotesInbox
     
     /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func overnight(lang: String) throws  -> [OvernightItem]
+    
+    /**
      * What Mira says in the member's voice: one part per sentence, in order.
      *
      * # Errors
@@ -1347,6 +1355,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The online errors.
      */
     func photoUrl(path: String) throws  -> String
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func portfolio() throws  -> Portfolio
     
     /**
      * Posts or replies; the server decides what happens to it.
@@ -1883,6 +1899,15 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `InvalidPhoto` (`type`, `size`), the online errors.
      */
     func uploadPhoto(bytes: Data) throws  -> String
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+    func valueTrend(days: UInt32) throws  -> ValueTrend
     
     /**
      * Signs in with the emailed code.
@@ -3388,6 +3413,22 @@ open func notes()throws  -> NotesInbox  {
 }
     
     /**
+     * What changed overnight, in `lang` (`en` or `fr`), at most five.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func overnight(lang: String)throws  -> [OvernightItem]  {
+    return try  FfiConverterSequenceTypeOvernightItem.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_overnight(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * What Mira says in the member's voice: one part per sentence, in order.
      *
      * # Errors
@@ -3463,6 +3504,21 @@ open func photoUrl(path: String)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_photo_url(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(path),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The book marked at the last prices the device read.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func portfolio()throws  -> Portfolio  {
+    return try  FfiConverterTypePortfolio_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_portfolio(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -4541,6 +4597,23 @@ open func uploadPhoto(bytes: Data)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_upload_photo(
             self.uniffiCloneHandle(),
         FfiConverterData.lower(bytes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The whole book's value over the last `days` daily checks (2 to
+     * 400), with the market index over the same days.
+     *
+     * # Errors
+     * A store failure.
+     */
+open func valueTrend(days: UInt32)throws  -> ValueTrend  {
+    return try  FfiConverterTypeValueTrend_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_value_trend(
+            self.uniffiCloneHandle(),
+        FfiConverterUInt32.lower(days),uniffiCallStatus
     )
 })
 }
@@ -8652,6 +8725,144 @@ public func FfiConverterTypeHabitKeep_lower(_ value: HabitKeep) -> RustBuffer {
 
 
 /**
+ * One holding, marked at the last price the device read (Invest).
+ * Amounts are in the portfolio's base currency.
+ */
+public struct Holding: Equatable, Hashable {
+    public var id: String
+    public var accountId: String
+    public var accountName: String
+    public var symbol: String
+    /**
+     * The company or fund's name; the ticker when the feed has none.
+     */
+    public var name: String
+    public var assetClass: String
+    public var quantity: String
+    /**
+     * None without an exchange rate.
+     */
+    public var value: String?
+    /**
+     * Value less what was paid, signed.
+     */
+    public var gain: String?
+    public var gainChange: ValueChange?
+    /**
+     * Share of the whole book, cash included, in percent.
+     */
+    public var sharePct: String?
+    /**
+     * The share the holder aims for.
+     */
+    public var targetPct: String?
+    /**
+     * `snapshot`, `last_price` or `avg_cost`.
+     */
+    public var priceSource: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, accountId: String, accountName: String, symbol: String, 
+        /**
+         * The company or fund's name; the ticker when the feed has none.
+         */name: String, assetClass: String, quantity: String, 
+        /**
+         * None without an exchange rate.
+         */value: String?, 
+        /**
+         * Value less what was paid, signed.
+         */gain: String?, gainChange: ValueChange?, 
+        /**
+         * Share of the whole book, cash included, in percent.
+         */sharePct: String?, 
+        /**
+         * The share the holder aims for.
+         */targetPct: String?, 
+        /**
+         * `snapshot`, `last_price` or `avg_cost`.
+         */priceSource: String) {
+        self.id = id
+        self.accountId = accountId
+        self.accountName = accountName
+        self.symbol = symbol
+        self.name = name
+        self.assetClass = assetClass
+        self.quantity = quantity
+        self.value = value
+        self.gain = gain
+        self.gainChange = gainChange
+        self.sharePct = sharePct
+        self.targetPct = targetPct
+        self.priceSource = priceSource
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Holding: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHolding: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Holding {
+        return
+            try Holding(
+                id: FfiConverterString.read(from: &buf), 
+                accountId: FfiConverterString.read(from: &buf), 
+                accountName: FfiConverterString.read(from: &buf), 
+                symbol: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                assetClass: FfiConverterString.read(from: &buf), 
+                quantity: FfiConverterString.read(from: &buf), 
+                value: FfiConverterOptionString.read(from: &buf), 
+                gain: FfiConverterOptionString.read(from: &buf), 
+                gainChange: FfiConverterOptionTypeValueChange.read(from: &buf), 
+                sharePct: FfiConverterOptionString.read(from: &buf), 
+                targetPct: FfiConverterOptionString.read(from: &buf), 
+                priceSource: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Holding, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.accountName, into: &buf)
+        FfiConverterString.write(value.symbol, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.assetClass, into: &buf)
+        FfiConverterString.write(value.quantity, into: &buf)
+        FfiConverterOptionString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.gain, into: &buf)
+        FfiConverterOptionTypeValueChange.write(value.gainChange, into: &buf)
+        FfiConverterOptionString.write(value.sharePct, into: &buf)
+        FfiConverterOptionString.write(value.targetPct, into: &buf)
+        FfiConverterString.write(value.priceSource, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHolding_lift(_ buf: RustBuffer) throws -> Holding {
+    return try FfiConverterTypeHolding.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHolding_lower(_ value: Holding) -> RustBuffer {
+    return FfiConverterTypeHolding.lower(value)
+}
+
+
+/**
  * One journal entry.
  */
 public struct JournalEntry: Equatable, Hashable {
@@ -11160,6 +11371,63 @@ public func FfiConverterTypeNotesInbox_lower(_ value: NotesInbox) -> RustBuffer 
 
 
 /**
+ * One thing the daily check found overnight, in the holder's language.
+ */
+public struct OvernightItem: Equatable, Hashable {
+    public var id: String
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(id: String, text: String) {
+        self.id = id
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OvernightItem: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOvernightItem: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OvernightItem {
+        return
+            try OvernightItem(
+                id: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OvernightItem, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOvernightItem_lift(_ buf: RustBuffer) throws -> OvernightItem {
+    return try FfiConverterTypeOvernightItem.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOvernightItem_lower(_ value: OvernightItem) -> RustBuffer {
+    return FfiConverterTypeOvernightItem.lower(value)
+}
+
+
+/**
  * One sentence in the member's own voice: its lip track (JSON, version 1)
  * and its WAV.
  */
@@ -11523,6 +11791,124 @@ public func FfiConverterTypePaths_lift(_ buf: RustBuffer) throws -> Paths {
 #endif
 public func FfiConverterTypePaths_lower(_ value: Paths) -> RustBuffer {
     return FfiConverterTypePaths.lower(value)
+}
+
+
+/**
+ * The book marked at the last prices (Invest): the total, holdings and
+ * cash, what the holdings cost, and every holding, biggest share first.
+ */
+public struct Portfolio: Equatable, Hashable {
+    public var baseCurrency: String
+    /**
+     * None when any part has no exchange rate.
+     */
+    public var total: String?
+    public var holdingsValue: String?
+    public var cash: String?
+    public var paid: String?
+    public var vsPaid: ValueChange?
+    public var holdings: [Holding]
+    /**
+     * Symbols with no price, valued at what was paid.
+     */
+    public var unpriced: [String]
+    /**
+     * Currencies with no rate to the base currency.
+     */
+    public var unconverted: [String]
+    public var pricesAt: String?
+    /**
+     * None before the first sync.
+     */
+    public var readAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(baseCurrency: String, 
+        /**
+         * None when any part has no exchange rate.
+         */total: String?, holdingsValue: String?, cash: String?, paid: String?, vsPaid: ValueChange?, holdings: [Holding], 
+        /**
+         * Symbols with no price, valued at what was paid.
+         */unpriced: [String], 
+        /**
+         * Currencies with no rate to the base currency.
+         */unconverted: [String], pricesAt: String?, 
+        /**
+         * None before the first sync.
+         */readAt: String?) {
+        self.baseCurrency = baseCurrency
+        self.total = total
+        self.holdingsValue = holdingsValue
+        self.cash = cash
+        self.paid = paid
+        self.vsPaid = vsPaid
+        self.holdings = holdings
+        self.unpriced = unpriced
+        self.unconverted = unconverted
+        self.pricesAt = pricesAt
+        self.readAt = readAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension Portfolio: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePortfolio: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> Portfolio {
+        return
+            try Portfolio(
+                baseCurrency: FfiConverterString.read(from: &buf), 
+                total: FfiConverterOptionString.read(from: &buf), 
+                holdingsValue: FfiConverterOptionString.read(from: &buf), 
+                cash: FfiConverterOptionString.read(from: &buf), 
+                paid: FfiConverterOptionString.read(from: &buf), 
+                vsPaid: FfiConverterOptionTypeValueChange.read(from: &buf), 
+                holdings: FfiConverterSequenceTypeHolding.read(from: &buf), 
+                unpriced: FfiConverterSequenceString.read(from: &buf), 
+                unconverted: FfiConverterSequenceString.read(from: &buf), 
+                pricesAt: FfiConverterOptionString.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: Portfolio, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.baseCurrency, into: &buf)
+        FfiConverterOptionString.write(value.total, into: &buf)
+        FfiConverterOptionString.write(value.holdingsValue, into: &buf)
+        FfiConverterOptionString.write(value.cash, into: &buf)
+        FfiConverterOptionString.write(value.paid, into: &buf)
+        FfiConverterOptionTypeValueChange.write(value.vsPaid, into: &buf)
+        FfiConverterSequenceTypeHolding.write(value.holdings, into: &buf)
+        FfiConverterSequenceString.write(value.unpriced, into: &buf)
+        FfiConverterSequenceString.write(value.unconverted, into: &buf)
+        FfiConverterOptionString.write(value.pricesAt, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePortfolio_lift(_ buf: RustBuffer) throws -> Portfolio {
+    return try FfiConverterTypePortfolio.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePortfolio_lower(_ value: Portfolio) -> RustBuffer {
+    return FfiConverterTypePortfolio.lower(value)
 }
 
 
@@ -12791,6 +13177,220 @@ public func FfiConverterTypeSyncResult_lower(_ value: SyncResult) -> RustBuffer 
 
 
 /**
+ * One day on the trend: the server's value of the whole book.
+ */
+public struct TrendPoint: Equatable, Hashable {
+    public var day: String
+    public var value: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(day: String, value: String) {
+        self.day = day
+        self.value = value
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TrendPoint: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTrendPoint: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TrendPoint {
+        return
+            try TrendPoint(
+                day: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TrendPoint, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.day, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTrendPoint_lift(_ buf: RustBuffer) throws -> TrendPoint {
+    return try FfiConverterTypeTrendPoint.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTrendPoint_lower(_ value: TrendPoint) -> RustBuffer {
+    return FfiConverterTypeTrendPoint.lower(value)
+}
+
+
+/**
+ * A change said in words (Invest): `up`, `down` or `flat` (under
+ * 0.05 %), and its size in percent, one decimal, never signed.
+ */
+public struct ValueChange: Equatable, Hashable {
+    public var direction: String
+    public var pct: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(direction: String, pct: String) {
+        self.direction = direction
+        self.pct = pct
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ValueChange: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeValueChange: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ValueChange {
+        return
+            try ValueChange(
+                direction: FfiConverterString.read(from: &buf), 
+                pct: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ValueChange, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.direction, into: &buf)
+        FfiConverterString.write(value.pct, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeValueChange_lift(_ buf: RustBuffer) throws -> ValueChange {
+    return try FfiConverterTypeValueChange.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeValueChange_lower(_ value: ValueChange) -> RustBuffer {
+    return FfiConverterTypeValueChange.lower(value)
+}
+
+
+/**
+ * The whole book's value over the daily checks (Invest).
+ */
+public struct ValueTrend: Equatable, Hashable {
+    public var currency: String?
+    public var latest: String?
+    public var latestDay: String?
+    /**
+     * The latest value against the one before.
+     */
+    public var sinceLast: ValueChange?
+    public var points: [TrendPoint]
+    /**
+     * The first point against the last.
+     */
+    public var over: ValueChange?
+    /**
+     * The market index over the same days, said in words.
+     */
+    public var index: ValueChange?
+    public var indexSymbol: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(currency: String?, latest: String?, latestDay: String?, 
+        /**
+         * The latest value against the one before.
+         */sinceLast: ValueChange?, points: [TrendPoint], 
+        /**
+         * The first point against the last.
+         */over: ValueChange?, 
+        /**
+         * The market index over the same days, said in words.
+         */index: ValueChange?, indexSymbol: String) {
+        self.currency = currency
+        self.latest = latest
+        self.latestDay = latestDay
+        self.sinceLast = sinceLast
+        self.points = points
+        self.over = over
+        self.index = index
+        self.indexSymbol = indexSymbol
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ValueTrend: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeValueTrend: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ValueTrend {
+        return
+            try ValueTrend(
+                currency: FfiConverterOptionString.read(from: &buf), 
+                latest: FfiConverterOptionString.read(from: &buf), 
+                latestDay: FfiConverterOptionString.read(from: &buf), 
+                sinceLast: FfiConverterOptionTypeValueChange.read(from: &buf), 
+                points: FfiConverterSequenceTypeTrendPoint.read(from: &buf), 
+                over: FfiConverterOptionTypeValueChange.read(from: &buf), 
+                index: FfiConverterOptionTypeValueChange.read(from: &buf), 
+                indexSymbol: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ValueTrend, into buf: inout [UInt8]) {
+        FfiConverterOptionString.write(value.currency, into: &buf)
+        FfiConverterOptionString.write(value.latest, into: &buf)
+        FfiConverterOptionString.write(value.latestDay, into: &buf)
+        FfiConverterOptionTypeValueChange.write(value.sinceLast, into: &buf)
+        FfiConverterSequenceTypeTrendPoint.write(value.points, into: &buf)
+        FfiConverterOptionTypeValueChange.write(value.over, into: &buf)
+        FfiConverterOptionTypeValueChange.write(value.index, into: &buf)
+        FfiConverterString.write(value.indexSymbol, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeValueTrend_lift(_ buf: RustBuffer) throws -> ValueTrend {
+    return try FfiConverterTypeValueTrend.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeValueTrend_lower(_ value: ValueTrend) -> RustBuffer {
+    return FfiConverterTypeValueTrend.lower(value)
+}
+
+
+/**
  * What the product's speech service can do.
  */
 public struct VoiceCaps: Equatable, Hashable {
@@ -14012,6 +14612,30 @@ fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeValueChange: FfiConverterRustBuffer {
+    typealias SwiftType = ValueChange?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeValueChange.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeValueChange.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceUInt32: FfiConverterRustBuffer {
     typealias SwiftType = [UInt32]
 
@@ -14562,6 +15186,31 @@ fileprivate struct FfiConverterSequenceTypeHabitKeep: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHolding: FfiConverterRustBuffer {
+    typealias SwiftType = [Holding]
+
+    public static func write(_ value: [Holding], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHolding.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [Holding] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [Holding]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHolding.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeJournalEntry: FfiConverterRustBuffer {
     typealias SwiftType = [JournalEntry]
 
@@ -14912,6 +15561,31 @@ fileprivate struct FfiConverterSequenceTypeNoteThread: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOvernightItem: FfiConverterRustBuffer {
+    typealias SwiftType = [OvernightItem]
+
+    public static func write(_ value: [OvernightItem], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOvernightItem.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OvernightItem] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OvernightItem]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOvernightItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOwnSpeechPart: FfiConverterRustBuffer {
     typealias SwiftType = [OwnSpeechPart]
 
@@ -15129,6 +15803,31 @@ fileprivate struct FfiConverterSequenceTypeReviewTopic: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeReviewTopic.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeTrendPoint: FfiConverterRustBuffer {
+    typealias SwiftType = [TrendPoint]
+
+    public static func write(_ value: [TrendPoint], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeTrendPoint.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [TrendPoint] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [TrendPoint]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeTrendPoint.read(from: &buf))
         }
         return seq
     }
@@ -15747,6 +16446,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_notes() != 13149) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_overnight() != 45544) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_own_speech() != 60616) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -15760,6 +16462,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_photo_url() != 64682) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_portfolio() != 57126) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_post() != 45658) {
@@ -15958,6 +16663,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_upload_photo() != 27443) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_value_trend() != 64217) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_verify_code() != 62943) {

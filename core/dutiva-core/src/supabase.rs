@@ -387,6 +387,82 @@ impl Remote for Supabase {
         )
     }
 
+    // The portfolio: the tables of the Invest repo's
+    // supabase/migrations/0002_invest.sql, read as its web app reads them
+    // (src/data/provider.ts), numerics as text so no digit is lost.
+    #[cfg(feature = "portfolio")]
+    fn fetch_portfolio(
+        &self,
+        access_token: &str,
+        marks: u32,
+    ) -> Result<crate::portfolio::ServerPortfolio> {
+        use crate::portfolio::{INDEX_SYMBOL, OVERNIGHT_KEPT, ServerPortfolio};
+        let positions: Vec<crate::portfolio::ServerPosition> = self.get(
+            "/rest/v1/invest_positions?select=id,account_id,asset_class,symbol,\
+             quantity::text,avg_cost::text,currency,target_weight_pct::text,last_price::text\
+             &order=created_at.asc",
+            access_token,
+        )?;
+        // Prices only for what is held: the feed's table covers far more.
+        let mut symbols: Vec<&str> = positions.iter().map(|p| p.symbol.as_str()).collect();
+        symbols.sort_unstable();
+        symbols.dedup();
+        let prices = if symbols.is_empty() {
+            Vec::new()
+        } else {
+            let list = symbols
+                .iter()
+                .map(|s| format!("%22{}%22", query_value(s)))
+                .collect::<Vec<_>>()
+                .join(",");
+            self.get(
+                &format!(
+                    "/rest/v1/invest_market_snapshots?select=asset_class,symbol,source,\
+                     price::text,currency:fundamentals->>currency,quote_name,as_of\
+                     &symbol=in.({list})"
+                ),
+                access_token,
+            )?
+        };
+        let fx = self.get(
+            "/rest/v1/fx_rates?select=from_ccy,to_ccy,rate::text,as_of",
+            access_token,
+        )?;
+        let mut book: Vec<crate::portfolio::ServerBookMark> = self.get(
+            &format!(
+                "/rest/v1/invest_book_snapshots?select=mark_date,value::text,currency\
+                 &account_id=is.null&order=mark_date.desc&limit={marks}"
+            ),
+            access_token,
+        )?;
+        book.reverse();
+        let mut index: Vec<crate::portfolio::ServerIndexMark> = self.get(
+            &format!(
+                "/rest/v1/invest_benchmark_marks?select=mark_date,close::text\
+                 &symbol=eq.{}&order=mark_date.desc&limit={marks}",
+                query_value(INDEX_SYMBOL)
+            ),
+            access_token,
+        )?;
+        index.reverse();
+        let overnight = self.get(
+            &format!(
+                "/rest/v1/invest_signals?select=id,title,body,title_fr,body_fr,created_at\
+                 &kind=eq.insight&status=eq.new&in_feed=eq.true\
+                 &order=created_at.desc&limit={OVERNIGHT_KEPT}"
+            ),
+            access_token,
+        )?;
+        Ok(ServerPortfolio {
+            positions,
+            prices,
+            fx,
+            book,
+            index,
+            overnight,
+        })
+    }
+
     // Memories: the table and functions of docs/specs/memory/invest.sql
     // (or wellness.sql, by the backend's domain).
 
@@ -1516,7 +1592,12 @@ fn write_status_any(status: u16, body: &Value) -> Result<()> {
 /// A value placed in a `PostgREST` query string: ids and timestamps only,
 /// never member text. Percent-encodes everything but unreserved
 /// characters, so a `+` in a time zone offset survives.
-#[cfg(any(feature = "mira", feature = "community", feature = "practice"))]
+#[cfg(any(
+    feature = "mira",
+    feature = "community",
+    feature = "practice",
+    feature = "portfolio"
+))]
 fn query_value(v: &str) -> String {
     v.bytes()
         .map(|b| match b {
