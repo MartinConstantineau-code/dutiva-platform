@@ -180,6 +180,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   NewMemory dco_decode_box_autoadd_new_memory(dynamic raw);
 
   @protected
+  OwnVoice dco_decode_box_autoadd_own_voice(dynamic raw);
+
+  @protected
   ReminderPrefs dco_decode_box_autoadd_reminder_prefs(dynamic raw);
 
   @protected
@@ -417,6 +420,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> dco_decode_list_note_thread(dynamic raw);
 
   @protected
+  List<OwnSpeechPart> dco_decode_list_own_speech_part(dynamic raw);
+
+  @protected
   List<PathEnrollment> dco_decode_list_path_enrollment(dynamic raw);
 
   @protected
@@ -549,6 +555,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraUnsent? dco_decode_opt_box_autoadd_mira_unsent(dynamic raw);
 
   @protected
+  OwnVoice? dco_decode_opt_box_autoadd_own_voice(dynamic raw);
+
+  @protected
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
@@ -556,6 +565,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? dco_decode_opt_box_autoadd_u_8(dynamic raw);
+
+  @protected
+  OwnSpeechPart dco_decode_own_speech_part(dynamic raw);
+
+  @protected
+  OwnVoice dco_decode_own_voice(dynamic raw);
 
   @protected
   PathEnrollment dco_decode_path_enrollment(dynamic raw);
@@ -777,6 +792,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   NewMemory sse_decode_box_autoadd_new_memory(SseDeserializer deserializer);
+
+  @protected
+  OwnVoice sse_decode_box_autoadd_own_voice(SseDeserializer deserializer);
 
   @protected
   ReminderPrefs sse_decode_box_autoadd_reminder_prefs(SseDeserializer deserializer);
@@ -1016,6 +1034,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<NoteThread> sse_decode_list_note_thread(SseDeserializer deserializer);
 
   @protected
+  List<OwnSpeechPart> sse_decode_list_own_speech_part(SseDeserializer deserializer);
+
+  @protected
   List<PathEnrollment> sse_decode_list_path_enrollment(SseDeserializer deserializer);
 
   @protected
@@ -1148,6 +1169,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   MiraUnsent? sse_decode_opt_box_autoadd_mira_unsent(SseDeserializer deserializer);
 
   @protected
+  OwnVoice? sse_decode_opt_box_autoadd_own_voice(SseDeserializer deserializer);
+
+  @protected
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
@@ -1155,6 +1179,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   int? sse_decode_opt_box_autoadd_u_8(SseDeserializer deserializer);
+
+  @protected
+  OwnSpeechPart sse_decode_own_speech_part(SseDeserializer deserializer);
+
+  @protected
+  OwnVoice sse_decode_own_voice(SseDeserializer deserializer);
 
   @protected
   PathEnrollment sse_decode_path_enrollment(SseDeserializer deserializer);
@@ -1393,6 +1423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_box_autoadd_new_memory(NewMemory self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_own_voice(OwnVoice self, SseSerializer serializer);
 
   @protected
   void sse_encode_box_autoadd_reminder_prefs(ReminderPrefs self, SseSerializer serializer);
@@ -1635,6 +1668,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_note_thread(List<NoteThread> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_own_speech_part(List<OwnSpeechPart> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_path_enrollment(List<PathEnrollment> self, SseSerializer serializer);
 
   @protected
@@ -1767,6 +1803,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_mira_unsent(MiraUnsent? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_own_voice(OwnVoice? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
@@ -1774,6 +1813,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_u_8(int? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_own_speech_part(OwnSpeechPart self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_own_voice(OwnVoice self, SseSerializer serializer);
 
   @protected
   void sse_encode_path_enrollment(PathEnrollment self, SseSerializer serializer);

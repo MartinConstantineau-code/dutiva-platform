@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `call_action`, `checkin`, `community_post`, `community_space`, `ear_failure`, `exercise`, `guide_view`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `paths_view`, `proposal`, `review_desk`, `review_evidence`, `run`, `steady`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -198,6 +198,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets the member's own model (Mira goes back to the product's
   /// mind); the talks kept with it go too when `forget_talks`.
   Future<void> clearLocalModel({required bool forgetTalks});
+
+  /// Forgets the member's provider, its key and both switches.
+  Future<void> clearOwnVoice();
 
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
@@ -478,6 +481,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
     anonKey: anonKey,
   );
 
+  /// What Mira says in the member's voice: one part per sentence, in order.
+  Future<List<OwnSpeechPart>> ownSpeech({required String text, required String lang});
+
+  /// The member's own speech provider, if one is kept.
+  Future<OwnVoice?> ownVoice();
+
   /// Pairs a move in s5 with the sign it answers, or unpairs it.
   Future<void> pairGuideLine({required String id, String? signId});
 
@@ -645,6 +654,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// or `skipped`. Stays on this device.
   Future<Steady> setMoneyFeeling({required String day, required String feeling});
 
+  /// Keeps the member's own provider: `https` anywhere or `http` at a private
+  /// address, the models and the voice's name, and their key (`None` keeps
+  /// the kept one, empty forgets it). A new address turns both switches off.
+  Future<void> setOwnVoice({
+    required String url,
+    String? key,
+    required String ttsModel,
+    required String voice,
+    required String sttModel,
+  });
+
+  /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
+  Future<void> setOwnVoiceUse({required bool speak, required bool listen});
+
   /// Checks or unchecks a step of the active path.
   Future<void> setPathStep({
     required String enrollmentId,
@@ -742,6 +765,10 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// What the product's speech service can do.
   Future<VoiceCaps> voiceCaps();
+
+  /// The voice the service speaks a call in: `own@1` while the member's
+  /// provider speaks, else empty.
+  Future<String> voiceServerVoice({required String lang});
 
   /// Wellness's seeded, always-offline preview vault: sample memories in
   /// every state, no ledger, nobody signed in.
@@ -3437,6 +3464,83 @@ class NotesInbox {
           sent == other.sent &&
           threads == other.threads &&
           blocked == other.blocked;
+}
+
+/// One sentence in the member's own voice: its lip track (JSON, version 1)
+/// and its WAV.
+class OwnSpeechPart {
+  final String track;
+  final Uint8List wav;
+
+  const OwnSpeechPart({required this.track, required this.wav});
+
+  @override
+  int get hashCode => track.hashCode ^ wav.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnSpeechPart &&
+          runtimeType == other.runtimeType &&
+          track == other.track &&
+          wav == other.wav;
+}
+
+/// The member's own speech provider (ADR-0014): where it is, whether a
+/// key is kept (never the key), the models, and the two switches.
+class OwnVoice {
+  final String url;
+
+  /// The provider's host, for the screen's plain words.
+  final String host;
+  final bool hasKey;
+  final String ttsModel;
+
+  /// The voice's name at that provider.
+  final String voice;
+  final String sttModel;
+
+  /// Her voice is the member's provider.
+  final bool speak;
+
+  /// Her ears are the member's provider.
+  final bool listen;
+
+  const OwnVoice({
+    required this.url,
+    required this.host,
+    required this.hasKey,
+    required this.ttsModel,
+    required this.voice,
+    required this.sttModel,
+    required this.speak,
+    required this.listen,
+  });
+
+  @override
+  int get hashCode =>
+      url.hashCode ^
+      host.hashCode ^
+      hasKey.hashCode ^
+      ttsModel.hashCode ^
+      voice.hashCode ^
+      sttModel.hashCode ^
+      speak.hashCode ^
+      listen.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OwnVoice &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          host == other.host &&
+          hasKey == other.hasKey &&
+          ttsModel == other.ttsModel &&
+          voice == other.voice &&
+          sttModel == other.sttModel &&
+          speak == other.speak &&
+          listen == other.listen;
 }
 
 /// The member on a path (`active` or `finished`).

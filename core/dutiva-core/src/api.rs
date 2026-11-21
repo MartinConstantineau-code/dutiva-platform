@@ -3230,6 +3230,68 @@ mod tests {
         ));
     }
 
+    #[cfg(feature = "voice")]
+    #[test]
+    fn the_member_s_own_voice_keeps_its_key_and_starts_switched_off() {
+        let fake = Fake::new();
+        *fake.wellness.lock().unwrap() = true;
+        let phone = Core::in_memory(Box::new(Shared(fake)));
+        assert_eq!(phone.own_voice().unwrap(), None);
+        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert!(matches!(
+            phone.set_own_voice_use(true, false),
+            Err(CoreError::Rejected(c)) if c == "no_own_voice"
+        ));
+        phone
+            .set_own_voice(
+                "https://openrouter.ai/api/v1/",
+                Some("sk-or-member".into()),
+                "openai/gpt-4o-mini-tts",
+                "alloy",
+                "",
+            )
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert_eq!(own.url, "https://openrouter.ai/api/v1");
+        assert_eq!(own.host, "openrouter.ai");
+        assert!(own.has_key && !own.speak && !own.listen);
+        // No listening model: her ears can't be turned on.
+        assert!(matches!(
+            phone.set_own_voice_use(true, true),
+            Err(CoreError::Rejected(c)) if c == "no_model"
+        ));
+        phone.set_own_voice_use(true, false).unwrap();
+        assert_eq!(phone.voice_server_voice("fr").unwrap(), crate::OWN_VOICE);
+        // The same address keeps the key and the switches.
+        phone
+            .set_own_voice(
+                "https://openrouter.ai/api/v1",
+                None,
+                "openai/gpt-4o-mini-tts",
+                "nova",
+                "",
+            )
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert!(own.has_key && own.speak && own.voice == "nova");
+        // Another address: the key never follows, and both switches go off.
+        phone
+            .set_own_voice("http://localhost:8880/v1", None, "kokoro", "af_heart", "")
+            .unwrap();
+        let own = phone.own_voice().unwrap().unwrap();
+        assert!(!own.has_key && !own.speak);
+        assert_eq!(phone.voice_server_voice("en").unwrap(), "");
+        assert!(matches!(
+            phone.set_own_voice("http://api.openai.com/v1", None, "tts-1", "", ""),
+            Err(CoreError::Rejected(c)) if c == "not_private"
+        ));
+        phone.clear_own_voice().unwrap();
+        assert_eq!(phone.own_voice().unwrap(), None);
+        // Another product has no own voice.
+        let invest = Core::in_memory(Box::new(Shared(Fake::new())));
+        assert!(matches!(invest.own_voice(), Err(CoreError::InvalidMessage)));
+    }
+
     #[cfg(feature = "memory")]
     #[test]
     fn a_memory_is_carried_as_its_words_alone_and_kept_only_as_a_copy() {

@@ -56,6 +56,8 @@ pub mod memory;
 pub mod mira;
 #[cfg(feature = "community")]
 pub mod notes;
+#[cfg(feature = "voice")]
+pub mod own_voice;
 #[cfg(feature = "practice")]
 pub mod practice;
 #[cfg(feature = "preview")]
@@ -100,6 +102,8 @@ pub use local::LocalModel;
 pub use memory::{MemoryView, NewMemory};
 #[cfg(feature = "mira")]
 pub use mira::{MiraEvent, MiraMessage, MiraPage, MiraProposal};
+#[cfg(feature = "voice")]
+pub use own_voice::{OWN_VOICE, OwnVoice};
 #[cfg(feature = "safety")]
 pub use safety::{
     CrisisSignal, ThinkSource, crisis_signal, crisis_window, think_source, thread_crisis,

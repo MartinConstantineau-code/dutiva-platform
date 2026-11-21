@@ -1191,6 +1191,74 @@ class FakeCore implements CorePort {
   @override
   Future<LocalModel?> localModel() async => keptModel;
 
+  // The member's own voice (ADR-0014): the core's rules, mirrored so the
+  // screen can be driven; the rules themselves are tested in Rust.
+  OwnVoice? keptVoice;
+  String? keptVoiceKey;
+
+  @override
+  Future<OwnVoice?> ownVoice() async => keptVoice;
+
+  @override
+  Future<void> setOwnVoice(
+    String url, {
+    String? key,
+    required String ttsModel,
+    required String voice,
+    required String sttModel,
+  }) async {
+    var base = url.trim();
+    while (base.endsWith('/')) {
+      base = base.substring(0, base.length - 1);
+    }
+    final uri = Uri.tryParse(base);
+    if (uri == null || uri.host.isEmpty || !(uri.isScheme('https') || uri.isScheme('http'))) {
+      throw const Failure(kind: FailureKind.rejected, code: 'bad_address');
+    }
+    if (uri.isScheme('http')) localModelAddress(base);
+    if (ttsModel.trim().isEmpty && sttModel.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidMessage, code: '');
+    }
+    final same = keptVoice?.url == base;
+    if (!same) keptVoiceKey = null;
+    if (key != null) keptVoiceKey = key.trim().isEmpty ? null : key.trim();
+    keptVoice = OwnVoice(
+      url: base,
+      host: uri.host,
+      hasKey: keptVoiceKey != null,
+      ttsModel: ttsModel.trim(),
+      voice: voice.trim(),
+      sttModel: sttModel.trim(),
+      speak: same && keptVoice!.speak,
+      listen: same && keptVoice!.listen,
+    );
+  }
+
+  @override
+  Future<void> setOwnVoiceUse({required bool speak, required bool listen}) async {
+    final v = keptVoice;
+    if (v == null) throw const Failure(kind: FailureKind.rejected, code: 'no_own_voice');
+    if ((speak && v.ttsModel.isEmpty) || (listen && v.sttModel.isEmpty)) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_model');
+    }
+    keptVoice = OwnVoice(
+      url: v.url,
+      host: v.host,
+      hasKey: v.hasKey,
+      ttsModel: v.ttsModel,
+      voice: v.voice,
+      sttModel: v.sttModel,
+      speak: speak,
+      listen: listen,
+    );
+  }
+
+  @override
+  Future<void> clearOwnVoice() async {
+    keptVoice = null;
+    keptVoiceKey = null;
+  }
+
   @override
   Future<void> setLocalModel(String url, String model, {String? token}) async {
     final base = localModelAddress(url);

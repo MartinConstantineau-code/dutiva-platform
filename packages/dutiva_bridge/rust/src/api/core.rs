@@ -895,6 +895,47 @@ pub struct CommunityPulse {
     pub rooms: Vec<CommunityRoomPulse>,
 }
 
+/// The member's own speech provider (ADR-0014): where it is, whether a
+/// key is kept (never the key), the models, and the two switches.
+#[derive(Debug, Clone)]
+pub struct OwnVoice {
+    pub url: String,
+    /// The provider's host, for the screen's plain words.
+    pub host: String,
+    pub has_key: bool,
+    pub tts_model: String,
+    /// The voice's name at that provider.
+    pub voice: String,
+    pub stt_model: String,
+    /// Her voice is the member's provider.
+    pub speak: bool,
+    /// Her ears are the member's provider.
+    pub listen: bool,
+}
+
+impl From<dutiva_core::OwnVoice> for OwnVoice {
+    fn from(o: dutiva_core::OwnVoice) -> Self {
+        Self {
+            url: o.url,
+            host: o.host,
+            has_key: o.has_key,
+            tts_model: o.tts_model,
+            voice: o.voice,
+            stt_model: o.stt_model,
+            speak: o.speak,
+            listen: o.listen,
+        }
+    }
+}
+
+/// One sentence in the member's own voice: its lip track (JSON, version 1)
+/// and its WAV.
+#[derive(Debug, Clone)]
+pub struct OwnSpeechPart {
+    pub track: String,
+    pub wav: Vec<u8>,
+}
+
 /// The member's own model, as kept: its server, the model's name, and
 /// whether an access token is kept (never the token itself).
 #[derive(Debug, Clone)]
@@ -2728,6 +2769,55 @@ impl DutivaCore {
     /// mind); the talks kept with it go too when `forget_talks`.
     pub fn clear_local_model(&self, forget_talks: bool) -> Result<(), Failure> {
         Ok(self.0.clear_local_model(forget_talks)?)
+    }
+
+    // ── the member's own voice (ADR-0014) ─────────────────────────────
+
+    /// The member's own speech provider, if one is kept.
+    pub fn own_voice(&self) -> Result<Option<OwnVoice>, Failure> {
+        Ok(self.0.own_voice()?.map(OwnVoice::from))
+    }
+
+    /// Keeps the member's own provider: `https` anywhere or `http` at a private
+    /// address, the models and the voice's name, and their key (`None` keeps
+    /// the kept one, empty forgets it). A new address turns both switches off.
+    pub fn set_own_voice(
+        &self,
+        url: String,
+        key: Option<String>,
+        tts_model: String,
+        voice: String,
+        stt_model: String,
+    ) -> Result<(), Failure> {
+        Ok(self
+            .0
+            .set_own_voice(&url, key, &tts_model, &voice, &stt_model)?)
+    }
+
+    /// Her voice (`speak`) and her ears (`listen`) on the member's provider.
+    pub fn set_own_voice_use(&self, speak: bool, listen: bool) -> Result<(), Failure> {
+        Ok(self.0.set_own_voice_use(speak, listen)?)
+    }
+
+    /// Forgets the member's provider, its key and both switches.
+    pub fn clear_own_voice(&self) -> Result<(), Failure> {
+        Ok(self.0.clear_own_voice()?)
+    }
+
+    /// The voice the service speaks a call in: `own@1` while the member's
+    /// provider speaks, else empty.
+    pub fn voice_server_voice(&self, lang: String) -> Result<String, Failure> {
+        Ok(self.0.voice_server_voice(&lang)?)
+    }
+
+    /// What Mira says in the member's voice: one part per sentence, in order.
+    pub fn own_speech(&self, text: String, lang: String) -> Result<Vec<OwnSpeechPart>, Failure> {
+        Ok(self
+            .0
+            .own_speech(&text, &lang)?
+            .into_iter()
+            .map(|(track, wav)| OwnSpeechPart { track, wav })
+            .collect())
     }
 
     /// The models a server of the member's own offers. `Rejected`

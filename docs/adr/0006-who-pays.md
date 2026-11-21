@@ -94,6 +94,9 @@ product, nothing joined across products).
    - **Members' own AI keys.** They break AGENTS.md rule 5, send health
      conversations outside the product's privacy promises, and few
      members could manage them. (Narrowed by
+     [ADR-0014](0014-wellness-own-voice.md) narrows it again, for
+     speech: a member's own speech provider may use their own key,
+     kept in their vault and sent only to that provider.
      [ADR-0011](0011-wellness-open-signup-ai-invite.md): a member's own
      *local* model, with no key, is allowed.)
    - **Advertising, or selling or sharing data.** Neither fits a
