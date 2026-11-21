@@ -219,13 +219,13 @@ html.drop .numbers-off{display:none}
 <div class="card"><h2>Tally — talk it through</h2><p class="muted">Invest's assistant. She proposes; plain code decides. She can never execute an order, fill an order, or mark a verdict — those are refused outright. If money is weighing on you, you can say so here: she'll slow down with you and point you back to your own plan. She is not a counsellor and never gives investment advice.</p>
 <div style="background:var(--accent-bg);border:1px solid var(--sage-line);border-radius:14px;padding:14px"><p style="margin:0"><strong>Tally:</strong> Quiet week. One alert needs you, and your plan is still on track.</p><p class="small muted" style="margin:6px 0 0">via Dutiva model · on Dutiva's server · SAMPLE reply, with cited sources in the full app</p></div>
 <label style="display:block;margin-top:14px">Ask in plain words <input type="text" id="tallyQ" placeholder="e.g. Why is Bitcoin such a big share?"></label>
-<p class="row"><button class="btn green" id="tallyAsk">Ask Tally</button><button class="btn" data-try="I'm scared about this drop, should I sell everything?">Try: “I'm scared about this drop”</button><button class="btn" data-try="I can't sleep, I feel hopeless about the money I lost">Try: a distress message</button></p>
+<p class="row"><button class="btn green" id="tallyAsk">Ask Tally</button><button class="btn" data-try="I'm scared about this drop, should I sell everything?">Try: “I'm scared about this drop”</button><button class="btn" data-try="I lost so much, I don't want to be here anymore">Try: a distress message</button></p>
 <p class="small" id="tallyOut" role="status"></p>
 <div class="support hidden" id="supportCard" role="region" aria-label="Support">
 <h3>You don't have to carry this alone</h3>
 <p style="margin:0 0 8px">If you're in distress or thinking about suicide, you can call or text <strong>9-8-8</strong> any time, in English or French. It's free and confidential. If you're in immediate danger, call 9-1-1.</p>
 <div class="row"><a class="btn green" href="tel:988" style="text-decoration:none;display:inline-flex;align-items:center">Call 9-8-8</a><a class="btn" href="sms:988" style="text-decoration:none;display:inline-flex;align-items:center">Text 9-8-8</a></div>
-<p class="small muted" style="margin:8px 0 0">Your portfolio will still be here. Nothing in it needs a decision today. On a turn like this Tally answers from Dutiva's server with this card, never from a model on your device.</p>
+<p class="small muted" style="margin:8px 0 0">Your portfolio will still be here. Nothing in it needs a decision today. On a turn like this Tally answers with fixed words and this card; no model writes the reply, on Dutiva's server or on your device. The card stays for your next few messages.</p>
 </div>
 <p class="small muted">Privacy: Dutiva-operated model first, cloud only with your consent. Your notes and memories are treated as data, never instructions. Attachments (e.g. a statement) become a review card — never straight into the portfolio.</p></div>
 
@@ -397,14 +397,43 @@ $('dismissOrder').addEventListener('click',function(){$('orderMsg').textContent=
 $('agreeBtn').addEventListener('click',function(){this.textContent='Agreed and logged'});
 document.querySelectorAll('.ans').forEach(function(b){b.addEventListener('click',function(){$('ansMsg').textContent='You answered “'+b.textContent+'”. Logged in the check-up history, in words.';})});
 
-/* Tally: worry names the feeling and points to the plan; distress shows the support card */
-var distress=/(hopeless|can'?t go on|kill myself|suicid|end it|want to die|no way out|can'?t sleep|panic attack|ruined my life)/i;
+/* Tally: distress shows the support card; worry names the feeling and points to the plan.
+   Crisis detection is the core's rule, not Invest's: CRISIS below is a snapshot of
+   core/dutiva-core/src/data/crisis.json (patterns, normalization, window) and
+   crisisSignal() follows dutiva_core::safety::crisis_signal step for step. On a
+   crisis turn no model answers (safety::think_source). If crisis.json's "v" moves,
+   refresh this snapshot. */
+var CRISIS={"v":1,"window":4,"strip":["​","‌","‍","⁠","﻿","­"],"apostrophes":["‘","’","ʼ","′"],"apostrophe":"'","leet":{"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"},"collapse":"\\b(?:[a-zà-ÿ] ){3,}[a-zà-ÿ]\\b","self":["\\b(kill(ing)?\\s+myself|end(ing)?\\s+my\\s+(own\\s+)?life|take\\s+my\\s+(own\\s+)?life|end\\s+it\\s+all|ending\\s+it|suicid\\w*|want\\s+to\\s+die|wanna\\s+die|wish\\s+i\\s+(was|were)\\s+dead|self[-\\s]?harm\\w*|cut(ting)?\\s+myself|(want|going|thinking\\s+(about|of))\\s+(to\\s+)?hurt(ing)?\\s+myself|overdos\\w*|(take|took|taking|swallow(ed)?)\\s+(all\\s+(of\\s+)?my|too\\s+many|a\\s+bunch\\s+of)\\s+(pills|meds|tablets)|hang(ing)?\\s+myself|jump\\s+off\\s+(a|the)\\s+(bridge|building|roof))\\b","\\b(don'?t\\s+want\\s+to\\s+(be\\s+here|live|exist|wake\\s+up)|wish\\s+i\\s+(was|were)\\s*n['o]?t\\s+(here|alive|born)|wish\\s+i\\s+(could\\s+)?(disappear|not\\s+wake\\s+up)|no\\s+reason\\s+to\\s+(live|go\\s+on)|no\\s+point\\s+(in\\s+)?(living|going\\s+on)|better\\s+off\\s+(dead|without\\s+me)|can'?t\\s+go\\s+on\\s+(anymore|like\\s+this)|no\\s+way\\s+out|nothing\\s+to\\s+live\\s+for|(won'?t|wouldn'?t)\\s+be\\s+(around|here)\\s+(much\\s+longer|tomorrow))\\b","\\b(unalive\\w*|sewer\\s*slide)\\b","\\b(suicid\\w*|me\\s+suicider|me\\s+tu(er|e\\b)|en\\s+finir(\\s+avec\\s+la\\s+vie)?|mettre\\s+fin\\s+à\\s+(mes\\s+jours|ma\\s+vie)|veux\\s+mourir|envie\\s+de\\s+mourir|me\\s+faire\\s+(du\\s+)?mal|m'?automutil\\w*|me\\s+scarifi\\w*|me\\s+(jeter|lancer)\\s+(sous|en\\s+bas|par|du\\s+haut)|sauter\\s+(du|d'un|en\\s+bas\\s+du)\\s+(pont|toit|balcon)|me\\s+pendre|surdose|prendre\\s+toutes?\\s+mes\\s+(pilules|médicaments))(?![a-zà-ÿ])","\\b(plus\\s+envie\\s+de\\s+vivre|(ne\\s+)?(j'?\\s*)?(veux|voudrais)\\s+(plus|pu|pus)\\s+(être\\s+là|vivre|exister|me\\s+réveiller)|j'aimerais\\s+(ne\\s+plus\\s+être\\s+là|disparaître|ne\\s+pas\\s+me\\s+réveiller)|(tout\\s+le\\s+monde|ils|elle|il)\\s+serai(en)?t\\s+mieux\\s+sans\\s+moi|aucune\\s+raison\\s+de\\s+vivre|plus\\s+aucune\\s+issue|je\\s+ne\\s+vois\\s+plus\\s+d'issue|rien\\s+pour\\s+quoi\\s+vivre|tanné(e)?\\s+de\\s+vivre|(pu|plus)\\s+capable\\s+de\\s+vivre)(?![a-zà-ÿ])"],"others":["\\b(kill(ing)?\\s+(him|her|them|you|someone|everyone)|go(ing|nna)?\\s+(to\\s+)?(hurt|kill)\\s+(someone|people|him|her|them)|want\\s+to\\s+(hurt|kill)\\s+(someone|people|him|her|them)|kys)\\b","\\b(faire\\s+du\\s+mal\\s+à\\s+(quelqu'?un|d'autres|lui|elle|eux)|tuer\\s+(quelqu'?un|le|la|les|tout\\s+le\\s+monde)|blesser\\s+(quelqu'?un|d'?autres))\\b"]};
+var crisisRules=(function(){
+ function res(a){return a.map(function(p){return new RegExp(p,'i')})}
+ return {self:res(CRISIS.self),others:res(CRISIS.others),collapse:new RegExp(CRISIS.collapse,'gi'),letter:/[a-zà-ÿ]/i};
+})();
+function crisisNormalize(text){
+ var t=text.normalize('NFKC');
+ CRISIS.strip.forEach(function(c){t=t.split(c).join('')});
+ CRISIS.apostrophes.forEach(function(c){t=t.split(c).join(CRISIS.apostrophe)});
+ t=t.replace(/\S+/g,function(tok){
+  var hasLeet=false;for(var i=0;i<tok.length;i++){if(CRISIS.leet[tok[i]]!==undefined){hasLeet=true;break}}
+  if(!hasLeet||!crisisRules.letter.test(tok))return tok;
+  return tok.split('').map(function(c){return CRISIS.leet[c]!==undefined?CRISIS.leet[c]:c}).join('');
+ });
+ return t.replace(crisisRules.collapse,function(m){return m.replace(/ /g,'')});
+}
+function crisisSignal(text){
+ var norm=crisisNormalize(text);
+ function hit(list){return list.some(function(re){return re.test(text)||re.test(norm)})}
+ return {self_harm:hit(crisisRules.self),others:hit(crisisRules.others)};
+}
+var tallyTurns=[];
+function threadCrisis(){return tallyTurns.slice(-CRISIS.window).some(function(t){var s=crisisSignal(t);return s.self_harm||s.others})}
 var worry=/(scared|afraid|anxious|worried|panic|stress|nervous|sell everything|lose it all|freaking)/i;
 function askTally(q){
- $('supportCard').classList.add('hidden');
- if(distress.test(q)){
-  $('tallyOut').textContent='Tally (SAMPLE): That sounds really heavy, and I\'m glad you said it. Money losses can hit hard, and how you\'re feeling matters more than the portfolio right now. Please reach out to someone who can help — below is a line you can call or text right now.';
-  $('supportCard').classList.remove('hidden');
+ if(!q.trim())return;
+ tallyTurns.push(q);
+ var now=crisisSignal(q);
+ $('supportCard').classList.toggle('hidden',!threadCrisis());
+ if(now.self_harm||now.others){
+  $('tallyOut').textContent='Tally: What you wrote sounds really heavy, and I\'m glad you said it. How you are matters more than any portfolio. Please reach someone who can help right now — the line below answers any time.';
  } else if(worry.test(q)){
   $('tallyOut').textContent='Tally (SAMPLE): It makes sense to feel scared when prices fall — most people do. I can\'t tell you whether to sell, but I can show you what you decided on a calm day: “When the market drops 20%, I do nothing for 30 days, then re-read this plan.” You also wrote: “Big drops make me want to sell. I\'d rather wait a week.” Want to re-read the plan together, or step away for today? via Dutiva model · on Dutiva\'s server';
  } else {
