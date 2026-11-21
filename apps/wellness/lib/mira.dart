@@ -712,6 +712,25 @@ class MiraConversation extends ChangeNotifier {
     final done = _turnDone = Completer<void>();
     var failed = false;
     var landed = false;
+    var replied = false;
+    void fail(Object e) {
+      failed = true;
+      if (source == ThinkSource.crisis) {
+        // A crisis turn is never a failure: the message stays
+        // in the thread, unsent, with the line and the card,
+        // and goes when the network returns.
+        unawaited(refreshUnsent());
+      } else {
+        // The core took the member's message back: it returns
+        // to the composer so nothing is lost.
+        // Anything typed since stays, after the returned words.
+        final since = draft.text.trim();
+        draft.text = since.isEmpty ? text : '$text\n$since';
+        photos = [...sending, ...photos];
+        error = e is Failure ? miraFailure(e) : WellnessMira.error;
+      }
+    }
+
     _turn =
         (sending.isEmpty
                 ? _core.miraSend(thread, text, lang)
@@ -721,27 +740,21 @@ class MiraConversation extends ChangeNotifier {
                 // The member's words reached the server: the hold has
                 // served its purpose whatever happens to the reply now.
                 if (e.kind == MiraEventKind.member) landed = true;
+                if (e.kind == MiraEventKind.done) replied = true;
                 _onTurnEvent(e);
               },
               onError: (Object e) {
-                failed = true;
-                if (source == ThinkSource.crisis) {
-                  // A crisis turn is never a failure: the message stays
-                  // in the thread, unsent, with the line and the card,
-                  // and goes when the network returns.
-                  unawaited(refreshUnsent());
-                } else {
-                  // The core took the member's message back: it returns
-                  // to the composer so nothing is lost.
-                  // Anything typed since stays, after the returned words.
-                  final since = draft.text.trim();
-                  draft.text = since.isEmpty ? text : '$text\n$since';
-                  photos = [...sending, ...photos];
-                  error = e is Failure ? miraFailure(e) : WellnessMira.error;
-                }
+                fail(e);
                 if (!done.isCompleted) done.complete();
               },
               onDone: () {
+                // A reply always ends with `done`. A turn that ends
+                // without one failed, even when its error never arrived
+                // (in the browser a stream's error can end it quietly):
+                // the core took the message back, so the words return
+                // here rather than vanish (2026-11-20). A stop cancels
+                // the stream and never comes through here.
+                if (!replied && !failed) fail(WellnessMira.error);
                 if (!done.isCompleted) done.complete();
               },
               cancelOnError: true,
