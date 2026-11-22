@@ -27,6 +27,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `library.rs` | `practice` | The library's reads (`portal_knowledge`, member reads in the member's language, not retracted), their reading time, the theme an exercise sits under, and the Knowledge Centre's topics (`list_knowledge_topics`) with their sureness, differences and sources. |
 | `live.rs` | `live` | Live updates: the server's Realtime channel (a WebSocket, tungstenite over rustls) for a room, a conversation or the member's notes. An event says only that something changed; the screen fetches again. Pulls in `tungstenite` on a device. In the browser (ADR-0008) an adapter drives the same rules over the page's socket: `LiveWatch::url`, `join`, `heartbeat` and `read`. See [The community](#the-community). |
 | `own_voice.rs` | `voice` | Mira's voice and ears on the member's own provider ([ADR-0014](../adr/0014-wellness-own-voice.md)): any `OpenAI` audio API, `https` anywhere with the member's own key or `http` at a private address (`own_endpoint`); the key kept in the vault and never read back; two switches off until turned on; `own@1` reported as the service's voice; each sentence spoken by the provider with a lip track estimated from its words (`own_speech`); a phrase transcribed by it (`transcribe` routes there), as an upload or, refused, as JSON. See [Mira's voice](#miras-voice). |
+| `model_api.rs` | `mira`, `tally` or `voice` | Talking to a member's own model, shared by Mira, Tally and the own voice: which addresses are allowed (`private_endpoint`), a turn's crisis check with the thread's window (`turn_signal`), reading an `OpenAI` listing and stream, a reasoning model's working dropped. |
 | `local.rs` | `mira` | The member's own choices ([ADR-0012](../adr/0012-wellness-own-model-own-storage.md)): Mira's mind (`dutiva` or `local`), their own model (a private address only, `private_endpoint`; found with `local_model_probe`), the conversations kept in the vault when it answers (migration 13), Mira's rules for it (`LOCAL_PROMPT_EN`/`_FR`), the fixed crisis reply that answers a crisis turn instead of any model, where their records are kept (`storage_mode`: `synced` or `device`, which the sync obeys), and `cloud_ai_access` (ADR-0011). |
 | `mira.rs` | `mira` | Mira's conversation through Wellness's `mira-chat` edge function: the thread, pages of messages, a reply streamed as server-sent events, and the member's answers to her proposals. Online only. See [Mira](#mira). |
 | `voice.rs` | `voice` (with `mira`) | Mira's voice (ADR-0003): where to listen and where to speak (ADR-0004's `SpeakSource`, `speak_plan` and `line_source`; C1's `speak_route` is gone), a reply as said aloud and the sentences of a streaming reply (re-exported from `lipsync.rs`), a phrase as WAV, and `portal-voice` (its capabilities, a phrase to text, text to speech). See [Mira's voice](#miras-voice). |
@@ -37,6 +38,7 @@ device (`core/dutiva-core`, Rust edition 2024, version 0.1.0).
 | `safety.rs` | `safety` | Crisis detection on the member's words (ADR-0005): the server's `detectCrisis` ported as a pure rule — `crisis_signal`, `thread_crisis` (the thread window), `think_source` (a crisis turn is never a model's) — read from `src/data/crisis.json`; `tool/gen_crisis.dart` exports it for the server. Pure: safety never waits on the network. See [Mira](#mira). |
 | `steady.rs` | `steady` (with `sync`) | Invest's steadying ([ADR-0013](../adr/0013-invest-steadying.md)): how the holder feels about money each day, whether Today asks, whether amounts are hidden, and the two settings. On this device only, never synced. See [Steadying](#steadying). |
 | `tally.rs` | `tally` | Invest's Tally: the holder's conversations, their messages and the pending review inbox, read on every sync; a message goes through `crisis_signal` before it leaves the device and a crisis turn is never sent; a turn through `invest-ai` `chat` lands as the server filed it (its thread read again); reactions, undo, accepting (`accept-suggestion`) and dismissing proposals. Store migration 18. See [Tally](#tally). |
+| `tally_local.rs` | `tally` | Tally on the device or the holder's own model ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md)): where she thinks (`dutiva`, `device`, `own`), the holder's own `OpenAI`-style model (`chat_base`: `https` anywhere with their own key, `http` at a private address only), the turn built for a device model (rules, the portfolio's shares, the Charter's read, readable memories) and its reply filed, conversations kept in the vault only (migration 20, ids `local-…`). |
 | `trades.rs` | `trades` | Invest's trades: every order from draft to done with its fills, the watchlist, recurring contributions and saved "what if" scenarios, read whole on every sync; which group each order sits in, a draft ending soon, where it came from, its average price; drafts, approvals, cancels and the holder's own rows written straight to the server; recording a trade, a past one, a dividend or a split through `invest-bot`, which settles the book and keeps the Charter's out-of-plan gate (D34); "what if prices moved?" replayed on the device's copy; the year's realized gains as the web's CSV. Store migration 17. See [Trades](#trades). |
 | `charter.rs` | `charter` | Invest's Charter: every version with the server's read of it (`eval_state`) and the decision log, read on every sync; which version is in force and which risk edit waits (`activeCharter`, `waitingCharter`), drop mode (`stress`: the crossed drop line and the holder's words for it), the rules as the server last read them, the annual review, decisions due; signing a draft, confirming or withdrawing a waiting edit and answering a decision through `invest-bot`. Store migration 19. See [The Charter](#the-charter). |
 | `checkups.rs` | `checkups` | Invest's check-ups: each holding's reason and business checks, their answers, goals, topics, alerts not dismissed and the holder's alert rules with their runs, read whole on every sync; the web app's scheduling of each question (`checkResult`), which status to show (`shownThesisStatus`) and the reason behind it, as parts; answers, questions and alert triage written straight to the server. Store migration 16. See [Check-ups](#check-ups). |
@@ -177,7 +179,12 @@ Every app and both adapters hold one `Core` per product per device.
 | `confirm_charter(id)`, `withdraw_charter(id)` | A risk edit signed under stress: confirmed once its wait is over, or dropped. | `Rejected` (`nothing_waiting`, `still_waiting`), online errors |
 | `answer_decision(id, outcome, note)` | How a logged decision went: `as_expected`, `partly`, `not_as_expected`. | `Rejected` (`bad_outcome`, `decision_not_due`, `decision_answered`, `decision_not_found`), online errors |
 | `tally(lang)`, `tally_messages(thread_id, lang)` | Tally's conversations (open first) and the review inbox; one conversation's messages oldest first, an answer in the holder's language with its proposals, warnings and whether it can be undone. | `InvalidMessage` (another product or language) |
-| `tally_send(thread_id, text)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise `invest-ai` `chat`, then the thread is read again. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, the server's own), online errors |
+| `tally_send(thread_id, text, lang)` | `crisis_signal` first: a crisis turn is never sent (`kind` `crisis`, no thread; `others` for harm to someone else). Otherwise where Tally thinks: `invest-ai` `chat`, then the thread is read again; or the holder's own model, kept on this device. A device model's turn is the app's (`device_brain`). A thread kept on this device stays there. Never sent again on its own. | `Rejected` (`empty_message`, `message_too_long`, `device_brain`, `thread_on_device`, `no_own_model`, `needs_key`, `own_model_unreachable`, `own_model_missing`, the server's own), online errors |
+| `tally_brain()`, `set_tally_brain(brain)` | Where Tally thinks on this device: `dutiva` (the default), `device` or `own`; never synced. | `Rejected` (`unknown_brain`, `no_own_model`) |
+| `tally_own_model()`, `set_tally_own_model(url, model, key)`, `clear_tally_own_model()` | The holder's own model: its address (`chat_base`), name, and their key, kept in the vault, never shown again, sent only to that address; a new address forgets the key. Forgetting it puts Tally back on Dutiva's server. | `Rejected` (`bad_address`, `not_private`), `InvalidMessage` (no model name) |
+| `tally_own_probe(url, key)` | The models an address serves (`GET {base}/models`). | `Rejected` (`needs_key`, the address's), `Offline` |
+| `tally_local_turn(thread_id, text, lang)`, `tally_local_answer(thread_id, text, reply)` | A device model's turn: the crisis rule over the words and the thread's window first (`crisis`, no lines), else Tally's rules, the portfolio's context and the last turns; then its reply filed on this device only. | `Rejected` (`empty_message`, `message_too_long`, `thread_not_found`), `Server` (`local_empty`) |
+| `forget_tally_thread(thread_id)` | Deletes a conversation kept on this device. | `Rejected` (`thread_not_found`) |
 | `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
 | `accept_suggestion(id)`, `dismiss_suggestion(id)` | A proposal from the inbox: `accept-suggestion` (the book is read again), or dismissed. | `Rejected` (`suggestion_not_found`, the server's own), online errors |
 | `tally_available()` | `model-status`: whether Tally can answer now. | online errors |
@@ -960,6 +967,42 @@ never apply themselves: accepting goes through `invest-bot`
 `accept-suggestion`, dismissing patches `agent_suggestions`, and the
 book is read again after an accept or an undo. Attachments are sent
 from the web app for now; what they propose shows in the inbox here.
+
+### Tally on the device or the holder's own model
+
+`tally_local.rs` ([ADR-0015](../adr/0015-invest-tally-own-and-device-models.md))
+lets the holder choose where Tally thinks, on this device only (vault
+meta `tally_brain`): Dutiva's server, a model on this device, or their
+own model.
+
+- **Their own model** is any server that speaks the `OpenAI` chat API.
+  `chat_base` takes `https` anywhere (a cloud provider: OpenRouter,
+  `OpenAI`, Gemini's `OpenAI`-compatible address) and `http` only at a
+  private address (`private_endpoint`); an address with no path gets
+  `/v1`. Their key is typed by them, kept in vault meta
+  (`tally_own_key`), never synced or returned (`has_key` only), and sent
+  only in `Authorization` to that address. A new address forgets it.
+  The core calls the model itself, whole (no stream), with a three-minute
+  client.
+- **A model on this device** is the app's: the engines are platform
+  plugins (ADR-0005). The core builds the turn (`tally_local_turn`) and
+  files the reply (`tally_local_answer`); `tally_send` refuses with
+  `device_brain` so a turn never goes to the server by mistake.
+- **Safety first.** `turn_signal` checks the words and the thread's
+  recent turns (`crisis_window`): a crisis turn reaches no model and
+  nothing is kept; the app shows the 9-8-8 card.
+- **Kept here only.** These conversations live in `tally_local_threads`
+  and `tally_local_messages` (migration 20), ids starting `local-`, and
+  are listed with the server's (`on_device`). They are never sent;
+  reactions and undo are the server's and don't apply. Sign-out and
+  erase wipe them; the export carries them (`on_this_device`,
+  `tally_conversations`). Back on Dutiva's server, a device conversation
+  reads but doesn't send (`thread_on_device`).
+- **What she sees:** Tally's rules (`TALLY_LOCAL_PROMPT_EN`/`_FR`: not
+  advice, no live data, say when unsure), the portfolio's holdings with
+  their shares and targets (no amounts), the Charter's read and the
+  rules that need a look, and the memories the holder lets the assistant
+  read. Her proposals from a local model are the plan's next phase.
 
 ## Trades
 

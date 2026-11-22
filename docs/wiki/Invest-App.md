@@ -24,6 +24,8 @@ memories and sync.
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
+| `lib/tally_model_screen.dart` | Where Tally thinks: Dutiva, this device, or the holder's own model and key (ADR-0015). |
+| `lib/device_model.dart` | The engines a device model runs on (`TallyDeviceEngine`); none in this build yet. |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
@@ -315,8 +317,21 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
+- **Where Tally thinks** (ADR-0015; `tally_model_screen.dart`, from the
+  tab's first card): **Dutiva**, **This device** (offered only where an
+  engine can answer; `device_model.dart` lists the engines, none in
+  this build yet) or **Your own model**: an address, their key (kept on
+  the device, never shown again) and the model, with **Find models**.
+  The screen says when the address is a cloud provider (what they type
+  goes to it, under its terms) or their own computer (Ollama must allow
+  the site). With a device or own model, conversations stay on this
+  device, marked **On this device** in the list; they have no reactions
+  or undo, can be deleted, and read without sending while Tally is back
+  on Dutiva's server. A device turn: the core builds it, the engine
+  answers, the core files it; a crisis turn reaches no engine.
+
 Left on the web for now: attachments, renaming, closing and deleting
-conversations, and the inbox's history.
+server conversations, and the inbox's history.
 
 ### Trades
 

@@ -18,6 +18,7 @@ import 'book.dart';
 import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
+import 'tally_model_screen.dart';
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -26,6 +27,16 @@ void _explain(BuildContext context, Failure f) {
   final msg = switch (f.kind) {
     FailureKind.offline => InvestTally.sendMaybe,
     FailureKind.rejected when f.code == 'no_provider' => InvestTally.sendFailedModel,
+    FailureKind.rejected => switch (f.code) {
+      'device_unavailable' || 'device_brain' => S.brainDeviceNone,
+      'needs_key' => S.errNeedsKey,
+      'own_model_unreachable' => S.errOwnUnreachable,
+      'own_model_missing' => S.errOwnMissing,
+      'thread_on_device' => S.onDeviceReadOnly,
+      'not_private' => S.errNotPrivate,
+      'bad_address' => S.errBadAddress,
+      _ => failureMessage(f),
+    },
     _ => failureMessage(f),
   };
   _say(context, context.t(msg));
@@ -87,6 +98,27 @@ class TallyScreen extends StatelessWidget {
                             ),
                             const Divider(height: 1),
                             ListTile(
+                              key: const ValueKey('tally-brain'),
+                              minTileHeight: 64,
+                              leading: Icon(LucideIcons.cpu, color: t.signal),
+                              title: Text(context.t(S.brainTitle)),
+                              subtitle: Text(
+                                context.t(switch (book.tallyBrain) {
+                                  'device' => S.brainDevice,
+                                  'own' => S.brainOwn,
+                                  _ => S.brainDutiva,
+                                }),
+                                style: TextStyle(color: t.text2),
+                              ),
+                              trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                              onTap: () => Navigator.of(context).push(
+                                MaterialPageRoute<void>(
+                                  builder: (_) => TallyModelScreen(book: book),
+                                ),
+                              ),
+                            ),
+                            const Divider(height: 1),
+                            ListTile(
                               minTileHeight: 64,
                               leading: Icon(LucideIcons.bookmark, color: t.signal),
                               title: Text(context.t(S.memories)),
@@ -121,7 +153,12 @@ class TallyScreen extends StatelessWidget {
                                 if (i > 0) const Divider(height: 1),
                                 ListTile(
                                   key: ValueKey('thread-${th.id}'),
-                                  leading: Icon(LucideIcons.messageCircle, color: t.text2),
+                                  leading: Icon(
+                                    th.onDevice
+                                        ? LucideIcons.smartphone
+                                        : LucideIcons.messageCircle,
+                                    color: t.text2,
+                                  ),
                                   title: Text(
                                     th.title.isEmpty ? context.t(InvestTally.untitled) : th.title,
                                     maxLines: 2,
@@ -130,6 +167,7 @@ class TallyScreen extends StatelessWidget {
                                   subtitle: Text(
                                     [
                                       formatWhen(th.updatedAt, french: context.isFrench),
+                                      if (th.onDevice) context.t(S.onDevice),
                                       if (th.closed) context.t(InvestTally.closedChat),
                                     ].join(' · '),
                                     style: TextStyle(color: t.text3),
@@ -184,6 +222,24 @@ class _ChatScreenState extends State<ChatScreen> {
 
   Book get book => widget.book;
 
+  /// Kept on this device (ADR-0015): no reactions or undo, which are the
+  /// server's; deleted here.
+  bool get _local {
+    final id = _thread;
+    return id == null ? book.tallyBrain != 'dutiva' : book.isOnDevice(id);
+  }
+
+  /// A device conversation while Tally thinks on Dutiva's server.
+  bool get _readOnly => _thread != null && _local && book.tallyBrain == 'dutiva';
+
+  Future<void> _forget() async {
+    final id = _thread;
+    if (id == null) return;
+    await book.forgetTallyThread(id);
+    Feel.commit();
+    if (mounted) Navigator.of(context).pop();
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
@@ -213,7 +269,7 @@ class _ChatScreenState extends State<ChatScreen> {
     if (text.isEmpty || _sending) return;
     setState(() => _sending = true);
     try {
-      final sent = await book.tallySend(_thread, text);
+      final sent = await book.tallySend(_thread, text, french: context.isFrench);
       _text.clear();
       if (sent.kind == 'crisis' && sent.threadId == null) {
         Feel.warning();
@@ -267,7 +323,27 @@ class _ChatScreenState extends State<ChatScreen> {
   Widget build(BuildContext context) {
     final t = DutivaTokens.of(context);
     return Scaffold(
-      appBar: AppBar(title: Text(context.t(S.tallyTab))),
+      appBar: AppBar(
+        title: Text(context.t(S.tallyTab)),
+        bottom: _local
+            ? PreferredSize(
+                preferredSize: const Size.fromHeight(24),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: Space.xs),
+                  child: Text(context.t(S.onDevice), style: TextStyle(color: t.text2)),
+                ),
+              )
+            : null,
+        actions: [
+          if (_local && _thread != null)
+            IconButton(
+              key: const ValueKey('chat-forget'),
+              tooltip: context.t(S.forgetConversation),
+              onPressed: _forget,
+              icon: const Icon(LucideIcons.trash2),
+            ),
+        ],
+      ),
       body: SafeArea(
         child: Align(
           alignment: Alignment.topCenter,
@@ -291,7 +367,13 @@ class _ChatScreenState extends State<ChatScreen> {
                           ),
                         ),
                       for (final m in _messages)
-                        _Bubble(message: m, onReact: (e) => _react(m, e), onUndo: () => _undo(m)),
+                        _local
+                            ? _Bubble(message: m)
+                            : _Bubble(
+                                message: m,
+                                onReact: (e) => _react(m, e),
+                                onUndo: () => _undo(m),
+                              ),
                       for (final c in _crises) ...[
                         _Bubble.user(text: c.text),
                         CrisisCard(others: c.others, kept: true),
@@ -317,35 +399,45 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
                 ),
                 const Divider(height: 1),
-                Padding(
-                  padding: const EdgeInsets.all(Space.sm),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.end,
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          key: const ValueKey('chat-input'),
-                          controller: _text,
-                          minLines: 1,
-                          maxLines: 5,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => _send(),
-                          decoration: InputDecoration(
-                            hintText: context.t(InvestTally.placeholder),
-                            border: const OutlineInputBorder(),
+                if (_readOnly)
+                  Padding(
+                    padding: const EdgeInsets.all(Space.lg),
+                    child: Text(
+                      context.t(S.onDeviceReadOnly),
+                      key: const ValueKey('chat-read-only'),
+                      style: TextStyle(color: t.text2),
+                    ),
+                  )
+                else
+                  Padding(
+                    padding: const EdgeInsets.all(Space.sm),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.end,
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            key: const ValueKey('chat-input'),
+                            controller: _text,
+                            minLines: 1,
+                            maxLines: 5,
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => _send(),
+                            decoration: InputDecoration(
+                              hintText: context.t(InvestTally.placeholder),
+                              border: const OutlineInputBorder(),
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(width: Space.sm),
-                      IconButton.filled(
-                        key: const ValueKey('chat-send'),
-                        tooltip: context.t(InvestTally.send),
-                        onPressed: _sending ? null : _send,
-                        icon: const Icon(LucideIcons.send),
-                      ),
-                    ],
+                        const SizedBox(width: Space.sm),
+                        IconButton.filled(
+                          key: const ValueKey('chat-send'),
+                          tooltip: context.t(InvestTally.send),
+                          onPressed: _sending ? null : _send,
+                          icon: const Icon(LucideIcons.send),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
               ],
             ),
           ),
@@ -415,7 +507,7 @@ class _Bubble extends StatelessWidget {
                     onPressed: onUndo,
                     child: Text(context.t(InvestTally.undo)),
                   ),
-                if (!m.crisis)
+                if (!m.crisis && onReact != null)
                   PopupMenuButton<String>(
                     key: ValueKey('react-${m.id}'),
                     tooltip: context.t(InvestTally.helpful),

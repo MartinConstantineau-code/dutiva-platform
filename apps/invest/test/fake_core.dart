@@ -82,6 +82,77 @@ class FakeCore implements CorePort {
     linksSent.add(email);
   }
 
+  // ── where Tally thinks (ADR-0015) ──────────────────────────────────
+  String brain = 'dutiva';
+  TallyOwnModel? own;
+  List<String> ownModels = const ['gemma4', 'llama3.2'];
+  Failure? ownFailure;
+
+  /// Conversations kept on this device: id → (role, text) lines.
+  final localThreads = <String, List<(String, String)>>{};
+
+  @override
+  Future<String> tallyBrain() async => brain;
+  @override
+  Future<void> setTallyBrain(String b) async {
+    if (b == 'own' && own == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
+    }
+    brain = b;
+  }
+
+  @override
+  Future<TallyOwnModel?> tallyOwnModel() async => own;
+  @override
+  Future<void> setTallyOwnModel(String url, String model, String? key) async {
+    if (url.startsWith('http://') && !url.contains('localhost')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_private');
+    }
+    own = TallyOwnModel(
+      url: url,
+      model: model,
+      hasKey: (key ?? '').isNotEmpty || (own?.url == url && own!.hasKey),
+      cloud: url.startsWith('https://'),
+    );
+  }
+
+  @override
+  Future<void> clearTallyOwnModel() async {
+    own = null;
+    if (brain == 'own') brain = 'dutiva';
+  }
+
+  @override
+  Future<List<String>> tallyOwnProbe(String url, String? key) async {
+    if (ownFailure != null) throw ownFailure!;
+    return ownModels;
+  }
+
+  @override
+  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang) async {
+    if (text.contains('mourir') || text.contains('kill myself')) {
+      return const TallyLocalTurn(kind: 'crisis', others: false, lines: []);
+    }
+    return TallyLocalTurn(
+      kind: 'turn',
+      others: false,
+      lines: [
+        const ChatLine(role: 'system', content: 'rules'),
+        ChatLine(role: 'user', content: text),
+      ],
+    );
+  }
+
+  @override
+  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply) async {
+    final id = threadId ?? 'local-${localThreads.length + 1}';
+    (localThreads[id] ??= []).addAll([('user', text), ('assistant', reply)]);
+    return TallySent(kind: 'reply', threadId: id, others: false);
+  }
+
+  @override
+  Future<void> forgetTallyThread(String threadId) async => localThreads.remove(threadId);
+
   /// Emails a sign-in link was asked for, and a failure to throw instead.
   final linksSent = <String>[];
   Failure? requestFailure;
@@ -888,6 +959,7 @@ class FakeCore implements CorePort {
       title: 'How much of my portfolio is XEQT?',
       updatedAt: '2026-11-20T15:01:00Z',
       closed: false,
+      onDevice: false,
     ),
   ];
 
@@ -923,27 +995,58 @@ class FakeCore implements CorePort {
   );
 
   @override
-  Future<Tally> tally(String lang) async =>
-      Tally(threads: List.of(threads), suggestions: List.of(inbox), readAt: null);
+  Future<Tally> tally(String lang) async => Tally(
+    threads: [
+      for (final MapEntry(:key, :value) in localThreads.entries)
+        TallyThread(
+          id: key,
+          title: value.first.$2,
+          updatedAt: '2026-11-21T11:00:00Z',
+          closed: false,
+          onDevice: true,
+        ),
+      ...threads,
+    ],
+    suggestions: List.of(inbox),
+    readAt: null,
+  );
 
   @override
-  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) async =>
-      List.of(chat[threadId] ?? const []);
+  Future<List<TallyMessage>> tallyMessages(String threadId, String lang) async {
+    final local = localThreads[threadId];
+    if (local != null) {
+      return [for (final (i, (role, text)) in local.indexed) _msg('l$i', role, text)];
+    }
+    return List.of(chat[threadId] ?? const []);
+  }
 
   @override
-  Future<TallySent> tallySend(String? threadId, String text) async {
+  Future<TallySent> tallySend(String? threadId, String text, String lang) async {
     // The core's crisis check, as the fake knows it: never sent.
     final lower = text.toLowerCase();
     if (lower.contains('kill myself') || lower.contains('mourir')) {
       return const TallySent(kind: 'crisis', others: false);
     }
+    final local = threadId != null && localThreads.containsKey(threadId);
+    if (brain == 'own' && (threadId == null || local)) {
+      if (ownFailure != null) throw ownFailure!;
+      tallyCalls.add(('own', text));
+      return tallyLocalAnswer(threadId, text, 'From your model.');
+    }
+    if (local) throw const Failure(kind: FailureKind.rejected, code: 'thread_on_device');
     await _online();
     tallyCalls.add(('send', text));
     final id = threadId ?? 'c${threads.length + 1}';
     if (!threads.any((t) => t.id == id)) {
       threads.insert(
         0,
-        TallyThread(id: id, title: text, updatedAt: '2026-11-21T10:00:00Z', closed: false),
+        TallyThread(
+          id: id,
+          title: text,
+          updatedAt: '2026-11-21T10:00:00Z',
+          closed: false,
+          onDevice: false,
+        ),
       );
     }
     final list = chat.putIfAbsent(id, () => []);

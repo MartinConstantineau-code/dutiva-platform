@@ -124,6 +124,9 @@ pub struct ThreadView {
     pub updated_at: String,
     /// Closed by the holder.
     pub closed: bool,
+    /// Kept on this device only: a conversation with a device model or
+    /// the holder's own (ADR-0015).
+    pub on_device: bool,
 }
 
 /// One message, in the holder's language.
@@ -357,6 +360,7 @@ impl Store {
                     title: r.get(1)?,
                     closed: r.get::<_, Option<String>>(2)?.is_some(),
                     updated_at: r.get(3)?,
+                    on_device: false,
                 })
             })?
             .collect::<std::result::Result<Vec<_>, _>>()?;
@@ -487,7 +491,19 @@ impl Core {
     pub fn tally(&self, lang: &str) -> Result<TallyView> {
         self.tally_only()?;
         let french = lang_ok(lang)?;
-        self.db().tally_view(french)
+        let db = self.db();
+        let mut view = db.tally_view(french)?;
+        // Conversations kept on this device (ADR-0015) sit with the open
+        // ones, most recent first.
+        let local = db.local_tally_threads()?;
+        if !local.is_empty() {
+            let (open, closed): (Vec<_>, Vec<_>) =
+                view.threads.into_iter().partition(|t| !t.closed);
+            let mut open: Vec<ThreadView> = open.into_iter().chain(local).collect();
+            open.sort_by(|a, b| b.updated_at.cmp(&a.updated_at));
+            view.threads = open.into_iter().chain(closed).collect();
+        }
+        Ok(view)
     }
 
     /// One conversation's messages, oldest first, in `lang`.
@@ -498,6 +514,9 @@ impl Core {
     pub fn tally_messages(&self, thread_id: &str, lang: &str) -> Result<Vec<MessageView>> {
         self.tally_only()?;
         let french = lang_ok(lang)?;
+        if crate::tally_local::is_local_thread(thread_id) {
+            return self.db().local_tally_messages(thread_id);
+        }
         Ok(self
             .db()
             .thread_messages(thread_id)?
@@ -507,18 +526,41 @@ impl Core {
             .collect())
     }
 
-    /// Sends a message to Tally, in `thread_id` or a new conversation.
-    /// The core's `crisis_signal` runs first: a crisis turn is never sent
-    /// (`kind` `crisis`, no thread), and the app shows the fixed words and
-    /// the 9-8-8 route. Otherwise the turn goes to `invest-ai` `chat` and
-    /// its thread is read again.
+    /// Sends a message to Tally, in `thread_id` or a new conversation,
+    /// asked in `lang` (`en` or `fr`). The core's `crisis_signal` runs
+    /// first: a crisis turn is never sent (`kind` `crisis`, no thread),
+    /// and the app shows the fixed words and the 9-8-8 route. Otherwise
+    /// the turn goes where Tally thinks ([`Core::tally_brain`]): to
+    /// `invest-ai` `chat`, whose thread is then read again, or to the
+    /// holder's own model, kept on this device (ADR-0015). A thread kept
+    /// on this device always stays there.
     ///
     /// # Errors
     /// `Rejected`: `empty_message`, `message_too_long`, `thread_not_found`,
-    /// `rate_limited`, `no_provider` and the server's own; the online
-    /// errors. A failed turn is never sent again on its own.
-    pub fn tally_send(&self, thread_id: Option<&str>, text: &str) -> Result<TallySent> {
+    /// `rate_limited`, `no_provider` and the server's own; `device_brain`
+    /// when a device model must answer (the app runs it:
+    /// `tally_local_turn`, `tally_local_answer`); `no_own_model`,
+    /// `needs_key`, `own_model_unreachable`, `own_model_missing` for the
+    /// holder's own; the online errors. A failed turn is never sent again
+    /// on its own.
+    pub fn tally_send(&self, thread_id: Option<&str>, text: &str, lang: &str) -> Result<TallySent> {
         self.tally_only()?;
+        lang_ok(lang)?;
+        let local_thread = thread_id.is_some_and(crate::tally_local::is_local_thread);
+        match self.tally_brain()?.as_str() {
+            "own" if local_thread || thread_id.is_none() => {
+                return self.own_tally_turn(thread_id, text, lang);
+            }
+            "device" if local_thread || thread_id.is_none() => {
+                return Err(CoreError::Rejected("device_brain".into()));
+            }
+            _ if local_thread => {
+                // Tally went back to the server: this conversation stays
+                // on the device, read-only until she's here again.
+                return Err(CoreError::Rejected("thread_on_device".into()));
+            }
+            _ => {}
+        }
         let text = text.trim();
         if text.is_empty() {
             return Err(CoreError::Rejected("empty_message".into()));

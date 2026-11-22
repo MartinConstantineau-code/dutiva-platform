@@ -221,6 +221,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart dco_decode_box_autoadd_speech_part(dynamic raw);
 
   @protected
+  TallyOwnModel dco_decode_box_autoadd_tally_own_model(dynamic raw);
+
+  @protected
   int dco_decode_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -255,6 +258,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CharterWaiting dco_decode_charter_waiting(dynamic raw);
+
+  @protected
+  ChatLine dco_decode_chat_line(dynamic raw);
 
   @protected
   Checkin dco_decode_checkin(dynamic raw);
@@ -414,6 +420,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CharterRule> dco_decode_list_charter_rule(dynamic raw);
+
+  @protected
+  List<ChatLine> dco_decode_list_chat_line(dynamic raw);
 
   @protected
   List<Checkin> dco_decode_list_checkin(dynamic raw);
@@ -719,6 +728,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart? dco_decode_opt_box_autoadd_speech_part(dynamic raw);
 
   @protected
+  TallyOwnModel? dco_decode_opt_box_autoadd_tally_own_model(dynamic raw);
+
+  @protected
   int? dco_decode_opt_box_autoadd_u_32(dynamic raw);
 
   @protected
@@ -824,7 +836,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Tally dco_decode_tally(dynamic raw);
 
   @protected
+  TallyLocalTurn dco_decode_tally_local_turn(dynamic raw);
+
+  @protected
   TallyMessage dco_decode_tally_message(dynamic raw);
+
+  @protected
+  TallyOwnModel dco_decode_tally_own_model(dynamic raw);
 
   @protected
   TallySent dco_decode_tally_sent(dynamic raw);
@@ -1066,6 +1084,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart sse_decode_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
+  TallyOwnModel sse_decode_box_autoadd_tally_own_model(SseDeserializer deserializer);
+
+  @protected
   int sse_decode_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1100,6 +1121,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   CharterWaiting sse_decode_charter_waiting(SseDeserializer deserializer);
+
+  @protected
+  ChatLine sse_decode_chat_line(SseDeserializer deserializer);
 
   @protected
   Checkin sse_decode_checkin(SseDeserializer deserializer);
@@ -1259,6 +1283,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<CharterRule> sse_decode_list_charter_rule(SseDeserializer deserializer);
+
+  @protected
+  List<ChatLine> sse_decode_list_chat_line(SseDeserializer deserializer);
 
   @protected
   List<Checkin> sse_decode_list_checkin(SseDeserializer deserializer);
@@ -1564,6 +1591,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   SpeechPart? sse_decode_opt_box_autoadd_speech_part(SseDeserializer deserializer);
 
   @protected
+  TallyOwnModel? sse_decode_opt_box_autoadd_tally_own_model(SseDeserializer deserializer);
+
+  @protected
   int? sse_decode_opt_box_autoadd_u_32(SseDeserializer deserializer);
 
   @protected
@@ -1669,7 +1699,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Tally sse_decode_tally(SseDeserializer deserializer);
 
   @protected
+  TallyLocalTurn sse_decode_tally_local_turn(SseDeserializer deserializer);
+
+  @protected
   TallyMessage sse_decode_tally_message(SseDeserializer deserializer);
+
+  @protected
+  TallyOwnModel sse_decode_tally_own_model(SseDeserializer deserializer);
 
   @protected
   TallySent sse_decode_tally_sent(SseDeserializer deserializer);
@@ -1928,6 +1964,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_speech_part(SpeechPart self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_tally_own_model(TallyOwnModel self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_u_32(int self, SseSerializer serializer);
 
   @protected
@@ -1962,6 +2001,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_charter_waiting(CharterWaiting self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_chat_line(ChatLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_checkin(Checkin self, SseSerializer serializer);
@@ -2121,6 +2163,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_charter_rule(List<CharterRule> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_chat_line(List<ChatLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_checkin(List<Checkin> self, SseSerializer serializer);
@@ -2429,6 +2474,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_opt_box_autoadd_speech_part(SpeechPart? self, SseSerializer serializer);
 
   @protected
+  void sse_encode_opt_box_autoadd_tally_own_model(TallyOwnModel? self, SseSerializer serializer);
+
+  @protected
   void sse_encode_opt_box_autoadd_u_32(int? self, SseSerializer serializer);
 
   @protected
@@ -2534,7 +2582,13 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_tally(Tally self, SseSerializer serializer);
 
   @protected
+  void sse_encode_tally_local_turn(TallyLocalTurn self, SseSerializer serializer);
+
+  @protected
   void sse_encode_tally_message(TallyMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_tally_own_model(TallyOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_tally_sent(TallySent self, SseSerializer serializer);

@@ -640,6 +640,12 @@ impl Core {
             if let Ok(rows) = db.dump_table("money_feelings") {
                 device.insert("money_feelings".to_owned(), Value::Array(rows));
             }
+            // Conversations with a device model or the holder's own
+            // (ADR-0015): kept nowhere else.
+            #[cfg(feature = "tally")]
+            if let Ok(threads) = db.local_tally_export() {
+                device.insert("tally_conversations".to_owned(), threads);
+            }
         }
         out.insert("on_this_device".into(), Value::Object(device));
         serde_json::to_string_pretty(&Value::Object(out))

@@ -854,6 +854,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func clearOwnVoice() throws 
     
     /**
+     * Forgets the holder's own model and its key.
+     *
+     * # Errors
+     * A vault write.
+     */
+    func clearTallyOwnModel() throws 
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -1085,6 +1093,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * A store failure.
      */
     func forgetMoneyFeelings() throws 
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    func forgetTallyThread(threadId: String) throws 
     
     /**
      * The glance for the seven days ending `today`.
@@ -1953,6 +1969,24 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setStorageMode(mode: String) throws 
     
     /**
+     * Chooses where Tally thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    func setTallyBrain(brain: String) throws 
+    
+    /**
+     * Keeps the holder's own model and key (`Some("")` forgets the key,
+     * `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    func setTallyOwnModel(url: String, model: String, key: String?) throws 
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -2114,12 +2148,55 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func tallyAvailable() throws  -> Bool
     
     /**
+     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    func tallyBrain() throws  -> String
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    func tallyLocalAnswer(threadId: String?, text: String, reply: String) throws  -> TallySent
+    
+    /**
+     * Builds a turn for a model on this device; a crisis turn has no
+     * lines and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`); another product or language.
+     */
+    func tallyLocalTurn(threadId: String?, text: String, lang: String) throws  -> TallyLocalTurn
+    
+    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
      * Another product or language; a store failure.
      */
     func tallyMessages(threadId: String, lang: String) throws  -> [TallyMessage]
+    
+    /**
+     * The holder's own model, if one is kept.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    func tallyOwnModel() throws  -> TallyOwnModel?
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    func tallyOwnProbe(url: String, key: String?) throws  -> [String]
     
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
@@ -2137,7 +2214,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * `Rejected` (`empty_message`, `message_too_long`, the server's own),
      * the online errors.
      */
-    func tallySend(threadId: String?, text: String) throws  -> TallySent
+    func tallySend(threadId: String?, text: String, lang: String) throws  -> TallySent
     
     /**
      * Takes back the proposals one answer filed.
@@ -2800,6 +2877,20 @@ open func clearOwnVoice()throws   {try rustCallWithError(FfiConverterTypeDutivaE
 }
     
     /**
+     * Forgets the holder's own model and its key.
+     *
+     * # Errors
+     * A vault write.
+     */
+open func clearTallyOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -3241,6 +3332,21 @@ open func forgetMoneyFeelings()throws   {try rustCallWithError(FfiConverterTypeD
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+open func forgetTallyThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
     )
 }
 }
@@ -4984,6 +5090,40 @@ open func setStorageMode(mode: String)throws   {try rustCallWithError(FfiConvert
 }
     
     /**
+     * Chooses where Tally thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+open func setTallyBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps the holder's own model and key (`Some("")` forgets the key,
+     * `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+open func setTallyOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -5301,6 +5441,60 @@ open func tallyAvailable()throws  -> Bool  {
 }
     
     /**
+     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+open func tallyBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+open func tallyLocalAnswer(threadId: String?, text: String, reply: String)throws  -> TallySent  {
+    return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Builds a turn for a model on this device; a crisis turn has no
+     * lines and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`); another product or language.
+     */
+open func tallyLocalTurn(threadId: String?, text: String, lang: String)throws  -> TallyLocalTurn  {
+    return try  FfiConverterTypeTallyLocalTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
@@ -5313,6 +5507,38 @@ open func tallyMessages(threadId: String, lang: String)throws  -> [TallyMessage]
             self.uniffiCloneHandle(),
         FfiConverterString.lower(threadId),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The holder's own model, if one is kept.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+open func tallyOwnModel()throws  -> TallyOwnModel?  {
+    return try  FfiConverterOptionTypeTallyOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+open func tallyOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 })
 }
@@ -5342,13 +5568,14 @@ open func tallyReact(threadId: String, messageId: String, event: String)throws  
      * `Rejected` (`empty_message`, `message_too_long`, the server's own),
      * the online errors.
      */
-open func tallySend(threadId: String?, text: String)throws  -> TallySent  {
+open func tallySend(threadId: String?, text: String, lang: String)throws  -> TallySent  {
     return try  FfiConverterTypeTallySent_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
-        FfiConverterString.lower(text),uniffiCallStatus
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -8377,6 +8604,69 @@ public func FfiConverterTypeCharterWaiting_lift(_ buf: RustBuffer) throws -> Cha
 #endif
 public func FfiConverterTypeCharterWaiting_lower(_ value: CharterWaiting) -> RustBuffer {
     return FfiConverterTypeCharterWaiting.lower(value)
+}
+
+
+/**
+ * One line of a turn for a model on this device.
+ */
+public struct ChatLine: Equatable, Hashable {
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    public var role: String
+    public var content: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `system`, `user` or `assistant`.
+         */role: String, content: String) {
+        self.role = role
+        self.content = content
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension ChatLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeChatLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> ChatLine {
+        return
+            try ChatLine(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: ChatLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatLine_lift(_ buf: RustBuffer) throws -> ChatLine {
+    return try FfiConverterTypeChatLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeChatLine_lower(_ value: ChatLine) -> RustBuffer {
+    return FfiConverterTypeChatLine.lower(value)
 }
 
 
@@ -15971,6 +16261,79 @@ public func FfiConverterTypeTally_lower(_ value: Tally) -> RustBuffer {
 
 
 /**
+ * A turn built for a model on this device (ADR-0015).
+ */
+public struct TallyLocalTurn: Equatable, Hashable {
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    public var kind: String
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    public var others: Bool
+    public var lines: [ChatLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` (run the model on `lines`) or `crisis` (no model runs).
+         */kind: String, 
+        /**
+         * A crisis turn about someone else: 911 first.
+         */others: Bool, lines: [ChatLine]) {
+        self.kind = kind
+        self.others = others
+        self.lines = lines
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallyLocalTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallyLocalTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyLocalTurn {
+        return
+            try TallyLocalTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                lines: FfiConverterSequenceTypeChatLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallyLocalTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterSequenceTypeChatLine.write(value.lines, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyLocalTurn_lift(_ buf: RustBuffer) throws -> TallyLocalTurn {
+    return try FfiConverterTypeTallyLocalTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyLocalTurn_lower(_ value: TallyLocalTurn) -> RustBuffer {
+    return FfiConverterTypeTallyLocalTurn.lower(value)
+}
+
+
+/**
  * One message in a conversation, in the holder's language (Invest).
  */
 public struct TallyMessage: Equatable, Hashable {
@@ -16068,6 +16431,77 @@ public func FfiConverterTypeTallyMessage_lift(_ buf: RustBuffer) throws -> Tally
 #endif
 public func FfiConverterTypeTallyMessage_lower(_ value: TallyMessage) -> RustBuffer {
     return FfiConverterTypeTallyMessage.lower(value)
+}
+
+
+/**
+ * The holder's own model for Tally (ADR-0015): never the key itself.
+ */
+public struct TallyOwnModel: Equatable, Hashable {
+    public var url: String
+    public var model: String
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the holder types goes to it.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(url: String, model: String, hasKey: Bool, 
+        /**
+         * A cloud provider: what the holder types goes to it.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension TallyOwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeTallyOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> TallyOwnModel {
+        return
+            try TallyOwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: TallyOwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyOwnModel_lift(_ buf: RustBuffer) throws -> TallyOwnModel {
+    return try FfiConverterTypeTallyOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeTallyOwnModel_lower(_ value: TallyOwnModel) -> RustBuffer {
+    return FfiConverterTypeTallyOwnModel.lower(value)
 }
 
 
@@ -16211,14 +16645,24 @@ public struct TallyThread: Equatable, Hashable {
     public var title: String
     public var updatedAt: String
     public var closed: Bool
+    /**
+     * Kept on this device only: a device model's or the holder's own
+     * (ADR-0015).
+     */
+    public var onDevice: Bool
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
-    public init(id: String, title: String, updatedAt: String, closed: Bool) {
+    public init(id: String, title: String, updatedAt: String, closed: Bool, 
+        /**
+         * Kept on this device only: a device model's or the holder's own
+         * (ADR-0015).
+         */onDevice: Bool) {
         self.id = id
         self.title = title
         self.updatedAt = updatedAt
         self.closed = closed
+        self.onDevice = onDevice
     }
 
     
@@ -16240,7 +16684,8 @@ public struct FfiConverterTypeTallyThread: FfiConverterRustBuffer {
                 id: FfiConverterString.read(from: &buf), 
                 title: FfiConverterString.read(from: &buf), 
                 updatedAt: FfiConverterString.read(from: &buf), 
-                closed: FfiConverterBool.read(from: &buf)
+                closed: FfiConverterBool.read(from: &buf), 
+                onDevice: FfiConverterBool.read(from: &buf)
         )
     }
 
@@ -16249,6 +16694,7 @@ public struct FfiConverterTypeTallyThread: FfiConverterRustBuffer {
         FfiConverterString.write(value.title, into: &buf)
         FfiConverterString.write(value.updatedAt, into: &buf)
         FfiConverterBool.write(value.closed, into: &buf)
+        FfiConverterBool.write(value.onDevice, into: &buf)
     }
 }
 
@@ -18381,6 +18827,30 @@ fileprivate struct FfiConverterOptionTypeSpeechPart: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeTallyOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = TallyOwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeTallyOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeTallyOwnModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeValueChange: FfiConverterRustBuffer {
     typealias SwiftType = ValueChange?
 
@@ -18697,6 +19167,31 @@ fileprivate struct FfiConverterSequenceTypeCharterRule: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeCharterRule.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeChatLine: FfiConverterRustBuffer {
+    typealias SwiftType = [ChatLine]
+
+    public static func write(_ value: [ChatLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeChatLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [ChatLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [ChatLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeChatLine.read(from: &buf))
         }
         return seq
     }
@@ -20563,6 +21058,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() != 5541) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model() != 52040) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() != 23817) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -20648,6 +21146,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() != 50792) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread() != 33319) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() != 11331) {
@@ -20968,6 +21469,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() != 41577) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain() != 65060) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model() != 23826) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() != 65228) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21028,13 +21535,28 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() != 33597) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() != 27574) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() != 53329) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn() != 4960) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() != 31703) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model() != 57651) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe() != 23604) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() != 34032) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() != 39336) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() != 29145) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo() != 37150) {

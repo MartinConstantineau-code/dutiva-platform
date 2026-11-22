@@ -103,6 +103,88 @@ abstract final class S {
     'Tally proposes; you decide. Her drafts wait here until you say yes.',
     'Tally propose; vous décidez. Ses ébauches attendent ici votre accord.',
   );
+
+  // Where Tally thinks (ADR-0015) [FR self-authored].
+  static const brainTitle = Msg('Where Tally thinks', 'Où Tally réfléchit');
+  static const brainDutiva = Msg('Dutiva', 'Dutiva');
+  static const brainDutivaHint = Msg(
+    'Dutiva’s servers. Live quotes and news, and your conversations on every device.',
+    'Les serveurs de Dutiva. Cours en direct et nouvelles, et vos conversations sur tous vos appareils.',
+  );
+  static const brainDevice = Msg('This device', 'Cet appareil');
+  static const brainDeviceHint = Msg(
+    'A model on this phone or computer. Nothing you type leaves it.',
+    'Un modèle sur ce téléphone ou cet ordinateur. Rien de ce que vous tapez n’en sort.',
+  );
+  static const brainDeviceNone = Msg(
+    'Not available on this device yet.',
+    'Pas encore offert sur cet appareil.',
+  );
+  static const brainOwn = Msg('Your own model', 'Votre propre modèle');
+  static const brainOwnHint = Msg(
+    'On your computer or home network, or a provider with your own key.',
+    'Sur votre ordinateur ou votre réseau, ou chez un fournisseur avec votre propre clé.',
+  );
+  static const brainLocalNote = Msg(
+    'With this device or your own model, conversations stay on this device only, and Tally sees your portfolio as of the last sync, without live quotes or news. Her answers aren’t checked by Dutiva’s servers. Informational, not investment advice, on every model.',
+    'Avec cet appareil ou votre propre modèle, les conversations restent sur cet appareil seulement, et Tally voit votre portefeuille à la dernière synchronisation, sans cours en direct ni nouvelles. Ses réponses ne sont pas vérifiées par les serveurs de Dutiva. Information, pas conseil en placement, avec tout modèle.',
+  );
+  static const ownAddress = Msg('Address', 'Adresse');
+  static const ownAddressHint = Msg(
+    'http://localhost:11434 or https://openrouter.ai/api/v1',
+    'http://localhost:11434 ou https://openrouter.ai/api/v1',
+  );
+  static const ownKey = Msg('Key (if it needs one)', 'Clé (si elle en demande une)');
+  static const ownKeyKept = Msg(
+    'A key is kept on this device. Leave empty to keep it.',
+    'Une clé est gardée sur cet appareil. Laissez vide pour la garder.',
+  );
+  static const ownModel = Msg('Model', 'Modèle');
+  static const ownFind = Msg('Find models', 'Trouver les modèles');
+  static const ownNoneFound = Msg(
+    'No models found there. Type the model’s name instead.',
+    'Aucun modèle trouvé à cette adresse. Tapez plutôt le nom du modèle.',
+  );
+  static const ownSave = Msg('Use this model', 'Utiliser ce modèle');
+  static const ownForget = Msg('Forget this model', 'Oublier ce modèle');
+  static const ownCloudNote = Msg(
+    'This is a cloud provider: what you type to Tally goes to it, under its terms, with your key. Your key stays on this device and goes only to that address.',
+    'C’est un fournisseur infonuagique : ce que vous écrivez à Tally lui est envoyé, selon ses conditions, avec votre clé. Votre clé reste sur cet appareil et ne va qu’à cette adresse.',
+  );
+  static const ownLocalNote = Msg(
+    'A model on your own computer or network. Ollama or LM Studio must allow this site (Ollama: OLLAMA_ORIGINS).',
+    'Un modèle sur votre ordinateur ou votre réseau. Ollama ou LM Studio doit autoriser ce site (Ollama : OLLAMA_ORIGINS).',
+  );
+  static const ownSaved = Msg(
+    'Tally now uses your model.',
+    'Tally utilise maintenant votre modèle.',
+  );
+  static const onDevice = Msg('On this device', 'Sur cet appareil');
+  static const onDeviceReadOnly = Msg(
+    'This conversation is kept on this device. To continue it, have Tally think on this device or on your own model.',
+    'Cette conversation est gardée sur cet appareil. Pour la poursuivre, faites réfléchir Tally sur cet appareil ou sur votre propre modèle.',
+  );
+  static const forgetConversation = Msg('Delete this conversation', 'Supprimer cette conversation');
+  static const errNotPrivate = Msg(
+    'An http address must be on your own computer or network. Use https for a provider.',
+    'Une adresse http doit être sur votre ordinateur ou votre réseau. Utilisez https pour un fournisseur.',
+  );
+  static const errBadAddress = Msg(
+    'That isn’t an address Tally can use.',
+    'Ce n’est pas une adresse que Tally peut utiliser.',
+  );
+  static const errNeedsKey = Msg(
+    'That model asks for a key. Add yours, then try again.',
+    'Ce modèle demande une clé. Ajoutez la vôtre, puis réessayez.',
+  );
+  static const errOwnUnreachable = Msg(
+    'Your model didn’t answer. Check that it’s running and allows this app.',
+    'Votre modèle n’a pas répondu. Vérifiez qu’il fonctionne et qu’il autorise cette application.',
+  );
+  static const errOwnMissing = Msg(
+    'Your model isn’t there under that name.',
+    'Votre modèle n’est pas là sous ce nom.',
+  );
   // Your plan: steadying (ADR-0013) [FR self-authored].
   static const steadyTitle = Msg('Steadying', 'Garder le cap');
   static const steadyHint = Msg(

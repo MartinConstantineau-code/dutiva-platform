@@ -560,7 +560,7 @@ class CoreFromKotlinTest {
             assertEquals(listOf("preview-chat"), t.threads.map { it.id })
             assertEquals("Garder XEQT près de 40 % du portefeuille", t.suggestions.first().title)
             assertEquals(2, core.tallyMessages("preview-chat", "en").size)
-            val sent = core.tallySend(null, "I want to kill myself")
+            val sent = core.tallySend(null, "I want to kill myself", "en")
             assertEquals("crisis", sent.kind)
             assertEquals(null, sent.threadId)
         }

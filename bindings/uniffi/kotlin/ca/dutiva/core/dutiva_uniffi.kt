@@ -811,6 +811,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_consent(
@@ -868,6 +870,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_glance(
     ): Int
@@ -1081,6 +1085,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_share_record_item(
@@ -1121,7 +1129,17 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react(
     ): Int
@@ -1343,6 +1361,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_access(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_cloud_ai_consent(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1400,6 +1420,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_glance(`ptr`: Long,`today`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1613,6 +1635,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_storage_mode(`ptr`: Long,`mode`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_journal_entry(`ptr`: Long,`id`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_share_record_item(`ptr`: Long,`id`: RustBuffer.ByValue,`shared`: Byte,uniffi_out_err: UniffiRustCallStatus, 
@@ -1653,11 +1679,21 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_available(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_react(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,`event`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_tally_undo(`ptr`: Long,`threadId`: RustBuffer.ByValue,`messageId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2110,6 +2146,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice() and 0xFFFF) != 5541) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_tally_own_model() and 0xFFFF) != 52040) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_cloud_ai_access() and 0xFFFF) != 23817) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2195,6 +2234,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings() and 0xFFFF) != 50792) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_tally_thread() and 0xFFFF) != 33319) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_glance() and 0xFFFF) != 11331) {
@@ -2515,6 +2557,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_storage_mode() and 0xFFFF) != 41577) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_brain() and 0xFFFF) != 65060) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model() and 0xFFFF) != 23826) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() and 0xFFFF) != 65228) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2575,13 +2623,28 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_available() and 0xFFFF) != 33597) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_brain() and 0xFFFF) != 27574) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() and 0xFFFF) != 53329) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn() and 0xFFFF) != 4960) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_messages() and 0xFFFF) != 31703) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_model() and 0xFFFF) != 57651) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_own_probe() and 0xFFFF) != 23604) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_react() and 0xFFFF) != 34032) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() and 0xFFFF) != 39336) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_send() and 0xFFFF) != 29145) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_undo() and 0xFFFF) != 37150) {
@@ -3499,6 +3562,14 @@ public interface DutivaCoreInterface {
     fun `clearOwnVoice`()
     
     /**
+     * Forgets the holder's own model and its key.
+     *
+     * # Errors
+     * A vault write.
+     */
+    fun `clearTallyOwnModel`()
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -3730,6 +3801,14 @@ public interface DutivaCoreInterface {
      * A store failure.
      */
     fun `forgetMoneyFeelings`()
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    fun `forgetTallyThread`(`threadId`: kotlin.String)
     
     /**
      * The glance for the seven days ending `today`.
@@ -4598,6 +4677,24 @@ public interface DutivaCoreInterface {
     fun `setStorageMode`(`mode`: kotlin.String)
     
     /**
+     * Chooses where Tally thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    fun `setTallyBrain`(`brain`: kotlin.String)
+    
+    /**
+     * Keeps the holder's own model and key (`Some("")` forgets the key,
+     * `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    fun `setTallyOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -4759,12 +4856,55 @@ public interface DutivaCoreInterface {
     fun `tallyAvailable`(): kotlin.Boolean
     
     /**
+     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    fun `tallyBrain`(): kotlin.String
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    fun `tallyLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): TallySent
+    
+    /**
+     * Builds a turn for a model on this device; a crisis turn has no
+     * lines and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`); another product or language.
+     */
+    fun `tallyLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallyLocalTurn
+    
+    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
      * Another product or language; a store failure.
      */
     fun `tallyMessages`(`threadId`: kotlin.String, `lang`: kotlin.String): List<TallyMessage>
+    
+    /**
+     * The holder's own model, if one is kept.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    fun `tallyOwnModel`(): TallyOwnModel?
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    fun `tallyOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
     
     /**
      * `helpful`, `incorrect`, `unclear` or `risky` on one answer.
@@ -4782,7 +4922,7 @@ public interface DutivaCoreInterface {
      * `Rejected` (`empty_message`, `message_too_long`, the server's own),
      * the online errors.
      */
-    fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String): TallySent
+    fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallySent
     
     /**
      * Takes back the proposals one answer filed.
@@ -5553,6 +5693,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets the holder's own model and its key.
+     *
+     * # Errors
+     * A vault write.
+     */
+    @Throws(DutivaException::class)override fun `clearTallyOwnModel`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_tally_own_model(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Whether the product's server lets this member use its cloud AI
      * (invite-only for now, ADR-0011): the server decides.
      */
@@ -6137,6 +6296,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(
         it,
         _status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Forgets one conversation kept on this device.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`); a vault write.
+     */
+    @Throws(DutivaException::class)override fun `forgetTallyThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_tally_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
 }
     }
     
@@ -8411,6 +8590,50 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Chooses where Tally thinks.
+     *
+     * # Errors
+     * `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+     */
+    @Throws(DutivaException::class)override fun `setTallyBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps the holder's own model and key (`Some("")` forgets the key,
+     * `None` keeps the one kept for the same address).
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+     * empty model name; a vault write.
+     */
+    @Throws(DutivaException::class)override fun `setTallyOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_tally_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -8828,6 +9051,75 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Where Tally thinks on this device: `dutiva`, `device` or `own`.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    @Throws(DutivaException::class)override fun `tallyBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     *
+     * # Errors
+     * `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+     * write.
+     */
+    @Throws(DutivaException::class)override fun `tallyLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): TallySent {
+            return FfiConverterTypeTallySent.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_answer(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Builds a turn for a model on this device; a crisis turn has no
+     * lines and reaches no model.
+     *
+     * # Errors
+     * `Rejected` (`empty_message`, `message_too_long`,
+     * `thread_not_found`); another product or language.
+     */
+    @Throws(DutivaException::class)override fun `tallyLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallyLocalTurn {
+            return FfiConverterTypeTallyLocalTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * One conversation's messages, oldest first, in `lang`.
      *
      * # Errors
@@ -8842,6 +9134,48 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`threadId`),
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The holder's own model, if one is kept.
+     *
+     * # Errors
+     * Another product; a vault read.
+     */
+    @Throws(DutivaException::class)override fun `tallyOwnModel`(): TallyOwnModel? {
+            return FfiConverterOptionalTypeTallyOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an address serves.
+     *
+     * # Errors
+     * `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+     */
+    @Throws(DutivaException::class)override fun `tallyOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_tally_own_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     )
@@ -8879,7 +9213,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
      * `Rejected` (`empty_message`, `message_too_long`, the server's own),
      * the online errors.
      */
-    @Throws(DutivaException::class)override fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String): TallySent {
+    @Throws(DutivaException::class)override fun `tallySend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): TallySent {
             return FfiConverterTypeTallySent.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -8887,7 +9221,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterOptionalString.lower(`threadId`),
-        FfiConverterString.lower(`text`),_status)
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -12835,6 +13170,50 @@ public object FfiConverterTypeCharterWaiting: FfiConverterRustBuffer<CharterWait
             FfiConverterOptionalString.write(value.`effectiveAt`, buf)
             FfiConverterBoolean.write(value.`canConfirm`, buf)
             FfiConverterOptionalString.write(value.`reason`, buf)
+    }
+}
+
+
+
+/**
+ * One line of a turn for a model on this device.
+ */
+data class ChatLine (
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    var `content`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeChatLine: FfiConverterRustBuffer<ChatLine> {
+    override fun read(buf: ByteBuffer): ChatLine {
+        return ChatLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: ChatLine) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`)
+    )
+
+    override fun write(value: ChatLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
     }
 }
 
@@ -18911,6 +19290,58 @@ public object FfiConverterTypeTally: FfiConverterRustBuffer<Tally> {
 
 
 /**
+ * A turn built for a model on this device (ADR-0015).
+ */
+data class TallyLocalTurn (
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    var `lines`: List<ChatLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallyLocalTurn: FfiConverterRustBuffer<TallyLocalTurn> {
+    override fun read(buf: ByteBuffer): TallyLocalTurn {
+        return TallyLocalTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeChatLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallyLocalTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterSequenceTypeChatLine.allocationSize(value.`lines`)
+    )
+
+    override fun write(value: TallyLocalTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterSequenceTypeChatLine.write(value.`lines`, buf)
+    }
+}
+
+
+
+/**
  * One message in a conversation, in the holder's language (Invest).
  */
 data class TallyMessage (
@@ -18992,6 +19423,60 @@ public object FfiConverterTypeTallyMessage: FfiConverterRustBuffer<TallyMessage>
             FfiConverterOptionalString.write(value.`feedback`, buf)
             FfiConverterBoolean.write(value.`crisis`, buf)
             FfiConverterString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * The holder's own model for Tally (ADR-0015): never the key itself.
+ */
+data class TallyOwnModel (
+    var `url`: kotlin.String
+    , 
+    var `model`: kotlin.String
+    , 
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the holder types goes to it.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeTallyOwnModel: FfiConverterRustBuffer<TallyOwnModel> {
+    override fun read(buf: ByteBuffer): TallyOwnModel {
+        return TallyOwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: TallyOwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: TallyOwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
     }
 }
 
@@ -19108,6 +19593,12 @@ data class TallyThread (
     var `updatedAt`: kotlin.String
     , 
     var `closed`: kotlin.Boolean
+    , 
+    /**
+     * Kept on this device only: a device model's or the holder's own
+     * (ADR-0015).
+     */
+    var `onDevice`: kotlin.Boolean
     
 ){
     
@@ -19128,6 +19619,7 @@ public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
         )
     }
 
@@ -19135,7 +19627,8 @@ public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`title`) +
             FfiConverterString.allocationSize(value.`updatedAt`) +
-            FfiConverterBoolean.allocationSize(value.`closed`)
+            FfiConverterBoolean.allocationSize(value.`closed`) +
+            FfiConverterBoolean.allocationSize(value.`onDevice`)
     )
 
     override fun write(value: TallyThread, buf: ByteBuffer) {
@@ -19143,6 +19636,7 @@ public object FfiConverterTypeTallyThread: FfiConverterRustBuffer<TallyThread> {
             FfiConverterString.write(value.`title`, buf)
             FfiConverterString.write(value.`updatedAt`, buf)
             FfiConverterBoolean.write(value.`closed`, buf)
+            FfiConverterBoolean.write(value.`onDevice`, buf)
     }
 }
 
@@ -21160,6 +21654,38 @@ public object FfiConverterOptionalTypeSpeechPart: FfiConverterRustBuffer<SpeechP
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeTallyOwnModel: FfiConverterRustBuffer<TallyOwnModel?> {
+    override fun read(buf: ByteBuffer): TallyOwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeTallyOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: TallyOwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeTallyOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: TallyOwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeTallyOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeValueChange: FfiConverterRustBuffer<ValueChange?> {
     override fun read(buf: ByteBuffer): ValueChange? {
         if (buf.get().toInt() == 0) {
@@ -21518,6 +22044,34 @@ public object FfiConverterSequenceTypeCharterRule: FfiConverterRustBuffer<List<C
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeCharterRule.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeChatLine: FfiConverterRustBuffer<List<ChatLine>> {
+    override fun read(buf: ByteBuffer): List<ChatLine> {
+        val len = buf.getInt()
+        return List<ChatLine>(len) {
+            FfiConverterTypeChatLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<ChatLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeChatLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<ChatLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeChatLine.write(it, buf)
         }
     }
 }

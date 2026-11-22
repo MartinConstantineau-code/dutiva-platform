@@ -26,14 +26,16 @@
 use std::time::Duration;
 
 use rusqlite::{OptionalExtension, params};
-use serde_json::{Value, json};
+use serde_json::json;
 use uuid::Uuid;
 
 use crate::api::{Core, now_rfc3339};
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::mira::{MiraEvent, MiraMessage, MiraPage, MiraThreadSummary};
-use crate::safety::{CrisisSignal, crisis_signal, crisis_window};
+pub use crate::model_api::private_endpoint;
+use crate::model_api::{model_names, read_stream, strip_thinking, turn_signal};
+use crate::safety::CrisisSignal;
 use crate::store::Store;
 
 const BRAIN_KEY: &str = "mira_brain";
@@ -137,98 +139,6 @@ pub fn crisis_reply(lang: &str, signal: CrisisSignal) -> String {
         }
     };
     format!("{lead}\n\n{route}")
-}
-
-/// The base address of a model server, if it is private: `http` or
-/// `https`, on localhost, a loopback or link-local address, a home
-/// network's (10/8, 172.16/12, 192.168/16, `fc00::/7`) or a `.local` name.
-/// A trailing `/` or `/v1` is dropped.
-///
-/// # Errors
-/// [`CoreError::Rejected`] `not_private` for any other address, and
-/// `bad_address` for one that isn't an address at all.
-pub fn private_endpoint(url: &str) -> Result<String> {
-    let url = url.trim();
-    let (scheme, rest) = url
-        .split_once("://")
-        .ok_or_else(|| CoreError::Rejected("bad_address".into()))?;
-    if !matches!(scheme.to_ascii_lowercase().as_str(), "http" | "https") {
-        return Err(CoreError::Rejected("bad_address".into()));
-    }
-    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
-    if authority.is_empty() || authority.contains('@') {
-        return Err(CoreError::Rejected("bad_address".into()));
-    }
-    let host = if let Some(v6) = authority.strip_prefix('[') {
-        v6.split(']')
-            .next()
-            .unwrap_or_default()
-            .to_ascii_lowercase()
-    } else {
-        authority
-            .rsplit_once(':')
-            .map_or(authority, |(h, port)| {
-                if port.chars().all(|c| c.is_ascii_digit()) {
-                    h
-                } else {
-                    authority
-                }
-            })
-            .to_ascii_lowercase()
-    };
-    if !private_host(&host) {
-        return Err(CoreError::Rejected("not_private".into()));
-    }
-    let path = &rest[authority.len()..];
-    let mut base = format!(
-        "{}://{}{path}",
-        scheme.to_ascii_lowercase(),
-        authority.to_ascii_lowercase()
-    );
-    while base.ends_with('/') {
-        base.pop();
-    }
-    if let Some(stripped) = base.strip_suffix("/v1") {
-        base = stripped.to_owned();
-    }
-    Ok(base)
-}
-
-fn private_host(host: &str) -> bool {
-    if host == "localhost"
-        || host.ends_with(".localhost")
-        // An mDNS name (`my-pc.local`); `host` is already lowercase.
-        || host.rsplit_once('.').is_some_and(|(_, tld)| tld == "local")
-    {
-        return true;
-    }
-    if let Ok(ip) = host.parse::<std::net::Ipv4Addr>() {
-        return ip.is_loopback() || ip.is_private() || ip.is_link_local();
-    }
-    if let Ok(ip) = host.parse::<std::net::Ipv6Addr>() {
-        let first = ip.segments()[0];
-        return ip.is_loopback() || (first & 0xfe00) == 0xfc00 || (first & 0xffc0) == 0xfe80;
-    }
-    false
-}
-
-/// What a member's message and the thread's recent turns signal, as the
-/// app's own check does: the words alone, or the window's merged flags.
-fn turn_signal(message: &str, recent: &[String]) -> CrisisSignal {
-    let own = crisis_signal(message);
-    if own.any() {
-        return own;
-    }
-    let mut merged = CrisisSignal {
-        self_harm: false,
-        others: false,
-    };
-    for t in recent.iter().rev().take(crisis_window()) {
-        let s = crisis_signal(t);
-        merged.self_harm |= s.self_harm;
-        merged.others |= s.others;
-    }
-    merged
 }
 
 impl Store {
@@ -1015,102 +925,6 @@ Write Mira's weekly letter: three short paragraphs — what the week held (name 
         }
         Ok(lines)
     }
-}
-
-/// Model names from an `OpenAI` listing (`data[].id`) or Ollama's
-/// (`models[].name`), sorted, without duplicates.
-fn model_names(v: &Value) -> Vec<String> {
-    let mut names: Vec<String> = v["data"]
-        .as_array()
-        .into_iter()
-        .flatten()
-        .filter_map(|m| m["id"].as_str())
-        .chain(
-            v["models"]
-                .as_array()
-                .into_iter()
-                .flatten()
-                .filter_map(|m| m["name"].as_str().or_else(|| m["model"].as_str())),
-        )
-        .filter(|n| !n.is_empty() && !n.contains("embed"))
-        .map(str::to_owned)
-        .collect();
-    names.sort();
-    names.dedup();
-    names
-}
-
-/// Reads an `OpenAI`-style stream (`data: {…}` lines, `data: [DONE]` at
-/// the end), handing each piece of the reply to [`on_piece`] as it comes;
-/// returns everything read. A reasoning model's `<think>…</think>` at the
-/// start is held back from [`on_piece`] (it is its working, not its reply).
-fn read_stream(
-    body: Box<dyn std::io::Read + Send>,
-    on_piece: &mut dyn FnMut(&str) -> bool,
-) -> String {
-    use std::io::BufRead;
-    let mut all = String::new();
-    let mut shown = 0usize;
-    for line in std::io::BufReader::new(body).lines() {
-        let Ok(line) = line else { break };
-        let Some(data) = line.strip_prefix("data:") else {
-            continue;
-        };
-        let data = data.trim();
-        if data == "[DONE]" {
-            break;
-        }
-        let Ok(v) = serde_json::from_str::<Value>(data) else {
-            continue;
-        };
-        let piece = v["choices"][0]["delta"]["content"]
-            .as_str()
-            .or_else(|| v["message"]["content"].as_str())
-            .unwrap_or_default();
-        if piece.is_empty() {
-            continue;
-        }
-        all.push_str(piece);
-        // What may be shown: nothing while a leading <think> is open; after
-        // it, everything past its close.
-        let visible_from = if all.trim_start().starts_with("<think>") {
-            match all.find("</think>") {
-                Some(end) => end + "</think>".len(),
-                None => continue,
-            }
-        } else if "<think>".starts_with(all.trim_start()) {
-            // Could still become a <think>: wait for more.
-            continue;
-        } else {
-            0
-        };
-        let start = shown.max(visible_from);
-        if start < all.len() {
-            // The reply's first words lose the blank lines a model leads with.
-            let out = if shown == 0 {
-                all[start..].trim_start()
-            } else {
-                &all[start..]
-            };
-            shown = all.len();
-            if !out.is_empty() && !on_piece(out) {
-                break;
-            }
-        }
-    }
-    all
-}
-
-/// A reasoning model's `<think>…</think>` is its working, not its reply.
-fn strip_thinking(text: &str) -> String {
-    let mut out = text.to_owned();
-    while let (Some(a), Some(b)) = (out.find("<think>"), out.find("</think>")) {
-        if b < a {
-            break;
-        }
-        out.replace_range(a..b + "</think>".len(), "");
-    }
-    out.trim().to_owned()
 }
 
 #[cfg(test)]
