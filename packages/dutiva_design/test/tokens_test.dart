@@ -66,9 +66,9 @@ void main() {
   }
 
   test("the contrast maths matches the calm palette's tightest pairs", () {
-    // The calm palette (ADR-0013): text3 on floor is the tightest text pair
+    // The calm palette (ADR-0013): text3 on void is the tightest text pair
     // in light, text3 on raised in dark; lineStrong on raised in dark.
-    expect(contrast(DutivaTokens.light.text3, DutivaTokens.light.floor), closeTo(5.0, 0.01));
+    expect(contrast(DutivaTokens.light.text3, DutivaTokens.light.void_), closeTo(5.0, 0.01));
     expect(contrast(DutivaTokens.dark.text3, DutivaTokens.dark.raised), closeTo(6.69, 0.01));
     expect(contrast(DutivaTokens.dark.lineStrong, DutivaTokens.dark.raised), closeTo(3.76, 0.01));
   });

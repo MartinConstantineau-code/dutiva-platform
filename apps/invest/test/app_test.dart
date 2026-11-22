@@ -458,10 +458,12 @@ void main() {
         await pumpApp(tester);
         expect(find.byType(CupertinoTabBar), findsOneWidget);
         await openYou(tester);
+        final themes = find.byType(CupertinoSlidingSegmentedControl<ThemeMode>);
+        await tester.scrollUntilVisible(themes, 200);
+        expect(themes, findsOneWidget);
         await tester.scrollUntilVisible(find.text(S.signOut.en), 200);
         await tester.ensureVisible(find.text(S.signOut.en));
         await tester.pumpAndSettle();
-        expect(find.byType(CupertinoSlidingSegmentedControl<ThemeMode>), findsOneWidget);
         await tester.tap(find.text(S.signOut.en));
         await tester.pumpAndSettle();
         expect(find.byType(CupertinoAlertDialog), findsOneWidget);
@@ -551,7 +553,12 @@ void main() {
       expect(find.byKey(ValueKey('memory-send-$here')), findsNothing);
       await tester.tap(find.text(S.cancel.en));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Keeps three months of expenses in cash'));
+      // Scrolled clear of the floating button, as a member would.
+      final kept = find.text('Keeps three months of expenses in cash');
+      await tester.ensureVisible(kept);
+      await tester.drag(find.byType(ListView).first, const Offset(0, -200));
+      await tester.pumpAndSettle();
+      await tester.tap(kept);
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const ValueKey('memory-send-m1')));
       await tester.pumpAndSettle();

@@ -22,7 +22,7 @@ const moneyFigures = [FontFeature.tabularFigures()];
 /// finance apps do. [Fonts.data] (JetBrains Mono) is not bundled, and the
 /// system monospace that would stand in for it reads as typewriter text,
 /// not native (seen on the Android emulator, 2026-11-10).
-TextStyle dataStyle({double size = TypeScale.body, Color? color, FontWeight? weight}) =>
+TextStyle dataStyle({double size = TypeScale.data, Color? color, FontWeight? weight}) =>
     TextStyle(fontFeatures: moneyFigures, fontSize: size, color: color, fontWeight: weight);
 
 /// System bars drawn over the app (edge to edge), with icons that read on

@@ -60,3 +60,8 @@ class HrAccents extends ThemeExtension<HrAccents> {
   HrAccents lerp(ThemeExtension<HrAccents>? other, double t) =>
       t < 0.5 || other is! HrAccents ? this : other;
 }
+
+/// hr's faces, by family name: [display] for page and card titles.
+abstract final class HrFonts {
+  static const display = 'Lora';
+}

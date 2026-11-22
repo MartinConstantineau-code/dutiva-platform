@@ -286,10 +286,15 @@ class Accents {
   Accents(Map<String, dynamic> json, Map<String, dynamic> base, this.source)
     : product = json['product'] as String,
       dark = Tokens._colors(json, 'dark', source),
-      light = Tokens._colors(json, 'light', source) {
+      light = Tokens._colors(json, 'light', source),
+      font = Tokens._strings(json['font'] ?? const <String, dynamic>{}) {
     for (final key in json.keys) {
-      if (!key.startsWith(r'$') && !{'product', 'base', 'accentsOnly', 'color'}.contains(key)) {
-        throw FormatException('an accents-only product holds colours only, not "$key"', source);
+      if (!key.startsWith(r'$') &&
+          !{'product', 'base', 'accentsOnly', 'color', 'font'}.contains(key)) {
+        throw FormatException(
+          'an accents-only product holds colours and faces, not "$key"',
+          source,
+        );
       }
     }
     final names = dark.keys.toSet();
@@ -308,6 +313,9 @@ class Accents {
   final String product;
   final Map<String, int> dark;
   final Map<String, int> light;
+
+  /// Its title face, if it has one (`display`).
+  final Map<String, String> font;
 }
 
 /// An accents-only product's colours as a ThemeExtension beside DutivaTokens.
@@ -356,6 +364,16 @@ String accentsDartSource(Product p, Accents a) {
     ..writeln('  $cls lerp(ThemeExtension<$cls>? other, double t) =>')
     ..writeln('      t < 0.5 || other is! $cls ? this : other;')
     ..writeln('}');
+  if (a.font.isNotEmpty) {
+    b
+      ..writeln()
+      ..writeln('/// ${a.product}\'s faces, by family name: [display] for page and card titles.')
+      ..writeln('abstract final class ${p.cls('Fonts')} {');
+    for (final MapEntry(:key, :value) in a.font.entries) {
+      b.writeln("  static const $key = '$value';");
+    }
+    b.writeln('}');
+  }
   return b.toString();
 }
 

@@ -23,5 +23,9 @@
       "care": "#7A5F10",
       "careSoft": "#F3E5B8"
     }
+  },
+  "font": {
+    "$comment": "HR's title face (ADR-0017 lets a product keep one; the founder's decision, 2026-11-22): Lora, the face Wellness bundles in dutiva_design, for page and card titles. Everything else is the platform's own font.",
+    "display": "Lora"
   }
 }

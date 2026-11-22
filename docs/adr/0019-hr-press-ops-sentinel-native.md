@@ -69,8 +69,8 @@ one product's people with another's),
 7. **HR's accents are navy and gold**, as second accents on the
    shared green: the shared `signal` drives links, focus, selection
    and primary actions; navy carries HR's chrome, gold its care
-   moments (decisions about a person). HR's title face, if any, is
-   still open (ADR-0017, Not covered).
+   moments (decisions about a person). Its titles are in Lora
+   (ADR-0017, Amended, point 3).
 8. **Mental health is shared safety, not shared data.** Every app's
    crisis handling reads the core's crisis data
    (`core/dutiva-core/src/data/crisis.json`, exported by

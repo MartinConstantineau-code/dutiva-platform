@@ -69,8 +69,8 @@ class DutivaTokens extends ThemeExtension<DutivaTokens> {
   );
 
   static const light = DutivaTokens(
-    void_: Color(0xFFFDF8EC),
-    floor: Color(0xFFF7EEDA),
+    void_: Color(0xFFF7EEDA),
+    floor: Color(0xFFFDF8EC),
     panel: Color(0xFFFFFEF9),
     raised: Color(0xFFFBF6E9),
     line: Color(0xFFE2D9C4),
@@ -128,8 +128,10 @@ abstract final class TypeScale {
   static const labelSmall = 11.0;
   static const label = 12.0;
   static const bodySmall = 13.0;
-  static const body = 14.0;
-  static const bodyLarge = 15.0;
+  static const body = 15.0;
+  static const bodyLarge = 17.0;
+  static const data = 14.0;
+  static const dataLarge = 15.0;
   static const title = 20.0;
   static const input = 22.0;
   static const heroSmall = 28.0;

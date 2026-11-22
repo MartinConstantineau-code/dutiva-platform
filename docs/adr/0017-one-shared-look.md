@@ -110,6 +110,32 @@ to the calm palette:
    (through the generated CSS of the Decision section, point 3), retiring "obsidian
    terminal" and its near-black and signal green.
 
+## Amended (2026-11-22)
+
+The founder compared the base with Wellness and took four of Wellness's
+choices for every app:
+
+1. **The page is the light cream.** `floor` is `#FDF8EC`, Wellness's
+   and the HR, Press and Ops prototypes' page; Invest's `#F7EEDA`
+   becomes `void`, the deepest rung. Invest's screens read lighter.
+2. **Prose reads larger, data stays dense.** `body` is 15 and
+   `bodyLarge` 17, Wellness's sizes, for comfortable reading; data
+   values (figures, tables, money) keep 14 and 15 under their own
+   names, `data` and `dataLarge`, which `dataStyle` uses.
+3. **Lora titles for HR, Press and Ops.** The calm, person-facing
+   products take Lora, the face Wellness bundles, as their title face
+   (decision 4 allows one per product). Invest and Sentinel keep the
+   platform's font for titles. HR's is in `tokens/hr.json`; Press's and
+   Ops's join their token files when their accents are chosen.
+4. **One set of sensory and access settings, in every app.** Wellness's
+   settings (low stimulation, reduced motion, larger text,
+   reading-friendly type, hide counts, focus) become one shared
+   package, with the same names and behaviour in every app, kept on the
+   device and never synced. Not built.
+
+What stays Invest's: the role names (the watch apps' Kotlin and Swift
+use them), the native shapes, and the one forest green.
+
 ## Build order
 
 1. Add `dutiva.json` and teach `gen_tokens.dart` to merge it, with the

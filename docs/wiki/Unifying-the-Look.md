@@ -36,6 +36,7 @@ HR, Press, Ops and Sentinel join as native apps
 | 2026-11-20 | Invest's native apps use the calm palette (ADR-0013): cream, paper, navy ink, forest, gold; moss and parchment in dark. Wellness's dark is one even moss, no ambient pools |
 | 2026-11-22 | One shared base for every app (ADR-0017), with Invest's role names, Invest's dark moss ladder, one shared green (`#27573A` light, `#7FBF9A` dark), the platform's own font everywhere (the system font stack on the web; Wellness keeps Lora for titles only), and Invest's web brand on the calm palette. Retired: "obsidian terminal", Inter, JetBrains Mono, DM Sans, Wellness's sage |
 | 2026-11-22 | HR's second accents are navy (its chrome) and gold (its care moments), on the shared green (ADR-0019); `tokens/hr.json` |
+| 2026-11-22 | From Wellness, for every app (ADR-0017, Amended): the page is the light cream `#FDF8EC`; prose at 15 and 17 with data at 14 and 15 (`data`, `dataLarge`); Lora titles for HR, Press and Ops; one shared set of sensory and access settings |
 | Always | No emoji. Icons from `lucide_icons_flutter` only |
 
 ## Not covered: ask the founder
@@ -106,6 +107,8 @@ hero banner and mood dots, the watch's dark-only theme.
 
 - Press, Ops and Sentinel have no token file yet: their second accents
   are the founder's to choose (Not covered, above).
+- The shared sensory and access settings are decided, not built: one
+  package, drawn from Wellness's, in every app (ADR-0017, Amended).
 
 - Wellness still uses its own role names (`bg`/`surface`/`accent`),
   its lighter dark page (`#141A13`), its sage accent and DM Sans: all

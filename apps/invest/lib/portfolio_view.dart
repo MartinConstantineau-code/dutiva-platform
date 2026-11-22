@@ -314,7 +314,7 @@ class _HoldingRow extends StatelessWidget {
                 const SizedBox(height: Space.xs),
                 Text(
                   value == null ? '—' : shownMoney(context, book, value, base),
-                  style: dataStyle(size: TypeScale.body, color: t.text1),
+                  style: dataStyle(color: t.text1),
                 ),
                 if (source != null)
                   Tooltip(

@@ -311,7 +311,7 @@ class _AccountList extends StatelessWidget {
                         ),
                         Text(
                           shownMoney(context, book, a.syncedBalance, a.currency),
-                          style: dataStyle(size: TypeScale.bodyLarge),
+                          style: dataStyle(size: TypeScale.dataLarge),
                         ),
                       ],
                     ),

@@ -66,8 +66,8 @@ object DutivaTokens {
 
     val light =
         DutivaColors(
-            void = Color(0xFFFDF8EC),
-            floor = Color(0xFFF7EEDA),
+            void = Color(0xFFF7EEDA),
+            floor = Color(0xFFFDF8EC),
             panel = Color(0xFFFFFEF9),
             raised = Color(0xFFFBF6E9),
             line = Color(0xFFE2D9C4),
@@ -97,8 +97,10 @@ object DutivaTokens {
         val labelSmall = 11.sp
         val label = 12.sp
         val bodySmall = 13.sp
-        val body = 14.sp
-        val bodyLarge = 15.sp
+        val body = 15.sp
+        val bodyLarge = 17.sp
+        val data = 14.sp
+        val dataLarge = 15.sp
         val title = 20.sp
         val input = 22.sp
         val heroSmall = 28.sp

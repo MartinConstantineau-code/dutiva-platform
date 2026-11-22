@@ -114,14 +114,14 @@ first. The tokens set the look; the platform sets the behaviour.
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
 | Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
-| Type | The platform's own fonts, tabular figures for money | Invest: done, the system font throughout (money with tabular figures). Wellness: the bundled DM Sans, with Lora for titles (the founder's direction, 2026-11-19, replacing Newsreader and the platform font) |
+| Type | The platform's own fonts, tabular figures for money; a product's title face where ADR-0017 allows one | Invest: done, the system font throughout (money with tabular figures). HR: the platform font, with Lora for page and card titles (`hrTheme`, `hrDisplay`; the founder's decision, 2026-11-22). Wellness: the bundled DM Sans, with Lora for titles (the founder's direction, 2026-11-19, replacing Newsreader and the platform font) |
 
 ## Colour tokens
 
 | Token | Use | Dark | Light |
 |---|---|---|---|
-| `void_` | Page void, overscroll | `#0B140E` | `#FDF8EC` (cream) |
-| `floor` | App floor, app bar | `#0F1B14` (moss) | `#F7EEDA` |
+| `void_` | Page void, overscroll | `#0B140E` | `#F7EEDA` |
+| `floor` | App floor, app bar | `#0F1B14` (moss) | `#FDF8EC` (cream: Wellness's and the prototypes' page, the founder's decision, 2026-11-22) |
 | `panel` | Panels, cards | `#16241B` | `#FFFEF9` (paper) |
 | `raised` | Sheets, dialogs, banners | `#1C2D22` | `#FBF6E9` |
 | `line` | Hairline borders, decorative | `#2A3D30` | `#E2D9C4` |
@@ -143,7 +143,7 @@ These are the calm palette (the founder's choice, 2026-11-20,
 [ADR-0013](../adr/0013-invest-steadying.md)), drawn from
 `docs/prototypes/invest-calm.html`; they replace the web brand's
 near-black and signal green in the native apps (the phone app and the
-watch). The tightest pairs: `text3` on `floor` in light (5.0:1),
+watch). The tightest pairs: `text3` on `void` in light (5.0:1),
 `text3` on `raised` and `lineStrong` on `raised` in dark (6.69:1,
 3.76:1); `tokens_test.dart` measures every one.
 
@@ -177,8 +177,10 @@ failure.
 | `TypeScale.labelSmall` | 11 | The smallest labels |
 | `TypeScale.label` | 12 | Labels, footnotes, timestamps |
 | `TypeScale.bodySmall` | 13 | Secondary lines |
-| `TypeScale.body` | 14 | Body text and routine data values |
-| `TypeScale.bodyLarge` | 15 | Emphasized body, account balances in lists |
+| `TypeScale.body` | 15 | Body text and prose (Wellness's size, the founder's decision, 2026-11-22) |
+| `TypeScale.bodyLarge` | 17 | Emphasized body, long prose |
+| `TypeScale.data` | 14 | Data values: figures, tables, money (`dataStyle`'s default) |
+| `TypeScale.dataLarge` | 15 | A larger data value, such as account balances in lists |
 | `TypeScale.title` | 20 | Sheet and dialog titles |
 | `TypeScale.input` | 22 | Amount and code fields |
 | `TypeScale.heroSmall` | 28 | A secondary hero figure (cash across accounts) |

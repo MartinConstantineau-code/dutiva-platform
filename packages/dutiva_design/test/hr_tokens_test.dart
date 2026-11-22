@@ -56,6 +56,11 @@ void main() {
       final dark = brightness == Brightness.dark;
       expect(DutivaTokens.of(context), dark ? DutivaTokens.dark : DutivaTokens.light);
       expect(HrAccents.of(context), dark ? HrAccents.dark : HrAccents.light);
+      // Titles in Lora; body text in the platform's own font.
+      final textTheme = Theme.of(context).textTheme;
+      expect(textTheme.titleLarge!.fontFamily, hrDisplayFamily);
+      expect(textTheme.headlineSmall!.fontFamily, hrDisplayFamily);
+      expect(textTheme.bodyMedium!.fontFamily, isNot(hrDisplayFamily));
       // The one shared green drives primary actions, not HR's navy.
       expect(
         Theme.of(context).colorScheme.primary,

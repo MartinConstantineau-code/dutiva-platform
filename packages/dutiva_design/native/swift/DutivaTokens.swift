@@ -96,8 +96,8 @@ public enum DutivaTokens {
     )
 
     public static let light = DutivaColors(
-        void: DutivaColor(argb: 0xFFFDF8EC),
-        floor: DutivaColor(argb: 0xFFF7EEDA),
+        void: DutivaColor(argb: 0xFFF7EEDA),
+        floor: DutivaColor(argb: 0xFFFDF8EC),
         panel: DutivaColor(argb: 0xFFFFFEF9),
         raised: DutivaColor(argb: 0xFFFBF6E9),
         line: DutivaColor(argb: 0xFFE2D9C4),
@@ -129,8 +129,10 @@ public enum DutivaTokens {
         public static let labelSmall: Double = 11.0
         public static let label: Double = 12.0
         public static let bodySmall: Double = 13.0
-        public static let body: Double = 14.0
-        public static let bodyLarge: Double = 15.0
+        public static let body: Double = 15.0
+        public static let bodyLarge: Double = 17.0
+        public static let data: Double = 14.0
+        public static let dataLarge: Double = 15.0
         public static let title: Double = 20.0
         public static let input: Double = 22.0
         public static let heroSmall: Double = 28.0
