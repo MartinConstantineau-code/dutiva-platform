@@ -23,6 +23,7 @@ import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
 import 'home_shell.dart';
+import 'incoming_links.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'sign_in_link.dart';
@@ -80,7 +81,7 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('invest: background sync unavailable: ${e.runtimeType}');
   }
-  runApp(InvestApp(boot: _boot(link), prefs: prefs));
+  runApp(InvestApp(boot: _boot(link), prefs: prefs, links: deviceLinks()));
 }
 
 /// Opens the encrypted book. The 32-byte key is created once per install
@@ -146,7 +147,17 @@ class _NotConfigured implements Exception {
 }
 
 class InvestApp extends StatelessWidget {
-  const InvestApp({super.key, required this.boot, required this.prefs, this.unlock = deviceUnlock});
+  const InvestApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.unlock = deviceUnlock,
+    this.links,
+  });
+
+  /// Links the system opens the app with (the emailed sign-in link on a
+  /// phone or tablet); null in the browser, which reads its own address.
+  final Stream<String>? links;
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
@@ -200,7 +211,7 @@ class InvestApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(book: snap.data!, unlock: unlock);
+          return _Root(book: snap.data!, unlock: unlock, links: links);
         },
       ),
     );
@@ -208,11 +219,13 @@ class InvestApp extends StatelessWidget {
 }
 
 /// Signed in → ledger; signed out → sign-in. Syncs when the app returns
-/// to the foreground.
+/// to the foreground. An emailed sign-in link that opens the app, at start
+/// or while it runs, goes to the core.
 class _Root extends StatefulWidget {
-  const _Root({required this.book, required this.unlock});
+  const _Root({required this.book, required this.unlock, this.links});
   final Unlocker unlock;
   final Book book;
+  final Stream<String>? links;
 
   @override
   State<_Root> createState() => _RootState();
@@ -228,6 +241,22 @@ class _RootState extends State<_Root> {
     // While the app is open it also syncs every 15 minutes; on start, after
     // a change and on return it already does.
     _every = Timer.periodic(syncEvery, (_) => unawaited(widget.book.sync()));
+    _links = widget.links?.where(isSignInLink).listen((url) => unawaited(_accept(url)));
+  }
+
+  StreamSubscription<String>? _links;
+
+  /// A link that opens a signed-in app is left alone: the person is in
+  /// already, and a link for another email must not swap the book's
+  /// account. Signed out, the core checks it; a refusal (used, ran out,
+  /// not a link) reopens the sign-in screen saying so.
+  Future<void> _accept(String url) async {
+    if (widget.book.signedIn) return;
+    try {
+      await widget.book.acceptIncomingLink(url);
+    } on Object catch (e) {
+      debugPrint('invest: sign-in link not accepted: ${e.runtimeType}');
+    }
   }
 
   /// How often an open app syncs on its own.
@@ -238,6 +267,7 @@ class _RootState extends State<_Root> {
   void dispose() {
     _lifecycle.dispose();
     _every.cancel();
+    unawaited(_links?.cancel());
     super.dispose();
   }
 
@@ -255,7 +285,8 @@ class _RootState extends State<_Root> {
           unlock: widget.unlock,
           child: widget.book.signedIn
               ? HomeShell(book: widget.book)
-              : SignInScreen(book: widget.book),
+              // Keyed by refusals, so a refused link reaches a screen already showing.
+              : SignInScreen(key: ValueKey(widget.book.linkRefusals), book: widget.book),
         );
       },
     );

@@ -11,7 +11,8 @@ import 'strings.dart';
 
 /// Email → emailed sign-in link. Invite-only: the server sends links only
 /// to invited emails, and the copy says so without confirming who is
-/// invited. The link lands on the web app, which signs in from it.
+/// invited. The link opens this app on a phone or tablet (App Links,
+/// Universal Links) and the web app elsewhere; either signs in from it.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.book});
   final Book book;
