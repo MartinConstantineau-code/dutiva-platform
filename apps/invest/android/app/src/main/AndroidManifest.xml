@@ -31,6 +31,19 @@
                 <action android:name="android.intent.action.MAIN"/>
                 <category android:name="android.intent.category.LAUNCHER"/>
             </intent-filter>
+            <!-- The sign-in email's link (App Links): https://invest.dutiva.ca/app
+                 opens this app, verified against the site's
+                 /.well-known/assetlinks.json, and its fragment signs in.
+                 Flutter's own deep linking is off: the app hands the link to
+                 the core itself (lib/incoming_links.dart) and has no routes. -->
+            <meta-data android:name="flutter_deeplinking_enabled" android:value="false" />
+            <intent-filter android:autoVerify="true">
+                <action android:name="android.intent.action.VIEW"/>
+                <category android:name="android.intent.category.DEFAULT"/>
+                <category android:name="android.intent.category.BROWSABLE"/>
+                <data android:scheme="https" android:host="invest.dutiva.ca" android:path="/app"/>
+                <data android:scheme="https" android:host="invest.dutiva.ca" android:pathPrefix="/app/"/>
+            </intent-filter>
             <!-- Carrying a memory in from another app (ADR-0002): plain text
                  only, shown in full and kept only if the holder says so.
                  singleTask above, so a share reaches the one running app

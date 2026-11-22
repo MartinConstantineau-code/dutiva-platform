@@ -30,6 +30,7 @@ memories and sync.
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
 | `lib/sign_in.dart` | Email, then the emailed sign-in link. |
+| `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
 | `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
@@ -152,7 +153,7 @@ screen says to check the email, with "Send a new link" and "Use a
 different email"; too many links in an hour (`rate_limited`) says so.
 The standing disclaimer sits at the foot of the screen.
 
-Every link lands on the web build at `/app`:
+Every link points at `https://invest.dutiva.ca/app`:
 
 - The core names it in the request (`redirect_to`, in the query string).
 - The Invest site's own sign-in asks for the same landing
@@ -160,14 +161,50 @@ Every link lands on the web build at `/app`:
   still lands on its pages (an older request, a stale page) to `/app`,
   fragment and all, before its own auth client can read it.
 
-At boot `sign_in_link` reads the address, `book.acceptLink` lets the
-core turn its tokens into a session, and the address is cleaned. A link
-that was used or ran out (`link_expired`) or didn't work (`bad_link`)
-opens this screen saying so, ready to send a new one.
+In the browser, at boot `sign_in_link` reads the address,
+`book.acceptLink` lets the core turn its tokens into a session, and the
+address is cleaned.
 
-On a phone, tablet or watch build the link opens the browser, not the
-app: those builds can't sign in until the app answers its own links
-(App Links on Android, Universal Links on iOS).
+On a phone or tablet the same address opens the app instead of the
+browser:
+
+- **Android App Links.** `MainActivity` has an `autoVerify` intent
+  filter for `https://invest.dutiva.ca` paths `/app` and `/app/…`,
+  verified against the site's `/.well-known/assetlinks.json` (package
+  `ca.dutiva.invest` and the release signing certificate's SHA-256).
+- **iOS Universal Links.** `Runner.entitlements` carries
+  `applinks:invest.dutiva.ca`; the site's
+  `/.well-known/apple-app-site-association` names the app
+  (Team ID + `ca.dutiva.dutivaInvest`) for `/app` and `/app/*` only, so
+  the rest of the site stays in the browser.
+- Both files live in the Invest site repo's `public/.well-known/`;
+  its `vercel.json` keeps them out of the page rewrite and serves them as
+  `application/json`.
+- Flutter's own deep linking is off (`flutter_deeplinking_enabled`,
+  `FlutterDeepLinkingEnabled`): the app has no routes to push.
+- `lib/incoming_links.dart` reads the system's links through
+  `app_links` (`deviceLinks()`): the one that launched the app, then any
+  that arrive while it runs. Only the web app's address with a session or
+  a refusal in its fragment (`isSignInLink`) is handed on, the whole URL,
+  to `book.acceptIncomingLink`. A link that reaches an app already signed
+  in is left alone, so a link for another email never swaps the book's
+  account.
+
+Either way, a link that was used or ran out (`link_expired`) or didn't
+work (`bad_link`) opens this screen saying so, ready to send a new one;
+a refusal while the screen is already showing re-keys it
+(`book.linkRefusals`) so it says so too.
+
+The watch build (`apps/invest-wear`) does not answer links and can't
+sign in from one.
+
+To try a link on an emulator before the site's files are live, let the
+app take the domain by hand, then open a link:
+
+```bash
+adb shell pm set-app-links-user-selection --user 0 --package ca.dutiva.invest true invest.dutiva.ca
+adb shell am start -a android.intent.action.VIEW -d "https://invest.dutiva.ca/app#access_token=fake&refresh_token=fake"
+```
 
 ### Ledger
 

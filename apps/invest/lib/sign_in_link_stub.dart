@@ -1,8 +1,9 @@
-// A device never opens with a browser sign-in link: an emailed link is
-// accepted where it lands, which is the web build.
+// On a device the emailed link does not arrive in an address bar: the
+// system opens the app with it (App Links, Universal Links), and
+// incoming_links.dart hands it to the core.
 
-/// Never called on a device.
+/// Nothing to read on a device.
 String? signInLink() => null;
 
-/// Never called on a device.
+/// Nothing to drop on a device.
 void dropSignInLink() {}

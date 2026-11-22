@@ -124,13 +124,30 @@ class Book extends ChangeNotifier {
   /// expired, refused), shown once on the sign-in screen.
   Failure? linkFailure;
 
+  /// Bumped each time an emailed link was refused, so a sign-in screen
+  /// already showing reads [linkFailure] again.
+  int linkRefusals = 0;
+
   /// Signs in from the emailed link: the web build opens carrying its
-  /// session in the address and hands it here.
+  /// session in the address, a device build is opened by the link, and
+  /// either hands the whole address here.
   Future<void> acceptLink(String url) async {
     await _core.acceptLink(url);
     email = await _core.signedInEmail();
     await _reload();
     await sync();
+  }
+
+  /// [acceptLink] for a link that may arrive at any time: a refusal (used,
+  /// expired, not a link) is kept in [linkFailure] for the sign-in screen.
+  Future<void> acceptIncomingLink(String url) async {
+    try {
+      await acceptLink(url);
+    } on Failure catch (f) {
+      linkFailure = f;
+      linkRefusals++;
+      notifyListeners();
+    }
   }
 
   Future<void> signOut() async {
