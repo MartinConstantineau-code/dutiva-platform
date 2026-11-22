@@ -3,6 +3,12 @@
 Back to [Home](Home.md). Colour, type, shape, spacing and motion for
 every Dutiva client (`packages/dutiva_design`).
 
+Every app is moving to one shared base
+([ADR-0017](../adr/0017-one-shared-look.md), accepted 2026-11-22, not
+built): today each product still has its own token file, described
+below. An agent redesigning any app starts at
+[Unifying the look](Unifying-the-Look.md).
+
 ## One token source, every client
 
 Each product's tokens live in one file in `packages/dutiva_design/tokens/`
@@ -99,7 +105,7 @@ first. The tokens set the look; the platform sets the behaviour.
 | System bars | Edge to edge, bar icons styled per theme | Done (`systemBarsFor`, edge-to-edge at start) |
 | Keyboard and bars | Sheets and forms clear of both | Done (tested at a 400 px keyboard and a 64 px navigation bar) |
 | Touch targets | At least 48 px | Done: buttons are 48 px tall; Material pads smaller hit areas to 48 |
-| Type | The platform's own fonts | Done: chrome, prose and money use the system font (money with tabular figures); Wellness's titles use the bundled Newsreader |
+| Type | The platform's own fonts, tabular figures for money | Invest: done, the system font throughout (money with tabular figures). Wellness: the bundled DM Sans, with Lora for titles (the founder's direction, 2026-11-19, replacing Newsreader and the platform font) |
 
 ## Colour tokens
 

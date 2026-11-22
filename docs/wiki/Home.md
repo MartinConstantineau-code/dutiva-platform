@@ -78,6 +78,12 @@ code in this repository. Read it alongside:
   journey woven into the member's own feed, and a clear end. Designed
   in [the social feed spec](../specs/wellness-social-feed.md), awaiting
   sign-off. Not built.
+- [ADR-0017](../adr/0017-one-shared-look.md) (accepted 2026-11-22):
+  one shared look across every Dutiva app and site, from one shared
+  token base under one set of role names; a product adds only its
+  accent, its own roles and its title face. A shared look is never
+  shared infrastructure. Not built; the open decisions are listed
+  there.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
@@ -101,6 +107,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |
+| [Unifying the look](Unifying-the-Look.md) | The brief for redesigning any app to the shared look (ADR-0017): what to read, what is decided, what is open, the rules, what done means |
 | [Internationalization](Internationalization.md) | `dutiva_l10n`: en/fr pairs, placeholders, money and date formats |
 | [Mira's voice](Voice.md) | Dictation, read aloud, the voice call and the video call (her lip-synced figure) in Wellness: where speech goes (ADR-0003), the core's rules, `dutiva_voice`, `dutiva_mira`, the app |
 | [Carrying memories](Carrying-Memories.md) | One memory from one Dutiva app to another, by the member's hand: the core's rules, `dutiva_carry`, the shared words, each app's screens |
