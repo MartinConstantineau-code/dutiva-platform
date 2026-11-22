@@ -72,6 +72,9 @@ kotlin {
 }
 
 dependencies {
+    // June's files arrive as Google Play on-demand asset packs (ADR-0004):
+    // Play's own Asset Delivery library, its current release.
+    implementation("com.google.android.play:asset-delivery:2.3.0")
     // The pure rules (FocusLedger, CpuFeatures) are JVM-tested here;
     // JUnit 5.12, matching the platform launcher.
     testImplementation("org.junit.jupiter:junit-jupiter:5.12.2")

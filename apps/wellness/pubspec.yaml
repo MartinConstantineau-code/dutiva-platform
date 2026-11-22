@@ -26,6 +26,8 @@ dependencies:
     path: ../../packages/dutiva_web
   dutiva_voice:
     path: ../../packages/dutiva_voice
+  dutiva_mind:
+    path: ../../packages/dutiva_mind
   flutter:
     sdk: flutter
   flutter_secure_storage: ^11.2.0

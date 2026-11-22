@@ -170,6 +170,54 @@ class DeviceFacts {
   final bool cpuDotprodFp16;
 }
 
+/// June's files from the store (ADR-0004): two on-demand packs Google
+/// Play delivers (the model and her voice), reported as one state.
+class JunePacks {
+  const JunePacks({
+    required this.state,
+    this.total = 0,
+    this.done = 0,
+    this.paths = const {},
+    this.error,
+  });
+
+  /// Off Android, or a build not installed from Play: nothing to offer.
+  static const unavailable = JunePacks(state: 'unavailable');
+
+  /// `unavailable` (no store delivers here), `absent`, `downloading`,
+  /// `wifi` (waiting for Wi-Fi), `confirm` (the store wants the member's
+  /// go-ahead), `failed`, or `ready`.
+  final String state;
+
+  /// The download's size in bytes (both packs), once the store says.
+  final int total;
+
+  /// Bytes downloaded so far.
+  final int done;
+
+  /// Where each of June's files is, once `ready` (`config.json`,
+  /// `model.safetensors`, `tokenizer.json`, `june-pocket.safetensors`).
+  final Map<String, String> paths;
+
+  /// The store's error code, when it gave one.
+  final int? error;
+
+  bool get ready => state == 'ready' && paths.length == 4;
+
+  static JunePacks from(Object? raw) {
+    if (raw is! Map) return unavailable;
+    final m = Map<String, Object?>.from(raw);
+    final paths = m['paths'];
+    return JunePacks(
+      state: (m['state'] as String?) ?? 'unavailable',
+      total: (m['total'] as num?)?.toInt() ?? 0,
+      done: (m['done'] as num?)?.toInt() ?? 0,
+      paths: paths is Map ? paths.map((k, v) => MapEntry('$k', '$v')) : const {},
+      error: (m['error'] as num?)?.toInt(),
+    );
+  }
+}
+
 /// The platform side (Android): one channel for the ear and the voice.
 class DeviceSpeech {
   DeviceSpeech._() {
@@ -235,6 +283,50 @@ class DeviceSpeech {
       return null;
     } on PlatformException {
       return null;
+    }
+  }
+
+  final _junePacks = StreamController<JunePacks>.broadcast();
+
+  /// June's packs as they move (download progress, done, failed).
+  Stream<JunePacks> get junePackUpdates => _junePacks.stream;
+
+  Future<JunePacks> _packCall(String method) async {
+    try {
+      return JunePacks.from(await _channel.invokeMethod<Object>(method));
+    } on MissingPluginException {
+      return JunePacks.unavailable;
+    } on PlatformException {
+      return JunePacks.unavailable;
+    }
+  }
+
+  /// June's packs now; `unavailable` where no store delivers them.
+  Future<JunePacks> junePacks() => _packCall('junePacks');
+
+  /// Asks the store for June's packs; progress on [junePackUpdates].
+  Future<JunePacks> fetchJune() => _packCall('juneFetch');
+
+  /// The store's own dialog: allow mobile data, or confirm a held
+  /// download. True when it was shown.
+  Future<bool> confirmJune() async {
+    try {
+      return await _channel.invokeMethod<bool>('juneConfirm') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
+    }
+  }
+
+  /// Removes June's packs from the device.
+  Future<bool> removeJune() async {
+    try {
+      return await _channel.invokeMethod<bool>('juneRemove') ?? false;
+    } on MissingPluginException {
+      return false;
+    } on PlatformException {
+      return false;
     }
   }
 
@@ -326,6 +418,8 @@ class DeviceSpeech {
         _played.remove(a['line'])?._end(a['finished'] == true);
       case 'memoryPressure':
         _pressure.add(null);
+      case 'junePack':
+        _junePacks.add(JunePacks.from(a));
     }
   }
 }

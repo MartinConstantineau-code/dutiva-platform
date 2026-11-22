@@ -156,6 +156,23 @@ The `ai` feature will carry embeddings and small local models on phones,
 laptops and headsets, so the cloud is used only for conversation and
 reasoning. Watches leave it out.
 
+**Mira's mind on the phone** (ADR-0016, Android, 2026-11-21) doesn't wait
+for it: `packages/dutiva_mind` downloads Gemma 4 E2B (2.6 GB, a pinned
+`litert-community` revision, SHA-256 checked, Wi-Fi first through
+Android's DownloadManager), runs it with LiteRT-LM 0.19.1 (GPU, else
+CPU), and answers the core's local-model calls (`GET /v1/models`,
+`POST /v1/chat/completions`, streamed) on `127.0.0.1` behind a token the
+app hands the core once (`usePhoneMind`). The core treats it as any model
+of the member's own (ADR-0012): its prompt, its crisis rule (a crisis
+turn never reaches the model), the last turns, the memories Mira may
+read, the conversations in the vault. At launch the server listens again
+and the core's address follows its port (`startPhoneMind`); the model
+loads on Mira's first turn and is freed after five idle minutes or when
+the OS asks for memory. Offered on phones with 6 GB of memory and room
+for it ("Mira & your data" → "On this phone", `phone_mind_setup.dart`);
+Remove sends Mira back to the cloud and keeps her conversations. Not yet
+run on a phone.
+
 ## Next steps
 
 - **Apply Invest's Postgres draft** after a scratch run (spec section

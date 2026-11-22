@@ -66,8 +66,9 @@ void main() {
     // S3d: the day row's record label.
     expect(files['story'], hasLength(15));
     // portal.ts, Voice (P5): 28; then Mira's figure and the video call: 7;
-    // then the call in captions and the mic opening: 3.
-    expect(files['voice'], hasLength(43));
+    // then the call in captions and the mic opening: 3; then the browser
+    // ear's one-time download: 1.
+    expect(files['voice'], hasLength(44));
     // ADR-0012: Mira & your data, the own-server line on sign-in and Mira's
     // own-model line.
     expect(files['mind'], hasLength(103));

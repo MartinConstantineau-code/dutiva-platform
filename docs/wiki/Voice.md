@@ -67,6 +67,24 @@ microphone is asked for the first time they tap a mic, never at launch.
 
 ### June on the device
 
+**How her files reach a member's phone** (since 2026-11-21): two
+on-demand Google Play asset packs, `june_model` and `june_voice`
+(`apps/wellness/android/june_*`, filled by `tool/june_packs.dart`, which
+refuses any file that isn't `approved.rs`'s). `JunePacks.kt` in
+`dutiva_voice` asks Play for them and reports one state through
+`DeviceSpeech.junePacks` / `fetchJune` / `confirmJune` / `removeJune` and
+the `junePack` event. The member turns her on in "Mira & your data" →
+"Mira's own voice" (`june_setup.dart`): the size, Wi-Fi first (Play's
+own dialog allows mobile data), progress, Remove after a confirm. When
+the packs are ready, `JuneVoice.located()` hands the engine their paths
+(a debug install in `files/june-voice/` still works), `Speech.juneChanged`
+loads her, and the screen says what the core decided (`juneSpeaks`):
+her voice, getting ready, or "this phone can't run her voice smoothly
+right now". **Release builds don't carry the engine yet:** its CPU pins
+reach the whole bridge library (measured 2026-11-21: `serde_json` and the
+core's day arithmetic among them), so the engine needs a library of its
+own, loaded after the CPU check, first (ADR-0004, 2026-11-21).
+
 `apps/wellness/lib/june_voice.dart` holds the app half: `LocalVoicePort`
 (the seam tests fake: `speak` → `SpeechPart`s, `cancel`, `tune`), the
 real `JuneVoice` (verifies the four files, asks `DeviceSpeech` for

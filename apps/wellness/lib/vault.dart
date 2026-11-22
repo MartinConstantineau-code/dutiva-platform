@@ -10,6 +10,7 @@ import 'package:flutter/foundation.dart';
 import 'package:path_provider/path_provider.dart';
 
 import 'core_port.dart';
+import 'phone_mind.dart';
 import 'mira.dart';
 import 'voice.dart';
 
@@ -242,6 +243,8 @@ class Vault extends ChangeNotifier {
     email = await _core.signedInEmail();
     await _reload();
     if (signedIn) unawaited(sync());
+    // Mira thinking on this phone (ADR-0016): its model server listens.
+    if (!preview) unawaited(startPhoneMind(_core));
   }
 
   Future<void> requestCode(String email) => _core.requestCode(email);

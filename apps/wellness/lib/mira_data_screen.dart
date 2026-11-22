@@ -13,6 +13,8 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
+import 'package:dutiva_mind/dutiva_mind.dart' show PhoneMindState;
+import 'package:dutiva_voice/dutiva_voice.dart' show JunePacks;
 import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -20,12 +22,17 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'failures.dart';
+import 'june_setup.dart';
 import 'local_model_setup.dart';
 import 'own_server_sheet.dart';
+
 import 'own_voice_setup.dart';
+import 'phone_mind.dart';
+import 'phone_mind_setup.dart';
 import 'restart.dart';
 import 'settings.dart';
 import 'vault.dart';
+import 'voice.dart' show speechDevice;
 import 'your_data.dart';
 
 /// Opens a page outside the app (the model apps' sites).
@@ -64,6 +71,8 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
   void initState() {
     super.initState();
     unawaited(_load());
+    unawaited(_loadJune());
+    unawaited(_loadPhone());
   }
 
   Future<void> _load() async {
@@ -138,6 +147,46 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     );
     await _load();
     if (switched == true) _said(WellnessMind.switchedLocal);
+  }
+
+  /// The phone's model (ADR-0016): offered where the phone can run it, or
+  /// says why it can't (memory, room).
+  PhoneMindState? _phone;
+
+  Future<void> _loadPhone() async {
+    final s = await phoneMind.state();
+    if (mounted) setState(() => _phone = s);
+  }
+
+  Future<void> _phoneMind() async {
+    final switched = await Navigator.of(context)
+        .push<bool>(MaterialPageRoute(builder: (_) => PhoneMindScreen(vault: widget.vault)));
+    await _load();
+    await _loadPhone();
+    if (switched == true) {
+      await _mindChanged();
+      _said(WellnessMind.switchedLocal);
+    }
+  }
+
+  /// June's packs, where Play can deliver them or she is installed.
+  JunePacks? _june;
+  bool _juneHere = false;
+
+  Future<void> _loadJune() async {
+    final packs = await speechDevice.junePacks();
+    final here = packs.ready || await speechDevice.juneOnDevice();
+    if (!mounted) return;
+    setState(() {
+      _june = packs;
+      _juneHere = here;
+    });
+  }
+
+  Future<void> _juneVoice() async {
+    await Navigator.of(context)
+        .push(MaterialPageRoute<void>(builder: (_) => JuneScreen(vault: widget.vault)));
+    await _loadJune();
   }
 
   Future<void> _ownVoice() async {
@@ -215,20 +264,38 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     final t = WellnessTokens.of(context);
     final prefs = PrefsScope.maybeOf(context);
     final own = prefs?.ownServer;
-    final local = _brain == 'local';
+    final onPhone = _brain == 'local' && isPhoneModel(_model);
+    final local = _brain == 'local' && !onPhone;
     final busy = _busy != null || !_read;
+    final phone = _phone;
+    // Shown where the phone can run it, or where it says why not.
+    final phoneCard = phone == null || (phone.state == 'unsupported' && phone.why == null)
+        ? null
+        : ChoiceCard(
+            key: const ValueKey('mind-phone'),
+            icon: LucideIcons.smartphone,
+            title: context.t(WellnessPhoneMind.cardTitle),
+            line: context.t(WellnessPhoneMind.cardLine),
+            selected: onPhone,
+            chip: onPhone
+                ? context.t(WellnessMind.chipOn)
+                : phone.ready
+                ? context.t(WellnessMind.chipReady)
+                : null,
+            onTap: busy ? null : _phoneMind,
+          );
     final cloud = ChoiceCard(
       key: const ValueKey('mind-cloud'),
       icon: LucideIcons.cloud,
       title: context.t(WellnessMind.cloudTitle),
       line: context.t(WellnessMind.cloudLine),
-      selected: !local,
+      selected: !local && !onPhone,
       chip: _access == false
           ? context.t(WellnessMind.chipInviteOnly)
-          : !local
+          : !local && !onPhone
           ? context.t(WellnessMind.chipOn)
           : null,
-      onTap: busy || !local ? null : _useCloud,
+      onTap: busy || (!local && !onPhone) ? null : _useCloud,
     );
     final mine = ChoiceCard(
       key: const ValueKey('mind-local'),
@@ -287,6 +354,7 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
                           ],
                         ),
                 ),
+                if (phoneCard != null) ...[const SizedBox(height: WellnessSpace.md), phoneCard],
                 if (_access == false) ...[
                   const SizedBox(height: WellnessSpace.md),
                   QuietNote(
@@ -312,6 +380,20 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
                   line: context.t(WellnessOwnVoice.sectionIntro),
                 ),
                 const SizedBox(height: WellnessSpace.md),
+                // Mira's own voice on this phone, where a store delivers
+                // it (or it is installed for testing).
+                if (_juneHere || (_june != null && _june!.state != 'unavailable')) ...[
+                  ChoiceCard(
+                    key: const ValueKey('voice-june'),
+                    icon: LucideIcons.audioWaveform,
+                    title: context.t(WellnessJune.title),
+                    line: context.t(WellnessJune.cardLine),
+                    selected: _juneHere,
+                    chip: _juneHere ? context.t(WellnessJune.chipOn) : null,
+                    onTap: busy ? null : _juneVoice,
+                  ),
+                  const SizedBox(height: WellnessSpace.md),
+                ],
                 ChoiceCard(
                   key: const ValueKey('voice-own'),
                   icon: LucideIcons.audioLines,
