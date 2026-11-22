@@ -82,6 +82,15 @@ class DutivaVoicePlugin :
 
     private val player = PcmPlayer()
 
+    /** June's files from Google Play ([JunePacks]); made on first use. */
+    private var junePacks: JunePacks? = null
+
+    private fun packs(): JunePacks? =
+        junePacks ?: context?.let { c ->
+            JunePacks(c) { state -> main.post { channel?.invokeMethod("junePack", state) } }
+                .also { junePacks = it }
+        }
+
     /**
      * Her voice takes the audio focus while a line is open — the first
      * one asks, the last one to end gives it back, so the member's own
@@ -137,6 +146,8 @@ class DutivaVoicePlugin :
 
     override fun onDetachedFromEngine(binding: FlutterPlugin.FlutterPluginBinding) {
         context?.unregisterComponentCallbacks(trim)
+        junePacks?.close()
+        junePacks = null
         closeEar()
         player.shutdown()
         tts?.shutdown()
@@ -220,6 +231,13 @@ class DutivaVoicePlugin :
             "deviceFacts" -> {
                 result.success(deviceFacts())
             }
+            // June's packs from Google Play (JunePacks).
+            "junePacks" -> packs()?.states { main.post { result.success(it) } } ?: result.success(null)
+            "juneFetch" -> packs()?.fetch { main.post { result.success(it) } } ?: result.success(null)
+            "juneConfirm" ->
+                packs()?.confirm(activity?.activity) { main.post { result.success(it) } }
+                    ?: result.success(false)
+            "juneRemove" -> packs()?.remove { main.post { result.success(it) } } ?: result.success(false)
             else -> result.notImplemented()
         }
     }

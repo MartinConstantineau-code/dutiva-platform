@@ -4,9 +4,10 @@
 // speak_plan — the app reports, the core decides.
 //
 // Nothing synthesized is stored, logged or cached: a part lives in
-// memory until the player has played it. The files arrive only through
-// tool/install_june.dart (debug builds) and the engine hash-checks them
-// against approved.rs before it loads.
+// memory until the player has played it. The files arrive through Google
+// Play's on-demand packs (the member turns her on, june_setup.dart), or
+// through tool/install_june.dart in debug builds; the engine hash-checks
+// them against approved.rs before it loads.
 
 import 'dart:io';
 
@@ -88,34 +89,43 @@ class JuneVoice implements LocalVoicePort {
   static Future<Directory> dir() async =>
       Directory('${(await getApplicationSupportDirectory()).path}/june-voice');
 
-  /// Whether all four files sit in app-private storage (hashes are the
+  /// Where each of her four files is: Play's packs once delivered, else
+  /// a debug install; null when she is not on the device (hashes are the
   /// engine's check at load — this only says she is worth asking for).
-  static Future<bool> installed() async {
+  static Future<Map<String, String>?> located() async {
+    final packs = await DeviceSpeech.instance.junePacks();
+    if (packs.ready) return packs.paths;
     final d = await dir();
+    final out = <String, String>{};
     for (final f in files) {
-      if (!await File('${d.path}/$f').exists()) return false;
+      final file = File('${d.path}/$f');
+      if (!await file.exists()) return null;
+      out[f] = file.path;
     }
-    return true;
+    return out;
   }
+
+  /// Whether she is on the device at all.
+  static Future<bool> installed() async => await located() != null;
 
   /// Loads her and runs the one warm-up of the run; null when she is not
   /// installed, the device reports no facts, or the engine refuses.
   static Future<LoadedLocal?> tryLoad() async {
     try {
-      if (!await installed()) return null;
+      final at = await located();
+      if (at == null) return null;
       final device = await DeviceSpeech.instance.deviceFacts();
       // The facts are read before the engine ever loads: a CPU without
       // the pinned instructions runs no model — its kernels would
       // fault, and the plan's own check refuses it anyway.
       if (device == null || !device.cpuDotprodFp16) return null;
-      final d = await dir();
       final voice = await LocalVoice.load(
         assets: LocalVoiceAssets(
           voiceId: 'june-pocket@1',
-          config: '${d.path}/config.json',
-          weights: '${d.path}/model.safetensors',
-          tokenizer: '${d.path}/tokenizer.json',
-          voice: '${d.path}/june-pocket.safetensors',
+          config: at['config.json']!,
+          weights: at['model.safetensors']!,
+          tokenizer: at['tokenizer.json']!,
+          voice: at['june-pocket.safetensors']!,
         ),
       );
       final speed = await voice.warmup();
