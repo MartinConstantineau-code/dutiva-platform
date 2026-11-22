@@ -50,3 +50,7 @@ app.*.map.json
 # The core built for the web (tool/build_web_core.sh), never committed.
 web/pkg/
 web/ear/vendor/
+
+# June's files (tool/june_packs.dart); never in git.
+/android/june_model/src/main/assets/
+/android/june_voice/src/main/assets/

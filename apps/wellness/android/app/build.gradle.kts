@@ -38,6 +38,11 @@ android {
         }
     }
 
+    // June's on-demand packs, when settings.gradle.kts included them.
+    if (rootProject.findProject(":june_model") != null) {
+        assetPacks += listOf(":june_model", ":june_voice")
+    }
+
     buildTypes {
         release {
             // TODO: Add your own signing config for the release build.

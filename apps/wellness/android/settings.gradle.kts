@@ -24,3 +24,10 @@ plugins {
 }
 
 include(":app")
+
+// June's packs (ADR-0004): only when tool/june_packs.dart put her files
+// in them; without the files the app builds as before, with no packs.
+val junePacks = listOf("june_model", "june_voice")
+if (junePacks.all { file("$it/src/main/assets").listFiles()?.any { f -> f.isFile } == true }) {
+    junePacks.forEach { include(":$it") }
+}

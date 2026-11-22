@@ -332,8 +332,10 @@ founder's.
 
 ## Amendment (2026-11-14): how June's files reach a phone
 
-**Status of this amendment:** proposed, for the founder's decision; not
-built. Today a developer copies the files onto a test phone by USB.
+**Status of this amendment:** accepted 2026-11-21 (the founder: "Yes,
+build it"), built the same day on Android with the differences listed
+[at the end](#amendment-2026-11-21-june-ships-on-android). Debug builds
+still take the files by USB.
 
 It narrows the first engines amendment's "the app never downloads at
 runtime", and reverses the order in the plan's
@@ -590,4 +592,46 @@ behind a crate and a feature.
   (not started). The browser can't run her live on a phone today: a
   model this size on one WebAssembly thread is slower than real time,
   so the web app keeps the phone's own voice.
+
+## Amendment (2026-11-21): June ships on Android
+
+Built from the delivery amendment above, as the founder asked:
+
+- **The packs.** `june_model` (config, weights, tokenizer) and
+  `june_voice` (her voice state), on-demand Play asset packs in the
+  Wellness app (`apps/wellness/android/june_*`). `tool/june_packs.dart`
+  fills them from a `tool/pocket_voice` set, refusing any file whose
+  SHA-256 isn't `approved.rs`'s; the folders are git-ignored, and
+  without them the app builds with no packs.
+- **The plugin.** `JunePacks.kt` in `dutiva_voice` (Play Asset Delivery
+  2.3.0) asks Play for both packs and reports one state (`unavailable`,
+  `absent`, `downloading`, `wifi`, `confirm`, `failed`, `ready` with each
+  file's path); Play's own dialog lets the member allow mobile data. No
+  download code is in the core or `dutiva-speech`.
+- **The app.** "Mira & your data" shows "Mira's own voice" where Play can
+  deliver the packs (or a debug install is present): the size, Wi-Fi
+  first, progress, Remove after a confirm. When her files land she
+  loads; the screen then says what the core decided.
+- **Release builds don't carry the engine yet.** Measured the same day
+  on an arm64 release build of the bridge with `local-voice`, symbols
+  kept: of 337 dot-product and FP16 instructions, most sit in the
+  engine's kernels (`xn::quantized`), but `serde_json`, the core's day
+  arithmetic (`days::tenths`), `provider_note` and the JPEG/WebP
+  decoders carry some too. The CPU pins (`+dotprod,+fp16`) apply to the
+  whole library, so a phone without those instructions (Cortex-A53
+  class) would crash on its first JSON read, before any CPU check. The
+  engine needs its own native library, loaded only after the check
+  passes, before release builds may carry it; until then
+  `tool/check_voice_builds.dart` keeps it debug-only, and the packs and
+  the screen wait inert (no files, no packs, no offer).
+
+Where this differs from the delivery amendment:
+
+- **The offer** shows wherever Play delivers, not only on a phone that
+  qualifies: the device check needs the warm-up speed, measured only
+  once the engine has loaded, so the core decides after the download. A
+  phone that doesn't pass is told why and offered Remove.
+- **Not yet built:** the offer at the first call, a captions-only choice
+  on this screen (voice replies already turn speaking off), Pocket's
+  credit on a Licences screen, and an iOS delivery.
 

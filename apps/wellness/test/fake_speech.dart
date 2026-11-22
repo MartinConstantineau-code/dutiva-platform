@@ -217,6 +217,42 @@ class FakeSpeechDevice extends SpeechDevice {
   @override
   ValueListenable<double?> get earDownload => download;
 
+  /// June's packs as the store reports them; [juneUpdates] moves them.
+  JunePacks packs = JunePacks.unavailable;
+
+  /// Her files installed for testing (no store).
+  bool juneInstalledForTesting = false;
+  final juneUpdates = StreamController<JunePacks>.broadcast();
+  final packCalls = <String>[];
+
+  @override
+  Future<JunePacks> junePacks() async => packs;
+
+  @override
+  Future<JunePacks> fetchJune() async {
+    packCalls.add('fetch');
+    return packs = JunePacks(state: 'downloading', total: packs.total);
+  }
+
+  @override
+  Future<bool> confirmJune() async {
+    packCalls.add('confirm');
+    return true;
+  }
+
+  @override
+  Future<bool> removeJune() async {
+    packCalls.add('remove');
+    packs = JunePacks(state: 'absent', total: packs.total);
+    return true;
+  }
+
+  @override
+  Stream<JunePacks> get junePackUpdates => juneUpdates.stream;
+
+  @override
+  Future<bool> juneOnDevice() async => packs.ready || juneInstalledForTesting;
+
   @override
   Ear ear({required bool onDevice, Transcribe? fallback}) {
     ears.add(onDevice ? 'device' : 'platform');

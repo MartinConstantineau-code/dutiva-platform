@@ -14,5 +14,6 @@ workspace:
   - packages/dutiva_bridge
   - packages/dutiva_carry
   - packages/dutiva_voice
+  - packages/dutiva_mind
   - packages/dutiva_mira
   - packages/dutiva_web

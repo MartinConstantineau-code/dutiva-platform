@@ -386,6 +386,13 @@ the copy and erasing are disabled.
 
 ## Mira & your data
 
+Two choices added 2026-11-21, Android only: **On this phone** (Mira
+thinks with Gemma 4 on the phone, [ADR-0015](../adr/0015-wellness-mind-on-the-phone.md),
+`phone_mind_setup.dart`) and **Mira's own voice** (June on the phone from
+Google Play's packs, ADR-0004, `june_setup.dart`). Each is offered only
+where the phone can run it, downloads once with its size shown, and has
+Remove.
+
 [ADR-0012](../adr/0012-wellness-own-model-own-storage.md). One row on You
 ("Mira & your data", under the preferences, above Your data; not in the
 preview) opens a calm screen of two choices, each a set of large

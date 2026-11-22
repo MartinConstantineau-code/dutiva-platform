@@ -62,7 +62,11 @@ table, not this page, when a version moves.
 - **`local-voice` in a debug Wellness build** is already wired:
   `apps/wellness/android/gradle.properties` sets
   `dutivaBridgeCargoFlags.debug=--features local-voice` (release and
-  the Wear app stay without it). Cargokit injects
+  the Wear app stay without it). Measured 2026-11-21 on an arm64 release
+  build with symbols kept (`CARGO_PROFILE_RELEASE_STRIP=none` and
+  cargokit's own `-C strip=symbols` off): the pins put dot-product and
+  FP16 instructions in `serde_json` and the core too, not only the
+  engine, so release waits on the engine having its own library. Cargokit injects
   `CARGO_ENCODED_RUSTFLAGS`, which beats `.cargo/config.toml`, so the
   architecture pins live in `android_environment.dart` as per-target
   `CARGO_TARGET_*_RUSTFLAGS`, gated on the feature: a build carries
@@ -85,6 +89,12 @@ table, not this page, when a version moves.
   section. `cargo test -p dutiva_bridge --release -- --ignored` adds
   the symbol-level proof: a release `libdutiva_bridge.so` is built and
   scanned for ptts/xn symbols (run by hand — a full release build).
+- **June's files in a release:** `dart run tool/june_packs.dart <a
+  tool/pocket_voice --out dir>` copies them into the two Play asset
+  packs after checking each SHA-256 against `approved.rs` (`--clear`
+  empties them); `flutter build appbundle` then includes the packs.
+  Packs reach a phone only from Play (or `bundletool install-apks
+  --local-testing`); a plain APK carries none.
 - **June's files on a debug device:**
   `dart run tool/install_june.dart <a tool/pocket_voice --out dir>`
   adb-pushes them and `run-as` copies them into the app's private

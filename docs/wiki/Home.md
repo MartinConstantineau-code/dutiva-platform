@@ -60,6 +60,11 @@ code in this repository. Read it alongside:
   kept in the vault and sent only to that provider; two switches,
   her voice and her ears; never a safety reply. Amends ADR-0006,
   decision 6, and AGENTS.md rule 5, for speech only.
+- [ADR-0015](../adr/0015-wellness-mind-on-the-phone.md) (accepted 2026-11-21):
+  Mira's mind on the member's phone: Gemma 4 E2B downloaded once from a
+  pinned Hugging Face revision and checked by SHA-256, run by LiteRT-LM
+  behind a token on `127.0.0.1`, used by the core as the member's own
+  model (ADR-0012) with no core change. Android, phones with 6 GB.
 - [ADR-0013](../adr/0013-invest-steadying.md) (proposed 2026-11-20):
   Invest keeps every feature and steadies hard days: a daily check-in,
   plan first on a drop, "Sleep on it", fewer reasons to keep looking,

@@ -71,6 +71,26 @@ class SpeechDevice {
   /// demand (ADR-0004 — reported, not decided).
   Future<DeviceFacts?> deviceFacts() => DeviceSpeech.instance.deviceFacts();
 
+  /// June's packs from Google Play (ADR-0004): `unavailable` where no
+  /// store delivers them.
+  Future<JunePacks> junePacks() => DeviceSpeech.instance.junePacks();
+
+  /// Asks the store for June's packs.
+  Future<JunePacks> fetchJune() => DeviceSpeech.instance.fetchJune();
+
+  /// The store's dialog: allow mobile data, or confirm the download.
+  Future<bool> confirmJune() => DeviceSpeech.instance.confirmJune();
+
+  /// Removes June's packs.
+  Future<bool> removeJune() => DeviceSpeech.instance.removeJune();
+
+  /// June's files are on this device at all (Play's packs, or a debug
+  /// install by `tool/install_june.dart`).
+  Future<bool> juneOnDevice() => JuneVoice.installed();
+
+  /// June's packs as they download.
+  Stream<JunePacks> get junePackUpdates => DeviceSpeech.instance.junePackUpdates;
+
   /// The OS asking for memory back (Android's `onTrimMemory`; an empty
   /// stream where the platform does not report it).
   Stream<void> get memoryPressure => DeviceSpeech.instance.onMemoryPressure;
@@ -219,6 +239,28 @@ class Speech extends ChangeNotifier {
   /// reloaded here: spending ~1 GB under memory pressure invites the
   /// low-memory killer, so the load waits for the app's return to the
   /// front, or for the next plan that wants her.
+  /// Her files came or went (the member's download, or Remove): the
+  /// engine is dropped and, while the app is in front, loaded again from
+  /// wherever her files now are. The next call's plan hears the result.
+  void juneChanged() {
+    releaseLocal();
+    _june = null;
+    if (!_inBackground) unawaited(_loadJune());
+  }
+
+  /// Loads June now if she isn't loaded or loading (the member opened
+  /// her screen): never while the app is away.
+  void wantJune() {
+    if (_june == null && !_inBackground) unawaited(_loadJune());
+  }
+
+  /// The core's plan for [lang] speaks with June on this device.
+  bool juneSpeaks(String lang) => plan(lang)?.sources.contains(SpeakSource.local) ?? false;
+
+  /// June is loaded on this device (her facts measured), whether or not
+  /// the core's check let her speak.
+  bool get juneLoaded => _juneNow != null;
+
   void releaseLocal() {
     if (_juneNow == null && _june == null) return;
     _juneEpoch++; // a load in flight now lands stale: disposed, never installed

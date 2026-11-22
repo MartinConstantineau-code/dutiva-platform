@@ -1,0 +1,82 @@
+# ADR-0015: Mira's mind on the member's phone
+
+**Status:** Accepted (2026-11-21): the founder's request that day ("can we
+allow for model downloads from users' devices/phones? Like for example,
+Gemma 4"). Built on Android; not yet run on a phone.
+**Date:** 2026-11-21
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** Dutiva Wellness on Android: `packages/dutiva_mind`, the
+app. The core is unchanged.
+**Builds on:** [ADR-0012](0012-wellness-own-model-own-storage.md) (Mira on
+the member's own model; its prompt, crisis rule and history),
+[ADR-0011](0011-wellness-open-signup-ai-invite.md), decision 4 (a
+member's own local model, never on a crisis turn), AGENTS.md rule 5 (the
+one exception: a member's own local model on their device, no key).
+
+## Context
+
+- Mira's cloud AI goes through Wellness's server and its provider chain
+  (OpenRouter today), invite-only (ADR-0011). A member may already point
+  Mira at a model of their own on their computer or home network
+  (ADR-0012): the core talks to it through the `OpenAI` chat API at a
+  private address, keeps the conversations in the vault, and never lets
+  a crisis turn reach it.
+- The founder asked that members can download a model to their phone,
+  Gemma 4 for example.
+- Gemma 4's phone sizes (researched 2026-11-21): E2B (2.58 GB) and E4B
+  (3.65 GB) as `.litertlm` files for Google's LiteRT-LM runtime,
+  Apache-2.0, in `litert-community` repositories on Hugging Face, not
+  gated. Google's figures on a Galaxy S26 Ultra: E2B decodes about 52
+  tokens/s on the GPU (about 0.7 GB of memory), 47 on the CPU (about
+  1.7 GB); E4B 22 and 18. On supported phones Android's AICore also
+  offers Gemma 4 as Gemini Nano.
+- Google Play's packs hold at most 1.5 GB each, so E2B can't come through
+  Play the way June's voice does (ADR-0004) without splitting the file.
+
+## Decision
+
+1. **One model, Gemma 4 E2B**, the instruction-tuned
+   `gemma-4-E2B-it.litertlm` from `litert-community/gemma-4-E2B-it-litert-lm`
+   at a pinned revision (`2e12bfd8`), 2,588,147,712 bytes, SHA-256
+   `181938105e0eefd105961417e8da75903eacda102c4fce9ce90f50b97139a63c`. E4B
+   and AICore are later choices, each its own amendment.
+2. **Downloaded from that pinned address, checked, then used.** Android's
+   DownloadManager fetches it (it resumes and survives the app closing),
+   on Wi-Fi only unless the member allows mobile data. The finished file
+   is checked against the SHA-256 above before anything loads it; a file
+   that fails is deleted. The request carries nothing about the member.
+   This is the one download from a third-party host in the product, and
+   it is the member's choice.
+3. **Offered only where the phone can run it:** at least 6 GB of memory,
+   a 64-bit ABI, and about 3.1 GB free. Elsewhere the card says why.
+4. **The core doesn't change.** `dutiva_mind` runs the model with
+   LiteRT-LM (the GPU where the phone has one, else the CPU) behind a
+   small server on `127.0.0.1` that answers ADR-0012's two calls
+   (`GET /v1/models`, `POST /v1/chat/completions`, streamed or whole).
+   Every request needs a random token the app gives the core once (other
+   apps on the phone can reach localhost; they can't guess it). The core
+   keeps it as the member's own model (`set_local_model`), so its prompt,
+   its crisis rule (a crisis turn never reaches the model), the history,
+   what memories Mira may read, and the vault-only conversations all
+   apply unchanged.
+5. **The phone's memory comes first.** The model loads on Mira's first
+   turn (up to about 10 s), is freed after five minutes without one, and
+   at once when the OS asks for memory back.
+6. **Remove** deletes the file; if Mira thought there, she goes back to
+   Dutiva's cloud and the conversations stay.
+7. **Words:** bilingual `Msg`s (`WellnessPhoneMind`), the source and the
+   size said before the download, the crisis reply said plainly.
+
+## Consequences
+
+- A member with a capable phone can talk with Mira with nothing leaving
+  the phone, invite or not (the cloud AI is invite-only, ADR-0011).
+- The app grows by LiteRT-LM's native libraries; the model itself is
+  never in the app's download.
+- Not yet seen on a phone: LiteRT-LM's Kotlin API was written to its
+  published documentation (0.19.1), including that each streamed
+  `Message` is a piece of the reply. The first run on a phone settles it.
+- Open: E4B on phones with 12 GB or more; AICore (Gemini Nano) where the
+  phone has it; iOS; the browser (a model this size doesn't run live in a
+  phone's browser); running both June (about 1 GB) and Gemma 4 at once on
+  a 6 GB phone during a voice call.

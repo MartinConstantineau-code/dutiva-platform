@@ -35,6 +35,8 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/voice.dart',
   'packages/dutiva_l10n/lib/src/wellness/mind.dart',
   'packages/dutiva_l10n/lib/src/wellness/own_voice.dart',
+  'packages/dutiva_l10n/lib/src/wellness/june.dart',
+  'packages/dutiva_l10n/lib/src/wellness/phone_mind.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
