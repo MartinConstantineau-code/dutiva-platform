@@ -31,7 +31,8 @@ void main() {
 
   test('sign-in, legal and status words come from the ported catalogue', () {
     expect(S.disclaimer, InvestCommon.disclaimer);
-    expect(S.signInBody, InvestCommon.signInBody);
+    // The body is the app's own now: it promises a link, not a code.
+    expect(S.signInTitle, InvestCommon.signInTitle);
     expect(S.deposit, statusLabel('deposit'));
   });
 }

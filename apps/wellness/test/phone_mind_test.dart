@@ -1,4 +1,4 @@
-// Mira on this phone (ADR-0015): Gemma 4 offered only where the phone can
+// Mira on this phone (ADR-0016): Gemma 4 offered only where the phone can
 // run it (or saying why not), downloaded on Wi-Fi by default, its
 // progress and check shown, then used as the member's own model through
 // the phone's server; the server's address follows its port at launch;

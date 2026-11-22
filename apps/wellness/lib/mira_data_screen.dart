@@ -149,7 +149,7 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     if (switched == true) _said(WellnessMind.switchedLocal);
   }
 
-  /// The phone's model (ADR-0015): offered where the phone can run it, or
+  /// The phone's model (ADR-0016): offered where the phone can run it, or
   /// says why it can't (memory, room).
   PhoneMindState? _phone;
 

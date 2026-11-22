@@ -7,10 +7,16 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'device_model.dart';
 
 class Book extends ChangeNotifier {
-  Book(this._core, {this.preview = false, DateTime Function()? clock})
-    : _clock = clock ?? DateTime.now;
+  Book(
+    this._core, {
+    this.preview = false,
+    DateTime Function()? clock,
+    List<TallyDeviceEngine>? deviceEngines,
+  }) : _clock = clock ?? DateTime.now,
+       deviceEngines = deviceEngines ?? const [];
 
   final CorePort _core;
   final DateTime Function() _clock;
@@ -117,22 +123,37 @@ class Book extends ChangeNotifier {
     if (signedIn) unawaited(sync());
   }
 
-  Future<void> requestCode(String email) => _core.requestCode(email);
+  /// Emails a sign-in link (the core asks for it to land on the web app).
+  Future<void> requestLink(String email) => _core.requestCode(email);
 
-  Future<void> verifyCode(String email, String code) async {
-    await _core.verifyCode(email, code);
-    this.email = await _core.signedInEmail();
-    await _reload();
-    await sync();
-  }
+  /// Why the emailed link this build opened with did not sign in (used,
+  /// expired, refused), shown once on the sign-in screen.
+  Failure? linkFailure;
+
+  /// Bumped each time an emailed link was refused, so a sign-in screen
+  /// already showing reads [linkFailure] again.
+  int linkRefusals = 0;
 
   /// Signs in from the emailed link: the web build opens carrying its
-  /// session in the address and hands it here.
+  /// session in the address, a device build is opened by the link, and
+  /// either hands the whole address here.
   Future<void> acceptLink(String url) async {
     await _core.acceptLink(url);
     email = await _core.signedInEmail();
     await _reload();
     await sync();
+  }
+
+  /// [acceptLink] for a link that may arrive at any time: a refusal (used,
+  /// expired, not a link) is kept in [linkFailure] for the sign-in screen.
+  Future<void> acceptIncomingLink(String url) async {
+    try {
+      await acceptLink(url);
+    } on Failure catch (f) {
+      linkFailure = f;
+      linkRefusals++;
+      notifyListeners();
+    }
   }
 
   Future<void> signOut() async {
@@ -232,12 +253,67 @@ class Book extends ChangeNotifier {
       _online(() => _core.saveScenario(name, shocks));
   Future<void> deleteScenario(String id) => _online(() => _core.deleteScenario(id));
 
-  // ── Tally (straight to the server; a crisis turn never leaves) ───────
+  // ── Tally (a crisis turn never leaves the device) ───────────────────
 
   Future<List<TallyMessage>> tallyMessages(String threadId, {required bool french}) =>
       _core.tallyMessages(threadId, french ? 'fr' : 'en');
-  Future<TallySent> tallySend(String? threadId, String text) =>
-      _online(() => _core.tallySend(threadId, text));
+
+  /// Sends to where Tally thinks: Dutiva's server or the holder's own
+  /// model (the core calls both), or a model on this device (the core
+  /// builds the turn, the engine answers, the core files it here).
+  Future<TallySent> tallySend(String? threadId, String text, {required bool french}) {
+    final lang = french ? 'fr' : 'en';
+    if (tallyBrain == 'device' && (threadId == null || isOnDevice(threadId))) {
+      return _online(() => _deviceTurn(threadId, text, lang));
+    }
+    return _online(() => _core.tallySend(threadId, text, lang));
+  }
+
+  Future<TallySent> _deviceTurn(String? threadId, String text, String lang) async {
+    final turn = await _core.tallyLocalTurn(threadId, text, lang);
+    if (turn.kind == 'crisis') {
+      return TallySent(kind: 'crisis', threadId: null, others: turn.others);
+    }
+    final engine = await firstAvailable(deviceEngines);
+    if (engine == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'device_unavailable');
+    }
+    final reply = await engine.answer(turn.lines);
+    return _core.tallyLocalAnswer(threadId, text, reply);
+  }
+
+  /// A conversation kept on this device (a device model's or the
+  /// holder's own).
+  bool isOnDevice(String threadId) =>
+      _tallyEn?.threads.any((t) => t.id == threadId && t.onDevice) ?? false;
+
+  /// Where Tally thinks on this device (ADR-0015): `dutiva`, `device` or
+  /// `own`.
+  String tallyBrain = 'dutiva';
+
+  /// The holder's own model, when one is kept (never its key).
+  TallyOwnModel? tallyOwn;
+
+  /// The engines this build carries for a model on this device.
+  final List<TallyDeviceEngine> deviceEngines;
+
+  /// Whether a model on this device can answer now.
+  Future<bool> deviceModelReady() async => await firstAvailable(deviceEngines) != null;
+
+  Future<void> setTallyBrain(String brain) => _online(() => _core.setTallyBrain(brain));
+
+  /// Keeps the holder's own model and has Tally use it.
+  Future<void> useOwnModel(String url, String model, String? key) => _online(() async {
+    await _core.setTallyOwnModel(url, model, key);
+    await _core.setTallyBrain('own');
+  });
+
+  Future<void> forgetOwnModel() => _online(_core.clearTallyOwnModel);
+
+  Future<List<String>> findOwnModels(String url, String? key) => _core.tallyOwnProbe(url, key);
+
+  Future<void> forgetTallyThread(String threadId) =>
+      _online(() => _core.forgetTallyThread(threadId));
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _online(() => _core.tallyReact(threadId, messageId, event));
   Future<void> tallyUndo(String threadId, String messageId) =>
@@ -362,6 +438,10 @@ class Book extends ChangeNotifier {
     charter = await _core.charter(now);
     _tallyEn = await _core.tally('en');
     _tallyFr = await _core.tally('fr');
+    if (!preview) {
+      tallyBrain = await _core.tallyBrain();
+      tallyOwn = await _core.tallyOwnModel();
+    }
     _overnightEn = await _core.overnight('en');
     _overnightFr = await _core.overnight('fr');
     revision++;

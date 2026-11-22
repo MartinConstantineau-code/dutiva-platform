@@ -1,4 +1,4 @@
-// Mira on this phone (ADR-0015), from "Mira & your data": Gemma 4 E2B,
+// Mira on this phone (ADR-0016), from "Mira & your data": Gemma 4 E2B,
 // downloaded once (Wi-Fi only unless the member says otherwise), checked,
 // then used as the member's own model (ADR-0012) through the phone's own
 // server on 127.0.0.1. Remove deletes it and, if Mira thought there, sends

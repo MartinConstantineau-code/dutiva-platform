@@ -1,4 +1,4 @@
-// Mira's mind on the member's phone (ADR-0015): the app's seam to
+// Mira's mind on the member's phone (ADR-0016): the app's seam to
 // `dutiva_mind` (faked in tests), and the two moments the app acts. At
 // launch, when Mira thinks on the phone, its model server starts listening
 // and the core's address follows its port. When the member chooses it,

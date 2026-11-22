@@ -1,4 +1,4 @@
-# ADR-0015: Mira's mind on the member's phone
+# ADR-0016: Mira's mind on the member's phone
 
 **Status:** Accepted (2026-11-21): the founder's request that day ("can we
 allow for model downloads from users' devices/phones? Like for example,
@@ -76,6 +76,12 @@ one exception: a member's own local model on their device, no key).
 - Not yet seen on a phone: LiteRT-LM's Kotlin API was written to its
   published documentation (0.19.1), including that each streamed
   `Message` is a piece of the reply. The first run on a phone settles it.
+- **Invest's [ADR-0015](0015-invest-tally-own-and-device-models.md)** plans a
+  `device` brain inside the core for Tally (the platform's model, else a
+  downloaded Gemma, through LiteRT), not built yet. This one needs no
+  core change, because the phone's runtime speaks ADR-0012's API on
+  localhost. Once the core's `device` seam has engines, Wellness's phone
+  model can move onto it, so both products share one.
 - Open: E4B on phones with 12 GB or more; AICore (Gemini Nano) where the
   phone has it; iOS; the browser (a model this size doesn't run live in a
   phone's browser); running both June (about 1 GB) and Gemma 4 at once on

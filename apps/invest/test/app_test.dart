@@ -772,7 +772,7 @@ void main() {
       await tester.tap(find.widgetWithText(FilledButton, S.signOut.en));
       await tester.pumpAndSettle();
       expect(core.email, isNull);
-      expect(find.text(S.sendCode.en), findsOneWidget);
+      expect(find.text(S.sendLink.en), findsOneWidget);
     });
 
     testWidgets('before sign-in, the settings sheet still offers language', (tester) async {

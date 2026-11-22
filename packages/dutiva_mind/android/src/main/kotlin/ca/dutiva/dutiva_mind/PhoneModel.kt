@@ -10,7 +10,7 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * Gemma 4 E2B on this phone (ADR-0015): one file, from one pinned
+ * Gemma 4 E2B on this phone (ADR-0016): one file, from one pinned
  * Hugging Face revision, downloaded by Android's DownloadManager (it
  * resumes, survives the app closing, and keeps to Wi-Fi when asked),
  * then checked by SHA-256 before anything loads it. A file that fails

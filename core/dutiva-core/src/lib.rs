@@ -58,6 +58,8 @@ pub mod media;
 pub mod memory;
 #[cfg(feature = "mira")]
 pub mod mira;
+#[cfg(any(feature = "mira", feature = "tally", feature = "voice"))]
+pub(crate) mod model_api;
 #[cfg(feature = "community")]
 pub mod notes;
 #[cfg(feature = "voice")]
@@ -86,6 +88,8 @@ pub mod steady;
 pub mod supabase;
 #[cfg(feature = "tally")]
 pub mod tally;
+#[cfg(feature = "tally")]
+pub mod tally_local;
 #[cfg(feature = "trades")]
 pub mod trades;
 #[cfg(feature = "voice")]
@@ -131,6 +135,8 @@ pub use safety::{
 pub use steady::SteadyView;
 #[cfg(feature = "tally")]
 pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
+#[cfg(feature = "tally")]
+pub use tally_local::{ChatLine, TallyLocalTurn, TallyOwnModel};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

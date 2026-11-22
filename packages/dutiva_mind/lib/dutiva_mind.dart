@@ -1,4 +1,4 @@
-/// Mira's mind on the member's phone (ADR-0015): Gemma 4 E2B, downloaded
+/// Mira's mind on the member's phone (ADR-0016): Gemma 4 E2B, downloaded
 /// once (a pinned Hugging Face revision, checked by SHA-256), run by
 /// LiteRT-LM on the phone, answering the core's local-model calls on
 /// `127.0.0.1` behind a token. The rules stay the core's (ADR-0012: its

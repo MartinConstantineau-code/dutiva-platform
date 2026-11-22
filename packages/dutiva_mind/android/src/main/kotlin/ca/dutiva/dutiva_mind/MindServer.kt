@@ -24,7 +24,7 @@ import java.util.concurrent.TimeUnit
 
 /**
  * The phone's model, answering the core's local-model calls (ADR-0012's
- * contract, ADR-0015) on 127.0.0.1 only:
+ * contract, ADR-0016) on 127.0.0.1 only:
  *
  *   GET  /v1/models            → the one model
  *   POST /v1/chat/completions  → {model, messages, stream, temperature}

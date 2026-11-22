@@ -243,7 +243,7 @@ class Vault extends ChangeNotifier {
     email = await _core.signedInEmail();
     await _reload();
     if (signedIn) unawaited(sync());
-    // Mira thinking on this phone (ADR-0015): its model server listens.
+    // Mira thinking on this phone (ADR-0016): its model server listens.
     if (!preview) unawaited(startPhoneMind(_core));
   }
 

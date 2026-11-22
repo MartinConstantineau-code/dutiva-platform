@@ -8,7 +8,7 @@ import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
 // These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -268,6 +268,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets the member's provider, its key and both switches.
   Future<void> clearOwnVoice();
 
+  /// Forgets the holder's own model and its key.
+  ///
+  /// # Errors
+  /// A vault write.
+  Future<void> clearTallyOwnModel();
+
   /// Whether the product's server lets this member use its cloud AI
   /// (invite-only for now, ADR-0011): the server decides.
   Future<bool> cloudAiAccess();
@@ -371,6 +377,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Deletes every money check-in on this device; the settings stay.
   Future<void> forgetMoneyFeelings();
+
+  /// Forgets one conversation kept on this device.
+  ///
+  /// # Errors
+  /// `Rejected` (`thread_not_found`); a vault write.
+  Future<void> forgetTallyThread({required String threadId});
 
   /// The glance for the seven days ending `today`.
   Future<Glance> glance({required String today});
@@ -861,6 +873,20 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// (`unknown_storage`).
   Future<void> setStorageMode({required String mode});
 
+  /// Chooses where Tally thinks.
+  ///
+  /// # Errors
+  /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+  Future<void> setTallyBrain({required String brain});
+
+  /// Keeps the holder's own model and key (`Some("")` forgets the key,
+  /// `None` keeps the one kept for the same address).
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+  /// empty model name; a vault write.
+  Future<void> setTallyOwnModel({required String url, required String model, String? key});
+
   /// Lets Mira read an entry, or takes that back.
   Future<void> shareJournalEntry({required String id, required bool shared});
 
@@ -934,11 +960,52 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The online errors.
   Future<bool> tallyAvailable();
 
+  /// Where Tally thinks on this device: `dutiva`, `device` or `own`.
+  ///
+  /// # Errors
+  /// Another product; a vault read.
+  Future<String> tallyBrain();
+
+  /// Files a device model's reply, kept on this device only.
+  ///
+  /// # Errors
+  /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+  /// write.
+  Future<TallySent> tallyLocalAnswer({
+    String? threadId,
+    required String text,
+    required String reply,
+  });
+
+  /// Builds a turn for a model on this device; a crisis turn has no
+  /// lines and reaches no model.
+  ///
+  /// # Errors
+  /// `Rejected` (`empty_message`, `message_too_long`,
+  /// `thread_not_found`); another product or language.
+  Future<TallyLocalTurn> tallyLocalTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
   /// One conversation's messages, oldest first, in `lang`.
   ///
   /// # Errors
   /// Another product or language; a store failure.
   Future<List<TallyMessage>> tallyMessages({required String threadId, required String lang});
+
+  /// The holder's own model, if one is kept.
+  ///
+  /// # Errors
+  /// Another product; a vault read.
+  Future<TallyOwnModel?> tallyOwnModel();
+
+  /// The models an address serves.
+  ///
+  /// # Errors
+  /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+  Future<List<String>> tallyOwnProbe({required String url, String? key});
 
   /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.
   ///
@@ -951,12 +1018,14 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String event,
   });
 
-  /// Sends a message to Tally; a crisis turn is never sent.
+  /// Sends a message to Tally, asked in `lang`; a crisis turn is never
+  /// sent. It goes where Tally thinks (`tally_brain`).
   ///
   /// # Errors
-  /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+  /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
+  /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
   /// the online errors.
-  Future<TallySent> tallySend({String? threadId, required String text});
+  Future<TallySent> tallySend({String? threadId, required String text, required String lang});
 
   /// Takes back the proposals one answer filed.
   ///
@@ -1783,6 +1852,26 @@ class CharterWaiting {
           effectiveAt == other.effectiveAt &&
           canConfirm == other.canConfirm &&
           reason == other.reason;
+}
+
+/// One line of a turn for a model on this device.
+class ChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+  final String content;
+
+  const ChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is ChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
 }
 
 /// One day's check-in (Wellness): how the member is arriving, in their
@@ -5699,6 +5788,30 @@ class Tally {
           readAt == other.readAt;
 }
 
+/// A turn built for a model on this device (ADR-0015).
+class TallyLocalTurn {
+  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+  final String kind;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+  final List<ChatLine> lines;
+
+  const TallyLocalTurn({required this.kind, required this.others, required this.lines});
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyLocalTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          lines == other.lines;
+}
+
 /// One message in a conversation, in the holder's language (Invest).
 class TallyMessage {
   final String id;
@@ -5759,6 +5872,36 @@ class TallyMessage {
           createdAt == other.createdAt;
 }
 
+/// The holder's own model for Tally (ADR-0015): never the key itself.
+class TallyOwnModel {
+  final String url;
+  final String model;
+  final bool hasKey;
+
+  /// A cloud provider: what the holder types goes to it.
+  final bool cloud;
+
+  const TallyOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is TallyOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
+}
+
 /// How sending a message went (Invest): `reply` or `crisis`.
 class TallySent {
   final String kind;
@@ -5817,15 +5960,21 @@ class TallyThread {
   final String updatedAt;
   final bool closed;
 
+  /// Kept on this device only: a device model's or the holder's own
+  /// (ADR-0015).
+  final bool onDevice;
+
   const TallyThread({
     required this.id,
     required this.title,
     required this.updatedAt,
     required this.closed,
+    required this.onDevice,
   });
 
   @override
-  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode;
+  int get hashCode =>
+      id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ closed.hashCode ^ onDevice.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -5835,7 +5984,8 @@ class TallyThread {
           id == other.id &&
           title == other.title &&
           updatedAt == other.updatedAt &&
-          closed == other.closed;
+          closed == other.closed &&
+          onDevice == other.onDevice;
 }
 
 /// Where a turn of Mira's goes (ADR-0005, decision 3): the app reports

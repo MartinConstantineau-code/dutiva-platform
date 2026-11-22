@@ -387,7 +387,7 @@ the copy and erasing are disabled.
 ## Mira & your data
 
 Two choices added 2026-11-21, Android only: **On this phone** (Mira
-thinks with Gemma 4 on the phone, [ADR-0015](../adr/0015-wellness-mind-on-the-phone.md),
+thinks with Gemma 4 on the phone, [ADR-0016](../adr/0016-wellness-mind-on-the-phone.md),
 `phone_mind_setup.dart`) and **Mira's own voice** (June on the phone from
 Google Play's packs, ADR-0004, `june_setup.dart`). Each is offered only
 where the phone can run it, downloads once with its size shown, and has
@@ -716,7 +716,10 @@ non-extractable WebCrypto key in IndexedDB. One window at a time: the
 window that opens the vault holds a Web Lock (`claim`) while it is open,
 since a second tab would save its own copy over the first's or bring
 back a vault the first signed out of; another window says the app is
-open elsewhere and opens it itself once that window closes. Signing out
+open elsewhere and opens it itself once that window closes. The shared
+store can also hand the vault to a newer window (`takeOverVault`, and
+`openWebVault(takeOver:)`, which Invest uses for its sign-in links and
+a "Use it here" button); Wellness doesn't offer it yet. Signing out
 or erasing the account also clears Mira's greeting, the letter, an
 unkept guide edit and a "Download my data" copy left in a device's
 cache; in the browser that copy is handed over from memory (the share

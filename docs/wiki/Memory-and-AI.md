@@ -156,7 +156,7 @@ The `ai` feature will carry embeddings and small local models on phones,
 laptops and headsets, so the cloud is used only for conversation and
 reasoning. Watches leave it out.
 
-**Mira's mind on the phone** (ADR-0015, Android, 2026-11-21) doesn't wait
+**Mira's mind on the phone** (ADR-0016, Android, 2026-11-21) doesn't wait
 for it: `packages/dutiva_mind` downloads Gemma 4 E2B (2.6 GB, a pinned
 `litert-community` revision, SHA-256 checked, Wi-Fi first through
 Android's DownloadManager), runs it with LiteRT-LM 0.19.1 (GPU, else

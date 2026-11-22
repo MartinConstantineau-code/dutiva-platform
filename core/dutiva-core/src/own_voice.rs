@@ -30,7 +30,7 @@ use crate::api::Core;
 use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::lipsync::{estimate_track, next_sentence, spoken_text, track_json};
-use crate::local::private_endpoint;
+use crate::model_api::private_endpoint;
 
 /// The member's own voice: a voice of its own for the call (ADR-0004).
 pub const OWN_VOICE: &str = "own@1";

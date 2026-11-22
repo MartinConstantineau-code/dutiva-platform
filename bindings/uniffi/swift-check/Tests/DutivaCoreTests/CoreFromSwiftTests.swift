@@ -525,7 +525,7 @@ import Testing
         #expect(t.threads.map(\.id) == ["preview-chat"])
         #expect(t.suggestions.first?.title == "Garder XEQT près de 40 % du portefeuille")
         #expect(try core.tallyMessages(threadId: "preview-chat", lang: "en").count == 2)
-        let sent = try core.tallySend(threadId: nil, text: "I want to kill myself")
+        let sent = try core.tallySend(threadId: nil, text: "I want to kill myself", lang: "en")
         #expect(sent.kind == "crisis")
         #expect(sent.threadId == nil)
     }

@@ -80,11 +80,23 @@ abstract interface class CorePort {
   // Tally (Invest; a crisis turn never leaves the device).
   Future<Tally> tally(String lang);
   Future<List<TallyMessage>> tallyMessages(String threadId, String lang);
-  Future<TallySent> tallySend(String? threadId, String text);
+  Future<TallySent> tallySend(String? threadId, String text, String lang);
   Future<void> tallyReact(String threadId, String messageId, String event);
   Future<void> tallyUndo(String threadId, String messageId);
   Future<void> acceptSuggestion(String id);
   Future<void> dismissSuggestion(String id);
+
+  // Where Tally thinks (ADR-0015): Dutiva's server, this device, or the
+  // holder's own model; those conversations stay on this device.
+  Future<String> tallyBrain();
+  Future<void> setTallyBrain(String brain);
+  Future<TallyOwnModel?> tallyOwnModel();
+  Future<void> setTallyOwnModel(String url, String model, String? key);
+  Future<void> clearTallyOwnModel();
+  Future<List<String>> tallyOwnProbe(String url, String? key);
+  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang);
+  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply);
+  Future<void> forgetTallyThread(String threadId);
 
   // The Charter (Invest; the server reads it and keeps every change).
   Future<Charter> charter(String now);
@@ -247,8 +259,30 @@ class RustCore implements CorePort {
   Future<List<TallyMessage>> tallyMessages(String threadId, String lang) =>
       _core.tallyMessages(threadId: threadId, lang: lang);
   @override
-  Future<TallySent> tallySend(String? threadId, String text) =>
-      _core.tallySend(threadId: threadId, text: text);
+  Future<TallySent> tallySend(String? threadId, String text, String lang) =>
+      _core.tallySend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<String> tallyBrain() => _core.tallyBrain();
+  @override
+  Future<void> setTallyBrain(String brain) => _core.setTallyBrain(brain: brain);
+  @override
+  Future<TallyOwnModel?> tallyOwnModel() => _core.tallyOwnModel();
+  @override
+  Future<void> setTallyOwnModel(String url, String model, String? key) =>
+      _core.setTallyOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearTallyOwnModel() => _core.clearTallyOwnModel();
+  @override
+  Future<List<String>> tallyOwnProbe(String url, String? key) =>
+      _core.tallyOwnProbe(url: url, key: key);
+  @override
+  Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang) =>
+      _core.tallyLocalTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply) =>
+      _core.tallyLocalAnswer(threadId: threadId, text: text, reply: reply);
+  @override
+  Future<void> forgetTallyThread(String threadId) => _core.forgetTallyThread(threadId: threadId);
   @override
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _core.tallyReact(threadId: threadId, messageId: messageId, event: event);

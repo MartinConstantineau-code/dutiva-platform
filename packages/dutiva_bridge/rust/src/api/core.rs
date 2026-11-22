@@ -1571,6 +1571,37 @@ pub struct TallyThread {
     pub title: String,
     pub updated_at: String,
     pub closed: bool,
+    /// Kept on this device only: a device model's or the holder's own
+    /// (ADR-0015).
+    pub on_device: bool,
+}
+
+/// The holder's own model for Tally (ADR-0015): never the key itself.
+#[derive(Debug, Clone)]
+pub struct TallyOwnModel {
+    pub url: String,
+    pub model: String,
+    pub has_key: bool,
+    /// A cloud provider: what the holder types goes to it.
+    pub cloud: bool,
+}
+
+/// One line of a turn for a model on this device.
+#[derive(Debug, Clone)]
+pub struct ChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    pub content: String,
+}
+
+/// A turn built for a model on this device (ADR-0015).
+#[derive(Debug, Clone)]
+pub struct TallyLocalTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    pub lines: Vec<ChatLine>,
 }
 
 /// One message in a conversation, in the holder's language (Invest).
@@ -2996,6 +3027,7 @@ impl DutivaCore {
                     title: t.title,
                     updated_at: t.updated_at,
                     closed: t.closed,
+                    on_device: t.on_device,
                 })
                 .collect(),
             suggestions: v
@@ -3040,22 +3072,147 @@ impl DutivaCore {
             .collect())
     }
 
-    /// Sends a message to Tally; a crisis turn is never sent.
+    /// Sends a message to Tally, asked in `lang`; a crisis turn is never
+    /// sent. It goes where Tally thinks (`tally_brain`).
     ///
     /// # Errors
-    /// `Rejected` (`empty_message`, `message_too_long`, the server's own),
+    /// `Rejected` (`empty_message`, `message_too_long`, `device_brain`,
+    /// `thread_on_device`, `no_own_model`, `needs_key`, the server's own),
     /// the online errors.
     pub fn tally_send(
         &self,
         thread_id: Option<String>,
         text: String,
+        lang: String,
     ) -> Result<TallySent, Failure> {
-        let s = self.0.tally_send(thread_id.as_deref(), &text)?;
+        let s = self.0.tally_send(thread_id.as_deref(), &text, &lang)?;
         Ok(TallySent {
             kind: s.kind,
             thread_id: s.thread_id,
             others: s.others,
         })
+    }
+
+    /// Where Tally thinks on this device: `dutiva`, `device` or `own`.
+    ///
+    /// # Errors
+    /// Another product; a vault read.
+    pub fn tally_brain(&self) -> Result<String, Failure> {
+        Ok(self.0.tally_brain()?)
+    }
+
+    /// Chooses where Tally thinks.
+    ///
+    /// # Errors
+    /// `Rejected` (`unknown_brain`, `no_own_model`); a vault write.
+    pub fn set_tally_brain(&self, brain: String) -> Result<(), Failure> {
+        Ok(self.0.set_tally_brain(&brain)?)
+    }
+
+    /// The holder's own model, if one is kept.
+    ///
+    /// # Errors
+    /// Another product; a vault read.
+    pub fn tally_own_model(&self) -> Result<Option<TallyOwnModel>, Failure> {
+        Ok(self.0.tally_own_model()?.map(|m| TallyOwnModel {
+            url: m.url,
+            model: m.model,
+            has_key: m.has_key,
+            cloud: m.cloud,
+        }))
+    }
+
+    /// Keeps the holder's own model and key (`Some("")` forgets the key,
+    /// `None` keeps the one kept for the same address).
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`); `InvalidMessage` for an
+    /// empty model name; a vault write.
+    pub fn set_tally_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<(), Failure> {
+        Ok(self.0.set_tally_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the holder's own model and its key.
+    ///
+    /// # Errors
+    /// A vault write.
+    pub fn clear_tally_own_model(&self) -> Result<(), Failure> {
+        Ok(self.0.clear_tally_own_model()?)
+    }
+
+    /// The models an address serves.
+    ///
+    /// # Errors
+    /// `Rejected` (`bad_address`, `not_private`, `needs_key`), `Offline`.
+    pub fn tally_own_probe(
+        &self,
+        url: String,
+        key: Option<String>,
+    ) -> Result<Vec<String>, Failure> {
+        Ok(self.0.tally_own_probe(&url, key)?)
+    }
+
+    /// Builds a turn for a model on this device; a crisis turn has no
+    /// lines and reaches no model.
+    ///
+    /// # Errors
+    /// `Rejected` (`empty_message`, `message_too_long`,
+    /// `thread_not_found`); another product or language.
+    pub fn tally_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<TallyLocalTurn, Failure> {
+        let turn = self
+            .0
+            .tally_local_turn(thread_id.as_deref(), &text, &lang)?;
+        Ok(TallyLocalTurn {
+            kind: turn.kind,
+            others: turn.others,
+            lines: turn
+                .lines
+                .into_iter()
+                .map(|l| ChatLine {
+                    role: l.role,
+                    content: l.content,
+                })
+                .collect(),
+        })
+    }
+
+    /// Files a device model's reply, kept on this device only.
+    ///
+    /// # Errors
+    /// `Rejected` (`thread_not_found`), `Server` (`local_empty`); a vault
+    /// write.
+    pub fn tally_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<TallySent, Failure> {
+        let s = self
+            .0
+            .tally_local_answer(thread_id.as_deref(), &text, &reply)?;
+        Ok(TallySent {
+            kind: s.kind,
+            thread_id: s.thread_id,
+            others: s.others,
+        })
+    }
+
+    /// Forgets one conversation kept on this device.
+    ///
+    /// # Errors
+    /// `Rejected` (`thread_not_found`); a vault write.
+    pub fn forget_tally_thread(&self, thread_id: String) -> Result<(), Failure> {
+        Ok(self.0.forget_tally_thread(&thread_id)?)
     }
 
     /// `helpful`, `incorrect`, `unclear` or `risky` on one answer.

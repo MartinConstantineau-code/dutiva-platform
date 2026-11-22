@@ -10,7 +10,7 @@ import io.flutter.plugin.common.MethodCall
 import io.flutter.plugin.common.MethodChannel
 
 /**
- * Mira's mind on the phone (ADR-0015), over one channel,
+ * Mira's mind on the phone (ADR-0016), over one channel,
  * `ca.dutiva/mind`:
  *
  * - `state` → the model's state ([PhoneModel]); `download` {wifiOnly};

@@ -24,12 +24,15 @@ memories and sync.
 | `lib/amounts.dart` | `shownMoney`: an amount, or "Amount hidden" when the core says to hide amounts today. Every amount on Today and in Portfolio goes through it. |
 | `lib/your_data.dart` | Your data on Your plan: a copy of everything handed to the share sheet as a dated JSON file, and erasing the account after the platform's question. |
 | `lib/charter_screen.dart` | The Charter: its state, drop lines, rules, the annual review, a waiting risk edit, signing a draft and the decision log; Your plan's `CharterCard` and Today's `DropCard`. |
+| `lib/tally_model_screen.dart` | Where Tally thinks: Dutiva, this device, or the holder's own model and key (ADR-0015). |
+| `lib/device_model.dart` | The engines a device model runs on (`TallyDeviceEngine`); none in this build yet. |
 | `lib/tally_screen.dart` | Tally: the review inbox and memories, conversations, a conversation with the composer (reactions, undo, proposals), the crisis card (`CrisisCard`), and the inbox to accept or dismiss proposals. |
 | `lib/trades_screen.dart` | Trades: every trade from draft to done in its group, a trade's sheet (record it, approve it, sleep on it, cancel it; the Charter's pause), drafting one, recording a past trade, a dividend or a split, the watchlist, recurring contributions, "what if prices moved?" and this year's gains as a CSV; Portfolio's `TradesCard`. |
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
-| `lib/sign_in.dart` | Email, then the emailed code. |
+| `lib/sign_in.dart` | Email, then the emailed sign-in link. |
+| `lib/incoming_links.dart` | The emailed sign-in link opening the app on a phone or tablet (App Links, Universal Links), through `app_links`. |
 | `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
@@ -142,17 +145,97 @@ Here is how the shell navigates:
 
 ### Sign-in
 
-Email, then a code, in the web app's words (ported from its
-catalogue). Sign-in is invite-only: the server sends codes only to
+Email, then an emailed link: there is no code to type. The project
+sends Supabase's default magic-link email, whose template can't carry
+the code on the free tier with the built-in mail service, so the link is
+the one way in. Sign-in is invite-only: the server sends links only to
 invited emails (`create_user: false`), and an email with no invitation
-gets the web's "This email has no invitation" message. "Use a different
-email" goes back a step. The standing disclaimer sits at the foot of the
-screen.
+gets the web's "This email has no invitation" message. Once sent, the
+screen says to check the email, with "Send a new link" and "Use a
+different email"; too many links in an hour (`rate_limited`) says so.
+The standing disclaimer sits at the foot of the screen.
 
-The email also carries a link, which lands on this build (`redirect_to`
-names `/app` in the request): at boot `sign_in_link` reads the address,
+Every link points at `https://invest.dutiva.ca/app`:
+
+- The core names it in the request (`redirect_to`, in the query string).
+- The Invest site's own sign-in asks for the same landing
+  (`emailRedirectTo`), and its `index.html` hands on any link that
+  still lands on its pages (an older request, a stale page) to `/app`,
+  fragment and all, before its own auth client can read it.
+
+In the browser, at boot `sign_in_link` reads the address,
 `book.acceptLink` lets the core turn its tokens into a session, and the
-address is cleaned. A refused link just shows this screen.
+address is cleaned.
+
+On a phone or tablet the same address opens the app instead of the
+browser:
+
+- **Android App Links.** `MainActivity` has an `autoVerify` intent
+  filter for `https://invest.dutiva.ca` paths `/app` and `/app/…`,
+  verified against the site's `/.well-known/assetlinks.json` (package
+  `ca.dutiva.invest` and the release signing certificate's SHA-256).
+- **iOS Universal Links.** `Runner.entitlements` carries
+  `applinks:invest.dutiva.ca`; the site's
+  `/.well-known/apple-app-site-association` names the app
+  (Team ID + `ca.dutiva.dutivaInvest`) for `/app` and `/app/*` only, so
+  the rest of the site stays in the browser.
+- Both files live in the Invest site repo's `public/.well-known/`;
+  its `vercel.json` keeps them out of the page rewrite and serves them as
+  `application/json`.
+- Flutter's own deep linking is off (`flutter_deeplinking_enabled`,
+  `FlutterDeepLinkingEnabled`): the app has no routes to push.
+- `lib/incoming_links.dart` reads the system's links through
+  `app_links` (`deviceLinks()`): the one that launched the app, then any
+  that arrive while it runs. Only the web app's address with a session or
+  a refusal in its fragment (`isSignInLink`) is handed on, the whole URL,
+  to `book.acceptIncomingLink`. A link that reaches an app already signed
+  in is left alone, so a link for another email never swaps the book's
+  account.
+
+Either way, a link that was used or ran out (`link_expired`) or didn't
+work (`bad_link`) opens this screen saying so, ready to send a new one;
+a refusal while the screen is already showing re-keys it
+(`book.linkRefusals`) so it says so too.
+
+The watch build (`apps/invest-wear`) does not answer links and can't
+sign in from one.
+
+To try a link on an emulator before the site's files are live, let the
+app take the domain by hand, then open a link:
+
+```bash
+adb shell pm set-app-links-user-selection --user 0 --package ca.dutiva.invest true invest.dutiva.ca
+adb shell am start -a android.intent.action.VIEW -d "https://invest.dutiva.ca/app#access_token=fake&refresh_token=fake"
+```
+
+On a phone, the same works from the app's system settings: Open by
+default, then add `invest.dutiva.ca`.
+
+**Still open (2026-11-21).** Both site files are live, but each holds a
+placeholder, so neither platform verifies them yet. A link opens the
+app only after the person allows the domain by hand, as above.
+
+- **iOS:** replace `REPLACE_WITH_TEAM_ID` in
+  `public/.well-known/apple-app-site-association` (Invest site repo)
+  with the Apple Team ID (Apple Developer account, Membership). Check
+  that the App Store bundle ID is `ca.dutiva.dutivaInvest`, as in
+  `project.pbxproj`; if it isn't, change both. The app must be signed by
+  that team with the Associated Domains capability on.
+- **Android, when Invest goes to Google Play:** the release build still
+  signs with the debug key (`signingConfig` in
+  `android/app/build.gradle.kts`), so there is no release certificate
+  yet. Once Play App Signing is set up, replace
+  `REPLACE_WITH_RELEASE_SIGNING_SHA256` in
+  `public/.well-known/assetlinks.json` with the app-signing
+  certificate's SHA-256 from Play Console (App integrity). Add the
+  upload key's SHA-256 too if builds are installed outside Play.
+- Then deploy the site and check that both URLs return the new values as
+  `application/json`. Android re-verifies when the app is installed or
+  updated; iOS fetches the file through Apple's cache, which can lag by
+  hours.
+- Not yet run on a device or emulator: on this machine the emulator ran
+  out of memory before the link opened. The widget tests cover the app's
+  side.
 
 ### Ledger
 
@@ -300,8 +383,21 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   **Accept** (the server applies it; the book is read again) or
   **Dismiss** (or swipe).
 
+- **Where Tally thinks** (ADR-0015; `tally_model_screen.dart`, from the
+  tab's first card): **Dutiva**, **This device** (offered only where an
+  engine can answer; `device_model.dart` lists the engines, none in
+  this build yet) or **Your own model**: an address, their key (kept on
+  the device, never shown again) and the model, with **Find models**.
+  The screen says when the address is a cloud provider (what they type
+  goes to it, under its terms) or their own computer (Ollama must allow
+  the site). With a device or own model, conversations stay on this
+  device, marked **On this device** in the list; they have no reactions
+  or undo, can be deleted, and read without sending while Tally is back
+  on Dutiva's server. A device turn: the core builds it, the engine
+  answers, the core files it; a crisis turn reaches no engine.
+
 Left on the web for now: attachments, renaming, closing and deleting
-conversations, and the inbox's history.
+server conversations, and the inbox's history.
 
 ### Trades
 
@@ -537,8 +633,12 @@ Until then it is built and checked, not served.
 - **The book** is kept between visits as Wellness's vault is, through
   the shared `dutiva_web` (`openWebVault`): the core's encrypted bytes
   in the site's private files, its key wrapped by WebCrypto, one window
-  at a time (a second says "Dutiva Invest is open in another window or
-  tab").
+  at a time. A second says "Dutiva Invest is open in another window or
+  tab" with "Use it here", which takes the vault over; a window opened
+  from an emailed sign-in link takes it over at once, since the tab that
+  asked for the link stays open on a phone. The window that lost the
+  vault saves nothing more (it is saved within a second of any change)
+  and reloads to wait.
 - **Your plan** offers "Install Dutiva Invest" where the browser has
   an install prompt, and on iPhone or iPad says how to add it from
   Share (`InstallCard`); the browser's bar follows the theme chosen.

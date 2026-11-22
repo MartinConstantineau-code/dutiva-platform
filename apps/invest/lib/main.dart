@@ -11,7 +11,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -23,6 +23,7 @@ import 'book.dart';
 import 'core_port.dart';
 import 'failures.dart';
 import 'home_shell.dart';
+import 'incoming_links.dart';
 import 'settings.dart';
 import 'sign_in.dart';
 import 'sign_in_link.dart';
@@ -42,6 +43,9 @@ const _keyName = 'dutiva.invest.db_key.v1';
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
+  // An emailed sign-in link's fragment is read before anything else: once
+  // the app starts, its router rewrites the address and the tokens are gone.
+  final link = signInLink();
   // In the browser a mouse wheel glides, as on the pages around the app.
   GlideBinding.ensureInitialized();
   // Edge to edge, as native apps draw: the app paints behind the status and
@@ -77,13 +81,13 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('invest: background sync unavailable: ${e.runtimeType}');
   }
-  runApp(InvestApp(boot: _boot(), prefs: prefs));
+  runApp(InvestApp(boot: _boot(link), prefs: prefs, links: deviceLinks()));
 }
 
 /// Opens the encrypted book. The 32-byte key is created once per install
 /// and lives only in the platform's secure store (Keychain, Keystore,
 /// libsecret); losing it means a fresh sync, never lost server data.
-Future<Book> _boot() async {
+Future<Book> _boot(String? link) async {
   if (_preview) {
     final book = Book(RustCore(await DutivaCore.preview()), preview: true);
     await book.load();
@@ -92,14 +96,22 @@ Future<Book> _boot() async {
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
   if (kIsWeb) {
     // The browser keeps the book and its key its own way (ADR-0008).
-    final book = Book(RustCore(await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey)));
+    // The link opens a new tab while the one that asked for it stays open
+    // (a phone never closes it): this window takes the vault over.
+    final book = Book(
+      RustCore(
+        await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null),
+      ),
+    );
     // An emailed sign-in link opens this build with the session in the
     // address; the core turns it into a session, then it leaves the
-    // address. A link the server refuses just shows the sign-in screen.
-    final link = signInLink();
+    // address. A link that was used or ran out opens the sign-in screen
+    // saying so, ready to send a new one.
     if (link != null) {
       try {
         await book.acceptLink(link);
+      } on Failure catch (f) {
+        book.linkFailure = f;
       } on Object catch (e) {
         debugPrint('invest: sign-in link not accepted: ${e.runtimeType}');
       }
@@ -135,7 +147,17 @@ class _NotConfigured implements Exception {
 }
 
 class InvestApp extends StatelessWidget {
-  const InvestApp({super.key, required this.boot, required this.prefs, this.unlock = deviceUnlock});
+  const InvestApp({
+    super.key,
+    required this.boot,
+    required this.prefs,
+    this.unlock = deviceUnlock,
+    this.links,
+  });
+
+  /// Links the system opens the app with (the emailed sign-in link on a
+  /// phone or tablet); null in the browser, which reads its own address.
+  final Stream<String>? links;
 
   /// How the app lock asks the device (a fake in tests).
   final Unlocker unlock;
@@ -189,7 +211,7 @@ class InvestApp extends StatelessWidget {
             return _BootError(error: snap.error!);
           }
           if (!snap.hasData) return const _Opening();
-          return _Root(book: snap.data!, unlock: unlock);
+          return _Root(book: snap.data!, unlock: unlock, links: links);
         },
       ),
     );
@@ -197,11 +219,13 @@ class InvestApp extends StatelessWidget {
 }
 
 /// Signed in → ledger; signed out → sign-in. Syncs when the app returns
-/// to the foreground.
+/// to the foreground. An emailed sign-in link that opens the app, at start
+/// or while it runs, goes to the core.
 class _Root extends StatefulWidget {
-  const _Root({required this.book, required this.unlock});
+  const _Root({required this.book, required this.unlock, this.links});
   final Unlocker unlock;
   final Book book;
+  final Stream<String>? links;
 
   @override
   State<_Root> createState() => _RootState();
@@ -217,6 +241,22 @@ class _RootState extends State<_Root> {
     // While the app is open it also syncs every 15 minutes; on start, after
     // a change and on return it already does.
     _every = Timer.periodic(syncEvery, (_) => unawaited(widget.book.sync()));
+    _links = widget.links?.where(isSignInLink).listen((url) => unawaited(_accept(url)));
+  }
+
+  StreamSubscription<String>? _links;
+
+  /// A link that opens a signed-in app is left alone: the person is in
+  /// already, and a link for another email must not swap the book's
+  /// account. Signed out, the core checks it; a refusal (used, ran out,
+  /// not a link) reopens the sign-in screen saying so.
+  Future<void> _accept(String url) async {
+    if (widget.book.signedIn) return;
+    try {
+      await widget.book.acceptIncomingLink(url);
+    } on Object catch (e) {
+      debugPrint('invest: sign-in link not accepted: ${e.runtimeType}');
+    }
   }
 
   /// How often an open app syncs on its own.
@@ -227,6 +267,7 @@ class _RootState extends State<_Root> {
   void dispose() {
     _lifecycle.dispose();
     _every.cancel();
+    unawaited(_links?.cancel());
     super.dispose();
   }
 
@@ -244,7 +285,8 @@ class _RootState extends State<_Root> {
           unlock: widget.unlock,
           child: widget.book.signedIn
               ? HomeShell(book: widget.book)
-              : SignInScreen(book: widget.book),
+              // Keyed by refusals, so a refused link reaches a screen already showing.
+              : SignInScreen(key: ValueKey(widget.book.linkRefusals), book: widget.book),
         );
       },
     );
@@ -307,7 +349,20 @@ class _BootError extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(Space.xl),
-          child: Text(context.t(msg), textAlign: TextAlign.center),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(context.t(msg), textAlign: TextAlign.center),
+              if (error is VaultOpenElsewhere) ...[
+                const SizedBox(height: Space.lg),
+                FilledButton(
+                  key: const ValueKey('use-here'),
+                  onPressed: () => takeOverVault(webVaultName),
+                  child: Text(context.t(S.useHere)),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );

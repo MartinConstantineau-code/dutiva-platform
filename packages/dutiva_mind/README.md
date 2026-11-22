@@ -1,7 +1,7 @@
 # dutiva_mind
 
 Mira's mind on the member's own phone
-([ADR-0015](../../docs/adr/0015-wellness-mind-on-the-phone.md)): Gemma 4
+([ADR-0016](../../docs/adr/0016-wellness-mind-on-the-phone.md)): Gemma 4
 E2B, downloaded once from a pinned Hugging Face revision and checked by
 SHA-256, run on the phone by Google's LiteRT-LM, and answering the core's
 local-model calls (`GET /v1/models`, `POST /v1/chat/completions`) on
