@@ -46,8 +46,9 @@ Each phase lands whole: core, both bindings, the app, tests, the wiki.
 - `packages/dutiva_device_ai`: Android (ML Kit `genai-prompt`
   1.0.0-beta5 for Gemini Nano; LiteRT-LM 0.19.1 for Gemma, CPU), iOS
   (Foundation Models; Gemma not yet), the browser (`web/device_ai.js`:
-  Chrome's Prompt API; MediaPipe `tasks-genai` 0.10.30 on WebGPU, its
-  runtime fetched by `tool/fetch_web_genai.sh`). The app's minimum
+  Chrome's Prompt API; Gemma on WebGPU, first through MediaPipe
+  `tasks-genai` 0.10.30, since 2026-11-22 through LiteRT-LM for the web in
+  the worker Wellness uses, installed by `tool/fetch_web_gemma.sh`). The app's minimum
   Android is 8.0 (API 26), as ML Kit's Prompt API needs.
 - Gemma 4 E2B comes from `litert-community/gemma-4-E2B-it-litert-lm`
   (Apache-2.0, not gated): `gemma-4-E2B-it.litertlm` on a phone,

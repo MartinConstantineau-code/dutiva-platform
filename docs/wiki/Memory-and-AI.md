@@ -175,7 +175,8 @@ run on a phone.
 
 **In the browser** (ADR-0016's amendment, 2026-11-22) the same model's
 web build (2.0 GB) runs in a worker on WebGPU (`web/mind/worker.js`,
-LiteRT-LM for the web, `tool/fetch_web_mind.sh`), downloaded into the
+LiteRT-LM for the web, `tool/fetch_web_gemma.sh`; the worker is shared
+with Invest's Tally, `packages/dutiva_device_ai/web/gemma_worker.js`), downloaded into the
 site's private storage and hashed there. The core asks it at the phone's
 address, `http://127.0.0.1:47321`. Nothing listens there in a browser:
 the app's service worker answers the core's request by asking the page

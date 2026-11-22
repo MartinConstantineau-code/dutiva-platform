@@ -95,8 +95,11 @@ full parity). It runs the same way, with the core unchanged:
   (`gemma-4-E2B-it-web.litertlm`, the same pinned revision, 2,008,432,640
   bytes, SHA-256 `3a08e8d9…a35af35b5`), run by Google's LiteRT-LM for the
   web (`@litert-lm/core` 0.19.0) on WebGPU, in a worker
-  (`apps/wellness/web/mind/worker.js`). The runtime is the app's own
-  file (`tool/fetch_web_mind.sh`), never a CDN.
+  (`packages/dutiva_device_ai/web/gemma_worker.js`, installed as
+  `web/mind/worker.js`; since the same day Invest's Tally runs in it
+  too, [ADR-0015](0015-invest-tally-own-and-device-models.md)). The
+  runtime is the app's own file (`tool/fetch_web_gemma.sh`), never a
+  CDN.
 - **The download:** into the site's private storage (the origin's
   private file system), resumed where it stopped (an HTTP range) while
   the app is open, then hashed in the worker before it counts. The

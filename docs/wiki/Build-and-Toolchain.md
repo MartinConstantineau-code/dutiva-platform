@@ -49,9 +49,10 @@ table, not this page, when a version moves.
   `build/web/index.html` (so each build changes the page).
   Wellness's web app also needs, before `flutter build web`, the
   device's own models' runtimes (all git-ignored):
-  `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_mind.sh
-  wellness` (Mira's mind: LiteRT-LM for the web, bundled with esbuild,
-  118 MB with its four WebAssembly builds), `tool/build_web_june.sh
+  `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_gemma.sh
+  wellness` (Mira's mind: the shared Gemma worker and LiteRT-LM for the
+  web, bundled with esbuild, 118 MB with its four WebAssembly builds;
+  Invest's web app needs `tool/fetch_web_gemma.sh invest` the same way), `tool/build_web_june.sh
   wellness` (June's engine, `bindings/june-web`, on Linux like the core)
   and `dart run tool/june_web.dart <a tool/pocket_voice --out dir>` (her
   three own files). Without the last two, June's download fails and the

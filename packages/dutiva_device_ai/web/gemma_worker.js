@@ -1,24 +1,27 @@
-// Mira's mind in the browser (ADR-0016, the web's parity with the phone,
-// ADR-0008): Gemma 4 E2B, downloaded once into this site's private
-// storage (the origin's private file system), checked by SHA-256, run by
-// Google's LiteRT-LM on the device's GPU (WebGPU). The rules stay the
-// core's: it builds every turn (Mira's prompt, the crisis rule, the
-// history) and treats this as the member's own model (ADR-0012), as it
-// does the phone's server on 127.0.0.1. The page relays the core's calls
-// here through the service worker (sw.js, `mind`); this worker only
-// downloads, checks and runs the model.
+// Gemma 4 on this device, in the browser: one worker for both products
+// (installed into each app's `web/mind/` by tool/fetch_web_gemma.sh).
+// Wellness's Mira (ADR-0016) and Invest's Tally (ADR-0015) run the same
+// model the same way. Gemma 4 E2B's web build, downloaded once into the
+// site's private storage (the origin's private file system), checked by
+// SHA-256, run by Google's LiteRT-LM on the device's GPU (WebGPU). The
+// rules stay each app's core's: it builds every turn (the prompt, the
+// crisis rule, the history), and this worker only downloads, checks and
+// runs the model. The model's own chat format is applied by LiteRT-LM.
 //
 // - The model: litert-community's web build of Gemma 4 E2B, pinned to a
-//   revision and its hash (Apache-2.0, not gated). 2.0 GB.
+//   revision and its hash (Apache-2.0, not gated). 2.0 GB. An app may
+//   name a mirror for the file; the hash still has to match.
 // - The download resumes where it stopped (an HTTP range), while the
 //   app is open; nothing but the model is fetched.
 // - Offered where it can run: WebGPU, and 8 GB of memory where the
 //   browser says (Chrome rounds and caps it at 8), and room for the file.
-// - The runtime (`vendor/`, tool/fetch_web_mind.sh) is served by the app,
-//   never a CDN: the site's scripts are its own.
+// - The runtime (`vendor/`, tool/fetch_web_gemma.sh) is served by the
+//   app, never a CDN: the site's scripts are its own.
 //
-// Messages in: {id, type: 'state' | 'download' | 'remove'} |
-//   {id, type: 'chat', body} (the OpenAI-style request the core sent).
+// Messages in: {id, type: 'state' | 'remove'} |
+//   {id, type: 'download', url?, token?} (a mirror for the file, and the
+//   member's own Hugging Face token, sent only to Hugging Face) |
+//   {id, type: 'chat', body} (an OpenAI-style chat request).
 // Messages out: {id, result} (a state, or {status, body} for a chat) |
 //   {type: 'update', state} (the download as it moves).
 'use strict';
@@ -35,7 +38,7 @@ const MODEL = {
   sha256: '3a08e8d94e23b814ae5414469c370c503813949acb8ceaa17e4ebf8a35af35b5',
 };
 /** The model's folder in the origin's private file system. */
-const DIR = 'mira-mind';
+const DIR = 'gemma';
 /** Room kept free beyond the file, so the browser isn't left full. */
 const SPARE = 300 * 1024 * 1024;
 /** How long a turn may take: under the core's own wait (180 s). */
@@ -111,7 +114,7 @@ async function state() {
   return { ...base, state: 'absent', done: have };
 }
 
-async function download() {
+async function download(url, token) {
   if (downloading || (await checked())) return state();
   failed = null;
   const why = await shortfall(await partSize());
@@ -124,19 +127,31 @@ async function download() {
   }
   const abort = new AbortController();
   downloading = { state: 'downloading', done: await partSize(), abort };
-  run(abort).catch(() => {});
+  run(abort, source(url), token).catch(() => {});
   return state();
 }
 
-async function run(abort) {
+/** Where the file comes from: the app's mirror (https only), else Hugging Face. */
+function source(url) {
+  try {
+    if (url && new URL(url).protocol === 'https:') return url;
+  } catch (e) {
+    // Not an address: Hugging Face.
+  }
+  return MODEL.url;
+}
+
+async function run(abort, url, token) {
   const d = await dir();
   const part = await d.getFileHandle(MODEL.file + '.part', { create: true });
   const out = await part.createSyncAccessHandle();
   try {
     let at = out.getSize();
     if (at < MODEL.size) {
-      const res = await fetch(MODEL.url, {
-        headers: at > 0 ? { Range: `bytes=${at}-` } : {},
+      const headers = at > 0 ? { Range: `bytes=${at}-` } : {};
+      if (token && new URL(url).host === 'huggingface.co') headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(url, {
+        headers,
         signal: abort.signal,
         credentials: 'omit',
         referrerPolicy: 'no-referrer',
@@ -144,6 +159,8 @@ async function run(abort) {
       if (res.status === 200 && at > 0) {
         out.truncate(0);
         at = 0;
+      } else if (res.status === 401 || res.status === 403) {
+        throw new Error('needs_access');
       } else if (!res.ok) {
         throw new Error(`http_${res.status}`);
       }
@@ -293,7 +310,7 @@ self.onmessage = async (event) => {
   let result;
   try {
     if (type === 'state') result = await state();
-    else if (type === 'download') result = await download();
+    else if (type === 'download') result = await download(event.data.url, event.data.token);
     else if (type === 'remove') result = await remove();
     else if (type === 'chat') result = await chat(body);
     else return;

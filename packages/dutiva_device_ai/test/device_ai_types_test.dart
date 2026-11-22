@@ -18,22 +18,15 @@ void main() {
     expect(flatten([(role: 'user', content: 'Hi')]).prompt, 'Hi');
   });
 
-  test('Gemma comes from Hugging Face unless the app names a mirror', () {
+  test('Gemma comes from Hugging Face, at the pinned revision, unless the app names a mirror', () {
     const m = GemmaModel.gemma4E2B;
     expect(
       m.source(m.deviceFile).toString(),
-      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/main/gemma-4-E2B-it.litertlm',
+      'https://huggingface.co/litert-community/gemma-4-E2B-it-litert-lm/resolve/2e12bfd869b2962984f97a1f2a26807316d534cc/gemma-4-E2B-it.litertlm',
     );
     expect(
       m.source(m.webFile, mirror: 'https://models.example.ca/gemma').toString(),
-      'https://models.example.ca/gemma/gemma-4-E2B-it-gpu.litertlm',
-    );
-  });
-
-  test("Gemma's chat format wraps one user turn and opens the model's", () {
-    expect(
-      gemmaPrompt('Rules', 'Hi'),
-      '<start_of_turn>user\nRules\n\nHi<end_of_turn>\n<start_of_turn>model\n',
+      'https://models.example.ca/gemma/gemma-4-E2B-it-web.litertlm',
     );
   });
 }

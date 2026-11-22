@@ -400,7 +400,12 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   Apple Intelligence on iOS 26, Chrome's built-in model in a desktop
   Chrome), then Gemma 4 E2B: **Download** (its size shown; Wi-Fi
   suggested; an optional Hugging Face token, sent only to Hugging Face
-  and never kept; a broken download resumes), **Remove**. Downloading
+  and never kept; a broken download resumes), **Remove**. In the browser
+  Gemma runs in the worker Wellness's Mira uses
+  (`packages/dutiva_device_ai/web/gemma_worker.js`, installed with
+  LiteRT-LM for the web by `tool/fetch_web_gemma.sh invest`): the pinned
+  web build (2.0 GB), checked by SHA-256, kept in the site's private
+  storage, on WebGPU. Downloading
   it, or getting the platform's model, puts Tally on this device.
 - **Her proposals** under a local reply: **Keep** a fact (it becomes a
   memory), **Add to watchlist** (the watchlist form opens with the

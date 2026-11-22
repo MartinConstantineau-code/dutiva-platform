@@ -96,4 +96,32 @@ writes a crisis reply).
   private storage, removable from the settings screen.
 - **Phases** ([the plan](../plans/invest-tally-local.md)): the holder's
   own model first, then the device engines, then proposals to the inbox.
-</content>
+
+## Amendment (2026-11-22): Gemma in the browser on LiteRT-LM
+
+The browser first ran Gemma through MediaPipe's LLM API, which Google
+now lists as maintenance-only, pointing web projects to LiteRT-LM's.
+Wellness's Mira runs Gemma 4 in the browser on LiteRT-LM
+([ADR-0016](0016-wellness-mind-on-the-phone.md), 2026-11-22). The
+founder asked (2026-11-22) that Invest use the same runtime:
+
+- **One worker for both products.** `packages/dutiva_device_ai/web/
+  gemma_worker.js`, installed as each app's `web/mind/worker.js` with
+  LiteRT-LM for the web by `tool/fetch_web_gemma.sh` (which replaces
+  `tool/fetch_web_genai.sh`). It downloads, checks and runs the model,
+  and holds no rule. Each product's site keeps its own copy of the model
+  (separate origins, ADR-0002).
+- **The same file as Wellness's,** pinned: Gemma 4 E2B's web build
+  (`gemma-4-E2B-it-web.litertlm`, 2.0 GB) at the repository's commit
+  `2e12bfd8`, checked by SHA-256. `GemmaModel` names that commit for the
+  phone's file too. Before, it was the `-gpu` file (2.3 GB) from the
+  repository's latest, unchecked.
+- **The model's own chat format.** LiteRT-LM applies Gemma 4's
+  template. `gemmaPrompt`, which wrote it by hand and used Gemma 3's
+  turn markers, is gone; `askGemma` hands the worker the system words
+  and the holder's turn.
+- **Off the page's thread.** The model runs in the worker, and the page
+  only relays.
+- **A holder who downloaded the first build's file** downloads Gemma
+  again: the old file (Cache Storage `dutiva-gemma`) is dropped when
+  Gemma is downloaded or removed.

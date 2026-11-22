@@ -26,6 +26,7 @@ class GemmaModel {
   const GemmaModel({
     required this.name,
     required this.repo,
+    required this.revision,
     required this.deviceFile,
     required this.deviceBytes,
     required this.webFile,
@@ -38,11 +39,16 @@ class GemmaModel {
   /// The Hugging Face repository.
   final String repo;
 
+  /// The repository's commit the files are pinned to (Wellness's phone
+  /// and both browsers download from the same one).
+  final String revision;
+
   /// The file a phone runs (LiteRT-LM), and its size.
   final String deviceFile;
   final int deviceBytes;
 
-  /// The file a browser runs (WebGPU), and its size.
+  /// The file a browser runs (WebGPU; LiteRT-LM's web build), and its
+  /// size. The browser's worker checks it by SHA-256.
   final String webFile;
   final int webBytes;
 
@@ -50,16 +56,17 @@ class GemmaModel {
   /// without `/`) when given, else Hugging Face.
   Uri source(String file, {String? mirror}) => mirror != null && mirror.isNotEmpty
       ? Uri.parse('$mirror/$file')
-      : Uri.parse('https://huggingface.co/$repo/resolve/main/$file');
+      : Uri.parse('https://huggingface.co/$repo/resolve/$revision/$file');
 
-  /// Gemma 4 E2B: about 2.5 GB on a phone, 2.2 GB in a browser.
+  /// Gemma 4 E2B: about 2.6 GB on a phone, 2.0 GB in a browser.
   static const gemma4E2B = GemmaModel(
     name: 'Gemma 4 E2B',
     repo: 'litert-community/gemma-4-E2B-it-litert-lm',
+    revision: '2e12bfd869b2962984f97a1f2a26807316d534cc',
     deviceFile: 'gemma-4-E2B-it.litertlm',
     deviceBytes: 2588147712,
-    webFile: 'gemma-4-E2B-it-gpu.litertlm',
-    webBytes: 2340870772,
+    webFile: 'gemma-4-E2B-it-web.litertlm',
+    webBytes: 2008432640,
   );
 }
 
@@ -79,8 +86,3 @@ class GemmaModel {
     ..write(talk.last.content);
   return (system: system, prompt: b.toString());
 }
-
-/// Gemma 4's chat format, for a runtime that doesn't apply it itself
-/// (MediaPipe in the browser takes a raw string).
-String gemmaPrompt(String system, String prompt) =>
-    '<start_of_turn>user\n$system\n\n$prompt<end_of_turn>\n<start_of_turn>model\n';

@@ -1,14 +1,17 @@
 #!/usr/bin/env bash
-# Fetches the runtime of Mira's mind in the browser (ADR-0016's web
-# parity: apps/<app>/web/mind/worker.js) into apps/<app>/web/mind/vendor/,
-# pinned: Google's LiteRT-LM for the web and the loader it depends on,
-# bundled into one classic script for the worker. Run before
-# `flutter build web` (the folder is git-ignored).
+# Installs Gemma 4's browser runtime into an app's web/mind/ (Wellness's
+# Mira, ADR-0016; Invest's Tally, ADR-0015): the shared worker
+# (packages/dutiva_device_ai/web/gemma_worker.js, as mind/worker.js) and,
+# pinned, Google's LiteRT-LM for the web and the loader it depends on,
+# bundled into one classic script for the worker (mind/vendor/). Run
+# before `flutter build web` (both are git-ignored in the apps).
 #
-#   tool/fetch_web_mind.sh wellness
+#   tool/fetch_web_gemma.sh wellness
+#   tool/fetch_web_gemma.sh invest
 #
-# Why these: LiteRT-LM is the runtime the phone already runs Gemma 4 on
-# (litertlm-android), here on WebGPU. Its loader starts the WebAssembly
+# Why these: LiteRT-LM is the runtime phones already run Gemma 4 on
+# (litertlm-android), here on WebGPU; MediaPipe's LLM API, which Invest
+# first used, is in maintenance only. Its loader starts the WebAssembly
 # through `importScripts`, which a module worker can't call, so the
 # package is bundled (esbuild) into a classic script that sets
 # `self.LiteRTLM`. Its four WebAssembly builds come as they are: the
@@ -21,7 +24,7 @@ LITERTLM=0.19.0
 WASM_UTILS=2.6.0
 ESBUILD=0.28.2
 
-app="${1:?usage: tool/fetch_web_mind.sh <wellness>}"
+app="${1:?usage: tool/fetch_web_gemma.sh <wellness|invest>}"
 root="$(cd "$(dirname "$0")/.." && pwd)"
 out="$root/apps/$app/web/mind/vendor"
 work="$(mktemp -d)"
@@ -41,9 +44,10 @@ npx --yes "esbuild@$ESBUILD" entry.js --bundle --format=iife --platform=browser 
 rm -rf "$out"
 mkdir -p "$out"
 cp litertlm.js "$out/"
+cp "$root/packages/dutiva_device_ai/web/gemma_worker.js" "$out/../worker.js"
 cp node_modules/@litert-lm/core/wasm/*.js node_modules/@litert-lm/core/wasm/*.wasm "$out/"
 cp node_modules/@litert-lm/core/LICENSE "$out/LICENSE-litert-lm.txt" 2>/dev/null ||
   printf 'Apache-2.0: https://github.com/google-ai-edge/LiteRT-LM\n' >"$out/LICENSE-litert-lm.txt"
 printf 'LiteRT-LM %s and @litertjs/wasm-utils %s (Apache-2.0), bundled with esbuild %s\n' \
   "$LITERTLM" "$WASM_UTILS" "$ESBUILD" >"$out/VERSIONS.txt"
-echo "fetch_web_mind: wrote $out ($(du -sh "$out" | cut -f1))"
+echo "fetch_web_gemma: wrote $out ($(du -sh "$out" | cut -f1))"

@@ -73,6 +73,17 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+/**
+ * Gemma's runtime in the browser (`mind/`: the worker and LiteRT-LM, about
+ * 120 MB with its four WebAssembly builds, fetched only when the holder
+ * asks about Gemma): left to the browser's HTTP cache, as Wellness's is,
+ * and kept out of the shell's caches (a new build would fetch it again).
+ * The model itself is in the worker's own storage.
+ */
+function isOnDevice(url) {
+  return url.href.startsWith(new URL('mind/', self.registration.scope).href);
+}
+
 self.addEventListener('fetch', (event) => {
   const request = event.request;
   const url = new URL(request.url);
@@ -105,7 +116,7 @@ self.addEventListener('fetch', (event) => {
     );
     return;
   }
-  if (request.method !== 'GET') return;
+  if (request.method !== 'GET' || isOnDevice(url)) return;
 
   if (request.mode === 'navigate') {
     event.respondWith(

@@ -8,8 +8,9 @@
 ///   platform may fetch its model the first time.
 /// - **Gemma:** a file downloaded once on the member's say ([GemmaModel]),
 ///   from Hugging Face (public, Apache-2.0), the member's own Hugging Face
-///   access, or a mirror the app names; run by LiteRT-LM on Android and by
-///   MediaPipe on WebGPU in the browser.
+///   access, or a mirror the app names; run by LiteRT-LM on Android and,
+///   in the browser, by LiteRT-LM for the web on WebGPU, in a worker
+///   shared with Wellness (`web/gemma_worker.js`).
 ///
 /// The package holds no rule: the app's core builds the turn (rules,
 /// context, a crisis turn never reaches here) and files the reply.

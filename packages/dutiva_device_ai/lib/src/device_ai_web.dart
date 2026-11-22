@@ -1,6 +1,6 @@
 // The browser: the page's `dutivaDeviceAi` (the app's web/device_ai.js)
-// runs Chrome's built-in model or Gemma on WebGPU. A page without it has
-// no model here.
+// runs Chrome's built-in model, or Gemma on WebGPU in the worker it shares
+// with Wellness (LiteRT-LM). A page without it has no model here.
 
 import 'dart:async';
 import 'dart:js_interop';
@@ -23,7 +23,7 @@ extension type _Ai(JSObject _) implements JSObject {
     JSFunction onProgress,
   );
   external JSPromise<JSAny?> removeGemma(JSString url);
-  external JSPromise<JSString> askGemma(JSString url, JSString prompt);
+  external JSPromise<JSString> askGemma(JSString url, JSString system, JSString prompt);
 }
 
 _Ai _need() => _ai ?? (throw StateError('unavailable'));
@@ -94,7 +94,7 @@ Future<void> removeGemma(GemmaModel m) async {
   await _ai?.removeGemma(_url(m).toJS).toDart;
 }
 
-/// Gemma's reply, run in this browser (its own chat format applied here:
-/// the runtime takes a raw string).
+/// Gemma's reply, run in this browser (LiteRT-LM applies the model's own
+/// chat format).
 Future<String> askGemma(GemmaModel m, {required String system, required String prompt}) async =>
-    (await _need().askGemma(_url(m).toJS, gemmaPrompt(system, prompt).toJS).toDart).toDart;
+    (await _need().askGemma(_url(m).toJS, system.toJS, prompt.toJS).toDart).toDart;

@@ -50,10 +50,11 @@ app.*.map.json
 # The core built for the web (tool/build_web_core.sh), never committed.
 web/pkg/
 web/ear/vendor/
-# The runtimes of Mira's mind and June's voice in the browser
-# (tool/fetch_web_mind.sh, tool/build_web_june.sh) and June's two own
-# files (tool/june_web.dart).
+# The runtimes of Mira's mind (with its worker, shared with Invest) and
+# June's voice in the browser (tool/fetch_web_gemma.sh,
+# tool/build_web_june.sh) and June's three own files (tool/june_web.dart).
 web/mind/vendor/
+web/mind/worker.js
 web/june/vendor/
 web/june/files/
 
