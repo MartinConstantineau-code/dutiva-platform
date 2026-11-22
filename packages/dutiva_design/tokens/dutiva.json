@@ -1,0 +1,90 @@
+{
+  "$comment": "The shared Dutiva base (ADR-0017): what every Dutiva app shares, under one set of role names. A product's file adds only what makes it itself (second accents, roles only it has, its title face) and may not redefine anything here; gen_tokens fails if it tries. The values are Invest's calm palette (ADR-0013), the one the contrast test measures. Wellness moves onto this base in ADR-0017's build order step 2. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "color": {
+    "$comment": "#RRGGBB, or #RRGGBB@NN for NN% alpha. Both themes define every key. Light: cream, paper, navy ink, forest green. Dark: the moss ladder and parchment. `signal` is the one shared green: links, focus, selection and primary actions in every product.",
+    "dark": {
+      "void": "#0B140E",
+      "floor": "#0F1B14",
+      "panel": "#16241B",
+      "raised": "#1C2D22",
+      "line": "#2A3D30",
+      "lineStrong": "#71877A",
+      "text1": "#F1EAD6",
+      "text2": "#D6DCCB",
+      "text3": "#A9B3A6",
+      "signal": "#7FBF9A",
+      "signalSoft": "#7FBF9A@14",
+      "pos": "#7FBF9A",
+      "neg": "#F0A898",
+      "warn": "#D9B95A",
+      "info": "#A9C2E8",
+      "onFill": "#0F1B14",
+      "scrim": "#000000@72"
+    },
+    "light": {
+      "void": "#FDF8EC",
+      "floor": "#F7EEDA",
+      "panel": "#FFFEF9",
+      "raised": "#FBF6E9",
+      "line": "#E2D9C4",
+      "lineStrong": "#7A7466",
+      "text1": "#18233A",
+      "text2": "#3D4A63",
+      "text3": "#5C667B",
+      "signal": "#27573A",
+      "signalSoft": "#27573A@10",
+      "pos": "#27573A",
+      "neg": "#9A3B2E",
+      "warn": "#7A5B0A",
+      "info": "#13294E",
+      "onFill": "#FFFFFF",
+      "scrim": "#0A1730@45"
+    }
+  },
+  "radius": {
+    "$comment": "Native shapes (founder's decision, 2026-11-10): buttons and chips are pills; fields 12; cards and floating buttons 16; dialogs and sheets 28.",
+    "control": 12,
+    "panel": 16,
+    "sheet": 28,
+    "pill": 999
+  },
+  "size": {
+    "$comment": "The scale stays narrow: labels 11-12, body and chrome 13-15, routine data values at body size, the hero figure 28-32.",
+    "labelSmall": 11,
+    "label": 12,
+    "bodySmall": 13,
+    "body": 14,
+    "bodyLarge": 15,
+    "title": 20,
+    "input": 22,
+    "heroSmall": 28,
+    "hero": 32
+  },
+  "space": {
+    "xs": 4,
+    "sm": 8,
+    "md": 12,
+    "lg": 16,
+    "xl": 24,
+    "xxl": 32
+  },
+  "layout": {
+    "$comment": "At this width and above, layouts go two-pane. Touch targets on narrative surfaces are at least 44.",
+    "wide": 840,
+    "target": 44
+  },
+  "motion": {
+    "$comment": "Functional only: at most 150 ms fades and slides; reduced motion collapses it to none.",
+    "fastMs": 150
+  },
+  "status": {
+    "$comment": "Each status has one fixed colour: set once, never chosen per screen. A product may add its own words to a role; it may not move a word to another role. Unknown statuses read as text2.",
+    "pos": ["healthy", "on_track", "achieved", "accepted"],
+    "warn": ["drifting", "behind", "expired", "stale"],
+    "neg": ["broken", "missed", "failed", "rejected"],
+    "info": ["queued", "acknowledged", "monitor"],
+    "signal": ["draft", "new", "pending", "live"],
+    "text3": ["cancelled", "dismissed", "archived"],
+    "text2": ["active"]
+  }
+}

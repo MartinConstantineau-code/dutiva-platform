@@ -2,7 +2,8 @@
 
 **Status:** Accepted (2026-11-22): the founder chose one shared design
 base, and the same day took the recommended answers to its five open
-questions (below). Not built.
+questions (below). Build order step 1 built (2026-11-22): the base
+(`tokens/dutiva.json`), read by Invest and HR (ADR-0019).
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva client: the Invest and Wellness apps (phone,

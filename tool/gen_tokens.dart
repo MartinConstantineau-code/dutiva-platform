@@ -5,7 +5,14 @@
 //   dart run tool/gen_tokens.dart --check  fails if any is out of date
 //
 // Sources: packages/dutiva_design/tokens/<product>.json (ADR-0001, section 6:
-// one token source that emits each client's constants).
+// one token source that emits each client's constants), over the shared base
+// packages/dutiva_design/tokens/dutiva.json where the product names it
+// (`"base": "dutiva"`, ADR-0017). A product's file adds only what makes it
+// itself: new colour roles, new keys in a group, its own status words, its
+// faces. Redefining anything the base sets is an error.
+// An accents-only product (`"accentsOnly": true`, HR, ADR-0019) reads every
+// shared role from DutivaTokens and gets one small Dart class of its own
+// colours, `<Prefix>Accents`, in its own library.
 // Outputs, per product:
 //   Flutter: a part of the product's library in packages/dutiva_design/lib
 //   Compose: packages/dutiva_design/native/kotlin/ (Invest) and native/wellness/kotlin/
@@ -25,7 +32,14 @@ import 'mira/palette.dart';
 /// One product's token file and where its constants go. Invest's names are
 /// unprefixed (`DutivaTokens`, `Radii`), as they were before Wellness.
 class Product {
-  const Product(this.json, this.prefix, this.library, this.dartOut, this.kotlinOut, this.swiftOut);
+  const Product(
+    this.json,
+    this.prefix,
+    this.library,
+    this.dartOut, [
+    this.kotlinOut,
+    this.swiftOut,
+  ]);
 
   final String json;
 
@@ -35,8 +49,12 @@ class Product {
   /// The Dart library the generated file is a part of.
   final String library;
   final String dartOut;
-  final String kotlinOut;
-  final String swiftOut;
+
+  /// Null where no native client draws the product yet.
+  final String? kotlinOut;
+  final String? swiftOut;
+
+  String get accentsClass => '${prefix}Accents';
 
   String get tokensClass => prefix.isEmpty ? 'DutivaTokens' : '${prefix}Tokens';
   String get colorsClass => prefix.isEmpty ? 'DutivaColors' : '${prefix}Colors';
@@ -68,19 +86,39 @@ const products = [
     '$_design/native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt',
     '$_design/native/wellness/swift/WellnessTokens.swift',
   ),
+  Product('$_design/tokens/hr.json', 'Hr', 'hr.dart', '$_design/lib/src/hr_tokens.g.dart'),
 ];
+
+/// The shared base a product's file may name (ADR-0017).
+const baseJson = '$_design/tokens/dutiva.json';
+
+Map<String, dynamic> readJson(String path) =>
+    jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
 
 void main(List<String> args) {
   final check = args.contains('--check');
   final outputs = <String, String>{};
+  final base = readJson(baseJson);
   for (final p in products) {
-    final tokens = Tokens(
-      jsonDecode(File(p.json).readAsStringSync()) as Map<String, dynamic>,
-      p.json,
-    );
+    final own = readJson(p.json);
+    if (own['base'] != null && own['base'] != 'dutiva') {
+      throw FormatException('unknown base "${own['base']}"', p.json);
+    }
+    final onBase = own['base'] == 'dutiva';
+    if (own['accentsOnly'] == true) {
+      if (!onBase) throw FormatException('an accents-only product needs the base', p.json);
+      if (p.kotlinOut != null || p.swiftOut != null) {
+        throw StateError('${p.json}: accents are Dart only until a native client draws them');
+      }
+      final accents = Accents(own, base, p.json);
+      outputs[p.dartOut] = formatDart(accentsDartSource(p, accents));
+      continue;
+    }
+    final source = onBase ? '$baseJson and ${p.json}' : p.json;
+    final tokens = Tokens(onBase ? merged(base, own, p.json) : own, source);
     outputs[p.dartOut] = formatDart(dartSource(p, tokens));
-    outputs[p.kotlinOut] = kotlinSource(p, tokens);
-    outputs[p.swiftOut] = swiftSource(p, tokens);
+    if (p.kotlinOut case final out?) outputs[out] = kotlinSource(p, tokens);
+    if (p.swiftOut case final out?) outputs[out] = swiftSource(p, tokens);
   }
   outputs[miraDartOut] = formatDart(miraDartSource(MiraTokens.read()));
   var stale = 0;
@@ -170,6 +208,155 @@ class Tokens {
     final alpha = m.group(2) == null ? 255 : (double.parse(m.group(2)!) * 255 / 100).round();
     return (alpha << 24) | int.parse(m.group(1)!, radix: 16);
   }
+}
+
+/// The keys a product's file may hold.
+const _productKeys = {
+  'product',
+  'base',
+  'accentsOnly',
+  'color',
+  'radius',
+  'font',
+  'size',
+  'space',
+  'layout',
+  'motion',
+  'status',
+};
+
+const _groups = ['radius', 'size', 'space', 'layout', 'motion', 'font'];
+
+Map<String, dynamic> _entries(Object? m) => {
+  for (final MapEntry(:key, :value) in ((m as Map<String, dynamic>?) ?? const {}).entries)
+    if (!key.startsWith(r'$')) key: value,
+};
+
+/// A product's file over the shared base: the base's values first, then the
+/// product's additions. Anything the product sets that the base already sets
+/// is an error, so a product cannot drift on a shared role (ADR-0017,
+/// decision 2).
+Map<String, dynamic> merged(Map<String, dynamic> base, Map<String, dynamic> own, String source) {
+  for (final key in own.keys) {
+    if (!key.startsWith(r'$') && !_productKeys.contains(key)) {
+      throw FormatException('unknown key "$key"', source);
+    }
+  }
+  Map<String, dynamic> join(Map<String, dynamic> a, Map<String, dynamic> b, String what) {
+    for (final key in b.keys) {
+      if (a.containsKey(key)) {
+        throw FormatException('$what "$key" is the base\'s; a product may not redefine it', source);
+      }
+    }
+    return {...a, ...b};
+  }
+
+  final color = (base['color'] as Map<String, dynamic>, own['color'] as Map<String, dynamic>?);
+  final out = <String, dynamic>{
+    'product': own['product'],
+    'color': {
+      for (final theme in ['dark', 'light'])
+        theme: join(_entries(color.$1[theme]), _entries(color.$2?[theme]), 'colour'),
+    },
+    for (final g in _groups) g: join(_entries(base[g]), _entries(own[g]), g),
+  };
+  final baseStatus = _entries(base['status']), ownStatus = _entries(own['status']);
+  final status = <String, List<String>>{
+    for (final role in {...baseStatus.keys, ...ownStatus.keys})
+      role: [
+        ...((baseStatus[role] as List?) ?? const []).cast<String>(),
+        ...((ownStatus[role] as List?) ?? const []).cast<String>(),
+      ],
+  };
+  final seen = <String, String>{};
+  for (final MapEntry(key: role, value: words) in status.entries) {
+    for (final w in words) {
+      final other = seen[w];
+      if (other != null) throw FormatException('status "$w" is both $other and $role', source);
+      seen[w] = role;
+    }
+  }
+  out['status'] = status;
+  return out;
+}
+
+/// An accents-only product's colours (ADR-0019): its own roles, in both
+/// themes, none of them a base role.
+class Accents {
+  Accents(Map<String, dynamic> json, Map<String, dynamic> base, this.source)
+    : product = json['product'] as String,
+      dark = Tokens._colors(json, 'dark', source),
+      light = Tokens._colors(json, 'light', source) {
+    for (final key in json.keys) {
+      if (!key.startsWith(r'$') && !{'product', 'base', 'accentsOnly', 'color'}.contains(key)) {
+        throw FormatException('an accents-only product holds colours only, not "$key"', source);
+      }
+    }
+    final names = dark.keys.toSet();
+    if (names.length != light.length || !light.keys.every(names.contains)) {
+      throw FormatException('dark and light must define the same colours', source);
+    }
+    final shared = _entries((base['color'] as Map<String, dynamic>)['dark']).keys.toSet();
+    for (final n in names) {
+      if (shared.contains(n)) {
+        throw FormatException('colour "$n" is the base\'s; a product may not redefine it', source);
+      }
+    }
+  }
+
+  final String source;
+  final String product;
+  final Map<String, int> dark;
+  final Map<String, int> light;
+}
+
+/// An accents-only product's colours as a ThemeExtension beside DutivaTokens.
+String accentsDartSource(Product p, Accents a) {
+  final names = a.dark.keys.toList();
+  final cls = p.accentsClass;
+  final b = StringBuffer()
+    ..writeln('// GENERATED by tool/gen_tokens.dart from ${a.source}. Do not edit.')
+    ..writeln()
+    ..writeln("part of '../${p.library}';")
+    ..writeln()
+    ..writeln('/// ${a.product}\'s own colours, one set per theme, beside the shared roles of')
+    ..writeln('/// [DutivaTokens]. Read them by meaning through [$cls.of]; never as literals,')
+    ..writeln('/// never branching on the theme.')
+    ..writeln('@immutable')
+    ..writeln('class $cls extends ThemeExtension<$cls> {')
+    ..writeln('  const $cls({')
+    ..writeAll(names.map((n) => '    required this.$n,\n'))
+    ..writeln('  });')
+    ..writeln()
+    ..writeAll(names.map((n) => '  final Color $n;\n'))
+    ..writeln();
+  for (final (theme, colors) in [('dark', a.dark), ('light', a.light)]) {
+    b.writeln('  static const $theme = $cls(');
+    for (final n in names) {
+      b.writeln('    $n: Color(${hex(colors[n]!)}),');
+    }
+    b
+      ..writeln('  );')
+      ..writeln();
+  }
+  b
+    ..writeln('  /// The accents of the current theme; those of its brightness when none is')
+    ..writeln('  /// installed.')
+    ..writeln('  static $cls of(BuildContext context) {')
+    ..writeln('    final theme = Theme.of(context);')
+    ..writeln('    return theme.extension<$cls>() ??')
+    ..writeln('        (theme.brightness == Brightness.dark ? dark : light);')
+    ..writeln('  }')
+    ..writeln()
+    ..writeln('  @override')
+    ..writeln('  $cls copyWith() => this;')
+    ..writeln()
+    ..writeln('  /// Themes switch without blending two palettes into a third.')
+    ..writeln('  @override')
+    ..writeln('  $cls lerp(ThemeExtension<$cls>? other, double t) =>')
+    ..writeln('      t < 0.5 || other is! $cls ? this : other;')
+    ..writeln('}');
+  return b.toString();
 }
 
 String hex(int argb) => '0x${argb.toRadixString(16).toUpperCase().padLeft(8, '0')}';

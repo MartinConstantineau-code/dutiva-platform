@@ -84,7 +84,7 @@ code in this repository. Read it alongside:
   accent, its own roles and its title face. A shared look is never
   shared infrastructure. Invest's role names and dark moss, one green,
   the platform's font, Invest's web on the calm palette. Not built.
-- [ADR-0018](../adr/0018-hr-press-ops-sentinel-native.md) (accepted
+- [ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md) (accepted
   2026-11-22): HR, Press, Ops and Sentinel become Flutter apps in this
   repo, each product repo keeps only its own backend, the HR repo ends
   up holding only HR, Press, Ops and Sentinel start on fresh Supabase

@@ -4,8 +4,10 @@ Back to [Home](Home.md). The brief for anyone, person or agent,
 redesigning a Dutiva app or site so the ecosystem has one look. The
 decision is [ADR-0017](../adr/0017-one-shared-look.md) (accepted
 2026-11-22): **one shared base, and a product adds only what makes it
-itself.** Not built yet; this page says where things stand and what to
-keep.
+itself.** Step 1 is built (the base, `tokens/dutiva.json`, read by
+Invest and HR); this page says where things stand and what to keep.
+HR, Press, Ops and Sentinel join as native apps
+([ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md)).
 
 ## Read first
 
@@ -33,6 +35,7 @@ keep.
 | 2026-11-19 | Wellness's type is the bundled DM Sans, with Lora for titles; its light theme is the prototype's palette |
 | 2026-11-20 | Invest's native apps use the calm palette (ADR-0013): cream, paper, navy ink, forest, gold; moss and parchment in dark. Wellness's dark is one even moss, no ambient pools |
 | 2026-11-22 | One shared base for every app (ADR-0017), with Invest's role names, Invest's dark moss ladder, one shared green (`#27573A` light, `#7FBF9A` dark), the platform's own font everywhere (the system font stack on the web; Wellness keeps Lora for titles only), and Invest's web brand on the calm palette. Retired: "obsidian terminal", Inter, JetBrains Mono, DM Sans, Wellness's sage |
+| 2026-11-22 | HR's second accents are navy (its chrome) and gold (its care moments), on the shared green (ADR-0019); `tokens/hr.json` |
 | Always | No emoji. Icons from `lucide_icons_flutter` only |
 
 ## Not covered: ask the founder
@@ -100,6 +103,9 @@ What stays distinct on purpose: Mira's art and her rooms, Wellness's
 hero banner and mood dots, the watch's dark-only theme.
 
 ## Known gaps
+
+- Press, Ops and Sentinel have no token file yet: their second accents
+  are the founder's to choose (Not covered, above).
 
 - Wellness still uses its own role names (`bg`/`surface`/`accent`),
   its lighter dark page (`#141A13`), its sage accent and DM Sans: all

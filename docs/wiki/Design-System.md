@@ -5,21 +5,29 @@ every Dutiva client (`packages/dutiva_design`).
 
 Every app is moving to one shared base
 ([ADR-0017](../adr/0017-one-shared-look.md), accepted 2026-11-22, not
-built): Invest's role names, Invest's dark moss, one green, the
-platform's own font, and Invest's web on the calm palette. Today each
-product still has its own token file, described below. An agent redesigning any app starts at
+built beyond its first step): Invest's role names, Invest's dark moss,
+one green, the platform's own font, and Invest's web on the calm
+palette. Step 1 is in: the shared base is `tokens/dutiva.json`, which
+Invest and HR read; Wellness still has its own file until step 2. An agent redesigning any app starts at
 [Unifying the look](Unifying-the-Look.md).
 
 ## One token source, every client
 
 Each product's tokens live in one file in `packages/dutiva_design/tokens/`
-(ADR-0001, section 6). `tool/gen_tokens.dart` writes each client's
-constants from it:
+(ADR-0001, section 6), over the shared base `dutiva.json` where the file
+names it (`"base": "dutiva"`, ADR-0017). The base holds every shared
+role (surfaces, lines, text, the one green, the statuses), the shapes,
+the type scale, spacing, layout and motion; a product's file adds only
+new roles, new keys, its own status words and its faces.
+`tool/gen_tokens.dart` merges the two and fails if a product redefines
+anything the base sets, or puts one status word under two colours. It
+writes each client's constants:
 
 | Source | Flutter | Compose (Wear OS now, Android XR later) | Swift (watchOS, visionOS) |
 |---|---|---|---|
-| `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
+| `dutiva.json` + `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
 | `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
+| `hr.json` (accents only, ADR-0019) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrAccents`, HR's navy chrome and care gold beside the shared `DutivaTokens`; `hrTheme` installs both. Every shared role is read from `DutivaTokens.of` | none | none |
 | `mira.json` | `lib/src/mira_tokens.g.dart`, a part of `wellness.dart`: `MiraInk` (one name per colour of Mira and her room) and `MiraPalette`, a theme extension with the **day room** (light theme) and the **evening room** (dark theme). Her skin, hair and clothes are the same in both; the evening room is the day's room colours dimmed, the lamp and window glow its own. `wellnessTheme` installs the one for its brightness. Every colour `tool/gen_mira.dart` draws is a name here | none | none |
 
 ```bash

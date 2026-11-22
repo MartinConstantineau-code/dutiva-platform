@@ -1,0 +1,119 @@
+# ADR-0019: HR, Press, Ops and Sentinel on the native platform, one product per repo
+
+**Status:** Accepted (2026-11-22). Not built.
+**Date:** 2026-11-22
+**Deciders:** Martin Constantineau (founder)
+**Applies to:** Dutiva Web (the HR product, repo `dutiva-canada/hr`),
+Dutiva Press (`dutiva-canada/pr`), Dutiva Ops (`dutiva-canada/ops`),
+Dutiva Sentinel (`dutiva-canada/cyber-security`), and this repo.
+**Builds on:** [ADR-0001](0001-native-platform.md) (the native
+platform; one Supabase project per product),
+[ADR-0002](0002-identity-and-cross-domain-memory.md) (nothing joins
+one product's people with another's),
+[ADR-0008](0008-web-apps.md) (web apps at parity),
+[ADR-0017](0017-one-shared-look.md) (one shared look),
+[ADR-0018](0018-one-ai-pattern.md) (one AI pattern).
+
+## Context
+
+- **The HR repo holds more than HR.** `dutiva-canada/hr` (package
+  `dutiva-web`, React 19 + Vite + Tailwind) carries, beside HR, the
+  Invest portal (`src/features/invest`, `invest-ai`, `invest-bot`,
+  `invest-market-sync`, about 32 migrations), the press portal
+  (`src/features/pr`, `pr-*` functions, about 10 migrations), a health
+  portal (`src/features/health`, `health-*` functions, about 10
+  migrations), and the business functions Ops is carved from (CRM,
+  finance, governance, specialists, revenue, operations views). All of
+  it shares one Supabase project, which ADR-0001 section 3 and
+  ADR-0002 do not allow.
+- **Press, Ops and Sentinel are specs only** (2026-10-31), each
+  planned as its own React + Vite site with its own palette
+  ("obsidian terminal", graphite and brass, a watchtower look).
+- **New prototypes (2026-11-22)** for HR, Press and Ops all use the
+  calm Dutiva palette and the same page structure. The HR prototype
+  puts mental health first: a wellbeing register with no information
+  about individuals, an Advisor that switches to supportive mode on a
+  crisis turn, and a sensory and access panel.
+- **The founder's direction (2026-11-22):** redesign HR so the
+  ecosystem works together; the HR repo ends up holding only HR; do
+  Press and Ops the same way, each in its own repo; build Sentinel.
+
+## Decision
+
+1. **Native platform.** HR, Press, Ops and Sentinel are built as
+   Flutter apps on `dutiva-core`, like Invest and Wellness, with the
+   web app at parity (ADR-0008). The React sites are retired once each
+   app reaches them.
+2. **Apps here, backends in the product repo.** The apps live in this
+   repo: `apps/hr`, `apps/press`, `apps/ops`, `apps/sentinel`, sharing
+   `dutiva-core`, `dutiva_design` and `dutiva_l10n`. Each product repo
+   keeps only that product's backend (Supabase migrations, RLS, edge
+   functions), its fact sheet and its specs.
+3. **One product per repo.** `dutiva-canada/hr` ends up holding only
+   HR. The Invest, press and health portals and the Ops functions
+   leave it, with their functions and migrations, after their own
+   product has what it needs.
+4. **Fresh Supabase projects, nothing moved.** Press, Ops and Sentinel
+   each start on a new project of their own, from their specs'
+   migrations. No rows are copied out of HR's project; HR's copies of
+   those tables are dropped after the cutover.
+5. **No demo in a live app.** A production or live build shows only
+   the organization's real, empty-at-first workspace. Sample data
+   (Maple Grove Bakery, Northgate Logistics) is for development,
+   tests and previews only, never shipped in a release build. This
+   replaces HR's demo-by-default workspace mode.
+6. **One shared look (ADR-0017) wins over the specs.** Press, Ops and
+   Sentinel take the shared base; their `docs/BRAND.md` are rewritten
+   to it, keeping only their second accents, their name and their
+   mark. The specs' own palettes are retired.
+7. **HR's accents are navy and gold**, as second accents on the
+   shared green: the shared `signal` drives links, focus, selection
+   and primary actions; navy carries HR's chrome, gold its care
+   moments (decisions about a person). HR's title face, if any, is
+   still open (ADR-0017, Not covered).
+8. **Mental health is shared safety, not shared data.** Every app's
+   crisis handling reads the core's crisis data
+   (`core/dutiva-core/src/data/crisis.json`, exported by
+   `tool/gen_crisis.dart`), so each product answers a crisis turn
+   alike. HR may name Wellness as a resource; it never links to a
+   member's Wellness account or data (ADR-0002, decision 4).
+
+9. **Mobile first, and a web app.** Every screen is designed at
+   phone size first, then widened (AGENTS.md rules 7 and 8), and each
+   app ships as an installable, offline web app at parity with the
+   phone (ADR-0008), as Invest and Wellness do.
+10. **The assistant works offline, by the one AI pattern.** Each
+    app's assistant (HR's Advisor, Press's, Ops's Helm, Sentinel)
+    follows [ADR-0018](0018-one-ai-pattern.md), as Tally and Mira
+    do: `dutiva`, `device` and `own`; with no connection, `device`
+    runs the model on the phone, computer or browser through
+    `dutiva_device_ai`, and the conversation stays on the device. A
+    crisis turn never reaches a `device` or `own` model: it gets the
+    product's fixed safety reply and the crisis card, from the core's
+    crisis rule. Each product adopts ADR-0018 in an ADR of its own
+    (its decision 10) before its assistant ships: it names the
+    assistant, its fixed safety reply, what it may see, and whether
+    an own cloud key is allowed.
+
+## Build order
+
+1. ADR-0017 step 1: the shared base (`dutiva.json`) and the merging
+   generator, with HR's, Press's, Ops's and Sentinel's token files.
+2. `apps/hr` at the prototype's screens, over a `CorePort` and an
+   in-memory fake, at phone and laptop sizes, EN and FR, light and
+   dark. HR's domain rules (statutory notice, overtime, the
+   compliance score) move into the core as fixed-precision decimal.
+3. HR's backend reshaped in `dutiva-canada/hr`: demo mode out of
+   release builds; the other products' code, functions and migrations
+   removed once their own product stands.
+4. Press, then Ops, then Sentinel: backend in its repo on a fresh
+   project, app here.
+
+## Consequences
+
+- Five product apps share one core, so a core change is checked in
+  each of them.
+- The HR repo shrinks to one product; every cross-product path that
+  ran inside one Supabase project goes away.
+- The specs in `pr`, `ops` and `cyber-security` change where they
+  name React, Vite or their own palettes.
