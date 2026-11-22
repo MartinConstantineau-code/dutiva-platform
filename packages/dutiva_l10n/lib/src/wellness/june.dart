@@ -4,7 +4,7 @@
 part of '../../wellness.dart';
 
 /// Mira's own voice on this phone: the offer, the download from Google
-/// Play, and Remove.
+/// Play, and Remove; in a browser, the same from the web app (`…Web`).
 abstract final class WellnessJune {
   static const title = Msg('Mira’s own voice', 'La voix de Mira');
   static const cardLine = Msg(
@@ -70,6 +70,46 @@ abstract final class WellnessJune {
     'Installée sur ce téléphone pour des essais.',
   );
   static const chipOn = Msg('On this phone', 'Sur ce téléphone');
+
+  // In a browser (the web app): the same voice and engine, made on the
+  // device the browser runs on.
+  static const cardLineWeb = Msg(
+    'Her voice, made on this device: her replies aren’t sent anywhere to be spoken.',
+    'Sa voix, produite sur cet appareil : ses réponses ne sont envoyées nulle part pour être dites.',
+  );
+  static const introWeb = Msg(
+    'Mira can speak with her own voice, made entirely on this device, in your browser, so her replies are never sent to a server to be spoken. It’s a one-time download (her voice model comes from Hugging Face), and you can remove it whenever you like.',
+    'Mira peut parler avec sa propre voix, produite entièrement sur cet appareil, dans votre navigateur : ses réponses ne sont jamais envoyées à un serveur pour être dites. C’est un téléchargement unique (son modèle de voix vient de Hugging Face), et vous pouvez le retirer quand vous voulez.',
+  );
+  static const keepOpen = Msg(
+    'Keep this page open while it downloads.',
+    'Gardez cette page ouverte pendant le téléchargement.',
+  );
+  static const onWeb = Msg(
+    'Mira speaks with her own voice on this device.',
+    'Mira parle avec sa propre voix sur cet appareil.',
+  );
+  static const gettingReadyWeb = Msg(
+    'Getting her voice ready on this device…',
+    'Préparation de sa voix sur cet appareil…',
+  );
+  static const cantRunWeb = Msg(
+    'This device can’t run her voice smoothly in the browser right now, so she uses the browser’s own voice. Low memory or a busy device can cause this.',
+    'Cet appareil ne peut pas faire tourner sa voix sans accroc dans le navigateur pour l’instant, alors elle utilise la voix du navigateur. Le manque de mémoire ou un appareil occupé peuvent en être la cause.',
+  );
+  static const englishOnlyWeb = Msg(
+    'Her own voice speaks English for now. In French, she uses the browser’s voice.',
+    'Sa propre voix parle anglais pour l’instant. En français, elle utilise la voix du navigateur.',
+  );
+  static const removeAskWeb = Msg(
+    'Remove Mira’s voice from this browser? She’ll use the browser’s own voice until you download it again.',
+    'Retirer la voix de Mira de ce navigateur? Elle utilisera la voix du navigateur jusqu’à ce que vous la téléchargiez de nouveau.',
+  );
+  static const removedWeb = Msg(
+    'Her voice is removed from this browser.',
+    'Sa voix est retirée de ce navigateur.',
+  );
+  static const chipOnWeb = Msg('On this device', 'Sur cet appareil');
 
   /// A size in megabytes, as the stores show it.
   static const megabytes = Msg('{n} MB', '{n} Mo');

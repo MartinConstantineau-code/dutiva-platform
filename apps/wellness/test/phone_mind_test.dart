@@ -71,6 +71,13 @@ Future<void> openPhone(WidgetTester tester, {bool french = false}) async {
   expect(find.byType(PhoneMindScreen), findsOneWidget);
 }
 
+/// Opens [screen] over the app (the route's future ends only when it closes).
+void pushOver(WidgetTester tester, Widget screen) => unawaited(
+  tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .push(MaterialPageRoute<void>(builder: (_) => screen)),
+);
+
 void main() {
   testWidgets('no runtime on this platform: no offer', (tester) async {
     fakePhone(PhoneMindState.unsupported);
@@ -175,7 +182,7 @@ void main() {
     expect(find.text(WellnessPhoneMind.removed.en), findsOneWidget);
   });
 
-  test('at launch the core’s address follows the server’s port', () async {
+  test('at launch the coreâ€™s address follows the serverâ€™s port', () async {
     final p = fakePhone(const PhoneMindState(state: 'ready', total: PhoneMind.size))..port = 47322;
     final core = FakeCore()
       ..keptModel = const LocalModel(
@@ -198,5 +205,61 @@ void main() {
     p.calls.clear();
     await startPhoneMind(other);
     expect(p.calls, isEmpty);
+  });
+
+  for (final (size, language, theme) in [
+    (phone, 'fr', ThemeMode.dark),
+    (laptop, 'en', ThemeMode.light),
+  ]) {
+    final fr = language == 'fr';
+    testWidgets('in a browser: its own words, no Wi-Fi switch, then Mira thinks on this device '
+        '($language, ${theme.name}, ${size.width.round()})', (tester) async {
+      const web = 2008432640;
+      final p = fakePhone(const PhoneMindState(state: 'absent', total: web));
+      final core = FakeCore();
+      final (vault, _) = await pumpApp(
+        tester,
+        core: core,
+        size: size,
+        language: language,
+        theme: theme,
+      );
+      pushOver(tester, PhoneMindScreen(vault: vault, web: true));
+      await tester.pumpAndSettle();
+      expect(find.text(m(WellnessPhoneMind.titleWeb, fr)), findsOneWidget);
+      expect(find.text(m(WellnessPhoneMind.introWeb, fr)), findsOneWidget);
+      await reveal(
+        tester,
+        find.byKey(const ValueKey('phone-mind-download')),
+        screen: PhoneMindScreen,
+      );
+      expect(find.text(m(WellnessPhoneMind.keepOpen, fr)), findsOneWidget);
+      expect(find.byKey(const ValueKey('phone-mind-wifi')), findsNothing);
+      final gb = fr ? '2,0 Go' : '2.0 GB';
+      expect(find.text(m(WellnessPhoneMind.download, fr).replaceAll('{size}', gb)), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('phone-mind-download')));
+      await tester.pumpAndSettle();
+      expect(p.calls, ['download wifiOnly=true']);
+
+      p.now = const PhoneMindState(state: 'ready', done: web, total: web);
+      p.updatesOut.add(p.now);
+      await tester.pumpAndSettle();
+      expect(find.text(m(WellnessPhoneMind.readyWeb, fr)), findsOneWidget);
+      await reveal(tester, find.byKey(const ValueKey('phone-mind-use')), screen: PhoneMindScreen);
+      await tester.tap(find.byKey(const ValueKey('phone-mind-use')));
+      await tester.pumpAndSettle();
+      expect(core.brain, 'local');
+      expect(core.keptModel?.url, PhoneMind.webAddress);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('a browser without WebGPU is told why, and offered nothing', (tester) async {
+    fakePhone(const PhoneMindState(state: 'unsupported', why: 'webgpu'));
+    final (vault, _) = await pumpApp(tester);
+    pushOver(tester, PhoneMindScreen(vault: vault, web: true));
+    await tester.pumpAndSettle();
+    expect(find.text(WellnessPhoneMind.noWebGpu.en), findsOneWidget);
+    expect(find.byKey(const ValueKey('phone-mind-download')), findsNothing);
   });
 }

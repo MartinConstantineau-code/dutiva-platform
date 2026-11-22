@@ -155,6 +155,11 @@ pub struct ApprovedVoice {{
     pub config_sha256: &'static str,
     /// The weights file's SHA-256, hex.
     pub weights_sha256: &'static str,
+    /// The same weights as Kyutai publishes them, at the pinned
+    /// revision: what a browser downloads, renaming the one tensor the
+    /// shipped file carries renamed (`flow_lm.bos_before_voice`) as it
+    /// loads.
+    pub upstream_weights_sha256: &'static str,
     /// `tokenizer.json`'s SHA-256, hex.
     pub tokenizer_sha256: &'static str,
     /// The voice state's SHA-256, hex.
@@ -167,6 +172,7 @@ pub const {const_name}: ApprovedVoice = ApprovedVoice {{
     seed: {seed},
     config_sha256: "{config}",
     weights_sha256: "{weights}",
+    upstream_weights_sha256: "{upstream}",
     tokenizer_sha256: "{tokenizer}",
     voice_sha256: "{voice}",
 }};
@@ -186,6 +192,7 @@ pub fn approved_for(voice_id: &str) -> Option<ApprovedVoice> {{
         seed = seed,
         config = sha("config.json"),
         weights = sha("model.safetensors"),
+        upstream = sha("upstream/model.safetensors"),
         tokenizer = sha("tokenizer.json"),
         voice = sha("june-pocket.safetensors"),
     )
@@ -314,6 +321,7 @@ fn main() -> anyhow::Result<()> {
     let manifest = serde_json::json!({
         "config.json": sha("config.json")?,
         "model.safetensors": sha("model.safetensors")?,
+        "upstream/model.safetensors": sha256_file(&weights_src)?,
         "tokenizer.json": sha("tokenizer.json")?,
         "june-pocket.safetensors": sha("june-pocket.safetensors")?,
     });

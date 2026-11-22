@@ -5,6 +5,7 @@ members = [
   "core/dutiva-speech",
   "core/dutiva-sqlcipher",
   "packages/dutiva_bridge/rust",
+  "bindings/june-web",
   "bindings/uniffi",
   "bindings/uniffi/bindgen",
 ]

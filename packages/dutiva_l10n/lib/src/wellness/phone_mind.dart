@@ -1,10 +1,10 @@
-// Mira's mind on the member's phone (ADR-0016): the app's own words, no
-// web source. [FR self-authored]
+// Mira's mind on the member's phone, and in the browser (ADR-0016): the
+// app's own words, no web source. [FR self-authored]
 
 part of '../../wellness.dart';
 
 /// Mira thinking on this phone with Gemma 4: the offer, the download,
-/// using it, and Remove.
+/// using it, and Remove; in a browser, the same from the web app (`…Web`).
 abstract final class WellnessPhoneMind {
   static const cardTitle = Msg('On this phone', 'Sur ce téléphone');
   static const cardLine = Msg(
@@ -65,4 +65,51 @@ abstract final class WellnessPhoneMind {
     'Ce téléphone doit avoir environ 3,1 Go libres pour télécharger Gemma 4.',
   );
   static const gigabytes = Msg('{n} GB', '{n} Go');
+
+  // In a browser (the web app): the same model, run on the device's
+  // graphics chip.
+  static const cardTitleWeb = Msg('On this device', 'Sur cet appareil');
+  static const cardLineWeb = Msg(
+    'Gemma 4 runs right here, in your browser: your conversations with Mira stay on this device.',
+    'Gemma 4 tourne ici même, dans votre navigateur : vos conversations avec Mira restent sur cet appareil.',
+  );
+  static const titleWeb = Msg('Mira on this device', 'Mira sur cet appareil');
+  static const introWeb = Msg(
+    'Mira can think right on this device with Gemma 4, Google’s open model, running in your browser on the device’s graphics chip. Your conversations then stay on this device, and nothing goes to Dutiva’s cloud AI. Her replies may be shorter and simpler than in the cloud, and they come whole rather than word by word.',
+    'Mira peut réfléchir directement sur cet appareil avec Gemma 4, le modèle ouvert de Google, qui tourne dans votre navigateur sur la puce graphique de l’appareil. Vos conversations restent alors sur cet appareil, et rien ne passe par l’IA infonuagique de Dutiva. Ses réponses peuvent être plus courtes et plus simples que dans le nuage, et elles arrivent d’un bloc plutôt que mot à mot.',
+  );
+  static const keepOpen = Msg(
+    'Keep this page open while it downloads. If it stops, it picks up where it left off.',
+    'Gardez cette page ouverte pendant le téléchargement. S’il s’arrête, il reprendra là où il s’est arrêté.',
+  );
+  static const readyWeb = Msg('Gemma 4 is on this device.', 'Gemma 4 est sur cet appareil.');
+  static const useWeb = Msg(
+    'Let Mira think on this device',
+    'Laisser Mira réfléchir sur cet appareil',
+  );
+  static const inUseWeb = Msg('Mira thinks on this device.', 'Mira réfléchit sur cet appareil.');
+  static const cantStartWeb = Msg(
+    'Gemma 4 couldn’t start in this browser. Reload the page and try again, or remove it and download it again.',
+    'Gemma 4 n’a pas pu démarrer dans ce navigateur. Rechargez la page et réessayez, ou retirez-le et téléchargez-le de nouveau.',
+  );
+  static const removeAskWeb = Msg(
+    'Remove Gemma 4 from this browser? If Mira thinks here, she goes back to Dutiva’s cloud. Your conversations stay.',
+    'Retirer Gemma 4 de ce navigateur? Si Mira réfléchit ici, elle revient à l’IA infonuagique de Dutiva. Vos conversations restent.',
+  );
+  static const removedWeb = Msg(
+    'Gemma 4 is removed from this browser.',
+    'Gemma 4 est retiré de ce navigateur.',
+  );
+  static const noMemoryWeb = Msg(
+    'This device has less memory than Gemma 4 needs in a browser (8 GB).',
+    'Cet appareil a moins de mémoire que ce dont Gemma 4 a besoin dans un navigateur (8 Go).',
+  );
+  static const noRoomWeb = Msg(
+    'This browser needs about 2.3 GB free on the device to download Gemma 4.',
+    'Ce navigateur doit avoir environ 2,3 Go libres sur l’appareil pour télécharger Gemma 4.',
+  );
+  static const noWebGpu = Msg(
+    'This browser can’t run Gemma 4: it needs WebGPU, which recent Chrome, Edge and Safari have.',
+    'Ce navigateur ne peut pas faire tourner Gemma 4 : il lui faut WebGPU, qu’ont les versions récentes de Chrome, d’Edge et de Safari.',
+  );
 }

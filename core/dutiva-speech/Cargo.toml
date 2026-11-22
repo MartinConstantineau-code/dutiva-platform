@@ -10,6 +10,10 @@ publish.workspace = true
 # The on-device voice engine: model runtime and weights handling, behind
 # `local-voice` so a watch build never sees it (ADR-0004, decision 6).
 local-voice = ["dep:ptts"]
+# The same engine in a browser (WebAssembly, one thread, stepped by a
+# worker): only the Wellness web app's June build (`bindings/june-web`)
+# carries it, never the bridge (ADR-0004, ADR-0008).
+web-voice = ["dep:ptts"]
 # The listening-test tuning surface (`LocalVoice.tune` through the
 # bindings): only Wellness debug builds carry it — never a release.
 voice-tuning = ["local-voice"]

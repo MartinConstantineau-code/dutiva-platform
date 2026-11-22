@@ -85,6 +85,26 @@ reach the whole bridge library (measured 2026-11-21: `serde_json` and the
 core's day arithmetic among them), so the engine needs a library of its
 own, loaded after the CPU check, first (ADR-0004, 2026-11-21).
 
+**June in the browser** (since 2026-11-22, ADR-0004's amendment that
+day): the same engine and rules in a worker. `dutiva-speech`'s
+`WebEngine` (feature `web-voice`) is `ptts`'s single-thread loop over
+the same model calls, stepped a few frames at a time; it shares the
+ending, track and checks (`part.rs`) and the budget gate (`gate.rs`)
+with the device engine, and a test holds the two to the same audio
+within rounding. `bindings/june-web` carries it through `wasm-bindgen`
+(`tool/build_web_june.sh` → `web/june/vendor/`, a Relaxed SIMD build and
+a plain SIMD one). `web/june/worker.js` downloads her files once into the
+browser's cache (Kyutai's weights from Hugging Face at the pinned
+revision, renamed as they load; her three own files from the app,
+`tool/june_web.dart`), loads her and speaks. `web/june/page.js`
+(`window.dutivaJune`) is the page's half, with a gate of its own so
+`fits` answers at once. In Dart, `dutiva_voice`'s `BrowserJune` backs
+`DeviceSpeech.junePacks` / `fetchJune` / `removeJune` and `deviceFacts`
+in a browser, and `JuneWebVoice` (`june_voice.dart`) is the
+`LocalVoicePort`. The same "Mira's own voice" screen offers her, in its
+web words (`WellnessJune.…Web`). Measured on the founder's laptop: the
+warm-up at 1.31 times real time, a sentence at 1.72.
+
 `apps/wellness/lib/june_voice.dart` holds the app half: `LocalVoicePort`
 (the seam tests fake: `speak` → `SpeechPart`s, `cancel`, `tune`), the
 real `JuneVoice` (verifies the four files, asks `DeviceSpeech` for
@@ -524,7 +544,8 @@ when the app returns to the foreground.
 
 ## Platforms
 
-Android today, and the browser (its own model, [above](#the-ear-in-a-browser)).
+Android today, and the browser (its own ear, [above](#the-ear-in-a-browser),
+and June, [above](#june-on-the-device)).
 Elsewhere `DeviceSpeech.caps` reports nothing, so the app offers
 Dutiva's service where it is set up, or no voice at all. iOS
 (`SFSpeechRecognizer` with on-device recognition, `AVSpeechSynthesizer`)

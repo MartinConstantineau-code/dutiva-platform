@@ -1,7 +1,8 @@
 //! Mira's voice on the member's own device
 //! ([ADR-0004](../../../docs/adr/0004-voice-sources.md), decision 6, and
 //! the 2026-11-13 amendment): Pocket TTS (Kyutai) first, English first,
-//! natively on Android and iOS, behind the `local-voice` feature.
+//! natively on Android and iOS, behind the `local-voice` feature, and in
+//! a browser, behind `web-voice` (the same model, stepped by a worker).
 //!
 //! The crate depends on `dutiva-core` — the rules it answers to —
 //! never the reverse: `dutiva-core` keeps no model runtime, platform
@@ -26,10 +27,16 @@ pub mod approved;
 pub mod ending;
 pub mod engine;
 pub mod files;
+#[cfg(any(feature = "local-voice", feature = "web-voice"))]
+mod gate;
+#[cfg(any(feature = "local-voice", feature = "web-voice"))]
+mod part;
 #[cfg(feature = "local-voice")]
 mod pocket;
 mod text;
 mod track;
+#[cfg(feature = "web-voice")]
+mod web;
 
 pub use ending::{
     ENDING, Ending, FADE_MS, FRAMES_AFTER_EOS, PAD_MS, SOUND_LEVEL, finish_ending,
@@ -37,10 +44,14 @@ pub use ending::{
 };
 pub use engine::{Engine, Generation, SpeakOutcome, SpeechError};
 pub use files::{CheckedAssets, CheckedFile, VoiceAssets};
+#[cfg(any(feature = "local-voice", feature = "web-voice"))]
+pub use gate::FitGate;
 #[cfg(feature = "local-voice")]
-pub use pocket::{FitGate, PocketEngine};
+pub use pocket::PocketEngine;
 pub use text::{engine_text, engine_text_full};
 pub use track::build_track;
+#[cfg(feature = "web-voice")]
+pub use web::{WebAssets, WebEngine};
 
 /// The voice Pocket's June speaks with: `june-pocket@1` — a different
 /// voice than `june@1` (Chatterbox's) until a listening test pairs them

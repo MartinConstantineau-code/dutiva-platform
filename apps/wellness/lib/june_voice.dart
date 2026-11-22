@@ -13,6 +13,7 @@ import 'dart:io';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:path_provider/path_provider.dart';
 
 /// What the speaker needs of the on-device engine — fakeable in tests.
@@ -95,6 +96,8 @@ class JuneVoice implements LocalVoicePort {
   static Future<Map<String, String>?> located() async {
     final packs = await DeviceSpeech.instance.junePacks();
     if (packs.ready) return packs.paths;
+    // A browser has her files from its own download, or not at all.
+    if (kIsWeb) return null;
     final d = await dir();
     final out = <String, String>{};
     for (final f in files) {
@@ -111,6 +114,7 @@ class JuneVoice implements LocalVoicePort {
   /// Loads her and runs the one warm-up of the run; null when she is not
   /// installed, the device reports no facts, or the engine refuses.
   static Future<LoadedLocal?> tryLoad() async {
+    if (browserJune case final web?) return JuneWebVoice.tryLoad(web);
     try {
       final at = await located();
       if (at == null) return null;
@@ -168,4 +172,68 @@ class JuneVoice implements LocalVoicePort {
     fadeMs: fadeMs,
     padMs: padMs,
   );
+}
+
+/// June in a browser (ADR-0004, the web's parity): the same engine and
+/// rules as on a device, built for WebAssembly and run in a worker
+/// (`dutiva_voice`'s [BrowserJune]). The warm-up's speed is measured the
+/// same way, and the core's plan decides from it, as on a phone.
+class JuneWebVoice implements LocalVoicePort {
+  JuneWebVoice._(this._june, this.facts);
+
+  final BrowserJune _june;
+
+  /// The facts the plan reports: the browser's, plus the warm-up speed.
+  final LocalFacts facts;
+
+  /// Loads her where her files are in this browser; null otherwise, or
+  /// when the engine refuses them.
+  static Future<LoadedLocal?> tryLoad(BrowserJune june) async {
+    try {
+      if (!(await june.state()).ready) return null;
+      final speed = await june.load();
+      if (speed == null) return null;
+      final facts = localFactsOf(june.facts(), speed);
+      return (JuneWebVoice._(june, facts), facts);
+    } on Object {
+      return null;
+    }
+  }
+
+  @override
+  Future<SpeechPart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  }) async {
+    final p = await _june.speak(sentence: sentence, lang: lang, index: index, safety: safety);
+    return SpeechPart(
+      index: p.index,
+      voice: p.voice,
+      track: p.track,
+      pcm: p.pcm,
+      sampleRate: p.sampleRate,
+      skew: p.skew,
+    );
+  }
+
+  @override
+  void cancel() => _june.stop();
+
+  @override
+  bool fits(String sentence) => _june.fits(sentence);
+
+  @override
+  void dispose() => _june.dispose();
+
+  /// The listening-test tuning is a device debug build's; a browser
+  /// speaks the approved ending.
+  @override
+  void tune({
+    required int framesAfterEos,
+    required int soundLevel,
+    required double fadeMs,
+    required double padMs,
+  }) {}
 }

@@ -1,7 +1,8 @@
 //! The Pocket TTS engine (Kyutai, CC BY 4.0 weights; `ptts`, MIT OR
 //! Apache-2.0, pinned to the revision Kyutai's own 4.0.1 Rust CLI
 //! uses). Loads the model and June's voice state from checked files,
-//! speaks one sentence at a time, and hands out a core [`SpeechPart`]
+//! speaks one sentence at a time, and hands out a core
+//! [`dutiva_core::speech::SpeechPart`]
 //! whose track the lips already know how to read.
 //!
 //! Generation is what the runtime's `stream_tokens` gives the caller:
@@ -14,12 +15,10 @@
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::time::Instant;
 
-use dutiva_core::lipsync::track_problems;
-use dutiva_core::speech::SpeechPart;
-
 use crate::engine::{Engine, Generation, SpeakOutcome, SpeechError, refuse};
+use crate::engine_text;
 use crate::files::CheckedAssets;
-use crate::{JUNE_POCKET, SAMPLE_RATE, engine_text};
+use crate::gate::{FitGate, PRIMED_TOKEN_ROOM};
 
 /// The noise the flow LM samples: the runtime's own defaults
 /// (temperature `0.3`, seeded — every call would otherwise draw the
@@ -55,64 +54,12 @@ pub struct PocketEngine {
     gate: std::sync::Arc<FitGate>,
 }
 
-/// What [`PocketEngine::fits`] needs, held beside the engine rather than
-/// inside it. A `speak` holds the engine's lock for the whole
-/// generation — a `fits` that took the same lock would stall its caller
-/// for a sentence (the Flutter bridge's `#[frb(sync)]` call lands on the
-/// UI thread, and the queue asks about the next line while the last is
-/// still generating). Everything here is read-only and fixed at
-/// [`PocketEngine::load`], so the gate answers without touching the
-/// engine.
-pub struct FitGate {
-    /// A second tokenizer over the same checked `tokenizer.json`: the
-    /// session's own sits behind its lock, and tokenizing is read-only,
-    /// so a twin answers the same ids.
-    tokenizer: ptts::tok::Tok,
-    /// The KV slots the primed voice prompt occupies — the load-time
-    /// probe's `SeqBudgetExceeded.needed` arithmetic.
-    prompt_len: usize,
-    /// The session's primed budget, fixed when it was built.
-    seq_budget: usize,
-    /// The model's frame rate — `frame_budget`'s second input.
-    frame_rate: f64,
-}
-
-impl FitGate {
-    /// Whether [sentence] would actually speak — everything `speak`
-    /// refuses before the model runs, asked up front so the caller can
-    /// end the line in captions instead of letting it fail mid-call.
-    /// Covers `refuse`'s gates (the char limit, an empty line, a marked
-    /// or non-English line by the caller's flags) and the session's own
-    /// KV check (`prompt_len + tokens + frames ≤ seq_budget`) on the
-    /// same prepared text `generate` tokenizes. The tokenizer failing
-    /// counts as not fitting.
-    #[must_use]
-    pub fn fits(&self, sentence: &str) -> bool {
-        use ptts::Tokenizer as _;
-        if refuse(sentence, "en", false).is_err() {
-            return false;
-        }
-        let (prepared, _) = ptts::tts_model::prepare_text_prompt(&engine_text(sentence, "en"));
-        let Ok(tokens) = self.tokenizer.encode(&prepared) else {
-            return false;
-        };
-        self.prompt_len + tokens.len() + ptts::plan::frame_budget(tokens.len(), self.frame_rate)
-            <= self.seq_budget
-    }
-}
-
 /// The probe [`PocketEngine::load`] runs once to read `prompt_len`: a
 /// chunk of this many tokens can never fit a primed session, so
 /// `stream_tokens` answers `SeqBudgetExceeded` before any work starts —
 /// and `needed` is `prompt_len + tokens + frame_budget`, the session's
 /// own arithmetic rather than a copy of it.
 const PROBE_TOKENS: usize = 1_000_000;
-
-/// The text-token room a primed session reserves after the voice
-/// prompt's headroom: 1,000 covers `MAX_SPEAK_CHARS` (2,000 chars) at
-/// the tokenizer's densest real input (~2 chars a token); `fits`
-/// refuses whatever exceeds it before the model runs.
-const PRIMED_TOKEN_ROOM: usize = 1_000;
 
 impl PocketEngine {
     /// Load the checked assets and prime the voice. Nothing here
@@ -225,32 +172,7 @@ impl PocketEngine {
             }
             pcm.extend_from_slice(&chunk.map_err(model)?);
         }
-        // The cut lands after the last real sound, a fade on it, a
-        // silence behind it — never mid-sound, never a stray tail.
-        let pcm = crate::ending::finish_ending_with(&pcm, SAMPLE_RATE, &self.ending);
-        let track = crate::track::build_track(
-            sentence,
-            "en",
-            &pcm,
-            SAMPLE_RATE,
-            self.ending.pad_ms,
-            JUNE_POCKET,
-        );
-        if let Some(problem) = track_problems(&track).first() {
-            return Err(SpeechError::Model(format!(
-                "the track failed its checks: {problem}"
-            )));
-        }
-        let part = SpeechPart {
-            index,
-            voice: JUNE_POCKET.to_owned(),
-            track,
-            pcm: pcm
-                .iter()
-                .flat_map(|&s| f32_to_i16(s).to_le_bytes())
-                .collect(),
-            sample_rate: SAMPLE_RATE,
-        };
+        let part = crate::part::finish_part(sentence, index, &pcm, &self.ending)?;
         #[allow(clippy::cast_precision_loss)] // a sentence's worth of ms
         Ok(SpeakOutcome {
             part,
@@ -298,15 +220,11 @@ impl Engine for PocketEngine {
     }
 }
 
-/// A `ptts` sample (`-1.0..=1.0`) as 16-bit PCM, clamped.
-#[allow(clippy::cast_possible_truncation)] // clamped into range just above
-fn f32_to_i16(s: f32) -> i16 {
-    (s.clamp(-1.0, 1.0) * 32_767.0).round() as i16
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::{JUNE_POCKET, SAMPLE_RATE};
+    use dutiva_core::lipsync::track_problems;
     use std::fmt::Write as _;
     use std::io::Write;
 

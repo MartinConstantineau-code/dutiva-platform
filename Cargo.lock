@@ -770,6 +770,17 @@ dependencies = [
 ]
 
 [[package]]
+name = "dutiva-june-web"
+version = "0.1.0"
+dependencies = [
+ "dutiva-core",
+ "dutiva-speech",
+ "getrandom 0.3.4",
+ "ptts",
+ "wasm-bindgen",
+]
+
+[[package]]
 name = "dutiva-speech"
 version = "0.1.0"
 dependencies = [
@@ -1136,9 +1147,11 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "899def5c37c4fd7b2664648c28120ecec138e4d395b459e5ca34f9cce2dd77fd"
 dependencies = [
  "cfg-if",
+ "js-sys",
  "libc",
  "r-efi 5.3.0",
  "wasip2",
+ "wasm-bindgen",
 ]
 
 [[package]]

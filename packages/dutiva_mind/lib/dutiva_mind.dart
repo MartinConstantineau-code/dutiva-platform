@@ -1,7 +1,9 @@
 /// Mira's mind on the member's phone (ADR-0016): Gemma 4 E2B, downloaded
 /// once (a pinned Hugging Face revision, checked by SHA-256), run by
 /// LiteRT-LM on the phone, answering the core's local-model calls on
-/// `127.0.0.1` behind a token. The rules stay the core's (ADR-0012: its
+/// `127.0.0.1` behind a token; in a browser, the same model's web build in
+/// a worker on WebGPU, answered for at the same address by the web app's
+/// service worker. The rules stay the core's (ADR-0012: its
 /// prompt, the crisis rule, the history); this package only downloads,
 /// starts and stops the model.
 library;
@@ -9,6 +11,8 @@ library;
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+
+import 'src/web_mind.dart';
 
 /// The phone's model: where its download stands.
 class PhoneMindState {
@@ -53,6 +57,20 @@ class PhoneMindState {
   }
 }
 
+/// The model in a browser (the web app's `mind/`): Gemma 4's web build in
+/// a worker, on WebGPU. The core asks it at [PhoneMind.webAddress], where
+/// the app's service worker answers for it.
+abstract interface class WebMind {
+  Future<PhoneMindState> state();
+  Future<PhoneMindState> download();
+  Future<PhoneMindState> remove();
+  Stream<PhoneMindState> get updates;
+
+  /// Whether the service worker answers for it on this page yet (not on
+  /// the very first visit, before it controls the page).
+  bool get answers;
+}
+
 /// Where the phone's model listens, for the core's local-model settings.
 typedef PhoneMindServer = ({String url, String token, String model});
 
@@ -72,11 +90,16 @@ class PhoneMind {
   /// The download's size, for the offer (2,588,147,712 bytes).
   static const size = 2588147712;
 
+  /// Where the core asks the browser's model: the phone's own address,
+  /// which the web app's service worker answers for (nothing listens
+  /// there). No token: only this site's own pages reach it.
+  static const webAddress = 'http://127.0.0.1:47321';
+
   static const _channel = MethodChannel('ca.dutiva/mind');
   final _updates = StreamController<PhoneMindState>.broadcast();
 
   /// The download's progress and its check, as they move.
-  Stream<PhoneMindState> get updates => _updates.stream;
+  Stream<PhoneMindState> get updates => webMind?.updates ?? _updates.stream;
 
   Future<T?> _call<T>(String method, [Object? args]) async {
     try {
@@ -88,17 +111,25 @@ class PhoneMind {
     }
   }
 
-  Future<PhoneMindState> state() async => PhoneMindState.from(await _call<Object>('state'));
+  Future<PhoneMindState> state() async =>
+      await webMind?.state() ?? PhoneMindState.from(await _call<Object>('state'));
 
   /// Starts the download; on Wi-Fi only unless [wifiOnly] is false.
   Future<PhoneMindState> download({bool wifiOnly = true}) async =>
+      // A browser can't tell Wi-Fi from mobile data: the screen says so.
+      await webMind?.download() ??
       PhoneMindState.from(await _call<Object>('download', {'wifiOnly': wifiOnly}));
 
   /// Stops the server and deletes the model (or the download under way).
-  Future<PhoneMindState> remove() async => PhoneMindState.from(await _call<Object>('remove'));
+  Future<PhoneMindState> remove() async =>
+      await webMind?.remove() ?? PhoneMindState.from(await _call<Object>('remove'));
 
   /// Starts the phone's model server; null until the model is ready.
   Future<PhoneMindServer?> start() async {
+    if (webMind case final web?) {
+      if (!(await web.state()).ready || !web.answers) return null;
+      return (url: webAddress, token: '', model: model);
+    }
     final raw = await _call<Object>('start');
     if (raw is! Map) return null;
     final url = raw['url'];

@@ -635,3 +635,49 @@ Where this differs from the delivery amendment:
   on this screen (voice replies already turn speaking off), Pocket's
   credit on a Licences screen, and an iOS delivery.
 
+
+## Amendment (2026-11-22): June in the browser
+
+The founder asked (2026-11-22) that the web app have what the phone has
+(ADR-0008, full parity). June now speaks in the browser too:
+
+- **The same engine and rules.** `dutiva-speech` gains `WebEngine`
+  (feature `web-voice`): `ptts`'s single-thread loop over the same model
+  calls, since a browser has no threads to spawn for its `Synth`. The
+  same seed per sentence, end-of-speech rule, ending, track and checks
+  (`part.rs`, shared with the device engine), and the same budget gate
+  (`gate.rs`). A test speaks the same sentences through both engines:
+  the same length and track, every sample within 8 steps of 32,767 (the
+  device decodes frames in batches, the browser one at a time, and the
+  sums round differently).
+- **A third adapter, for one engine.** `bindings/june-web` carries
+  `WebEngine` to a worker through `wasm-bindgen`
+  (`tool/build_web_june.sh`: a Relaxed SIMD build and a plain SIMD one
+  for Safari, 6.3 MB each, one thread). It holds no rule. The Flutter
+  bridge never carries the engine, so `check_voice_builds` still holds.
+- **Her files.** The weights come from Kyutai on Hugging Face at the
+  pinned revision. The shipped file differs only in one tensor's name
+  (`flow_lm.bos_before_voice`, renamed by `tool/pocket_voice`), so the
+  browser renames it as the weights load, and `approved.rs` gains the
+  upstream file's SHA-256 (`upstream_weights_sha256`), written by
+  `tool/pocket_voice` like the rest. Her own three files (config,
+  tokenizer, voice state, about 760 KB) are served by the web app
+  (`tool/june_web.dart`, hash-checked). The browser keeps all four in
+  its cache (`june-voice`), downloaded once on the member's say from the
+  same "Mira's own voice" screen. The engine checks every file before it
+  loads, as on a phone.
+- **The core decides, as on a phone.** The browser reports what it can:
+  half the memory it says the device has (2 GB where it doesn't say), a
+  64-bit build, no CPU pins (plain WebAssembly SIMD, checked before the
+  engine loads), no power saving or heat. The warm-up's speed decides
+  the rest. Measured in Chrome on the founder's laptop (2026-11-22): a
+  10 s load, the warm-up at 1.31 times real time (the rule needs 1.2),
+  a sentence of 3.6 s made in 2.1 s (1.72). A slower device speaks
+  with the browser's voice, and the screen says why.
+- **`fits` answers at once.** The speaker asks before every line, on the
+  page's thread, while the worker may be speaking. So the page keeps a
+  gate of its own: the engine's code, her tokenizer, and the numbers
+  the worker's engine reported.
+- **Open:** a threaded build for slower devices (the page is already
+  cross-origin isolated for the core's own worker pool); WebGPU needs
+  `q8` GGUF weights, which aren't the approved file.

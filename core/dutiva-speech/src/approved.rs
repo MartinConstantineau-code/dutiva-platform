@@ -18,6 +18,11 @@ pub struct ApprovedVoice {
     pub config_sha256: &'static str,
     /// The weights file's SHA-256, hex.
     pub weights_sha256: &'static str,
+    /// The same weights as Kyutai publishes them, at the pinned
+    /// revision: what a browser downloads, renaming the one tensor the
+    /// shipped file carries renamed (`flow_lm.bos_before_voice`) as it
+    /// loads.
+    pub upstream_weights_sha256: &'static str,
     /// `tokenizer.json`'s SHA-256, hex.
     pub tokenizer_sha256: &'static str,
     /// The voice state's SHA-256, hex.
@@ -31,6 +36,7 @@ pub const JUNE_POCKET_1: ApprovedVoice = ApprovedVoice {
     seed: 4_242_424_242_424_242,
     config_sha256: "2d59a72c8a5eb74c9c79147775be5ccf7cd9f6ae431ea204ae4b174a74f190d7",
     weights_sha256: "3f1a43b3772cea14bcd308940fc66b56d8ace594303fd77fda344c096e35ce83",
+    upstream_weights_sha256: "4c56cbd171c63e8a26ea61f5d48b8a0cd8f3c51f4652c0ab9a19bfcced8c931d",
     tokenizer_sha256: "f498428e1eafee50492f7be13dc9bfafcfc12e508cd0eb1b01c92ecd5d8c6687",
     voice_sha256: "d493255ec49b6f16bb225c156316188fddb023c6d567f100ec6b57608e6dd2e8",
 };

@@ -47,6 +47,15 @@ table, not this page, when a version moves.
   tool/web_shell.dart <app>`, which stamps the offline shell's version
   and precache list into `build/web/sw.js`, and the version into
   `build/web/index.html` (so each build changes the page).
+  Wellness's web app also needs, before `flutter build web`, the
+  device's own models' runtimes (all git-ignored):
+  `tool/fetch_web_ear.sh wellness` (the ear), `tool/fetch_web_mind.sh
+  wellness` (Mira's mind: LiteRT-LM for the web, bundled with esbuild,
+  118 MB with its four WebAssembly builds), `tool/build_web_june.sh
+  wellness` (June's engine, `bindings/june-web`, on Linux like the core)
+  and `dart run tool/june_web.dart <a tool/pocket_voice --out dir>` (her
+  three own files). Without the last two, June's download fails and the
+  screen says so. The rest of the app works.
 - **Android cross-builds:** `cargo-ndk` and the Rust targets
   `aarch64-linux-android`, `armv7-linux-androideabi` and
   `x86_64-linux-android`. For `local-voice` the x86_64 baseline is

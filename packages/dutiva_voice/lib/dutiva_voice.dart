@@ -33,7 +33,10 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:record/record.dart';
 
+import 'src/browser_june.dart';
 import 'src/browser_speech.dart';
+
+export 'src/browser_june.dart' show browserJune;
 
 /// What an ear reports.
 sealed class EarEvent {
@@ -218,6 +221,58 @@ class JunePacks {
   }
 }
 
+/// One sentence June said in a browser: what the bridge's `SpeechPart`
+/// carries.
+typedef BrowserJunePart = ({
+  int index,
+  String voice,
+  String track,
+  Uint8List pcm,
+  int sampleRate,
+  double skew,
+});
+
+/// June in a browser (ADR-0004, the web's parity): her files, kept in the
+/// browser's cache once downloaded, and her engine in a worker (the web
+/// app's `june/`). [browserJune] is null outside a browser.
+abstract interface class BrowserJune {
+  /// Her files' state, as [JunePacks] (paths name the files once ready).
+  Future<JunePacks> state();
+
+  /// Downloads her files; progress on [updates].
+  Future<JunePacks> fetch();
+
+  /// Removes her files.
+  Future<JunePacks> remove();
+
+  /// Her files as they download.
+  Stream<JunePacks> get updates;
+
+  /// Loads her and runs the warm-up: its speed (audio seconds per
+  /// second), or null when the engine refused her files.
+  Future<double?> load();
+
+  /// One sentence; throws the engine's code when it refuses.
+  Future<BrowserJunePart> speak({
+    required String sentence,
+    required String lang,
+    required int index,
+    required bool safety,
+  });
+
+  /// Ends the sentence under way and every one asked for before.
+  void stop();
+
+  /// Whether [sentence] would speak (the engine's gate, at once).
+  bool fits(String sentence);
+
+  /// Frees the engine.
+  void dispose();
+
+  /// The device's facts as a browser can tell them.
+  DeviceFacts facts();
+}
+
 /// The platform side (Android): one channel for the ear and the voice.
 class DeviceSpeech {
   DeviceSpeech._() {
@@ -267,6 +322,7 @@ class DeviceSpeech {
   /// (ADR-0004: reported, not decided). Null where the platform has no
   /// answer (Linux, tests).
   Future<DeviceFacts?> deviceFacts() async {
+    if (browserJune case final web?) return web.facts();
     try {
       final m = await _channel.invokeMapMethod<String, Object>('deviceFacts') ?? {};
       if (m.isEmpty) return null;
@@ -289,7 +345,7 @@ class DeviceSpeech {
   final _junePacks = StreamController<JunePacks>.broadcast();
 
   /// June's packs as they move (download progress, done, failed).
-  Stream<JunePacks> get junePackUpdates => _junePacks.stream;
+  Stream<JunePacks> get junePackUpdates => browserJune?.updates ?? _junePacks.stream;
 
   Future<JunePacks> _packCall(String method) async {
     try {
@@ -302,10 +358,10 @@ class DeviceSpeech {
   }
 
   /// June's packs now; `unavailable` where no store delivers them.
-  Future<JunePacks> junePacks() => _packCall('junePacks');
+  Future<JunePacks> junePacks() => browserJune?.state() ?? _packCall('junePacks');
 
   /// Asks the store for June's packs; progress on [junePackUpdates].
-  Future<JunePacks> fetchJune() => _packCall('juneFetch');
+  Future<JunePacks> fetchJune() => browserJune?.fetch() ?? _packCall('juneFetch');
 
   /// The store's own dialog: allow mobile data, or confirm a held
   /// download. True when it was shown.
@@ -321,6 +377,7 @@ class DeviceSpeech {
 
   /// Removes June's packs from the device.
   Future<bool> removeJune() async {
+    if (browserJune case final web?) return (await web.remove()).state != 'ready';
     try {
       return await _channel.invokeMethod<bool>('juneRemove') ?? false;
     } on MissingPluginException {

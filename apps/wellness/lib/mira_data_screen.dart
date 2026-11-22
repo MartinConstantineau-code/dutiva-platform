@@ -159,8 +159,11 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
   }
 
   Future<void> _phoneMind() async {
-    final switched = await Navigator.of(context)
-        .push<bool>(MaterialPageRoute(builder: (_) => PhoneMindScreen(vault: widget.vault)));
+    final switched = await Navigator.of(context).push<bool>(
+      MaterialPageRoute(
+        builder: (_) => PhoneMindScreen(vault: widget.vault, web: widget.web),
+      ),
+    );
     await _load();
     await _loadPhone();
     if (switched == true) {
@@ -184,8 +187,11 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
   }
 
   Future<void> _juneVoice() async {
-    await Navigator.of(context)
-        .push(MaterialPageRoute<void>(builder: (_) => JuneScreen(vault: widget.vault)));
+    await Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => JuneScreen(vault: widget.vault, web: widget.web),
+      ),
+    );
     await _loadJune();
   }
 
@@ -268,14 +274,15 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
     final local = _brain == 'local' && !onPhone;
     final busy = _busy != null || !_read;
     final phone = _phone;
+    final onWeb = widget.web ?? kIsWeb;
     // Shown where the phone can run it, or where it says why not.
     final phoneCard = phone == null || (phone.state == 'unsupported' && phone.why == null)
         ? null
         : ChoiceCard(
             key: const ValueKey('mind-phone'),
-            icon: LucideIcons.smartphone,
-            title: context.t(WellnessPhoneMind.cardTitle),
-            line: context.t(WellnessPhoneMind.cardLine),
+            icon: onWeb ? LucideIcons.monitorSmartphone : LucideIcons.smartphone,
+            title: context.t(onWeb ? WellnessPhoneMind.cardTitleWeb : WellnessPhoneMind.cardTitle),
+            line: context.t(onWeb ? WellnessPhoneMind.cardLineWeb : WellnessPhoneMind.cardLine),
             selected: onPhone,
             chip: onPhone
                 ? context.t(WellnessMind.chipOn)
@@ -387,9 +394,11 @@ class _MiraDataScreenState extends State<MiraDataScreen> {
                     key: const ValueKey('voice-june'),
                     icon: LucideIcons.audioWaveform,
                     title: context.t(WellnessJune.title),
-                    line: context.t(WellnessJune.cardLine),
+                    line: context.t(onWeb ? WellnessJune.cardLineWeb : WellnessJune.cardLine),
                     selected: _juneHere,
-                    chip: _juneHere ? context.t(WellnessJune.chipOn) : null,
+                    chip: _juneHere
+                        ? context.t(onWeb ? WellnessJune.chipOnWeb : WellnessJune.chipOn)
+                        : null,
                     onTap: busy ? null : _juneVoice,
                   ),
                   const SizedBox(height: WellnessSpace.md),

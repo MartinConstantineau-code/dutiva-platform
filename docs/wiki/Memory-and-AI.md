@@ -173,6 +173,19 @@ for it ("Mira & your data" → "On this phone", `phone_mind_setup.dart`);
 Remove sends Mira back to the cloud and keeps her conversations. Not yet
 run on a phone.
 
+**In the browser** (ADR-0016's amendment, 2026-11-22) the same model's
+web build (2.0 GB) runs in a worker on WebGPU (`web/mind/worker.js`,
+LiteRT-LM for the web, `tool/fetch_web_mind.sh`), downloaded into the
+site's private storage and hashed there. The core asks it at the phone's
+address, `http://127.0.0.1:47321`. Nothing listens there in a browser:
+the app's service worker answers the core's request by asking the page
+(`web/mind/page.js`), which asks the model's worker, so the call never
+reaches the network. `dutiva_mind`'s `WebMind` backs `PhoneMind` in a
+browser, and the same screen offers it in its web words
+(`WellnessPhoneMind.…Web`, "On this device"). Replies arrive whole. On the
+founder's laptop the first turn took 28 s, including loading the model;
+after that a short turn takes 1.2 s.
+
 ## Next steps
 
 - **Apply Invest's Postgres draft** after a scratch run (spec section

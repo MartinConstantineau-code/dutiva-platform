@@ -83,6 +83,43 @@ one exception: a member's own local model on their device, no key).
   localhost. Once the core's `device` seam has engines, Wellness's phone
   model can move onto it, so both products share one.
 - Open: E4B on phones with 12 GB or more; AICore (Gemini Nano) where the
-  phone has it; iOS; the browser (a model this size doesn't run live in a
-  phone's browser); running both June (about 1 GB) and Gemma 4 at once on
+  phone has it; iOS; running both June (about 1 GB) and Gemma 4 at once on
   a 6 GB phone during a voice call.
+
+## Amendment (2026-11-22): Mira's mind in the browser
+
+The founder asked (2026-11-22) that the web app have it too (ADR-0008,
+full parity). It runs the same way, with the core unchanged:
+
+- **The model:** litert-community's web build of Gemma 4 E2B
+  (`gemma-4-E2B-it-web.litertlm`, the same pinned revision, 2,008,432,640
+  bytes, SHA-256 `3a08e8d9…a35af35b5`), run by Google's LiteRT-LM for the
+  web (`@litert-lm/core` 0.19.0) on WebGPU, in a worker
+  (`apps/wellness/web/mind/worker.js`). The runtime is the app's own
+  file (`tool/fetch_web_mind.sh`), never a CDN.
+- **The download:** into the site's private storage (the origin's
+  private file system), resumed where it stopped (an HTTP range) while
+  the app is open, then hashed in the worker before it counts. The
+  member is asked to keep the page open. A browser can't tell Wi-Fi from
+  mobile data, so the screen has no Wi-Fi switch.
+- **The address is the phone's.** The core asks the member's own model at
+  `http://127.0.0.1:47321`, as on a phone. In a browser nothing listens
+  there: the app's service worker answers the core's request (a request
+  from the core's own worker, which it controls) by asking the page,
+  which asks the model's worker. The call never reaches the network, and
+  only this site's pages reach it, so there's no token. The core's
+  prompt, crisis rule, history and vault-only conversations apply as on
+  a phone. In the browser, replies arrive whole: the browser's core reads
+  a response whole (ADR-0012).
+- **Offered where it can run:** WebGPU, 8 GB of memory where the browser
+  says, and room for the file. Elsewhere the card says why, and that
+  includes a browser without WebGPU.
+- **Words:** `WellnessPhoneMind`'s `…Web` entries ("on this device", "in
+  your browser").
+- **Measured** in Chrome on the founder's laptop (2026-11-22): the model
+  loads and answers the first turn in 28 s; after that, a short turn
+  takes 1.2 s, in English or French.
+- **Not yet seen:** the relay on the live site (a local server can't
+  register the service worker in the app's browser pane), and Chrome's
+  local-network permission (the relay answers before any network
+  request, so none should be asked).

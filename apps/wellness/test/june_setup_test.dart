@@ -4,6 +4,8 @@
 // confirm; once her files land she loads, and the screen says what the
 // core decided. Phone and laptop, English and French, light and dark.
 
+import 'dart:async';
+
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
@@ -46,6 +48,13 @@ Future<void> openJune(WidgetTester tester, {bool french = false}) async {
   await tester.pumpAndSettle();
   expect(find.byType(JuneScreen), findsOneWidget);
 }
+
+/// Opens [screen] over the app (the route's future ends only when it closes).
+void pushOver(WidgetTester tester, Widget screen) => unawaited(
+  tester
+      .state<NavigatorState>(find.byType(Navigator).first)
+      .push(MaterialPageRoute<void>(builder: (_) => screen)),
+);
 
 void main() {
   testWidgets('no store and nothing installed: no offer', (tester) async {
@@ -131,7 +140,7 @@ void main() {
     expect(d.packCalls, ['fetch']);
   });
 
-  testWidgets('on a phone the core turns down, she uses the phone’s voice and it says why', (
+  testWidgets('on a phone the core turns down, she uses the phoneâ€™s voice and it says why', (
     tester,
   ) async {
     device(
@@ -161,4 +170,35 @@ void main() {
     expect(find.byKey(const ValueKey('june-testing')), findsOneWidget);
     expect(find.byKey(const ValueKey('june-remove')), findsNothing);
   });
+
+  for (final (size, language, theme) in [
+    (phone, 'fr', ThemeMode.light),
+    (laptop, 'en', ThemeMode.dark),
+  ]) {
+    final fr = language == 'fr';
+    testWidgets('in a browser: her voice on this device, in its own words '
+        '($language, ${theme.name}, ${size.width.round()})', (tester) async {
+      final d = device(packs: const JunePacks(state: 'absent', total: 219787425));
+      final (vault, _) = await pumpApp(tester, size: size, language: language, theme: theme);
+      pushOver(tester, JuneScreen(vault: vault, web: true));
+      await tester.pumpAndSettle();
+      expect(find.text(m(WellnessJune.introWeb, fr)), findsOneWidget);
+      expect(find.text(m(WellnessJune.keepOpen, fr)), findsOneWidget);
+      expect(find.text(m(WellnessJune.wifiOnly, fr)), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('june-download')));
+      await tester.pumpAndSettle();
+      expect(d.packCalls, ['fetch']);
+
+      d.juneOut = (FakeLocalVoice(), facts);
+      d.packs = const JunePacks(state: 'ready', total: 219787425, done: 219787425, paths: paths);
+      d.juneUpdates.add(d.packs);
+      await tester.pumpAndSettle();
+      expect(find.text(m(WellnessJune.onWeb, fr)), findsOneWidget);
+      expect(find.text(m(WellnessJune.englishOnlyWeb, fr)), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('june-remove')));
+      await tester.pumpAndSettle();
+      expect(find.text(m(WellnessJune.removeAskWeb, fr)), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

@@ -1,7 +1,8 @@
 // Mira's own voice on this phone (ADR-0004, 2026-11-21), from "Mira &
 // your data": June's files come from Google Play as on-demand packs, off
 // until the member downloads them, Wi-Fi only unless they allow mobile
-// data, with Remove. Whether she then speaks is the core's check
+// data, with Remove. In a browser they come from the web app instead
+// (Kyutai's weights and her own files, kept in the browser's cache). Whether she then speaks is the core's check
 // (`speak_plan`, the device's facts measured at load): this screen says
 // what it decided. Nothing about the choice leaves the phone.
 
@@ -11,6 +12,7 @@ import 'package:dutiva_design/wellness.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/wellness.dart';
 import 'package:dutiva_voice/dutiva_voice.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
@@ -22,8 +24,12 @@ String megabytes(BuildContext context, int bytes) =>
     context.tf(WellnessJune.megabytes, {'n': '${(bytes / 1000000).ceil().clamp(1, 1 << 30)}'});
 
 class JuneScreen extends StatefulWidget {
-  const JuneScreen({super.key, required this.vault});
+  const JuneScreen({super.key, required this.vault, this.web});
   final Vault vault;
+
+  /// In a browser: her files come from the web app, not Google Play
+  /// (`kIsWeb` unless a test says).
+  final bool? web;
 
   @override
   State<JuneScreen> createState() => _JuneScreenState();
@@ -37,6 +43,9 @@ class _JuneScreenState extends State<JuneScreen> {
   StreamSubscription<JunePacks>? _moves;
 
   Speech get _speech => widget.vault.speech;
+
+  /// The words for where she runs: this phone, or this device's browser.
+  Msg _w(Msg phone, Msg web) => (widget.web ?? kIsWeb) ? web : phone;
 
   @override
   void initState() {
@@ -105,7 +114,9 @@ class _JuneScreenState extends State<JuneScreen> {
     final ok = await confirm(
       context,
       title: context.t(WellnessJune.remove),
-      body: context.t(WellnessJune.removeAsk),
+      body: context.t(
+        _w(_w(WellnessJune.removeAsk, WellnessJune.removeAskWeb), WellnessJune.removeAskWeb),
+      ),
       confirmLabel: context.t(WellnessJune.remove),
       cancelLabel: context.t(WellnessCommon.cancel),
       destructive: true,
@@ -118,8 +129,16 @@ class _JuneScreenState extends State<JuneScreen> {
       final packs = await speechDevice.junePacks();
       if (!mounted) return;
       setState(() => _packs = packs);
-      ScaffoldMessenger.maybeOf(context)
-          ?.showSnackBar(SnackBar(content: Text(context.t(WellnessJune.removed)), persist: false));
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(
+            context.t(
+              _w(_w(WellnessJune.removed, WellnessJune.removedWeb), WellnessJune.removedWeb),
+            ),
+          ),
+          persist: false,
+        ),
+      );
     });
   }
 
@@ -139,12 +158,24 @@ class _JuneScreenState extends State<JuneScreen> {
     final status = <Widget>[
       if (ready) ...[
         if (_speech.juneSpeaks('en'))
-          line(WellnessJune.on, key: const ValueKey('june-on'), color: t.text)
+          line(
+            _w(WellnessJune.on, WellnessJune.onWeb),
+            key: const ValueKey('june-on'),
+            color: t.text,
+          )
         else if (!_speech.juneLoaded)
-          line(WellnessJune.gettingReady, key: const ValueKey('june-loading'))
+          line(
+            _w(WellnessJune.gettingReady, WellnessJune.gettingReadyWeb),
+            key: const ValueKey('june-loading'),
+          )
         else
-          line(WellnessJune.cantRun, key: const ValueKey('june-cant')),
-        line(WellnessJune.englishOnly),
+          line(_w(WellnessJune.cantRun, WellnessJune.cantRunWeb), key: const ValueKey('june-cant')),
+        line(
+          _w(
+            _w(WellnessJune.englishOnly, WellnessJune.englishOnlyWeb),
+            WellnessJune.englishOnlyWeb,
+          ),
+        ),
         if (_testing) line(WellnessJune.testing, key: const ValueKey('june-testing')),
         if (p.ready)
           Align(
@@ -183,7 +214,7 @@ class _JuneScreenState extends State<JuneScreen> {
         ),
       ] else ...[
         if (p.state == 'failed') line(WellnessJune.failed, color: t.clay),
-        line(WellnessJune.wifiOnly),
+        line(_w(WellnessJune.wifiOnly, WellnessJune.keepOpen)),
         Align(
           alignment: AlignmentDirectional.centerStart,
           child: FilledButton(
@@ -210,7 +241,7 @@ class _JuneScreenState extends State<JuneScreen> {
             child: ListView(
               padding: const EdgeInsets.all(WellnessSpace.lg),
               children: [
-                line(WellnessJune.intro),
+                line(_w(_w(WellnessJune.intro, WellnessJune.introWeb), WellnessJune.introWeb)),
                 const SizedBox(height: WellnessSpace.sm),
                 if (_read) ...status else const Center(child: CircularProgressIndicator.adaptive()),
               ],
