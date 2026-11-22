@@ -208,6 +208,35 @@ adb shell pm set-app-links-user-selection --user 0 --package ca.dutiva.invest tr
 adb shell am start -a android.intent.action.VIEW -d "https://invest.dutiva.ca/app#access_token=fake&refresh_token=fake"
 ```
 
+On a phone, the same works from the app's system settings: Open by
+default, then add `invest.dutiva.ca`.
+
+**Still open (2026-11-21).** Both site files are live, but each holds a
+placeholder, so neither platform verifies them yet. A link opens the
+app only after the person allows the domain by hand, as above.
+
+- **iOS:** replace `REPLACE_WITH_TEAM_ID` in
+  `public/.well-known/apple-app-site-association` (Invest site repo)
+  with the Apple Team ID (Apple Developer account, Membership). Check
+  that the App Store bundle ID is `ca.dutiva.dutivaInvest`, as in
+  `project.pbxproj`; if it isn't, change both. The app must be signed by
+  that team with the Associated Domains capability on.
+- **Android, when Invest goes to Google Play:** the release build still
+  signs with the debug key (`signingConfig` in
+  `android/app/build.gradle.kts`), so there is no release certificate
+  yet. Once Play App Signing is set up, replace
+  `REPLACE_WITH_RELEASE_SIGNING_SHA256` in
+  `public/.well-known/assetlinks.json` with the app-signing
+  certificate's SHA-256 from Play Console (App integrity). Add the
+  upload key's SHA-256 too if builds are installed outside Play.
+- Then deploy the site and check that both URLs return the new values as
+  `application/json`. Android re-verifies when the app is installed or
+  updated; iOS fetches the file through Apple's cache, which can lag by
+  hours.
+- Not yet run on a device or emulator: on this machine the emulator ran
+  out of memory before the link opened. The widget tests cover the app's
+  side.
+
 ### Ledger
 
 - **Phone:** the account list; tapping an account opens its ledger as
