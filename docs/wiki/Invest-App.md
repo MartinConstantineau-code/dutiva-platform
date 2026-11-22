@@ -395,6 +395,16 @@ Phase 4 of the plan, in the web app's words (`InvestTally`).
   or undo, can be deleted, and read without sending while Tally is back
   on Dutiva's server. A device turn: the core builds it, the engine
   answers, the core files it; a crisis turn reaches no engine.
+- **This device** (`dutiva_device_ai`, `device_model.dart`): the
+  platform's own model first (Gemini Nano through ML Kit on Android,
+  Apple Intelligence on iOS 26, Chrome's built-in model in a desktop
+  Chrome), then Gemma 4 E2B: **Download** (its size shown; Wi-Fi
+  suggested; an optional Hugging Face token, sent only to Hugging Face
+  and never kept; a broken download resumes), **Remove**. Downloading
+  it, or getting the platform's model, puts Tally on this device.
+- **Her proposals** under a local reply: **Keep** a fact (it becomes a
+  memory), **Add to watchlist** (the watchlist form opens with the
+  symbol; it is marked once saved), **Not now**.
 
 Left on the web for now: attachments, renaming, closing and deleting
 server conversations, and the inbox's history.

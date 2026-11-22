@@ -136,7 +136,7 @@ pub use steady::SteadyView;
 #[cfg(feature = "tally")]
 pub use tally::{MessageView, SuggestionView, TallySent, TallyView, ThreadView};
 #[cfg(feature = "tally")]
-pub use tally_local::{ChatLine, TallyLocalTurn, TallyOwnModel};
+pub use tally_local::{ChatLine, LocalProposal, TallyLocalTurn, TallyOwnModel};
 #[cfg(feature = "trades")]
 pub use trades::{
     FillView, NewPastTrade, NewTrade, OrderView, RecurringInput, RecurringView, ScenarioView,

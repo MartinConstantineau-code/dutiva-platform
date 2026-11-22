@@ -13,6 +13,7 @@ workspace:
   - packages/dutiva_l10n
   - packages/dutiva_bridge
   - packages/dutiva_carry
+  - packages/dutiva_device_ai
   - packages/dutiva_voice
   - packages/dutiva_mind
   - packages/dutiva_mira

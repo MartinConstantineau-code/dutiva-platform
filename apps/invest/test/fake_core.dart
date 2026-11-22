@@ -153,6 +153,32 @@ class FakeCore implements CorePort {
   @override
   Future<void> forgetTallyThread(String threadId) async => localThreads.remove(threadId);
 
+  /// A local Tally's proposals, by thread.
+  final localProposals = <String, List<LocalProposal>>{};
+  final settled = <(String, int, bool)>[];
+
+  @override
+  Future<List<LocalProposal>> tallyLocalProposals(String threadId) async =>
+      List.of(localProposals[threadId] ?? const []);
+
+  @override
+  Future<void> settleTallyProposal(String messageId, int index, bool keep) async {
+    settled.add((messageId, index, keep));
+    for (final list in localProposals.values) {
+      for (final (i, p) in list.indexed) {
+        if (p.messageId == messageId && p.index == index) {
+          list[i] = LocalProposal(
+            messageId: p.messageId,
+            index: p.index,
+            kind: p.kind,
+            value: p.value,
+            state: keep ? 'kept' : 'dismissed',
+          );
+        }
+      }
+    }
+  }
+
   /// Emails a sign-in link was asked for, and a failure to throw instead.
   final linksSent = <String>[];
   Failure? requestFailure;

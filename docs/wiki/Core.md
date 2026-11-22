@@ -185,6 +185,7 @@ Every app and both adapters hold one `Core` per product per device.
 | `tally_own_probe(url, key)` | The models an address serves (`GET {base}/models`). | `Rejected` (`needs_key`, the address's), `Offline` |
 | `tally_local_turn(thread_id, text, lang)`, `tally_local_answer(thread_id, text, reply)` | A device model's turn: the crisis rule over the words and the thread's window first (`crisis`, no lines), else Tally's rules, the portfolio's context and the last turns; then its reply filed on this device only. | `Rejected` (`empty_message`, `message_too_long`, `thread_not_found`), `Server` (`local_empty`) |
 | `forget_tally_thread(thread_id)` | Deletes a conversation kept on this device. | `Rejected` (`thread_not_found`) |
+| `tally_local_proposals(thread_id)`, `settle_tally_proposal(message_id, index, keep)` | What a local Tally proposed with her replies (`REMEMBER:`/`RETENIR:` a fact, `WATCH:`/`SUIVRE:` a symbol; at most two, lifted out of the reply and checked), and the holder's say: a kept fact becomes a memory she keeps now (`keep_proposed_memory`, confirmed, synced); a kept symbol is only marked (the app adds it through the watchlist, which the server checks); dismissing applies nothing. | `Rejected` (`proposal_not_found`, `proposal_settled`), a memory's refusals |
 | `tally_react(thread_id, message_id, event)`, `tally_undo(thread_id, message_id)` | `helpful`, `incorrect`, `unclear` or `risky`; `undo-chat-action` (the book is read again). | `Rejected` (`unknown_reaction`, `already_undone`, `message_not_found`), online errors |
 | `accept_suggestion(id)`, `dismiss_suggestion(id)` | A proposal from the inbox: `accept-suggestion` (the book is read again), or dismissed. | `Rejected` (`suggestion_not_found`, the server's own), online errors |
 | `tally_available()` | `model-status`: whether Tally can answer now. | online errors |
@@ -1002,7 +1003,14 @@ own model.
   advice, no live data, say when unsure), the portfolio's holdings with
   their shares and targets (no amounts), the Charter's read and the
   rules that need a look, and the memories the holder lets the assistant
-  read. Her proposals from a local model are the plan's next phase.
+  read.
+- **Her proposals.** The prompt lets her end a reply with up to two
+  lines: `REMEMBER:` a fact about the holder, or `WATCH:` a symbol
+  (`RETENIR:`/`SUIVRE:` in French). `lift_proposals` takes them out of
+  the reply, checks each (a sentence of up to 300 characters; a symbol
+  the watchlist would take) and keeps them with the message (`open`,
+  `kept`, `dismissed`). Nothing applies until the holder says so; a
+  trade is never proposed.
 
 ## Trades
 

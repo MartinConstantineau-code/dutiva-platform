@@ -3,6 +3,7 @@
 // laptop, English and French, light and dark.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAiStatus, GemmaModel;
 import 'package:dutiva_invest/book.dart';
 import 'package:dutiva_invest/device_model.dart';
 import 'package:dutiva_invest/main.dart';
@@ -17,25 +18,58 @@ import 'app_test.dart' show laptop, openTab, phone;
 import 'fake_core.dart';
 
 class FakeEngine implements TallyDeviceEngine {
-  FakeEngine({this.ready = true});
+  FakeEngine({this.ready = true, this.setup});
   final bool ready;
+
+  /// When given, ready once Gemma's file is "downloaded" there.
+  final FakeDeviceSetup? setup;
   final asked = <List<ChatLine>>[];
 
   @override
   String get name => 'Gemma';
   @override
-  Future<bool> available() async => ready;
+  Future<bool> available() async => setup?.here ?? ready;
   @override
-  Future<String> answer(List<ChatLine> lines) async {
+  Future<String> answer(List<ChatLine> lines, {required String lang}) async {
     asked.add(lines);
     return 'From this phone.';
   }
+}
+
+class FakeDeviceSetup implements DeviceSetup {
+  FakeDeviceSetup({this.builtIn = 'unavailable', this.builtInName = '', this.gemmaHere = true});
+  String builtIn;
+  final String builtInName;
+  final bool gemmaHere;
+  bool here = false;
+  String? tokenSent;
+
+  @override
+  GemmaModel get gemma => GemmaModel.gemma4E2B;
+  @override
+  Future<DeviceAiStatus> status() async =>
+      DeviceAiStatus(builtIn: builtIn, builtInName: builtInName, gemma: gemmaHere);
+  @override
+  Future<bool> gemmaReady() async => here;
+  @override
+  Future<void> prepareBuiltIn() async => builtIn = 'available';
+  @override
+  Stream<double> downloadGemma({String? token}) async* {
+    tokenSent = token;
+    yield 0.5;
+    here = true;
+    yield 1;
+  }
+
+  @override
+  Future<void> removeGemma() async => here = false;
 }
 
 Future<void> pumpTally(
   WidgetTester tester, {
   required FakeCore core,
   List<TallyDeviceEngine> engines = const [],
+  DeviceSetup setup = const NoDeviceSetup(),
   Size size = phone,
   String language = 'en',
   ThemeMode theme = ThemeMode.light,
@@ -43,7 +77,7 @@ Future<void> pumpTally(
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final book = Book(core, deviceEngines: engines);
+  final book = Book(core, deviceEngines: engines, deviceSetup: setup);
   await book.load();
   final prefs = Prefs(themeMode: theme, language: language, write: (_, _) async {});
   await tester.pumpWidget(InvestApp(boot: Future.value(book), prefs: prefs));
@@ -119,7 +153,13 @@ void main() {
   ) async {
     final engine = FakeEngine();
     final core = FakeCore();
-    await pumpTally(tester, core: core, engines: [engine], size: laptop);
+    await pumpTally(
+      tester,
+      core: core,
+      engines: [engine],
+      setup: FakeDeviceSetup(builtIn: 'available', builtInName: 'Gemini Nano'),
+      size: laptop,
+    );
     await tap(tester, find.byKey(const ValueKey('tally-brain')));
     expect(find.text(S.brainDeviceHint.en), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('brain-device')));
@@ -138,6 +178,91 @@ void main() {
     expect(engine.asked.single.last.content, 'How big is XEQT?');
     expect(find.text('From this phone.'), findsOneWidget);
     expect(core.tallyCalls, isEmpty);
+  });
+
+  testWidgets('Gemma downloads on this device, then Tally thinks there (French, dark)', (
+    tester,
+  ) async {
+    final setup = FakeDeviceSetup();
+    final engine = FakeEngine(setup: setup);
+    final core = FakeCore();
+    await pumpTally(
+      tester,
+      core: core,
+      engines: [engine],
+      setup: setup,
+      language: 'fr',
+      theme: ThemeMode.dark,
+    );
+    await tap(tester, find.byKey(const ValueKey('tally-brain')));
+    await tap(tester, find.byKey(const ValueKey('brain-device')));
+    expect(core.brain, 'dutiva');
+    final get = find.byKey(const ValueKey('device-gemma-get'));
+    await tester.scrollUntilVisible(get, 120, scrollable: find.byType(Scrollable).last);
+    expect(find.text('Télécharger Gemma 4 E2B (2,6 Go)'), findsOneWidget);
+    await type(tester, 'device-gemma-token', 'hf_test');
+    await tap(tester, get);
+    expect(setup.tokenSent, 'hf_test');
+    expect(core.brain, 'device');
+    expect(find.text('Gemma 4 E2B est sur cet appareil.', skipOffstage: false), findsOneWidget);
+
+    await tap(tester, find.byKey(const ValueKey('device-gemma-remove')));
+    expect(setup.here, isFalse);
+    expect(core.brain, 'dutiva');
+  });
+
+  testWidgets('a phone with Gemini Nano to fetch gets it on a tap', (tester) async {
+    final setup = FakeDeviceSetup(
+      builtIn: 'downloadable',
+      builtInName: 'Gemini Nano',
+      gemmaHere: false,
+    );
+    final core = FakeCore();
+    await pumpTally(tester, core: core, engines: [FakeEngine(ready: true)], setup: setup);
+    await tap(tester, find.byKey(const ValueKey('tally-brain')));
+    await tap(tester, find.byKey(const ValueKey('brain-device')));
+    expect(core.brain, 'device');
+    expect(setup.builtIn, 'downloadable');
+  });
+
+  testWidgets('a local reply\'s proposals apply only when kept (laptop, dark)', (tester) async {
+    final core = FakeCore()
+      ..brain = 'device'
+      ..localThreads['local-1'] = [('user', 'Anything to keep?'), ('assistant', 'Yes.')]
+      ..localProposals['local-1'] = [
+        const LocalProposal(
+          messageId: 'l1',
+          index: 0,
+          kind: 'memory',
+          value: 'Saves for a house',
+          state: 'open',
+        ),
+        const LocalProposal(
+          messageId: 'l1',
+          index: 1,
+          kind: 'watch',
+          value: 'VFV.TO',
+          state: 'open',
+        ),
+      ];
+    await pumpTally(
+      tester,
+      core: core,
+      engines: [FakeEngine()],
+      size: laptop,
+      theme: ThemeMode.dark,
+    );
+    await tap(tester, find.byKey(const ValueKey('thread-local-1')));
+    expect(find.text('Keep in memory: Saves for a house'), findsOneWidget);
+    expect(find.text('Watch VFV.TO'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('proposal-keep-0')));
+    expect(core.settled, [('l1', 0, true)]);
+    expect(find.text(S.proposalKept.en), findsOneWidget);
+    // Watching goes through the watchlist form, pre-filled; nothing is
+    // marked until it's saved.
+    await tap(tester, find.byKey(const ValueKey('proposal-keep-1')));
+    expect(find.widgetWithText(TextField, 'VFV.TO'), findsOneWidget);
+    expect(core.settled.length, 1);
   });
 
   testWidgets('a public http address is refused, in French', (tester) async {

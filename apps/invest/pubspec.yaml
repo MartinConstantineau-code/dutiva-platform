@@ -16,6 +16,9 @@ dependencies:
     path: ../../packages/dutiva_carry
   dutiva_design:
     path: ../../packages/dutiva_design
+  # Tally on a model on this device (ADR-0015).
+  dutiva_device_ai:
+    path: ../../packages/dutiva_device_ai
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
   dutiva_web:

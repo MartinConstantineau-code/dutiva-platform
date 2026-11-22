@@ -1405,16 +1405,27 @@ class _Watchlist extends StatelessWidget {
   }
 }
 
+/// Opens "Add to watchlist" with [symbol] filled in (a local Tally's
+/// proposal, ADR-0015); [onSaved] runs once the server has it.
+Future<void> showWatchForm(
+  BuildContext context,
+  Book book, {
+  String symbol = '',
+  Future<void> Function()? onSaved,
+}) => _showForm<void>(context, _WatchForm(book: book, symbol: symbol, onSaved: onSaved));
+
 class _WatchForm extends StatefulWidget {
-  const _WatchForm({required this.book});
+  const _WatchForm({required this.book, this.symbol = '', this.onSaved});
   final Book book;
+  final String symbol;
+  final Future<void> Function()? onSaved;
 
   @override
   State<_WatchForm> createState() => _WatchFormState();
 }
 
 class _WatchFormState extends State<_WatchForm> {
-  final _symbol = TextEditingController();
+  late final _symbol = TextEditingController(text: widget.symbol);
   String _class = 'etf';
   bool _busy = false;
 
@@ -1444,12 +1455,10 @@ class _WatchFormState extends State<_WatchForm> {
         _formActions(
           context,
           busy: _busy,
-          onSave: () => _submit(
-            this,
-            (b) => setState(() => _busy = b),
-            () => widget.book.watch(_symbol.text, _class),
-            context.t(InvestTrades.recordedSomething),
-          ),
+          onSave: () => _submit(this, (b) => setState(() => _busy = b), () async {
+            await widget.book.watch(_symbol.text, _class);
+            await widget.onSaved?.call();
+          }, context.t(InvestTrades.recordedSomething)),
         ),
       ],
     ),

@@ -19,6 +19,7 @@ import 'failures.dart';
 import 'memories_screen.dart';
 import 'strings.dart';
 import 'tally_model_screen.dart';
+import 'trades_screen.dart' show showWatchForm;
 
 void _say(BuildContext context, String text) =>
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
@@ -216,6 +217,7 @@ class _ChatScreenState extends State<ChatScreen> {
   final _scroll = ScrollController();
   late String? _thread = widget.threadId;
   List<TallyMessage> _messages = const [];
+  List<LocalProposal> _proposals = const [];
   final _crises = <_Crisis>[];
   bool _sending = false;
   bool? _french;
@@ -231,6 +233,25 @@ class _ChatScreenState extends State<ChatScreen> {
 
   /// A device conversation while Tally thinks on Dutiva's server.
   bool get _readOnly => _thread != null && _local && book.tallyBrain == 'dutiva';
+
+  Future<void> _settle(LocalProposal p, {required bool keep}) async {
+    try {
+      if (keep && p.kind == 'watch') {
+        await showWatchForm(
+          context,
+          book,
+          symbol: p.value,
+          onSaved: () => book.settleTallyProposal(p, keep: true),
+        );
+      } else {
+        await book.settleTallyProposal(p, keep: keep);
+        Feel.commit();
+      }
+      await _load();
+    } on Failure catch (f) {
+      if (mounted) _explain(context, f);
+    }
+  }
 
   Future<void> _forget() async {
     final id = _thread;
@@ -261,7 +282,13 @@ class _ChatScreenState extends State<ChatScreen> {
     final id = _thread;
     if (id == null) return;
     final list = await book.tallyMessages(id, french: _french ?? false);
-    if (mounted) setState(() => _messages = list);
+    final proposals = book.isOnDevice(id) ? await book.tallyProposals(id) : const <LocalProposal>[];
+    if (mounted) {
+      setState(() {
+        _messages = list;
+        _proposals = proposals;
+      });
+    }
   }
 
   Future<void> _send() async {
@@ -366,7 +393,7 @@ class _ChatScreenState extends State<ChatScreen> {
                             style: TextStyle(color: t.text2),
                           ),
                         ),
-                      for (final m in _messages)
+                      for (final m in _messages) ...[
                         _local
                             ? _Bubble(message: m)
                             : _Bubble(
@@ -374,6 +401,13 @@ class _ChatScreenState extends State<ChatScreen> {
                                 onReact: (e) => _react(m, e),
                                 onUndo: () => _undo(m),
                               ),
+                        for (final p in _proposals.where((p) => p.messageId == m.id))
+                          _ProposalCard(
+                            proposal: p,
+                            onKeep: () => _settle(p, keep: true),
+                            onDismiss: () => _settle(p, keep: false),
+                          ),
+                      ],
                       for (final c in _crises) ...[
                         _Bubble.user(text: c.text),
                         CrisisCard(others: c.others, kept: true),
@@ -440,6 +474,66 @@ class _ChatScreenState extends State<ChatScreen> {
                   ),
               ],
             ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Something a local Tally proposed (ADR-0015): nothing applies until
+/// the holder keeps it.
+class _ProposalCard extends StatelessWidget {
+  const _ProposalCard({required this.proposal, required this.onKeep, required this.onDismiss});
+  final LocalProposal proposal;
+  final VoidCallback onKeep;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    final p = proposal;
+    final watch = p.kind == 'watch';
+    final words = context.tf(watch ? S.proposalWatch : S.proposalMemory, {'value': p.value});
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Card(
+        key: ValueKey('proposal-${p.messageId}-${p.index}'),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.md),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Icon(watch ? LucideIcons.eye : LucideIcons.bookmark, size: 18, color: t.signal),
+                  const SizedBox(width: Space.sm),
+                  Expanded(child: Text(words)),
+                ],
+              ),
+              const SizedBox(height: Space.sm),
+              if (p.state == 'open')
+                Wrap(
+                  spacing: Space.sm,
+                  children: [
+                    FilledButton.tonal(
+                      key: ValueKey('proposal-keep-${p.index}'),
+                      onPressed: onKeep,
+                      child: Text(context.t(watch ? S.proposalAdd : S.proposalKeep)),
+                    ),
+                    TextButton(
+                      key: ValueKey('proposal-dismiss-${p.index}'),
+                      onPressed: onDismiss,
+                      child: Text(context.t(S.proposalDismiss)),
+                    ),
+                  ],
+                )
+              else
+                Text(
+                  context.t(p.state == 'kept' ? S.proposalKept : S.proposalDismissed),
+                  style: TextStyle(color: t.text3),
+                ),
+            ],
           ),
         ),
       ),
