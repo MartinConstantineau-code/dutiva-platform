@@ -5,11 +5,20 @@
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_web/web_vault.dart';
 
-/// Opens Invest's core in the browser, its vault named `invest`.
-Future<DutivaCore> openWebCore({required String supabaseUrl, required String anonKey}) =>
-    openWebVault(
-      name: 'invest',
-      dbPath: '/invest.db',
-      open: (dbPath, key) =>
-          DutivaCore.open(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
-    );
+/// The browser's name for Invest's vault (its store and window lock).
+const webVaultName = 'invest';
+
+/// Opens Invest's core in the browser, its vault named `invest`. With
+/// [takeOver] (opened from an emailed sign-in link) it takes the vault
+/// from another window of the app instead of waiting for it to close.
+Future<DutivaCore> openWebCore({
+  required String supabaseUrl,
+  required String anonKey,
+  bool takeOver = false,
+}) => openWebVault(
+  name: webVaultName,
+  dbPath: '/invest.db',
+  takeOver: takeOver,
+  open: (dbPath, key) =>
+      DutivaCore.open(dbPath: dbPath, key: key, supabaseUrl: supabaseUrl, anonKey: anonKey),
+);

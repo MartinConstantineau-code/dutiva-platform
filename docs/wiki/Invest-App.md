@@ -552,8 +552,12 @@ Until then it is built and checked, not served.
 - **The book** is kept between visits as Wellness's vault is, through
   the shared `dutiva_web` (`openWebVault`): the core's encrypted bytes
   in the site's private files, its key wrapped by WebCrypto, one window
-  at a time (a second says "Dutiva Invest is open in another window or
-  tab").
+  at a time. A second says "Dutiva Invest is open in another window or
+  tab" with "Use it here", which takes the vault over; a window opened
+  from an emailed sign-in link takes it over at once, since the tab that
+  asked for the link stays open on a phone. The window that lost the
+  vault saves nothing more (it is saved within a second of any change)
+  and reloads to wait.
 - **Your plan** offers "Install Dutiva Invest" where the browser has
   an install prompt, and on iPhone or iPad says how to add it from
   Share (`InstallCard`); the browser's bar follows the theme chosen.

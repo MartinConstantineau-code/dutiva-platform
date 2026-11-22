@@ -13,7 +13,12 @@
 //   bring back a vault the other signed out of or erased). The window
 //   that opens it holds a Web Lock for as long as it is open; another
 //   says the app is open elsewhere, and opens it itself once that window
-//   closes.
+//   closes. A phone never closes the old tab, so the newer window can
+//   take the vault over: when it opens from an emailed sign-in link, or
+//   when the member asks ("Use it here", `takeOver`). The window that
+//   lost it saves nothing more (the vault is saved within a second of
+//   any change, so nothing kept is lost) and reloads into the waiting
+//   screen.
 //
 // Each product gets its own names (`dutivaVault('wellness')`): nothing is
 // shared between products (ADR-0002).
@@ -43,6 +48,17 @@
 
   function dutivaVault(name) {
     var file = name + '.vault';
+    var lock = 'dutiva-vault-' + name;
+    var takeFlag = 'dutiva-vault-take-' + name;
+    // Set once another window took the vault: this one writes no more.
+    var handedOver = false;
+
+    /** The vault went to a newer window: stop, and wait for it again. */
+    function lost() {
+      if (handedOver) return;
+      handedOver = true;
+      location.reload();
+    }
 
     /** The database key: made once, kept wrapped. */
     async function key() {
@@ -80,6 +96,7 @@
 
     /** Replaces the saved vault (the write lands whole, on close). */
     async function save(bytes) {
+      if (handedOver) throw new Error('vault_handed_over');
       var dir = await navigator.storage.getDirectory();
       var handle = await dir.getFileHandle(file, { create: true });
       var out = await handle.createWritable();
@@ -102,11 +119,29 @@
     /**
      * Takes the vault for this window, for as long as it is open: true
      * when it may open it; false when another window has it (this page
-     * then reloads once that window lets go). A browser without Web
-     * Locks opens it as before.
+     * then reloads once that window lets go). With [take] (an emailed
+     * sign-in link), or after `takeOver`, it takes the vault from the
+     * other window instead of waiting. A browser without Web Locks opens
+     * it as before.
      */
-    function claim() {
+    function claim(take) {
       if (!navigator.locks || !navigator.locks.request) return Promise.resolve(true);
+      var asked = false;
+      try {
+        asked = sessionStorage.getItem(takeFlag) === '1';
+        sessionStorage.removeItem(takeFlag);
+      } catch (e) { /* storage blocked: wait as before */ }
+      if (take === true || asked) {
+        return new Promise(function (resolve) {
+          navigator.locks.request(lock, { steal: true }, function () {
+            resolve(true);
+            return new Promise(function () {});
+          }).catch(function () {
+            // Taken again by a newer window still.
+            lost();
+          });
+        });
+      }
       return new Promise(function (resolve) {
         var answered = false;
         // A reload of the window that held it lets go a moment late: a
@@ -115,19 +150,23 @@
           answered = true;
           resolve(false);
         }, 1500);
-        navigator.locks.request('dutiva-vault-' + name, function () {
+        var granted = false;
+        navigator.locks.request(lock, function () {
           if (answered) {
             // The other window closed: open the vault here, afresh.
             location.reload();
           } else {
+            granted = true;
             answered = true;
             clearTimeout(wait);
             resolve(true);
           }
-          // Held until the page goes.
+          // Held until the page goes, or a newer window takes it.
           return new Promise(function () {});
         }).catch(function () {
-          if (!answered) {
+          if (granted) {
+            lost();
+          } else if (!answered) {
             answered = true;
             clearTimeout(wait);
             resolve(true);
@@ -136,12 +175,28 @@
       });
     }
 
+    /** Opens the vault in this window, taking it from the other one. */
+    function takeOver() {
+      try {
+        sessionStorage.setItem(takeFlag, '1');
+      } catch (e) { /* storage blocked: the reload waits as before */ }
+      location.reload();
+    }
+
     /** Asks the browser not to clear the site's storage under pressure. */
     async function persist() {
       return navigator.storage && navigator.storage.persist ? navigator.storage.persist() : false;
     }
 
-    return { claim: claim, key: key, load: load, save: save, forget: forget, persist: persist };
+    return {
+      claim: claim,
+      takeOver: takeOver,
+      key: key,
+      load: load,
+      save: save,
+      forget: forget,
+      persist: persist,
+    };
   }
 
   self.dutivaVault = dutivaVault;

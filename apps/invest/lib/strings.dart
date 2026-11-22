@@ -372,9 +372,10 @@ abstract final class S {
     'En attente du trousseau de cet appareil. Si votre système demande de le déverrouiller, faites-le pour ouvrir votre portefeuille.',
   );
   static const errOpenElsewhere = Msg(
-    'Dutiva Invest is open in another window or tab. Close it there and it opens here.',
-    'Dutiva Invest est ouvert dans une autre fenêtre ou un autre onglet. Fermez-le là-bas et il s’ouvrira ici.',
+    'Dutiva Invest is open in another window or tab. Use it here instead, and that one steps aside.',
+    'Dutiva Invest est ouvert dans une autre fenêtre ou un autre onglet. Utilisez-le plutôt ici, et l’autre cède sa place.',
   ); // [FR self-authored]
+  static const useHere = Msg('Use it here', 'L’utiliser ici'); // [FR self-authored]
 
   /// Installing the web app (ADR-0008), offered on Your plan.
   static const installTitle = Msg(

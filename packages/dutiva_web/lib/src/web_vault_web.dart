@@ -14,7 +14,10 @@
 // - One window at a time (a Web Lock, `claim`): a second tab would keep
 //   its own copy in memory and save it over the first's, or bring back a
 //   vault the first signed out of. It says the app is open elsewhere
-//   ([VaultOpenElsewhere]) and opens once that window closes.
+//   ([VaultOpenElsewhere]) and opens once that window closes, or takes
+//   the vault over at once: with `takeOver` (a window opened from an
+//   emailed sign-in link) or when the member asks ([takeOverVault]). The
+//   window that lost it saves nothing more and reloads to wait.
 //
 // Shared by every app's web build: each passes its own name and how its
 // core opens (Wellness's `openWellness`, Invest's `open`).
@@ -31,7 +34,8 @@ import 'web_vault_common.dart';
 external _Store _vault(String name);
 
 extension type _Store(JSObject _) implements JSObject {
-  external JSPromise<JSBoolean> claim();
+  external JSPromise<JSBoolean> claim(bool take);
+  external void takeOver();
   external JSPromise<JSUint8Array> key();
   external JSPromise<JSUint8Array?> load();
   external JSPromise<JSAny?> save(JSUint8Array bytes);
@@ -59,13 +63,16 @@ extension type _Location(JSObject _) implements JSObject {
 /// `invest`, or another for a server of the member's own, ADR-0012), so
 /// two never mix and each has its own window lock. [dbPath] is the
 /// database's path in the core's memory; [open] opens the core there.
+/// With [takeOver] this window takes the vault from another that has it
+/// instead of waiting.
 Future<DutivaCore> openWebVault({
   required String name,
   required String dbPath,
   required VaultOpener open,
+  bool takeOver = false,
 }) async {
   final store = _vault(name);
-  if (!(await store.claim().toDart).toDart) throw const VaultOpenElsewhere();
+  if (!(await store.claim(takeOver).toDart).toDart) throw const VaultOpenElsewhere();
   final key = (await store.key().toDart).toDart;
   final saved = (await store.load().toDart)?.toDart;
   if (saved != null && saved.isNotEmpty) {
@@ -85,6 +92,10 @@ Future<DutivaCore> openWebVault({
   _Keeper(core, store).start();
   return core;
 }
+
+/// Opens the app in this window after [VaultOpenElsewhere]: the page
+/// reloads and takes the vault named [name] from the other window.
+void takeOverVault(String name) => _vault(name).takeOver();
 
 /// Saves the vault's bytes whenever they change.
 class _Keeper {

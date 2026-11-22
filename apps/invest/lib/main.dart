@@ -11,7 +11,7 @@ import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/wheel_glide.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_web/browser_bar.dart';
-import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
+import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere, takeOverVault;
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -95,7 +95,13 @@ Future<Book> _boot(String? link) async {
   if (_supabaseUrl.isEmpty || _anonKey.isEmpty) throw const _NotConfigured();
   if (kIsWeb) {
     // The browser keeps the book and its key its own way (ADR-0008).
-    final book = Book(RustCore(await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey)));
+    // The link opens a new tab while the one that asked for it stays open
+    // (a phone never closes it): this window takes the vault over.
+    final book = Book(
+      RustCore(
+        await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null),
+      ),
+    );
     // An emailed sign-in link opens this build with the session in the
     // address; the core turns it into a session, then it leaves the
     // address. A link that was used or ran out opens the sign-in screen
@@ -312,7 +318,20 @@ class _BootError extends StatelessWidget {
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(Space.xl),
-          child: Text(context.t(msg), textAlign: TextAlign.center),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(context.t(msg), textAlign: TextAlign.center),
+              if (error is VaultOpenElsewhere) ...[
+                const SizedBox(height: Space.lg),
+                FilledButton(
+                  key: const ValueKey('use-here'),
+                  onPressed: () => takeOverVault(webVaultName),
+                  child: Text(context.t(S.useHere)),
+                ),
+              ],
+            ],
+          ),
         ),
       ),
     );
