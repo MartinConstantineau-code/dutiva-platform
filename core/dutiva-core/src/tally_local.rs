@@ -75,7 +75,12 @@ Hard lines:
 - If you are unsure, say so plainly. Never invent figures, holdings or events.
 - Explain in plain words, briefly. Say \"portfolio\", never \"book\".
 - If the holder mentions wanting to hurt themselves or someone else, tell them to call or text 9-8-8 or call 911, and nothing else.
-- Reply in English.";
+- Reply in English.
+
+Proposals (optional, at most two, each on its own line at the very end):
+- To keep a short fact about the holder for later: REMEMBER: <one sentence>
+- To suggest watching a security: WATCH: <ticker>
+Never propose a trade.";
 
 /// The same rules in French, in Invest's \"vous\". [FR self-authored]
 pub const TALLY_LOCAL_PROMPT_FR: &str = "Vous êtes Tally, l’assistante de Dutiva Invest, un outil privé qui aide une personne à comprendre son propre portefeuille. Vous êtes un logiciel, pas une personne, pas une conseillère financière, pas une courtière. Vous fonctionnez sur l’appareil ou le modèle de la personne.
@@ -86,7 +91,12 @@ Règles fermes :
 - Si vous n’êtes pas certaine, dites-le simplement. N’inventez jamais de chiffres, de placements ni d’événements.
 - Expliquez en mots simples, brièvement. Dites « portefeuille ».
 - Si la personne parle de se faire du mal ou d’en faire à quelqu’un, dites-lui d’appeler ou de texter le 9-8-8 ou d’appeler le 911, et rien d’autre.
-- Répondez en français.";
+- Répondez en français.
+
+Propositions (facultatives, deux au plus, chacune sur sa propre ligne tout à la fin) :
+- Pour garder un court fait sur la personne : RETENIR: <une phrase>
+- Pour suggérer de suivre un titre : SUIVRE: <symbole>
+Ne proposez jamais d’opération.";
 
 /// The holder's own model, as kept (the key never leaves the vault
 /// through this view).
@@ -102,6 +112,74 @@ pub struct TallyOwnModel {
     /// A cloud provider (a public `https` address): what the holder types
     /// goes to it, under its terms.
     pub cloud: bool,
+}
+
+/// Something a local Tally proposed with a reply (ADR-0015): it applies
+/// only on the holder's say.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct LocalProposal {
+    /// The reply it came with.
+    pub message_id: String,
+    /// Its place among that reply's proposals.
+    pub index: u32,
+    /// `memory` (a fact to keep) or `watch` (a symbol to watch).
+    pub kind: String,
+    /// The fact, or the symbol.
+    pub value: String,
+    /// `open`, `kept` or `dismissed`.
+    pub state: String,
+}
+
+/// The most proposals kept from one reply.
+const PROPOSALS_MAX: usize = 2;
+/// The longest fact kept.
+const PROPOSAL_TEXT_MAX: usize = 300;
+
+/// Lifts a reply's proposal lines (`REMEMBER:`/`RETENIR:`,
+/// `WATCH:`/`SUIVRE:`) out of it: the reply without them, and up to two
+/// proposals, each checked (a fact of a sentence, a symbol as the
+/// watchlist takes it).
+pub(crate) fn lift_proposals(reply: &str) -> (String, Vec<(String, String)>) {
+    let mut kept = Vec::new();
+    let mut found = Vec::new();
+    for line in reply.lines() {
+        let bare = line
+            .trim()
+            .trim_start_matches(['-', '*', ' '])
+            .trim_matches('*');
+        let Some((tag, rest)) = bare.split_once(':') else {
+            kept.push(line);
+            continue;
+        };
+        let kind = match tag.trim().to_ascii_uppercase().as_str() {
+            "REMEMBER" | "RETENIR" => "memory",
+            "WATCH" | "SUIVRE" => "watch",
+            _ => {
+                kept.push(line);
+                continue;
+            }
+        };
+        let value = rest.trim().trim_matches(['*', '"', '`']).trim();
+        let ok = match kind {
+            "memory" => !value.is_empty() && value.chars().count() <= PROPOSAL_TEXT_MAX,
+            _ => {
+                !value.is_empty()
+                    && value.len() <= 20
+                    && value
+                        .chars()
+                        .all(|c| c.is_ascii_alphanumeric() || ".-^=:/".contains(c))
+            }
+        };
+        if ok && found.len() < PROPOSALS_MAX {
+            let value = if kind == "watch" {
+                value.to_ascii_uppercase()
+            } else {
+                value.to_owned()
+            };
+            found.push((kind.to_owned(), value));
+        }
+    }
+    (kept.join("\n").trim().to_owned(), found)
 }
 
 /// One line of a turn for a device model: `system`, `user` or
@@ -247,7 +325,13 @@ impl Store {
     }
 
     /// Files one exchange: a new thread when `thread` is none.
-    fn local_tally_file(&self, thread: Option<&str>, asked: &str, reply: &str) -> Result<String> {
+    fn local_tally_file(
+        &self,
+        thread: Option<&str>,
+        asked: &str,
+        reply: &str,
+        proposals: &[(String, String)],
+    ) -> Result<String> {
         let at = now_rfc3339();
         let id = if let Some(t) = thread {
             self.conn.execute(
@@ -264,14 +348,90 @@ impl Store {
             )?;
             id
         };
-        for (role, content) in [("user", asked), ("assistant", reply)] {
+        let offered = (!proposals.is_empty()).then(|| {
+            Value::Array(
+                proposals
+                    .iter()
+                    .map(|(kind, value)| json!({ "kind": kind, "value": value, "state": "open" }))
+                    .collect(),
+            )
+            .to_string()
+        });
+        for (role, content, props) in [("user", asked, None), ("assistant", reply, offered)] {
             self.conn.execute(
                 "INSERT INTO tally_local_messages (id, thread_id, role, content, proposals,
-                   created_at) VALUES (?1, ?2, ?3, ?4, NULL, ?5)",
-                params![Uuid::new_v4().to_string(), id, role, content, at],
+                   created_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+                params![Uuid::new_v4().to_string(), id, role, content, props, at],
             )?;
         }
         Ok(id)
+    }
+
+    /// A thread's proposals, oldest reply first.
+    fn local_tally_proposals(&self, thread: &str) -> Result<Vec<LocalProposal>> {
+        let mut stmt = self.conn.prepare(
+            "SELECT id, proposals FROM tally_local_messages
+             WHERE thread_id = ?1 AND proposals IS NOT NULL ORDER BY created_at, rowid",
+        )?;
+        let rows = stmt.query_map(params![thread], |r| {
+            Ok((r.get::<_, String>(0)?, r.get::<_, String>(1)?))
+        })?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (message_id, raw) = row?;
+            let list: Vec<Value> = serde_json::from_str(&raw).unwrap_or_default();
+            for (i, p) in list.iter().enumerate() {
+                out.push(LocalProposal {
+                    message_id: message_id.clone(),
+                    index: u32::try_from(i).unwrap_or(u32::MAX),
+                    kind: p["kind"].as_str().unwrap_or_default().to_owned(),
+                    value: p["value"].as_str().unwrap_or_default().to_owned(),
+                    state: p["state"].as_str().unwrap_or("open").to_owned(),
+                });
+            }
+        }
+        Ok(out)
+    }
+
+    /// Sets one proposal's state; returns it as it was.
+    fn settle_local_proposal(
+        &self,
+        message: &str,
+        index: u32,
+        state: &str,
+    ) -> Result<LocalProposal> {
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT proposals FROM tally_local_messages WHERE id = ?1",
+                params![message],
+                |r| r.get(0),
+            )
+            .ok()
+            .flatten();
+        let mut list: Vec<Value> = raw
+            .and_then(|r| serde_json::from_str(&r).ok())
+            .unwrap_or_default();
+        let i = usize::try_from(index).unwrap_or(usize::MAX);
+        let Some(p) = list.get_mut(i) else {
+            return Err(CoreError::Rejected("proposal_not_found".into()));
+        };
+        let was = LocalProposal {
+            message_id: message.to_owned(),
+            index,
+            kind: p["kind"].as_str().unwrap_or_default().to_owned(),
+            value: p["value"].as_str().unwrap_or_default().to_owned(),
+            state: p["state"].as_str().unwrap_or("open").to_owned(),
+        };
+        if was.state != "open" {
+            return Err(CoreError::Rejected("proposal_settled".into()));
+        }
+        p["state"] = json!(state);
+        self.conn.execute(
+            "UPDATE tally_local_messages SET proposals = ?2 WHERE id = ?1",
+            params![message, Value::Array(list).to_string()],
+        )?;
+        Ok(was)
     }
 
     fn forget_local_tally_thread(&self, id: &str) -> Result<()> {
@@ -281,6 +441,29 @@ impl Store {
         )?;
         self.conn
             .execute("DELETE FROM tally_local_threads WHERE id = ?1", params![id])?;
+        Ok(())
+    }
+
+    fn reopen_local_proposal(&self, message: &str, index: u32) -> Result<()> {
+        let raw: Option<String> = self
+            .conn
+            .query_row(
+                "SELECT proposals FROM tally_local_messages WHERE id = ?1",
+                params![message],
+                |r| r.get(0),
+            )
+            .ok()
+            .flatten();
+        let mut list: Vec<Value> = raw
+            .and_then(|r| serde_json::from_str(&r).ok())
+            .unwrap_or_default();
+        if let Some(p) = list.get_mut(usize::try_from(index).unwrap_or(usize::MAX)) {
+            p["state"] = json!("open");
+        }
+        self.conn.execute(
+            "UPDATE tally_local_messages SET proposals = ?2 WHERE id = ?1",
+            params![message, Value::Array(list).to_string()],
+        )?;
         Ok(())
     }
 
@@ -532,7 +715,11 @@ impl Core {
         {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
-        let id = db.local_tally_file(thread_id, text, reply.trim())?;
+        let (reply, proposals) = lift_proposals(reply.trim());
+        if reply.is_empty() {
+            return Err(CoreError::Server("local_empty".into()));
+        }
+        let id = db.local_tally_file(thread_id, text, &reply, &proposals)?;
         Ok(TallySent {
             kind: "reply".into(),
             thread_id: Some(id),
@@ -550,6 +737,48 @@ impl Core {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
         self.db().forget_local_tally_thread(thread_id)
+    }
+
+    /// What a local Tally proposed in one conversation, oldest first.
+    ///
+    /// # Errors
+    /// A vault read.
+    pub fn tally_local_proposals(&self, thread_id: &str) -> Result<Vec<LocalProposal>> {
+        self.tally_here()?;
+        if !is_local_thread(thread_id) {
+            return Ok(Vec::new());
+        }
+        self.db().local_tally_proposals(thread_id)
+    }
+
+    /// The holder's say on one proposal. Keeping a fact writes it as a
+    /// memory the holder keeps now (confirmed, synced, readable by the
+    /// assistant, its provenance the conversation). Keeping a symbol only
+    /// marks it: the app adds it through the watchlist, whose server
+    /// checks it. Dismissing applies nothing.
+    ///
+    /// # Errors
+    /// `Rejected`: `proposal_not_found`, `proposal_settled`; a memory's
+    /// own refusals; a vault write.
+    pub fn settle_tally_proposal(&self, message_id: &str, index: u32, keep: bool) -> Result<()> {
+        self.tally_here()?;
+        let state = if keep { "kept" } else { "dismissed" };
+        let was = self.db().settle_local_proposal(message_id, index, state)?;
+        #[cfg(feature = "memory")]
+        if keep && was.kind == "memory" {
+            let provenance = json!([{ "kind": "tally_local", "message_id": message_id }]);
+            if let Err(e) = self
+                .db()
+                .keep_proposed_memory("invest", &was.value, false, &provenance)
+            {
+                // Nothing kept: the proposal stays open.
+                let _ = self.db().reopen_local_proposal(message_id, index);
+                return Err(e);
+            }
+        }
+        #[cfg(not(feature = "memory"))]
+        let _ = was;
+        Ok(())
     }
 
     /// One turn with the holder's own model (`own`), called from
@@ -755,6 +984,26 @@ mod tests {
             chat_base("http://api.openai.com/v1"),
             Err(CoreError::Rejected(c)) if c == "not_private"
         ));
+    }
+
+    #[test]
+    fn proposals_are_lifted_out_of_the_reply_and_checked() {
+        let (text, found) = lift_proposals(
+            "XEQT is about a third of it.\n\nREMEMBER: Saves for a house by 2030\n- WATCH: vfv.to\nWATCH: not a symbol!\nSUIVRE: XIC.TO",
+        );
+        assert_eq!(text, "XEQT is about a third of it.");
+        assert_eq!(
+            found,
+            [
+                ("memory".to_owned(), "Saves for a house by 2030".to_owned()),
+                ("watch".to_owned(), "VFV.TO".to_owned()),
+            ]
+        );
+        let (plain, none) = lift_proposals("Note: nothing to propose.");
+        assert_eq!(
+            (plain.as_str(), none.len()),
+            ("Note: nothing to propose.", 0)
+        );
     }
 
     #[test]

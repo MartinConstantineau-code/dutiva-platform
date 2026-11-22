@@ -500,6 +500,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Uint8List> dco_decode_list_list_prim_u_8_strict(dynamic raw);
 
   @protected
+  List<LocalProposal> dco_decode_list_local_proposal(dynamic raw);
+
+  @protected
   List<Memory> dco_decode_list_memory(dynamic raw);
 
   @protected
@@ -618,6 +621,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LocalModel dco_decode_local_model(dynamic raw);
+
+  @protected
+  LocalProposal dco_decode_local_proposal(dynamic raw);
 
   @protected
   LocalVoiceAssets dco_decode_local_voice_assets(dynamic raw);
@@ -1363,6 +1369,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Uint8List> sse_decode_list_list_prim_u_8_strict(SseDeserializer deserializer);
 
   @protected
+  List<LocalProposal> sse_decode_list_local_proposal(SseDeserializer deserializer);
+
+  @protected
   List<Memory> sse_decode_list_memory(SseDeserializer deserializer);
 
   @protected
@@ -1481,6 +1490,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   LocalModel sse_decode_local_model(SseDeserializer deserializer);
+
+  @protected
+  LocalProposal sse_decode_local_proposal(SseDeserializer deserializer);
 
   @protected
   LocalVoiceAssets sse_decode_local_voice_assets(SseDeserializer deserializer);
@@ -2246,6 +2258,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_list_prim_u_8_strict(List<Uint8List> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_local_proposal(List<LocalProposal> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_memory(List<Memory> self, SseSerializer serializer);
 
   @protected
@@ -2364,6 +2379,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_local_model(LocalModel self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_local_proposal(LocalProposal self, SseSerializer serializer);
 
   @protected
   void sse_encode_local_voice_assets(LocalVoiceAssets self, SseSerializer serializer);

@@ -6,8 +6,10 @@
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show DeviceAiStatus;
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import 'adaptive.dart';
@@ -50,7 +52,12 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
   late final _model = TextEditingController(text: widget.book.tallyOwn?.model ?? '');
   final _key = TextEditingController();
   late bool _ownOpen = widget.book.tallyBrain == 'own' || widget.book.tallyOwn == null;
-  late final Future<bool> _deviceReady = widget.book.deviceModelReady();
+  final _hfToken = TextEditingController();
+  late bool _deviceOpen = widget.book.tallyBrain == 'device';
+  DeviceAiStatus _device = DeviceAiStatus.none;
+  bool _gemmaHere = false;
+  bool _deviceReady = false;
+  double? _progress;
   List<String> _found = const [];
   bool _busy = false;
   Msg? _error;
@@ -62,6 +69,156 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
   void initState() {
     super.initState();
     _url.addListener(() => setState(() {}));
+    _refreshDevice();
+  }
+
+  /// What this device has now: its own model, Gemma's file, and whether
+  /// one of them can answer.
+  Future<void> _refreshDevice() async {
+    final setup = book.deviceSetup;
+    final status = await setup.status();
+    final here = status.gemma && await setup.gemmaReady();
+    final ready = await book.deviceModelReady();
+    if (!mounted) return;
+    setState(() {
+      _device = status;
+      _gemmaHere = here;
+      _deviceReady = ready;
+    });
+  }
+
+  bool get _deviceOffers => _device.builtIn != 'unavailable' || _device.gemma;
+
+  Future<void> _prepareBuiltIn() async {
+    setState(() {
+      _busy = true;
+      _error = null;
+    });
+    try {
+      await book.deviceSetup.prepareBuiltIn();
+      await _refreshDevice();
+      if (_deviceReady) await book.setTallyBrain('device');
+    } on Object {
+      if (mounted) setState(() => _error = S.brainDeviceNone);
+    } finally {
+      if (mounted) setState(() => _busy = false);
+    }
+  }
+
+  Future<void> _downloadGemma() async {
+    final token = _hfToken.text.trim();
+    setState(() {
+      _progress = 0;
+      _error = null;
+    });
+    try {
+      await for (final p in book.deviceSetup.downloadGemma(token: token.isEmpty ? null : token)) {
+        if (mounted) setState(() => _progress = p);
+      }
+      _hfToken.clear();
+      await _refreshDevice();
+      if (_deviceReady) {
+        await book.setTallyBrain('device');
+        Feel.commit();
+      }
+    } on Object catch (e) {
+      if (mounted) {
+        setState(
+          () => _error = '$e'.contains('needs_access')
+              ? S.deviceGemmaNeedsAccess
+              : S.deviceGemmaFailed,
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _progress = null);
+    }
+  }
+
+  Future<void> _removeGemma() async {
+    await book.deviceSetup.removeGemma();
+    await _refreshDevice();
+    if (!_deviceReady && book.tallyBrain == 'device') await book.setTallyBrain('dutiva');
+    Feel.commit();
+  }
+
+  String _size(int bytes) {
+    final gb = (bytes / 1e9).toStringAsFixed(1);
+    return context.isFrench ? '${gb.replaceAll('.', ',')} Go' : '$gb GB';
+  }
+
+  Widget _deviceSection(BuildContext context, DutivaTokens t) {
+    final setup = book.deviceSetup;
+    final name = _device.builtInName;
+    final gemma = setup.gemma;
+    final rows = <Widget>[
+      if (_device.builtIn == 'available')
+        Text(
+          context.tf(S.deviceBuiltInReady, {'name': name}),
+          key: const ValueKey('device-builtin-ready'),
+        )
+      else if (_device.builtIn == 'downloading')
+        Text(context.tf(S.deviceBuiltInGetting, {'name': name}), style: TextStyle(color: t.text2))
+      else if (_device.builtIn == 'downloadable')
+        OutlinedButton(
+          key: const ValueKey('device-builtin-get'),
+          onPressed: _busy ? null : _prepareBuiltIn,
+          child: Text(context.tf(S.deviceBuiltInGet, {'name': name})),
+        ),
+      if (_device.gemma) ...[
+        if (_device.builtIn != 'unavailable') const SizedBox(height: Space.lg),
+        if (_gemmaHere) ...[
+          Text(
+            context.tf(S.deviceGemmaReady, {'name': gemma.name}),
+            key: const ValueKey('device-gemma-ready'),
+          ),
+          TextButton(
+            key: const ValueKey('device-gemma-remove'),
+            onPressed: _progress != null ? null : _removeGemma,
+            child: Text(context.tf(S.deviceGemmaRemove, {'name': gemma.name})),
+          ),
+        ] else ...[
+          Text(context.t(S.deviceGemmaHint), style: TextStyle(color: t.text2, height: 1.4)),
+          const SizedBox(height: Space.md),
+          TextField(
+            key: const ValueKey('device-gemma-token'),
+            controller: _hfToken,
+            enabled: _progress == null,
+            obscureText: true,
+            autocorrect: false,
+            enableSuggestions: false,
+            decoration: InputDecoration(
+              labelText: context.t(S.deviceGemmaToken),
+              helperText: context.t(S.deviceGemmaTokenHint),
+              helperMaxLines: 2,
+            ),
+          ),
+          const SizedBox(height: Space.md),
+          if (_progress case final p?)
+            LinearProgressIndicator(key: const ValueKey('device-gemma-progress'), value: p)
+          else
+            FilledButton(
+              key: const ValueKey('device-gemma-get'),
+              onPressed: _downloadGemma,
+              child: Text(
+                context.tf(S.deviceGemmaGet, {
+                  'name': gemma.name,
+                  'size': _size(kIsWeb ? gemma.webBytes : gemma.deviceBytes),
+                }),
+              ),
+            ),
+        ],
+      ],
+      if (!_deviceOffers) Text(context.t(S.brainDeviceNone), style: TextStyle(color: t.text2)),
+    ];
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: Space.xl),
+        Text(context.t(S.deviceSetupTitle), style: Theme.of(context).textTheme.titleMedium),
+        const SizedBox(height: Space.md),
+        ...rows,
+      ],
+    );
   }
 
   @override
@@ -69,6 +226,7 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
     _url.dispose();
     _model.dispose();
     _key.dispose();
+    _hfToken.dispose();
     super.dispose();
   }
 
@@ -92,6 +250,10 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
   Future<void> _choose(String brain) => _run(() async {
     if (brain == 'own' && book.tallyOwn == null) {
       setState(() => _ownOpen = true);
+      return;
+    }
+    if (brain == 'device' && !_deviceReady) {
+      setState(() => _deviceOpen = true);
       return;
     }
     await book.setTallyBrain(brain);
@@ -160,18 +322,12 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
                         children: [
                           choice('dutiva', S.brainDutiva, S.brainDutivaHint, LucideIcons.cloud),
                           const Divider(height: 1),
-                          FutureBuilder<bool>(
-                            future: _deviceReady,
-                            builder: (context, snap) {
-                              final ready = snap.data ?? false;
-                              return choice(
-                                'device',
-                                S.brainDevice,
-                                ready ? S.brainDeviceHint : S.brainDeviceNone,
-                                LucideIcons.smartphone,
-                                enabled: ready,
-                              );
-                            },
+                          choice(
+                            'device',
+                            S.brainDevice,
+                            _deviceOffers ? S.brainDeviceHint : S.brainDeviceNone,
+                            LucideIcons.smartphone,
+                            enabled: _deviceOffers,
                           ),
                           const Divider(height: 1),
                           choice('own', S.brainOwn, S.brainOwnHint, LucideIcons.server),
@@ -183,6 +339,7 @@ class _TallyModelScreenState extends State<TallyModelScreen> {
                       context.t(S.brainLocalNote),
                       style: TextStyle(color: t.text2, height: 1.4),
                     ),
+                    if (_deviceOpen && _deviceOffers) _deviceSection(context, t),
                     if (_ownOpen || own != null) ...[
                       const SizedBox(height: Space.xl),
                       Text(context.t(S.brainOwn), style: Theme.of(context).textTheme.titleMedium),

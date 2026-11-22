@@ -1665,6 +1665,19 @@ pub struct ChatLine {
     pub content: String,
 }
 
+/// Something a local Tally proposed with a reply (ADR-0015).
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct LocalProposal {
+    pub message_id: String,
+    pub index: u32,
+    /// `memory` or `watch`.
+    pub kind: String,
+    /// The fact, or the symbol.
+    pub value: String,
+    /// `open`, `kept` or `dismissed`.
+    pub state: String,
+}
+
 /// A turn built for a model on this device (ADR-0015).
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct TallyLocalTurn {
@@ -3289,6 +3302,35 @@ impl DutivaCore {
             thread_id: s.thread_id,
             others: s.others,
         })
+    }
+
+    /// What a local Tally proposed in one conversation, oldest first.
+    ///
+    /// # Errors
+    /// A vault read.
+    pub fn tally_local_proposals(&self, thread_id: String) -> Result<Vec<LocalProposal>> {
+        Ok(self
+            .0
+            .tally_local_proposals(&thread_id)?
+            .into_iter()
+            .map(|p| LocalProposal {
+                message_id: p.message_id,
+                index: p.index,
+                kind: p.kind,
+                value: p.value,
+                state: p.state,
+            })
+            .collect())
+    }
+
+    /// The holder's say on one proposal: keeping a fact writes the memory;
+    /// keeping a symbol only marks it (the app watches it).
+    ///
+    /// # Errors
+    /// `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+    /// refusals.
+    pub fn settle_tally_proposal(&self, message_id: String, index: u32, keep: bool) -> Result<()> {
+        Ok(self.0.settle_tally_proposal(&message_id, index, keep)?)
     }
 
     /// Forgets one conversation kept on this device.

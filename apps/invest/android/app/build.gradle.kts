@@ -19,7 +19,9 @@ android {
     defaultConfig {
         // The store identity — permanent once published.
         applicationId = "ca.dutiva.invest"
-        minSdk = flutter.minSdkVersion
+        // Android 8.0 and up: ML Kit's Prompt API (Gemini Nano on the
+        // device, ADR-0015) needs API 26.
+        minSdk = maxOf(flutter.minSdkVersion, 26)
         targetSdk = flutter.targetSdkVersion
         // Uses the version code from pubspec.yaml. When using split APKs, 1000 * ABI_VERSION
         // is added automatically by Flutter. (https://developer.android.com/studio/build/configure-apk-splits#configure-APK-versions)

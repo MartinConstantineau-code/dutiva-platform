@@ -15,8 +15,12 @@ class Book extends ChangeNotifier {
     this.preview = false,
     DateTime Function()? clock,
     List<TallyDeviceEngine>? deviceEngines,
+    this.deviceSetup = const NoDeviceSetup(),
   }) : _clock = clock ?? DateTime.now,
        deviceEngines = deviceEngines ?? const [];
+
+  /// Setting up a model on this device (the settings screen's).
+  final DeviceSetup deviceSetup;
 
   final CorePort _core;
   final DateTime Function() _clock;
@@ -278,7 +282,7 @@ class Book extends ChangeNotifier {
     if (engine == null) {
       throw const Failure(kind: FailureKind.rejected, code: 'device_unavailable');
     }
-    final reply = await engine.answer(turn.lines);
+    final reply = await engine.answer(turn.lines, lang: lang);
     return _core.tallyLocalAnswer(threadId, text, reply);
   }
 
@@ -314,6 +318,16 @@ class Book extends ChangeNotifier {
 
   Future<void> forgetTallyThread(String threadId) =>
       _online(() => _core.forgetTallyThread(threadId));
+
+  /// What a local Tally proposed in one conversation.
+  Future<List<LocalProposal>> tallyProposals(String threadId) =>
+      _core.tallyLocalProposals(threadId);
+
+  /// The holder's say on one proposal: a kept fact becomes a memory; a
+  /// kept symbol goes on the watchlist first (the server checks it), then
+  /// is marked.
+  Future<void> settleTallyProposal(LocalProposal p, {required bool keep}) =>
+      _online(() => _core.settleTallyProposal(p.messageId, p.index, keep));
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _online(() => _core.tallyReact(threadId, messageId, event));
   Future<void> tallyUndo(String threadId, String messageId) =>

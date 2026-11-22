@@ -97,6 +97,8 @@ abstract interface class CorePort {
   Future<TallyLocalTurn> tallyLocalTurn(String? threadId, String text, String lang);
   Future<TallySent> tallyLocalAnswer(String? threadId, String text, String reply);
   Future<void> forgetTallyThread(String threadId);
+  Future<List<LocalProposal>> tallyLocalProposals(String threadId);
+  Future<void> settleTallyProposal(String messageId, int index, bool keep);
 
   // The Charter (Invest; the server reads it and keeps every change).
   Future<Charter> charter(String now);
@@ -283,6 +285,12 @@ class RustCore implements CorePort {
       _core.tallyLocalAnswer(threadId: threadId, text: text, reply: reply);
   @override
   Future<void> forgetTallyThread(String threadId) => _core.forgetTallyThread(threadId: threadId);
+  @override
+  Future<List<LocalProposal>> tallyLocalProposals(String threadId) =>
+      _core.tallyLocalProposals(threadId: threadId);
+  @override
+  Future<void> settleTallyProposal(String messageId, int index, bool keep) =>
+      _core.settleTallyProposal(messageId: messageId, index: index, keep: keep);
   @override
   Future<void> tallyReact(String threadId, String messageId, String event) =>
       _core.tallyReact(threadId: threadId, messageId: messageId, event: event);

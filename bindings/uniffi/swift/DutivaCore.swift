@@ -1987,6 +1987,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func setTallyOwnModel(url: String, model: String, key: String?) throws 
     
     /**
+     * The holder's say on one proposal: keeping a fact writes the memory;
+     * keeping a symbol only marks it (the app watches it).
+     *
+     * # Errors
+     * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+     * refusals.
+     */
+    func settleTallyProposal(messageId: String, index: UInt32, keep: Bool) throws 
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -2163,6 +2173,14 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * write.
      */
     func tallyLocalAnswer(threadId: String?, text: String, reply: String) throws  -> TallySent
+    
+    /**
+     * What a local Tally proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+    func tallyLocalProposals(threadId: String) throws  -> [LocalProposal]
     
     /**
      * Builds a turn for a model on this device; a crisis turn has no
@@ -5124,6 +5142,25 @@ open func setTallyOwnModel(url: String, model: String, key: String?)throws   {tr
 }
     
     /**
+     * The holder's say on one proposal: keeping a fact writes the memory;
+     * keeping a symbol only marks it (the app watches it).
+     *
+     * # Errors
+     * `Rejected` (`proposal_not_found`, `proposal_settled`); a memory's
+     * refusals.
+     */
+open func settleTallyProposal(messageId: String, index: UInt32, keep: Bool)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_settle_tally_proposal(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(messageId),
+        FfiConverterUInt32.lower(index),
+        FfiConverterBool.lower(keep),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Lets Mira read an entry, or takes that back.
      *
      * # Errors
@@ -5470,6 +5507,22 @@ open func tallyLocalAnswer(threadId: String?, text: String, reply: String)throws
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
         FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a local Tally proposed in one conversation, oldest first.
+     *
+     * # Errors
+     * A vault read.
+     */
+open func tallyLocalProposals(threadId: String)throws  -> [LocalProposal]  {
+    return try  FfiConverterSequenceTypeLocalProposal.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_tally_local_proposals(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
     )
 })
 }
@@ -12108,6 +12161,93 @@ public func FfiConverterTypeLocalModel_lift(_ buf: RustBuffer) throws -> LocalMo
 #endif
 public func FfiConverterTypeLocalModel_lower(_ value: LocalModel) -> RustBuffer {
     return FfiConverterTypeLocalModel.lower(value)
+}
+
+
+/**
+ * Something a local Tally proposed with a reply (ADR-0015).
+ */
+public struct LocalProposal: Equatable, Hashable {
+    public var messageId: String
+    public var index: UInt32
+    /**
+     * `memory` or `watch`.
+     */
+    public var kind: String
+    /**
+     * The fact, or the symbol.
+     */
+    public var value: String
+    /**
+     * `open`, `kept` or `dismissed`.
+     */
+    public var state: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(messageId: String, index: UInt32, 
+        /**
+         * `memory` or `watch`.
+         */kind: String, 
+        /**
+         * The fact, or the symbol.
+         */value: String, 
+        /**
+         * `open`, `kept` or `dismissed`.
+         */state: String) {
+        self.messageId = messageId
+        self.index = index
+        self.kind = kind
+        self.value = value
+        self.state = state
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension LocalProposal: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeLocalProposal: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> LocalProposal {
+        return
+            try LocalProposal(
+                messageId: FfiConverterString.read(from: &buf), 
+                index: FfiConverterUInt32.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                state: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: LocalProposal, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.messageId, into: &buf)
+        FfiConverterUInt32.write(value.index, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterString.write(value.state, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalProposal_lift(_ buf: RustBuffer) throws -> LocalProposal {
+    return try FfiConverterTypeLocalProposal.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeLocalProposal_lower(_ value: LocalProposal) -> RustBuffer {
+    return FfiConverterTypeLocalProposal.lower(value)
 }
 
 
@@ -19800,6 +19940,31 @@ fileprivate struct FfiConverterSequenceTypeLibraryRead: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeLocalProposal: FfiConverterRustBuffer {
+    typealias SwiftType = [LocalProposal]
+
+    public static func write(_ value: [LocalProposal], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeLocalProposal.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [LocalProposal] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [LocalProposal]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeLocalProposal.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeMemory: FfiConverterRustBuffer {
     typealias SwiftType = [Memory]
 
@@ -21475,6 +21640,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_tally_own_model() != 23826) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_settle_tally_proposal() != 10450) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_share_journal_entry() != 65228) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -21539,6 +21707,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_answer() != 53329) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_proposals() != 62413) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_tally_local_turn() != 4960) {

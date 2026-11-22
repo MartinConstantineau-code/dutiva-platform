@@ -49,3 +49,6 @@ app.*.map.json
 
 # The core and bridge built for the web (tool/build_web_core.sh); never committed.
 web/pkg/
+
+# The browser's Gemma runtime (tool/fetch_web_genai.sh; about 54 MB)
+web/genai/vendor/

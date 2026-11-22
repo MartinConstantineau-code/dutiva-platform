@@ -6,6 +6,7 @@ import 'background_sync.dart';
 import 'dart:math';
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' show setGemmaMirror;
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_design/wheel_glide.dart';
@@ -21,6 +22,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'book.dart';
 import 'core_port.dart';
+import 'device_model.dart';
 import 'failures.dart';
 import 'home_shell.dart';
 import 'incoming_links.dart';
@@ -41,6 +43,10 @@ const _keyName = 'dutiva.invest.db_key.v1';
 /// accounts in memory, no server, nothing synced. For demos and device
 /// checks; the build says so on screen.
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
+
+/// An address that serves Gemma's files instead of Hugging Face
+/// (ADR-0015); empty: Hugging Face.
+const _gemmaMirror = String.fromEnvironment('GEMMA_MIRROR');
 
 Future<void> main() async {
   // An emailed sign-in link's fragment is read before anything else: once
@@ -81,6 +87,7 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('invest: background sync unavailable: ${e.runtimeType}');
   }
+  setGemmaMirror(_gemmaMirror.isEmpty ? null : _gemmaMirror);
   runApp(InvestApp(boot: _boot(link), prefs: prefs, links: deviceLinks()));
 }
 
@@ -102,6 +109,8 @@ Future<Book> _boot(String? link) async {
       RustCore(
         await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey, takeOver: link != null),
       ),
+      deviceEngines: deviceEngines,
+      deviceSetup: const PlatformDeviceSetup(),
     );
     // An emailed sign-in link opens this build with the session in the
     // address; the core turns it into a session, then it leaves the
@@ -137,7 +146,11 @@ Future<Book> _boot(String? link) async {
     supabaseUrl: _supabaseUrl,
     anonKey: _anonKey,
   );
-  final book = Book(RustCore(core));
+  final book = Book(
+    RustCore(core),
+    deviceEngines: deviceEngines,
+    deviceSetup: const PlatformDeviceSetup(),
+  );
   await book.load();
   return book;
 }

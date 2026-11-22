@@ -4044,6 +4044,55 @@ mod tests {
         );
     }
 
+    #[cfg(all(feature = "tally", feature = "memory"))]
+    #[test]
+    fn a_local_tallys_proposals_apply_only_on_the_holders_say() {
+        let (core, _) = signed_in();
+        core.set_tally_brain("device").unwrap();
+        let sent = core
+            .tally_local_answer(
+                None,
+                "What should I keep in mind?",
+                "You said you save for a house.\nREMEMBER: Saves for a house by 2030\nWATCH: vfv.to",
+            )
+            .unwrap();
+        let thread = sent.thread_id.unwrap();
+        let messages = core.tally_messages(&thread, "en").unwrap();
+        assert_eq!(messages[1].text, "You said you save for a house.");
+        let proposals = core.tally_local_proposals(&thread).unwrap();
+        assert_eq!(
+            proposals
+                .iter()
+                .map(|p| (p.kind.as_str(), p.value.as_str(), p.state.as_str()))
+                .collect::<Vec<_>>(),
+            [
+                ("memory", "Saves for a house by 2030", "open"),
+                ("watch", "VFV.TO", "open")
+            ]
+        );
+        // Nothing applied yet: no memory until the holder keeps it.
+        let before = core.memories().unwrap().len();
+        let reply = &proposals[0].message_id;
+        core.settle_tally_proposal(reply, 0, true).unwrap();
+        let kept = core.memories().unwrap();
+        assert_eq!(kept.len(), before + 1);
+        assert!(kept.iter().any(|m| m.text == "Saves for a house by 2030"
+            && m.confirmed
+            && m.source == "model_proposed"));
+        core.settle_tally_proposal(reply, 1, false).unwrap();
+        assert!(matches!(
+            core.settle_tally_proposal(reply, 1, true),
+            Err(CoreError::Rejected(c)) if c == "proposal_settled"
+        ));
+        let states: Vec<String> = core
+            .tally_local_proposals(&thread)
+            .unwrap()
+            .into_iter()
+            .map(|p| p.state)
+            .collect();
+        assert_eq!(states, ["kept", "dismissed"]);
+    }
+
     #[cfg(feature = "tally")]
     #[test]
     fn the_holders_own_model_keeps_their_key_for_its_address_only() {

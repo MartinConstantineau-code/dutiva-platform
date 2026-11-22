@@ -129,6 +129,39 @@ abstract final class S {
     'With this device or your own model, conversations stay on this device only, and Tally sees your portfolio as of the last sync, without live quotes or news. Her answers aren’t checked by Dutiva’s servers. Informational, not investment advice, on every model.',
     'Avec cet appareil ou votre propre modèle, les conversations restent sur cet appareil seulement, et Tally voit votre portefeuille à la dernière synchronisation, sans cours en direct ni nouvelles. Ses réponses ne sont pas vérifiées par les serveurs de Dutiva. Information, pas conseil en placement, avec tout modèle.',
   );
+  static const deviceSetupTitle = Msg('A model on this device', 'Un modèle sur cet appareil');
+  static const deviceBuiltInReady = Msg(
+    '{name} is ready on this device.',
+    '{name} est prêt sur cet appareil.',
+  );
+  static const deviceBuiltInGet = Msg('Get {name}', 'Obtenir {name}');
+  static const deviceBuiltInGetting = Msg(
+    '{name} is getting ready. It can take a few minutes.',
+    '{name} se prépare. Cela peut prendre quelques minutes.',
+  );
+  static const deviceGemmaReady = Msg('{name} is on this device.', '{name} est sur cet appareil.');
+  static const deviceGemmaGet = Msg('Download {name} ({size})', 'Télécharger {name} ({size})');
+  static const deviceGemmaHint = Msg(
+    'Google’s open model, downloaded once from Hugging Face and kept on this device. Use Wi-Fi: it’s large.',
+    'Le modèle ouvert de Google, téléchargé une fois depuis Hugging Face et gardé sur cet appareil. Utilisez le Wi-Fi : il est volumineux.',
+  );
+  static const deviceGemmaToken = Msg(
+    'Your Hugging Face token (optional)',
+    'Votre jeton Hugging Face (facultatif)',
+  );
+  static const deviceGemmaTokenHint = Msg(
+    'Only needed if Hugging Face asks for it. Sent only to Hugging Face, never kept.',
+    'Nécessaire seulement si Hugging Face le demande. Envoyé seulement à Hugging Face, jamais gardé.',
+  );
+  static const deviceGemmaRemove = Msg('Remove {name}', 'Retirer {name}');
+  static const deviceGemmaFailed = Msg(
+    'The download stopped. Try again: it picks up where it left off.',
+    'Le téléchargement s’est arrêté. Réessayez : il reprend là où il s’est arrêté.',
+  );
+  static const deviceGemmaNeedsAccess = Msg(
+    'Hugging Face asks for access. Add your token, then try again.',
+    'Hugging Face demande un accès. Ajoutez votre jeton, puis réessayez.',
+  );
   static const ownAddress = Msg('Address', 'Adresse');
   static const ownAddressHint = Msg(
     'http://localhost:11434 or https://openrouter.ai/api/v1',
@@ -165,6 +198,13 @@ abstract final class S {
     'Cette conversation est gardée sur cet appareil. Pour la poursuivre, faites réfléchir Tally sur cet appareil ou sur votre propre modèle.',
   );
   static const forgetConversation = Msg('Delete this conversation', 'Supprimer cette conversation');
+  static const proposalMemory = Msg('Keep in memory: {value}', 'Garder en mémoire : {value}');
+  static const proposalWatch = Msg('Watch {value}', 'Suivre {value}');
+  static const proposalKeep = Msg('Keep', 'Garder');
+  static const proposalAdd = Msg('Add to watchlist', 'Ajouter à la liste de suivi');
+  static const proposalDismiss = Msg('Not now', 'Pas maintenant');
+  static const proposalKept = Msg('Kept.', 'Gardé.');
+  static const proposalDismissed = Msg('Set aside.', 'Mis de côté.');
   static const errNotPrivate = Msg(
     'An http address must be on your own computer or network. Use https for a provider.',
     'Une adresse http doit être sur votre ordinateur ou votre réseau. Utilisez https pour un fournisseur.',
