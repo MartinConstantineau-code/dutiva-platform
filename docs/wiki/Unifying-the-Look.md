@@ -71,6 +71,24 @@ it silently.
   and vector art are paid on every frame there (Design system, Motion
   cost in the browser).
 
+## The assistant, the same way
+
+An assistant on any app or site follows
+[ADR-0018](../adr/0018-one-ai-pattern.md):
+
+- **Where it thinks:** the same three choices (`dutiva`, `device`,
+  `own`) on one settings screen, "Where [assistant] thinks", built from
+  the shared widgets.
+- **What the app does:** it never writes a prompt or reads a reply's
+  meaning; the core does both.
+- **Safety:** a crisis turn never reaches a device or own model.
+- **Proposals:** what a local model proposes is a draft until the
+  person confirms it.
+- **The words:** they say whose model it is and what it sees, and show
+  a model's size before it downloads.
+
+A new product adopts ADR-0018 in an ADR of its own.
+
 ## Shared look, separate products
 
 A shared look is not shared infrastructure

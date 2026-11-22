@@ -152,6 +152,19 @@ those items.
 
 ## On the device
 
+**One pattern for every assistant**
+([ADR-0018](../adr/0018-one-ai-pattern.md), accepted 2026-11-22, not
+built). Every assistant offers the same three choices, `dutiva`,
+`device` and `own`, and in each:
+
+- the core builds the turn and files the reply;
+- the crisis rule runs before any model;
+- `device` and `own` conversations stay in the vault.
+
+One package, `dutiva_device_ai`, is to serve every on-device engine
+behind one local `OpenAI`-style address, absorbing `dutiva_mind`. Today
+the two products still differ, as this section describes.
+
 The `ai` feature will carry embeddings and small local models on phones,
 laptops and headsets, so the cloud is used only for conversation and
 reasoning. Watches leave it out.

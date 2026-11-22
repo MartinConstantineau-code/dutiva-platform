@@ -84,6 +84,16 @@ code in this repository. Read it alongside:
   accent, its own roles and its title face. A shared look is never
   shared infrastructure. Invest's role names and dark moss, one green,
   the platform's font, Invest's web on the calm palette. Not built.
+- [ADR-0018](../adr/0018-hr-press-ops-sentinel-native.md) (accepted
+  2026-11-22): HR, Press, Ops and Sentinel become Flutter apps in this
+  repo, each product repo keeps only its own backend, the HR repo ends
+  up holding only HR, Press, Ops and Sentinel start on fresh Supabase
+  projects, and no live app ships demo data. Not built.
+- [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
+  one AI pattern for every assistant. `dutiva`, `device` or `own`; the
+  core builds every turn; safety before any model; local conversations
+  in the vault; one device package behind one local address; one
+  settings screen shape. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:
