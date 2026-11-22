@@ -32,15 +32,15 @@ keep.
 | 2026-11-18 | Wellness keeps its original "calm & organic" colours; the navy-and-metallic-gold palette of that day was undone |
 | 2026-11-19 | Wellness's type is the bundled DM Sans, with Lora for titles; its light theme is the prototype's palette |
 | 2026-11-20 | Invest's native apps use the calm palette (ADR-0013): cream, paper, navy ink, forest, gold; moss and parchment in dark. Wellness's dark is one even moss, no ambient pools |
-| 2026-11-22 | One shared base for every app (ADR-0017) |
+| 2026-11-22 | One shared base for every app (ADR-0017), with Invest's role names, Invest's dark moss ladder, one shared green (`#27573A` light, `#7FBF9A` dark), the platform's own font everywhere (the system font stack on the web; Wellness keeps Lora for titles only), and Invest's web brand on the calm palette. Retired: "obsidian terminal", Inter, JetBrains Mono, DM Sans, Wellness's sage |
 | Always | No emoji. Icons from `lucide_icons_flutter` only |
 
-## Open: ask the founder
+## Not covered: ask the founder
 
-Listed in ADR-0017 and recorded there when made: the shared role names,
-the dark page colour, one green or one per product, the faces (the
-platform font or a bundled pair), and whether Invest's web brand leaves
-"obsidian terminal" for the calm palette. Do not pick these silently.
+ADR-0017 settles the base. Anything it does not settle (a new
+product's second accents or title face, a new shared role, a change to
+a value in the base) goes to the founder and into an ADR; do not pick
+it silently.
 
 ## Rules every screen keeps
 
@@ -83,10 +83,12 @@ hero banner and mood dots, the watch's dark-only theme.
 
 ## Known gaps
 
-- Invest's and Wellness's colour roles have different names
-  (`floor`/`panel`/`signal` against `bg`/`surface`/`accent`).
-- Invest's web brand still describes near-black "obsidian terminal";
-  its native apps left it on 2026-11-20.
+- Wellness still uses its own role names (`bg`/`surface`/`accent`),
+  its lighter dark page (`#141A13`), its sage accent and DM Sans: all
+  to move (ADR-0017, build order step 2).
+- Invest's web brand (`BRAND.md`, `tokens.css`) still describes
+  near-black "obsidian terminal"; it moves to the calm palette (step
+  3).
 - The web sites keep their own copies of the palette (`tokens.css`,
   `index.css`); nothing generates them yet (ADR-0017, decision 3).
 - The Swift tokens have never been built with Xcode.

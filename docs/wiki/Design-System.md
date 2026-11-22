@@ -5,8 +5,9 @@ every Dutiva client (`packages/dutiva_design`).
 
 Every app is moving to one shared base
 ([ADR-0017](../adr/0017-one-shared-look.md), accepted 2026-11-22, not
-built): today each product still has its own token file, described
-below. An agent redesigning any app starts at
+built): Invest's role names, Invest's dark moss, one green, the
+platform's own font, and Invest's web on the calm palette. Today each
+product still has its own token file, described below. An agent redesigning any app starts at
 [Unifying the look](Unifying-the-Look.md).
 
 ## One token source, every client

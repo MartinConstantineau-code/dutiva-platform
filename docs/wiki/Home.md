@@ -82,8 +82,8 @@ code in this repository. Read it alongside:
   one shared look across every Dutiva app and site, from one shared
   token base under one set of role names; a product adds only its
   accent, its own roles and its title face. A shared look is never
-  shared infrastructure. Not built; the open decisions are listed
-  there.
+  shared infrastructure. Invest's role names and dark moss, one green,
+  the platform's font, Invest's web on the calm palette. Not built.
 - `docs/specs/`: specs for what is designed but not built, such as
   [the memory record](../specs/memory-record.md).
 - Each product's fact sheet for what the product may claim:

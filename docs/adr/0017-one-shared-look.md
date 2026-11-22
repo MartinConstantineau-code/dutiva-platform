@@ -1,8 +1,8 @@
 # ADR-0017: One shared look across the Dutiva apps
 
-**Status:** Accepted (2026-11-22) for the principle: the founder chose
-one shared design base. The open decisions below are still to be made,
-and none of it is built.
+**Status:** Accepted (2026-11-22): the founder chose one shared design
+base, and the same day took the recommended answers to its five open
+questions (below). Not built.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** every Dutiva client: the Invest and Wellness apps (phone,
@@ -43,15 +43,15 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
      control edges, and three text levels, in both themes;
    - the status colours (positive, negative, caution, informational)
      and the status-to-colour mapping rule;
-   - `onFill`, the scrim, the focus ring;
+   - the accent (`signal`, one green for every product, decided
+     below), `onFill`, the scrim, the focus ring;
    - shape (`control` 12, `panel` 16, `sheet` 28, `pill`), spacing,
      the type scale, motion, breakpoints and touch targets;
    - the accessibility floor: text 4.5:1 and control edges 3:1 on every
      surface, both themes.
 2. **A product adds only what makes it itself.** A product's file
-   (`invest.json`, `wellness.json`, later others) may set its accent
-   (with its wash and pressed shade), a second accent (Wellness's clay
-   and gold), roles only it has (Wellness's hero banner, mood dots,
+   (`invest.json`, `wellness.json`, later others) may set second
+   accents (Wellness's clay and gold), roles only it has (Wellness's hero banner, mood dots,
    `artTint`; Mira's own palette in `mira.json`), its title face, and
    nothing else. It may not redefine a shared role.
 3. **One generator, every client.** `tool/gen_tokens.dart` merges the
@@ -61,8 +61,8 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
    values instead of copying them. The generated files are never
    edited.
 4. **Two designed themes, both shared.** Light and dark are designed
-   once, in the base. A product's accent is chosen to hold the floor in
-   both.
+   once, in the base. A product's second accents are chosen to hold the
+   floor in both.
 5. **Native stays native.** The shared look is colour, shape, spacing
    and type scale. Behaviour stays each platform's (AGENTS.md, rule 8):
    the platform's navigation, controls, transitions and back gestures,
@@ -72,36 +72,53 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
    between products ([ADR-0002](0002-identity-and-cross-domain-memory.md)).
    Each product keeps its own name, mark and fact sheet.
 
-## Open decisions
+## Decided (2026-11-22)
 
-To be made by the founder before or during the build, each recorded
-here when made:
+The founder took these recommendations, and moved Invest's web brand
+to the calm palette:
 
-- **The role names.** Invest's (`floor`, `panel`, `signal`), Wellness's
-  (`bg`, `surface`, `accent`), or new neutral ones.
-- **The dark page.** Invest's moss `#0F1B14` or Wellness's `#141A13`
-  (and the surface steps above it).
-- **Each product's accent.** Invest's forest `#27573A` / `#7FBF9A`
-  against Wellness's sage `#3A744A` / `#93AF8B`: one shared green, or
-  one per product.
-- **The faces.** The Invest app uses the platform's own font (decided
-  2026-11-11) and its web Inter and JetBrains Mono; the Wellness app and
-  web use the bundled DM Sans, with Lora for titles (decided
-  2026-11-19). One answer for every app and site (the platform font, or
-  one bundled pair), or a shared text face with a title face per
-  product.
-- **Invest's web brand.** Whether `BRAND.md` and `tokens.css` move to
-  the calm palette (and so to the shared base), retiring "obsidian
-  terminal".
+1. **The role names are Invest's:** `void`, `floor`, `panel`, `raised`,
+   `line`, `lineStrong`, `text1` to `text3`, `signal` and
+   `signalSoft`, `pos`, `neg`, `warn`, `info`, `onFill`, `scrim`.
+   They are already generated for Flutter, Kotlin and Swift and used
+   by the Invest app and the watch. Wellness's shared roles take these
+   names (`bg` becomes `floor`, `surface` becomes `panel`, `accent`
+   becomes `signal`, `border` becomes `line`, `text` becomes `text1`,
+   and so on); its own roles (`clay`, `gold`, the hero banner, the
+   mood dots, `artTint`) stay in `wellness.json`.
+2. **The dark page is Invest's moss ladder:** `void` `#0B140E`,
+   `floor` `#0F1B14`, `panel` `#16241B`, `raised` `#1C2D22`, the one
+   whose contrast pairs `tokens_test.dart` already measures. Wellness's
+   dark moves to it (from `#141A13`, a shade apart); its hero and Mira
+   colours are re-checked against it.
+3. **One shared green:** forest `#27573A` in light and `#7FBF9A` in
+   dark, as `signal`. Wellness's sage `#3A744A` / `#93AF8B` gives way
+   to it (Wellness's `accentStrong` is already `#27573A`). A product
+   shows itself through its second accents, its art and its name, not
+   a different green.
+4. **The platform's own font, everywhere.** The apps (and the Flutter
+   web apps) use the platform's font for text, with tabular figures
+   for money, as AGENTS.md rule 8 asks; the web sites use the system
+   font stack (`system-ui`), so a site and its app read alike in the
+   same browser and no text face is downloaded. Retired: Inter and
+   JetBrains Mono (Invest's web), DM Sans (Wellness, 2026-11-19).
+   **A title face is the one place a product may differ:** Wellness
+   keeps Lora for page and card titles; Invest has none.
+5. **Invest's web brand moves to the calm palette.** Invest's
+   `docs/BRAND.md` and `src/styles/tokens.css` take the shared base
+   (through the generated CSS of the Decision section, point 3), retiring "obsidian
+   terminal" and its near-black and signal green.
 
 ## Build order
 
 1. Add `dutiva.json` and teach `gen_tokens.dart` to merge it, with the
    values each product has today, so nothing on screen changes; the
    contrast test (`tokens_test.dart`) runs on every merged palette.
-2. Make the open decisions above; move both apps' screens to the shared
-   names.
-3. Generate the CSS file and move the web sites to it.
+2. Move Wellness to the shared names and to the decided values (the
+   dark ladder, the shared green, the platform font); re-check its
+   hero, Mira and mood colours against the contrast floor.
+3. Generate the CSS file and move the web sites to it, Invest's onto
+   the calm palette, with `BRAND.md` rewritten to match.
 4. Bring any other app (Dutiva Web) onto it.
 
 Each step updates the [Design system](../wiki/Design-System.md) page in
