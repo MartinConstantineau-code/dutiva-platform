@@ -117,14 +117,12 @@ class Book extends ChangeNotifier {
     if (signedIn) unawaited(sync());
   }
 
-  Future<void> requestCode(String email) => _core.requestCode(email);
+  /// Emails a sign-in link (the core asks for it to land on the web app).
+  Future<void> requestLink(String email) => _core.requestCode(email);
 
-  Future<void> verifyCode(String email, String code) async {
-    await _core.verifyCode(email, code);
-    this.email = await _core.signedInEmail();
-    await _reload();
-    await sync();
-  }
+  /// Why the emailed link this build opened with did not sign in (used,
+  /// expired, refused), shown once on the sign-in screen.
+  Failure? linkFailure;
 
   /// Signs in from the emailed link: the web build opens carrying its
   /// session in the address and hands it here.

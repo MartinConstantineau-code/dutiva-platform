@@ -95,11 +95,14 @@ Future<Book> _boot() async {
     final book = Book(RustCore(await openWebCore(supabaseUrl: _supabaseUrl, anonKey: _anonKey)));
     // An emailed sign-in link opens this build with the session in the
     // address; the core turns it into a session, then it leaves the
-    // address. A link the server refuses just shows the sign-in screen.
+    // address. A link that was used or ran out opens the sign-in screen
+    // saying so, ready to send a new one.
     final link = signInLink();
     if (link != null) {
       try {
         await book.acceptLink(link);
+      } on Failure catch (f) {
+        book.linkFailure = f;
       } on Object catch (e) {
         debugPrint('invest: sign-in link not accepted: ${e.runtimeType}');
       }

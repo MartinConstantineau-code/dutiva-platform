@@ -16,10 +16,11 @@ extension type _History(JSObject _) implements JSObject {
   external void replaceState(JSAny? data, JSString unused, JSString url);
 }
 
-/// The page's address when it carries a sign-in session in the fragment.
+/// The page's address when an emailed link landed here: a session in the
+/// fragment, or the auth server's word that the link was refused.
 String? signInLink() {
-  final url = Uri.base;
-  return url.fragment.contains('access_token=') ? url.toString() : null;
+  final f = Uri.base.fragment;
+  return f.contains('access_token=') || f.contains('error_code=') ? Uri.base.toString() : null;
 }
 
 /// Removes the sign-in fragment from the address bar.

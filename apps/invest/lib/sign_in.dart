@@ -2,15 +2,16 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 
+import 'adaptive.dart';
 import 'book.dart';
 import 'failures.dart';
 import 'settings.dart';
 import 'strings.dart';
 
-/// Email → emailed code. Invite-only: the server sends codes only to
-/// invited emails, and the copy says so without confirming who is invited.
+/// Email → emailed sign-in link. Invite-only: the server sends links only
+/// to invited emails, and the copy says so without confirming who is
+/// invited. The link lands on the web app, which signs in from it.
 class SignInScreen extends StatefulWidget {
   const SignInScreen({super.key, required this.book});
   final Book book;
@@ -21,42 +22,54 @@ class SignInScreen extends StatefulWidget {
 
 class _SignInScreenState extends State<SignInScreen> {
   final _email = TextEditingController();
-  final _code = TextEditingController();
-  bool _codeSent = false;
+  bool _sent = false;
   bool _busy = false;
+  Msg? _note;
   Msg? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    // The link this build opened with did not sign in: say why, once.
+    final f = widget.book.linkFailure;
+    widget.book.linkFailure = null;
+    if (f != null) _error = _messageFor(f);
+  }
 
   @override
   void dispose() {
     _email.dispose();
-    _code.dispose();
     super.dispose();
   }
 
-  Future<void> _run(Future<void> Function() action) async {
+  static Msg _messageFor(Failure f) => switch ((f.kind, f.code)) {
+    (FailureKind.rejected, 'link_expired') => S.linkExpired,
+    (FailureKind.rejected, 'bad_link') || (FailureKind.signedOut, _) => S.badLink,
+    (FailureKind.rejected, 'rate_limited') => S.linkRateLimited,
+    _ => failureMessage(f),
+  };
+
+  Future<void> _send({bool again = false}) async {
+    final email = _email.text.trim();
+    if (email.isEmpty || _busy) return;
     setState(() {
       _busy = true;
       _error = null;
+      _note = null;
     });
     try {
-      await action();
+      await widget.book.requestLink(email);
+      Feel.commit();
+      setState(() {
+        _sent = true;
+        _note = again ? S.linkResent : null;
+      });
     } on Failure catch (f) {
-      setState(() => _error = failureMessage(f));
+      setState(() => _error = _messageFor(f));
     } finally {
       if (mounted) setState(() => _busy = false);
     }
   }
-
-  Future<void> _send() => _run(() async {
-    if (_email.text.trim().isEmpty) return;
-    await widget.book.requestCode(_email.text.trim());
-    setState(() => _codeSent = true);
-  });
-
-  Future<void> _verify() => _run(() async {
-    if (_code.text.trim().length != 6) return;
-    await widget.book.verifyCode(_email.text.trim(), _code.text.trim());
-  });
 
   @override
   Widget build(BuildContext context) {
@@ -79,19 +92,20 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                     const SizedBox(height: Space.sm),
                     Text(
-                      context.t(S.signInTitle),
+                      context.t(_sent ? S.checkEmail : S.signInTitle),
                       style: Theme.of(context).textTheme.headlineMedium,
                     ),
                     const SizedBox(height: Space.md),
                     Text(
-                      _codeSent
-                          ? context.tf(S.codeSent, {'email': _email.text.trim()})
+                      _sent
+                          ? context.tf(S.linkSent, {'email': _email.text.trim()})
                           : context.t(S.signInBody),
                       style: TextStyle(color: t.text2, height: 1.4),
                     ),
                     const SizedBox(height: Space.xl),
-                    if (!_codeSent) ...[
+                    if (!_sent) ...[
                       TextField(
+                        key: const ValueKey('sign-in-email'),
                         controller: _email,
                         enabled: !_busy,
                         autofocus: true,
@@ -104,42 +118,40 @@ class _SignInScreenState extends State<SignInScreen> {
                       const SizedBox(height: Space.lg),
                       FilledButton(
                         onPressed: _busy ? null : _send,
-                        child: Text(context.t(S.sendCode)),
+                        child: Text(context.t(S.sendLink)),
                       ),
                     ] else ...[
-                      TextField(
-                        controller: _code,
-                        enabled: !_busy,
-                        autofocus: true,
-                        keyboardType: TextInputType.number,
-                        autofillHints: const [AutofillHints.oneTimeCode],
-                        inputFormatters: [
-                          FilteringTextInputFormatter.digitsOnly,
-                          LengthLimitingTextInputFormatter(6),
-                        ],
-                        textInputAction: TextInputAction.done,
-                        onSubmitted: (_) => _verify(),
-                        style: dataStyle(size: TypeScale.input).copyWith(letterSpacing: 6),
-                        decoration: InputDecoration(labelText: context.t(S.code)),
+                      Text(
+                        context.t(S.linkSentHint),
+                        style: TextStyle(color: t.text3, height: 1.4),
                       ),
                       const SizedBox(height: Space.lg),
-                      FilledButton(
-                        onPressed: _busy ? null : _verify,
-                        child: Text(context.t(S.verify)),
+                      OutlinedButton(
+                        onPressed: _busy ? null : () => _send(again: true),
+                        child: Text(context.t(S.resendLink)),
                       ),
                       TextButton(
                         onPressed: _busy
                             ? null
                             : () => setState(() {
-                                _codeSent = false;
-                                _code.clear();
+                                _sent = false;
+                                _note = null;
+                                _error = null;
                               }),
                         child: Text(context.t(S.otherEmail)),
                       ),
                     ],
+                    if (_note != null) ...[
+                      const SizedBox(height: Space.lg),
+                      Text(context.t(_note!), style: TextStyle(color: t.text2)),
+                    ],
                     if (_error != null) ...[
                       const SizedBox(height: Space.lg),
-                      Text(context.t(_error!), style: TextStyle(color: t.neg)),
+                      Text(
+                        context.t(_error!),
+                        key: const ValueKey('sign-in-error'),
+                        style: TextStyle(color: t.neg),
+                      ),
                     ],
                     const SizedBox(height: Space.xxl),
                     Text(

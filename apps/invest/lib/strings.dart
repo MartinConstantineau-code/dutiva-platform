@@ -155,15 +155,38 @@ abstract final class S {
   /// advice, not a registered dealer or adviser.
   static const disclaimer = InvestCommon.disclaimer;
 
-  // Sign-in
+  // Sign-in: an emailed link, no code [FR self-authored]
   static const signInTitle = InvestCommon.signInTitle;
-  static const signInBody = InvestCommon.signInBody;
+  static const signInBody = Msg(
+    'Enter your email and we’ll send you a sign-in link. Access is invite-only.',
+    'Entrez votre courriel et nous vous enverrons un lien de connexion. L’accès est sur invitation seulement.',
+  );
   static const email = InvestCommon.email;
-  static const sendCode = InvestCommon.sendCode;
-  static const codeSent = InvestCommon.codeSentTo;
-  static const code = InvestCommon.code;
-  static const verify = InvestCommon.verify;
+  static const sendLink = Msg('Email me a link', 'M’envoyer un lien');
+  static const checkEmail = Msg('Check your email', 'Consultez vos courriels');
+  static const linkSent = Msg(
+    'We sent a sign-in link to {email}. Open it to sign in. It works once, within an hour.',
+    'Nous avons envoyé un lien de connexion à {email}. Ouvrez-le pour vous connecter. Il ne sert qu’une fois, dans l’heure qui suit.',
+  );
+  static const linkSentHint = Msg(
+    'Nothing yet? Look in your spam folder. A few links can be sent per hour.',
+    'Rien encore? Regardez dans vos indésirables. Quelques liens seulement peuvent être envoyés par heure.',
+  );
+  static const resendLink = Msg('Send a new link', 'Envoyer un nouveau lien');
+  static const linkResent = Msg('A new link is on its way.', 'Un nouveau lien est en route.');
   static const otherEmail = InvestCommon.changeEmail;
+  static const linkExpired = Msg(
+    'That sign-in link was already used or has expired. Send yourself a new one.',
+    'Ce lien de connexion a déjà servi ou a expiré. Envoyez-vous-en un nouveau.',
+  );
+  static const badLink = Msg(
+    'That sign-in link didn’t work. Send yourself a new one.',
+    'Ce lien de connexion n’a pas fonctionné. Envoyez-vous-en un nouveau.',
+  );
+  static const linkRateLimited = Msg(
+    'Only a few sign-in links can be sent per hour. Use the last one, or try again later.',
+    'Seuls quelques liens de connexion peuvent être envoyés par heure. Utilisez le dernier, ou réessayez plus tard.',
+  );
 
   // Ledger [FR self-authored]
   static const ledgerTitle = InvestLedger.cash;

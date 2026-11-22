@@ -29,7 +29,7 @@ memories and sync.
 | `lib/checkups_screen.dart` | Check-ups: each holding's reason with the server's status and the reason in words, its business checks to answer (Yes, No, Not sure yet), add or remove (a reached one asks why); goals, topics, alerts to triage and the alert rules; and Today's holdings by check-up state (`HeldByStateCard`). |
 | `lib/plan_screen.dart` | Your plan: steadying (the check-in on or off, hide amounts, delete my check-ins), appearance, language, the lock, background sync, account, the core's version and the disclaimer. |
 | `lib/adaptive.dart` | Native behaviour per platform: `confirm` dialogs, `AdaptiveChoice` segmented controls, `Feel` haptics. |
-| `lib/sign_in.dart` | Email, then the emailed code. |
+| `lib/sign_in.dart` | Email, then the emailed sign-in link. |
 | `lib/ledger_screen.dart` | Portfolio: sync status, the portfolio's top and holdings, then the cash ledger (accounts, totals, each account's ledger, entry actions). |
 | `lib/record_sheet.dart` | The record form: a bottom sheet on phones, a dialog on wide windows. |
 | `lib/memories_screen.dart` | Memories: reviews, Tally's drafts, kept memories, and the add and edit form. |
@@ -142,17 +142,32 @@ Here is how the shell navigates:
 
 ### Sign-in
 
-Email, then a code, in the web app's words (ported from its
-catalogue). Sign-in is invite-only: the server sends codes only to
+Email, then an emailed link: there is no code to type. The project
+sends Supabase's default magic-link email, whose template can't carry
+the code on the free tier with the built-in mail service, so the link is
+the one way in. Sign-in is invite-only: the server sends links only to
 invited emails (`create_user: false`), and an email with no invitation
-gets the web's "This email has no invitation" message. "Use a different
-email" goes back a step. The standing disclaimer sits at the foot of the
-screen.
+gets the web's "This email has no invitation" message. Once sent, the
+screen says to check the email, with "Send a new link" and "Use a
+different email"; too many links in an hour (`rate_limited`) says so.
+The standing disclaimer sits at the foot of the screen.
 
-The email also carries a link, which lands on this build (`redirect_to`
-names `/app` in the request): at boot `sign_in_link` reads the address,
-`book.acceptLink` lets the core turn its tokens into a session, and the
-address is cleaned. A refused link just shows this screen.
+Every link lands on the web build at `/app`:
+
+- The core names it in the request (`redirect_to`, in the query string).
+- The Invest site's own sign-in asks for the same landing
+  (`emailRedirectTo`), and its `index.html` hands on any link that
+  still lands on its pages (an older request, a stale page) to `/app`,
+  fragment and all, before its own auth client can read it.
+
+At boot `sign_in_link` reads the address, `book.acceptLink` lets the
+core turn its tokens into a session, and the address is cleaned. A link
+that was used or ran out (`link_expired`) or didn't work (`bad_link`)
+opens this screen saying so, ready to send a new one.
+
+On a phone, tablet or watch build the link opens the browser, not the
+app: those builds can't sign in until the app answers its own links
+(App Links on Android, Universal Links on iOS).
 
 ### Ledger
 

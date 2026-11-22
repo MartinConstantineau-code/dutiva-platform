@@ -160,12 +160,12 @@ impl Core {
     /// says who they belong to — the same check the code goes through.
     ///
     /// # Errors
-    /// [`CoreError::Rejected`] (`bad_link`) when the URL carries no usable
-    /// tokens, [`CoreError::SignedOut`] when they no longer stand, and the
-    /// usual offline/server failures.
+    /// [`CoreError::Rejected`] (`link_expired` when the auth server says
+    /// the link was used or ran out, `bad_link` when the URL carries no
+    /// usable tokens), [`CoreError::SignedOut`] when the tokens no longer
+    /// stand, and the usual offline/server failures.
     pub fn accept_link(&self, url: &str) -> Result<()> {
-        let (access_token, refresh_token, expires_at) =
-            link_tokens(url).ok_or_else(|| CoreError::Rejected("bad_link".into()))?;
+        let (access_token, refresh_token, expires_at) = link_tokens(url)?;
         let user = self.remote.get_user(&access_token)?;
         self.adopt_session(&Session {
             access_token,
@@ -526,13 +526,17 @@ impl Core {
 /// `https://invest.dutiva.ca/app#access_token=…&refresh_token=…&expires_in=3600`.
 /// `access_token` and `refresh_token` are required; the expiry falls back
 /// to `expires_in`, else the usual hour. Tokens are URL-safe characters,
-/// so no decoding is needed.
-fn link_tokens(url: &str) -> Option<(String, String, i64)> {
-    let fragment = url.split('#').nth(1)?;
+/// so no decoding is needed. A link the auth server refused lands with
+/// `error_code` instead (`#error=access_denied&error_code=otp_expired…`):
+/// a used or expired one is `link_expired`, anything else `bad_link`.
+fn link_tokens(url: &str) -> Result<(String, String, i64)> {
+    let bad = || CoreError::Rejected("bad_link".into());
+    let fragment = url.split('#').nth(1).ok_or_else(bad)?;
     let mut access_token = None;
     let mut refresh_token = None;
     let mut expires_at = None;
     let mut expires_in = None;
+    let mut error = None;
     for pair in fragment.split('&') {
         let Some((key, value)) = pair.split_once('=') else {
             continue;
@@ -542,14 +546,28 @@ fn link_tokens(url: &str) -> Option<(String, String, i64)> {
             "refresh_token" => refresh_token = Some(value.to_owned()),
             "expires_at" => expires_at = value.parse().ok(),
             "expires_in" => expires_in = value.parse().ok(),
+            "error_code" => error = Some(value.to_owned()),
+            "error" => {
+                error.get_or_insert_with(|| value.to_owned());
+            }
             _ => {}
         }
     }
+    if let Some(code) = error {
+        return Err(CoreError::Rejected(
+            if code == "otp_expired" {
+                "link_expired"
+            } else {
+                "bad_link"
+            }
+            .into(),
+        ));
+    }
     let expires_at = expires_at
         .or_else(|| expires_in.map(|i: i64| OffsetDateTime::now_utc().unix_timestamp() + i));
-    Some((
-        access_token?,
-        refresh_token?,
+    Ok((
+        access_token.ok_or_else(bad)?,
+        refresh_token.ok_or_else(bad)?,
         expires_at.unwrap_or_else(|| OffsetDateTime::now_utc().unix_timestamp() + 3600),
     ))
 }
@@ -2333,7 +2351,19 @@ mod tests {
         // Without tokens the URL is no sign-in link at all.
         assert!(matches!(
             core.accept_link("https://invest.dutiva.ca/app"),
-            Err(CoreError::Rejected(_))
+            Err(CoreError::Rejected(c)) if c == "bad_link"
+        ));
+        // A used or expired link comes back with the auth server's error.
+        assert!(matches!(
+            core.accept_link(
+                "https://invest.dutiva.ca/app#error=access_denied&error_code=otp_expired\
+                 &error_description=Email+link+is+invalid+or+has+expired"
+            ),
+            Err(CoreError::Rejected(c)) if c == "link_expired"
+        ));
+        assert!(matches!(
+            core.accept_link("https://invest.dutiva.ca/app#error=server_error"),
+            Err(CoreError::Rejected(c)) if c == "bad_link"
         ));
         // Tokens the auth server refuses leave the person signed out.
         assert!(matches!(
