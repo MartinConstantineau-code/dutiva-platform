@@ -42,6 +42,9 @@ const _keyName = 'dutiva.invest.db_key.v1';
 const _preview = bool.fromEnvironment('DUTIVA_PREVIEW');
 
 Future<void> main() async {
+  // An emailed sign-in link's fragment is read before anything else: once
+  // the app starts, its router rewrites the address and the tokens are gone.
+  final link = signInLink();
   // In the browser a mouse wheel glides, as on the pages around the app.
   GlideBinding.ensureInitialized();
   // Edge to edge, as native apps draw: the app paints behind the status and
@@ -77,13 +80,13 @@ Future<void> main() async {
   } on Object catch (e) {
     debugPrint('invest: background sync unavailable: ${e.runtimeType}');
   }
-  runApp(InvestApp(boot: _boot(), prefs: prefs));
+  runApp(InvestApp(boot: _boot(link), prefs: prefs));
 }
 
 /// Opens the encrypted book. The 32-byte key is created once per install
 /// and lives only in the platform's secure store (Keychain, Keystore,
 /// libsecret); losing it means a fresh sync, never lost server data.
-Future<Book> _boot() async {
+Future<Book> _boot(String? link) async {
   if (_preview) {
     final book = Book(RustCore(await DutivaCore.preview()), preview: true);
     await book.load();
@@ -97,7 +100,6 @@ Future<Book> _boot() async {
     // address; the core turns it into a session, then it leaves the
     // address. A link that was used or ran out opens the sign-in screen
     // saying so, ready to send a new one.
-    final link = signInLink();
     if (link != null) {
       try {
         await book.acceptLink(link);
