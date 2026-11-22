@@ -119,7 +119,8 @@ full parity). It runs the same way, with the core unchanged:
 - **Measured** in Chrome on the founder's laptop (2026-11-22): the model
   loads and answers the first turn in 28 s; after that, a short turn
   takes 1.2 s, in English or French.
-- **Not yet seen:** the relay on the live site (a local server can't
-  register the service worker in the app's browser pane), and Chrome's
-  local-network permission (the relay answers before any network
-  request, so none should be asked).
+- **Seen live** (2026-11-22, wellness.dutiva.ca): a synchronous request
+  from a worker to `http://127.0.0.1:47321/v1/models` got the service
+  worker's own answer, with no network request and no permission prompt.
+  Not yet seen: a turn with the model downloaded on the live site, and
+  any phone's browser.
