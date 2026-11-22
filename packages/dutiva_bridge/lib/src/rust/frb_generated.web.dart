@@ -170,6 +170,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw);
 
   @protected
+  HrOvertimePay dco_decode_box_autoadd_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrTerminationPay dco_decode_box_autoadd_hr_termination_pay(dynamic raw);
+
+  @protected
   PlatformInt64 dco_decode_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -354,6 +360,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Holding dco_decode_holding(dynamic raw);
+
+  @protected
+  HrOvertimePay dco_decode_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrTerminationPay dco_decode_hr_termination_pay(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -710,6 +722,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw);
 
   @protected
+  HrOvertimePay? dco_decode_opt_box_autoadd_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrTerminationPay? dco_decode_opt_box_autoadd_hr_termination_pay(dynamic raw);
+
+  @protected
   PlatformInt64? dco_decode_opt_box_autoadd_i_64(dynamic raw);
 
   @protected
@@ -1039,6 +1057,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine sse_decode_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
+  HrOvertimePay sse_decode_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrTerminationPay sse_decode_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -1223,6 +1247,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   Holding sse_decode_holding(SseDeserializer deserializer);
+
+  @protected
+  HrOvertimePay sse_decode_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrTerminationPay sse_decode_hr_termination_pay(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -1579,6 +1609,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   DropLine? sse_decode_opt_box_autoadd_drop_line(SseDeserializer deserializer);
 
   @protected
+  HrOvertimePay? sse_decode_opt_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrTerminationPay? sse_decode_opt_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer);
 
   @protected
@@ -1925,6 +1961,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_drop_line(DropLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_box_autoadd_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer);
 
   @protected
@@ -2109,6 +2151,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_holding(Holding self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -2466,6 +2514,15 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_drop_line(DropLine? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_overtime_pay(HrOvertimePay? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_termination_pay(
+    HrTerminationPay? self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_opt_box_autoadd_i_64(PlatformInt64? self, SseSerializer serializer);

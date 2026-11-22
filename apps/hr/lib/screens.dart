@@ -1,0 +1,297 @@
+// HR's screens, phone first and widened after (AGENTS.md rules 7 and 8):
+// Home, the Advisor's statutory estimates, People, Cases and All areas.
+// A workspace starts empty on purpose: no sample person, case or number
+// ships in a live app (ADR-0019, decision 5). Areas the app does not draw
+// yet say so plainly.
+
+import 'package:dutiva_design/hr.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/hr.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
+
+import 'adaptive.dart';
+import 'app.dart';
+import 'core_port.dart';
+import 'estimates.dart';
+
+/// The widest a page of prose grows on a wide window.
+const _readingColumn = 720.0;
+
+/// One page: a Lora title, then its cards, in one reading column, scrolling
+/// clear of the system bars and the keyboard.
+class HrPage extends StatelessWidget {
+  const HrPage({super.key, required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _readingColumn),
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xxl),
+            children: [
+              Semantics(
+                header: true,
+                child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+              ),
+              const SizedBox(height: Space.md),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A card with an optional Lora title.
+class HrCard extends StatelessWidget {
+  const HrCard({super.key, this.title, required this.children, this.care = false});
+
+  final String? title;
+  final List<Widget> children;
+
+  /// A care moment (a decision about a person): the shared gold edge.
+  final bool care;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return Card(
+      margin: const EdgeInsets.only(bottom: Space.md),
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(Radii.panel),
+        side: BorderSide(color: care ? t.gold : t.line, width: care ? 2 : 1),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(Space.lg),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (title != null) ...[
+              Semantics(
+                header: true,
+                child: Text(title!, style: hrDisplay(color: t.text1)),
+              ),
+              const SizedBox(height: Space.sm),
+            ],
+            ...children,
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+/// Secondary prose.
+class Quiet extends StatelessWidget {
+  const Quiet(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DutivaTokens.of(context).text2),
+  );
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({super.key, required this.openAdvisor});
+  final VoidCallback openAdvisor;
+
+  @override
+  Widget build(BuildContext context) => HrPage(
+    title: context.t(HrCommon.homeTitle),
+    children: [
+      HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))]),
+      HrCard(
+        title: context.t(HrCommon.setupTitle),
+        children: [
+          Quiet(context.t(HrCommon.setupPath)),
+          const SizedBox(height: Space.md),
+          FilledButton.icon(
+            onPressed: openAdvisor,
+            icon: const Icon(LucideIcons.calculator),
+            label: Text(context.t(HrEstimates.noticeTitle)),
+          ),
+        ],
+      ),
+    ],
+  );
+}
+
+class AdvisorScreen extends StatelessWidget {
+  const AdvisorScreen({super.key, required this.core});
+  final CorePort core;
+
+  @override
+  Widget build(BuildContext context) => HrPage(
+    title: context.t(HrCommon.advisorTitle),
+    children: [
+      Quiet(context.t(HrCommon.advisorIntro)),
+      const SizedBox(height: Space.md),
+      TerminationCard(core: core),
+      OvertimeCard(core: core),
+      Quiet(context.t(HrCommon.disclaimer)),
+    ],
+  );
+}
+
+class PeopleScreen extends StatelessWidget {
+  const PeopleScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => HrPage(
+    title: context.t(HrCommon.peopleTitle),
+    children: [
+      HrCard(children: [Quiet(context.t(HrCommon.peopleEmpty))]),
+    ],
+  );
+}
+
+class CasesScreen extends StatelessWidget {
+  const CasesScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) => HrPage(
+    title: context.t(HrCommon.casesTitle),
+    children: [
+      HrCard(children: [Quiet(context.t(HrCommon.casesEmpty))]),
+    ],
+  );
+}
+
+/// Every area, grouped as the prototype groups them, then the settings and
+/// the crisis line. Navigation lives here as a destination of its own,
+/// never hidden in a settings sheet.
+class AreasScreen extends StatelessWidget {
+  const AreasScreen({super.key, required this.prefs});
+  final Prefs prefs;
+
+  static const groups = [
+    (
+      HrCommon.groupPeople,
+      [HrCommon.workflows, HrCommon.hiring, HrCommon.wellbeing, HrCommon.messages],
+    ),
+    (HrCommon.groupLaw, [HrCommon.documents, HrCommon.knowledge, HrCommon.policies]),
+    (HrCommon.groupPay, [HrCommon.compensation, HrCommon.compliance]),
+    (HrCommon.groupWhole, [HrCommon.analytics]),
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    return HrPage(
+      title: context.t(HrCommon.allAreas),
+      children: [
+        for (final (group, areas) in groups)
+          HrCard(
+            title: context.t(group),
+            children: [
+              for (final area in areas)
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  title: Text(context.t(area)),
+                  trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+                  onTap: () =>
+                      Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => AreaScreen(area: area))),
+                ),
+            ],
+          ),
+        HrCard(
+          title: context.t(HrCommon.settings),
+          children: [
+            Text(context.t(HrCommon.language), style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: Space.sm),
+            ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => SegmentedButton<String>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(value: 'system', label: Text(context.t(HrCommon.themeSystem))),
+                  const ButtonSegment(value: 'en', label: Text('English')),
+                  const ButtonSegment(value: 'fr', label: Text('Français')),
+                ],
+                selected: {prefs.locale?.languageCode ?? 'system'},
+                onSelectionChanged: (s) {
+                  Feel.selection();
+                  final v = s.single;
+                  prefs.setLocale(v == 'system' ? null : Locale(v, 'CA'));
+                },
+              ),
+            ),
+            const SizedBox(height: Space.lg),
+            Text(context.t(HrCommon.theme), style: Theme.of(context).textTheme.titleSmall),
+            const SizedBox(height: Space.sm),
+            ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => SegmentedButton<ThemeMode>(
+                showSelectedIcon: false,
+                segments: [
+                  ButtonSegment(
+                    value: ThemeMode.system,
+                    label: Text(context.t(HrCommon.themeSystem)),
+                  ),
+                  ButtonSegment(
+                    value: ThemeMode.light,
+                    label: Text(context.t(HrCommon.themeLight)),
+                  ),
+                  ButtonSegment(value: ThemeMode.dark, label: Text(context.t(HrCommon.themeDark))),
+                ],
+                selected: {prefs.themeMode},
+                onSelectionChanged: (s) {
+                  Feel.selection();
+                  prefs.setThemeMode(s.single);
+                },
+              ),
+            ),
+          ],
+        ),
+        HrCard(
+          care: true,
+          children: [
+            Text(context.t(HrCommon.crisisLine)),
+            const SizedBox(height: Space.md),
+            FilledButton.icon(
+              key: const ValueKey('call-988'),
+              onPressed: () => launchUrl(Uri(scheme: 'tel', path: '988')),
+              icon: const Icon(LucideIcons.phone),
+              label: Text(context.t(HrCommon.crisisCall)),
+            ),
+            const SizedBox(height: Space.md),
+            Quiet(context.t(HrCommon.notScreening)),
+          ],
+        ),
+        Quiet(context.t(HrCommon.disclaimer)),
+      ],
+    );
+  }
+}
+
+/// An area the app does not draw yet: its name, and where it is today.
+class AreaScreen extends StatelessWidget {
+  const AreaScreen({super.key, required this.area});
+  final Msg area;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(context.t(area))),
+    body: SafeArea(
+      child: ListView(
+        padding: const EdgeInsets.all(Space.lg),
+        children: [
+          HrCard(children: [Quiet(context.t(HrCommon.notHereYet))]),
+        ],
+      ),
+    ),
+  );
+}

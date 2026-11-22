@@ -145,6 +145,41 @@ pub struct CashTotal {
     pub accounts: u32,
 }
 
+/// Dutiva HR: an estimate of statutory termination pay in lieu of notice
+/// (ADR-0019). Severance is separate; common-law notice may be higher.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct HrTerminationPay {
+    pub weeks: u32,
+    pub weekly_wage: String,
+    pub pay: String,
+}
+
+/// Dutiva HR: an estimate of one week's statutory overtime pay.
+#[derive(Debug, Clone, uniffi::Record)]
+pub struct HrOvertimePay {
+    pub hours: String,
+    pub threshold: String,
+    pub rate: String,
+    pub pay: String,
+}
+
+fn hr_termination(p: dutiva_core::hr::TerminationPay) -> HrTerminationPay {
+    HrTerminationPay {
+        weeks: p.weeks,
+        weekly_wage: p.weekly_wage,
+        pay: p.pay,
+    }
+}
+
+fn hr_overtime(p: dutiva_core::hr::OvertimePay) -> HrOvertimePay {
+    HrOvertimePay {
+        hours: p.hours,
+        threshold: p.threshold,
+        rate: p.rate,
+        pay: p.pay,
+    }
+}
+
 /// One ledger line, newest first.
 #[derive(Debug, Clone, uniffi::Record)]
 pub struct Entry {
@@ -5980,4 +6015,50 @@ pub fn think_source(signal: CrisisSignal, device_ok: bool, online: bool) -> Thin
         S::Server => ThinkSource::Server,
         S::Offline => ThinkSource::Offline,
     }
+}
+
+// ── statutory estimates (HR, ADR-0019): pure rules, no store ──────
+
+/// Statutory minimum weeks of notice for `completed_months` of service
+/// in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
+/// encoded, which the app shows as a hedge, never as zero.
+#[uniffi::export]
+#[must_use]
+pub fn hr_notice_weeks(jurisdiction: String, completed_months: u32) -> Option<u32> {
+    dutiva_core::hr::Jurisdiction::from_code(&jurisdiction)
+        .and_then(|j| dutiva_core::hr::notice_weeks(j, completed_months))
+}
+
+/// Statutory termination pay in lieu of notice; `None` where the
+/// jurisdiction is not encoded.
+///
+/// # Errors
+/// `InvalidAmount`.
+#[uniffi::export]
+pub fn hr_termination_pay(
+    jurisdiction: String,
+    completed_months: u32,
+    annual_salary: String,
+) -> Result<Option<HrTerminationPay>> {
+    let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
+        return Ok(None);
+    };
+    Ok(dutiva_core::hr::termination_pay(j, completed_months, &annual_salary)?.map(hr_termination))
+}
+
+/// One week's statutory overtime pay; `None` where the jurisdiction is
+/// not encoded.
+///
+/// # Errors
+/// `InvalidAmount`.
+#[uniffi::export]
+pub fn hr_overtime_pay(
+    jurisdiction: String,
+    hours_worked: String,
+    hourly_rate: String,
+) -> Result<Option<HrOvertimePay>> {
+    let Some(j) = dutiva_core::hr::Jurisdiction::from_code(&jurisdiction) else {
+        return Ok(None);
+    };
+    Ok(dutiva_core::hr::overtime_pay(j, &hours_worked, &hourly_rate)?.map(hr_overtime))
 }

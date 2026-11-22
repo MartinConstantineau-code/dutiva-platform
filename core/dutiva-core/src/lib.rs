@@ -44,6 +44,8 @@ pub mod charter;
 pub mod checkups;
 #[cfg(feature = "community")]
 pub mod community;
+#[cfg(feature = "hr")]
+pub mod hr;
 #[cfg(feature = "sync")]
 mod http;
 #[cfg(feature = "practice")]

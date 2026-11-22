@@ -66,7 +66,7 @@ class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
   String get codegenVersion => '2.13.0';
 
   @override
-  int get rustContentHash => -2023731945;
+  int get rustContentHash => -1993211820;
 
   static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
     stem: 'dutiva_bridge',
@@ -1238,6 +1238,20 @@ abstract class RustLibApi extends BaseApi {
     required List<String> habitNames,
     required List<String> exerciseSlugs,
     required List<String> exerciseTitles,
+  });
+
+  int? crateApiCoreHrNoticeWeeks({required String jurisdiction, required int completedMonths});
+
+  HrOvertimePay? crateApiCoreHrOvertimePay({
+    required String jurisdiction,
+    required String hoursWorked,
+    required String hourlyRate,
+  });
+
+  HrTerminationPay? crateApiCoreHrTerminationPay({
+    required String jurisdiction,
+    required int completedMonths,
+    required String annualSalary,
   });
 
   Future<void> crateApiCoreInitApp();
@@ -8916,12 +8930,97 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   );
 
   @override
+  int? crateApiCoreHrNoticeWeeks({required String jurisdiction, required int completedMonths}) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(jurisdiction, serializer);
+          sse_encode_u_32(completedMonths, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 269)!;
+        },
+        codec: SseCodec(decodeSuccessData: sse_decode_opt_box_autoadd_u_32, decodeErrorData: null),
+        constMeta: kCrateApiCoreHrNoticeWeeksConstMeta,
+        argValues: [jurisdiction, completedMonths],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreHrNoticeWeeksConstMeta => const TaskConstMeta(
+    debugName: "hr_notice_weeks",
+    argNames: ["jurisdiction", "completedMonths"],
+  );
+
+  @override
+  HrOvertimePay? crateApiCoreHrOvertimePay({
+    required String jurisdiction,
+    required String hoursWorked,
+    required String hourlyRate,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(jurisdiction, serializer);
+          sse_encode_String(hoursWorked, serializer);
+          sse_encode_String(hourlyRate, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 270)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_hr_overtime_pay,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreHrOvertimePayConstMeta,
+        argValues: [jurisdiction, hoursWorked, hourlyRate],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreHrOvertimePayConstMeta => const TaskConstMeta(
+    debugName: "hr_overtime_pay",
+    argNames: ["jurisdiction", "hoursWorked", "hourlyRate"],
+  );
+
+  @override
+  HrTerminationPay? crateApiCoreHrTerminationPay({
+    required String jurisdiction,
+    required int completedMonths,
+    required String annualSalary,
+  }) {
+    return handler.executeSync(
+      SyncTask(
+        callFfi: () {
+          final serializer = SseSerializer(generalizedFrbRustBinding);
+          sse_encode_String(jurisdiction, serializer);
+          sse_encode_u_32(completedMonths, serializer);
+          sse_encode_String(annualSalary, serializer);
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 271)!;
+        },
+        codec: SseCodec(
+          decodeSuccessData: sse_decode_opt_box_autoadd_hr_termination_pay,
+          decodeErrorData: sse_decode_failure,
+        ),
+        constMeta: kCrateApiCoreHrTerminationPayConstMeta,
+        argValues: [jurisdiction, completedMonths, annualSalary],
+        apiImpl: this,
+      ),
+    );
+  }
+
+  TaskConstMeta get kCrateApiCoreHrTerminationPayConstMeta => const TaskConstMeta(
+    debugName: "hr_termination_pay",
+    argNames: ["jurisdiction", "completedMonths", "annualSalary"],
+  );
+
+  @override
   Future<void> crateApiCoreInitApp() {
     return handler.executeNormal(
       NormalTask(
         callFfi: (port_) {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 269, port: port_);
+          pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 272, port: port_);
         },
         codec: SseCodec(decodeSuccessData: sse_decode_unit, decodeErrorData: null),
         constMeta: kCrateApiCoreInitAppConstMeta,
@@ -8941,7 +9040,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(text, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 270)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 273)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreLipsyncLineKeyConstMeta,
@@ -8962,7 +9061,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(caption, serializer);
           sse_encode_String(lang, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 271)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 274)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreLipsyncSpokenFormConstMeta,
@@ -8982,7 +9081,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(url, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 272)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 275)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: sse_decode_failure),
         constMeta: kCrateApiCoreLocalModelAddressConstMeta,
@@ -9001,7 +9100,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       SyncTask(
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 273)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 276)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiCoreLocalModelSuggestionsConstMeta,
@@ -9027,7 +9126,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_box_autoadd_crisis_signal(signal, serializer);
           sse_encode_bool(deviceOk, serializer);
           sse_encode_bool(online, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 274)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 277)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_think_source, decodeErrorData: null),
         constMeta: kCrateApiCoreThinkSourceConstMeta,
@@ -9047,7 +9146,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_list_String(recent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 275)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 278)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiCoreThreadCrisisConstMeta,
@@ -9075,7 +9174,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_String(caption, serializer);
           sse_encode_list_String(packKeys, serializer);
           sse_encode_bool(isSafety, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 276)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 279)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_speak_source, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceLineSourceConstMeta,
@@ -9105,7 +9204,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           sse_encode_bool(server, serializer);
           sse_encode_bool(platform, serializer);
           sse_encode_bool(consent, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 277)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 280)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_opt_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceListenRouteConstMeta,
@@ -9127,7 +9226,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_local_facts(facts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 278)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 281)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceLocalOkConstMeta,
@@ -9148,7 +9247,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(voice, serializer);
           sse_encode_opt_String(recipe, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 279)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 282)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoicePackVoiceConstMeta,
@@ -9169,7 +9268,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_opt_String(recipe, serializer);
           sse_encode_String(voice, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 280)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 283)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_list_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceRecipeProblemsConstMeta,
@@ -9189,7 +9288,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_box_autoadd_speak_facts(facts, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 281)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 284)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_speak_plan, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceSpeakPlanConstMeta,
@@ -9209,7 +9308,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
         callFfi: () {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(markdown, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 282)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 285)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_String, decodeErrorData: null),
         constMeta: kCrateApiCoreVoiceSpokenTextConstMeta,
@@ -9230,7 +9329,7 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
           final serializer = SseSerializer(generalizedFrbRustBinding);
           sse_encode_String(a, serializer);
           sse_encode_String(b, serializer);
-          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 283)!;
+          return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 286)!;
         },
         codec: SseCodec(decodeSuccessData: sse_decode_bool, decodeErrorData: null),
         constMeta: kCrateApiCoreVoicesMatchConstMeta,
@@ -9515,6 +9614,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DropLine dco_decode_box_autoadd_drop_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return dco_decode_drop_line(raw);
+  }
+
+  @protected
+  HrOvertimePay dco_decode_box_autoadd_hr_overtime_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_hr_overtime_pay(raw);
+  }
+
+  @protected
+  HrTerminationPay dco_decode_box_autoadd_hr_termination_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return dco_decode_hr_termination_pay(raw);
   }
 
   @protected
@@ -10217,6 +10328,31 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       sharePct: dco_decode_opt_String(arr[10]),
       targetPct: dco_decode_opt_String(arr[11]),
       priceSource: dco_decode_String(arr[12]),
+    );
+  }
+
+  @protected
+  HrOvertimePay dco_decode_hr_overtime_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+    return HrOvertimePay(
+      hours: dco_decode_String(arr[0]),
+      threshold: dco_decode_String(arr[1]),
+      rate: dco_decode_String(arr[2]),
+      pay: dco_decode_String(arr[3]),
+    );
+  }
+
+  @protected
+  HrTerminationPay dco_decode_hr_termination_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    final arr = raw as List<dynamic>;
+    if (arr.length != 3) throw Exception('unexpected arr length: expect 3 but see ${arr.length}');
+    return HrTerminationPay(
+      weeks: dco_decode_u_32(arr[0]),
+      weeklyWage: dco_decode_String(arr[1]),
+      pay: dco_decode_String(arr[2]),
     );
   }
 
@@ -11232,6 +11368,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   DropLine? dco_decode_opt_box_autoadd_drop_line(dynamic raw) {
     // Codec=Dco (DartCObject based), see doc to use other codecs
     return raw == null ? null : dco_decode_box_autoadd_drop_line(raw);
+  }
+
+  @protected
+  HrOvertimePay? dco_decode_opt_box_autoadd_hr_overtime_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_hr_overtime_pay(raw);
+  }
+
+  @protected
+  HrTerminationPay? dco_decode_opt_box_autoadd_hr_termination_pay(dynamic raw) {
+    // Codec=Dco (DartCObject based), see doc to use other codecs
+    return raw == null ? null : dco_decode_box_autoadd_hr_termination_pay(raw);
   }
 
   @protected
@@ -12343,6 +12491,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HrOvertimePay sse_decode_box_autoadd_hr_overtime_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_hr_overtime_pay(deserializer));
+  }
+
+  @protected
+  HrTerminationPay sse_decode_box_autoadd_hr_termination_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    return (sse_decode_hr_termination_pay(deserializer));
+  }
+
+  @protected
   PlatformInt64 sse_decode_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     return (sse_decode_i_64(deserializer));
@@ -13207,6 +13367,25 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
       targetPct: var_targetPct,
       priceSource: var_priceSource,
     );
+  }
+
+  @protected
+  HrOvertimePay sse_decode_hr_overtime_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_hours = sse_decode_String(deserializer);
+    var var_threshold = sse_decode_String(deserializer);
+    var var_rate = sse_decode_String(deserializer);
+    var var_pay = sse_decode_String(deserializer);
+    return HrOvertimePay(hours: var_hours, threshold: var_threshold, rate: var_rate, pay: var_pay);
+  }
+
+  @protected
+  HrTerminationPay sse_decode_hr_termination_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    var var_weeks = sse_decode_u_32(deserializer);
+    var var_weeklyWage = sse_decode_String(deserializer);
+    var var_pay = sse_decode_String(deserializer);
+    return HrTerminationPay(weeks: var_weeks, weeklyWage: var_weeklyWage, pay: var_pay);
   }
 
   @protected
@@ -14814,6 +14993,28 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  HrOvertimePay? sse_decode_opt_box_autoadd_hr_overtime_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_hr_overtime_pay(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
+  HrTerminationPay? sse_decode_opt_box_autoadd_hr_termination_pay(SseDeserializer deserializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    if (sse_decode_bool(deserializer)) {
+      return (sse_decode_box_autoadd_hr_termination_pay(deserializer));
+    } else {
+      return null;
+    }
+  }
+
+  @protected
   PlatformInt64? sse_decode_opt_box_autoadd_i_64(SseDeserializer deserializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
 
@@ -16087,6 +16288,18 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
   }
 
   @protected
+  void sse_encode_box_autoadd_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_hr_overtime_pay(self, serializer);
+  }
+
+  @protected
+  void sse_encode_box_autoadd_hr_termination_pay(HrTerminationPay self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_hr_termination_pay(self, serializer);
+  }
+
+  @protected
   void sse_encode_box_autoadd_i_64(PlatformInt64 self, SseSerializer serializer) {
     // Codec=Sse (Serialization based), see doc to use other codecs
     sse_encode_i_64(self, serializer);
@@ -16662,6 +16875,23 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_opt_String(self.sharePct, serializer);
     sse_encode_opt_String(self.targetPct, serializer);
     sse_encode_String(self.priceSource, serializer);
+  }
+
+  @protected
+  void sse_encode_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_String(self.hours, serializer);
+    sse_encode_String(self.threshold, serializer);
+    sse_encode_String(self.rate, serializer);
+    sse_encode_String(self.pay, serializer);
+  }
+
+  @protected
+  void sse_encode_hr_termination_pay(HrTerminationPay self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    sse_encode_u_32(self.weeks, serializer);
+    sse_encode_String(self.weeklyWage, serializer);
+    sse_encode_String(self.pay, serializer);
   }
 
   @protected
@@ -17792,6 +18022,29 @@ class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
     sse_encode_bool(self != null, serializer);
     if (self != null) {
       sse_encode_box_autoadd_drop_line(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_overtime_pay(HrOvertimePay? self, SseSerializer serializer) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_hr_overtime_pay(self, serializer);
+    }
+  }
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_termination_pay(
+    HrTerminationPay? self,
+    SseSerializer serializer,
+  ) {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+
+    sse_encode_bool(self != null, serializer);
+    if (self != null) {
+      sse_encode_box_autoadd_hr_termination_pay(self, serializer);
     }
   }
 

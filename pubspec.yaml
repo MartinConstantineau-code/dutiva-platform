@@ -8,6 +8,7 @@ environment:
 # app and package in the repo.
 workspace:
   - apps/invest
+  - apps/hr
   - apps/wellness
   - packages/dutiva_design
   - packages/dutiva_l10n

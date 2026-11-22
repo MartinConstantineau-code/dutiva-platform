@@ -4,7 +4,8 @@
 // - the manifest: its name, standalone display, scope and start, the
 //   page's background from the design tokens, the icons a browser asks for
 //   (192 and 512, plain and maskable, each a file there), and the share
-//   target that receives a carried memory (ADR-0002);
+//   target that receives a carried memory (ADR-0002), and none in HR,
+//   which never receives one;
 // - the page: the manifest linked, the browser's bar in each theme's
 //   background, the base href left for `flutter build web`, the vault's
 //   store, the install offer, the passkey lock and the boot scripts, and
@@ -20,7 +21,25 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Each web app and the token its page is painted with.
-const _apps = {'wellness': 'bg', 'invest': 'floor'};
+const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor'};
+
+/// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
+/// destination) and have no vault or device lock yet.
+const _noCarry = {'hr'};
+
+/// A product's colours: its own file over the shared base when it names
+/// one (ADR-0017), its own file alone otherwise.
+Map<String, dynamic> _colors(String app) {
+  final own = jsonDecode(_read('packages/dutiva_design/tokens/$app.json')) as Map<String, dynamic>;
+  final base = own['base'] == 'dutiva'
+      ? jsonDecode(_read('packages/dutiva_design/tokens/dutiva.json')) as Map<String, dynamic>
+      : const <String, dynamic>{};
+  Map<String, dynamic> theme(String t) => {
+    ...?((base['color'] as Map?)?[t] as Map<String, dynamic>?),
+    ...?((own['color'] as Map?)?[t] as Map<String, dynamic>?),
+  };
+  return {'light': theme('light'), 'dark': theme('dark')};
+}
 
 final _problems = <String>[];
 
@@ -37,10 +56,7 @@ void main() {
       _problems.add('$app: no $web (ADR-0008: every app is also a web app)');
       continue;
     }
-    final colors =
-        (jsonDecode(_read('packages/dutiva_design/tokens/$app.json'))
-                as Map<String, dynamic>)['color']
-            as Map<String, dynamic>;
+    final colors = _colors(app);
     final light = ((colors['light'] as Map)[token] as String).toUpperCase();
     final dark = ((colors['dark'] as Map)[token] as String).toUpperCase();
 
@@ -79,11 +95,15 @@ void main() {
       }
     }
     final share = m['share_target'] as Map<String, dynamic>?;
-    _must(
-      share != null && share['method'] == 'POST' && '${share['action']}'.contains('share-target'),
-      app,
-      'manifest has no POST share target (a carried memory, ADR-0002)',
-    );
+    if (_noCarry.contains(app)) {
+      _must(share == null, app, 'manifest has a share target (HR never receives one, ADR-0002)');
+    } else {
+      _must(
+        share != null && share['method'] == 'POST' && '${share['action']}'.contains('share-target'),
+        app,
+        'manifest has no POST share target (a carried memory, ADR-0002)',
+      );
+    }
     _must(File('$web/favicon.png').existsSync(), app, 'favicon.png is missing');
 
     // The page.
@@ -116,9 +136,8 @@ void main() {
       'index.html dark theme-color is not $dark',
     );
     for (final script in [
-      'vault_store.js',
+      if (!_noCarry.contains(app)) ...['vault_store.js', 'passkey_lock.js'],
       'install.js',
-      'passkey_lock.js',
       'boot.js',
       'flutter_bootstrap.js',
     ]) {
@@ -142,6 +161,9 @@ void main() {
     _must(sw.contains("const CACHE = 'dutiva-$app-'"), app, 'sw.js cache is not named for $app');
     _must(sw.contains("addEventListener('fetch'"), app, 'sw.js serves nothing offline');
     _must(sw.contains("searchParams.has('share-target')"), app, 'sw.js takes no share');
+    if (_noCarry.contains(app)) {
+      _must(!sw.contains('formData'), app, 'sw.js reads a share (HR never receives one)');
+    }
     _must(
       sw.contains('url.origin !== self.location.origin) return;'),
       app,
@@ -155,5 +177,5 @@ void main() {
     }
     exit(1);
   }
-  stdout.writeln('check_pwa: ${_apps.keys.join(' and ')} are installable, offline web apps');
+  stdout.writeln('check_pwa: ${_apps.keys.join(', ')} are installable, offline web apps');
 }

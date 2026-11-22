@@ -1695,6 +1695,21 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_guide_section_kinds(RustBuffer section, 
 RustBuffer uniffi_dutiva_uniffi_fn_func_guide_suggest_link(RustBuffer body, RustBuffer habit_ids, RustBuffer habit_names, RustBuffer exercise_slugs, RustBuffer exercise_titles, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(RustBuffer jurisdiction, uint32_t completed_months, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_OVERTIME_PAY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_OVERTIME_PAY
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(RustBuffer jurisdiction, RustBuffer hours_worked, RustBuffer hourly_rate, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_TERMINATION_PAY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_TERMINATION_PAY
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_termination_pay(RustBuffer jurisdiction, uint32_t completed_months, RustBuffer annual_salary, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_LINE_KEY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_LIPSYNC_LINE_KEY
 RustBuffer uniffi_dutiva_uniffi_fn_func_lipsync_line_key(RustBuffer text, RustCallStatus *_Nonnull out_status
@@ -2065,6 +2080,24 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_guide_section_kinds(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_GUIDE_SUGGEST_LINK
 uint16_t uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_TERMINATION_PAY
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_TERMINATION_PAY
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_termination_pay(void
     
 );
 #endif

@@ -1,0 +1,17 @@
+/// Dutiva HR's catalogue (ADR-0019): the shell, the areas, the statutory
+/// estimates and the standing notices.
+///
+/// Where the HR product's web catalogue (`src/i18n/messages` in
+/// `dutiva-canada/hr`) already says it, the string is ported with its
+/// authored French. The rest is marked `[FR self-authored]` where it is
+/// defined and needs review before release. The HR fact sheet
+/// (`docs/CANONICAL_FACTS.md` there) governs every claim: compliance-oriented,
+/// never "compliant"; monitored is not covered; never legal advice.
+library;
+
+import 'src/msg.dart';
+
+export 'src/msg.dart';
+
+part 'src/hr/common.dart';
+part 'src/hr/estimates.dart';

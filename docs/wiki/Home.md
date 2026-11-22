@@ -88,7 +88,8 @@ code in this repository. Read it alongside:
   2026-11-22): HR, Press, Ops and Sentinel become Flutter apps in this
   repo, each product repo keeps only its own backend, the HR repo ends
   up holding only HR, Press, Ops and Sentinel start on fresh Supabase
-  projects, and no live app ships demo data. Not built.
+  projects, and no app ships a demo in any build (a demo lives on a separate test or
+  landing site). Not built.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations
@@ -114,6 +115,7 @@ change. `dart run tool/check_docs.dart` catches the drift it can detect
 | [Sync](Sync.md) | The outbox, ordering, idempotency, cancelling, sessions, the error contract |
 | [Bindings](Bindings.md) | flutter_rust_bridge and UniFFI: the two surfaces, type mapping, regeneration |
 | [Invest app](Invest-App.md) | The Flutter app: boot, `Book`, `CorePort`, screens, preview mode, settings |
+| [HR app](HR-App.md) | The HR Flutter app (ADR-0019): the shell, the empty workspace, the statutory estimates from the core, the web app with no share target |
 | [Wellness app](Wellness-App.md) | The Wellness Flutter app: its own account and vault, Today, what Mira knows, the preview vault |
 | [Wear OS](Wear-OS.md) | The native watch client over UniFFI, and the JVM and Swift checks |
 | [Design system](Design-System.md) | `dutiva_design`: tokens, themes, spacing, layout rules |

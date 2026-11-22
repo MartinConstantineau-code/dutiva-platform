@@ -9,7 +9,10 @@
 //   too (each file's header says so), and the native strings follow it;
 // - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
 // - the words every app shares for carrying a memory (`CarryText`);
-// - Wellness's own `strings.dart`.
+// - Wellness's own `strings.dart`;
+// - all of HR's catalogue (`HrCommon`, `HrEstimates`): it mixes strings
+//   ported from the HR web app with self-authored ones, so a reviewer
+//   sees every one.
 // Invest's ported catalogue (common, memories, errors, status) carries the
 // web's authored French and is left out.
 //
@@ -45,6 +48,8 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/invest/tally.dart',
   'packages/dutiva_l10n/lib/src/invest/charter.dart',
   'apps/invest/lib/strings.dart',
+  'packages/dutiva_l10n/lib/src/hr/common.dart',
+  'packages/dutiva_l10n/lib/src/hr/estimates.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -92,6 +97,12 @@ const _screens = {
     'voice': 'Mira: voice',
     'video_call_screen': 'Mira: video call',
     'mira_figure': 'Mira: video call (her figure)',
+  },
+  'hr': {
+    'shell': 'Navigation',
+    'app': 'Navigation',
+    'screens': 'Home, People, Cases, All areas',
+    'estimates': 'Advisor: statutory estimates',
   },
   'invest': {
     'ledger_screen': 'Portfolio',
@@ -231,14 +242,17 @@ List<Item> _read(String path) {
 
 /// Where each item shows: every app file that names it, or an alias of it.
 void _place(List<Item> items) {
-  for (final app in ['wellness', 'invest']) {
+  for (final app in ['wellness', 'invest', 'hr']) {
     final files = Directory('apps/$app/lib')
         .listSync()
         .whereType<File>()
         .where((f) => f.path.endsWith('.dart'))
         .toList();
     final texts = {for (final f in files) f: f.readAsStringSync()};
-    final strings = File('apps/$app/lib/strings.dart').readAsStringSync();
+    // An app without a strings file of its own (HR reads its catalogue
+    // directly) has no aliases to follow.
+    final own = File('apps/$app/lib/strings.dart');
+    final strings = own.existsSync() ? own.readAsStringSync() : '';
     for (final item in items) {
       // An app's own S is looked for in that app only.
       if (item.source.startsWith('apps/') && !item.source.startsWith('apps/$app/')) continue;

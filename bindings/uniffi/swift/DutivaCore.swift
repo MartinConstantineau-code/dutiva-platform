@@ -11044,6 +11044,133 @@ public func FfiConverterTypeHolding_lower(_ value: Holding) -> RustBuffer {
 
 
 /**
+ * Dutiva HR: an estimate of one week's statutory overtime pay.
+ */
+public struct HrOvertimePay: Equatable, Hashable {
+    public var hours: String
+    public var threshold: String
+    public var rate: String
+    public var pay: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(hours: String, threshold: String, rate: String, pay: String) {
+        self.hours = hours
+        self.threshold = threshold
+        self.rate = rate
+        self.pay = pay
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrOvertimePay: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrOvertimePay: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrOvertimePay {
+        return
+            try HrOvertimePay(
+                hours: FfiConverterString.read(from: &buf), 
+                threshold: FfiConverterString.read(from: &buf), 
+                rate: FfiConverterString.read(from: &buf), 
+                pay: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrOvertimePay, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.hours, into: &buf)
+        FfiConverterString.write(value.threshold, into: &buf)
+        FfiConverterString.write(value.rate, into: &buf)
+        FfiConverterString.write(value.pay, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOvertimePay_lift(_ buf: RustBuffer) throws -> HrOvertimePay {
+    return try FfiConverterTypeHrOvertimePay.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOvertimePay_lower(_ value: HrOvertimePay) -> RustBuffer {
+    return FfiConverterTypeHrOvertimePay.lower(value)
+}
+
+
+/**
+ * Dutiva HR: an estimate of statutory termination pay in lieu of notice
+ * (ADR-0019). Severance is separate; common-law notice may be higher.
+ */
+public struct HrTerminationPay: Equatable, Hashable {
+    public var weeks: UInt32
+    public var weeklyWage: String
+    public var pay: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(weeks: UInt32, weeklyWage: String, pay: String) {
+        self.weeks = weeks
+        self.weeklyWage = weeklyWage
+        self.pay = pay
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrTerminationPay: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrTerminationPay: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrTerminationPay {
+        return
+            try HrTerminationPay(
+                weeks: FfiConverterUInt32.read(from: &buf), 
+                weeklyWage: FfiConverterString.read(from: &buf), 
+                pay: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrTerminationPay, into buf: inout [UInt8]) {
+        FfiConverterUInt32.write(value.weeks, into: &buf)
+        FfiConverterString.write(value.weeklyWage, into: &buf)
+        FfiConverterString.write(value.pay, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTerminationPay_lift(_ buf: RustBuffer) throws -> HrTerminationPay {
+    return try FfiConverterTypeHrTerminationPay.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTerminationPay_lower(_ value: HrTerminationPay) -> RustBuffer {
+    return FfiConverterTypeHrTerminationPay.lower(value)
+}
+
+
+/**
  * One alert not dismissed, in the holder's language (Invest).
  */
 public struct InvestAlert: Equatable, Hashable {
@@ -18799,6 +18926,54 @@ fileprivate struct FfiConverterOptionTypeDropLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHrOvertimePay: FfiConverterRustBuffer {
+    typealias SwiftType = HrOvertimePay?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrOvertimePay.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrOvertimePay.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterOptionTypeHrTerminationPay: FfiConverterRustBuffer {
+    typealias SwiftType = HrTerminationPay?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrTerminationPay.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrTerminationPay.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeLetter: FfiConverterRustBuffer {
     typealias SwiftType = Letter?
 
@@ -20896,6 +21071,54 @@ public func guideSuggestLink(body: String, habitIds: [String], habitNames: [Stri
 })
 }
 /**
+ * Statutory minimum weeks of notice for `completed_months` of service
+ * in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
+ * encoded, which the app shows as a hedge, never as zero.
+ */
+public func hrNoticeWeeks(jurisdiction: String, completedMonths: UInt32) -> UInt32?  {
+    return try!  FfiConverterOptionUInt32.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(
+        FfiConverterString.lower(jurisdiction),
+        FfiConverterUInt32.lower(completedMonths),uniffiCallStatus
+    )
+})
+}
+/**
+ * One week's statutory overtime pay; `None` where the jurisdiction is
+ * not encoded.
+ *
+ * # Errors
+ * `InvalidAmount`.
+ */
+public func hrOvertimePay(jurisdiction: String, hoursWorked: String, hourlyRate: String)throws  -> HrOvertimePay?  {
+    return try  FfiConverterOptionTypeHrOvertimePay.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(
+        FfiConverterString.lower(jurisdiction),
+        FfiConverterString.lower(hoursWorked),
+        FfiConverterString.lower(hourlyRate),uniffiCallStatus
+    )
+})
+}
+/**
+ * Statutory termination pay in lieu of notice; `None` where the
+ * jurisdiction is not encoded.
+ *
+ * # Errors
+ * `InvalidAmount`.
+ */
+public func hrTerminationPay(jurisdiction: String, completedMonths: UInt32, annualSalary: String)throws  -> HrTerminationPay?  {
+    return try  FfiConverterOptionTypeHrTerminationPay.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_termination_pay(
+        FfiConverterString.lower(jurisdiction),
+        FfiConverterUInt32.lower(completedMonths),
+        FfiConverterString.lower(annualSalary),uniffiCallStatus
+    )
+})
+}
+/**
  * A line's key in a recorded pack: its words, whatever its spacing (how
  * the core matches a caption to a pack line).
  */
@@ -21104,6 +21327,15 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() != 60298) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks() != 8227) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay() != 18069) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_termination_pay() != 64969) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() != 41736) {

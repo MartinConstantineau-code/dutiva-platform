@@ -40,7 +40,7 @@ flutter_rust_bridge::frb_generated_boilerplate!(
     default_rust_auto_opaque = RustAutoOpaqueMoi,
 );
 pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_VERSION: &str = "2.13.0";
-pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -2023731945;
+pub(crate) const FLUTTER_RUST_BRIDGE_CODEGEN_CONTENT_HASH: i32 = -1993211820;
 
 // Section: executor
 
@@ -13844,6 +13844,112 @@ fn wire__crate__api__core__guide_suggest_link_impl(
         },
     )
 }
+fn wire__crate__api__core__hr_notice_weeks_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "hr_notice_weeks",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
+            let api_completed_months = <u32>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, ()>((move || {
+                let output_ok = Ok::<_, ()>(crate::api::core::hr_notice_weeks(
+                    api_jurisdiction,
+                    api_completed_months,
+                ))?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__core__hr_overtime_pay_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "hr_overtime_pay",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
+            let api_hours_worked = <String>::sse_decode(&mut deserializer);
+            let api_hourly_rate = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::core::Failure>((move || {
+                let output_ok = crate::api::core::hr_overtime_pay(
+                    api_jurisdiction,
+                    api_hours_worked,
+                    api_hourly_rate,
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
+fn wire__crate__api__core__hr_termination_pay_impl(
+    ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
+    rust_vec_len_: i32,
+    data_len_: i32,
+) -> flutter_rust_bridge::for_generated::WireSyncRust2DartSse {
+    FLUTTER_RUST_BRIDGE_HANDLER.wrap_sync::<flutter_rust_bridge::for_generated::SseCodec, _>(
+        flutter_rust_bridge::for_generated::TaskInfo {
+            debug_name: "hr_termination_pay",
+            port: None,
+            mode: flutter_rust_bridge::for_generated::FfiCallMode::Sync,
+        },
+        move || {
+            let message = unsafe {
+                flutter_rust_bridge::for_generated::Dart2RustMessageSse::from_wire(
+                    ptr_,
+                    rust_vec_len_,
+                    data_len_,
+                )
+            };
+            let mut deserializer =
+                flutter_rust_bridge::for_generated::SseDeserializer::new(message);
+            let api_jurisdiction = <String>::sse_decode(&mut deserializer);
+            let api_completed_months = <u32>::sse_decode(&mut deserializer);
+            let api_annual_salary = <String>::sse_decode(&mut deserializer);
+            deserializer.end();
+            transform_result_sse::<_, crate::api::core::Failure>((move || {
+                let output_ok = crate::api::core::hr_termination_pay(
+                    api_jurisdiction,
+                    api_completed_months,
+                    api_annual_salary,
+                )?;
+                std::result::Result::Ok(output_ok)
+            })())
+        },
+    )
+}
 fn wire__crate__api__core__init_app_impl(
     port_: flutter_rust_bridge::for_generated::MessagePort,
     ptr_: flutter_rust_bridge::for_generated::PlatformGeneralizedUint8ListPtr,
@@ -15394,6 +15500,36 @@ impl SseDecode for crate::api::core::Holding {
             share_pct: var_sharePct,
             target_pct: var_targetPct,
             price_source: var_priceSource,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::HrOvertimePay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_hours = <String>::sse_decode(deserializer);
+        let mut var_threshold = <String>::sse_decode(deserializer);
+        let mut var_rate = <String>::sse_decode(deserializer);
+        let mut var_pay = <String>::sse_decode(deserializer);
+        return crate::api::core::HrOvertimePay {
+            hours: var_hours,
+            threshold: var_threshold,
+            rate: var_rate,
+            pay: var_pay,
+        };
+    }
+}
+
+impl SseDecode for crate::api::core::HrTerminationPay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        let mut var_weeks = <u32>::sse_decode(deserializer);
+        let mut var_weeklyWage = <String>::sse_decode(deserializer);
+        let mut var_pay = <String>::sse_decode(deserializer);
+        return crate::api::core::HrTerminationPay {
+            weeks: var_weeks,
+            weekly_wage: var_weeklyWage,
+            pay: var_pay,
         };
     }
 }
@@ -17094,6 +17230,30 @@ impl SseDecode for Option<crate::api::core::DropLine> {
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
         if (<bool>::sse_decode(deserializer)) {
             return Some(<crate::api::core::DropLine>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::core::HrOvertimePay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::core::HrOvertimePay>::sse_decode(deserializer));
+        } else {
+            return None;
+        }
+    }
+}
+
+impl SseDecode for Option<crate::api::core::HrTerminationPay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        if (<bool>::sse_decode(deserializer)) {
+            return Some(<crate::api::core::HrTerminationPay>::sse_decode(
+                deserializer,
+            ));
         } else {
             return None;
         }
@@ -19143,7 +19303,7 @@ fn pde_ffi_dispatcher_primary_impl(
         242 => {
             wire__crate__api__core__SpeechStream_push_wav_impl(port, ptr, rust_vec_len, data_len)
         }
-        269 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
+        272 => wire__crate__api__core__init_app_impl(port, ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -19200,20 +19360,23 @@ fn pde_ffi_dispatcher_sync_impl(
         266 => wire__crate__api__core__guide_gentle_checks_impl(ptr, rust_vec_len, data_len),
         267 => wire__crate__api__core__guide_section_kinds_impl(ptr, rust_vec_len, data_len),
         268 => wire__crate__api__core__guide_suggest_link_impl(ptr, rust_vec_len, data_len),
-        270 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
-        271 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
-        272 => wire__crate__api__core__local_model_address_impl(ptr, rust_vec_len, data_len),
-        273 => wire__crate__api__core__local_model_suggestions_impl(ptr, rust_vec_len, data_len),
-        274 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
-        275 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
-        276 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
-        277 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
-        278 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
-        279 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
-        280 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
-        281 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
-        282 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
-        283 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
+        269 => wire__crate__api__core__hr_notice_weeks_impl(ptr, rust_vec_len, data_len),
+        270 => wire__crate__api__core__hr_overtime_pay_impl(ptr, rust_vec_len, data_len),
+        271 => wire__crate__api__core__hr_termination_pay_impl(ptr, rust_vec_len, data_len),
+        273 => wire__crate__api__core__lipsync_line_key_impl(ptr, rust_vec_len, data_len),
+        274 => wire__crate__api__core__lipsync_spoken_form_impl(ptr, rust_vec_len, data_len),
+        275 => wire__crate__api__core__local_model_address_impl(ptr, rust_vec_len, data_len),
+        276 => wire__crate__api__core__local_model_suggestions_impl(ptr, rust_vec_len, data_len),
+        277 => wire__crate__api__core__think_source_impl(ptr, rust_vec_len, data_len),
+        278 => wire__crate__api__core__thread_crisis_impl(ptr, rust_vec_len, data_len),
+        279 => wire__crate__api__core__voice_line_source_impl(ptr, rust_vec_len, data_len),
+        280 => wire__crate__api__core__voice_listen_route_impl(ptr, rust_vec_len, data_len),
+        281 => wire__crate__api__core__voice_local_ok_impl(ptr, rust_vec_len, data_len),
+        282 => wire__crate__api__core__voice_pack_voice_impl(ptr, rust_vec_len, data_len),
+        283 => wire__crate__api__core__voice_recipe_problems_impl(ptr, rust_vec_len, data_len),
+        284 => wire__crate__api__core__voice_speak_plan_impl(ptr, rust_vec_len, data_len),
+        285 => wire__crate__api__core__voice_spoken_text_impl(ptr, rust_vec_len, data_len),
+        286 => wire__crate__api__core__voices_match_impl(ptr, rust_vec_len, data_len),
         _ => unreachable!(),
     }
 }
@@ -20285,6 +20448,51 @@ impl flutter_rust_bridge::IntoDart for crate::api::core::Holding {
 impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive for crate::api::core::Holding {}
 impl flutter_rust_bridge::IntoIntoDart<crate::api::core::Holding> for crate::api::core::Holding {
     fn into_into_dart(self) -> crate::api::core::Holding {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::HrOvertimePay {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.hours.into_into_dart().into_dart(),
+            self.threshold.into_into_dart().into_dart(),
+            self.rate.into_into_dart().into_dart(),
+            self.pay.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::HrOvertimePay
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrOvertimePay>
+    for crate::api::core::HrOvertimePay
+{
+    fn into_into_dart(self) -> crate::api::core::HrOvertimePay {
+        self
+    }
+}
+// Codec=Dco (DartCObject based), see doc to use other codecs
+impl flutter_rust_bridge::IntoDart for crate::api::core::HrTerminationPay {
+    fn into_dart(self) -> flutter_rust_bridge::for_generated::DartAbi {
+        [
+            self.weeks.into_into_dart().into_dart(),
+            self.weekly_wage.into_into_dart().into_dart(),
+            self.pay.into_into_dart().into_dart(),
+        ]
+        .into_dart()
+    }
+}
+impl flutter_rust_bridge::for_generated::IntoDartExceptPrimitive
+    for crate::api::core::HrTerminationPay
+{
+}
+impl flutter_rust_bridge::IntoIntoDart<crate::api::core::HrTerminationPay>
+    for crate::api::core::HrTerminationPay
+{
+    fn into_into_dart(self) -> crate::api::core::HrTerminationPay {
         self
     }
 }
@@ -22926,6 +23134,25 @@ impl SseEncode for crate::api::core::Holding {
     }
 }
 
+impl SseEncode for crate::api::core::HrOvertimePay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <String>::sse_encode(self.hours, serializer);
+        <String>::sse_encode(self.threshold, serializer);
+        <String>::sse_encode(self.rate, serializer);
+        <String>::sse_encode(self.pay, serializer);
+    }
+}
+
+impl SseEncode for crate::api::core::HrTerminationPay {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <u32>::sse_encode(self.weeks, serializer);
+        <String>::sse_encode(self.weekly_wage, serializer);
+        <String>::sse_encode(self.pay, serializer);
+    }
+}
+
 impl SseEncode for i32 {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -24193,6 +24420,26 @@ impl SseEncode for Option<crate::api::core::DropLine> {
         <bool>::sse_encode(self.is_some(), serializer);
         if let Some(value) = self {
             <crate::api::core::DropLine>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::core::HrOvertimePay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::core::HrOvertimePay>::sse_encode(value, serializer);
+        }
+    }
+}
+
+impl SseEncode for Option<crate::api::core::HrTerminationPay> {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        <bool>::sse_encode(self.is_some(), serializer);
+        if let Some(value) = self {
+            <crate::api::core::HrTerminationPay>::sse_encode(value, serializer);
         }
     }
 }

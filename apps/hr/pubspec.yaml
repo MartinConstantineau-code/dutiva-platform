@@ -1,0 +1,32 @@
+name: dutiva_hr
+description: "Dutiva HR: the native app (ADR-0019), phone first, at parity in the browser."
+publish_to: 'none'
+version: 0.1.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_ui: ^1.1.7
+  dutiva_bridge:
+    path: ../../packages/dutiva_bridge
+  dutiva_design:
+    path: ../../packages/dutiva_design
+  dutiva_l10n:
+    path: ../../packages/dutiva_l10n
+  flutter:
+    sdk: flutter
+  lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
+  # Dials 988 from the crisis line, as Invest and Wellness do.
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

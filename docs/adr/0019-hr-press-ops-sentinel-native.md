@@ -1,6 +1,7 @@
 # ADR-0019: HR, Press, Ops and Sentinel on the native platform, one product per repo
 
-**Status:** Accepted (2026-11-22). Not built.
+**Status:** Accepted (2026-11-22). Build order step 1 built; step 2 begun
+(2026-11-22): `apps/hr`'s shell and the core's statutory estimates.
 **Date:** 2026-11-22
 **Deciders:** Martin Constantineau (founder)
 **Applies to:** Dutiva Web (the HR product, repo `dutiva-canada/hr`),
@@ -57,11 +58,18 @@ one product's people with another's),
    each start on a new project of their own, from their specs'
    migrations. No rows are copied out of HR's project; HR's copies of
    those tables are dropped after the cutover.
-5. **No demo in a live app.** A production or live build shows only
-   the organization's real, empty-at-first workspace. Sample data
-   (Maple Grove Bakery, Northgate Logistics) is for development,
-   tests and previews only, never shipped in a release build. This
-   replaces HR's demo-by-default workspace mode.
+5. **No demo in any app, in any build.** An app shows only the
+   organization's real, empty-at-first workspace, in release,
+   development and preview builds alike: no sample workspace, no
+   demo mode and no switch to one (the founder's direction,
+   2026-11-22). A demo of a product (Maple Grove Bakery, Northgate
+   Logistics) lives only on a separate test site or the landing site,
+   outside the app. HR's demo-by-default workspace mode is removed
+   from the HR app, not gated. Fixtures inside test code stay: no
+   one sees them. This reaches Invest's and Wellness's preview books
+   too (`DUTIVA_PREVIEW`, opened from the app); they leave the apps,
+   while the core's preview stays for the binding tests
+   (`Core::open_preview`), which are test code.
 6. **One shared look (ADR-0017) wins over the specs.** Press, Ops and
    Sentinel take the shared base; their `docs/BRAND.md` are rewritten
    to it, keeping only their name and their mark. The specs' own

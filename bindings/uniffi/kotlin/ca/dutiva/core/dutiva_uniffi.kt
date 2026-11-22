@@ -733,6 +733,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_termination_pay(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_line_key(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_lipsync_spoken_form(
@@ -1869,6 +1875,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_guide_suggest_link(`body`: RustBuffer.ByValue,`habitIds`: RustBuffer.ByValue,`habitNames`: RustBuffer.ByValue,`exerciseSlugs`: RustBuffer.ByValue,`exerciseTitles`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(`jurisdiction`: RustBuffer.ByValue,`completedMonths`: Int,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(`jurisdiction`: RustBuffer.ByValue,`hoursWorked`: RustBuffer.ByValue,`hourlyRate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_termination_pay(`jurisdiction`: RustBuffer.ByValue,`completedMonths`: Int,`annualSalary`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_line_key(`text`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_lipsync_spoken_form(`caption`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2035,6 +2047,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_guide_suggest_link() and 0xFFFF) != 60298) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks() and 0xFFFF) != 8227) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay() and 0xFFFF) != 18069) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_termination_pay() and 0xFFFF) != 64969) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_lipsync_line_key() and 0xFFFF) != 41736) {
@@ -15167,6 +15188,104 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
 
 
 /**
+ * Dutiva HR: an estimate of one week's statutory overtime pay.
+ */
+data class HrOvertimePay (
+    var `hours`: kotlin.String
+    , 
+    var `threshold`: kotlin.String
+    , 
+    var `rate`: kotlin.String
+    , 
+    var `pay`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrOvertimePay: FfiConverterRustBuffer<HrOvertimePay> {
+    override fun read(buf: ByteBuffer): HrOvertimePay {
+        return HrOvertimePay(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrOvertimePay) = (
+            FfiConverterString.allocationSize(value.`hours`) +
+            FfiConverterString.allocationSize(value.`threshold`) +
+            FfiConverterString.allocationSize(value.`rate`) +
+            FfiConverterString.allocationSize(value.`pay`)
+    )
+
+    override fun write(value: HrOvertimePay, buf: ByteBuffer) {
+            FfiConverterString.write(value.`hours`, buf)
+            FfiConverterString.write(value.`threshold`, buf)
+            FfiConverterString.write(value.`rate`, buf)
+            FfiConverterString.write(value.`pay`, buf)
+    }
+}
+
+
+
+/**
+ * Dutiva HR: an estimate of statutory termination pay in lieu of notice
+ * (ADR-0019). Severance is separate; common-law notice may be higher.
+ */
+data class HrTerminationPay (
+    var `weeks`: kotlin.UInt
+    , 
+    var `weeklyWage`: kotlin.String
+    , 
+    var `pay`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrTerminationPay: FfiConverterRustBuffer<HrTerminationPay> {
+    override fun read(buf: ByteBuffer): HrTerminationPay {
+        return HrTerminationPay(
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrTerminationPay) = (
+            FfiConverterUInt.allocationSize(value.`weeks`) +
+            FfiConverterString.allocationSize(value.`weeklyWage`) +
+            FfiConverterString.allocationSize(value.`pay`)
+    )
+
+    override fun write(value: HrTerminationPay, buf: ByteBuffer) {
+            FfiConverterUInt.write(value.`weeks`, buf)
+            FfiConverterString.write(value.`weeklyWage`, buf)
+            FfiConverterString.write(value.`pay`, buf)
+    }
+}
+
+
+
+/**
  * One alert not dismissed, in the holder's language (Invest).
  */
 data class InvestAlert (
@@ -21572,6 +21691,70 @@ public object FfiConverterOptionalTypeDropLine: FfiConverterRustBuffer<DropLine?
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeHrOvertimePay: FfiConverterRustBuffer<HrOvertimePay?> {
+    override fun read(buf: ByteBuffer): HrOvertimePay? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrOvertimePay.read(buf)
+    }
+
+    override fun allocationSize(value: HrOvertimePay?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrOvertimePay.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrOvertimePay?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrOvertimePay.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterOptionalTypeHrTerminationPay: FfiConverterRustBuffer<HrTerminationPay?> {
+    override fun read(buf: ByteBuffer): HrTerminationPay? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrTerminationPay.read(buf)
+    }
+
+    override fun allocationSize(value: HrTerminationPay?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrTerminationPay.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrTerminationPay?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrTerminationPay.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeLetter: FfiConverterRustBuffer<Letter?> {
     override fun read(buf: ByteBuffer): Letter? {
         if (buf.get().toInt() == 0) {
@@ -23969,6 +24152,65 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterSequenceString.lower(`habitNames`),
         FfiConverterSequenceString.lower(`exerciseSlugs`),
         FfiConverterSequenceString.lower(`exerciseTitles`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Statutory minimum weeks of notice for `completed_months` of service
+         * in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
+         * encoded, which the app shows as a hedge, never as zero.
+         */ fun `hrNoticeWeeks`(`jurisdiction`: kotlin.String, `completedMonths`: kotlin.UInt): kotlin.UInt? {
+            return FfiConverterOptionalUInt.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(
+    
+        
+        FfiConverterString.lower(`jurisdiction`),
+        FfiConverterUInt.lower(`completedMonths`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * One week's statutory overtime pay; `None` where the jurisdiction is
+         * not encoded.
+         *
+         * # Errors
+         * `InvalidAmount`.
+         */
+    @Throws(DutivaException::class) fun `hrOvertimePay`(`jurisdiction`: kotlin.String, `hoursWorked`: kotlin.String, `hourlyRate`: kotlin.String): HrOvertimePay? {
+            return FfiConverterOptionalTypeHrOvertimePay.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(
+    
+        
+        FfiConverterString.lower(`jurisdiction`),
+        FfiConverterString.lower(`hoursWorked`),
+        FfiConverterString.lower(`hourlyRate`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Statutory termination pay in lieu of notice; `None` where the
+         * jurisdiction is not encoded.
+         *
+         * # Errors
+         * `InvalidAmount`.
+         */
+    @Throws(DutivaException::class) fun `hrTerminationPay`(`jurisdiction`: kotlin.String, `completedMonths`: kotlin.UInt, `annualSalary`: kotlin.String): HrTerminationPay? {
+            return FfiConverterOptionalTypeHrTerminationPay.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_termination_pay(
+    
+        
+        FfiConverterString.lower(`jurisdiction`),
+        FfiConverterUInt.lower(`completedMonths`),
+        FfiConverterString.lower(`annualSalary`),_status)
 }
     )
     }
