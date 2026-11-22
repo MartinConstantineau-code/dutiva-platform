@@ -27,7 +27,7 @@ writes each client's constants:
 |---|---|---|---|
 | `dutiva.json` + `invest.json` | `lib/src/tokens.g.dart`, in `dutiva_design.dart`: `DutivaTokens`, `Radii`, `TypeScale`, `Space`, `Fonts`, `Motion` | `native/kotlin/ca/dutiva/design/DutivaTokens.kt` | `native/swift/DutivaTokens.swift` |
 | `wellness.json` | `lib/src/wellness_tokens.g.dart`, in `wellness.dart`: `WellnessTokens`, `WellnessRadii`, `WellnessTypeScale` and the rest | `native/wellness/kotlin/ca/dutiva/design/WellnessTokens.kt`, a folder of its own so the Invest watch app does not compile it | `native/wellness/swift/WellnessTokens.swift`, likewise |
-| `hr.json` (accents only, ADR-0019) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrAccents`, HR's navy chrome and care gold beside the shared `DutivaTokens`; `hrTheme` installs both. Every shared role is read from `DutivaTokens.of` | none | none |
+| `hr.json` (shares every token, ADR-0019) | `lib/src/hr_tokens.g.dart`, in `hr.dart`: `HrFonts`, HR's one token of its own (Lora for titles); `hrTheme` is the shared theme with titles in Lora. Every colour is read from `DutivaTokens.of` | none | none |
 | `mira.json` | `lib/src/mira_tokens.g.dart`, a part of `wellness.dart`: `MiraInk` (one name per colour of Mira and her room) and `MiraPalette`, a theme extension with the **day room** (light theme) and the **evening room** (dark theme). Her skin, hair and clothes are the same in both; the evening room is the day's room colours dimmed, the lamp and window glow its own. `wellnessTheme` installs the one for its brightness. Every colour `tool/gen_mira.dart` draws is a name here | none | none |
 
 ```bash
@@ -138,6 +138,12 @@ first. The tokens set the look; the platform sets the behaviour.
 | `onFill` | Label on a filled control | `#0F1B14` | `#FFFFFF` |
 | `scrim` | Behind a modal | black at 72% | `#0A1730` at 45% |
 | `ambient` | A faint gold warmth over the floor | `#D9B95A` at 5% | `#D4AF37` at 8% |
+| `navy`, `navySoft` | Every app: the ink accent (a thread's knots, a meter's fill); its wash | `#A9C2E8`, at 14% | `#13294E`, at 8% |
+| `gold`, `goldSoft` | Every app: care moments, the decisions about a person (text, a card's edge); its fill | `#D9B85C`, `#1F281B` | `#7A5F10`, `#F3E5B8` |
+| `clay`, `claySoft` | Every app: a warm highlight; its fill | `#CF9070`, `#36261B` | `#8E5235`, `#F0DFD0` |
+
+`ambient` is Invest's own; every other row is the shared base
+(`dutiva.json`), the one palette every app uses (ADR-0017, Amended).
 
 These are the calm palette (the founder's choice, 2026-11-20,
 [ADR-0013](../adr/0013-invest-steadying.md)), drawn from

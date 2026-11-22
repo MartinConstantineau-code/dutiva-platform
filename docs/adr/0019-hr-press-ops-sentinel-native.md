@@ -64,13 +64,14 @@ one product's people with another's),
    replaces HR's demo-by-default workspace mode.
 6. **One shared look (ADR-0017) wins over the specs.** Press, Ops and
    Sentinel take the shared base; their `docs/BRAND.md` are rewritten
-   to it, keeping only their second accents, their name and their
-   mark. The specs' own palettes are retired.
-7. **HR's accents are navy and gold**, as second accents on the
-   shared green: the shared `signal` drives links, focus, selection
-   and primary actions; navy carries HR's chrome, gold its care
-   moments (decisions about a person). Its titles are in Lora
-   (ADR-0017, Amended, point 3).
+   to it, keeping only their name and their mark. The specs' own
+   palettes are retired.
+7. **HR's colours are the one shared palette** (ADR-0017, Amended,
+   point 5): the shared `signal` drives links, focus, selection and
+   primary actions; the shared `navy` marks threads and meters, the
+   shared `gold` its care moments (decisions about a person); its top
+   bar is the cream page, like every app's. Its titles are in Lora
+   (ADR-0017, Amended, point 3), its only token of its own.
 8. **Mental health is shared safety, not shared data.** Every app's
    crisis handling reads the core's crisis data
    (`core/dutiva-core/src/data/crisis.json`, exported by

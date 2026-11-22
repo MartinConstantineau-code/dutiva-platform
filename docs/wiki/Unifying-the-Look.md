@@ -35,16 +35,16 @@ HR, Press, Ops and Sentinel join as native apps
 | 2026-11-19 | Wellness's type is the bundled DM Sans, with Lora for titles; its light theme is the prototype's palette |
 | 2026-11-20 | Invest's native apps use the calm palette (ADR-0013): cream, paper, navy ink, forest, gold; moss and parchment in dark. Wellness's dark is one even moss, no ambient pools |
 | 2026-11-22 | One shared base for every app (ADR-0017), with Invest's role names, Invest's dark moss ladder, one shared green (`#27573A` light, `#7FBF9A` dark), the platform's own font everywhere (the system font stack on the web; Wellness keeps Lora for titles only), and Invest's web brand on the calm palette. Retired: "obsidian terminal", Inter, JetBrains Mono, DM Sans, Wellness's sage |
-| 2026-11-22 | HR's second accents are navy (its chrome) and gold (its care moments), on the shared green (ADR-0019); `tokens/hr.json` |
+| 2026-11-22 | One palette for every app (ADR-0017, Amended, point 5): navy, gold and clay are shared roles in the base, no product has colours of its own, every top bar is on the cream page; only a feature's drawing (mood dots, hero, Mira) keeps its own. HR adds only Lora titles (`tokens/hr.json`) |
 | 2026-11-22 | From Wellness, for every app (ADR-0017, Amended): the page is the light cream `#FDF8EC`; prose at 15 and 17 with data at 14 and 15 (`data`, `dataLarge`); Lora titles for HR, Press and Ops; one shared set of sensory and access settings |
 | Always | No emoji. Icons from `lucide_icons_flutter` only |
 
 ## Not covered: ask the founder
 
 ADR-0017 settles the base. Anything it does not settle (a new
-product's second accents or title face, a new shared role, a change to
-a value in the base) goes to the founder and into an ADR; do not pick
-it silently.
+product's title face, a new shared role, a change to a value in the
+base) goes to the founder and into an ADR; do not pick it silently. A
+product never gets colours of its own (Amended, point 5).
 
 ## Rules every screen keeps
 
@@ -105,8 +105,11 @@ hero banner and mood dots, the watch's dark-only theme.
 
 ## Known gaps
 
-- Press, Ops and Sentinel have no token file yet: their second accents
-  are the founder's to choose (Not covered, above).
+- Press, Ops and Sentinel have no token file yet; Press and Ops take
+  Lora titles, like HR, when their apps start.
+- Wellness's gold and clay are a shade lighter than the shared ones in
+  light (`#8A6D14`, `#955738`); they take the shared values when
+  Wellness moves onto the base (step 2).
 - The shared sensory and access settings are decided, not built: one
   package, drawn from Wellness's, in every app (ADR-0017, Amended).
 

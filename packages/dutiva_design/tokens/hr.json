@@ -1,31 +1,9 @@
 {
-  "$comment": "Dutiva HR's second accents (ADR-0019, decision 7), over the shared base (`dutiva.json`, ADR-0017): HR reads every shared role from DutivaTokens (the shared green drives links, focus, selection and primary actions) and adds only these, generated as HrAccents in `lib/hr.dart`. Navy carries HR's chrome; gold marks its care moments, the decisions about a person. Each holds the accessibility floor on the base's surfaces (hr_tokens_test.dart). Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
+  "$comment": "Dutiva HR's own tokens: only its title face. Every colour is the shared palette (`dutiva.json`, ADR-0017, Amended: one palette for every app), read from DutivaTokens, with HR's top bar on the cream page like every app's. HR's title face is Lora, the face Wellness bundles in dutiva_design (the founder's decision, 2026-11-22), for page and card titles; everything else is the platform's own font. Generated as HrFonts in `lib/hr.dart`. Edit here, then run `dart run tool/gen_tokens.dart`; never edit the generated files.",
   "product": "hr",
   "base": "dutiva",
-  "accentsOnly": true,
-  "color": {
-    "$comment": "`chrome` is the navy of HR's top bar, with `onChrome` its text and `chromeGold` the gold of the product's name on it. `navy` is the navy ink accent (a thread's knots, a meter's fill) and `navySoft` its wash. `care` is the care gold as text and as a care card's edge; `careSoft` its fill, with text1 on it. Dark keeps the chrome navy, a shade lifted, so HR reads as itself at night.",
-    "dark": {
-      "chrome": "#0D1B2A",
-      "onChrome": "#FDF8EC",
-      "chromeGold": "#D4AF37",
-      "navy": "#A9C2E8",
-      "navySoft": "#A9C2E8@14",
-      "care": "#D9B85C",
-      "careSoft": "#2B2B1C"
-    },
-    "light": {
-      "chrome": "#0A1730",
-      "onChrome": "#FDF8EC",
-      "chromeGold": "#D4AF37",
-      "navy": "#13294E",
-      "navySoft": "#13294E@8",
-      "care": "#7A5F10",
-      "careSoft": "#F3E5B8"
-    }
-  },
+  "sharesTokens": true,
   "font": {
-    "$comment": "HR's title face (ADR-0017 lets a product keep one; the founder's decision, 2026-11-22): Lora, the face Wellness bundles in dutiva_design, for page and card titles. Everything else is the platform's own font.",
     "display": "Lora"
   }
 }

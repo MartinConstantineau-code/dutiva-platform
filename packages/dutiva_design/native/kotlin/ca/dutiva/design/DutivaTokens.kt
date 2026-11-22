@@ -25,6 +25,12 @@ data class DutivaColors(
     val info: Color,
     val onFill: Color,
     val scrim: Color,
+    val navy: Color,
+    val navySoft: Color,
+    val gold: Color,
+    val goldSoft: Color,
+    val clay: Color,
+    val claySoft: Color,
     val ambient: Color,
 ) {
     /** The one fixed colour for a status; unknown statuses read as text2. */
@@ -61,6 +67,12 @@ object DutivaTokens {
             info = Color(0xFFA9C2E8),
             onFill = Color(0xFF0F1B14),
             scrim = Color(0xB8000000),
+            navy = Color(0xFFA9C2E8),
+            navySoft = Color(0x24A9C2E8),
+            gold = Color(0xFFD9B85C),
+            goldSoft = Color(0xFF1F281B),
+            clay = Color(0xFFCF9070),
+            claySoft = Color(0xFF36261B),
             ambient = Color(0x0DD9B95A),
         )
 
@@ -83,6 +95,12 @@ object DutivaTokens {
             info = Color(0xFF13294E),
             onFill = Color(0xFFFFFFFF),
             scrim = Color(0x730A1730),
+            navy = Color(0xFF13294E),
+            navySoft = Color(0x1413294E),
+            gold = Color(0xFF7A5F10),
+            goldSoft = Color(0xFFF3E5B8),
+            clay = Color(0xFF8E5235),
+            claySoft = Color(0xFFF0DFD0),
             ambient = Color(0x14D4AF37),
         )
 

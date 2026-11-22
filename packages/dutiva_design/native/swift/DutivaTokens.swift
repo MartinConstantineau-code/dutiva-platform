@@ -48,6 +48,12 @@ public struct DutivaColors: Hashable, Sendable {
     public let info: DutivaColor
     public let onFill: DutivaColor
     public let scrim: DutivaColor
+    public let navy: DutivaColor
+    public let navySoft: DutivaColor
+    public let gold: DutivaColor
+    public let goldSoft: DutivaColor
+    public let clay: DutivaColor
+    public let claySoft: DutivaColor
     public let ambient: DutivaColor
 
     /// The one fixed colour for a status; unknown statuses read as text2.
@@ -92,6 +98,12 @@ public enum DutivaTokens {
         info: DutivaColor(argb: 0xFFA9C2E8),
         onFill: DutivaColor(argb: 0xFF0F1B14),
         scrim: DutivaColor(argb: 0xB8000000),
+        navy: DutivaColor(argb: 0xFFA9C2E8),
+        navySoft: DutivaColor(argb: 0x24A9C2E8),
+        gold: DutivaColor(argb: 0xFFD9B85C),
+        goldSoft: DutivaColor(argb: 0xFF1F281B),
+        clay: DutivaColor(argb: 0xFFCF9070),
+        claySoft: DutivaColor(argb: 0xFF36261B),
         ambient: DutivaColor(argb: 0x0DD9B95A)
     )
 
@@ -113,6 +125,12 @@ public enum DutivaTokens {
         info: DutivaColor(argb: 0xFF13294E),
         onFill: DutivaColor(argb: 0xFFFFFFFF),
         scrim: DutivaColor(argb: 0x730A1730),
+        navy: DutivaColor(argb: 0xFF13294E),
+        navySoft: DutivaColor(argb: 0x1413294E),
+        gold: DutivaColor(argb: 0xFF7A5F10),
+        goldSoft: DutivaColor(argb: 0xFFF3E5B8),
+        clay: DutivaColor(argb: 0xFF8E5235),
+        claySoft: DutivaColor(argb: 0xFFF0DFD0),
         ambient: DutivaColor(argb: 0x14D4AF37)
     )
 

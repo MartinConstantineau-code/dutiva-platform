@@ -40,6 +40,23 @@ void main() {
         }
       });
 
+      test('the shared accents read as text on every rung and on their fills', () {
+        // One palette for every app (ADR-0017, Amended): navy, care gold, clay.
+        for (final (ink, fg) in [('navy', t.navy), ('gold', t.gold), ('clay', t.clay)]) {
+          for (final MapEntry(key: rung, value: bg) in rungs.entries) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$ink on $rung');
+          }
+        }
+        for (final (fill, bg, own) in [
+          ('goldSoft', t.goldSoft, t.gold),
+          ('claySoft', t.claySoft, t.clay),
+        ]) {
+          for (final (ink, fg) in [('text1', t.text1), ('text2', t.text2), ('its accent', own)]) {
+            expect(contrast(fg, bg), greaterThanOrEqualTo(4.5), reason: '$ink on $fill');
+          }
+        }
+      });
+
       test('control borders hold 3:1 on every rung', () {
         for (final MapEntry(key: rung, value: bg) in rungs.entries) {
           expect(

@@ -51,10 +51,11 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
    - the accessibility floor: text 4.5:1 and control edges 3:1 on every
      surface, both themes.
 2. **A product adds only what makes it itself.** A product's file
-   (`invest.json`, `wellness.json`, later others) may set second
-   accents (Wellness's clay and gold), roles only it has (Wellness's hero banner, mood dots,
+   (`invest.json`, `wellness.json`, later others) may set roles only
+   a feature of its own draws (Wellness's hero banner, mood dots,
    `artTint`; Mira's own palette in `mira.json`), its title face, and
-   nothing else. It may not redefine a shared role.
+   nothing else. It may not redefine a shared role. (Amended: there
+   are no per-product second accents; navy, gold and clay are shared.)
 3. **One generator, every client.** `tool/gen_tokens.dart` merges the
    base with a product's file and writes Flutter, Kotlin and Swift as
    today, and also a CSS custom-property file per product, so the web
@@ -62,7 +63,7 @@ source, every client), [ADR-0002](0002-identity-and-cross-domain-memory.md)
    values instead of copying them. The generated files are never
    edited.
 4. **Two designed themes, both shared.** Light and dark are designed
-   once, in the base. A product's second accents are chosen to hold the
+   once, in the base, accents included, and every colour holds the
    floor in both.
 5. **Native stays native.** The shared look is colour, shape, spacing
    and type scale. Behaviour stays each platform's (AGENTS.md, rule 8):
@@ -95,8 +96,8 @@ to the calm palette:
 3. **One shared green:** forest `#27573A` in light and `#7FBF9A` in
    dark, as `signal`. Wellness's sage `#3A744A` / `#93AF8B` gives way
    to it (Wellness's `accentStrong` is already `#27573A`). A product
-   shows itself through its second accents, its art and its name, not
-   a different green.
+   shows itself through its art and its name, not a different colour
+   (Amended, point 5).
 4. **The platform's own font, everywhere.** The apps (and the Flutter
    web apps) use the platform's font for text, with tabular figures
    for money, as AGENTS.md rule 8 asks; the web sites use the system
@@ -126,12 +127,24 @@ choices for every app:
    products take Lora, the face Wellness bundles, as their title face
    (decision 4 allows one per product). Invest and Sentinel keep the
    platform's font for titles. HR's is in `tokens/hr.json`; Press's and
-   Ops's join their token files when their accents are chosen.
+   Ops's take the same shape when their apps start.
 4. **One set of sensory and access settings, in every app.** Wellness's
    settings (low stimulation, reduced motion, larger text,
    reading-friendly type, hide counts, focus) become one shared
    package, with the same names and behaviour in every app, kept on the
    device and never synced. Not built.
+5. **One palette for every app, Wellness and Invest included.** No
+   product has colours of its own. HR's navy and gold and Wellness's
+   clay join the base as shared roles: `navy` and `navySoft` (an ink
+   accent: a thread's knots, a meter's fill), `gold` and `goldSoft`
+   (care moments, the decisions about a person), `clay` and
+   `claySoft` (a warm highlight). Light gold is `#7A5F10` and light
+   clay `#8E5235`, a shade deeper than Wellness's `#8A6D14` and
+   `#955738`, so both hold 4.5:1 on every rung and on their own fills.
+   Every app's top bar stays on the cream page; navy is never a bar.
+   Only a feature's drawing keeps its own colours (Wellness's mood
+   dots, hero banner, Mira's room, `artTint`). A product shows itself
+   through its name, its mark, its art and its title face.
 
 What stays Invest's: the role names (the watch apps' Kotlin and Swift
 use them), the native shapes, and the one forest green.

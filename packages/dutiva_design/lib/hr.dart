@@ -1,13 +1,13 @@
-/// Dutiva HR's design: the shared Dutiva base ([DutivaTokens], ADR-0017)
-/// with HR's own second accents ([HrAccents], ADR-0019) and its title face
-/// ([HrFonts.display], Lora), and [hrTheme] over them.
+/// Dutiva HR's design: the one palette every Dutiva app shares
+/// ([DutivaTokens], ADR-0017, Amended) and HR's title face
+/// ([HrFonts.display], Lora, ADR-0019), with [hrTheme] over them.
 ///
-/// HR adds only what makes it itself: navy for its chrome, gold for its
-/// care moments, Lora for its titles. Every shared role (surfaces, text, the
-/// one green for links, focus, selection and primary actions, the statuses)
-/// is read from [DutivaTokens.of], as in every Dutiva app; everything but a
-/// title is in the platform's own font. The accents are generated from
-/// `tokens/hr.json` into `src/hr_tokens.g.dart`.
+/// Every colour is the shared palette's, read from [DutivaTokens.of] as in
+/// every Dutiva app: the one green for links, focus, selection and primary
+/// actions, `navy` for threads and meters, `gold` for care moments (the
+/// decisions about a person), the top bar on the cream page. HR adds only
+/// Lora for its titles; everything else is the platform's own font. The
+/// face is generated from `tokens/hr.json` into `src/hr_tokens.g.dart`.
 library;
 
 import 'package:flutter/foundation.dart' show LicenseEntryWithLineBreaks, LicenseRegistry;
@@ -43,8 +43,7 @@ void registerHrFontLicenses() => LicenseRegistry.addLicense(() async* {
   yield LicenseEntryWithLineBreaks(['Lora'], text);
 });
 
-/// HR's theme for [brightness]: the shared theme, with HR's accents
-/// installed beside the shared tokens and its titles in Lora.
+/// HR's theme for [brightness]: the shared theme, with its titles in Lora.
 ThemeData hrTheme(Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final base = dutivaTheme(dark ? DutivaTokens.dark : DutivaTokens.light, brightness);
@@ -56,7 +55,6 @@ ThemeData hrTheme(Brightness brightness) {
   );
   final text = base.textTheme;
   return base.copyWith(
-    extensions: [...base.extensions.values, dark ? HrAccents.dark : HrAccents.light],
     textTheme: text.copyWith(
       displayLarge: title(text.displayLarge),
       displayMedium: title(text.displayMedium),
