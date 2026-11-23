@@ -700,6 +700,35 @@ class _DocumentScreenState extends State<DocumentScreen> {
                 const SizedBox(height: Space.md),
                 DocPaper(blocks: d.blocks),
                 const SizedBox(height: Space.md),
+                // Any document, signed or not, as the web's document studio.
+                HrCard(
+                  title: context.t(HrDocCopy.title),
+                  children: [
+                    Quiet(context.t(HrDocCopy.note)),
+                    const SizedBox(height: Space.sm),
+                    Wrap(
+                      spacing: Space.sm,
+                      runSpacing: Space.sm,
+                      children: [
+                        OutlinedButton.icon(
+                          key: const ValueKey('export-docx'),
+                          onPressed: () =>
+                              _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'docx')),
+                          icon: const Icon(LucideIcons.fileType),
+                          label: Text(context.t(HrDocCopy.word)),
+                        ),
+                        OutlinedButton.icon(
+                          key: const ValueKey('export-copy-pdf'),
+                          onPressed: () =>
+                              _shareFile((lang) => w.core.exportDocument(doc.id, lang, 'pdf')),
+                          icon: const Icon(LucideIcons.fileDown),
+                          label: Text(context.t(HrDocCopy.pdf)),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+                const SizedBox(height: Space.md),
                 if (d.signers.isNotEmpty)
                   HrCard(
                     title: context.t(HrDocuments.signers),

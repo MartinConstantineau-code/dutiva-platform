@@ -10,6 +10,10 @@
 //!   Owners and admins only, online: the stored copy is the record.
 //! - **A stored copy again**: a signed link, good for an hour.
 //! - **The completion record** as text.
+//! - **Any document as a PDF or a Word file** (the web's document studio):
+//!   its current version as text, every page footed the same way, the id in
+//!   the file's properties (and, in Word, an invisible run in the body).
+//!   Anyone who may read documents; not stored (the trail is the record).
 //!
 //! Every export first passes the device's velocity guard (12 in five
 //! minutes, 100 a day, over the device's own trail), then the server's
@@ -1013,6 +1017,69 @@ impl Core {
         Ok(HrExportFile {
             name: file_name(&doc.title, "pdf", at),
             mime: "application/pdf".into(),
+            bytes,
+            export_id,
+        })
+    }
+
+    /// Any document's current version as a watermarked PDF or Word file
+    /// (online for the claim; the device decides when it cannot reach it):
+    /// the web's document studio export. Not stored.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`not_found`, `bad_param` for a format other than `pdf`
+    /// or `docx`, `export_limit`, `not_allowed`).
+    pub fn hr_export_document(&self, id: &str, lang: &str, format: &str) -> Result<HrExportFile> {
+        let kind = match format {
+            "pdf" => "pdf",
+            "docx" => "word",
+            _ => return Err(invalid("bad_param")),
+        };
+        let m = self
+            .hr_reader(Kind::Document)?
+            .ok_or_else(|| invalid("not_allowed"))?;
+        let org = m.organization_id.clone();
+        let detail = self.hr_document(id, lang)?;
+        let doc = &detail.document;
+        let (paras, _) = paragraphs(&detail.blocks, &[], doc.language.as_str());
+        let content = std::iter::once(doc.title.clone())
+            .chain(paras.iter().cloned())
+            .collect::<Vec<_>>()
+            .join(
+                "
+
+",
+            );
+        let (export_id, _) = self.claim_export(&org, kind, &doc.title, &content, lang)?;
+        let at = OffsetDateTime::now_utc();
+        let actor = self.export_actor();
+        let lines = footer(&m.organization_name, &actor, at, &export_id, lang);
+        let (bytes, mime) = if format == "pdf" {
+            let info = PdfInfo {
+                title: &doc.title,
+                author: &actor,
+                workspace: &m.organization_name,
+                export_id: &export_id,
+                at,
+            };
+            (signed_pdf(&info, &paras, &[], &lines), "application/pdf")
+        } else {
+            let info = crate::hr_docx::DocxInfo {
+                title: &doc.title,
+                author: &actor,
+                workspace: &m.organization_name,
+                export_id: &export_id,
+                lang,
+                at,
+            };
+            (
+                crate::hr_docx::docx(&info, &paras, &lines),
+                "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            )
+        };
+        Ok(HrExportFile {
+            name: file_name(&doc.title, format, at),
+            mime: mime.into(),
             bytes,
             export_id,
         })

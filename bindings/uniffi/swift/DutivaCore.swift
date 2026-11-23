@@ -1334,6 +1334,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrCreateOrganization(name: String, legalName: String?) throws  -> HrDoor
     
     /**
+     * The open cases' and tasks' due dates, soonest first (offline).
+     */
+    func hrDeadlines() throws  -> [HrDeadline]
+    
+    /**
      * Declines to sign.
      */
     func hrDeclineByToken(token: String) throws 
@@ -1363,6 +1368,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Everything the member may read in the organization, as JSON.
      */
     func hrExport() throws  -> String
+    
+    /**
+     * Any document's current version as a watermarked PDF or Word file
+     * (`pdf` or `docx`); not stored.
+     */
+    func hrExportDocument(id: String, lang: String, format: String) throws  -> HrExportFile
     
     /**
      * A signed document as a watermarked PDF (online; owners and admins).
@@ -1428,6 +1439,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The law changes Dutiva noticed, newest first.
      */
     func hrLawUpdates(lang: String) throws  -> [HrLawUpdate]
+    
+    /**
+     * Leaves the active organization (online); the door as it now stands.
+     * `InvalidHr("last_owner")` for its only owner.
+     */
+    func hrLeaveOrganization() throws  -> HrDoor
     
     /**
      * Who may manage a person (empty id for someone new), by name.
@@ -4398,6 +4415,18 @@ open func hrCreateOrganization(name: String, legalName: String?)throws  -> HrDoo
 }
     
     /**
+     * The open cases' and tasks' due dates, soonest first (offline).
+     */
+open func hrDeadlines()throws  -> [HrDeadline]  {
+    return try  FfiConverterSequenceTypeHrDeadline.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_deadlines(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Declines to sign.
      */
 open func hrDeclineByToken(token: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -4470,6 +4499,22 @@ open func hrExport()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Any document's current version as a watermarked PDF or Word file
+     * (`pdf` or `docx`); not stored.
+     */
+open func hrExportDocument(id: String, lang: String, format: String)throws  -> HrExportFile  {
+    return try  FfiConverterTypeHrExportFile_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),
+        FfiConverterString.lower(format),uniffiCallStatus
     )
 })
 }
@@ -4644,6 +4689,19 @@ open func hrLawUpdates(lang: String)throws  -> [HrLawUpdate]  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Leaves the active organization (online); the door as it now stands.
+     * `InvalidHr("last_owner")` for its only owner.
+     */
+open func hrLeaveOrganization()throws  -> HrDoor  {
+    return try  FfiConverterTypeHrDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_leave_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -14837,6 +14895,95 @@ public func FfiConverterTypeHrDataLine_lift(_ buf: RustBuffer) throws -> HrDataL
 #endif
 public func FfiConverterTypeHrDataLine_lower(_ value: HrDataLine) -> RustBuffer {
     return FfiConverterTypeHrDataLine.lower(value)
+}
+
+
+/**
+ * One dated item on the calendar.
+ */
+public struct HrDeadline: Equatable, Hashable {
+    /**
+     * `case` or `task`.
+     */
+    public var kind: String
+    /**
+     * The record's id.
+     */
+    public var id: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * The day it is due (`YYYY-MM-DD`).
+     */
+    public var date: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `case` or `task`.
+         */kind: String, 
+        /**
+         * The record's id.
+         */id: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * The day it is due (`YYYY-MM-DD`).
+         */date: String) {
+        self.kind = kind
+        self.id = id
+        self.title = title
+        self.date = date
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrDeadline: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrDeadline: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrDeadline {
+        return
+            try HrDeadline(
+                kind: FfiConverterString.read(from: &buf), 
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                date: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrDeadline, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.date, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrDeadline_lift(_ buf: RustBuffer) throws -> HrDeadline {
+    return try FfiConverterTypeHrDeadline.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrDeadline_lower(_ value: HrDeadline) -> RustBuffer {
+    return FfiConverterTypeHrDeadline.lower(value)
 }
 
 
@@ -31464,6 +31611,31 @@ fileprivate struct FfiConverterSequenceTypeHrDataLine: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrDeadline: FfiConverterRustBuffer {
+    typealias SwiftType = [HrDeadline]
+
+    public static func write(_ value: [HrDeadline], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrDeadline.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrDeadline] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrDeadline]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrDeadline.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrDocBlock: FfiConverterRustBuffer {
     typealias SwiftType = [HrDocBlock]
 
@@ -34416,6 +34588,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() != 16565) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_deadlines() != 39693) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token() != 35390) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -34432,6 +34607,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() != 19863) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document() != 6031) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf() != 39459) {
@@ -34471,6 +34649,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_leave_organization() != 14696) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices() != 1545) {

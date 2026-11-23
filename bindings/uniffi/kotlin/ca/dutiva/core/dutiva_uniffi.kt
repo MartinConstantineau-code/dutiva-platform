@@ -973,6 +973,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_deadlines(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document(
@@ -984,6 +986,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf(
     ): Int
@@ -1010,6 +1014,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_keep_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_leave_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices(
     ): Int
@@ -1717,6 +1723,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_deadlines(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_decline_by_token(`ptr`: Long,`token`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1728,6 +1736,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,`format`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document_pdf(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1754,6 +1764,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_keep_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(`ptr`: Long,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2817,6 +2829,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() and 0xFFFF) != 16565) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_deadlines() and 0xFFFF) != 39693) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_decline_by_token() and 0xFFFF) != 35390) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2833,6 +2848,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() and 0xFFFF) != 19863) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document() and 0xFFFF) != 6031) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf() and 0xFFFF) != 39459) {
@@ -2872,6 +2890,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_leave_organization() and 0xFFFF) != 14696) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_manager_choices() and 0xFFFF) != 1545) {
@@ -4798,6 +4819,11 @@ public interface DutivaCoreInterface {
     fun `hrCreateOrganization`(`name`: kotlin.String, `legalName`: kotlin.String?): HrDoor
     
     /**
+     * The open cases' and tasks' due dates, soonest first (offline).
+     */
+    fun `hrDeadlines`(): List<HrDeadline>
+    
+    /**
      * Declines to sign.
      */
     fun `hrDeclineByToken`(`token`: kotlin.String)
@@ -4827,6 +4853,12 @@ public interface DutivaCoreInterface {
      * Everything the member may read in the organization, as JSON.
      */
     fun `hrExport`(): kotlin.String
+    
+    /**
+     * Any document's current version as a watermarked PDF or Word file
+     * (`pdf` or `docx`); not stored.
+     */
+    fun `hrExportDocument`(`id`: kotlin.String, `lang`: kotlin.String, `format`: kotlin.String): HrExportFile
     
     /**
      * A signed document as a watermarked PDF (online; owners and admins).
@@ -4892,6 +4924,12 @@ public interface DutivaCoreInterface {
      * The law changes Dutiva noticed, newest first.
      */
     fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate>
+    
+    /**
+     * Leaves the active organization (online); the door as it now stands.
+     * `InvalidHr("last_owner")` for its only owner.
+     */
+    fun `hrLeaveOrganization`(): HrDoor
     
     /**
      * Who may manage a person (empty id for someone new), by name.
@@ -8298,6 +8336,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The open cases' and tasks' due dates, soonest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `hrDeadlines`(): List<HrDeadline> {
+            return FfiConverterSequenceTypeHrDeadline.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_deadlines(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Declines to sign.
      */
     @Throws(DutivaException::class)override fun `hrDeclineByToken`(`token`: kotlin.String)
@@ -8397,6 +8452,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Any document's current version as a watermarked PDF or Word file
+     * (`pdf` or `docx`); not stored.
+     */
+    @Throws(DutivaException::class)override fun `hrExportDocument`(`id`: kotlin.String, `lang`: kotlin.String, `format`: kotlin.String): HrExportFile {
+            return FfiConverterTypeHrExportFile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),
+        FfiConverterString.lower(`format`),_status)
 }
     }
     )
@@ -8636,6 +8712,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Leaves the active organization (online); the door as it now stands.
+     * `InvalidHr("last_owner")` for its only owner.
+     */
+    @Throws(DutivaException::class)override fun `hrLeaveOrganization`(): HrDoor {
+            return FfiConverterTypeHrDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_leave_organization(
+        it,
+        _status)
 }
     }
     )
@@ -19588,6 +19682,69 @@ public object FfiConverterTypeHrDataLine: FfiConverterRustBuffer<HrDataLine> {
     override fun write(value: HrDataLine, buf: ByteBuffer) {
             FfiConverterString.write(value.`key`, buf)
             FfiConverterString.write(value.`value`, buf)
+    }
+}
+
+
+
+/**
+ * One dated item on the calendar.
+ */
+data class HrDeadline (
+    /**
+     * `case` or `task`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The record's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The day it is due (`YYYY-MM-DD`).
+     */
+    var `date`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrDeadline: FfiConverterRustBuffer<HrDeadline> {
+    override fun read(buf: ByteBuffer): HrDeadline {
+        return HrDeadline(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrDeadline) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`date`)
+    )
+
+    override fun write(value: HrDeadline, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`date`, buf)
     }
 }
 
@@ -33175,6 +33332,34 @@ public object FfiConverterSequenceTypeHrDataLine: FfiConverterRustBuffer<List<Hr
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrDataLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrDeadline: FfiConverterRustBuffer<List<HrDeadline>> {
+    override fun read(buf: ByteBuffer): List<HrDeadline> {
+        val len = buf.getInt()
+        return List<HrDeadline>(len) {
+            FfiConverterTypeHrDeadline.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrDeadline>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrDeadline.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrDeadline>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrDeadline.write(it, buf)
         }
     }
 }

@@ -949,6 +949,47 @@ class FakeCore implements CorePort {
   }
 
   @override
+  Future<HrExportFile> exportDocument(String id, String lang, String format) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    _exportGuard();
+    asked.add('export $format $id $lang');
+    return HrExportFile(
+      name: 'dutiva-offer-letter-20261122.$format',
+      mime: format == 'docx'
+          ? 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+          : 'application/pdf',
+      bytes: Uint8List.fromList('PK'.codeUnits),
+      exportId: 'e2',
+    );
+  }
+
+  @override
+  Future<HrDoor> leaveOrganization() async {
+    asked.add('leave');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (role == 'owner') throw const Failure(kind: FailureKind.invalidHr, code: 'last_owner');
+    organization = null;
+    _people.clear();
+    _cases.clear();
+    return door();
+  }
+
+  /// The core's rule, as far as a test reaches it: open cases and tasks
+  /// with a due day, soonest first.
+  @override
+  Future<List<HrDeadline>> deadlines() async {
+    final out = [
+      for (final c in _cases.values)
+        if (c.status != 'resolved' && c.dueDate != null)
+          HrDeadline(kind: 'case', id: c.id, title: c.title, date: c.dueDate!.substring(0, 10)),
+      for (final t in _tasks.values)
+        if (t.status != 'completed' && t.status != 'cancelled' && t.dueDate != null)
+          HrDeadline(kind: 'task', id: t.id, title: t.title, date: t.dueDate!.substring(0, 10)),
+    ]..sort((a, b) => a.date.compareTo(b.date));
+    return out;
+  }
+
+  @override
   Future<List<HrStoredExport>> documentExports(String id) async => stored[id] ?? const [];
 
   @override

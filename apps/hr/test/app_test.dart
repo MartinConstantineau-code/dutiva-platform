@@ -6,6 +6,7 @@ import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/actions.dart' show todayIso;
 import 'package:dutiva_hr/advisor.dart' show advisorFilePicker, pickAdvisorFiles;
 import 'package:dutiva_hr/care.dart' show ExportScreen;
+import 'package:dutiva_hr/compliance.dart' show TaskForm;
 import 'package:dutiva_hr/documents.dart' show DocumentScreen;
 import 'package:dutiva_hr/signing.dart';
 import 'package:dutiva_hr/core_port.dart'
@@ -34,7 +35,9 @@ import 'package:dutiva_hr/core_port.dart'
         HrPerson,
         HrScore,
         HrScoreComponent,
-        HrSigningPackage;
+        HrSigningPackage,
+        HrTask,
+        HrCase;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -627,6 +630,114 @@ void main() {
     });
   });
 
+  group('the calendar', () {
+    String day(DateTime d) =>
+        '${d.year}-${d.month.toString().padLeft(2, '0')}-${d.day.toString().padLeft(2, '0')}';
+
+    Future<FakeCore> seeded() async {
+      final now = DateTime.now();
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      HrTask task(String title, String status, DateTime due) => HrTask(
+        id: '',
+        title: title,
+        category: 'general',
+        priority: 'medium',
+        status: status,
+        dueDate: day(due),
+        pendingSync: false,
+      );
+      await core.saveTask(task('Review the handbook', 'open', DateTime(now.year, now.month, 15)));
+      await core.saveTask(task('Already done', 'completed', DateTime(now.year, now.month, 16)));
+      await core.saveTask(task('Next month', 'open', DateTime(now.year, now.month + 1, 2)));
+      await core.saveCase(
+        HrCase(
+          id: '',
+          title: 'Accommodation request',
+          caseType: 'Accommodation',
+          jurisdiction: 'Ontario',
+          status: 'open',
+          dueDate: day(DateTime(now.year, now.month, 3)),
+          pendingSync: false,
+        ),
+      );
+      return core;
+    }
+
+    Future<void> openCalendar(WidgetTester tester, {bool french = false}) async {
+      await openTab(tester, HrCommon.allAreas, french: french);
+      final tile = find.text(french ? HrCalendar.title.fr : HrCalendar.title.en);
+      await reach(tester, tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a month of open deadlines on a laptop, each opened from it', (tester) async {
+      final core = await seeded();
+      await pumpApp(tester, core: core, size: laptop);
+      await openCalendar(tester);
+      expect(find.text(HrCalendar.source.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('calendar-day-15')), findsOneWidget);
+      expect(find.text('Review the handbook'), findsWidgets);
+      expect(find.text('Accommodation request'), findsWidgets);
+      expect(find.text('Already done'), findsNothing);
+      expect(find.text('Next month'), findsNothing);
+
+      await press(tester, 'calendar-next');
+      expect(find.text('Next month'), findsWidgets);
+      expect(find.text('Review the handbook'), findsNothing);
+      await press(tester, 'calendar-today');
+      expect(find.text('Review the handbook'), findsWidgets);
+
+      final tile = find.byKey(const ValueKey('deadline-task-id-1'));
+      await reach(tester, tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+      expect(find.byType(TaskForm), findsOneWidget);
+    });
+
+    testWidgets('on a phone, the list alone, in French and dark', (tester) async {
+      final core = await seeded();
+      await pumpApp(tester, core: core, french: true, theme: ThemeMode.dark);
+      await openCalendar(tester, french: true);
+      expect(find.byKey(const ValueKey('calendar-day-15')), findsNothing);
+      expect(find.text(HrCalendar.deadlines.fr), findsOneWidget);
+      await reach(tester, find.text('Review the handbook'));
+      expect(find.textContaining(HrCalendar.taskKind.fr), findsWidgets);
+      await press(tester, 'calendar-next');
+      await press(tester, 'calendar-next');
+      expect(find.text(HrCalendar.none.fr), findsOneWidget);
+    });
+  });
+
+  group('leaving an organization', () {
+    testWidgets('a member leaves, asked first', (tester) async {
+      final core = FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'member');
+      await pumpApp(tester, core: core);
+      await openTab(tester, HrCommon.allAreas);
+      await reach(tester, find.byKey(const ValueKey('open-leave-organization')));
+      await press(tester, 'open-leave-organization');
+      expect(find.text('Leave Maple Bakery?'), findsOneWidget);
+      await press(tester, 'leave-cancel');
+      expect(core.asked, isNot(contains('leave')));
+      await press(tester, 'open-leave-organization');
+      await press(tester, 'leave-confirm');
+      expect(core.asked, contains('leave'));
+      expect(find.text(HrAccess.doorTitle.en), findsOneWidget);
+    });
+
+    testWidgets('the only owner is told how, in French', (tester) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      await pumpApp(tester, core: core, french: true, size: laptop);
+      await openTab(tester, HrCommon.allAreas, french: true);
+      await reach(tester, find.byKey(const ValueKey('open-leave-organization')));
+      await press(tester, 'open-leave-organization');
+      await press(tester, 'leave-confirm');
+      await reach(tester, find.text(HrLeave.lastOwner.fr));
+      expect(find.text(HrLeave.lastOwner.fr), findsOneWidget);
+      expect(find.text(HrAccess.doorTitle.fr), findsNothing);
+    });
+  });
+
   group('an organization deleted by its owner', () {
     Future<void> openClose(WidgetTester tester, {bool french = false}) async {
       await openTab(tester, HrCommon.allAreas, french: french);
@@ -1000,6 +1111,23 @@ void main() {
       core.exportLimited = true;
       await press(tester, 'completion-record');
       expect(find.text(HrDocuments.exportLimit.en), findsOneWidget);
+    });
+
+    testWidgets('any reader exports a copy as Word or PDF, in French', (tester) async {
+      final (core, shared, _) = await openSigned(tester, role: 'manager', french: true);
+      expect(find.text(HrDocCopy.note.fr), findsOneWidget);
+      await press(tester, 'export-docx');
+      expect(
+        shared.single,
+        'dutiva-offer-letter-20261122.docx '
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document 2',
+      );
+      await press(tester, 'export-copy-pdf');
+      expect(shared.last, startsWith('dutiva-offer-letter-20261122.pdf application/pdf'));
+      expect(core.asked.where((a) => a.startsWith('export docx ')), isNotEmpty);
+      core.exportLimited = true;
+      await press(tester, 'export-docx');
+      expect(find.text(HrDocuments.exportLimit.fr), findsOneWidget);
     });
 
     testWidgets('a reader keeps the record but exports no PDF, in French', (tester) async {

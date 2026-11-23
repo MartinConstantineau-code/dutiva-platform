@@ -157,6 +157,75 @@ class _CloseOrganizationScreenState extends State<CloseOrganizationScreen> {
   }
 }
 
+/// Leaving the active organization: asked first, then gone from here.
+class LeaveLink extends StatefulWidget {
+  const LeaveLink({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<LeaveLink> createState() => _LeaveLinkState();
+}
+
+class _LeaveLinkState extends State<LeaveLink> {
+  Msg? _error;
+
+  Future<void> _leave() async {
+    final name = widget.workspace.active?.organizationName ?? '';
+    final yes = await showAdaptiveDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog.adaptive(
+        title: Text(context.tf(HrLeave.confirmTitle, {'name': name})),
+        content: Text(context.t(HrLeave.confirmBody)),
+        actions: [
+          TextButton(
+            key: const ValueKey('leave-cancel'),
+            onPressed: () => Navigator.of(context).pop(false),
+            child: Text(context.t(HrLeave.cancel)),
+          ),
+          TextButton(
+            key: const ValueKey('leave-confirm'),
+            style: TextButton.styleFrom(foregroundColor: DutivaTokens.of(context).neg),
+            onPressed: () => Navigator.of(context).pop(true),
+            child: Text(context.t(HrLeave.confirm)),
+          ),
+        ],
+      ),
+    );
+    if (yes != true || !mounted) return;
+    setState(() => _error = null);
+    final navigator = Navigator.of(context);
+    try {
+      await widget.workspace.leaveOrganization();
+      Feel.commit();
+      navigator.popUntil((r) => r.isFirst);
+    } on Failure catch (f) {
+      if (!mounted) return;
+      setState(
+        () => _error = switch (f) {
+          Failure(kind: FailureKind.offline) => HrLeave.offline,
+          Failure(code: 'last_owner') => HrLeave.lastOwner,
+          _ => HrLeave.failed,
+        },
+      );
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      ListTile(
+        key: const ValueKey('open-leave-organization'),
+        contentPadding: EdgeInsets.zero,
+        leading: const Icon(LucideIcons.logOut),
+        title: Text(context.t(HrLeave.link)),
+        onTap: _leave,
+      ),
+      if (_error != null) FormError(context.t(_error!)),
+    ],
+  );
+}
+
 /// The organizations the signed-in owner asked to delete, each with the
 /// day it goes and a way to keep it. Nothing when there are none.
 class ClosingOrganizations extends StatefulWidget {

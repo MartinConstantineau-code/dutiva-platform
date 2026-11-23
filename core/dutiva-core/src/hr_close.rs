@@ -13,6 +13,11 @@
 //! The core checks what it can first (the role, the name typed), then asks
 //! the server, then reads the door again: a closed organization leaves the
 //! member's list and its copy leaves this device. All of it is online.
+//!
+//! A member also leaves an organization here (ADR-0020, decision 9): their
+//! own membership goes (`leave_organization`, HR repo migration 0251),
+//! except the last owner's, who makes someone else an owner first or
+//! deletes the organization.
 
 use serde_json::{Value, json};
 
@@ -30,6 +35,8 @@ const REFUSALS: &[&str] = &[
     "legal_hold",
     "not_requested",
     "too_late",
+    "not_a_member",
+    "last_owner",
 ];
 
 /// An organization its owner has asked to delete, still theirs to keep.
@@ -141,6 +148,26 @@ impl Core {
             self.set_hr_active_organization(&id.to_string())?;
         }
         Ok(door)
+    }
+}
+
+impl Core {
+    /// Leaves the active organization (online): the member's own
+    /// membership goes, and its copy leaves this device; the door as it now
+    /// stands.
+    ///
+    /// # Errors
+    /// `InvalidHr`: `no_organization`, `not_a_member`, `last_owner` (the
+    /// only owner; another must be named first); `Offline`, `SignedOut`,
+    /// `Rejected`.
+    pub fn hr_leave_organization(&self) -> Result<HrDoor> {
+        self.hr_product()?;
+        let m = self.hr_active_pub()?;
+        self.close_call(
+            "leave_organization",
+            &json!({ "p_organization_id": m.organization_id }),
+        )?;
+        self.hr_door()
     }
 }
 

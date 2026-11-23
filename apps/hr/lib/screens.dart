@@ -15,6 +15,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'analytics.dart';
 import 'app.dart';
+import 'calendar.dart';
 import 'compliance.dart';
 import 'documents.dart';
 import 'flows.dart';
@@ -283,7 +284,7 @@ class AreasScreen extends StatelessWidget {
   final Workspace workspace;
 
   static const groups = [
-    (HrCommon.groupWorkspace, [HrCompliance.tasks, HrCompliance.notifications]),
+    (HrCommon.groupWorkspace, [HrCompliance.tasks, HrCalendar.title, HrCompliance.notifications]),
     (
       HrCommon.groupPeople,
       [HrCommon.workflows, HrCommon.hiring, HrCommon.wellbeing, HrCommon.messages],
@@ -296,6 +297,7 @@ class AreasScreen extends StatelessWidget {
   /// The area's screen; every area in [groups] has one.
   Widget _page(Msg area) => switch (area) {
     HrCompliance.tasks => TasksScreen(workspace: workspace),
+    HrCalendar.title => CalendarScreen(workspace: workspace),
     HrCompliance.notifications => NotificationsScreen(workspace: workspace),
     HrCommon.policies => PoliciesScreen(workspace: workspace),
     HrCommon.compliance => ComplianceScreen(workspace: workspace),

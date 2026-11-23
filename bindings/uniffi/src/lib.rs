@@ -2449,6 +2449,22 @@ impl DutivaCore {
         Ok(hr_door(self.0.hr_keep_organization(&organization_id)?))
     }
 
+    /// Leaves the active organization (online); the door as it now stands.
+    /// `InvalidHr("last_owner")` for its only owner.
+    pub fn hr_leave_organization(&self) -> Result<HrDoor> {
+        Ok(hr_door(self.0.hr_leave_organization()?))
+    }
+
+    /// The open cases' and tasks' due dates, soonest first (offline).
+    pub fn hr_deadlines(&self) -> Result<Vec<HrDeadline>> {
+        Ok(self
+            .0
+            .hr_deadlines()?
+            .into_iter()
+            .map(hr_deadline_out)
+            .collect())
+    }
+
     /// The member's organizations, as last read.
     pub fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
         Ok(self
@@ -2980,6 +2996,19 @@ impl DutivaCore {
     pub fn hr_export_document_pdf(&self, id: String, lang: String) -> Result<HrExportFile> {
         Ok(hr_export_file_out(
             self.0.hr_export_document_pdf(&id, &lang)?,
+        ))
+    }
+
+    /// Any document's current version as a watermarked PDF or Word file
+    /// (`pdf` or `docx`); not stored.
+    pub fn hr_export_document(
+        &self,
+        id: String,
+        lang: String,
+        format: String,
+    ) -> Result<HrExportFile> {
+        Ok(hr_export_file_out(
+            self.0.hr_export_document(&id, &lang, &format)?,
         ))
     }
 
@@ -9460,5 +9489,29 @@ fn hr_closing_organization_out(
         name: x.name,
         requested_at: x.requested_at,
         purge_after: x.purge_after,
+    }
+}
+
+// ------------------------------------------------- HR: the calendar (ADR-0020)
+
+/// One dated item on the calendar.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDeadline {
+    /// `case` or `task`.
+    pub kind: String,
+    /// The record's id.
+    pub id: String,
+    /// Its title.
+    pub title: String,
+    /// The day it is due (`YYYY-MM-DD`).
+    pub date: String,
+}
+
+fn hr_deadline_out(x: dutiva_core::hr_calendar::HrDeadline) -> HrDeadline {
+    HrDeadline {
+        kind: x.kind,
+        id: x.id,
+        title: x.title,
+        date: x.date,
     }
 }

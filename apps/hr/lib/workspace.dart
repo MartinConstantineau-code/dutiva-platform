@@ -190,6 +190,13 @@ class Workspace extends ChangeNotifier {
     await _afterDoor();
   }
 
+  /// Leaves the active organization: it leaves this device at once.
+  /// Throws the core's [Failure].
+  Future<void> leaveOrganization() async {
+    await core.leaveOrganization();
+    await _afterDoor();
+  }
+
   Future<void> _afterDoor() async {
     await _readLocal();
     stage = active == null ? Stage.needsOrganization : Stage.ready;

@@ -147,6 +147,7 @@ class SettingsLinks extends StatelessWidget {
             () => BillingScreen(workspace: workspace),
           ),
         ],
+        if (workspace.active != null) LeaveLink(workspace: workspace),
         // Its owner only: the server says the same.
         if (workspace.active?.role == 'owner')
           link(

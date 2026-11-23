@@ -65,6 +65,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrCaseNote,
         HrDoor,
         HrClosingOrganization,
+        HrDeadline,
         HrFieldSpec,
         HrFieldValue,
         HrFinding,
@@ -141,6 +142,16 @@ abstract interface class CorePort {
   Future<HrDoor> closeOrganization(String confirmName);
   Future<List<HrClosingOrganization>> closingOrganizations();
   Future<HrDoor> keepOrganization(String organizationId);
+
+  /// Leaves the active organization (online); `last_owner` for its only
+  /// owner.
+  Future<HrDoor> leaveOrganization();
+
+  /// The open cases' and tasks' due dates, soonest first (offline).
+  Future<List<HrDeadline>> deadlines();
+
+  /// Any document's current version as a watermarked `pdf` or `docx`.
+  Future<HrExportFile> exportDocument(String id, String lang, String format);
 
   Future<List<HrPerson>> people();
 
@@ -351,6 +362,13 @@ class BridgeCore implements CorePort {
   @override
   Future<HrDoor> keepOrganization(String organizationId) =>
       _core.hrKeepOrganization(organizationId: organizationId);
+  @override
+  Future<HrDoor> leaveOrganization() => _core.hrLeaveOrganization();
+  @override
+  Future<List<HrDeadline>> deadlines() => _core.hrDeadlines();
+  @override
+  Future<HrExportFile> exportDocument(String id, String lang, String format) =>
+      _core.hrExportDocument(id: id, lang: lang, format: format);
 
   @override
   Future<List<HrPerson>> people() => _core.hrPeople();

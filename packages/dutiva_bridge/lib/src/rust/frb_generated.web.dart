@@ -470,6 +470,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrDataLine dco_decode_hr_data_line(dynamic raw);
 
   @protected
+  HrDeadline dco_decode_hr_deadline(dynamic raw);
+
+  @protected
   HrDocBlock dco_decode_hr_doc_block(dynamic raw);
 
   @protected
@@ -825,6 +828,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrDataLine> dco_decode_list_hr_data_line(dynamic raw);
+
+  @protected
+  List<HrDeadline> dco_decode_list_hr_deadline(dynamic raw);
 
   @protected
   List<HrDocBlock> dco_decode_list_hr_doc_block(dynamic raw);
@@ -1849,6 +1855,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrDataLine sse_decode_hr_data_line(SseDeserializer deserializer);
 
   @protected
+  HrDeadline sse_decode_hr_deadline(SseDeserializer deserializer);
+
+  @protected
   HrDocBlock sse_decode_hr_doc_block(SseDeserializer deserializer);
 
   @protected
@@ -2204,6 +2213,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrDataLine> sse_decode_list_hr_data_line(SseDeserializer deserializer);
+
+  @protected
+  List<HrDeadline> sse_decode_list_hr_deadline(SseDeserializer deserializer);
 
   @protected
   List<HrDocBlock> sse_decode_list_hr_doc_block(SseDeserializer deserializer);
@@ -3245,6 +3257,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_data_line(HrDataLine self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_deadline(HrDeadline self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_doc_block(HrDocBlock self, SseSerializer serializer);
 
   @protected
@@ -3606,6 +3621,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_data_line(List<HrDataLine> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_deadline(List<HrDeadline> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_doc_block(List<HrDocBlock> self, SseSerializer serializer);

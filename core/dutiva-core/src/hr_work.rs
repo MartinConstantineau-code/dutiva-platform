@@ -1567,6 +1567,14 @@ mod tests {
                     s.closing.push(org);
                     Ok(json!({"purge_after": "2026-12-23T12:00:00+00:00"}))
                 }
+                "leave_organization" => {
+                    let id = args["p_organization_id"].as_str().unwrap().to_owned();
+                    if s.role == "owner" {
+                        return Ok(json!({"error": "last_owner"}));
+                    }
+                    s.orgs.retain(|(o, _)| *o != id);
+                    Ok(json!({}))
+                }
                 "my_organization_deletions" => Ok(Value::Array(
                     s.closing
                         .iter()
@@ -2338,6 +2346,27 @@ mod tests {
             core.hr_export_document_pdf(&id, "fr"),
             Err(CoreError::InvalidHr(c)) if c == "not_signed"
         ));
+        // Any document exports as text, Word or PDF, and nothing is stored.
+        let word = core.hr_export_document(&id, "fr", "docx").unwrap();
+        assert_eq!(
+            std::path::Path::new(&word.name).extension().unwrap(),
+            "docx"
+        );
+        assert_eq!(
+            word.mime,
+            "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+        );
+        let text = crate::hr_attach::docx_text(&word.bytes).unwrap();
+        assert!(text.contains(&core.hr_document(&id, "fr").unwrap().document.title));
+        assert!(text.contains("Exporté de Dutiva — Maple Bakery"));
+        assert!(text.contains(&word.export_id));
+        let pdf = core.hr_export_document(&id, "en", "pdf").unwrap();
+        assert!(String::from_utf8_lossy(&pdf.bytes).starts_with("%PDF-1.7"));
+        assert!(matches!(
+            core.hr_export_document(&id, "en", "rtf"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_param"
+        ));
+        assert!(fake.0.lock().unwrap().uploads.is_empty());
         // Ada signs; the server records it and a sync brings it.
         {
             let mut s = fake.0.lock().unwrap();
@@ -2404,7 +2433,8 @@ mod tests {
         let text = String::from_utf8(record.bytes).unwrap();
         assert!(text.contains("Signataires :"));
         assert!(text.contains("1. Ada Lovelace <ada@maple.ca> — 2026-11-20T15:00:00Z"));
-        assert_eq!(fake.0.lock().unwrap().claims, 3);
+        // Three exports of the signed document, two of the draft before it.
+        assert_eq!(fake.0.lock().unwrap().claims, 5);
         // The server's refusal is final.
         fake.0.lock().unwrap().refuse_claim = true;
         assert!(matches!(
@@ -2507,6 +2537,77 @@ mod tests {
             refused(core.hr_close_organization("Maple Bakery")),
             "not_allowed"
         );
+    }
+
+    #[test]
+    fn the_calendar_holds_open_cases_and_tasks_by_due_day() {
+        use crate::hr_compliance::HrTask;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let case = |title: &str, status: &str, due: Option<&str>| HrCase {
+            title: title.into(),
+            case_type: "Accommodation".into(),
+            jurisdiction: "Ontario".into(),
+            status: status.into(),
+            due_date: due.map(str::to_owned),
+            ..HrCase::default()
+        };
+        core.hr_save_case(case("Chair", "open", Some("2026-12-10")))
+            .unwrap();
+        core.hr_save_case(case("Closed", "resolved", Some("2026-12-01")))
+            .unwrap();
+        core.hr_save_case(case("Undated", "open", None)).unwrap();
+        let task = |title: &str, status: &str, due: &str| HrTask {
+            title: title.into(),
+            status: status.into(),
+            priority: "medium".into(),
+            category: "general".into(),
+            due_date: Some(due.into()),
+            ..HrTask::default()
+        };
+        core.hr_save_task(task("Review policy", "open", "2026-12-02"))
+            .unwrap();
+        core.hr_save_task(task("Done", "completed", "2026-12-03"))
+            .unwrap();
+        let got: Vec<(String, String, String)> = core
+            .hr_deadlines()
+            .unwrap()
+            .into_iter()
+            .map(|d| (d.date, d.kind, d.title))
+            .collect();
+        assert_eq!(
+            got,
+            [
+                ("2026-12-02".into(), "task".into(), "Review policy".into()),
+                ("2026-12-10".into(), "case".into(), "Chair".into()),
+            ]
+        );
+    }
+
+    #[test]
+    fn a_member_leaves_but_the_last_owner_stays() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple Bakery", None).unwrap();
+        let maple = core
+            .hr_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        core.hr_save_person(person("Ada Lovelace")).unwrap();
+        assert!(matches!(
+            core.hr_leave_organization(),
+            Err(CoreError::InvalidHr(c)) if c == "last_owner"
+        ));
+        fake.0.lock().unwrap().role = "member".into();
+        core.hr_door().unwrap();
+        assert_eq!(
+            core.hr_leave_organization().unwrap(),
+            HrDoor::NeedsOrganization
+        );
+        assert_eq!(core.db().records(Kind::Person, &maple).unwrap().len(), 0);
+        assert!(core.hr_active_membership().unwrap().is_none());
     }
 
     #[test]
