@@ -514,7 +514,7 @@ pub trait Remote: Send + Sync {
     /// # Errors
     /// See the trait's error contract; a refusal arrives as `Rejected`
     /// with the function's code (`forbidden`, `rate_limited`…).
-    #[cfg(any(feature = "practice", feature = "journal"))]
+    #[cfg(any(feature = "practice", feature = "journal", feature = "hr_workspace"))]
     fn call_function(
         &self,
         access_token: &str,

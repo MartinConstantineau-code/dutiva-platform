@@ -125,10 +125,16 @@ pub(crate) enum Kind {
     Obligation,
     ScoreSnapshot,
     Notification,
+    /// The member's own Advisor conversations on the server
+    /// (`conversations`): read, never written here (`advisor-chat` writes).
+    Conversation,
+    /// An Advisor conversation on a `device` or `own` model (ADR-0021):
+    /// in the vault only, never sent or read from the server.
+    AdvisorLocal,
 }
 
 impl Kind {
-    const ALL: [Self; 9] = [
+    const ALL: [Self; 11] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -138,6 +144,8 @@ impl Kind {
         Self::Obligation,
         Self::ScoreSnapshot,
         Self::Notification,
+        Self::Conversation,
+        Self::AdvisorLocal,
     ];
 
     pub(crate) fn code(self) -> &'static str {
@@ -151,6 +159,8 @@ impl Kind {
             Self::Obligation => "obligation",
             Self::ScoreSnapshot => "score_snapshot",
             Self::Notification => "notification",
+            Self::Conversation => "conversation",
+            Self::AdvisorLocal => "advisor_local",
         }
     }
 
@@ -165,6 +175,7 @@ impl Kind {
             Self::Obligation => "hr_obligations",
             Self::ScoreSnapshot => "compliance_score_snapshots",
             Self::Notification => "hr_workspace_notifications",
+            Self::Conversation | Self::AdvisorLocal => "conversations",
         }
     }
 
@@ -195,6 +206,7 @@ impl Kind {
             Self::Notification => {
                 "id,kind,title_en,title_fr,body_en,body_fr,href,document_id,read_at,created_at"
             }
+            Self::Conversation | Self::AdvisorLocal => "id,messages,updated_at,created_at",
         }
     }
 
@@ -208,6 +220,7 @@ impl Kind {
                 Some(HrModule::Compliance)
             }
             Self::Policy => Some(HrModule::Policies),
+            Self::Conversation | Self::AdvisorLocal => Some(HrModule::Advisor),
             Self::Notification => None,
         }
     }
@@ -222,12 +235,20 @@ impl Kind {
     /// the notifications are only read; a notification is marked read
     /// through its RPC).
     fn writable(self) -> bool {
-        !matches!(self, Self::ScoreSnapshot | Self::Notification)
+        !matches!(
+            self,
+            Self::ScoreSnapshot | Self::Notification | Self::Conversation | Self::AdvisorLocal
+        )
+    }
+
+    /// Whether a sync reads it from the server (a local conversation never).
+    fn pulled(self) -> bool {
+        !matches!(self, Self::AdvisorLocal)
     }
 
     /// Whether the rows are the member's own (`user_id`), not everyone's.
     fn own_rows(self) -> bool {
-        matches!(self, Self::Notification)
+        matches!(self, Self::Notification | Self::Conversation)
     }
 }
 
@@ -600,6 +621,27 @@ impl Store {
         Ok(())
     }
 
+    /// Keeps a record as the server (or the device alone) holds it: no
+    /// revision, nothing queued.
+    pub(crate) fn put_quiet(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO hr_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET body = excluded.body",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    /// Forgets one record.
+    pub(crate) fn forget_record(&self, kind: Kind, id: &str) -> Result<()> {
+        self.conn.execute(
+            "DELETE FROM hr_records WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id],
+        )?;
+        Ok(())
+    }
+
     /// Changes a record's body as the server already holds it (a
     /// notification marked read): no new revision, nothing queued.
     pub(crate) fn replace_body(&self, kind: Kind, id: &str, body: &Value) -> Result<()> {
@@ -694,6 +736,10 @@ impl Core {
             return Err(invalid("not_allowed"));
         }
         Ok(m)
+    }
+
+    pub(crate) fn hr_active_pub(&self) -> Result<HrMembership> {
+        self.hr_active()
     }
 
     pub(crate) fn hr_reader(&self, kind: Kind) -> Result<Option<HrMembership>> {
@@ -1029,7 +1075,7 @@ impl Core {
         }
         let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
         for kind in Kind::ALL {
-            if !kind_visible(&m, kind) {
+            if !kind.pulled() || !kind_visible(&m, kind) {
                 continue;
             }
             let mine = if kind.own_rows() {
@@ -1075,6 +1121,7 @@ mod tests {
         tables: BTreeMap<String, BTreeMap<String, Value>>,
         refuse: Option<String>,
         waitlist: bool,
+        advisor_calls: Vec<Value>,
     }
 
     #[derive(Clone, Default)]
@@ -1192,6 +1239,24 @@ mod tests {
                         .collect()
                 },
             )))
+        }
+        fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            assert_eq!(name, "advisor-chat");
+            let mut s = self.0.lock().unwrap();
+            s.advisor_calls.push(body.clone());
+            let id = body["conversation_id"]
+                .as_str()
+                .map_or_else(|| Uuid::new_v4().to_string(), str::to_owned);
+            Ok(json!({"data": {
+                "reply": "Ontario's ESA sets eight weeks for eight years.",
+                "conversation_id": id,
+                "advisor_response": {
+                    "route": {"responseMode": "hr"},
+                    "jurisdiction": {"value": "Ontario"},
+                    "legalBasis": {"items": [{"label": {"en": "ESA s. 57", "fr": "LNE art. 57"}}]},
+                    "warnings": []
+                }
+            }}))
         }
         fn upsert_member_row(&self, _: &str, table: &str, on: &str, row: &Value) -> Result<()> {
             assert_eq!(on, "id");
@@ -1433,6 +1498,105 @@ mod tests {
         assert!(core.hr_notifications().unwrap()[0].read_at.is_some());
         // Marking read queues nothing.
         assert_eq!(core.sync().unwrap().pushed, 0);
+    }
+
+    #[test]
+    fn the_advisor_asks_the_server_and_keeps_the_turn_for_offline_reading() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        assert_eq!(core.hr_advisor_brain().unwrap(), "dutiva");
+        let r = core
+            .hr_advisor_send(None, "Notice for 8 years in Ontario?", "fr")
+            .unwrap();
+        assert_eq!(r.kind, "reply");
+        assert_eq!(r.legal_basis, vec!["LNE art. 57"]);
+        let thread = r.thread_id.unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert_eq!(s.advisor_calls.len(), 1);
+            // The words, the conversation and the organization: nothing else.
+            let body = &s.advisor_calls[0];
+            assert_eq!(body["organization_id"], json!(s.orgs[0].0));
+            assert!(body.get("workspace").is_none());
+        }
+        let threads = core.hr_advisor_threads().unwrap();
+        assert_eq!(threads.len(), 1);
+        assert!(!threads[0].local);
+        assert_eq!(core.hr_advisor_messages(&thread).unwrap().len(), 2);
+    }
+
+    #[test]
+    fn a_crisis_turn_reaches_no_model_and_is_not_sent() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let r = core.hr_advisor_send(None, "I want to die", "en").unwrap();
+        assert_eq!(r.kind, "crisis");
+        assert!(r.reply.contains("988"));
+        assert_eq!(fake.0.lock().unwrap().advisor_calls.len(), 0);
+        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        // The same on the device: no lines for a model.
+        core.set_hr_advisor_brain("device").unwrap();
+        let turn = core
+            .hr_advisor_local_turn(None, "je veux mourir", "fr")
+            .unwrap();
+        assert_eq!(turn.kind, "crisis");
+        assert_eq!(turn.lines.len(), 0);
+        assert!(turn.crisis_reply.unwrap().contains("988"));
+    }
+
+    #[test]
+    fn a_device_conversation_stays_on_the_device() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        core.set_hr_advisor_brain("device").unwrap();
+        assert!(matches!(
+            core.hr_advisor_send(None, "Hello", "en"),
+            Err(CoreError::Rejected(c)) if c == "use_device"
+        ));
+        let turn = core
+            .hr_advisor_local_turn(None, "How do I document a warning?", "en")
+            .unwrap();
+        assert_eq!(turn.lines[0].role, "system");
+        assert!(
+            turn.lines[0]
+                .content
+                .contains("Never assume a jurisdiction")
+        );
+        let r = core
+            .hr_advisor_local_answer(
+                None,
+                "How do I document a warning?",
+                "<think>x</think>Write it down, dated.",
+            )
+            .unwrap();
+        let id = r.thread_id.unwrap();
+        assert!(id.starts_with(crate::hr_advisor::HR_LOCAL_PREFIX));
+        assert_eq!(r.reply, "Write it down, dated.");
+        let next = core
+            .hr_advisor_local_turn(Some(&id), "And then?", "en")
+            .unwrap();
+        assert_eq!(next.lines.len(), 4);
+        // A sync neither sends nor drops it.
+        core.sync().unwrap();
+        assert_eq!(fake.0.lock().unwrap().advisor_calls.len(), 0);
+        assert!(core.hr_advisor_threads().unwrap()[0].local);
+        core.forget_hr_advisor_thread(&id).unwrap();
+        assert_eq!(core.hr_advisor_threads().unwrap().len(), 0);
+        // An own model needs one kept; a public http address is refused.
+        assert!(
+            matches!(core.set_hr_advisor_brain("own"), Err(CoreError::Rejected(c)) if c == "no_own_model")
+        );
+        assert!(matches!(
+            core.set_hr_advisor_own_model("http://example.com", "m", None),
+            Err(CoreError::Rejected(c)) if c == "not_private"
+        ));
+        core.set_hr_advisor_own_model("https://openrouter.ai/api/v1", "m", Some("k".into()))
+            .unwrap();
+        let own = core.hr_advisor_own_model().unwrap().unwrap();
+        assert!(own.cloud && own.has_key);
     }
 
     #[test]

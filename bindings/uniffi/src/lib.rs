@@ -2567,6 +2567,109 @@ impl DutivaCore {
         Ok(self.0.hr_mark_notifications_read(id.as_deref())?)
     }
 
+    /// Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+    pub fn hr_advisor_brain(&self) -> Result<String> {
+        Ok(self.0.hr_advisor_brain()?)
+    }
+
+    /// Chooses where the Advisor thinks.
+    pub fn set_hr_advisor_brain(&self, brain: String) -> Result<()> {
+        Ok(self.0.set_hr_advisor_brain(&brain)?)
+    }
+
+    /// The member's own model, if one is kept.
+    pub fn hr_advisor_own_model(&self) -> Result<Option<HrOwnModel>> {
+        Ok(self.0.hr_advisor_own_model()?.map(hr_own_model_out))
+    }
+
+    /// Keeps the member's own model (`key`: `Some("")` forgets it).
+    pub fn set_hr_advisor_own_model(
+        &self,
+        url: String,
+        model: String,
+        key: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.set_hr_advisor_own_model(&url, &model, key)?)
+    }
+
+    /// Forgets the member's own model and its key.
+    pub fn clear_hr_advisor_own_model(&self) -> Result<()> {
+        Ok(self.0.clear_hr_advisor_own_model()?)
+    }
+
+    /// The models an address serves.
+    pub fn hr_advisor_own_probe(&self, url: String, key: Option<String>) -> Result<Vec<String>> {
+        Ok(self.0.hr_advisor_own_probe(&url, key)?)
+    }
+
+    /// The member's conversations, newest first.
+    pub fn hr_advisor_threads(&self) -> Result<Vec<HrAdvisorThread>> {
+        Ok(self
+            .0
+            .hr_advisor_threads()?
+            .into_iter()
+            .map(hr_advisor_thread_out)
+            .collect())
+    }
+
+    /// One conversation's messages, oldest first.
+    pub fn hr_advisor_messages(&self, thread_id: String) -> Result<Vec<HrAdvisorMessage>> {
+        Ok(self
+            .0
+            .hr_advisor_messages(&thread_id)?
+            .into_iter()
+            .map(hr_advisor_message_out)
+            .collect())
+    }
+
+    /// Sends the member's words where the Advisor thinks (`dutiva` or
+    /// `own`); a crisis turn is answered with the fixed reply.
+    pub fn hr_advisor_send(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<HrAdvisorReply> {
+        Ok(hr_advisor_reply_out(self.0.hr_advisor_send(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// Builds a turn for a model on this device.
+    pub fn hr_advisor_local_turn(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        lang: String,
+    ) -> Result<HrAdvisorTurn> {
+        Ok(hr_advisor_turn_out(self.0.hr_advisor_local_turn(
+            thread_id.as_deref(),
+            &text,
+            &lang,
+        )?))
+    }
+
+    /// Files a device model's reply, kept on this device only.
+    pub fn hr_advisor_local_answer(
+        &self,
+        thread_id: Option<String>,
+        text: String,
+        reply: String,
+    ) -> Result<HrAdvisorReply> {
+        Ok(hr_advisor_reply_out(self.0.hr_advisor_local_answer(
+            thread_id.as_deref(),
+            &text,
+            &reply,
+        )?))
+    }
+
+    /// Forgets one conversation kept on this device.
+    pub fn forget_hr_advisor_thread(&self, thread_id: String) -> Result<()> {
+        Ok(self.0.forget_hr_advisor_thread(&thread_id)?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -6791,5 +6894,145 @@ fn hr_score_out(x: dutiva_core::hr_compliance::HrScore) -> HrScore {
             .into_iter()
             .map(hr_score_component_out)
             .collect(),
+    }
+}
+
+// ------------------------------------------- The Advisor (ADR-0021)
+
+/// The member's own model, as kept (the key never shows).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrOwnModel {
+    /// The `OpenAI`-style base address.
+    pub url: String,
+    /// The model's name there.
+    pub model: String,
+    /// Whether a key is kept for it.
+    pub has_key: bool,
+    /// A cloud provider: what the member types goes to it.
+    pub cloud: bool,
+}
+
+/// One conversation with the Advisor.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAdvisorThread {
+    /// Its id (`local-…` for one kept on this device).
+    pub id: String,
+    /// Its first words, as a title.
+    pub title: String,
+    /// When it last changed (RFC 3339).
+    pub updated_at: Option<String>,
+    /// Kept on this device only.
+    pub local: bool,
+}
+
+/// One message in a conversation.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAdvisorMessage {
+    /// `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+    /// When (RFC 3339), if known.
+    pub at: Option<String>,
+}
+
+/// What a send gave back.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAdvisorReply {
+    /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+    pub kind: String,
+    /// The conversation it went into (none for a crisis turn).
+    pub thread_id: Option<String>,
+    /// The Advisor's words (the fixed reply for a crisis turn).
+    pub reply: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The server's response mode, if it said.
+    pub mode: Option<String>,
+    /// The jurisdiction the server read, or its note.
+    pub jurisdiction: Option<String>,
+    /// The legal basis the server named, in the member's language.
+    pub legal_basis: Vec<String>,
+    /// The server's warnings and notices, in the member's language.
+    pub notes: Vec<String>,
+    /// The server says a professional should review this.
+    pub professional_review: bool,
+}
+
+/// One line of a turn for a device model.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrChatLine {
+    /// `system`, `user` or `assistant`.
+    pub role: String,
+    /// The words.
+    pub content: String,
+}
+
+/// A turn built for a model on this device.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAdvisorTurn {
+    /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+    pub kind: String,
+    /// A crisis turn about someone else: 911 first.
+    pub others: bool,
+    /// The fixed reply for a crisis turn, in the member's language.
+    pub crisis_reply: Option<String>,
+    /// The Advisor's rules, then the conversation, then the words.
+    pub lines: Vec<HrChatLine>,
+}
+
+fn hr_own_model_out(x: dutiva_core::hr_advisor::HrOwnModel) -> HrOwnModel {
+    HrOwnModel {
+        url: x.url,
+        model: x.model,
+        has_key: x.has_key,
+        cloud: x.cloud,
+    }
+}
+
+fn hr_advisor_thread_out(x: dutiva_core::hr_advisor::HrAdvisorThread) -> HrAdvisorThread {
+    HrAdvisorThread {
+        id: x.id,
+        title: x.title,
+        updated_at: x.updated_at,
+        local: x.local,
+    }
+}
+
+fn hr_advisor_message_out(x: dutiva_core::hr_advisor::HrAdvisorMessage) -> HrAdvisorMessage {
+    HrAdvisorMessage {
+        role: x.role,
+        content: x.content,
+        at: x.at,
+    }
+}
+
+fn hr_advisor_reply_out(x: dutiva_core::hr_advisor::HrAdvisorReply) -> HrAdvisorReply {
+    HrAdvisorReply {
+        kind: x.kind,
+        thread_id: x.thread_id,
+        reply: x.reply,
+        others: x.others,
+        mode: x.mode,
+        jurisdiction: x.jurisdiction,
+        legal_basis: x.legal_basis,
+        notes: x.notes,
+        professional_review: x.professional_review,
+    }
+}
+
+fn hr_chat_line_out(x: dutiva_core::hr_advisor::HrChatLine) -> HrChatLine {
+    HrChatLine {
+        role: x.role,
+        content: x.content,
+    }
+}
+
+fn hr_advisor_turn_out(x: dutiva_core::hr_advisor::HrAdvisorTurn) -> HrAdvisorTurn {
+    HrAdvisorTurn {
+        kind: x.kind,
+        others: x.others,
+        crisis_reply: x.crisis_reply,
+        lines: x.lines.into_iter().map(hr_chat_line_out).collect(),
     }
 }

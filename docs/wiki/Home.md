@@ -90,6 +90,16 @@ code in this repository. Read it alongside:
   up holding only HR, Press, Ops and Sentinel start on fresh Supabase
   projects, and no app ships a demo in any build (a demo lives on a separate test or
   landing site). Not built.
+- [ADR-0020](../adr/0020-hr-native-workspace.md) (accepted
+  2026-11-22): HR's whole workspace native, HR modules only, at full
+  parity before it ships; HR keeps its Supabase project; the core caches
+  an organization's records and syncs them; the React workspace retired
+  at cutover. Being built: sign-in, the door, people, cases, tasks,
+  policies, compliance, notifications, the Advisor.
+- [ADR-0021](../adr/0021-hr-advisor-ai.md) (accepted 2026-11-22): HR's
+  Advisor on ADR-0018: all three places to think, the server decides
+  what `dutiva` sees, a local model sees only the conversation, and a
+  crisis turn gets HR's fixed reply and 988 on every place.
 - [ADR-0018](../adr/0018-one-ai-pattern.md) (accepted 2026-11-22):
   one AI pattern for every assistant. `dutiva`, `device` or `own`; the
   core builds every turn; safety before any model; local conversations

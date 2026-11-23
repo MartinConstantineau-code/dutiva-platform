@@ -840,6 +840,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func checkups(lang: String, now: String) throws  -> Checkups
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    func clearHrAdvisorOwnModel() throws 
+    
+    /**
      * Forgets the member's own model (Mira goes back to the product's
      * mind); the talks kept with it go too when `forget_talks`.
      */
@@ -1079,6 +1084,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func finishExercise(runId: String, answers: [ExerciseAnswer], closing: String?) throws 
     
     /**
+     * Forgets one conversation kept on this device.
+     */
+    func forgetHrAdvisorThread(threadId: String) throws 
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -1151,6 +1161,47 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Adds a note to a case; returns its id.
      */
     func hrAddCaseNote(caseId: String, body: String) throws  -> String
+    
+    /**
+     * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+     */
+    func hrAdvisorBrain() throws  -> String
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    func hrAdvisorLocalAnswer(threadId: String?, text: String, reply: String) throws  -> HrAdvisorReply
+    
+    /**
+     * Builds a turn for a model on this device.
+     */
+    func hrAdvisorLocalTurn(threadId: String?, text: String, lang: String) throws  -> HrAdvisorTurn
+    
+    /**
+     * One conversation's messages, oldest first.
+     */
+    func hrAdvisorMessages(threadId: String) throws  -> [HrAdvisorMessage]
+    
+    /**
+     * The member's own model, if one is kept.
+     */
+    func hrAdvisorOwnModel() throws  -> HrOwnModel?
+    
+    /**
+     * The models an address serves.
+     */
+    func hrAdvisorOwnProbe(url: String, key: String?) throws  -> [String]
+    
+    /**
+     * Sends the member's words where the Advisor thinks (`dutiva` or
+     * `own`); a crisis turn is answered with the fixed reply.
+     */
+    func hrAdvisorSend(threadId: String?, text: String, lang: String) throws  -> HrAdvisorReply
+    
+    /**
+     * The member's conversations, newest first.
+     */
+    func hrAdvisorThreads() throws  -> [HrAdvisorThread]
     
     /**
      * A case's notes, oldest first.
@@ -1987,6 +2038,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Works in another of the member's organizations.
      */
     func setHrActiveOrganization(organizationId: String) throws 
+    
+    /**
+     * Chooses where the Advisor thinks.
+     */
+    func setHrAdvisorBrain(brain: String) throws 
+    
+    /**
+     * Keeps the member's own model (`key`: `Some("")` forgets it).
+     */
+    func setHrAdvisorOwnModel(url: String, model: String, key: String?) throws 
     
     /**
      * Opens or closes one part of the journey to Mira (S7).
@@ -3005,6 +3066,17 @@ open func checkups(lang: String, now: String)throws  -> Checkups  {
 }
     
     /**
+     * Forgets the member's own model and its key.
+     */
+open func clearHrAdvisorOwnModel()throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Forgets the member's own model (Mira goes back to the product's
      * mind); the talks kept with it go too when `forget_talks`.
      */
@@ -3463,6 +3535,18 @@ open func finishExercise(runId: String, answers: [ExerciseAnswer], closing: Stri
 }
     
     /**
+     * Forgets one conversation kept on this device.
+     */
+open func forgetHrAdvisorThread(threadId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -3605,6 +3689,115 @@ open func hrAddCaseNote(caseId: String, body: String)throws  -> String  {
             self.uniffiCloneHandle(),
         FfiConverterString.lower(caseId),
         FfiConverterString.lower(body),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+     */
+open func hrAdvisorBrain()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_brain(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+open func hrAdvisorLocalAnswer(threadId: String?, text: String, reply: String)throws  -> HrAdvisorReply  {
+    return try  FfiConverterTypeHrAdvisorReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(reply),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Builds a turn for a model on this device.
+     */
+open func hrAdvisorLocalTurn(threadId: String?, text: String, lang: String)throws  -> HrAdvisorTurn  {
+    return try  FfiConverterTypeHrAdvisorTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * One conversation's messages, oldest first.
+     */
+open func hrAdvisorMessages(threadId: String)throws  -> [HrAdvisorMessage]  {
+    return try  FfiConverterSequenceTypeHrAdvisorMessage.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(threadId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's own model, if one is kept.
+     */
+open func hrAdvisorOwnModel()throws  -> HrOwnModel?  {
+    return try  FfiConverterOptionTypeHrOwnModel.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_model(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The models an address serves.
+     */
+open func hrAdvisorOwnProbe(url: String, key: String?)throws  -> [String]  {
+    return try  FfiConverterSequenceString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_probe(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Sends the member's words where the Advisor thinks (`dutiva` or
+     * `own`); a crisis turn is answered with the fixed reply.
+     */
+open func hrAdvisorSend(threadId: String?, text: String, lang: String)throws  -> HrAdvisorReply  {
+    return try  FfiConverterTypeHrAdvisorReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_send(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(threadId),
+        FfiConverterString.lower(text),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The member's conversations, newest first.
+     */
+open func hrAdvisorThreads()throws  -> [HrAdvisorThread]  {
+    return try  FfiConverterSequenceTypeHrAdvisorThread.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -5331,6 +5524,32 @@ open func setHrActiveOrganization(organizationId: String)throws   {try rustCallW
     uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_active_organization(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(organizationId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Chooses where the Advisor thinks.
+     */
+open func setHrAdvisorBrain(brain: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_brain(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(brain),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Keeps the member's own model (`key`: `Some("")` forgets it).
+     */
+open func setHrAdvisorOwnModel(url: String, model: String, key: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_own_model(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),
+        FfiConverterString.lower(model),
+        FfiConverterOptionString.lower(key),uniffiCallStatus
     )
 }
 }
@@ -11471,6 +11690,402 @@ public func FfiConverterTypeHolding_lower(_ value: Holding) -> RustBuffer {
 
 
 /**
+ * One message in a conversation.
+ */
+public struct HrAdvisorMessage: Equatable, Hashable {
+    /**
+     * `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+    /**
+     * When (RFC 3339), if known.
+     */
+    public var at: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String, 
+        /**
+         * When (RFC 3339), if known.
+         */at: String?) {
+        self.role = role
+        self.content = content
+        self.at = at
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAdvisorMessage: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAdvisorMessage {
+        return
+            try HrAdvisorMessage(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
+                at: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAdvisorMessage, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+        FfiConverterOptionString.write(value.at, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorMessage_lift(_ buf: RustBuffer) throws -> HrAdvisorMessage {
+    return try FfiConverterTypeHrAdvisorMessage.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorMessage_lower(_ value: HrAdvisorMessage) -> RustBuffer {
+    return FfiConverterTypeHrAdvisorMessage.lower(value)
+}
+
+
+/**
+ * What a send gave back.
+ */
+public struct HrAdvisorReply: Equatable, Hashable {
+    /**
+     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+     */
+    public var kind: String
+    /**
+     * The conversation it went into (none for a crisis turn).
+     */
+    public var threadId: String?
+    /**
+     * The Advisor's words (the fixed reply for a crisis turn).
+     */
+    public var reply: String
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    public var others: Bool
+    /**
+     * The server's response mode, if it said.
+     */
+    public var mode: String?
+    /**
+     * The jurisdiction the server read, or its note.
+     */
+    public var jurisdiction: String?
+    /**
+     * The legal basis the server named, in the member's language.
+     */
+    public var legalBasis: [String]
+    /**
+     * The server's warnings and notices, in the member's language.
+     */
+    public var notes: [String]
+    /**
+     * The server says a professional should review this.
+     */
+    public var professionalReview: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+         */kind: String, 
+        /**
+         * The conversation it went into (none for a crisis turn).
+         */threadId: String?, 
+        /**
+         * The Advisor's words (the fixed reply for a crisis turn).
+         */reply: String, 
+        /**
+         * A crisis turn about someone else: 911 first.
+         */others: Bool, 
+        /**
+         * The server's response mode, if it said.
+         */mode: String?, 
+        /**
+         * The jurisdiction the server read, or its note.
+         */jurisdiction: String?, 
+        /**
+         * The legal basis the server named, in the member's language.
+         */legalBasis: [String], 
+        /**
+         * The server's warnings and notices, in the member's language.
+         */notes: [String], 
+        /**
+         * The server says a professional should review this.
+         */professionalReview: Bool) {
+        self.kind = kind
+        self.threadId = threadId
+        self.reply = reply
+        self.others = others
+        self.mode = mode
+        self.jurisdiction = jurisdiction
+        self.legalBasis = legalBasis
+        self.notes = notes
+        self.professionalReview = professionalReview
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAdvisorReply: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAdvisorReply {
+        return
+            try HrAdvisorReply(
+                kind: FfiConverterString.read(from: &buf), 
+                threadId: FfiConverterOptionString.read(from: &buf), 
+                reply: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                mode: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                legalBasis: FfiConverterSequenceString.read(from: &buf), 
+                notes: FfiConverterSequenceString.read(from: &buf), 
+                professionalReview: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAdvisorReply, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.threadId, into: &buf)
+        FfiConverterString.write(value.reply, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.mode, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterSequenceString.write(value.legalBasis, into: &buf)
+        FfiConverterSequenceString.write(value.notes, into: &buf)
+        FfiConverterBool.write(value.professionalReview, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorReply_lift(_ buf: RustBuffer) throws -> HrAdvisorReply {
+    return try FfiConverterTypeHrAdvisorReply.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorReply_lower(_ value: HrAdvisorReply) -> RustBuffer {
+    return FfiConverterTypeHrAdvisorReply.lower(value)
+}
+
+
+/**
+ * One conversation with the Advisor.
+ */
+public struct HrAdvisorThread: Equatable, Hashable {
+    /**
+     * Its id (`local-…` for one kept on this device).
+     */
+    public var id: String
+    /**
+     * Its first words, as a title.
+     */
+    public var title: String
+    /**
+     * When it last changed (RFC 3339).
+     */
+    public var updatedAt: String?
+    /**
+     * Kept on this device only.
+     */
+    public var local: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id (`local-…` for one kept on this device).
+         */id: String, 
+        /**
+         * Its first words, as a title.
+         */title: String, 
+        /**
+         * When it last changed (RFC 3339).
+         */updatedAt: String?, 
+        /**
+         * Kept on this device only.
+         */local: Bool) {
+        self.id = id
+        self.title = title
+        self.updatedAt = updatedAt
+        self.local = local
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAdvisorThread: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAdvisorThread: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAdvisorThread {
+        return
+            try HrAdvisorThread(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf), 
+                local: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAdvisorThread, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+        FfiConverterBool.write(value.local, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorThread_lift(_ buf: RustBuffer) throws -> HrAdvisorThread {
+    return try FfiConverterTypeHrAdvisorThread.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorThread_lower(_ value: HrAdvisorThread) -> RustBuffer {
+    return FfiConverterTypeHrAdvisorThread.lower(value)
+}
+
+
+/**
+ * A turn built for a model on this device.
+ */
+public struct HrAdvisorTurn: Equatable, Hashable {
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    public var kind: String
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    public var others: Bool
+    /**
+     * The fixed reply for a crisis turn, in the member's language.
+     */
+    public var crisisReply: String?
+    /**
+     * The Advisor's rules, then the conversation, then the words.
+     */
+    public var lines: [HrChatLine]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `turn` (run the model on `lines`) or `crisis` (no model runs).
+         */kind: String, 
+        /**
+         * A crisis turn about someone else: 911 first.
+         */others: Bool, 
+        /**
+         * The fixed reply for a crisis turn, in the member's language.
+         */crisisReply: String?, 
+        /**
+         * The Advisor's rules, then the conversation, then the words.
+         */lines: [HrChatLine]) {
+        self.kind = kind
+        self.others = others
+        self.crisisReply = crisisReply
+        self.lines = lines
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrAdvisorTurn: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrAdvisorTurn: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrAdvisorTurn {
+        return
+            try HrAdvisorTurn(
+                kind: FfiConverterString.read(from: &buf), 
+                others: FfiConverterBool.read(from: &buf), 
+                crisisReply: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypeHrChatLine.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrAdvisorTurn, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterBool.write(value.others, into: &buf)
+        FfiConverterOptionString.write(value.crisisReply, into: &buf)
+        FfiConverterSequenceTypeHrChatLine.write(value.lines, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorTurn_lift(_ buf: RustBuffer) throws -> HrAdvisorTurn {
+    return try FfiConverterTypeHrAdvisorTurn.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrAdvisorTurn_lower(_ value: HrAdvisorTurn) -> RustBuffer {
+    return FfiConverterTypeHrAdvisorTurn.lower(value)
+}
+
+
+/**
  * A case.
  */
 public struct HrCase: Equatable, Hashable {
@@ -11735,6 +12350,75 @@ public func FfiConverterTypeHrCaseNote_lift(_ buf: RustBuffer) throws -> HrCaseN
 #endif
 public func FfiConverterTypeHrCaseNote_lower(_ value: HrCaseNote) -> RustBuffer {
     return FfiConverterTypeHrCaseNote.lower(value)
+}
+
+
+/**
+ * One line of a turn for a device model.
+ */
+public struct HrChatLine: Equatable, Hashable {
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    public var role: String
+    /**
+     * The words.
+     */
+    public var content: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `system`, `user` or `assistant`.
+         */role: String, 
+        /**
+         * The words.
+         */content: String) {
+        self.role = role
+        self.content = content
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrChatLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrChatLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrChatLine {
+        return
+            try HrChatLine(
+                role: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrChatLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrChatLine_lift(_ buf: RustBuffer) throws -> HrChatLine {
+    return try FfiConverterTypeHrChatLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrChatLine_lower(_ value: HrChatLine) -> RustBuffer {
+    return FfiConverterTypeHrChatLine.lower(value)
 }
 
 
@@ -12448,6 +13132,95 @@ public func FfiConverterTypeHrOvertimePay_lift(_ buf: RustBuffer) throws -> HrOv
 #endif
 public func FfiConverterTypeHrOvertimePay_lower(_ value: HrOvertimePay) -> RustBuffer {
     return FfiConverterTypeHrOvertimePay.lower(value)
+}
+
+
+/**
+ * The member's own model, as kept (the key never shows).
+ */
+public struct HrOwnModel: Equatable, Hashable {
+    /**
+     * The `OpenAI`-style base address.
+     */
+    public var url: String
+    /**
+     * The model's name there.
+     */
+    public var model: String
+    /**
+     * Whether a key is kept for it.
+     */
+    public var hasKey: Bool
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    public var cloud: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The `OpenAI`-style base address.
+         */url: String, 
+        /**
+         * The model's name there.
+         */model: String, 
+        /**
+         * Whether a key is kept for it.
+         */hasKey: Bool, 
+        /**
+         * A cloud provider: what the member types goes to it.
+         */cloud: Bool) {
+        self.url = url
+        self.model = model
+        self.hasKey = hasKey
+        self.cloud = cloud
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrOwnModel: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrOwnModel: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrOwnModel {
+        return
+            try HrOwnModel(
+                url: FfiConverterString.read(from: &buf), 
+                model: FfiConverterString.read(from: &buf), 
+                hasKey: FfiConverterBool.read(from: &buf), 
+                cloud: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrOwnModel, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterString.write(value.model, into: &buf)
+        FfiConverterBool.write(value.hasKey, into: &buf)
+        FfiConverterBool.write(value.cloud, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOwnModel_lift(_ buf: RustBuffer) throws -> HrOwnModel {
+    return try FfiConverterTypeHrOwnModel.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOwnModel_lower(_ value: HrOwnModel) -> RustBuffer {
+    return FfiConverterTypeHrOwnModel.lower(value)
 }
 
 
@@ -21094,6 +21867,30 @@ fileprivate struct FfiConverterOptionTypeHrOvertimePay: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterOptionTypeHrOwnModel: FfiConverterRustBuffer {
+    typealias SwiftType = HrOwnModel?
+
+    public static func write(_ value: SwiftType, into buf: inout [UInt8]) {
+        guard let value = value else {
+            writeInt(&buf, Int8(0))
+            return
+        }
+        writeInt(&buf, Int8(1))
+        FfiConverterTypeHrOwnModel.write(value, into: &buf)
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> SwiftType {
+        switch try readInt(&buf) as Int8 {
+        case 0: return nil
+        case 1: return try FfiConverterTypeHrOwnModel.read(from: &buf)
+        default: throw UniffiInternalError.unexpectedOptionalTag
+        }
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterOptionTypeHrTerminationPay: FfiConverterRustBuffer {
     typealias SwiftType = HrTerminationPay?
 
@@ -22109,6 +22906,56 @@ fileprivate struct FfiConverterSequenceTypeHolding: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrAdvisorMessage: FfiConverterRustBuffer {
+    typealias SwiftType = [HrAdvisorMessage]
+
+    public static func write(_ value: [HrAdvisorMessage], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrAdvisorMessage.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrAdvisorMessage] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrAdvisorMessage]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrAdvisorMessage.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrAdvisorThread: FfiConverterRustBuffer {
+    typealias SwiftType = [HrAdvisorThread]
+
+    public static func write(_ value: [HrAdvisorThread], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrAdvisorThread.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrAdvisorThread] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrAdvisorThread]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrAdvisorThread.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrCase: FfiConverterRustBuffer {
     typealias SwiftType = [HrCase]
 
@@ -22151,6 +22998,31 @@ fileprivate struct FfiConverterSequenceTypeHrCaseNote: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrCaseNote.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer {
+    typealias SwiftType = [HrChatLine]
+
+    public static func write(_ value: [HrChatLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrChatLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrChatLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrChatLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrChatLine.read(from: &buf))
         }
         return seq
     }
@@ -23868,6 +24740,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() != 20582) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() != 38752) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() != 53562) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -23958,6 +24833,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() != 25000) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() != 22334) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -23986,6 +24864,30 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note() != 21342) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain() != 2346) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer() != 42050) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn() != 11221) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() != 60822) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model() != 39289) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_probe() != 49005) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_send() != 55980) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() != 31108) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() != 53608) {
@@ -24316,6 +25218,12 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization() != 241) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_brain() != 29933) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_own_model() != 18363) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() != 19401) {

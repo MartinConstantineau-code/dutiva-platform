@@ -813,6 +813,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_own_voice(
@@ -873,6 +875,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
@@ -892,6 +896,22 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_active_membership(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_probe(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_send(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(
     ): Int
@@ -1112,6 +1132,10 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hide_bots(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_brain(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_own_model(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy(
     ): Int
@@ -1417,6 +1441,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_checkups(`ptr`: Long,`lang`: RustBuffer.ByValue,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_local_model(`ptr`: Long,`forgetTalks`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_clear_own_voice(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1477,6 +1503,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(`ptr`: Long,`runId`: RustBuffer.ByValue,`answers`: RustBuffer.ByValue,`closing`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1496,6 +1524,22 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_active_membership(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_add_case_note(`ptr`: Long,`caseId`: RustBuffer.ByValue,`body`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_answer(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`reply`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_model(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_probe(`ptr`: Long,`url`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_send(`ptr`: Long,`threadId`: RustBuffer.ByValue,`text`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(`ptr`: Long,`caseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1716,6 +1760,10 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hide_bots(`ptr`: Long,`hidden`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_active_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_brain(`ptr`: Long,`brain`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_own_model(`ptr`: Long,`url`: RustBuffer.ByValue,`model`: RustBuffer.ByValue,`key`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_set_journey_privacy(`ptr`: Long,`part`: RustBuffer.ByValue,`allowed`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2265,6 +2313,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_checkups() and 0xFFFF) != 20582) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_hr_advisor_own_model() and 0xFFFF) != 38752) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_clear_local_model() and 0xFFFF) != 53562) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2355,6 +2406,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_finish_exercise() and 0xFFFF) != 25000) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 22334) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() and 0xFFFF) != 41118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2383,6 +2437,30 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_add_case_note() and 0xFFFF) != 21342) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_brain() and 0xFFFF) != 2346) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_answer() and 0xFFFF) != 42050) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_local_turn() and 0xFFFF) != 11221) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_messages() and 0xFFFF) != 60822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_model() and 0xFFFF) != 39289) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_own_probe() and 0xFFFF) != 49005) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_send() and 0xFFFF) != 55980) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads() and 0xFFFF) != 31108) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() and 0xFFFF) != 53608) {
@@ -2713,6 +2791,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_active_organization() and 0xFFFF) != 241) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_brain() and 0xFFFF) != 29933) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_hr_advisor_own_model() and 0xFFFF) != 18363) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_set_journey_privacy() and 0xFFFF) != 19401) {
@@ -3751,6 +3835,11 @@ public interface DutivaCoreInterface {
     fun `checkups`(`lang`: kotlin.String, `now`: kotlin.String): Checkups
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    fun `clearHrAdvisorOwnModel`()
+    
+    /**
      * Forgets the member's own model (Mira goes back to the product's
      * mind); the talks kept with it go too when `forget_talks`.
      */
@@ -3990,6 +4079,11 @@ public interface DutivaCoreInterface {
     fun `finishExercise`(`runId`: kotlin.String, `answers`: List<ExerciseAnswer>, `closing`: kotlin.String?)
     
     /**
+     * Forgets one conversation kept on this device.
+     */
+    fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -4062,6 +4156,47 @@ public interface DutivaCoreInterface {
      * Adds a note to a case; returns its id.
      */
     fun `hrAddCaseNote`(`caseId`: kotlin.String, `body`: kotlin.String): kotlin.String
+    
+    /**
+     * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+     */
+    fun `hrAdvisorBrain`(): kotlin.String
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    fun `hrAdvisorLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): HrAdvisorReply
+    
+    /**
+     * Builds a turn for a model on this device.
+     */
+    fun `hrAdvisorLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): HrAdvisorTurn
+    
+    /**
+     * One conversation's messages, oldest first.
+     */
+    fun `hrAdvisorMessages`(`threadId`: kotlin.String): List<HrAdvisorMessage>
+    
+    /**
+     * The member's own model, if one is kept.
+     */
+    fun `hrAdvisorOwnModel`(): HrOwnModel?
+    
+    /**
+     * The models an address serves.
+     */
+    fun `hrAdvisorOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String>
+    
+    /**
+     * Sends the member's words where the Advisor thinks (`dutiva` or
+     * `own`); a crisis turn is answered with the fixed reply.
+     */
+    fun `hrAdvisorSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): HrAdvisorReply
+    
+    /**
+     * The member's conversations, newest first.
+     */
+    fun `hrAdvisorThreads`(): List<HrAdvisorThread>
     
     /**
      * A case's notes, oldest first.
@@ -4898,6 +5033,16 @@ public interface DutivaCoreInterface {
      * Works in another of the member's organizations.
      */
     fun `setHrActiveOrganization`(`organizationId`: kotlin.String)
+    
+    /**
+     * Chooses where the Advisor thinks.
+     */
+    fun `setHrAdvisorBrain`(`brain`: kotlin.String)
+    
+    /**
+     * Keeps the member's own model (`key`: `Some("")` forgets it).
+     */
+    fun `setHrAdvisorOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
     
     /**
      * Opens or closes one part of the journey to Mira (S7).
@@ -5995,6 +6140,22 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets the member's own model and its key.
+     */
+    @Throws(DutivaException::class)override fun `clearHrAdvisorOwnModel`()
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_clear_hr_advisor_own_model(
+        it,
+        _status)
+}
+    }
+    
+    
+
+    
+    /**
      * Forgets the member's own model (Mira goes back to the product's
      * mind); the talks kept with it go too when `forget_talks`.
      */
@@ -6603,6 +6764,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets one conversation kept on this device.
+     */
+    @Throws(DutivaException::class)override fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -6792,6 +6970,155 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`caseId`),
         FfiConverterString.lower(`body`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorBrain`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_brain(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Files a device model's reply, kept on this device only.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorLocalAnswer`(`threadId`: kotlin.String?, `text`: kotlin.String, `reply`: kotlin.String): HrAdvisorReply {
+            return FfiConverterTypeHrAdvisorReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_answer(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`reply`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Builds a turn for a model on this device.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorLocalTurn`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): HrAdvisorTurn {
+            return FfiConverterTypeHrAdvisorTurn.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_local_turn(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * One conversation's messages, oldest first.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorMessages`(`threadId`: kotlin.String): List<HrAdvisorMessage> {
+            return FfiConverterSequenceTypeHrAdvisorMessage.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_messages(
+        it,
+        
+        FfiConverterString.lower(`threadId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's own model, if one is kept.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorOwnModel`(): HrOwnModel? {
+            return FfiConverterOptionalTypeHrOwnModel.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_model(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The models an address serves.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorOwnProbe`(`url`: kotlin.String, `key`: kotlin.String?): List<kotlin.String> {
+            return FfiConverterSequenceString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_own_probe(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterOptionalString.lower(`key`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Sends the member's words where the Advisor thinks (`dutiva` or
+     * `own`); a crisis turn is answered with the fixed reply.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorSend`(`threadId`: kotlin.String?, `text`: kotlin.String, `lang`: kotlin.String): HrAdvisorReply {
+            return FfiConverterTypeHrAdvisorReply.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_send(
+        it,
+        
+        FfiConverterOptionalString.lower(`threadId`),
+        FfiConverterString.lower(`text`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The member's conversations, newest first.
+     */
+    @Throws(DutivaException::class)override fun `hrAdvisorThreads`(): List<HrAdvisorThread> {
+            return FfiConverterSequenceTypeHrAdvisorThread.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(
+        it,
+        _status)
 }
     }
     )
@@ -9068,6 +9395,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`organizationId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Chooses where the Advisor thinks.
+     */
+    @Throws(DutivaException::class)override fun `setHrAdvisorBrain`(`brain`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_brain(
+        it,
+        
+        FfiConverterString.lower(`brain`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Keeps the member's own model (`key`: `Some("")` forgets it).
+     */
+    @Throws(DutivaException::class)override fun `setHrAdvisorOwnModel`(`url`: kotlin.String, `model`: kotlin.String, `key`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_set_hr_advisor_own_model(
+        it,
+        
+        FfiConverterString.lower(`url`),
+        FfiConverterString.lower(`model`),
+        FfiConverterOptionalString.lower(`key`),_status)
 }
     }
     
@@ -15902,6 +16265,290 @@ public object FfiConverterTypeHolding: FfiConverterRustBuffer<Holding> {
 
 
 /**
+ * One message in a conversation.
+ */
+data class HrAdvisorMessage (
+    /**
+     * `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    , 
+    /**
+     * When (RFC 3339), if known.
+     */
+    var `at`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAdvisorMessage: FfiConverterRustBuffer<HrAdvisorMessage> {
+    override fun read(buf: ByteBuffer): HrAdvisorMessage {
+        return HrAdvisorMessage(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAdvisorMessage) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`) +
+            FfiConverterOptionalString.allocationSize(value.`at`)
+    )
+
+    override fun write(value: HrAdvisorMessage, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
+            FfiConverterOptionalString.write(value.`at`, buf)
+    }
+}
+
+
+
+/**
+ * What a send gave back.
+ */
+data class HrAdvisorReply (
+    /**
+     * `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The conversation it went into (none for a crisis turn).
+     */
+    var `threadId`: kotlin.String?
+    , 
+    /**
+     * The Advisor's words (the fixed reply for a crisis turn).
+     */
+    var `reply`: kotlin.String
+    , 
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The server's response mode, if it said.
+     */
+    var `mode`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction the server read, or its note.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * The legal basis the server named, in the member's language.
+     */
+    var `legalBasis`: List<kotlin.String>
+    , 
+    /**
+     * The server's warnings and notices, in the member's language.
+     */
+    var `notes`: List<kotlin.String>
+    , 
+    /**
+     * The server says a professional should review this.
+     */
+    var `professionalReview`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAdvisorReply: FfiConverterRustBuffer<HrAdvisorReply> {
+    override fun read(buf: ByteBuffer): HrAdvisorReply {
+        return HrAdvisorReply(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAdvisorReply) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`threadId`) +
+            FfiConverterString.allocationSize(value.`reply`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`mode`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterSequenceString.allocationSize(value.`legalBasis`) +
+            FfiConverterSequenceString.allocationSize(value.`notes`) +
+            FfiConverterBoolean.allocationSize(value.`professionalReview`)
+    )
+
+    override fun write(value: HrAdvisorReply, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`threadId`, buf)
+            FfiConverterString.write(value.`reply`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`mode`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterSequenceString.write(value.`legalBasis`, buf)
+            FfiConverterSequenceString.write(value.`notes`, buf)
+            FfiConverterBoolean.write(value.`professionalReview`, buf)
+    }
+}
+
+
+
+/**
+ * One conversation with the Advisor.
+ */
+data class HrAdvisorThread (
+    /**
+     * Its id (`local-…` for one kept on this device).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its first words, as a title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * When it last changed (RFC 3339).
+     */
+    var `updatedAt`: kotlin.String?
+    , 
+    /**
+     * Kept on this device only.
+     */
+    var `local`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAdvisorThread: FfiConverterRustBuffer<HrAdvisorThread> {
+    override fun read(buf: ByteBuffer): HrAdvisorThread {
+        return HrAdvisorThread(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAdvisorThread) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`) +
+            FfiConverterBoolean.allocationSize(value.`local`)
+    )
+
+    override fun write(value: HrAdvisorThread, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+            FfiConverterBoolean.write(value.`local`, buf)
+    }
+}
+
+
+
+/**
+ * A turn built for a model on this device.
+ */
+data class HrAdvisorTurn (
+    /**
+     * `turn` (run the model on `lines`) or `crisis` (no model runs).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * A crisis turn about someone else: 911 first.
+     */
+    var `others`: kotlin.Boolean
+    , 
+    /**
+     * The fixed reply for a crisis turn, in the member's language.
+     */
+    var `crisisReply`: kotlin.String?
+    , 
+    /**
+     * The Advisor's rules, then the conversation, then the words.
+     */
+    var `lines`: List<HrChatLine>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrAdvisorTurn: FfiConverterRustBuffer<HrAdvisorTurn> {
+    override fun read(buf: ByteBuffer): HrAdvisorTurn {
+        return HrAdvisorTurn(
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHrChatLine.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrAdvisorTurn) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterBoolean.allocationSize(value.`others`) +
+            FfiConverterOptionalString.allocationSize(value.`crisisReply`) +
+            FfiConverterSequenceTypeHrChatLine.allocationSize(value.`lines`)
+    )
+
+    override fun write(value: HrAdvisorTurn, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterBoolean.write(value.`others`, buf)
+            FfiConverterOptionalString.write(value.`crisisReply`, buf)
+            FfiConverterSequenceTypeHrChatLine.write(value.`lines`, buf)
+    }
+}
+
+
+
+/**
  * A case.
  */
 data class HrCase (
@@ -16094,6 +16741,53 @@ public object FfiConverterTypeHrCaseNote: FfiConverterRustBuffer<HrCaseNote> {
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One line of a turn for a device model.
+ */
+data class HrChatLine (
+    /**
+     * `system`, `user` or `assistant`.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * The words.
+     */
+    var `content`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrChatLine: FfiConverterRustBuffer<HrChatLine> {
+    override fun read(buf: ByteBuffer): HrChatLine {
+        return HrChatLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrChatLine) = (
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`content`)
+    )
+
+    override fun write(value: HrChatLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`content`, buf)
     }
 }
 
@@ -16622,6 +17316,69 @@ public object FfiConverterTypeHrOvertimePay: FfiConverterRustBuffer<HrOvertimePa
             FfiConverterString.write(value.`threshold`, buf)
             FfiConverterString.write(value.`rate`, buf)
             FfiConverterString.write(value.`pay`, buf)
+    }
+}
+
+
+
+/**
+ * The member's own model, as kept (the key never shows).
+ */
+data class HrOwnModel (
+    /**
+     * The `OpenAI`-style base address.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * The model's name there.
+     */
+    var `model`: kotlin.String
+    , 
+    /**
+     * Whether a key is kept for it.
+     */
+    var `hasKey`: kotlin.Boolean
+    , 
+    /**
+     * A cloud provider: what the member types goes to it.
+     */
+    var `cloud`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrOwnModel: FfiConverterRustBuffer<HrOwnModel> {
+    override fun read(buf: ByteBuffer): HrOwnModel {
+        return HrOwnModel(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrOwnModel) = (
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterString.allocationSize(value.`model`) +
+            FfiConverterBoolean.allocationSize(value.`hasKey`) +
+            FfiConverterBoolean.allocationSize(value.`cloud`)
+    )
+
+    override fun write(value: HrOwnModel, buf: ByteBuffer) {
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterString.write(value.`model`, buf)
+            FfiConverterBoolean.write(value.`hasKey`, buf)
+            FfiConverterBoolean.write(value.`cloud`, buf)
     }
 }
 
@@ -23730,6 +24487,38 @@ public object FfiConverterOptionalTypeHrOvertimePay: FfiConverterRustBuffer<HrOv
 /**
  * @suppress
  */
+public object FfiConverterOptionalTypeHrOwnModel: FfiConverterRustBuffer<HrOwnModel?> {
+    override fun read(buf: ByteBuffer): HrOwnModel? {
+        if (buf.get().toInt() == 0) {
+            return null
+        }
+        return FfiConverterTypeHrOwnModel.read(buf)
+    }
+
+    override fun allocationSize(value: HrOwnModel?): ULong {
+        if (value == null) {
+            return 1UL
+        } else {
+            return 1UL + FfiConverterTypeHrOwnModel.allocationSize(value)
+        }
+    }
+
+    override fun write(value: HrOwnModel?, buf: ByteBuffer) {
+        if (value == null) {
+            buf.put(0)
+        } else {
+            buf.put(1)
+            FfiConverterTypeHrOwnModel.write(value, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterOptionalTypeHrTerminationPay: FfiConverterRustBuffer<HrTerminationPay?> {
     override fun read(buf: ByteBuffer): HrTerminationPay? {
         if (buf.get().toInt() == 0) {
@@ -24918,6 +25707,62 @@ public object FfiConverterSequenceTypeHolding: FfiConverterRustBuffer<List<Holdi
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrAdvisorMessage: FfiConverterRustBuffer<List<HrAdvisorMessage>> {
+    override fun read(buf: ByteBuffer): List<HrAdvisorMessage> {
+        val len = buf.getInt()
+        return List<HrAdvisorMessage>(len) {
+            FfiConverterTypeHrAdvisorMessage.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrAdvisorMessage>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrAdvisorMessage.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrAdvisorMessage>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrAdvisorMessage.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrAdvisorThread: FfiConverterRustBuffer<List<HrAdvisorThread>> {
+    override fun read(buf: ByteBuffer): List<HrAdvisorThread> {
+        val len = buf.getInt()
+        return List<HrAdvisorThread>(len) {
+            FfiConverterTypeHrAdvisorThread.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrAdvisorThread>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrAdvisorThread.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrAdvisorThread>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrAdvisorThread.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrCase: FfiConverterRustBuffer<List<HrCase>> {
     override fun read(buf: ByteBuffer): List<HrCase> {
         val len = buf.getInt()
@@ -24964,6 +25809,34 @@ public object FfiConverterSequenceTypeHrCaseNote: FfiConverterRustBuffer<List<Hr
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrCaseNote.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrChatLine: FfiConverterRustBuffer<List<HrChatLine>> {
+    override fun read(buf: ByteBuffer): List<HrChatLine> {
+        val len = buf.getInt()
+        return List<HrChatLine>(len) {
+            FfiConverterTypeHrChatLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrChatLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrChatLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrChatLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrChatLine.write(it, buf)
         }
     }
 }

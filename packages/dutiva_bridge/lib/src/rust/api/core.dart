@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_case_in`, `hr_case_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -299,6 +299,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Another product, a bad language or time; a store failure.
   Future<Checkups> checkups({required String lang, required String now});
 
+  /// Forgets the member's own model and its key.
+  Future<void> clearHrAdvisorOwnModel();
+
   /// Forgets the member's own model (Mira goes back to the product's
   /// mind); the talks kept with it go too when `forget_talks`.
   Future<void> clearLocalModel({required bool forgetTalks});
@@ -411,6 +414,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
     String? closing,
   });
 
+  /// Forgets one conversation kept on this device.
+  Future<void> forgetHrAdvisorThread({required String threadId});
+
   Future<void> forgetMemory({required String id});
 
   /// Deletes every money check-in on this device; the settings stay.
@@ -442,6 +448,43 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Adds a note to a case; returns its id.
   Future<String> hrAddCaseNote({required String caseId, required String body});
+
+  /// Where the Advisor thinks on this device: `dutiva`, `device` or `own`.
+  Future<String> hrAdvisorBrain();
+
+  /// Files a device model's reply, kept on this device only.
+  Future<HrAdvisorReply> hrAdvisorLocalAnswer({
+    String? threadId,
+    required String text,
+    required String reply,
+  });
+
+  /// Builds a turn for a model on this device.
+  Future<HrAdvisorTurn> hrAdvisorLocalTurn({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// One conversation's messages, oldest first.
+  Future<List<HrAdvisorMessage>> hrAdvisorMessages({required String threadId});
+
+  /// The member's own model, if one is kept.
+  Future<HrOwnModel?> hrAdvisorOwnModel();
+
+  /// The models an address serves.
+  Future<List<String>> hrAdvisorOwnProbe({required String url, String? key});
+
+  /// Sends the member's words where the Advisor thinks (`dutiva` or
+  /// `own`); a crisis turn is answered with the fixed reply.
+  Future<HrAdvisorReply> hrAdvisorSend({
+    String? threadId,
+    required String text,
+    required String lang,
+  });
+
+  /// The member's conversations, newest first.
+  Future<List<HrAdvisorThread>> hrAdvisorThreads();
 
   /// A case's notes, oldest first.
   Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
@@ -943,6 +986,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Works in another of the member's organizations.
   Future<void> setHrActiveOrganization({required String organizationId});
+
+  /// Chooses where the Advisor thinks.
+  Future<void> setHrAdvisorBrain({required String brain});
+
+  /// Keeps the member's own model (`key`: `Some("")` forgets it).
+  Future<void> setHrAdvisorOwnModel({required String url, required String model, String? key});
 
   /// Opens or closes one part of the journey to Mira (S7).
   Future<void> setJourneyPrivacy({required String part_, required bool allowed});
@@ -3279,6 +3328,171 @@ class Holding {
           priceSource == other.priceSource;
 }
 
+/// One message in a conversation.
+class HrAdvisorMessage {
+  /// `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  /// When (RFC 3339), if known.
+  final String? at;
+
+  const HrAdvisorMessage({required this.role, required this.content, this.at});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAdvisorMessage &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content &&
+          at == other.at;
+}
+
+/// What a send gave back.
+class HrAdvisorReply {
+  /// `reply`, or `crisis` (the fixed reply and the 988 card; nothing sent or kept).
+  final String kind;
+
+  /// The conversation it went into (none for a crisis turn).
+  final String? threadId;
+
+  /// The Advisor's words (the fixed reply for a crisis turn).
+  final String reply;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+
+  /// The server's response mode, if it said.
+  final String? mode;
+
+  /// The jurisdiction the server read, or its note.
+  final String? jurisdiction;
+
+  /// The legal basis the server named, in the member's language.
+  final List<String> legalBasis;
+
+  /// The server's warnings and notices, in the member's language.
+  final List<String> notes;
+
+  /// The server says a professional should review this.
+  final bool professionalReview;
+
+  const HrAdvisorReply({
+    required this.kind,
+    this.threadId,
+    required this.reply,
+    required this.others,
+    this.mode,
+    this.jurisdiction,
+    required this.legalBasis,
+    required this.notes,
+    required this.professionalReview,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      threadId.hashCode ^
+      reply.hashCode ^
+      others.hashCode ^
+      mode.hashCode ^
+      jurisdiction.hashCode ^
+      legalBasis.hashCode ^
+      notes.hashCode ^
+      professionalReview.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAdvisorReply &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          threadId == other.threadId &&
+          reply == other.reply &&
+          others == other.others &&
+          mode == other.mode &&
+          jurisdiction == other.jurisdiction &&
+          legalBasis == other.legalBasis &&
+          notes == other.notes &&
+          professionalReview == other.professionalReview;
+}
+
+/// One conversation with the Advisor.
+class HrAdvisorThread {
+  /// Its id (`local-…` for one kept on this device).
+  final String id;
+
+  /// Its first words, as a title.
+  final String title;
+
+  /// When it last changed (RFC 3339).
+  final String? updatedAt;
+
+  /// Kept on this device only.
+  final bool local;
+
+  const HrAdvisorThread({
+    required this.id,
+    required this.title,
+    this.updatedAt,
+    required this.local,
+  });
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode ^ updatedAt.hashCode ^ local.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAdvisorThread &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title &&
+          updatedAt == other.updatedAt &&
+          local == other.local;
+}
+
+/// A turn built for a model on this device.
+class HrAdvisorTurn {
+  /// `turn` (run the model on `lines`) or `crisis` (no model runs).
+  final String kind;
+
+  /// A crisis turn about someone else: 911 first.
+  final bool others;
+
+  /// The fixed reply for a crisis turn, in the member's language.
+  final String? crisisReply;
+
+  /// The Advisor's rules, then the conversation, then the words.
+  final List<HrChatLine> lines;
+
+  const HrAdvisorTurn({
+    required this.kind,
+    required this.others,
+    this.crisisReply,
+    required this.lines,
+  });
+
+  @override
+  int get hashCode => kind.hashCode ^ others.hashCode ^ crisisReply.hashCode ^ lines.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAdvisorTurn &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          others == other.others &&
+          crisisReply == other.crisisReply &&
+          lines == other.lines;
+}
+
 /// A case.
 class HrCase {
   /// The case's id (empty for a new one).
@@ -3411,6 +3625,28 @@ class HrCaseNote {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// One line of a turn for a device model.
+class HrChatLine {
+  /// `system`, `user` or `assistant`.
+  final String role;
+
+  /// The words.
+  final String content;
+
+  const HrChatLine({required this.role, required this.content});
+
+  @override
+  int get hashCode => role.hashCode ^ content.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrChatLine &&
+          runtimeType == other.runtimeType &&
+          role == other.role &&
+          content == other.content;
 }
 
 /// Where the door leaves the member: in their organizations, or with
@@ -3755,6 +3991,41 @@ class HrOvertimePay {
           threshold == other.threshold &&
           rate == other.rate &&
           pay == other.pay;
+}
+
+/// The member's own model, as kept (the key never shows).
+class HrOwnModel {
+  /// The `OpenAI`-style base address.
+  final String url;
+
+  /// The model's name there.
+  final String model;
+
+  /// Whether a key is kept for it.
+  final bool hasKey;
+
+  /// A cloud provider: what the member types goes to it.
+  final bool cloud;
+
+  const HrOwnModel({
+    required this.url,
+    required this.model,
+    required this.hasKey,
+    required this.cloud,
+  });
+
+  @override
+  int get hashCode => url.hashCode ^ model.hashCode ^ hasKey.hashCode ^ cloud.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrOwnModel &&
+          runtimeType == other.runtimeType &&
+          url == other.url &&
+          model == other.model &&
+          hasKey == other.hasKey &&
+          cloud == other.cloud;
 }
 
 /// A person on the team.

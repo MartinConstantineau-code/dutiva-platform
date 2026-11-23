@@ -1179,7 +1179,7 @@ impl Remote for Supabase {
         Err(CoreError::Server("bad_response".into()))
     }
 
-    #[cfg(any(feature = "practice", feature = "journal"))]
+    #[cfg(any(feature = "practice", feature = "journal", feature = "hr_workspace"))]
     fn call_function(&self, access_token: &str, name: &str, body: &Value) -> Result<Value> {
         let (status, answer) = self.write(
             false,

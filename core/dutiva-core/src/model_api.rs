@@ -198,3 +198,55 @@ pub(crate) fn strip_thinking(text: &str) -> String {
     }
     out.trim().to_owned()
 }
+
+/// The `OpenAI`-style base address of a person's own model (Tally's, the Advisor's), and whether it
+/// is a cloud provider: `https` anywhere, `http` at a private address
+/// only. An address with no path gets `/v1` (Ollama, LM Studio and
+/// llama.cpp answer there); one with a path is kept as given
+/// (`https://openrouter.ai/api/v1`).
+///
+/// # Errors
+/// [`CoreError::Rejected`] `bad_address`, or `not_private` for `http` to
+/// a public address.
+pub fn chat_base(url: &str) -> Result<(String, bool)> {
+    let u = url.trim().trim_end_matches('/');
+    let lower = u.to_ascii_lowercase();
+    let (scheme, rest) = lower
+        .split_once("://")
+        .ok_or_else(|| CoreError::Rejected("bad_address".into()))?;
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    if authority.is_empty()
+        || authority.contains(['@', ' '])
+        || u.contains(['?', '#'])
+        || !matches!(scheme, "http" | "https")
+    {
+        return Err(CoreError::Rejected("bad_address".into()));
+    }
+    // The private check alone: it reads the host, ignoring the path.
+    let private = private_endpoint(u).is_ok();
+    if scheme == "http" && !private {
+        return Err(CoreError::Rejected("not_private".into()));
+    }
+    let host = authority
+        .rsplit_once(':')
+        .map_or(authority, |(h, p)| {
+            if p.chars().all(|c| c.is_ascii_digit()) {
+                h
+            } else {
+                authority
+            }
+        })
+        .trim_start_matches('[')
+        .trim_end_matches(']');
+    let cloud = !private && !private_host(host);
+    let has_path = rest.len() > authority.len();
+    let base = format!(
+        "{scheme}://{authority}{}",
+        if has_path {
+            &u[scheme.len() + 3 + authority.len()..]
+        } else {
+            "/v1"
+        }
+    );
+    Ok((base, cloud))
+}

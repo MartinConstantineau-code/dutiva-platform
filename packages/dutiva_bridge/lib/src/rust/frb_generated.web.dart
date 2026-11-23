@@ -185,6 +185,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrOvertimePay dco_decode_box_autoadd_hr_overtime_pay(dynamic raw);
 
   @protected
+  HrOwnModel dco_decode_box_autoadd_hr_own_model(dynamic raw);
+
+  @protected
   HrPerson dco_decode_box_autoadd_hr_person(dynamic raw);
 
   @protected
@@ -383,10 +386,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding dco_decode_holding(dynamic raw);
 
   @protected
+  HrAdvisorMessage dco_decode_hr_advisor_message(dynamic raw);
+
+  @protected
+  HrAdvisorReply dco_decode_hr_advisor_reply(dynamic raw);
+
+  @protected
+  HrAdvisorThread dco_decode_hr_advisor_thread(dynamic raw);
+
+  @protected
+  HrAdvisorTurn dco_decode_hr_advisor_turn(dynamic raw);
+
+  @protected
   HrCase dco_decode_hr_case(dynamic raw);
 
   @protected
   HrCaseNote dco_decode_hr_case_note(dynamic raw);
+
+  @protected
+  HrChatLine dco_decode_hr_chat_line(dynamic raw);
 
   @protected
   HrDoor dco_decode_hr_door(dynamic raw);
@@ -405,6 +423,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrOvertimePay dco_decode_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrOwnModel dco_decode_hr_own_model(dynamic raw);
 
   @protected
   HrPerson dco_decode_hr_person(dynamic raw);
@@ -551,10 +572,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Holding> dco_decode_list_holding(dynamic raw);
 
   @protected
+  List<HrAdvisorMessage> dco_decode_list_hr_advisor_message(dynamic raw);
+
+  @protected
+  List<HrAdvisorThread> dco_decode_list_hr_advisor_thread(dynamic raw);
+
+  @protected
   List<HrCase> dco_decode_list_hr_case(dynamic raw);
 
   @protected
   List<HrCaseNote> dco_decode_list_hr_case_note(dynamic raw);
+
+  @protected
+  List<HrChatLine> dco_decode_list_hr_chat_line(dynamic raw);
 
   @protected
   List<HrFinding> dco_decode_list_hr_finding(dynamic raw);
@@ -819,6 +849,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrOvertimePay? dco_decode_opt_box_autoadd_hr_overtime_pay(dynamic raw);
+
+  @protected
+  HrOwnModel? dco_decode_opt_box_autoadd_hr_own_model(dynamic raw);
 
   @protected
   HrTerminationPay? dco_decode_opt_box_autoadd_hr_termination_pay(dynamic raw);
@@ -1168,6 +1201,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrOvertimePay sse_decode_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
 
   @protected
+  HrOwnModel sse_decode_box_autoadd_hr_own_model(SseDeserializer deserializer);
+
+  @protected
   HrPerson sse_decode_box_autoadd_hr_person(SseDeserializer deserializer);
 
   @protected
@@ -1366,10 +1402,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   Holding sse_decode_holding(SseDeserializer deserializer);
 
   @protected
+  HrAdvisorMessage sse_decode_hr_advisor_message(SseDeserializer deserializer);
+
+  @protected
+  HrAdvisorReply sse_decode_hr_advisor_reply(SseDeserializer deserializer);
+
+  @protected
+  HrAdvisorThread sse_decode_hr_advisor_thread(SseDeserializer deserializer);
+
+  @protected
+  HrAdvisorTurn sse_decode_hr_advisor_turn(SseDeserializer deserializer);
+
+  @protected
   HrCase sse_decode_hr_case(SseDeserializer deserializer);
 
   @protected
   HrCaseNote sse_decode_hr_case_note(SseDeserializer deserializer);
+
+  @protected
+  HrChatLine sse_decode_hr_chat_line(SseDeserializer deserializer);
 
   @protected
   HrDoor sse_decode_hr_door(SseDeserializer deserializer);
@@ -1388,6 +1439,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrOvertimePay sse_decode_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrOwnModel sse_decode_hr_own_model(SseDeserializer deserializer);
 
   @protected
   HrPerson sse_decode_hr_person(SseDeserializer deserializer);
@@ -1534,10 +1588,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<Holding> sse_decode_list_holding(SseDeserializer deserializer);
 
   @protected
+  List<HrAdvisorMessage> sse_decode_list_hr_advisor_message(SseDeserializer deserializer);
+
+  @protected
+  List<HrAdvisorThread> sse_decode_list_hr_advisor_thread(SseDeserializer deserializer);
+
+  @protected
   List<HrCase> sse_decode_list_hr_case(SseDeserializer deserializer);
 
   @protected
   List<HrCaseNote> sse_decode_list_hr_case_note(SseDeserializer deserializer);
+
+  @protected
+  List<HrChatLine> sse_decode_list_hr_chat_line(SseDeserializer deserializer);
 
   @protected
   List<HrFinding> sse_decode_list_hr_finding(SseDeserializer deserializer);
@@ -1802,6 +1865,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrOvertimePay? sse_decode_opt_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
+
+  @protected
+  HrOwnModel? sse_decode_opt_box_autoadd_hr_own_model(SseDeserializer deserializer);
 
   @protected
   HrTerminationPay? sse_decode_opt_box_autoadd_hr_termination_pay(SseDeserializer deserializer);
@@ -2168,6 +2234,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_own_model(HrOwnModel self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_hr_person(HrPerson self, SseSerializer serializer);
 
   @protected
@@ -2366,10 +2435,25 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_holding(Holding self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_advisor_message(HrAdvisorMessage self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_advisor_reply(HrAdvisorReply self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_advisor_thread(HrAdvisorThread self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_advisor_turn(HrAdvisorTurn self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_case(HrCase self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_case_note(HrCaseNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_chat_line(HrChatLine self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_door(HrDoor self, SseSerializer serializer);
@@ -2388,6 +2472,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_own_model(HrOwnModel self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_person(HrPerson self, SseSerializer serializer);
@@ -2537,10 +2624,19 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_holding(List<Holding> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_advisor_message(List<HrAdvisorMessage> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_advisor_thread(List<HrAdvisorThread> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_case(List<HrCase> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_case_note(List<HrCaseNote> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_chat_line(List<HrChatLine> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_finding(List<HrFinding> self, SseSerializer serializer);
@@ -2805,6 +2901,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_opt_box_autoadd_hr_overtime_pay(HrOvertimePay? self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_opt_box_autoadd_hr_own_model(HrOwnModel? self, SseSerializer serializer);
 
   @protected
   void sse_encode_opt_box_autoadd_hr_termination_pay(

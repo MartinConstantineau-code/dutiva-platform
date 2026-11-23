@@ -24,8 +24,9 @@ sync = ["store", "dep:ureq", "dep:wasm-bindgen", "dep:web-sys", "dep:js-sys"]
 hr = []
 # Dutiva HR's workspace (ADR-0020): the member's organizations, the door
 # that gets them one, and the organization's records cached on the device
-# and synced through the per-row revision outbox.
-hr_workspace = ["hr", "sync"]
+# and synced through the per-row revision outbox; its Advisor (ADR-0021)
+# runs the crisis rule before any model.
+hr_workspace = ["hr", "sync", "safety"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read

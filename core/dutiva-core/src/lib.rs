@@ -49,6 +49,8 @@ pub mod hr;
 #[cfg(feature = "hr")]
 pub mod hr_access;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_advisor;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_compliance;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_work;
@@ -66,7 +68,12 @@ pub mod media;
 pub mod memory;
 #[cfg(feature = "mira")]
 pub mod mira;
-#[cfg(any(feature = "mira", feature = "tally", feature = "voice"))]
+#[cfg(any(
+    feature = "mira",
+    feature = "tally",
+    feature = "voice",
+    feature = "hr_workspace"
+))]
 pub(crate) mod model_api;
 #[cfg(feature = "community")]
 pub mod notes;
