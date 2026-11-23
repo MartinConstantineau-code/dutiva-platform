@@ -587,6 +587,11 @@ void uniffi_dutiva_uniffi_fn_method_dutivacore_finish_exercise(uint64_t ptr, Rus
 void uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(uint64_t ptr, RustBuffer thread_id, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
+void uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_FORGET_MEMORY
 void uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
@@ -730,6 +735,36 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(uint64_t ptr, RustC
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FINDINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FINDINGS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_ANSWER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_ANSWER
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_answer(uint64_t ptr, RustBuffer id, RustBuffer answer, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_BACK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_BACK
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_back(uint64_t ptr, RustBuffer id, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_RUN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_RUN
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_run(uint64_t ptr, RustBuffer id, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_RUNS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_RUNS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_runs(uint64_t ptr, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_START
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_FLOW_START
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(uint64_t ptr, RustBuffer slug, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_LAW_UPDATES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_LAW_UPDATES
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(uint64_t ptr, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_MARK_NOTIFICATIONS_READ
@@ -1925,6 +1960,21 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_hr_document_questions(RustBuffer tid, Ru
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_document_templates(RustBuffer lang, uint32_t headcount, int8_t unionized, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_FLOWS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_FLOWS
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_flows(RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_GUIDE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_GUIDE
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_guide(RustBuffer slug, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_GUIDES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_GUIDES
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_guides(RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(RustBuffer jurisdiction, uint32_t completed_months, RustCallStatus *_Nonnull out_status
@@ -2333,6 +2383,24 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_questions(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_templates(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_FLOWS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_FLOWS
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_flows(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDE
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_guide(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_GUIDES
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_guides(void
     
 );
 #endif
@@ -2774,6 +2842,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_threa
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_HR_FLOW_RUN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_FORGET_MEMORY
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(void
@@ -2945,6 +3019,42 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FINDINGS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FINDINGS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_ANSWER
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_ANSWER
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_answer(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_BACK
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_BACK
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_back(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUN
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUN
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_run(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUNS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_RUNS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_runs(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_START
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_FLOW_START
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LAW_UPDATES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_LAW_UPDATES
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(void
     
 );
 #endif

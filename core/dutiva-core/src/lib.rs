@@ -55,6 +55,8 @@ pub mod hr_compliance;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_documents;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_flows;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;

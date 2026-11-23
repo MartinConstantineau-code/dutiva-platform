@@ -437,6 +437,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrFinding dco_decode_hr_finding(dynamic raw);
 
   @protected
+  HrFlowAnswered dco_decode_hr_flow_answered(dynamic raw);
+
+  @protected
+  HrFlowDomain dco_decode_hr_flow_domain(dynamic raw);
+
+  @protected
+  HrFlowOption dco_decode_hr_flow_option(dynamic raw);
+
+  @protected
+  HrFlowRun dco_decode_hr_flow_run(dynamic raw);
+
+  @protected
+  HrFlowStep dco_decode_hr_flow_step(dynamic raw);
+
+  @protected
+  HrFlowSummary dco_decode_hr_flow_summary(dynamic raw);
+
+  @protected
+  HrFormulaLine dco_decode_hr_formula_line(dynamic raw);
+
+  @protected
+  HrGuide dco_decode_hr_guide(dynamic raw);
+
+  @protected
+  HrGuideBlock dco_decode_hr_guide_block(dynamic raw);
+
+  @protected
+  HrGuideNote dco_decode_hr_guide_note(dynamic raw);
+
+  @protected
+  HrGuideSection dco_decode_hr_guide_section(dynamic raw);
+
+  @protected
+  HrGuideSummary dco_decode_hr_guide_summary(dynamic raw);
+
+  @protected
+  HrLawUpdate dco_decode_hr_law_update(dynamic raw);
+
+  @protected
   HrMembership dco_decode_hr_membership(dynamic raw);
 
   @protected
@@ -648,6 +687,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrFinding> dco_decode_list_hr_finding(dynamic raw);
+
+  @protected
+  List<HrFlowAnswered> dco_decode_list_hr_flow_answered(dynamic raw);
+
+  @protected
+  List<HrFlowDomain> dco_decode_list_hr_flow_domain(dynamic raw);
+
+  @protected
+  List<HrFlowOption> dco_decode_list_hr_flow_option(dynamic raw);
+
+  @protected
+  List<HrFlowRun> dco_decode_list_hr_flow_run(dynamic raw);
+
+  @protected
+  List<HrFlowSummary> dco_decode_list_hr_flow_summary(dynamic raw);
+
+  @protected
+  List<HrFormulaLine> dco_decode_list_hr_formula_line(dynamic raw);
+
+  @protected
+  List<HrGuideBlock> dco_decode_list_hr_guide_block(dynamic raw);
+
+  @protected
+  List<HrGuideNote> dco_decode_list_hr_guide_note(dynamic raw);
+
+  @protected
+  List<HrGuideSection> dco_decode_list_hr_guide_section(dynamic raw);
+
+  @protected
+  List<HrGuideSummary> dco_decode_list_hr_guide_summary(dynamic raw);
+
+  @protected
+  List<HrLawUpdate> dco_decode_list_hr_law_update(dynamic raw);
 
   @protected
   List<HrMembership> dco_decode_list_hr_membership(dynamic raw);
@@ -1531,6 +1603,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrFinding sse_decode_hr_finding(SseDeserializer deserializer);
 
   @protected
+  HrFlowAnswered sse_decode_hr_flow_answered(SseDeserializer deserializer);
+
+  @protected
+  HrFlowDomain sse_decode_hr_flow_domain(SseDeserializer deserializer);
+
+  @protected
+  HrFlowOption sse_decode_hr_flow_option(SseDeserializer deserializer);
+
+  @protected
+  HrFlowRun sse_decode_hr_flow_run(SseDeserializer deserializer);
+
+  @protected
+  HrFlowStep sse_decode_hr_flow_step(SseDeserializer deserializer);
+
+  @protected
+  HrFlowSummary sse_decode_hr_flow_summary(SseDeserializer deserializer);
+
+  @protected
+  HrFormulaLine sse_decode_hr_formula_line(SseDeserializer deserializer);
+
+  @protected
+  HrGuide sse_decode_hr_guide(SseDeserializer deserializer);
+
+  @protected
+  HrGuideBlock sse_decode_hr_guide_block(SseDeserializer deserializer);
+
+  @protected
+  HrGuideNote sse_decode_hr_guide_note(SseDeserializer deserializer);
+
+  @protected
+  HrGuideSection sse_decode_hr_guide_section(SseDeserializer deserializer);
+
+  @protected
+  HrGuideSummary sse_decode_hr_guide_summary(SseDeserializer deserializer);
+
+  @protected
+  HrLawUpdate sse_decode_hr_law_update(SseDeserializer deserializer);
+
+  @protected
   HrMembership sse_decode_hr_membership(SseDeserializer deserializer);
 
   @protected
@@ -1742,6 +1853,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrFinding> sse_decode_list_hr_finding(SseDeserializer deserializer);
+
+  @protected
+  List<HrFlowAnswered> sse_decode_list_hr_flow_answered(SseDeserializer deserializer);
+
+  @protected
+  List<HrFlowDomain> sse_decode_list_hr_flow_domain(SseDeserializer deserializer);
+
+  @protected
+  List<HrFlowOption> sse_decode_list_hr_flow_option(SseDeserializer deserializer);
+
+  @protected
+  List<HrFlowRun> sse_decode_list_hr_flow_run(SseDeserializer deserializer);
+
+  @protected
+  List<HrFlowSummary> sse_decode_list_hr_flow_summary(SseDeserializer deserializer);
+
+  @protected
+  List<HrFormulaLine> sse_decode_list_hr_formula_line(SseDeserializer deserializer);
+
+  @protected
+  List<HrGuideBlock> sse_decode_list_hr_guide_block(SseDeserializer deserializer);
+
+  @protected
+  List<HrGuideNote> sse_decode_list_hr_guide_note(SseDeserializer deserializer);
+
+  @protected
+  List<HrGuideSection> sse_decode_list_hr_guide_section(SseDeserializer deserializer);
+
+  @protected
+  List<HrGuideSummary> sse_decode_list_hr_guide_summary(SseDeserializer deserializer);
+
+  @protected
+  List<HrLawUpdate> sse_decode_list_hr_law_update(SseDeserializer deserializer);
 
   @protected
   List<HrMembership> sse_decode_list_hr_membership(SseDeserializer deserializer);
@@ -2642,6 +2786,45 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_finding(HrFinding self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_flow_answered(HrFlowAnswered self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_flow_domain(HrFlowDomain self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_flow_option(HrFlowOption self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_flow_run(HrFlowRun self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_flow_step(HrFlowStep self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_flow_summary(HrFlowSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_formula_line(HrFormulaLine self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_guide(HrGuide self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_guide_block(HrGuideBlock self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_guide_note(HrGuideNote self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_guide_section(HrGuideSection self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_guide_summary(HrGuideSummary self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_law_update(HrLawUpdate self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_membership(HrMembership self, SseSerializer serializer);
 
   @protected
@@ -2856,6 +3039,39 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_finding(List<HrFinding> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_flow_answered(List<HrFlowAnswered> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_flow_domain(List<HrFlowDomain> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_flow_option(List<HrFlowOption> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_flow_run(List<HrFlowRun> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_flow_summary(List<HrFlowSummary> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_formula_line(List<HrFormulaLine> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_guide_block(List<HrGuideBlock> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_guide_note(List<HrGuideNote> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_guide_section(List<HrGuideSection> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_guide_summary(List<HrGuideSummary> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_law_update(List<HrLawUpdate> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_membership(List<HrMembership> self, SseSerializer serializer);

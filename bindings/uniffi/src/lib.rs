@@ -2716,6 +2716,56 @@ impl DutivaCore {
         Ok(self.0.hr_void_signature(&id)?)
     }
 
+    /// Starts a workflow run, kept on this device.
+    pub fn hr_flow_start(&self, slug: String, lang: String) -> Result<HrFlowRun> {
+        Ok(hr_flow_run_out(self.0.hr_flow_start(&slug, &lang)?))
+    }
+
+    /// A run, where it stands.
+    pub fn hr_flow_run(&self, id: String, lang: String) -> Result<HrFlowRun> {
+        Ok(hr_flow_run_out(self.0.hr_flow_run(&id, &lang)?))
+    }
+
+    /// The runs on this device, newest first.
+    pub fn hr_flow_runs(&self, lang: String) -> Result<Vec<HrFlowRun>> {
+        Ok(self
+            .0
+            .hr_flow_runs(&lang)?
+            .into_iter()
+            .map(hr_flow_run_out)
+            .collect())
+    }
+
+    /// Answers the step a run is at.
+    pub fn hr_flow_answer(
+        &self,
+        id: String,
+        answer: Option<String>,
+        lang: String,
+    ) -> Result<HrFlowRun> {
+        Ok(hr_flow_run_out(self.0.hr_flow_answer(&id, answer, &lang)?))
+    }
+
+    /// Goes back one step.
+    pub fn hr_flow_back(&self, id: String, lang: String) -> Result<HrFlowRun> {
+        Ok(hr_flow_run_out(self.0.hr_flow_back(&id, &lang)?))
+    }
+
+    /// Forgets a run.
+    pub fn forget_hr_flow_run(&self, id: String) -> Result<()> {
+        Ok(self.0.forget_hr_flow_run(&id)?)
+    }
+
+    /// The law changes Dutiva noticed, newest first.
+    pub fn hr_law_updates(&self, lang: String) -> Result<Vec<HrLawUpdate>> {
+        Ok(self
+            .0
+            .hr_law_updates(&lang)?
+            .into_iter()
+            .map(hr_law_update_out)
+            .collect())
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -7546,4 +7596,373 @@ pub fn hr_render_document(
     Ok(hr_rendered_out(
         dutiva_core::hr_documents::hr_render_document(&tid, &answers, &hr_doc_context_in(ctx))?,
     ))
+}
+
+// ---------------------------------------- HR workflows and knowledge (ADR-0020)
+
+/// A workflow, as the list shows it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowSummary {
+    /// Its slug.
+    pub slug: String,
+    /// Its title.
+    pub title: String,
+    /// What it is for.
+    pub summary: String,
+    /// The jurisdictions it covers.
+    pub jurisdictions: Vec<String>,
+    /// Minutes a run takes.
+    pub est_minutes: u32,
+    /// It computes a figure.
+    pub calculator: bool,
+}
+
+/// One choice at a step.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowOption {
+    /// Its id.
+    pub id: String,
+    /// What it says.
+    pub label: String,
+    /// Why pick it.
+    pub detail: Option<String>,
+}
+
+/// One part of a score.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowDomain {
+    /// What it measures.
+    pub domain: String,
+    /// Points.
+    pub total: u32,
+    /// Points available.
+    pub max: u32,
+}
+
+/// One figure a formula ending shows.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFormulaLine {
+    /// What it is.
+    pub label: String,
+    /// The figure in words.
+    pub value: String,
+    /// An amount in dollars, to format as money.
+    pub amount: Option<String>,
+}
+
+/// The step a run is at.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowStep {
+    /// Its id.
+    pub id: String,
+    /// Its kind.
+    pub kind: String,
+    /// Its title.
+    pub title: String,
+    /// What it is for.
+    pub body: String,
+    /// What goes wrong here.
+    pub caution: Option<String>,
+    /// The choices.
+    pub options: Vec<HrFlowOption>,
+    /// What to do.
+    pub points: Vec<String>,
+    /// The field's label.
+    pub label: Option<String>,
+    /// The field's unit.
+    pub unit: Option<String>,
+    /// The field takes decimals.
+    pub decimal: bool,
+    /// An ending's tone.
+    pub tone: Option<String>,
+    /// Templates to make it official.
+    pub documents: Vec<String>,
+    /// Why no document.
+    pub no_document: Option<String>,
+    /// The figures.
+    pub lines: Vec<HrFormulaLine>,
+    /// The score.
+    pub percent: Option<u32>,
+    /// The score's parts.
+    pub domains: Vec<HrFlowDomain>,
+}
+
+/// One answered step of a run.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowAnswered {
+    /// The step's title.
+    pub step: String,
+    /// What was chosen or typed.
+    pub answer: Option<String>,
+}
+
+/// A run, where it stands.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrFlowRun {
+    /// The run's id.
+    pub id: String,
+    /// The flow's slug.
+    pub slug: String,
+    /// The flow's title.
+    pub title: String,
+    /// The step it is at.
+    pub step: HrFlowStep,
+    /// How far, 0 to 100.
+    pub progress: u32,
+    /// There is a step to go back to.
+    pub can_back: bool,
+    /// It has ended.
+    pub complete: bool,
+    /// The path so far.
+    pub answered: Vec<HrFlowAnswered>,
+    /// When it changed.
+    pub updated_at: Option<String>,
+}
+
+/// A guide or article, as the list shows it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrGuideSummary {
+    /// Its slug or id.
+    pub slug: String,
+    /// Its title.
+    pub title: String,
+    /// What it covers.
+    pub summary: String,
+    /// Its tag.
+    pub tag: String,
+    /// Its jurisdictions.
+    pub jurisdictions: Vec<String>,
+    /// Minutes to read.
+    pub reading_minutes: Option<u32>,
+    /// A full guide.
+    pub guide: bool,
+}
+
+/// A paragraph, list or contrast of a guide.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrGuideBlock {
+    /// `p`, `list` or `contrast`.
+    pub kind: String,
+    /// A paragraph.
+    pub text: Option<String>,
+    /// A list's items.
+    pub items: Vec<String>,
+    /// What to do instead.
+    pub instead: Option<String>,
+    /// What not to do.
+    pub not_this: Option<String>,
+}
+
+/// A section of a guide.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrGuideSection {
+    /// Its heading.
+    pub heading: String,
+    /// Its blocks.
+    pub blocks: Vec<HrGuideBlock>,
+}
+
+/// A note for one jurisdiction.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrGuideNote {
+    /// The jurisdiction.
+    pub jurisdiction: String,
+    /// The note.
+    pub text: String,
+}
+
+/// A guide opened.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrGuide {
+    /// Its summary.
+    pub summary: HrGuideSummary,
+    /// Its sections.
+    pub sections: Vec<HrGuideSection>,
+    /// Per-jurisdiction notes.
+    pub notes: Vec<HrGuideNote>,
+    /// Templates.
+    pub related_templates: Vec<String>,
+    /// Workflows.
+    pub related_flows: Vec<String>,
+}
+
+/// A change in a watched law.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrLawUpdate {
+    /// Its id.
+    pub id: String,
+    /// The jurisdiction.
+    pub jurisdiction: String,
+    /// The law.
+    pub law_name: String,
+    /// Where it is published.
+    pub url: String,
+    /// What changed.
+    pub summary: Option<String>,
+    /// A machine's analysis, not yet reviewed.
+    pub machine: bool,
+    /// When noticed.
+    pub detected_at: Option<String>,
+}
+
+fn hr_flow_summary_out(x: dutiva_core::hr_flows::HrFlowSummary) -> HrFlowSummary {
+    HrFlowSummary {
+        slug: x.slug,
+        title: x.title,
+        summary: x.summary,
+        jurisdictions: x.jurisdictions,
+        est_minutes: x.est_minutes,
+        calculator: x.calculator,
+    }
+}
+
+fn hr_flow_option_out(x: dutiva_core::hr_flows::HrFlowOption) -> HrFlowOption {
+    HrFlowOption {
+        id: x.id,
+        label: x.label,
+        detail: x.detail,
+    }
+}
+
+fn hr_flow_domain_out(x: dutiva_core::hr_flows::HrFlowDomain) -> HrFlowDomain {
+    HrFlowDomain {
+        domain: x.domain,
+        total: x.total,
+        max: x.max,
+    }
+}
+
+fn hr_formula_line_out(x: dutiva_core::hr_flows::HrFormulaLine) -> HrFormulaLine {
+    HrFormulaLine {
+        label: x.label,
+        value: x.value,
+        amount: x.amount,
+    }
+}
+
+fn hr_flow_step_out(x: dutiva_core::hr_flows::HrFlowStep) -> HrFlowStep {
+    HrFlowStep {
+        id: x.id,
+        kind: x.kind,
+        title: x.title,
+        body: x.body,
+        caution: x.caution,
+        options: x.options.into_iter().map(hr_flow_option_out).collect(),
+        points: x.points,
+        label: x.label,
+        unit: x.unit,
+        decimal: x.decimal,
+        tone: x.tone,
+        documents: x.documents,
+        no_document: x.no_document,
+        lines: x.lines.into_iter().map(hr_formula_line_out).collect(),
+        percent: x.percent,
+        domains: x.domains.into_iter().map(hr_flow_domain_out).collect(),
+    }
+}
+
+fn hr_flow_answered_out(x: dutiva_core::hr_flows::HrFlowAnswered) -> HrFlowAnswered {
+    HrFlowAnswered {
+        step: x.step,
+        answer: x.answer,
+    }
+}
+
+fn hr_flow_run_out(x: dutiva_core::hr_flows::HrFlowRun) -> HrFlowRun {
+    HrFlowRun {
+        id: x.id,
+        slug: x.slug,
+        title: x.title,
+        step: hr_flow_step_out(x.step),
+        progress: x.progress,
+        can_back: x.can_back,
+        complete: x.complete,
+        answered: x.answered.into_iter().map(hr_flow_answered_out).collect(),
+        updated_at: x.updated_at,
+    }
+}
+
+fn hr_guide_summary_out(x: dutiva_core::hr_flows::HrGuideSummary) -> HrGuideSummary {
+    HrGuideSummary {
+        slug: x.slug,
+        title: x.title,
+        summary: x.summary,
+        tag: x.tag,
+        jurisdictions: x.jurisdictions,
+        reading_minutes: x.reading_minutes,
+        guide: x.guide,
+    }
+}
+
+fn hr_guide_block_out(x: dutiva_core::hr_flows::HrGuideBlock) -> HrGuideBlock {
+    HrGuideBlock {
+        kind: x.kind,
+        text: x.text,
+        items: x.items,
+        instead: x.instead,
+        not_this: x.not_this,
+    }
+}
+
+fn hr_guide_section_out(x: dutiva_core::hr_flows::HrGuideSection) -> HrGuideSection {
+    HrGuideSection {
+        heading: x.heading,
+        blocks: x.blocks.into_iter().map(hr_guide_block_out).collect(),
+    }
+}
+
+fn hr_guide_note_out(x: dutiva_core::hr_flows::HrGuideNote) -> HrGuideNote {
+    HrGuideNote {
+        jurisdiction: x.jurisdiction,
+        text: x.text,
+    }
+}
+
+fn hr_guide_out(x: dutiva_core::hr_flows::HrGuide) -> HrGuide {
+    HrGuide {
+        summary: hr_guide_summary_out(x.summary),
+        sections: x.sections.into_iter().map(hr_guide_section_out).collect(),
+        notes: x.notes.into_iter().map(hr_guide_note_out).collect(),
+        related_templates: x.related_templates,
+        related_flows: x.related_flows,
+    }
+}
+
+fn hr_law_update_out(x: dutiva_core::hr_flows::HrLawUpdate) -> HrLawUpdate {
+    HrLawUpdate {
+        id: x.id,
+        jurisdiction: x.jurisdiction,
+        law_name: x.law_name,
+        url: x.url,
+        summary: x.summary,
+        machine: x.machine,
+        detected_at: x.detected_at,
+    }
+}
+
+/// Every HR workflow, in `lang`.
+#[uniffi::export]
+pub fn hr_flows(lang: String) -> Vec<HrFlowSummary> {
+    dutiva_core::hr_flows::hr_flows(&lang)
+        .into_iter()
+        .map(hr_flow_summary_out)
+        .collect()
+}
+
+/// The HR guides, then the short articles, in `lang`.
+#[uniffi::export]
+pub fn hr_guides(lang: String) -> Vec<HrGuideSummary> {
+    dutiva_core::hr_flows::hr_guides(&lang)
+        .into_iter()
+        .map(hr_guide_summary_out)
+        .collect()
+}
+
+/// One HR guide.
+///
+/// # Errors
+/// `InvalidHr("not_found")`.
+#[uniffi::export]
+pub fn hr_guide(slug: String, lang: String) -> Result<HrGuide> {
+    Ok(hr_guide_out(dutiva_core::hr_flows::hr_guide(&slug, &lang)?))
 }

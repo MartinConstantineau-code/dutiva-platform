@@ -140,10 +140,14 @@ pub(crate) enum Kind {
     /// Who signs a document (`hr_document_recipients`): read here, written
     /// online when it is sent.
     DocRecipient,
+    /// A guided workflow's run (`hr_flows`): on this device only.
+    FlowRun,
+    /// A change in a watched law (`law_updates`): everyone's, read only.
+    LawUpdate,
 }
 
 impl Kind {
-    const ALL: [Self; 15] = [
+    const ALL: [Self; 17] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -159,6 +163,8 @@ impl Kind {
         Self::DocVersion,
         Self::DocAudit,
         Self::DocRecipient,
+        Self::FlowRun,
+        Self::LawUpdate,
     ];
 
     pub(crate) fn code(self) -> &'static str {
@@ -178,6 +184,8 @@ impl Kind {
             Self::DocVersion => "doc_version",
             Self::DocAudit => "doc_audit",
             Self::DocRecipient => "doc_recipient",
+            Self::FlowRun => "flow_run",
+            Self::LawUpdate => "law_update",
         }
     }
 
@@ -197,6 +205,8 @@ impl Kind {
             Self::DocVersion => "hr_document_versions",
             Self::DocAudit => "hr_document_audit_events",
             Self::DocRecipient => "hr_document_recipients",
+            Self::FlowRun => "",
+            Self::LawUpdate => "law_updates",
         }
     }
 
@@ -242,6 +252,11 @@ impl Kind {
                 "id,document_id,signature_id,recipient_type,name,email,signing_order,status,\
                  signed_at,viewed_at,created_at"
             }
+            Self::FlowRun => "",
+            Self::LawUpdate => {
+                "id,jurisdiction,law_name,url,reference_url,change_summary,ai_analysis_en,\
+                 ai_analysis_fr,review_status,detected_at"
+            }
         }
     }
 
@@ -259,6 +274,8 @@ impl Kind {
             Self::Document | Self::DocVersion | Self::DocAudit | Self::DocRecipient => {
                 Some(HrModule::Documents)
             }
+            Self::FlowRun => Some(HrModule::Workflows),
+            Self::LawUpdate => Some(HrModule::Knowledge),
             Self::Notification => None,
         }
     }
@@ -280,6 +297,8 @@ impl Kind {
                 | Self::Conversation
                 | Self::AdvisorLocal
                 | Self::DocRecipient
+                | Self::FlowRun
+                | Self::LawUpdate
         )
     }
 
@@ -292,12 +311,22 @@ impl Kind {
 
     /// Whether a sync reads it from the server (a local conversation never).
     fn pulled(self) -> bool {
-        !matches!(self, Self::AdvisorLocal)
+        !matches!(self, Self::AdvisorLocal | Self::FlowRun)
     }
 
-    /// Whether the rows are the member's own (`user_id`), not everyone's.
-    fn own_rows(self) -> bool {
-        matches!(self, Self::Notification | Self::Conversation)
+    /// The rows a sync reads, past the select: the organization's (newest
+    /// first), or for the law feed the customer-facing changes in the
+    /// jurisdictions HR covers (the web's filter, `monitoringCoverage.ts`).
+    fn filter(self, org: &Uuid, user: &Uuid) -> String {
+        match self {
+            Self::LawUpdate => "&event_type=eq.change&jurisdiction=in.(Ontario,Quebec,Federal)\
+                 &order=detected_at.desc&limit=50"
+                .to_owned(),
+            Self::Notification | Self::Conversation => format!(
+                "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc&limit={ROWS_KEPT}"
+            ),
+            _ => format!("&organization_id=eq.{org}&order=created_at.desc&limit={ROWS_KEPT}"),
+        }
     }
 }
 
@@ -1134,16 +1163,14 @@ impl Core {
             if !kind.pulled() || !kind_visible(&m, kind) {
                 continue;
             }
-            let mine = if kind.own_rows() {
-                format!("&user_id=eq.{user}")
-            } else {
-                String::new()
-            };
             let path = format!(
-                "/rest/v1/{}?select={}&organization_id=eq.{}{mine}&order=created_at.desc&limit={ROWS_KEPT}",
+                "/rest/v1/{}?select={}{}",
                 kind.table(),
                 kind.columns(),
-                Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?,
+                kind.filter(
+                    &Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?,
+                    &user
+                ),
             );
             let rows = match self.remote.get_rows(&session.access_token, &path) {
                 Err(CoreError::SignedOut) => {
@@ -1282,6 +1309,14 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap_or_default();
+            if table == "law_updates" {
+                assert!(path.contains("event_type=eq.change"));
+                return Ok(Value::Array(
+                    s.tables
+                        .get(table)
+                        .map_or_else(Vec::new, |r| r.values().cloned().collect()),
+                ));
+            }
             let org = path
                 .split("organization_id=eq.")
                 .nth(1)
@@ -1892,6 +1927,72 @@ mod tests {
         let n = core.hr_case_notes(&case).unwrap();
         assert_eq!(n.len(), 1);
         assert_eq!(n[0].sync.error, None);
+    }
+
+    #[test]
+    fn a_workflow_runs_on_the_device_and_the_law_feed_syncs() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let run = core
+            .hr_flow_start("statutory-notice-ontario", "en")
+            .unwrap();
+        assert_eq!(run.step.kind, "choice");
+        assert!(!run.can_back);
+        // Choose to type the months, then type them.
+        let typed = run
+            .step
+            .options
+            .iter()
+            .find(|o| o.id == "months")
+            .unwrap()
+            .id
+            .clone();
+        let run = core.hr_flow_answer(&run.id, Some(typed), "en").unwrap();
+        assert_eq!(run.step.kind, "input");
+        assert!(matches!(
+            core.hr_flow_answer(&run.id, Some("6.5".into()), "en"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_answer"
+        ));
+        let run = core
+            .hr_flow_answer(&run.id, Some("72".into()), "en")
+            .unwrap();
+        assert!(run.complete);
+        assert_eq!(run.step.id, "floor_6");
+        assert_eq!(run.progress, 100);
+        assert_eq!(
+            run.answered[1]
+                .answer
+                .as_deref()
+                .map(|a| a.starts_with("72")),
+            Some(true)
+        );
+        let back = core.hr_flow_back(&run.id, "fr").unwrap();
+        assert_eq!(back.step.kind, "input");
+        assert_eq!(core.hr_flow_runs("en").unwrap().len(), 1);
+
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let _ = org;
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("law_updates".into())
+            .or_default()
+            .insert(
+                "l1".into(),
+                json!({"id": "l1", "jurisdiction": "Ontario", "law_name": "ESA", "url": "https://x",
+                       "ai_analysis_fr": "Changement", "review_status": "machine_curated",
+                       "detected_at": "2026-11-20T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        let laws = core.hr_law_updates("fr").unwrap();
+        assert_eq!(laws.len(), 1);
+        assert_eq!(laws[0].summary.as_deref(), Some("Changement"));
+        assert!(laws[0].machine);
+        // A run never leaves the device.
+        let s = fake.0.lock().unwrap();
+        assert!(s.tables.keys().all(|t| !t.is_empty()));
     }
 
     #[test]

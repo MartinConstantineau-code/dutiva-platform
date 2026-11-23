@@ -739,6 +739,12 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_document_templates(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_flows(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_guide(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_func_hr_guides(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(
@@ -885,6 +891,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_money_feelings(
@@ -942,6 +950,18 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_answer(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_back(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_run(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_runs(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(
     ): Int
@@ -1527,6 +1547,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_advisor_thread(`ptr`: Long,`threadId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_forget_money_feelings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1584,6 +1606,18 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_answer(`ptr`: Long,`id`: RustBuffer.ByValue,`answer`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_back(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_run(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_runs(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(`ptr`: Long,`slug`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2061,6 +2095,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_document_templates(`lang`: RustBuffer.ByValue,`headcount`: Int,`unionized`: Byte,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_flows(`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_guide(`slug`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_func_hr_guides(`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(`jurisdiction`: RustBuffer.ByValue,`completedMonths`: Int,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(`jurisdiction`: RustBuffer.ByValue,`hoursWorked`: RustBuffer.ByValue,`hourlyRate`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2244,6 +2284,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_document_templates() and 0xFFFF) != 55226) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_flows() and 0xFFFF) != 285) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_guide() and 0xFFFF) != 21403) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_guides() and 0xFFFF) != 4768) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks() and 0xFFFF) != 8227) {
@@ -2465,6 +2514,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() and 0xFFFF) != 22334) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run() and 0xFFFF) != 8278) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() and 0xFFFF) != 41118) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2550,6 +2602,24 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() and 0xFFFF) != 13302) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_answer() and 0xFFFF) != 11006) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_back() and 0xFFFF) != 13612) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_run() and 0xFFFF) != 34822) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_runs() and 0xFFFF) != 59048) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() and 0xFFFF) != 64249) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() and 0xFFFF) != 58673) {
@@ -4161,6 +4231,11 @@ public interface DutivaCoreInterface {
     fun `forgetHrAdvisorThread`(`threadId`: kotlin.String)
     
     /**
+     * Forgets a run.
+     */
+    fun `forgetHrFlowRun`(`id`: kotlin.String)
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -4332,6 +4407,36 @@ public interface DutivaCoreInterface {
      * The findings: open first, most severe first.
      */
     fun `hrFindings`(): List<HrFinding>
+    
+    /**
+     * Answers the step a run is at.
+     */
+    fun `hrFlowAnswer`(`id`: kotlin.String, `answer`: kotlin.String?, `lang`: kotlin.String): HrFlowRun
+    
+    /**
+     * Goes back one step.
+     */
+    fun `hrFlowBack`(`id`: kotlin.String, `lang`: kotlin.String): HrFlowRun
+    
+    /**
+     * A run, where it stands.
+     */
+    fun `hrFlowRun`(`id`: kotlin.String, `lang`: kotlin.String): HrFlowRun
+    
+    /**
+     * The runs on this device, newest first.
+     */
+    fun `hrFlowRuns`(`lang`: kotlin.String): List<HrFlowRun>
+    
+    /**
+     * Starts a workflow run, kept on this device.
+     */
+    fun `hrFlowStart`(`slug`: kotlin.String, `lang`: kotlin.String): HrFlowRun
+    
+    /**
+     * The law changes Dutiva noticed, newest first.
+     */
+    fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate>
     
     /**
      * Marks one notification read (online), or every one with none.
@@ -6893,6 +6998,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets a run.
+     */
+    @Throws(DutivaException::class)override fun `forgetHrFlowRun`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -7428,6 +7550,119 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Answers the step a run is at.
+     */
+    @Throws(DutivaException::class)override fun `hrFlowAnswer`(`id`: kotlin.String, `answer`: kotlin.String?, `lang`: kotlin.String): HrFlowRun {
+            return FfiConverterTypeHrFlowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_answer(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterOptionalString.lower(`answer`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Goes back one step.
+     */
+    @Throws(DutivaException::class)override fun `hrFlowBack`(`id`: kotlin.String, `lang`: kotlin.String): HrFlowRun {
+            return FfiConverterTypeHrFlowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_back(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A run, where it stands.
+     */
+    @Throws(DutivaException::class)override fun `hrFlowRun`(`id`: kotlin.String, `lang`: kotlin.String): HrFlowRun {
+            return FfiConverterTypeHrFlowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_run(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The runs on this device, newest first.
+     */
+    @Throws(DutivaException::class)override fun `hrFlowRuns`(`lang`: kotlin.String): List<HrFlowRun> {
+            return FfiConverterSequenceTypeHrFlowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_runs(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Starts a workflow run, kept on this device.
+     */
+    @Throws(DutivaException::class)override fun `hrFlowStart`(`slug`: kotlin.String, `lang`: kotlin.String): HrFlowRun {
+            return FfiConverterTypeHrFlowRun.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(
+        it,
+        
+        FfiConverterString.lower(`slug`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The law changes Dutiva noticed, newest first.
+     */
+    @Throws(DutivaException::class)override fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate> {
+            return FfiConverterSequenceTypeHrLawUpdate.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -17720,6 +17955,969 @@ public object FfiConverterTypeHrFinding: FfiConverterRustBuffer<HrFinding> {
 
 
 /**
+ * One answered step of a run.
+ */
+data class HrFlowAnswered (
+    /**
+     * The step's title.
+     */
+    var `step`: kotlin.String
+    , 
+    /**
+     * What was chosen or typed.
+     */
+    var `answer`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowAnswered: FfiConverterRustBuffer<HrFlowAnswered> {
+    override fun read(buf: ByteBuffer): HrFlowAnswered {
+        return HrFlowAnswered(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowAnswered) = (
+            FfiConverterString.allocationSize(value.`step`) +
+            FfiConverterOptionalString.allocationSize(value.`answer`)
+    )
+
+    override fun write(value: HrFlowAnswered, buf: ByteBuffer) {
+            FfiConverterString.write(value.`step`, buf)
+            FfiConverterOptionalString.write(value.`answer`, buf)
+    }
+}
+
+
+
+/**
+ * One part of a score.
+ */
+data class HrFlowDomain (
+    /**
+     * What it measures.
+     */
+    var `domain`: kotlin.String
+    , 
+    /**
+     * Points.
+     */
+    var `total`: kotlin.UInt
+    , 
+    /**
+     * Points available.
+     */
+    var `max`: kotlin.UInt
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowDomain: FfiConverterRustBuffer<HrFlowDomain> {
+    override fun read(buf: ByteBuffer): HrFlowDomain {
+        return HrFlowDomain(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowDomain) = (
+            FfiConverterString.allocationSize(value.`domain`) +
+            FfiConverterUInt.allocationSize(value.`total`) +
+            FfiConverterUInt.allocationSize(value.`max`)
+    )
+
+    override fun write(value: HrFlowDomain, buf: ByteBuffer) {
+            FfiConverterString.write(value.`domain`, buf)
+            FfiConverterUInt.write(value.`total`, buf)
+            FfiConverterUInt.write(value.`max`, buf)
+    }
+}
+
+
+
+/**
+ * One choice at a step.
+ */
+data class HrFlowOption (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What it says.
+     */
+    var `label`: kotlin.String
+    , 
+    /**
+     * Why pick it.
+     */
+    var `detail`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowOption: FfiConverterRustBuffer<HrFlowOption> {
+    override fun read(buf: ByteBuffer): HrFlowOption {
+        return HrFlowOption(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowOption) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`detail`)
+    )
+
+    override fun write(value: HrFlowOption, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`detail`, buf)
+    }
+}
+
+
+
+/**
+ * A run, where it stands.
+ */
+data class HrFlowRun (
+    /**
+     * The run's id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The flow's slug.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * The flow's title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The step it is at.
+     */
+    var `step`: HrFlowStep
+    , 
+    /**
+     * How far, 0 to 100.
+     */
+    var `progress`: kotlin.UInt
+    , 
+    /**
+     * There is a step to go back to.
+     */
+    var `canBack`: kotlin.Boolean
+    , 
+    /**
+     * It has ended.
+     */
+    var `complete`: kotlin.Boolean
+    , 
+    /**
+     * The path so far.
+     */
+    var `answered`: List<HrFlowAnswered>
+    , 
+    /**
+     * When it changed.
+     */
+    var `updatedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowRun: FfiConverterRustBuffer<HrFlowRun> {
+    override fun read(buf: ByteBuffer): HrFlowRun {
+        return HrFlowRun(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterTypeHrFlowStep.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceTypeHrFlowAnswered.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowRun) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterTypeHrFlowStep.allocationSize(value.`step`) +
+            FfiConverterUInt.allocationSize(value.`progress`) +
+            FfiConverterBoolean.allocationSize(value.`canBack`) +
+            FfiConverterBoolean.allocationSize(value.`complete`) +
+            FfiConverterSequenceTypeHrFlowAnswered.allocationSize(value.`answered`) +
+            FfiConverterOptionalString.allocationSize(value.`updatedAt`)
+    )
+
+    override fun write(value: HrFlowRun, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterTypeHrFlowStep.write(value.`step`, buf)
+            FfiConverterUInt.write(value.`progress`, buf)
+            FfiConverterBoolean.write(value.`canBack`, buf)
+            FfiConverterBoolean.write(value.`complete`, buf)
+            FfiConverterSequenceTypeHrFlowAnswered.write(value.`answered`, buf)
+            FfiConverterOptionalString.write(value.`updatedAt`, buf)
+    }
+}
+
+
+
+/**
+ * The step a run is at.
+ */
+data class HrFlowStep (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its kind.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * What it is for.
+     */
+    var `body`: kotlin.String
+    , 
+    /**
+     * What goes wrong here.
+     */
+    var `caution`: kotlin.String?
+    , 
+    /**
+     * The choices.
+     */
+    var `options`: List<HrFlowOption>
+    , 
+    /**
+     * What to do.
+     */
+    var `points`: List<kotlin.String>
+    , 
+    /**
+     * The field's label.
+     */
+    var `label`: kotlin.String?
+    , 
+    /**
+     * The field's unit.
+     */
+    var `unit`: kotlin.String?
+    , 
+    /**
+     * The field takes decimals.
+     */
+    var `decimal`: kotlin.Boolean
+    , 
+    /**
+     * An ending's tone.
+     */
+    var `tone`: kotlin.String?
+    , 
+    /**
+     * Templates to make it official.
+     */
+    var `documents`: List<kotlin.String>
+    , 
+    /**
+     * Why no document.
+     */
+    var `noDocument`: kotlin.String?
+    , 
+    /**
+     * The figures.
+     */
+    var `lines`: List<HrFormulaLine>
+    , 
+    /**
+     * The score.
+     */
+    var `percent`: kotlin.UInt?
+    , 
+    /**
+     * The score's parts.
+     */
+    var `domains`: List<HrFlowDomain>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowStep: FfiConverterRustBuffer<HrFlowStep> {
+    override fun read(buf: ByteBuffer): HrFlowStep {
+        return HrFlowStep(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHrFlowOption.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceTypeHrFormulaLine.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterSequenceTypeHrFlowDomain.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowStep) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`body`) +
+            FfiConverterOptionalString.allocationSize(value.`caution`) +
+            FfiConverterSequenceTypeHrFlowOption.allocationSize(value.`options`) +
+            FfiConverterSequenceString.allocationSize(value.`points`) +
+            FfiConverterOptionalString.allocationSize(value.`label`) +
+            FfiConverterOptionalString.allocationSize(value.`unit`) +
+            FfiConverterBoolean.allocationSize(value.`decimal`) +
+            FfiConverterOptionalString.allocationSize(value.`tone`) +
+            FfiConverterSequenceString.allocationSize(value.`documents`) +
+            FfiConverterOptionalString.allocationSize(value.`noDocument`) +
+            FfiConverterSequenceTypeHrFormulaLine.allocationSize(value.`lines`) +
+            FfiConverterOptionalUInt.allocationSize(value.`percent`) +
+            FfiConverterSequenceTypeHrFlowDomain.allocationSize(value.`domains`)
+    )
+
+    override fun write(value: HrFlowStep, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`body`, buf)
+            FfiConverterOptionalString.write(value.`caution`, buf)
+            FfiConverterSequenceTypeHrFlowOption.write(value.`options`, buf)
+            FfiConverterSequenceString.write(value.`points`, buf)
+            FfiConverterOptionalString.write(value.`label`, buf)
+            FfiConverterOptionalString.write(value.`unit`, buf)
+            FfiConverterBoolean.write(value.`decimal`, buf)
+            FfiConverterOptionalString.write(value.`tone`, buf)
+            FfiConverterSequenceString.write(value.`documents`, buf)
+            FfiConverterOptionalString.write(value.`noDocument`, buf)
+            FfiConverterSequenceTypeHrFormulaLine.write(value.`lines`, buf)
+            FfiConverterOptionalUInt.write(value.`percent`, buf)
+            FfiConverterSequenceTypeHrFlowDomain.write(value.`domains`, buf)
+    }
+}
+
+
+
+/**
+ * A workflow, as the list shows it.
+ */
+data class HrFlowSummary (
+    /**
+     * Its slug.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * What it is for.
+     */
+    var `summary`: kotlin.String
+    , 
+    /**
+     * The jurisdictions it covers.
+     */
+    var `jurisdictions`: List<kotlin.String>
+    , 
+    /**
+     * Minutes a run takes.
+     */
+    var `estMinutes`: kotlin.UInt
+    , 
+    /**
+     * It computes a figure.
+     */
+    var `calculator`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFlowSummary: FfiConverterRustBuffer<HrFlowSummary> {
+    override fun read(buf: ByteBuffer): HrFlowSummary {
+        return HrFlowSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFlowSummary) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterSequenceString.allocationSize(value.`jurisdictions`) +
+            FfiConverterUInt.allocationSize(value.`estMinutes`) +
+            FfiConverterBoolean.allocationSize(value.`calculator`)
+    )
+
+    override fun write(value: HrFlowSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterSequenceString.write(value.`jurisdictions`, buf)
+            FfiConverterUInt.write(value.`estMinutes`, buf)
+            FfiConverterBoolean.write(value.`calculator`, buf)
+    }
+}
+
+
+
+/**
+ * One figure a formula ending shows.
+ */
+data class HrFormulaLine (
+    /**
+     * What it is.
+     */
+    var `label`: kotlin.String
+    , 
+    /**
+     * The figure in words.
+     */
+    var `value`: kotlin.String
+    , 
+    /**
+     * An amount in dollars, to format as money.
+     */
+    var `amount`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFormulaLine: FfiConverterRustBuffer<HrFormulaLine> {
+    override fun read(buf: ByteBuffer): HrFormulaLine {
+        return HrFormulaLine(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFormulaLine) = (
+            FfiConverterString.allocationSize(value.`label`) +
+            FfiConverterString.allocationSize(value.`value`) +
+            FfiConverterOptionalString.allocationSize(value.`amount`)
+    )
+
+    override fun write(value: HrFormulaLine, buf: ByteBuffer) {
+            FfiConverterString.write(value.`label`, buf)
+            FfiConverterString.write(value.`value`, buf)
+            FfiConverterOptionalString.write(value.`amount`, buf)
+    }
+}
+
+
+
+/**
+ * A guide opened.
+ */
+data class HrGuide (
+    /**
+     * Its summary.
+     */
+    var `summary`: HrGuideSummary
+    , 
+    /**
+     * Its sections.
+     */
+    var `sections`: List<HrGuideSection>
+    , 
+    /**
+     * Per-jurisdiction notes.
+     */
+    var `notes`: List<HrGuideNote>
+    , 
+    /**
+     * Templates.
+     */
+    var `relatedTemplates`: List<kotlin.String>
+    , 
+    /**
+     * Workflows.
+     */
+    var `relatedFlows`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGuide: FfiConverterRustBuffer<HrGuide> {
+    override fun read(buf: ByteBuffer): HrGuide {
+        return HrGuide(
+            FfiConverterTypeHrGuideSummary.read(buf),
+            FfiConverterSequenceTypeHrGuideSection.read(buf),
+            FfiConverterSequenceTypeHrGuideNote.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGuide) = (
+            FfiConverterTypeHrGuideSummary.allocationSize(value.`summary`) +
+            FfiConverterSequenceTypeHrGuideSection.allocationSize(value.`sections`) +
+            FfiConverterSequenceTypeHrGuideNote.allocationSize(value.`notes`) +
+            FfiConverterSequenceString.allocationSize(value.`relatedTemplates`) +
+            FfiConverterSequenceString.allocationSize(value.`relatedFlows`)
+    )
+
+    override fun write(value: HrGuide, buf: ByteBuffer) {
+            FfiConverterTypeHrGuideSummary.write(value.`summary`, buf)
+            FfiConverterSequenceTypeHrGuideSection.write(value.`sections`, buf)
+            FfiConverterSequenceTypeHrGuideNote.write(value.`notes`, buf)
+            FfiConverterSequenceString.write(value.`relatedTemplates`, buf)
+            FfiConverterSequenceString.write(value.`relatedFlows`, buf)
+    }
+}
+
+
+
+/**
+ * A paragraph, list or contrast of a guide.
+ */
+data class HrGuideBlock (
+    /**
+     * `p`, `list` or `contrast`.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * A paragraph.
+     */
+    var `text`: kotlin.String?
+    , 
+    /**
+     * A list's items.
+     */
+    var `items`: List<kotlin.String>
+    , 
+    /**
+     * What to do instead.
+     */
+    var `instead`: kotlin.String?
+    , 
+    /**
+     * What not to do.
+     */
+    var `notThis`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGuideBlock: FfiConverterRustBuffer<HrGuideBlock> {
+    override fun read(buf: ByteBuffer): HrGuideBlock {
+        return HrGuideBlock(
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGuideBlock) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterOptionalString.allocationSize(value.`text`) +
+            FfiConverterSequenceString.allocationSize(value.`items`) +
+            FfiConverterOptionalString.allocationSize(value.`instead`) +
+            FfiConverterOptionalString.allocationSize(value.`notThis`)
+    )
+
+    override fun write(value: HrGuideBlock, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterOptionalString.write(value.`text`, buf)
+            FfiConverterSequenceString.write(value.`items`, buf)
+            FfiConverterOptionalString.write(value.`instead`, buf)
+            FfiConverterOptionalString.write(value.`notThis`, buf)
+    }
+}
+
+
+
+/**
+ * A note for one jurisdiction.
+ */
+data class HrGuideNote (
+    /**
+     * The jurisdiction.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * The note.
+     */
+    var `text`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGuideNote: FfiConverterRustBuffer<HrGuideNote> {
+    override fun read(buf: ByteBuffer): HrGuideNote {
+        return HrGuideNote(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGuideNote) = (
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`text`)
+    )
+
+    override fun write(value: HrGuideNote, buf: ByteBuffer) {
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
+ * A section of a guide.
+ */
+data class HrGuideSection (
+    /**
+     * Its heading.
+     */
+    var `heading`: kotlin.String
+    , 
+    /**
+     * Its blocks.
+     */
+    var `blocks`: List<HrGuideBlock>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGuideSection: FfiConverterRustBuffer<HrGuideSection> {
+    override fun read(buf: ByteBuffer): HrGuideSection {
+        return HrGuideSection(
+            FfiConverterString.read(buf),
+            FfiConverterSequenceTypeHrGuideBlock.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGuideSection) = (
+            FfiConverterString.allocationSize(value.`heading`) +
+            FfiConverterSequenceTypeHrGuideBlock.allocationSize(value.`blocks`)
+    )
+
+    override fun write(value: HrGuideSection, buf: ByteBuffer) {
+            FfiConverterString.write(value.`heading`, buf)
+            FfiConverterSequenceTypeHrGuideBlock.write(value.`blocks`, buf)
+    }
+}
+
+
+
+/**
+ * A guide or article, as the list shows it.
+ */
+data class HrGuideSummary (
+    /**
+     * Its slug or id.
+     */
+    var `slug`: kotlin.String
+    , 
+    /**
+     * Its title.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * What it covers.
+     */
+    var `summary`: kotlin.String
+    , 
+    /**
+     * Its tag.
+     */
+    var `tag`: kotlin.String
+    , 
+    /**
+     * Its jurisdictions.
+     */
+    var `jurisdictions`: List<kotlin.String>
+    , 
+    /**
+     * Minutes to read.
+     */
+    var `readingMinutes`: kotlin.UInt?
+    , 
+    /**
+     * A full guide.
+     */
+    var `guide`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrGuideSummary: FfiConverterRustBuffer<HrGuideSummary> {
+    override fun read(buf: ByteBuffer): HrGuideSummary {
+        return HrGuideSummary(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrGuideSummary) = (
+            FfiConverterString.allocationSize(value.`slug`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterString.allocationSize(value.`summary`) +
+            FfiConverterString.allocationSize(value.`tag`) +
+            FfiConverterSequenceString.allocationSize(value.`jurisdictions`) +
+            FfiConverterOptionalUInt.allocationSize(value.`readingMinutes`) +
+            FfiConverterBoolean.allocationSize(value.`guide`)
+    )
+
+    override fun write(value: HrGuideSummary, buf: ByteBuffer) {
+            FfiConverterString.write(value.`slug`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterString.write(value.`summary`, buf)
+            FfiConverterString.write(value.`tag`, buf)
+            FfiConverterSequenceString.write(value.`jurisdictions`, buf)
+            FfiConverterOptionalUInt.write(value.`readingMinutes`, buf)
+            FfiConverterBoolean.write(value.`guide`, buf)
+    }
+}
+
+
+
+/**
+ * A change in a watched law.
+ */
+data class HrLawUpdate (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The jurisdiction.
+     */
+    var `jurisdiction`: kotlin.String
+    , 
+    /**
+     * The law.
+     */
+    var `lawName`: kotlin.String
+    , 
+    /**
+     * Where it is published.
+     */
+    var `url`: kotlin.String
+    , 
+    /**
+     * What changed.
+     */
+    var `summary`: kotlin.String?
+    , 
+    /**
+     * A machine's analysis, not yet reviewed.
+     */
+    var `machine`: kotlin.Boolean
+    , 
+    /**
+     * When noticed.
+     */
+    var `detectedAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrLawUpdate: FfiConverterRustBuffer<HrLawUpdate> {
+    override fun read(buf: ByteBuffer): HrLawUpdate {
+        return HrLawUpdate(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrLawUpdate) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`lawName`) +
+            FfiConverterString.allocationSize(value.`url`) +
+            FfiConverterOptionalString.allocationSize(value.`summary`) +
+            FfiConverterBoolean.allocationSize(value.`machine`) +
+            FfiConverterOptionalString.allocationSize(value.`detectedAt`)
+    )
+
+    override fun write(value: HrLawUpdate, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`lawName`, buf)
+            FfiConverterString.write(value.`url`, buf)
+            FfiConverterOptionalString.write(value.`summary`, buf)
+            FfiConverterBoolean.write(value.`machine`, buf)
+            FfiConverterOptionalString.write(value.`detectedAt`, buf)
+    }
+}
+
+
+
+/**
  * One organization the member belongs to.
  */
 data class HrMembership (
@@ -27338,6 +28536,314 @@ public object FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer<List<HrF
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrFlowAnswered: FfiConverterRustBuffer<List<HrFlowAnswered>> {
+    override fun read(buf: ByteBuffer): List<HrFlowAnswered> {
+        val len = buf.getInt()
+        return List<HrFlowAnswered>(len) {
+            FfiConverterTypeHrFlowAnswered.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFlowAnswered>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFlowAnswered.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFlowAnswered>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFlowAnswered.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFlowDomain: FfiConverterRustBuffer<List<HrFlowDomain>> {
+    override fun read(buf: ByteBuffer): List<HrFlowDomain> {
+        val len = buf.getInt()
+        return List<HrFlowDomain>(len) {
+            FfiConverterTypeHrFlowDomain.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFlowDomain>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFlowDomain.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFlowDomain>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFlowDomain.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFlowOption: FfiConverterRustBuffer<List<HrFlowOption>> {
+    override fun read(buf: ByteBuffer): List<HrFlowOption> {
+        val len = buf.getInt()
+        return List<HrFlowOption>(len) {
+            FfiConverterTypeHrFlowOption.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFlowOption>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFlowOption.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFlowOption>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFlowOption.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFlowRun: FfiConverterRustBuffer<List<HrFlowRun>> {
+    override fun read(buf: ByteBuffer): List<HrFlowRun> {
+        val len = buf.getInt()
+        return List<HrFlowRun>(len) {
+            FfiConverterTypeHrFlowRun.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFlowRun>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFlowRun.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFlowRun>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFlowRun.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFlowSummary: FfiConverterRustBuffer<List<HrFlowSummary>> {
+    override fun read(buf: ByteBuffer): List<HrFlowSummary> {
+        val len = buf.getInt()
+        return List<HrFlowSummary>(len) {
+            FfiConverterTypeHrFlowSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFlowSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFlowSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFlowSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFlowSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrFormulaLine: FfiConverterRustBuffer<List<HrFormulaLine>> {
+    override fun read(buf: ByteBuffer): List<HrFormulaLine> {
+        val len = buf.getInt()
+        return List<HrFormulaLine>(len) {
+            FfiConverterTypeHrFormulaLine.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFormulaLine>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFormulaLine.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFormulaLine>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFormulaLine.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrGuideBlock: FfiConverterRustBuffer<List<HrGuideBlock>> {
+    override fun read(buf: ByteBuffer): List<HrGuideBlock> {
+        val len = buf.getInt()
+        return List<HrGuideBlock>(len) {
+            FfiConverterTypeHrGuideBlock.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrGuideBlock>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrGuideBlock.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrGuideBlock>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrGuideBlock.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrGuideNote: FfiConverterRustBuffer<List<HrGuideNote>> {
+    override fun read(buf: ByteBuffer): List<HrGuideNote> {
+        val len = buf.getInt()
+        return List<HrGuideNote>(len) {
+            FfiConverterTypeHrGuideNote.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrGuideNote>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrGuideNote.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrGuideNote>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrGuideNote.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrGuideSection: FfiConverterRustBuffer<List<HrGuideSection>> {
+    override fun read(buf: ByteBuffer): List<HrGuideSection> {
+        val len = buf.getInt()
+        return List<HrGuideSection>(len) {
+            FfiConverterTypeHrGuideSection.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrGuideSection>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrGuideSection.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrGuideSection>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrGuideSection.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrGuideSummary: FfiConverterRustBuffer<List<HrGuideSummary>> {
+    override fun read(buf: ByteBuffer): List<HrGuideSummary> {
+        val len = buf.getInt()
+        return List<HrGuideSummary>(len) {
+            FfiConverterTypeHrGuideSummary.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrGuideSummary>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrGuideSummary.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrGuideSummary>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrGuideSummary.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer<List<HrLawUpdate>> {
+    override fun read(buf: ByteBuffer): List<HrLawUpdate> {
+        val len = buf.getInt()
+        return List<HrLawUpdate>(len) {
+            FfiConverterTypeHrLawUpdate.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrLawUpdate>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrLawUpdate.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrLawUpdate>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrLawUpdate.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<HrMembership>> {
     override fun read(buf: ByteBuffer): List<HrMembership> {
         val len = buf.getInt()
@@ -29021,6 +30527,53 @@ public object FfiConverterSequenceTypeSpeakSource: FfiConverterRustBuffer<List<S
         FfiConverterString.lower(`lang`),
         FfiConverterUInt.lower(`headcount`),
         FfiConverterBoolean.lower(`unionized`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * Every HR workflow, in `lang`.
+         */ fun `hrFlows`(`lang`: kotlin.String): List<HrFlowSummary> {
+            return FfiConverterSequenceTypeHrFlowSummary.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_flows(
+    
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * One HR guide.
+         *
+         * # Errors
+         * `InvalidHr("not_found")`.
+         */
+    @Throws(DutivaException::class) fun `hrGuide`(`slug`: kotlin.String, `lang`: kotlin.String): HrGuide {
+            return FfiConverterTypeHrGuide.lift(
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_guide(
+    
+        
+        FfiConverterString.lower(`slug`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    )
+    }
+    
+
+        /**
+         * The HR guides, then the short articles, in `lang`.
+         */ fun `hrGuides`(`lang`: kotlin.String): List<HrGuideSummary> {
+            return FfiConverterSequenceTypeHrGuideSummary.lift(
+    uniffiRustCall() { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_func_hr_guides(
+    
+        
+        FfiConverterString.lower(`lang`),_status)
 }
     )
     }

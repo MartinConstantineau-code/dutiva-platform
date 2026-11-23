@@ -1089,6 +1089,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func forgetHrAdvisorThread(threadId: String) throws 
     
     /**
+     * Forgets a run.
+     */
+    func forgetHrFlowRun(id: String) throws 
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -1260,6 +1265,36 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The findings: open first, most severe first.
      */
     func hrFindings() throws  -> [HrFinding]
+    
+    /**
+     * Answers the step a run is at.
+     */
+    func hrFlowAnswer(id: String, answer: String?, lang: String) throws  -> HrFlowRun
+    
+    /**
+     * Goes back one step.
+     */
+    func hrFlowBack(id: String, lang: String) throws  -> HrFlowRun
+    
+    /**
+     * A run, where it stands.
+     */
+    func hrFlowRun(id: String, lang: String) throws  -> HrFlowRun
+    
+    /**
+     * The runs on this device, newest first.
+     */
+    func hrFlowRuns(lang: String) throws  -> [HrFlowRun]
+    
+    /**
+     * Starts a workflow run, kept on this device.
+     */
+    func hrFlowStart(slug: String, lang: String) throws  -> HrFlowRun
+    
+    /**
+     * The law changes Dutiva noticed, newest first.
+     */
+    func hrLawUpdates(lang: String) throws  -> [HrLawUpdate]
     
     /**
      * Marks one notification read (online), or every one with none.
@@ -3582,6 +3617,18 @@ open func forgetHrAdvisorThread(threadId: String)throws   {try rustCallWithError
 }
     
     /**
+     * Forgets a run.
+     */
+open func forgetHrFlowRun(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_forget_hr_flow_run(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Deletes a memory everywhere.
      *
      * # Errors
@@ -3975,6 +4022,89 @@ open func hrFindings()throws  -> [HrFinding]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Answers the step a run is at.
+     */
+open func hrFlowAnswer(id: String, answer: String?, lang: String)throws  -> HrFlowRun  {
+    return try  FfiConverterTypeHrFlowRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_answer(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterOptionString.lower(answer),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Goes back one step.
+     */
+open func hrFlowBack(id: String, lang: String)throws  -> HrFlowRun  {
+    return try  FfiConverterTypeHrFlowRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_back(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A run, where it stands.
+     */
+open func hrFlowRun(id: String, lang: String)throws  -> HrFlowRun  {
+    return try  FfiConverterTypeHrFlowRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_run(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The runs on this device, newest first.
+     */
+open func hrFlowRuns(lang: String)throws  -> [HrFlowRun]  {
+    return try  FfiConverterSequenceTypeHrFlowRun.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_runs(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Starts a workflow run, kept on this device.
+     */
+open func hrFlowStart(slug: String, lang: String)throws  -> HrFlowRun  {
+    return try  FfiConverterTypeHrFlowRun_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(slug),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The law changes Dutiva noticed, newest first.
+     */
+open func hrLawUpdates(lang: String)throws  -> [HrLawUpdate]  {
+    return try  FfiConverterSequenceTypeHrLawUpdate.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -13487,6 +13617,1343 @@ public func FfiConverterTypeHrFinding_lift(_ buf: RustBuffer) throws -> HrFindin
 #endif
 public func FfiConverterTypeHrFinding_lower(_ value: HrFinding) -> RustBuffer {
     return FfiConverterTypeHrFinding.lower(value)
+}
+
+
+/**
+ * One answered step of a run.
+ */
+public struct HrFlowAnswered: Equatable, Hashable {
+    /**
+     * The step's title.
+     */
+    public var step: String
+    /**
+     * What was chosen or typed.
+     */
+    public var answer: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The step's title.
+         */step: String, 
+        /**
+         * What was chosen or typed.
+         */answer: String?) {
+        self.step = step
+        self.answer = answer
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowAnswered: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowAnswered: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowAnswered {
+        return
+            try HrFlowAnswered(
+                step: FfiConverterString.read(from: &buf), 
+                answer: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowAnswered, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.step, into: &buf)
+        FfiConverterOptionString.write(value.answer, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowAnswered_lift(_ buf: RustBuffer) throws -> HrFlowAnswered {
+    return try FfiConverterTypeHrFlowAnswered.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowAnswered_lower(_ value: HrFlowAnswered) -> RustBuffer {
+    return FfiConverterTypeHrFlowAnswered.lower(value)
+}
+
+
+/**
+ * One part of a score.
+ */
+public struct HrFlowDomain: Equatable, Hashable {
+    /**
+     * What it measures.
+     */
+    public var domain: String
+    /**
+     * Points.
+     */
+    public var total: UInt32
+    /**
+     * Points available.
+     */
+    public var max: UInt32
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What it measures.
+         */domain: String, 
+        /**
+         * Points.
+         */total: UInt32, 
+        /**
+         * Points available.
+         */max: UInt32) {
+        self.domain = domain
+        self.total = total
+        self.max = max
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowDomain: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowDomain: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowDomain {
+        return
+            try HrFlowDomain(
+                domain: FfiConverterString.read(from: &buf), 
+                total: FfiConverterUInt32.read(from: &buf), 
+                max: FfiConverterUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowDomain, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.domain, into: &buf)
+        FfiConverterUInt32.write(value.total, into: &buf)
+        FfiConverterUInt32.write(value.max, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowDomain_lift(_ buf: RustBuffer) throws -> HrFlowDomain {
+    return try FfiConverterTypeHrFlowDomain.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowDomain_lower(_ value: HrFlowDomain) -> RustBuffer {
+    return FfiConverterTypeHrFlowDomain.lower(value)
+}
+
+
+/**
+ * One choice at a step.
+ */
+public struct HrFlowOption: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * What it says.
+     */
+    public var label: String
+    /**
+     * Why pick it.
+     */
+    public var detail: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * What it says.
+         */label: String, 
+        /**
+         * Why pick it.
+         */detail: String?) {
+        self.id = id
+        self.label = label
+        self.detail = detail
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowOption: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowOption: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowOption {
+        return
+            try HrFlowOption(
+                id: FfiConverterString.read(from: &buf), 
+                label: FfiConverterString.read(from: &buf), 
+                detail: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowOption, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterOptionString.write(value.detail, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowOption_lift(_ buf: RustBuffer) throws -> HrFlowOption {
+    return try FfiConverterTypeHrFlowOption.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowOption_lower(_ value: HrFlowOption) -> RustBuffer {
+    return FfiConverterTypeHrFlowOption.lower(value)
+}
+
+
+/**
+ * A run, where it stands.
+ */
+public struct HrFlowRun: Equatable, Hashable {
+    /**
+     * The run's id.
+     */
+    public var id: String
+    /**
+     * The flow's slug.
+     */
+    public var slug: String
+    /**
+     * The flow's title.
+     */
+    public var title: String
+    /**
+     * The step it is at.
+     */
+    public var step: HrFlowStep
+    /**
+     * How far, 0 to 100.
+     */
+    public var progress: UInt32
+    /**
+     * There is a step to go back to.
+     */
+    public var canBack: Bool
+    /**
+     * It has ended.
+     */
+    public var complete: Bool
+    /**
+     * The path so far.
+     */
+    public var answered: [HrFlowAnswered]
+    /**
+     * When it changed.
+     */
+    public var updatedAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The run's id.
+         */id: String, 
+        /**
+         * The flow's slug.
+         */slug: String, 
+        /**
+         * The flow's title.
+         */title: String, 
+        /**
+         * The step it is at.
+         */step: HrFlowStep, 
+        /**
+         * How far, 0 to 100.
+         */progress: UInt32, 
+        /**
+         * There is a step to go back to.
+         */canBack: Bool, 
+        /**
+         * It has ended.
+         */complete: Bool, 
+        /**
+         * The path so far.
+         */answered: [HrFlowAnswered], 
+        /**
+         * When it changed.
+         */updatedAt: String?) {
+        self.id = id
+        self.slug = slug
+        self.title = title
+        self.step = step
+        self.progress = progress
+        self.canBack = canBack
+        self.complete = complete
+        self.answered = answered
+        self.updatedAt = updatedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowRun: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowRun: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowRun {
+        return
+            try HrFlowRun(
+                id: FfiConverterString.read(from: &buf), 
+                slug: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                step: FfiConverterTypeHrFlowStep.read(from: &buf), 
+                progress: FfiConverterUInt32.read(from: &buf), 
+                canBack: FfiConverterBool.read(from: &buf), 
+                complete: FfiConverterBool.read(from: &buf), 
+                answered: FfiConverterSequenceTypeHrFlowAnswered.read(from: &buf), 
+                updatedAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowRun, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterTypeHrFlowStep.write(value.step, into: &buf)
+        FfiConverterUInt32.write(value.progress, into: &buf)
+        FfiConverterBool.write(value.canBack, into: &buf)
+        FfiConverterBool.write(value.complete, into: &buf)
+        FfiConverterSequenceTypeHrFlowAnswered.write(value.answered, into: &buf)
+        FfiConverterOptionString.write(value.updatedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowRun_lift(_ buf: RustBuffer) throws -> HrFlowRun {
+    return try FfiConverterTypeHrFlowRun.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowRun_lower(_ value: HrFlowRun) -> RustBuffer {
+    return FfiConverterTypeHrFlowRun.lower(value)
+}
+
+
+/**
+ * The step a run is at.
+ */
+public struct HrFlowStep: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its kind.
+     */
+    public var kind: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * What it is for.
+     */
+    public var body: String
+    /**
+     * What goes wrong here.
+     */
+    public var caution: String?
+    /**
+     * The choices.
+     */
+    public var options: [HrFlowOption]
+    /**
+     * What to do.
+     */
+    public var points: [String]
+    /**
+     * The field's label.
+     */
+    public var label: String?
+    /**
+     * The field's unit.
+     */
+    public var unit: String?
+    /**
+     * The field takes decimals.
+     */
+    public var decimal: Bool
+    /**
+     * An ending's tone.
+     */
+    public var tone: String?
+    /**
+     * Templates to make it official.
+     */
+    public var documents: [String]
+    /**
+     * Why no document.
+     */
+    public var noDocument: String?
+    /**
+     * The figures.
+     */
+    public var lines: [HrFormulaLine]
+    /**
+     * The score.
+     */
+    public var percent: UInt32?
+    /**
+     * The score's parts.
+     */
+    public var domains: [HrFlowDomain]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its kind.
+         */kind: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * What it is for.
+         */body: String, 
+        /**
+         * What goes wrong here.
+         */caution: String?, 
+        /**
+         * The choices.
+         */options: [HrFlowOption], 
+        /**
+         * What to do.
+         */points: [String], 
+        /**
+         * The field's label.
+         */label: String?, 
+        /**
+         * The field's unit.
+         */unit: String?, 
+        /**
+         * The field takes decimals.
+         */decimal: Bool, 
+        /**
+         * An ending's tone.
+         */tone: String?, 
+        /**
+         * Templates to make it official.
+         */documents: [String], 
+        /**
+         * Why no document.
+         */noDocument: String?, 
+        /**
+         * The figures.
+         */lines: [HrFormulaLine], 
+        /**
+         * The score.
+         */percent: UInt32?, 
+        /**
+         * The score's parts.
+         */domains: [HrFlowDomain]) {
+        self.id = id
+        self.kind = kind
+        self.title = title
+        self.body = body
+        self.caution = caution
+        self.options = options
+        self.points = points
+        self.label = label
+        self.unit = unit
+        self.decimal = decimal
+        self.tone = tone
+        self.documents = documents
+        self.noDocument = noDocument
+        self.lines = lines
+        self.percent = percent
+        self.domains = domains
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowStep: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowStep: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowStep {
+        return
+            try HrFlowStep(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                body: FfiConverterString.read(from: &buf), 
+                caution: FfiConverterOptionString.read(from: &buf), 
+                options: FfiConverterSequenceTypeHrFlowOption.read(from: &buf), 
+                points: FfiConverterSequenceString.read(from: &buf), 
+                label: FfiConverterOptionString.read(from: &buf), 
+                unit: FfiConverterOptionString.read(from: &buf), 
+                decimal: FfiConverterBool.read(from: &buf), 
+                tone: FfiConverterOptionString.read(from: &buf), 
+                documents: FfiConverterSequenceString.read(from: &buf), 
+                noDocument: FfiConverterOptionString.read(from: &buf), 
+                lines: FfiConverterSequenceTypeHrFormulaLine.read(from: &buf), 
+                percent: FfiConverterOptionUInt32.read(from: &buf), 
+                domains: FfiConverterSequenceTypeHrFlowDomain.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowStep, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.body, into: &buf)
+        FfiConverterOptionString.write(value.caution, into: &buf)
+        FfiConverterSequenceTypeHrFlowOption.write(value.options, into: &buf)
+        FfiConverterSequenceString.write(value.points, into: &buf)
+        FfiConverterOptionString.write(value.label, into: &buf)
+        FfiConverterOptionString.write(value.unit, into: &buf)
+        FfiConverterBool.write(value.decimal, into: &buf)
+        FfiConverterOptionString.write(value.tone, into: &buf)
+        FfiConverterSequenceString.write(value.documents, into: &buf)
+        FfiConverterOptionString.write(value.noDocument, into: &buf)
+        FfiConverterSequenceTypeHrFormulaLine.write(value.lines, into: &buf)
+        FfiConverterOptionUInt32.write(value.percent, into: &buf)
+        FfiConverterSequenceTypeHrFlowDomain.write(value.domains, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowStep_lift(_ buf: RustBuffer) throws -> HrFlowStep {
+    return try FfiConverterTypeHrFlowStep.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowStep_lower(_ value: HrFlowStep) -> RustBuffer {
+    return FfiConverterTypeHrFlowStep.lower(value)
+}
+
+
+/**
+ * A workflow, as the list shows it.
+ */
+public struct HrFlowSummary: Equatable, Hashable {
+    /**
+     * Its slug.
+     */
+    public var slug: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * What it is for.
+     */
+    public var summary: String
+    /**
+     * The jurisdictions it covers.
+     */
+    public var jurisdictions: [String]
+    /**
+     * Minutes a run takes.
+     */
+    public var estMinutes: UInt32
+    /**
+     * It computes a figure.
+     */
+    public var calculator: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its slug.
+         */slug: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * What it is for.
+         */summary: String, 
+        /**
+         * The jurisdictions it covers.
+         */jurisdictions: [String], 
+        /**
+         * Minutes a run takes.
+         */estMinutes: UInt32, 
+        /**
+         * It computes a figure.
+         */calculator: Bool) {
+        self.slug = slug
+        self.title = title
+        self.summary = summary
+        self.jurisdictions = jurisdictions
+        self.estMinutes = estMinutes
+        self.calculator = calculator
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFlowSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFlowSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFlowSummary {
+        return
+            try HrFlowSummary(
+                slug: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                jurisdictions: FfiConverterSequenceString.read(from: &buf), 
+                estMinutes: FfiConverterUInt32.read(from: &buf), 
+                calculator: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFlowSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterSequenceString.write(value.jurisdictions, into: &buf)
+        FfiConverterUInt32.write(value.estMinutes, into: &buf)
+        FfiConverterBool.write(value.calculator, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowSummary_lift(_ buf: RustBuffer) throws -> HrFlowSummary {
+    return try FfiConverterTypeHrFlowSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFlowSummary_lower(_ value: HrFlowSummary) -> RustBuffer {
+    return FfiConverterTypeHrFlowSummary.lower(value)
+}
+
+
+/**
+ * One figure a formula ending shows.
+ */
+public struct HrFormulaLine: Equatable, Hashable {
+    /**
+     * What it is.
+     */
+    public var label: String
+    /**
+     * The figure in words.
+     */
+    public var value: String
+    /**
+     * An amount in dollars, to format as money.
+     */
+    public var amount: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * What it is.
+         */label: String, 
+        /**
+         * The figure in words.
+         */value: String, 
+        /**
+         * An amount in dollars, to format as money.
+         */amount: String?) {
+        self.label = label
+        self.value = value
+        self.amount = amount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFormulaLine: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFormulaLine: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFormulaLine {
+        return
+            try HrFormulaLine(
+                label: FfiConverterString.read(from: &buf), 
+                value: FfiConverterString.read(from: &buf), 
+                amount: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFormulaLine, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.label, into: &buf)
+        FfiConverterString.write(value.value, into: &buf)
+        FfiConverterOptionString.write(value.amount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFormulaLine_lift(_ buf: RustBuffer) throws -> HrFormulaLine {
+    return try FfiConverterTypeHrFormulaLine.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFormulaLine_lower(_ value: HrFormulaLine) -> RustBuffer {
+    return FfiConverterTypeHrFormulaLine.lower(value)
+}
+
+
+/**
+ * A guide opened.
+ */
+public struct HrGuide: Equatable, Hashable {
+    /**
+     * Its summary.
+     */
+    public var summary: HrGuideSummary
+    /**
+     * Its sections.
+     */
+    public var sections: [HrGuideSection]
+    /**
+     * Per-jurisdiction notes.
+     */
+    public var notes: [HrGuideNote]
+    /**
+     * Templates.
+     */
+    public var relatedTemplates: [String]
+    /**
+     * Workflows.
+     */
+    public var relatedFlows: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its summary.
+         */summary: HrGuideSummary, 
+        /**
+         * Its sections.
+         */sections: [HrGuideSection], 
+        /**
+         * Per-jurisdiction notes.
+         */notes: [HrGuideNote], 
+        /**
+         * Templates.
+         */relatedTemplates: [String], 
+        /**
+         * Workflows.
+         */relatedFlows: [String]) {
+        self.summary = summary
+        self.sections = sections
+        self.notes = notes
+        self.relatedTemplates = relatedTemplates
+        self.relatedFlows = relatedFlows
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGuide: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGuide: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGuide {
+        return
+            try HrGuide(
+                summary: FfiConverterTypeHrGuideSummary.read(from: &buf), 
+                sections: FfiConverterSequenceTypeHrGuideSection.read(from: &buf), 
+                notes: FfiConverterSequenceTypeHrGuideNote.read(from: &buf), 
+                relatedTemplates: FfiConverterSequenceString.read(from: &buf), 
+                relatedFlows: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGuide, into buf: inout [UInt8]) {
+        FfiConverterTypeHrGuideSummary.write(value.summary, into: &buf)
+        FfiConverterSequenceTypeHrGuideSection.write(value.sections, into: &buf)
+        FfiConverterSequenceTypeHrGuideNote.write(value.notes, into: &buf)
+        FfiConverterSequenceString.write(value.relatedTemplates, into: &buf)
+        FfiConverterSequenceString.write(value.relatedFlows, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuide_lift(_ buf: RustBuffer) throws -> HrGuide {
+    return try FfiConverterTypeHrGuide.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuide_lower(_ value: HrGuide) -> RustBuffer {
+    return FfiConverterTypeHrGuide.lower(value)
+}
+
+
+/**
+ * A paragraph, list or contrast of a guide.
+ */
+public struct HrGuideBlock: Equatable, Hashable {
+    /**
+     * `p`, `list` or `contrast`.
+     */
+    public var kind: String
+    /**
+     * A paragraph.
+     */
+    public var text: String?
+    /**
+     * A list's items.
+     */
+    public var items: [String]
+    /**
+     * What to do instead.
+     */
+    public var instead: String?
+    /**
+     * What not to do.
+     */
+    public var notThis: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `p`, `list` or `contrast`.
+         */kind: String, 
+        /**
+         * A paragraph.
+         */text: String?, 
+        /**
+         * A list's items.
+         */items: [String], 
+        /**
+         * What to do instead.
+         */instead: String?, 
+        /**
+         * What not to do.
+         */notThis: String?) {
+        self.kind = kind
+        self.text = text
+        self.items = items
+        self.instead = instead
+        self.notThis = notThis
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGuideBlock: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGuideBlock: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGuideBlock {
+        return
+            try HrGuideBlock(
+                kind: FfiConverterString.read(from: &buf), 
+                text: FfiConverterOptionString.read(from: &buf), 
+                items: FfiConverterSequenceString.read(from: &buf), 
+                instead: FfiConverterOptionString.read(from: &buf), 
+                notThis: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGuideBlock, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterOptionString.write(value.text, into: &buf)
+        FfiConverterSequenceString.write(value.items, into: &buf)
+        FfiConverterOptionString.write(value.instead, into: &buf)
+        FfiConverterOptionString.write(value.notThis, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideBlock_lift(_ buf: RustBuffer) throws -> HrGuideBlock {
+    return try FfiConverterTypeHrGuideBlock.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideBlock_lower(_ value: HrGuideBlock) -> RustBuffer {
+    return FfiConverterTypeHrGuideBlock.lower(value)
+}
+
+
+/**
+ * A note for one jurisdiction.
+ */
+public struct HrGuideNote: Equatable, Hashable {
+    /**
+     * The jurisdiction.
+     */
+    public var jurisdiction: String
+    /**
+     * The note.
+     */
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The jurisdiction.
+         */jurisdiction: String, 
+        /**
+         * The note.
+         */text: String) {
+        self.jurisdiction = jurisdiction
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGuideNote: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGuideNote: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGuideNote {
+        return
+            try HrGuideNote(
+                jurisdiction: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGuideNote, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideNote_lift(_ buf: RustBuffer) throws -> HrGuideNote {
+    return try FfiConverterTypeHrGuideNote.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideNote_lower(_ value: HrGuideNote) -> RustBuffer {
+    return FfiConverterTypeHrGuideNote.lower(value)
+}
+
+
+/**
+ * A section of a guide.
+ */
+public struct HrGuideSection: Equatable, Hashable {
+    /**
+     * Its heading.
+     */
+    public var heading: String
+    /**
+     * Its blocks.
+     */
+    public var blocks: [HrGuideBlock]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its heading.
+         */heading: String, 
+        /**
+         * Its blocks.
+         */blocks: [HrGuideBlock]) {
+        self.heading = heading
+        self.blocks = blocks
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGuideSection: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGuideSection: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGuideSection {
+        return
+            try HrGuideSection(
+                heading: FfiConverterString.read(from: &buf), 
+                blocks: FfiConverterSequenceTypeHrGuideBlock.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGuideSection, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.heading, into: &buf)
+        FfiConverterSequenceTypeHrGuideBlock.write(value.blocks, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideSection_lift(_ buf: RustBuffer) throws -> HrGuideSection {
+    return try FfiConverterTypeHrGuideSection.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideSection_lower(_ value: HrGuideSection) -> RustBuffer {
+    return FfiConverterTypeHrGuideSection.lower(value)
+}
+
+
+/**
+ * A guide or article, as the list shows it.
+ */
+public struct HrGuideSummary: Equatable, Hashable {
+    /**
+     * Its slug or id.
+     */
+    public var slug: String
+    /**
+     * Its title.
+     */
+    public var title: String
+    /**
+     * What it covers.
+     */
+    public var summary: String
+    /**
+     * Its tag.
+     */
+    public var tag: String
+    /**
+     * Its jurisdictions.
+     */
+    public var jurisdictions: [String]
+    /**
+     * Minutes to read.
+     */
+    public var readingMinutes: UInt32?
+    /**
+     * A full guide.
+     */
+    public var guide: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its slug or id.
+         */slug: String, 
+        /**
+         * Its title.
+         */title: String, 
+        /**
+         * What it covers.
+         */summary: String, 
+        /**
+         * Its tag.
+         */tag: String, 
+        /**
+         * Its jurisdictions.
+         */jurisdictions: [String], 
+        /**
+         * Minutes to read.
+         */readingMinutes: UInt32?, 
+        /**
+         * A full guide.
+         */guide: Bool) {
+        self.slug = slug
+        self.title = title
+        self.summary = summary
+        self.tag = tag
+        self.jurisdictions = jurisdictions
+        self.readingMinutes = readingMinutes
+        self.guide = guide
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrGuideSummary: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrGuideSummary: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrGuideSummary {
+        return
+            try HrGuideSummary(
+                slug: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterString.read(from: &buf), 
+                tag: FfiConverterString.read(from: &buf), 
+                jurisdictions: FfiConverterSequenceString.read(from: &buf), 
+                readingMinutes: FfiConverterOptionUInt32.read(from: &buf), 
+                guide: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrGuideSummary, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.slug, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.summary, into: &buf)
+        FfiConverterString.write(value.tag, into: &buf)
+        FfiConverterSequenceString.write(value.jurisdictions, into: &buf)
+        FfiConverterOptionUInt32.write(value.readingMinutes, into: &buf)
+        FfiConverterBool.write(value.guide, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideSummary_lift(_ buf: RustBuffer) throws -> HrGuideSummary {
+    return try FfiConverterTypeHrGuideSummary.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrGuideSummary_lower(_ value: HrGuideSummary) -> RustBuffer {
+    return FfiConverterTypeHrGuideSummary.lower(value)
+}
+
+
+/**
+ * A change in a watched law.
+ */
+public struct HrLawUpdate: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The jurisdiction.
+     */
+    public var jurisdiction: String
+    /**
+     * The law.
+     */
+    public var lawName: String
+    /**
+     * Where it is published.
+     */
+    public var url: String
+    /**
+     * What changed.
+     */
+    public var summary: String?
+    /**
+     * A machine's analysis, not yet reviewed.
+     */
+    public var machine: Bool
+    /**
+     * When noticed.
+     */
+    public var detectedAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The jurisdiction.
+         */jurisdiction: String, 
+        /**
+         * The law.
+         */lawName: String, 
+        /**
+         * Where it is published.
+         */url: String, 
+        /**
+         * What changed.
+         */summary: String?, 
+        /**
+         * A machine's analysis, not yet reviewed.
+         */machine: Bool, 
+        /**
+         * When noticed.
+         */detectedAt: String?) {
+        self.id = id
+        self.jurisdiction = jurisdiction
+        self.lawName = lawName
+        self.url = url
+        self.summary = summary
+        self.machine = machine
+        self.detectedAt = detectedAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrLawUpdate: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrLawUpdate: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrLawUpdate {
+        return
+            try HrLawUpdate(
+                id: FfiConverterString.read(from: &buf), 
+                jurisdiction: FfiConverterString.read(from: &buf), 
+                lawName: FfiConverterString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf), 
+                summary: FfiConverterOptionString.read(from: &buf), 
+                machine: FfiConverterBool.read(from: &buf), 
+                detectedAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrLawUpdate, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.lawName, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+        FfiConverterOptionString.write(value.summary, into: &buf)
+        FfiConverterBool.write(value.machine, into: &buf)
+        FfiConverterOptionString.write(value.detectedAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrLawUpdate_lift(_ buf: RustBuffer) throws -> HrLawUpdate {
+    return try FfiConverterTypeHrLawUpdate.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrLawUpdate_lower(_ value: HrLawUpdate) -> RustBuffer {
+    return FfiConverterTypeHrLawUpdate.lower(value)
 }
 
 
@@ -24817,6 +26284,281 @@ fileprivate struct FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrFlowAnswered: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFlowAnswered]
+
+    public static func write(_ value: [HrFlowAnswered], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFlowAnswered.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFlowAnswered] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFlowAnswered]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFlowAnswered.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFlowDomain: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFlowDomain]
+
+    public static func write(_ value: [HrFlowDomain], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFlowDomain.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFlowDomain] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFlowDomain]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFlowDomain.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFlowOption: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFlowOption]
+
+    public static func write(_ value: [HrFlowOption], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFlowOption.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFlowOption] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFlowOption]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFlowOption.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFlowRun: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFlowRun]
+
+    public static func write(_ value: [HrFlowRun], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFlowRun.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFlowRun] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFlowRun]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFlowRun.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFlowSummary: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFlowSummary]
+
+    public static func write(_ value: [HrFlowSummary], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFlowSummary.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFlowSummary] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFlowSummary]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFlowSummary.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrFormulaLine: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFormulaLine]
+
+    public static func write(_ value: [HrFormulaLine], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFormulaLine.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFormulaLine] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFormulaLine]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFormulaLine.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrGuideBlock: FfiConverterRustBuffer {
+    typealias SwiftType = [HrGuideBlock]
+
+    public static func write(_ value: [HrGuideBlock], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrGuideBlock.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrGuideBlock] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrGuideBlock]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrGuideBlock.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrGuideNote: FfiConverterRustBuffer {
+    typealias SwiftType = [HrGuideNote]
+
+    public static func write(_ value: [HrGuideNote], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrGuideNote.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrGuideNote] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrGuideNote]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrGuideNote.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrGuideSection: FfiConverterRustBuffer {
+    typealias SwiftType = [HrGuideSection]
+
+    public static func write(_ value: [HrGuideSection], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrGuideSection.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrGuideSection] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrGuideSection]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrGuideSection.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrGuideSummary: FfiConverterRustBuffer {
+    typealias SwiftType = [HrGuideSummary]
+
+    public static func write(_ value: [HrGuideSummary], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrGuideSummary.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrGuideSummary] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrGuideSummary]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrGuideSummary.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer {
+    typealias SwiftType = [HrLawUpdate]
+
+    public static func write(_ value: [HrLawUpdate], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrLawUpdate.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrLawUpdate] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrLawUpdate]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrLawUpdate.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer {
     typealias SwiftType = [HrMembership]
 
@@ -26313,6 +28055,43 @@ public func hrDocumentTemplates(lang: String, headcount: UInt32, unionized: Bool
 })
 }
 /**
+ * Every HR workflow, in `lang`.
+ */
+public func hrFlows(lang: String) -> [HrFlowSummary]  {
+    return try!  FfiConverterSequenceTypeHrFlowSummary.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_flows(
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+/**
+ * One HR guide.
+ *
+ * # Errors
+ * `InvalidHr("not_found")`.
+ */
+public func hrGuide(slug: String, lang: String)throws  -> HrGuide  {
+    return try  FfiConverterTypeHrGuide_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_guide(
+        FfiConverterString.lower(slug),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+/**
+ * The HR guides, then the short articles, in `lang`.
+ */
+public func hrGuides(lang: String) -> [HrGuideSummary]  {
+    return try!  FfiConverterSequenceTypeHrGuideSummary.lift(try! rustCall() {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_func_hr_guides(
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+/**
  * Statutory minimum weeks of notice for `completed_months` of service
  * in `jurisdiction` (`ON`, `QC`, `FED`); `None` where it is not
  * encoded, which the app shows as a hedge, never as zero.
@@ -26596,6 +28375,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_func_hr_document_templates() != 55226) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_flows() != 285) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_guide() != 21403) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_func_hr_guides() != 4768) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks() != 8227) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -26815,6 +28603,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_advisor_thread() != 22334) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_hr_flow_run() != 8278) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_forget_memory() != 41118) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -26900,6 +28691,24 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() != 13302) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_answer() != 11006) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_back() != 13612) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_run() != 34822) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_runs() != 59048) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() != 64249) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() != 58673) {

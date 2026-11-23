@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_answer_in`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_answer_in`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_law_update_out`, `hr_membership`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -213,6 +213,21 @@ HrRendered hrRenderDocument({
   required List<HrAnswer> answers,
   required HrDocContext ctx,
 }) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
+
+/// Every HR workflow, in `lang`.
+List<HrFlowSummary> hrFlows({required String lang}) =>
+    RustLib.instance.api.crateApiCoreHrFlows(lang: lang);
+
+/// The HR guides, then the short articles, in `lang`.
+List<HrGuideSummary> hrGuides({required String lang}) =>
+    RustLib.instance.api.crateApiCoreHrGuides(lang: lang);
+
+/// One HR guide.
+///
+/// # Errors
+/// `InvalidHr("not_found")`.
+HrGuide hrGuide({required String slug, required String lang}) =>
+    RustLib.instance.api.crateApiCoreHrGuide(slug: slug, lang: lang);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -450,6 +465,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Forgets one conversation kept on this device.
   Future<void> forgetHrAdvisorThread({required String threadId});
 
+  /// Forgets a run.
+  Future<void> forgetHrFlowRun({required String id});
+
   Future<void> forgetMemory({required String id});
 
   /// Deletes every money check-in on this device; the settings stay.
@@ -554,6 +572,24 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// The findings: open first, most severe first.
   Future<List<HrFinding>> hrFindings();
+
+  /// Answers the step a run is at.
+  Future<HrFlowRun> hrFlowAnswer({required String id, String? answer, required String lang});
+
+  /// Goes back one step.
+  Future<HrFlowRun> hrFlowBack({required String id, required String lang});
+
+  /// A run, where it stands.
+  Future<HrFlowRun> hrFlowRun({required String id, required String lang});
+
+  /// The runs on this device, newest first.
+  Future<List<HrFlowRun>> hrFlowRuns({required String lang});
+
+  /// Starts a workflow run, kept on this device.
+  Future<HrFlowRun> hrFlowStart({required String slug, required String lang});
+
+  /// The law changes Dutiva noticed, newest first.
+  Future<List<HrLawUpdate>> hrLawUpdates({required String lang});
 
   /// Marks one notification read (online), or every one with none.
   Future<void> hrMarkNotificationsRead({String? id});
@@ -4135,6 +4171,581 @@ class HrFinding {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// One answered step of a run.
+class HrFlowAnswered {
+  /// The step's title.
+  final String step;
+
+  /// What was chosen or typed.
+  final String? answer;
+
+  const HrFlowAnswered({required this.step, this.answer});
+
+  @override
+  int get hashCode => step.hashCode ^ answer.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowAnswered &&
+          runtimeType == other.runtimeType &&
+          step == other.step &&
+          answer == other.answer;
+}
+
+/// One part of a score.
+class HrFlowDomain {
+  /// What it measures.
+  final String domain;
+
+  /// Points.
+  final int total;
+
+  /// Points available.
+  final int max;
+
+  const HrFlowDomain({required this.domain, required this.total, required this.max});
+
+  @override
+  int get hashCode => domain.hashCode ^ total.hashCode ^ max.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowDomain &&
+          runtimeType == other.runtimeType &&
+          domain == other.domain &&
+          total == other.total &&
+          max == other.max;
+}
+
+/// One choice at a step.
+class HrFlowOption {
+  /// Its id.
+  final String id;
+
+  /// What it says.
+  final String label;
+
+  /// Why pick it.
+  final String? detail;
+
+  const HrFlowOption({required this.id, required this.label, this.detail});
+
+  @override
+  int get hashCode => id.hashCode ^ label.hashCode ^ detail.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowOption &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          label == other.label &&
+          detail == other.detail;
+}
+
+/// A run, where it stands.
+class HrFlowRun {
+  /// The run's id.
+  final String id;
+
+  /// The flow's slug.
+  final String slug;
+
+  /// The flow's title.
+  final String title;
+
+  /// The step it is at.
+  final HrFlowStep step;
+
+  /// How far, 0 to 100.
+  final int progress;
+
+  /// There is a step to go back to.
+  final bool canBack;
+
+  /// It has ended.
+  final bool complete;
+
+  /// The path so far.
+  final List<HrFlowAnswered> answered;
+
+  /// When it changed.
+  final String? updatedAt;
+
+  const HrFlowRun({
+    required this.id,
+    required this.slug,
+    required this.title,
+    required this.step,
+    required this.progress,
+    required this.canBack,
+    required this.complete,
+    required this.answered,
+    this.updatedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      slug.hashCode ^
+      title.hashCode ^
+      step.hashCode ^
+      progress.hashCode ^
+      canBack.hashCode ^
+      complete.hashCode ^
+      answered.hashCode ^
+      updatedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowRun &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          slug == other.slug &&
+          title == other.title &&
+          step == other.step &&
+          progress == other.progress &&
+          canBack == other.canBack &&
+          complete == other.complete &&
+          answered == other.answered &&
+          updatedAt == other.updatedAt;
+}
+
+/// The step a run is at.
+class HrFlowStep {
+  /// Its id.
+  final String id;
+
+  /// Its kind.
+  final String kind;
+
+  /// Its title.
+  final String title;
+
+  /// What it is for.
+  final String body;
+
+  /// What goes wrong here.
+  final String? caution;
+
+  /// The choices.
+  final List<HrFlowOption> options;
+
+  /// What to do.
+  final List<String> points;
+
+  /// The field's label.
+  final String? label;
+
+  /// The field's unit.
+  final String? unit;
+
+  /// The field takes decimals.
+  final bool decimal;
+
+  /// An ending's tone.
+  final String? tone;
+
+  /// Templates to make it official.
+  final List<String> documents;
+
+  /// Why no document.
+  final String? noDocument;
+
+  /// The figures.
+  final List<HrFormulaLine> lines;
+
+  /// The score.
+  final int? percent;
+
+  /// The score's parts.
+  final List<HrFlowDomain> domains;
+
+  const HrFlowStep({
+    required this.id,
+    required this.kind,
+    required this.title,
+    required this.body,
+    this.caution,
+    required this.options,
+    required this.points,
+    this.label,
+    this.unit,
+    required this.decimal,
+    this.tone,
+    required this.documents,
+    this.noDocument,
+    required this.lines,
+    this.percent,
+    required this.domains,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      kind.hashCode ^
+      title.hashCode ^
+      body.hashCode ^
+      caution.hashCode ^
+      options.hashCode ^
+      points.hashCode ^
+      label.hashCode ^
+      unit.hashCode ^
+      decimal.hashCode ^
+      tone.hashCode ^
+      documents.hashCode ^
+      noDocument.hashCode ^
+      lines.hashCode ^
+      percent.hashCode ^
+      domains.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowStep &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          kind == other.kind &&
+          title == other.title &&
+          body == other.body &&
+          caution == other.caution &&
+          options == other.options &&
+          points == other.points &&
+          label == other.label &&
+          unit == other.unit &&
+          decimal == other.decimal &&
+          tone == other.tone &&
+          documents == other.documents &&
+          noDocument == other.noDocument &&
+          lines == other.lines &&
+          percent == other.percent &&
+          domains == other.domains;
+}
+
+/// A workflow, as the list shows it.
+class HrFlowSummary {
+  /// Its slug.
+  final String slug;
+
+  /// Its title.
+  final String title;
+
+  /// What it is for.
+  final String summary;
+
+  /// The jurisdictions it covers.
+  final List<String> jurisdictions;
+
+  /// Minutes a run takes.
+  final int estMinutes;
+
+  /// It computes a figure.
+  final bool calculator;
+
+  const HrFlowSummary({
+    required this.slug,
+    required this.title,
+    required this.summary,
+    required this.jurisdictions,
+    required this.estMinutes,
+    required this.calculator,
+  });
+
+  @override
+  int get hashCode =>
+      slug.hashCode ^
+      title.hashCode ^
+      summary.hashCode ^
+      jurisdictions.hashCode ^
+      estMinutes.hashCode ^
+      calculator.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFlowSummary &&
+          runtimeType == other.runtimeType &&
+          slug == other.slug &&
+          title == other.title &&
+          summary == other.summary &&
+          jurisdictions == other.jurisdictions &&
+          estMinutes == other.estMinutes &&
+          calculator == other.calculator;
+}
+
+/// One figure a formula ending shows.
+class HrFormulaLine {
+  /// What it is.
+  final String label;
+
+  /// The figure in words.
+  final String value;
+
+  /// An amount in dollars, to format as money.
+  final String? amount;
+
+  const HrFormulaLine({required this.label, required this.value, this.amount});
+
+  @override
+  int get hashCode => label.hashCode ^ value.hashCode ^ amount.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrFormulaLine &&
+          runtimeType == other.runtimeType &&
+          label == other.label &&
+          value == other.value &&
+          amount == other.amount;
+}
+
+/// A guide opened.
+class HrGuide {
+  /// Its summary.
+  final HrGuideSummary summary;
+
+  /// Its sections.
+  final List<HrGuideSection> sections;
+
+  /// Per-jurisdiction notes.
+  final List<HrGuideNote> notes;
+
+  /// Templates.
+  final List<String> relatedTemplates;
+
+  /// Workflows.
+  final List<String> relatedFlows;
+
+  const HrGuide({
+    required this.summary,
+    required this.sections,
+    required this.notes,
+    required this.relatedTemplates,
+    required this.relatedFlows,
+  });
+
+  @override
+  int get hashCode =>
+      summary.hashCode ^
+      sections.hashCode ^
+      notes.hashCode ^
+      relatedTemplates.hashCode ^
+      relatedFlows.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrGuide &&
+          runtimeType == other.runtimeType &&
+          summary == other.summary &&
+          sections == other.sections &&
+          notes == other.notes &&
+          relatedTemplates == other.relatedTemplates &&
+          relatedFlows == other.relatedFlows;
+}
+
+/// A paragraph, list or contrast of a guide.
+class HrGuideBlock {
+  /// `p`, `list` or `contrast`.
+  final String kind;
+
+  /// A paragraph.
+  final String? text;
+
+  /// A list's items.
+  final List<String> items;
+
+  /// What to do instead.
+  final String? instead;
+
+  /// What not to do.
+  final String? notThis;
+
+  const HrGuideBlock({
+    required this.kind,
+    this.text,
+    required this.items,
+    this.instead,
+    this.notThis,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^ text.hashCode ^ items.hashCode ^ instead.hashCode ^ notThis.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrGuideBlock &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text &&
+          items == other.items &&
+          instead == other.instead &&
+          notThis == other.notThis;
+}
+
+/// A note for one jurisdiction.
+class HrGuideNote {
+  /// The jurisdiction.
+  final String jurisdiction;
+
+  /// The note.
+  final String text;
+
+  const HrGuideNote({required this.jurisdiction, required this.text});
+
+  @override
+  int get hashCode => jurisdiction.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrGuideNote &&
+          runtimeType == other.runtimeType &&
+          jurisdiction == other.jurisdiction &&
+          text == other.text;
+}
+
+/// A section of a guide.
+class HrGuideSection {
+  /// Its heading.
+  final String heading;
+
+  /// Its blocks.
+  final List<HrGuideBlock> blocks;
+
+  const HrGuideSection({required this.heading, required this.blocks});
+
+  @override
+  int get hashCode => heading.hashCode ^ blocks.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrGuideSection &&
+          runtimeType == other.runtimeType &&
+          heading == other.heading &&
+          blocks == other.blocks;
+}
+
+/// A guide or article, as the list shows it.
+class HrGuideSummary {
+  /// Its slug or id.
+  final String slug;
+
+  /// Its title.
+  final String title;
+
+  /// What it covers.
+  final String summary;
+
+  /// Its tag.
+  final String tag;
+
+  /// Its jurisdictions.
+  final List<String> jurisdictions;
+
+  /// Minutes to read.
+  final int? readingMinutes;
+
+  /// A full guide.
+  final bool guide;
+
+  const HrGuideSummary({
+    required this.slug,
+    required this.title,
+    required this.summary,
+    required this.tag,
+    required this.jurisdictions,
+    this.readingMinutes,
+    required this.guide,
+  });
+
+  @override
+  int get hashCode =>
+      slug.hashCode ^
+      title.hashCode ^
+      summary.hashCode ^
+      tag.hashCode ^
+      jurisdictions.hashCode ^
+      readingMinutes.hashCode ^
+      guide.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrGuideSummary &&
+          runtimeType == other.runtimeType &&
+          slug == other.slug &&
+          title == other.title &&
+          summary == other.summary &&
+          tag == other.tag &&
+          jurisdictions == other.jurisdictions &&
+          readingMinutes == other.readingMinutes &&
+          guide == other.guide;
+}
+
+/// A change in a watched law.
+class HrLawUpdate {
+  /// Its id.
+  final String id;
+
+  /// The jurisdiction.
+  final String jurisdiction;
+
+  /// The law.
+  final String lawName;
+
+  /// Where it is published.
+  final String url;
+
+  /// What changed.
+  final String? summary;
+
+  /// A machine's analysis, not yet reviewed.
+  final bool machine;
+
+  /// When noticed.
+  final String? detectedAt;
+
+  const HrLawUpdate({
+    required this.id,
+    required this.jurisdiction,
+    required this.lawName,
+    required this.url,
+    this.summary,
+    required this.machine,
+    this.detectedAt,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      jurisdiction.hashCode ^
+      lawName.hashCode ^
+      url.hashCode ^
+      summary.hashCode ^
+      machine.hashCode ^
+      detectedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrLawUpdate &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          jurisdiction == other.jurisdiction &&
+          lawName == other.lawName &&
+          url == other.url &&
+          summary == other.summary &&
+          machine == other.machine &&
+          detectedAt == other.detectedAt;
 }
 
 /// One organization the member belongs to.
