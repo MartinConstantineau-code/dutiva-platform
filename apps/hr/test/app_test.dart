@@ -1,7 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
-import 'package:dutiva_hr/core_port.dart' show HrNotification, HrPerson, HrScore, HrScoreComponent;
+import 'package:dutiva_hr/core_port.dart'
+    show HrLawUpdate, HrNotification, HrPerson, HrScore, HrScoreComponent;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -486,6 +487,54 @@ void main() {
       await press(tester, 'template-T06');
       expect(find.byKey(const ValueKey('create-document')), findsNothing);
       expect(find.text(HrAccess.readOnly.fr), findsOneWidget);
+    });
+  });
+
+  group('workflows and knowledge', () {
+    Future<void> openArea(WidgetTester tester, Msg area, {bool french = false}) async {
+      await openTab(tester, HrCommon.allAreas, french: french);
+      final tile = find.text(french ? area.fr : area.en);
+      await reach(tester, tile);
+      await tester.tap(tile);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('a calculator: a bad number is refused, the amount is money', (tester) async {
+      final core = await pumpApp(tester, french: true);
+      await openArea(tester, HrCommon.workflows, french: true);
+      await press(tester, 'flow-severance-amount-ontario');
+      await type(tester, 'flow-number', 'huit');
+      await press(tester, 'flow-enter');
+      expect(find.text(HrFlows.badNumber.fr), findsOneWidget);
+      await type(tester, 'flow-number', '8');
+      await press(tester, 'flow-enter');
+      expect(core.asked, contains('flow answer 8'));
+      expect(find.text(formatMoney('8000.00', 'CAD', french: true)), findsOneWidget);
+      // The ending opens the template that makes it official.
+      await press(tester, 'flow-doc-T06');
+      expect(find.byKey(const ValueKey('q-employee_name')), findsOneWidget);
+    });
+
+    testWidgets('knowledge: a guide, an article, and a machine summary marked as one', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..laws.add(
+          const HrLawUpdate(
+            id: 'l1',
+            jurisdiction: 'Ontario',
+            lawName: 'Employment Standards Act',
+            url: 'https://www.ontario.ca/laws',
+            summary: 'A new leave was added.',
+            machine: true,
+          ),
+        );
+      await pumpApp(tester, core: core, size: laptop, theme: ThemeMode.dark);
+      await openArea(tester, HrCommon.knowledge);
+      expect(find.text('Employment Standards Act · Ontario'), findsOneWidget);
+      expect(find.text(HrFlows.machine.en), findsOneWidget);
+      await press(tester, 'guide-eap-referral');
+      expect(find.textContaining('Support is there if you want it.'), findsOneWidget);
     });
   });
 

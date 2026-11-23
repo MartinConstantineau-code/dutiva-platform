@@ -55,6 +55,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/compliance.dart',
   'packages/dutiva_l10n/lib/src/hr/advisor.dart',
   'packages/dutiva_l10n/lib/src/hr/documents.dart',
+  'packages/dutiva_l10n/lib/src/hr/flows.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -114,6 +115,7 @@ const _screens = {
     'advisor': 'Advisor',
     'advisor_settings': 'Where the Advisor thinks',
     'documents': 'Documents',
+    'flows': 'Workflows and knowledge',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {

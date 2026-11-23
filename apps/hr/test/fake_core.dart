@@ -661,6 +661,146 @@ class FakeCore implements CorePort {
     _docs[id] = (_with(_docs[id]!.$1, status: 'approved', signature: 'voided'), _docs[id]!.$2);
   }
 
+  // Workflows and knowledge: one calculator and its ending, standing for
+  // the core's 12 flows; the engine is tested in Rust.
+  final _runs = <String, List<String>>{};
+  final laws = <HrLawUpdate>[];
+
+  @override
+  List<HrFlowSummary> flows(String lang) => [
+    HrFlowSummary(
+      slug: 'severance-amount-ontario',
+      title: lang == 'fr' ? 'Indemnité de cessation (LNE)' : 'Ontario ESA severance amount',
+      summary: '',
+      jurisdictions: const ['ON'],
+      estMinutes: 5,
+      calculator: true,
+    ),
+  ];
+
+  @override
+  List<HrGuideSummary> guides(String lang) => [
+    const HrGuideSummary(
+      slug: 'eap-referral',
+      title: 'Referring someone to the EAP',
+      summary: 'How to offer the EAP without prying.',
+      tag: 'Wellbeing',
+      jurisdictions: [],
+      readingMinutes: 4,
+      guide: true,
+    ),
+    const HrGuideSummary(
+      slug: 'k1',
+      title: 'Notice and severance are separate',
+      summary: 'Check both before calculating.',
+      tag: 'Termination',
+      jurisdictions: [],
+      guide: false,
+    ),
+  ];
+
+  @override
+  HrGuide guide(String slug, String lang) => HrGuide(
+    summary: guides(lang).first,
+    sections: const [
+      HrGuideSection(
+        heading: 'What to say',
+        blocks: [
+          HrGuideBlock(kind: 'p', text: 'Offer it plainly.', items: []),
+          HrGuideBlock(
+            kind: 'contrast',
+            items: [],
+            instead: 'Support is there if you want it.',
+            notThis: 'You need help.',
+          ),
+        ],
+      ),
+    ],
+    notes: const [],
+    relatedTemplates: const [],
+    relatedFlows: const [],
+  );
+
+  HrFlowRun _view(String id) {
+    final path = _runs[id]!;
+    final at = path.length;
+    final step = switch (at) {
+      1 => const HrFlowStep(
+        id: 'years',
+        kind: 'input',
+        title: 'Completed years',
+        body: 'Whole years.',
+        options: [],
+        points: [],
+        label: 'Completed years',
+        unit: 'years',
+        decimal: false,
+        documents: [],
+        lines: [],
+        domains: [],
+      ),
+      _ => const HrFlowStep(
+        id: 'amount',
+        kind: 'formula',
+        title: 'ESA severance estimate',
+        body: 'An estimate.',
+        options: [],
+        points: [],
+        decimal: false,
+        tone: 'caution',
+        documents: ['T06'],
+        lines: [
+          HrFormulaLine(label: 'Weeks', value: '8 weeks'),
+          HrFormulaLine(label: 'Amount', value: '', amount: '8000.00'),
+        ],
+        domains: [],
+      ),
+    };
+    return HrFlowRun(
+      id: id,
+      slug: 'severance-amount-ontario',
+      title: 'Ontario ESA severance amount',
+      step: step,
+      progress: at == 1 ? 0 : 100,
+      canBack: at > 1,
+      complete: at > 1,
+      answered: [for (final p in path) HrFlowAnswered(step: p)],
+    );
+  }
+
+  @override
+  Future<HrFlowRun> flowStart(String slug, String lang) async {
+    final id = 'run-${_id()}';
+    _runs[id] = ['years'];
+    return _view(id);
+  }
+
+  @override
+  Future<HrFlowRun> flowRun(String id, String lang) async => _view(id);
+  @override
+  Future<List<HrFlowRun>> flowRuns(String lang) async => [for (final id in _runs.keys) _view(id)];
+
+  @override
+  Future<HrFlowRun> flowAnswer(String id, String? answer, String lang) async {
+    if (int.tryParse(answer ?? '') == null) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'bad_answer');
+    }
+    asked.add('flow answer $answer');
+    _runs[id]!.add('amount');
+    return _view(id);
+  }
+
+  @override
+  Future<HrFlowRun> flowBack(String id, String lang) async {
+    _runs[id]!.removeLast();
+    return _view(id);
+  }
+
+  @override
+  Future<void> forgetFlowRun(String id) async => _runs.remove(id);
+  @override
+  Future<List<HrLawUpdate>> lawUpdates(String lang) async => List.of(laws);
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');

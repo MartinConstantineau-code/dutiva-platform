@@ -37,6 +37,19 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrCaseNote,
         HrDoor,
         HrFinding,
+        HrFlowAnswered,
+        HrFlowDomain,
+        HrFlowOption,
+        HrFlowRun,
+        HrFlowStep,
+        HrFlowSummary,
+        HrFormulaLine,
+        HrGuide,
+        HrGuideBlock,
+        HrGuideNote,
+        HrGuideSection,
+        HrGuideSummary,
+        HrLawUpdate,
         HrMembership,
         HrNotification,
         HrObligation,
@@ -137,6 +150,19 @@ abstract interface class CorePort {
   Future<void> archiveDocument(String id);
   Future<void> sendForSignature(String id, List<HrSigner> signers, String lang);
   Future<void> voidSignature(String id);
+
+  // Workflows and knowledge: the library is the core's pure data; a run
+  // stays on this device.
+  List<HrFlowSummary> flows(String lang);
+  List<HrGuideSummary> guides(String lang);
+  HrGuide guide(String slug, String lang);
+  Future<HrFlowRun> flowStart(String slug, String lang);
+  Future<HrFlowRun> flowRun(String id, String lang);
+  Future<List<HrFlowRun>> flowRuns(String lang);
+  Future<HrFlowRun> flowAnswer(String id, String? answer, String lang);
+  Future<HrFlowRun> flowBack(String id, String lang);
+  Future<void> forgetFlowRun(String id);
+  Future<List<HrLawUpdate>> lawUpdates(String lang);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -280,6 +306,29 @@ class BridgeCore implements CorePort {
       _core.hrSendForSignature(id: id, signers: signers, lang: lang);
   @override
   Future<void> voidSignature(String id) => _core.hrVoidSignature(id: id);
+
+  @override
+  List<HrFlowSummary> flows(String lang) => hrFlows(lang: lang);
+  @override
+  List<HrGuideSummary> guides(String lang) => hrGuides(lang: lang);
+  @override
+  HrGuide guide(String slug, String lang) => hrGuide(slug: slug, lang: lang);
+  @override
+  Future<HrFlowRun> flowStart(String slug, String lang) =>
+      _core.hrFlowStart(slug: slug, lang: lang);
+  @override
+  Future<HrFlowRun> flowRun(String id, String lang) => _core.hrFlowRun(id: id, lang: lang);
+  @override
+  Future<List<HrFlowRun>> flowRuns(String lang) => _core.hrFlowRuns(lang: lang);
+  @override
+  Future<HrFlowRun> flowAnswer(String id, String? answer, String lang) =>
+      _core.hrFlowAnswer(id: id, answer: answer, lang: lang);
+  @override
+  Future<HrFlowRun> flowBack(String id, String lang) => _core.hrFlowBack(id: id, lang: lang);
+  @override
+  Future<void> forgetFlowRun(String id) => _core.forgetHrFlowRun(id: id);
+  @override
+  Future<List<HrLawUpdate>> lawUpdates(String lang) => _core.hrLawUpdates(lang: lang);
 
   @override
   Future<SyncResult> sync() => _core.sync_();

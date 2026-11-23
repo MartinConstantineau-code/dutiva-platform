@@ -11,7 +11,8 @@ sign-in, the organization door, People, Cases and their notes over the
 core's `hr_work`; tasks, policies, compliance (the score, findings,
 obligations) and notifications over `hr_compliance`; the Advisor over
 `hr_advisor` ([ADR-0021](../adr/0021-hr-advisor-ai.md)); documents
-and signing over `hr_documents`; and the statutory estimates.
+and signing over `hr_documents`; workflows and knowledge over
+`hr_flows`; and the statutory estimates.
 
 ## What it shows
 
@@ -70,6 +71,16 @@ and signing over `hr_documents`; and the statutory estimates.
   private link, no account needed; online), take it back, or archive it.
   A document's page draws its frozen content, its signers and its
   history.
+- **Workflows** (All areas): the calculators and the guided decisions,
+  and the runs on this device. A run asks one thing at a time (a choice,
+  a task, a number), shows what to watch, can go back, and ends with
+  what to do: a calculator's figures (an amount as money), a scored
+  run's band, and the templates that make it official, opened in
+  Documents. Runs never leave the device.
+- **Knowledge** (All areas): the reference guides (lists, "instead of
+  this, say that", notes by jurisdiction, related workflows), the short
+  articles, and the law changes Dutiva noticed, a machine's summary
+  marked as one, with the source a tap away.
 - **The Advisor's statutory estimates**, on their own page from the
   Advisor's tab, from the core's `hr` module
   ([Core](Core.md)): Ontario's termination pay in lieu of notice (ESA
@@ -106,6 +117,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/advisor_settings.dart` | `AdvisorSettings`: "Where the Advisor thinks". |
 | `lib/device_model.dart` | `DeviceEngine` (the platform's model, Gemma) and `DeviceModels` (status, download, remove) over `dutiva_device_ai`, as Invest's. |
 | `lib/documents.dart` | `DocumentsScreen` (documents and the library), `GenerateScreen` (questions and the live preview), `DocumentScreen` (approve, send, take back, archive), `DocPaper` (draws the core's blocks), and the signers sheet. |
+| `lib/flows.dart` | `WorkflowsScreen`, `FlowRunScreen` (a run, step by step, and its ending), `KnowledgeScreen` and `GuideScreen`. |
 | `lib/compliance.dart` | Tasks (`TasksScreen`, `TaskForm`), policies (`PoliciesScreen`, `PolicyForm`), compliance (`ComplianceScreen`, `ScoreCard`, `FindingForm`, `ObligationForm`) and `NotificationsScreen`; `overdueTasks` and `tasksDueThisWeek` for Home. |
 | `lib/records.dart` | People (`PeopleScreen`, `PersonForm`) and cases (`CasesScreen`, `CaseForm`, `CaseScreen` with its notes); `SyncLine`, `DateField`, `ChoiceField`. |
 | `lib/shell.dart` | The five destinations, a bar or a rail, each tab with its own stack. |
@@ -113,14 +125,14 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 33 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 35 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
 `package:dutiva_l10n/hr.dart`: `HrCommon` (the shell, the areas, the
 notices), `HrEstimates`, `HrAccess` (sign-in, the door, sync and the
 core's rules), `HrRecords` (people and cases), `HrCompliance` (tasks,
-policies, compliance, notifications), `HrAdvisor` and `HrDocuments`. The disclaimer, the estimate's hedge, the
+policies, compliance, notifications), `HrAdvisor`, `HrDocuments` and `HrFlows`. The disclaimer, the estimate's hedge, the
 statute names and several area names are ported with the HR web app's
 authored French; the rest is `[FR self-authored]`, and all of it is on
 the French review list (`tool/fr_review.dart`).
@@ -130,8 +142,7 @@ the French review list (`tool/fr_review.dart`).
 Everything else in ADR-0020, decision 1, in its build order: the
 server's proposed actions (confirm, then the server runs them);
 attachments; DOCX and PDF export of a document, and the public
-`/sign/<token>` page for signers (in the web build); workflows;
-knowledge; hiring, wellbeing, communications, compensation, analytics,
+`/sign/<token>` page for signers (in the web build); hiring, wellbeing, communications, compensation, analytics,
 memory; settings (team, roles and scopes, modules, billing, AI models),
 support, export and the organization's own deletion; the person's notes,
 leaves, onboarding, reviews and expiries; a manager picker; the device
