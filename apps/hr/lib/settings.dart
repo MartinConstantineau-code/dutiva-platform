@@ -12,6 +12,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'care.dart';
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
@@ -107,6 +108,25 @@ class SettingsLinks extends StatelessWidget {
           HrSettings.organization,
           LucideIcons.building2,
           () => OrganizationScreen(workspace: workspace),
+        ),
+        if (workspace.opens('advisor'))
+          link(
+            'open-memory',
+            HrCare.memory,
+            LucideIcons.brain,
+            () => MemoryScreen(workspace: workspace),
+          ),
+        link(
+          'open-export',
+          HrCare.export,
+          LucideIcons.download,
+          () => ExportScreen(workspace: workspace),
+        ),
+        link(
+          'open-help',
+          HrCare.help,
+          LucideIcons.lifeBuoy,
+          () => HelpScreen(workspace: workspace),
         ),
         if (workspace.writes) ...[
           link(

@@ -1,8 +1,16 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
+import 'package:dutiva_hr/care.dart' show ExportScreen;
 import 'package:dutiva_hr/core_port.dart'
-    show HrFieldValue, HrLawUpdate, HrNotification, HrPerson, HrScore, HrScoreComponent;
+    show
+        HrFieldValue,
+        HrLawUpdate,
+        HrMemoryFact,
+        HrNotification,
+        HrPerson,
+        HrScore,
+        HrScoreComponent;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -687,6 +695,91 @@ void main() {
       await reach(tester, link);
       expect(find.byKey(const ValueKey('open-team')), findsNothing);
       expect(find.byKey(const ValueKey('open-billing')), findsNothing);
+    });
+  });
+
+  group('export, help and memory', () {
+    testWidgets('the export hands one JSON file to the share sheet', (tester) async {
+      await pumpApp(tester);
+      (String, String)? shared;
+      final ws = tester.state<NavigatorState>(find.byType(Navigator).last);
+      final context = tester.element(find.byType(Scaffold).first);
+      final workspace = Workspace(FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery'));
+      ws.push(
+        MaterialPageRoute<void>(
+          builder: (_) => ExportScreen(
+            workspace: workspace,
+            share: (name, text, subject) async => shared = (name, text),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(context.mounted, isTrue);
+      await press(tester, 'export-now');
+      expect(shared!.$1, startsWith('dutiva-hr-'));
+      expect(shared!.$1, endsWith('.json'));
+      expect(shared!.$2, contains('dutiva-hr-export@1'));
+    });
+
+    testWidgets('help sends and shows its reference; offline keeps the words', (tester) async {
+      final core = await pumpApp(tester, french: true);
+      await openTab(tester, HrCommon.allAreas, french: true);
+      final link = find.byKey(const ValueKey('open-help'));
+      await reach(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      await type(tester, 'help-subject', 'Supprimer nos données');
+      core.offline = true;
+      await press(tester, 'help-send');
+      expect(find.text(HrCare.helpNeedsNetwork.fr), findsOneWidget);
+      core.offline = false;
+      await press(tester, 'help-send');
+      expect(core.asked, contains('help technical Supprimer nos données'));
+      expect(find.byKey(const ValueKey('help-sent')), findsOneWidget);
+    });
+
+    testWidgets('memory: an inferred fact is confirmed; a held one cannot be forgotten', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery')
+        ..facts.addAll(const [
+          HrMemoryFact(
+            id: 'f1',
+            scope: 'person',
+            entityId: 'p1',
+            category: 'employment',
+            statement: 'Prefers mornings',
+            confirmed: false,
+            source: 'chat',
+            sensitive: false,
+            pendingSync: false,
+          ),
+          HrMemoryFact(
+            id: 'f2',
+            scope: 'case',
+            entityId: 'c1',
+            category: 'matter',
+            statement: 'Under review',
+            confirmed: true,
+            source: 'manual',
+            sensitive: true,
+            legalHoldSince: '2026-11-01T00:00:00Z',
+            pendingSync: false,
+          ),
+        ]);
+      await pumpApp(tester, core: core, size: laptop);
+      await openTab(tester, HrCommon.allAreas);
+      final link = find.byKey(const ValueKey('open-memory'));
+      await reach(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+      expect(find.text(HrCare.inferred.en), findsOneWidget);
+      expect(find.text(HrCare.held.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('forget-f2')), findsNothing);
+      await press(tester, 'confirm-f1');
+      expect(core.asked, contains('confirm f1'));
+      await press(tester, 'forget-f1');
+      expect(find.text('Prefers mornings'), findsNothing);
     });
   });
 

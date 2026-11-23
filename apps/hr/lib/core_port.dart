@@ -41,6 +41,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrFinding,
         HrGenericRecord,
         HrInvitation,
+        HrMemoryFact,
+        HrTicket,
         HrOrganization,
         HrTeamMember,
         HrRecordSpec,
@@ -188,6 +190,14 @@ abstract interface class CorePort {
   Future<void> removeMember(String memberId);
   Future<String> billingCheckout(String plan, String period);
   Future<String> billingPortal();
+
+  // Export, help and the Advisor's memory (`hr_care`).
+  Future<String> export();
+  Future<HrTicket> supportRequest(String category, String subject, String details, String lang);
+  Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang);
+  Future<void> confirmMemory(String id);
+  Future<void> correctMemory(String id, String words);
+  Future<void> forgetMemory(String id);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -390,6 +400,27 @@ class BridgeCore implements CorePort {
       _core.hrBillingCheckout(plan: plan, period: period);
   @override
   Future<String> billingPortal() => _core.hrBillingPortal();
+
+  @override
+  Future<String> export() => _core.hrExport();
+  @override
+  Future<HrTicket> supportRequest(String category, String subject, String details, String lang) =>
+      _core.hrSupportRequest(
+        category: category,
+        subject: subject,
+        description: details,
+        lang: lang,
+      );
+  @override
+  Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang) =>
+      _core.hrMemoryFacts(scope: scope, entityId: entityId, lang: lang);
+  @override
+  Future<void> confirmMemory(String id) => _core.hrConfirmMemory(id: id);
+  @override
+  Future<void> correctMemory(String id, String words) =>
+      _core.hrCorrectMemory(id: id, statement: words);
+  @override
+  Future<void> forgetMemory(String id) => _core.hrForgetMemory(id: id);
 
   @override
   Future<SyncResult> sync() => _core.sync_();

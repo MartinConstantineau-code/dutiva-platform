@@ -32,6 +32,9 @@ dependencies:
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.
   path_provider: ^2.1.6
+  # The export leaves through the platform's share sheet (a download in
+  # the browser), as Invest's and Wellness's do.
+  share_plus: ^13.3.1
   # Dials 988 from the crisis line, as Invest and Wellness do.
   url_launcher: ^6.3.3
 

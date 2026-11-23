@@ -999,6 +999,69 @@ class FakeCore implements CorePort {
     return 'https://billing.stripe.com/p/session';
   }
 
+  // Export, help and memory; the rules are tested in Rust.
+  final facts = <HrMemoryFact>[];
+
+  @override
+  Future<String> export() async => '{"format":"dutiva-hr-export@1","organization":"$organization"}';
+
+  @override
+  Future<HrTicket> supportRequest(
+    String category,
+    String subject,
+    String details,
+    String lang,
+  ) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    if (subject.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_title');
+    }
+    asked.add('help $category $subject');
+    return const HrTicket(reference: 'DUT-1234', status: 'new');
+  }
+
+  @override
+  Future<List<HrMemoryFact>> memoryFacts(String? scope, String? entityId, String lang) async => [
+    for (final f in facts)
+      if ((scope == null || f.scope == scope) && (entityId == null || f.entityId == entityId)) f,
+  ];
+
+  HrMemoryFact _fact(HrMemoryFact f, {bool? confirmed, String? statement}) => HrMemoryFact(
+    id: f.id,
+    scope: f.scope,
+    entityId: f.entityId,
+    category: f.category,
+    statement: statement ?? f.statement,
+    confirmed: confirmed ?? f.confirmed,
+    source: f.source,
+    sensitive: f.sensitive,
+    legalHoldSince: f.legalHoldSince,
+    pendingSync: true,
+  );
+
+  @override
+  Future<void> confirmMemory(String id) async {
+    _writer();
+    asked.add('confirm $id');
+    final i = facts.indexWhere((f) => f.id == id);
+    facts[i] = _fact(facts[i], confirmed: true);
+  }
+
+  @override
+  Future<void> correctMemory(String id, String words) async {
+    _writer();
+    asked.add('correct $id $words');
+    final i = facts.indexWhere((f) => f.id == id);
+    facts[i] = _fact(facts[i], statement: words);
+  }
+
+  @override
+  Future<void> forgetMemory(String id) async {
+    _writer();
+    asked.add('forget $id');
+    facts.removeWhere((f) => f.id == id);
+  }
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');

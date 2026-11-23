@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'care.dart' show MemoryScreen;
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
 import 'screens.dart';
@@ -407,6 +408,20 @@ class PersonRecords extends StatelessWidget {
                   ),
                 ),
               ),
+        if (workspace.opens('advisor'))
+          ListTile(
+            key: const ValueKey('person-memory'),
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(LucideIcons.brain),
+            title: Text(context.t(HrCare.memory)),
+            trailing: Icon(LucideIcons.chevronRight, color: t.text3),
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    MemoryScreen(workspace: workspace, scope: 'person', entityId: personId),
+              ),
+            ),
+          ),
       ],
     );
   }

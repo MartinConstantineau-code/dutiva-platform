@@ -58,6 +58,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/flows.dart',
   'packages/dutiva_l10n/lib/src/hr/fields.dart',
   'packages/dutiva_l10n/lib/src/hr/settings.dart',
+  'packages/dutiva_l10n/lib/src/hr/care.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -120,6 +121,7 @@ const _screens = {
     'flows': 'Workflows and knowledge',
     'more_records': 'People records, hiring, wellbeing, messages, pay',
     'settings': 'Settings: organization, team, billing',
+    'care': 'Export, help, the Advisor\'s memory',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {
