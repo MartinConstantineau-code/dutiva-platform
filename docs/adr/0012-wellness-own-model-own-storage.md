@@ -69,6 +69,18 @@ technical parts (addresses, tokens) out of the way for general use.
    usual addresses (`LOCAL_MODEL_SUGGESTIONS`) and lists the models found;
    the address, token and key fields sit folded under "Advanced".
 
+## Amendment (2026-11-22): a cloud provider, by the member's choice
+
+[ADR-0018](0018-one-ai-pattern.md)'s amendment of the same day makes
+the member's own model one mechanism for every Dutiva assistant: a model
+at a private address, or a cloud provider at an `https` address with the
+member's own key, as they choose. Mira is no longer private-only. What
+stays: the key is typed by the member, kept in the vault, never synced
+or shown again, and sent only to that address; the screen says plainly
+that the provider receives what they type, under its terms; a crisis
+turn never reaches the member's own model, and gets the fixed reply and
+the help card; and those conversations stay in this vault.
+
 ## Consequences
 
 - **The web app's policy widens:** its `connect-src` allows localhost
