@@ -278,14 +278,14 @@ impl Remote for Supabase {
         self.domain
     }
 
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "hr_workspace"))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &Value) -> Result<()> {
         let (status, body) =
             self.write(true, path, access_token, fields, Some("return=minimal"))?;
         write_status_any(status, &body)
     }
 
-    #[cfg(feature = "mira")]
+    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         self.delete_where(access_token, path)
     }
@@ -1587,7 +1587,12 @@ impl Remote for Supabase {
         self.get(path, access_token)
     }
 
-    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
+    #[cfg(any(
+        feature = "community",
+        feature = "mira",
+        feature = "guide",
+        feature = "hr_workspace"
+    ))]
     fn insert_member_row(&self, access_token: &str, table: &str, row: &Value) -> Result<()> {
         let (status, body) = self.write(
             false,

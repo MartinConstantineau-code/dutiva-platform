@@ -2670,6 +2670,52 @@ impl DutivaCore {
         Ok(self.0.forget_hr_advisor_thread(&thread_id)?)
     }
 
+    /// The organization's documents.
+    pub fn hr_documents(&self, lang: String) -> Result<Vec<HrDocument>> {
+        Ok(self
+            .0
+            .hr_documents(&lang)?
+            .into_iter()
+            .map(hr_document_out)
+            .collect())
+    }
+
+    /// One document, its current version drawn, its trail and signers.
+    pub fn hr_document(&self, id: String, lang: String) -> Result<HrDocumentDetail> {
+        Ok(hr_document_detail_out(self.0.hr_document(&id, &lang)?))
+    }
+
+    /// Makes a document from a template; returns its id.
+    pub fn hr_create_document(&self, new: HrNewDocument) -> Result<String> {
+        Ok(self.0.hr_create_document(&hr_new_document_in(new))?)
+    }
+
+    /// Approves a draft.
+    pub fn hr_approve_document(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_approve_document(&id)?)
+    }
+
+    /// Archives a document.
+    pub fn hr_archive_document(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_archive_document(&id)?)
+    }
+
+    /// Sends an approved document for signature (online).
+    pub fn hr_send_for_signature(
+        &self,
+        id: String,
+        signers: Vec<HrSigner>,
+        lang: String,
+    ) -> Result<()> {
+        let signers: Vec<_> = signers.into_iter().map(hr_signer_in).collect();
+        Ok(self.0.hr_send_for_signature(&id, &signers, &lang)?)
+    }
+
+    /// Takes a document back from its signers (online).
+    pub fn hr_void_signature(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_void_signature(&id)?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -7035,4 +7081,469 @@ fn hr_advisor_turn_out(x: dutiva_core::hr_advisor::HrAdvisorTurn) -> HrAdvisorTu
         crisis_reply: x.crisis_reply,
         lines: x.lines.into_iter().map(hr_chat_line_out).collect(),
     }
+}
+
+// --------------------------------------- HR documents (ADR-0020, decision 8)
+
+/// One template, as the library lists it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrTemplateSummary {
+    /// Its display id (`T01`…).
+    pub tid: String,
+    /// Its stable key.
+    pub key: String,
+    /// Its category's id.
+    pub category: String,
+    /// Its name, in the member's language.
+    pub name: String,
+    /// What it is for.
+    pub description: String,
+    /// The jurisdictions it covers.
+    pub jurisdictions: Vec<String>,
+    /// `low`, `medium` or `high`.
+    pub risk: String,
+    /// A lawyer should review a document made from it.
+    pub requires_lawyer_review: bool,
+    /// About how long the questions take.
+    pub est_minutes: Option<u32>,
+    /// Who it is about.
+    pub subject: Option<String>,
+    /// It delivers English and French in one document.
+    pub bilingual: bool,
+    /// `required`, `applies`, `below` or `union`.
+    pub applicability: String,
+    /// Why, in the member's language.
+    pub applicability_reason: String,
+}
+
+/// A category of templates.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrTemplateCategory {
+    /// Its id.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// What it holds.
+    pub description: String,
+}
+
+/// One choice of a question.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrQuestionOption {
+    /// What is stored.
+    pub value: String,
+    /// What the member reads.
+    pub label: String,
+}
+
+/// One question the wizard asks.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrTemplateQuestion {
+    /// Its id.
+    pub id: String,
+    /// Its section.
+    pub section: String,
+    /// The question.
+    pub label: String,
+    /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
+    pub kind: String,
+    /// It must be answered.
+    pub required: bool,
+    /// A placeholder.
+    pub placeholder: Option<String>,
+    /// A hint.
+    pub hint: Option<String>,
+    /// The choices.
+    pub options: Vec<HrQuestionOption>,
+}
+
+/// One answer to a question.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrAnswer {
+    /// The question's id.
+    pub id: String,
+    /// The answer.
+    pub value: String,
+}
+
+/// A run of a block's words.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrSegment {
+    /// `text`, `filled` or `unfilled`.
+    pub kind: String,
+    /// The words.
+    pub text: String,
+}
+
+/// One block of a document, ready to draw.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDocBlock {
+    /// The block type.
+    pub kind: String,
+    /// Its language.
+    pub lang: String,
+    /// A clause's number.
+    pub n: Option<u32>,
+    /// A clause's heading.
+    pub heading: Option<String>,
+    /// The words.
+    pub segments: Vec<HrSegment>,
+    /// The date line.
+    pub date: Option<String>,
+    /// Signature roles.
+    pub roles: Vec<String>,
+    /// A note's tone.
+    pub tone: Option<String>,
+    /// Ruled lines.
+    pub lines: Option<u32>,
+    /// `left` or `right`.
+    pub align: Option<String>,
+}
+
+/// A filled template.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrRendered {
+    /// The blocks.
+    pub blocks: Vec<HrDocBlock>,
+    /// Merge fields filled.
+    pub filled: u32,
+    /// Merge fields in all.
+    pub total: u32,
+}
+
+/// Where, in what language, for whom a document is drawn.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDocContext {
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// `en` or `fr`.
+    pub lang: String,
+    /// Today, `YYYY-MM-DD`.
+    pub today: String,
+    /// The organization's name.
+    pub org_name: String,
+    /// Its headcount.
+    pub headcount: u32,
+    /// Under a collective agreement.
+    pub unionized: bool,
+}
+
+/// A generated document.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDocument {
+    /// Its id.
+    pub id: String,
+    /// Its reference.
+    pub reference: String,
+    /// Its title.
+    pub title: String,
+    /// Its template.
+    pub template_tid: String,
+    /// The person.
+    pub employee_id: Option<String>,
+    /// The case.
+    pub case_id: Option<String>,
+    /// Its jurisdiction.
+    pub jurisdiction: String,
+    /// Its language.
+    pub language: String,
+    /// Its status.
+    pub status: String,
+    /// Its signature's status.
+    pub signature_status: String,
+    /// Its risk.
+    pub risk: String,
+    /// The review asked for.
+    pub review_status: String,
+    /// The current version.
+    pub current_version: u32,
+    /// When it was made.
+    pub created_at: Option<String>,
+    /// Not yet on the server.
+    pub pending_sync: bool,
+    /// The server's refusal.
+    pub sync_error: Option<String>,
+}
+
+/// One entry of a document's audit trail.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDocEvent {
+    /// What happened.
+    pub event: String,
+    /// Who.
+    pub actor: String,
+    /// More.
+    pub meta: Option<String>,
+    /// When.
+    pub at: Option<String>,
+}
+
+/// One person asked to sign.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrSigner {
+    /// Their name.
+    pub name: String,
+    /// Their email.
+    pub email: String,
+    /// `employer`, `employee`, `manager`, `hr` or `external`.
+    pub kind: String,
+    /// Their place in the order.
+    pub order: u32,
+    /// Their status.
+    pub status: String,
+    /// When they signed.
+    pub signed_at: Option<String>,
+}
+
+/// A document opened.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrDocumentDetail {
+    /// The document.
+    pub document: HrDocument,
+    /// Its current version, drawn.
+    pub blocks: Vec<HrDocBlock>,
+    /// Its audit trail.
+    pub events: Vec<HrDocEvent>,
+    /// Who signs.
+    pub signers: Vec<HrSigner>,
+}
+
+/// A new document from a template.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrNewDocument {
+    /// The template.
+    pub tid: String,
+    /// The answers.
+    pub answers: Vec<HrAnswer>,
+    /// `ON`, `QC` or `FED`.
+    pub jurisdiction: String,
+    /// `en` or `fr`.
+    pub language: String,
+    /// The person.
+    pub employee_id: Option<String>,
+    /// The case.
+    pub case_id: Option<String>,
+}
+
+fn hr_template_summary_out(x: dutiva_core::hr_documents::HrTemplateSummary) -> HrTemplateSummary {
+    HrTemplateSummary {
+        tid: x.tid,
+        key: x.key,
+        category: x.category,
+        name: x.name,
+        description: x.description,
+        jurisdictions: x.jurisdictions,
+        risk: x.risk,
+        requires_lawyer_review: x.requires_lawyer_review,
+        est_minutes: x.est_minutes,
+        subject: x.subject,
+        bilingual: x.bilingual,
+        applicability: x.applicability,
+        applicability_reason: x.applicability_reason,
+    }
+}
+
+fn hr_template_category_out(
+    x: dutiva_core::hr_documents::HrTemplateCategory,
+) -> HrTemplateCategory {
+    HrTemplateCategory {
+        id: x.id,
+        name: x.name,
+        description: x.description,
+    }
+}
+
+fn hr_question_option_out(x: dutiva_core::hr_documents::HrQuestionOption) -> HrQuestionOption {
+    HrQuestionOption {
+        value: x.value,
+        label: x.label,
+    }
+}
+
+fn hr_template_question_out(
+    x: dutiva_core::hr_documents::HrTemplateQuestion,
+) -> HrTemplateQuestion {
+    HrTemplateQuestion {
+        id: x.id,
+        section: x.section,
+        label: x.label,
+        kind: x.kind,
+        required: x.required,
+        placeholder: x.placeholder,
+        hint: x.hint,
+        options: x.options.into_iter().map(hr_question_option_out).collect(),
+    }
+}
+
+fn hr_answer_in(x: HrAnswer) -> dutiva_core::hr_documents::HrAnswer {
+    dutiva_core::hr_documents::HrAnswer {
+        id: x.id,
+        value: x.value,
+    }
+}
+
+fn hr_segment_out(x: dutiva_core::hr_documents::HrSegment) -> HrSegment {
+    HrSegment {
+        kind: x.kind,
+        text: x.text,
+    }
+}
+
+fn hr_doc_block_out(x: dutiva_core::hr_documents::HrDocBlock) -> HrDocBlock {
+    HrDocBlock {
+        kind: x.kind,
+        lang: x.lang,
+        n: x.n,
+        heading: x.heading,
+        segments: x.segments.into_iter().map(hr_segment_out).collect(),
+        date: x.date,
+        roles: x.roles,
+        tone: x.tone,
+        lines: x.lines,
+        align: x.align,
+    }
+}
+
+fn hr_rendered_out(x: dutiva_core::hr_documents::HrRendered) -> HrRendered {
+    HrRendered {
+        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
+        filled: x.filled,
+        total: x.total,
+    }
+}
+
+fn hr_doc_context_in(x: HrDocContext) -> dutiva_core::hr_documents::HrDocContext {
+    dutiva_core::hr_documents::HrDocContext {
+        jurisdiction: x.jurisdiction,
+        lang: x.lang,
+        today: x.today,
+        org_name: x.org_name,
+        headcount: x.headcount,
+        unionized: x.unionized,
+    }
+}
+
+fn hr_document_out(x: dutiva_core::hr_documents::HrDocument) -> HrDocument {
+    HrDocument {
+        id: x.id,
+        reference: x.reference,
+        title: x.title,
+        template_tid: x.template_tid,
+        employee_id: x.employee_id,
+        case_id: x.case_id,
+        jurisdiction: x.jurisdiction,
+        language: x.language,
+        status: x.status,
+        signature_status: x.signature_status,
+        risk: x.risk,
+        review_status: x.review_status,
+        current_version: x.current_version,
+        created_at: x.created_at,
+        pending_sync: x.pending_sync,
+        sync_error: x.sync_error,
+    }
+}
+
+fn hr_doc_event_out(x: dutiva_core::hr_documents::HrDocEvent) -> HrDocEvent {
+    HrDocEvent {
+        event: x.event,
+        actor: x.actor,
+        meta: x.meta,
+        at: x.at,
+    }
+}
+
+fn hr_signer_out(x: dutiva_core::hr_documents::HrSigner) -> HrSigner {
+    HrSigner {
+        name: x.name,
+        email: x.email,
+        kind: x.kind,
+        order: x.order,
+        status: x.status,
+        signed_at: x.signed_at,
+    }
+}
+
+fn hr_signer_in(x: HrSigner) -> dutiva_core::hr_documents::HrSigner {
+    dutiva_core::hr_documents::HrSigner {
+        name: x.name,
+        email: x.email,
+        kind: x.kind,
+        order: x.order,
+        status: x.status,
+        signed_at: x.signed_at,
+    }
+}
+
+fn hr_document_detail_out(x: dutiva_core::hr_documents::HrDocumentDetail) -> HrDocumentDetail {
+    HrDocumentDetail {
+        document: hr_document_out(x.document),
+        blocks: x.blocks.into_iter().map(hr_doc_block_out).collect(),
+        events: x.events.into_iter().map(hr_doc_event_out).collect(),
+        signers: x.signers.into_iter().map(hr_signer_out).collect(),
+    }
+}
+
+fn hr_new_document_in(x: HrNewDocument) -> dutiva_core::hr_documents::HrNewDocument {
+    dutiva_core::hr_documents::HrNewDocument {
+        tid: x.tid,
+        answers: x.answers.into_iter().map(hr_answer_in).collect(),
+        jurisdiction: x.jurisdiction,
+        language: x.language,
+        employee_id: x.employee_id,
+        case_id: x.case_id,
+    }
+}
+
+/// The HR template library, in `lang`, with how each applies to an
+/// organization of `headcount` people.
+#[uniffi::export]
+pub fn hr_document_templates(
+    lang: String,
+    headcount: u32,
+    unionized: bool,
+) -> Vec<HrTemplateSummary> {
+    dutiva_core::hr_documents::hr_document_templates(&lang, headcount, unionized)
+        .into_iter()
+        .map(hr_template_summary_out)
+        .collect()
+}
+
+/// The library's categories, in order.
+#[uniffi::export]
+pub fn hr_document_categories(lang: String) -> Vec<HrTemplateCategory> {
+    dutiva_core::hr_documents::hr_document_categories(&lang)
+        .into_iter()
+        .map(hr_template_category_out)
+        .collect()
+}
+
+/// A template's questions.
+///
+/// # Errors
+/// `InvalidHr("no_template")`.
+#[uniffi::export]
+pub fn hr_document_questions(tid: String, lang: String) -> Result<Vec<HrTemplateQuestion>> {
+    Ok(
+        dutiva_core::hr_documents::hr_document_questions(&tid, &lang)?
+            .into_iter()
+            .map(hr_template_question_out)
+            .collect(),
+    )
+}
+
+/// A template filled with `answers` for `ctx`.
+///
+/// # Errors
+/// `InvalidHr` (`no_template`, `bad_jurisdiction`, `bad_language`).
+#[uniffi::export]
+pub fn hr_render_document(
+    tid: String,
+    answers: Vec<HrAnswer>,
+    ctx: HrDocContext,
+) -> Result<HrRendered> {
+    let answers: Vec<_> = answers.into_iter().map(hr_answer_in).collect();
+    Ok(hr_rendered_out(
+        dutiva_core::hr_documents::hr_render_document(&tid, &answers, &hr_doc_context_in(ctx))?,
+    ))
 }

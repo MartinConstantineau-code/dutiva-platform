@@ -677,6 +677,16 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_send(uint64_t pt
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_advisor_threads(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
+void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_approve_document(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
+void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_archive_document(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CASE_NOTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CASE_NOTES
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(uint64_t ptr, RustBuffer case_id, RustCallStatus *_Nonnull out_status
@@ -692,9 +702,24 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(uint64_t ptr, Rust
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_document(uint64_t ptr, RustBuffer new, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(uint64_t ptr, RustBuffer name, RustBuffer legal_name, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_DOCUMENT
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document(uint64_t ptr, RustBuffer id, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_DOCUMENTS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_DOCUMENTS
+RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_documents(uint64_t ptr, RustBuffer lang, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_DOOR
@@ -772,9 +797,19 @@ RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(uint64_t ptr, 
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_score_history(uint64_t ptr, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
+void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_send_for_signature(uint64_t ptr, RustBuffer id, RustBuffer signers, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_TASKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_TASKS
 RustBuffer uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(uint64_t ptr, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
+void uniffi_dutiva_uniffi_fn_method_dutivacore_hr_void_signature(uint64_t ptr, RustBuffer id, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_METHOD_DUTIVACORE_INDEX_REVIEWED_KNOWLEDGE
@@ -1875,6 +1910,21 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_guide_section_kinds(RustBuffer section, 
 RustBuffer uniffi_dutiva_uniffi_fn_func_guide_suggest_link(RustBuffer body, RustBuffer habit_ids, RustBuffer habit_names, RustBuffer exercise_slugs, RustBuffer exercise_titles, RustCallStatus *_Nonnull out_status
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_CATEGORIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_CATEGORIES
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_document_categories(RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_QUESTIONS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_QUESTIONS
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_document_questions(RustBuffer tid, RustBuffer lang, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_TEMPLATES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_DOCUMENT_TEMPLATES
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_document_templates(RustBuffer lang, uint32_t headcount, int8_t unionized, RustCallStatus *_Nonnull out_status
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_NOTICE_WEEKS
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(RustBuffer jurisdiction, uint32_t completed_months, RustCallStatus *_Nonnull out_status
@@ -1883,6 +1933,11 @@ RustBuffer uniffi_dutiva_uniffi_fn_func_hr_notice_weeks(RustBuffer jurisdiction,
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_OVERTIME_PAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_OVERTIME_PAY
 RustBuffer uniffi_dutiva_uniffi_fn_func_hr_overtime_pay(RustBuffer jurisdiction, RustBuffer hours_worked, RustBuffer hourly_rate, RustCallStatus *_Nonnull out_status
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RENDER_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_RENDER_DOCUMENT
+RustBuffer uniffi_dutiva_uniffi_fn_func_hr_render_document(RustBuffer tid, RustBuffer answers, RustBuffer ctx, RustCallStatus *_Nonnull out_status
 );
 #endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_FN_FUNC_HR_TERMINATION_PAY
@@ -2263,6 +2318,24 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_guide_suggest_link(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_CATEGORIES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_CATEGORIES
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_categories(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_QUESTIONS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_QUESTIONS
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_questions(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_DOCUMENT_TEMPLATES
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_document_templates(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_NOTICE_WEEKS
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(void
@@ -2272,6 +2345,12 @@ uint16_t uniffi_dutiva_uniffi_checksum_func_hr_notice_weeks(void
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_OVERTIME_PAY
 uint16_t uniffi_dutiva_uniffi_checksum_func_hr_overtime_pay(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RENDER_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_FUNC_HR_RENDER_DOCUMENT
+uint16_t uniffi_dutiva_uniffi_checksum_func_hr_render_document(void
     
 );
 #endif
@@ -2803,6 +2882,18 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_advisor_threads(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_APPROVE_DOCUMENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_approve_document(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_ARCHIVE_DOCUMENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASE_NOTES
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CASE_NOTES
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(void
@@ -2821,9 +2912,27 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(voi
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_DOCUMENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_document(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_CREATE_ORGANIZATION
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENT
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENTS
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_DOCUMENTS
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents(void
     
 );
 #endif
@@ -2917,9 +3026,21 @@ uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history(void
     
 );
 #endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_SEND_FOR_SIGNATURE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature(void
+    
+);
+#endif
 #ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TASKS
 #define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_TASKS
 uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks(void
+    
+);
+#endif
+#ifndef UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
+#define UNIFFI_FFIDEF_UNIFFI_DUTIVA_UNIFFI_CHECKSUM_METHOD_DUTIVACORE_HR_VOID_SIGNATURE
+uint16_t uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_void_signature(void
     
 );
 #endif

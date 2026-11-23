@@ -726,7 +726,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "community", feature = "mira"))]
+    #[cfg(any(feature = "community", feature = "mira", feature = "hr_workspace"))]
     fn patch_rows(&self, access_token: &str, path: &str, fields: &serde_json::Value) -> Result<()> {
         let _ = (access_token, path, fields);
         Err(crate::CoreError::Offline)
@@ -736,7 +736,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "mira")]
+    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
     fn delete_rows(&self, access_token: &str, path: &str) -> Result<()> {
         let _ = (access_token, path);
         Err(crate::CoreError::Offline)
@@ -785,7 +785,12 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
+    #[cfg(any(
+        feature = "community",
+        feature = "mira",
+        feature = "guide",
+        feature = "hr_workspace"
+    ))]
     fn insert_member_row(
         &self,
         access_token: &str,

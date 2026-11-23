@@ -131,10 +131,19 @@ pub(crate) enum Kind {
     /// An Advisor conversation on a `device` or `own` model (ADR-0021):
     /// in the vault only, never sent or read from the server.
     AdvisorLocal,
+    /// A generated document (`hr_generated_documents`).
+    Document,
+    /// A document's version, its content frozen (`hr_document_versions`).
+    DocVersion,
+    /// A document's audit trail (`hr_document_audit_events`).
+    DocAudit,
+    /// Who signs a document (`hr_document_recipients`): read here, written
+    /// online when it is sent.
+    DocRecipient,
 }
 
 impl Kind {
-    const ALL: [Self; 11] = [
+    const ALL: [Self; 15] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -146,6 +155,10 @@ impl Kind {
         Self::Notification,
         Self::Conversation,
         Self::AdvisorLocal,
+        Self::Document,
+        Self::DocVersion,
+        Self::DocAudit,
+        Self::DocRecipient,
     ];
 
     pub(crate) fn code(self) -> &'static str {
@@ -161,6 +174,10 @@ impl Kind {
             Self::Notification => "notification",
             Self::Conversation => "conversation",
             Self::AdvisorLocal => "advisor_local",
+            Self::Document => "document",
+            Self::DocVersion => "doc_version",
+            Self::DocAudit => "doc_audit",
+            Self::DocRecipient => "doc_recipient",
         }
     }
 
@@ -176,6 +193,10 @@ impl Kind {
             Self::ScoreSnapshot => "compliance_score_snapshots",
             Self::Notification => "hr_workspace_notifications",
             Self::Conversation | Self::AdvisorLocal => "conversations",
+            Self::Document => "hr_generated_documents",
+            Self::DocVersion => "hr_document_versions",
+            Self::DocAudit => "hr_document_audit_events",
+            Self::DocRecipient => "hr_document_recipients",
         }
     }
 
@@ -207,6 +228,20 @@ impl Kind {
                 "id,kind,title_en,title_fr,body_en,body_fr,href,document_id,read_at,created_at"
             }
             Self::Conversation | Self::AdvisorLocal => "id,messages,updated_at,created_at",
+            Self::Document => {
+                "id,ref,title_en,title_fr,template_tid,template_key,template_version,employee_id,\
+                 case_id,jurisdiction,language,status,review_status,risk,answers_json,\
+                 current_version,archived_at,signature_status,created_at,updated_at"
+            }
+            Self::DocVersion => {
+                "id,document_id,version_number,change_summary_en,change_summary_fr,content_json,\
+                 answers_json,created_at"
+            }
+            Self::DocAudit => "id,document_id,event_type,actor_label,meta,created_at",
+            Self::DocRecipient => {
+                "id,document_id,signature_id,recipient_type,name,email,signing_order,status,\
+                 signed_at,viewed_at,created_at"
+            }
         }
     }
 
@@ -221,6 +256,9 @@ impl Kind {
             }
             Self::Policy => Some(HrModule::Policies),
             Self::Conversation | Self::AdvisorLocal => Some(HrModule::Advisor),
+            Self::Document | Self::DocVersion | Self::DocAudit | Self::DocRecipient => {
+                Some(HrModule::Documents)
+            }
             Self::Notification => None,
         }
     }
@@ -237,8 +275,19 @@ impl Kind {
     fn writable(self) -> bool {
         !matches!(
             self,
-            Self::ScoreSnapshot | Self::Notification | Self::Conversation | Self::AdvisorLocal
+            Self::ScoreSnapshot
+                | Self::Notification
+                | Self::Conversation
+                | Self::AdvisorLocal
+                | Self::DocRecipient
         )
+    }
+
+    /// Whether the server takes it once and never changes it (a note, a
+    /// document's version or audit entry): inserted, not upserted, and a
+    /// retry that finds it already there counts as sent.
+    fn insert_only(self) -> bool {
+        matches!(self, Self::CaseNote | Self::DocVersion | Self::DocAudit)
     }
 
     /// Whether a sync reads it from the server (a local conversation never).
@@ -1064,9 +1113,16 @@ impl Core {
                     obj.remove("created_by");
                 }
             }
-            let refused = self.with_renewal(session, |t| {
-                self.remote.upsert_member_row(t, kind.table(), "id", &row)
-            })?;
+            let refused = self
+                .with_renewal(session, |t| {
+                    if kind.insert_only() {
+                        self.remote.insert_member_row(t, kind.table(), &row)
+                    } else {
+                        self.remote.upsert_member_row(t, kind.table(), "id", &row)
+                    }
+                })?
+                // Already there: an earlier send arrived and its answer was lost.
+                .filter(|code| !(kind.insert_only() && code == "23505"));
             self.db()
                 .record_sent(kind, &id, revision, refused.as_deref())?;
             if refused.is_none() {
@@ -1122,6 +1178,9 @@ mod tests {
         refuse: Option<String>,
         waitlist: bool,
         advisor_calls: Vec<Value>,
+        /// Refuse inserts into this table (to test the undo).
+        refuse_table: Option<String>,
+        invites: u32,
     }
 
     #[derive(Clone, Default)]
@@ -1240,7 +1299,76 @@ mod tests {
                 },
             )))
         }
+        fn insert_member_row(&self, _: &str, table: &str, row: &Value) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            if s.refuse_table.as_deref() == Some(table) {
+                return Err(CoreError::Rejected("42501".into()));
+            }
+            let id = row["id"]
+                .as_str()
+                .map_or_else(|| Uuid::new_v4().to_string(), str::to_owned);
+            let rows = s.tables.entry(table.into()).or_default();
+            if rows.contains_key(&id) {
+                return Err(CoreError::Rejected("23505".into()));
+            }
+            let mut row = row.clone();
+            row["id"] = json!(id);
+            rows.insert(id, row);
+            Ok(())
+        }
+        fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap()
+                .to_owned();
+            let id = path
+                .split("id=eq.")
+                .nth(1)
+                .unwrap()
+                .split('&')
+                .next()
+                .unwrap()
+                .to_owned();
+            let row = s
+                .tables
+                .get_mut(&table)
+                .and_then(|r| r.get_mut(&id))
+                .unwrap();
+            for (k, v) in fields.as_object().unwrap() {
+                row[k] = v.clone();
+            }
+            Ok(())
+        }
+        fn delete_rows(&self, _: &str, path: &str) -> Result<()> {
+            let mut s = self.0.lock().unwrap();
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap()
+                .to_owned();
+            let (key, value) = path
+                .split('?')
+                .nth(1)
+                .unwrap()
+                .split('&')
+                .next()
+                .unwrap()
+                .split_once("=eq.")
+                .unwrap();
+            if let Some(rows) = s.tables.get_mut(&table) {
+                rows.retain(|_, r| r[key] != json!(value));
+            }
+            Ok(())
+        }
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            if name == "send-signing-invite" {
+                self.0.lock().unwrap().invites += 1;
+                return Ok(json!({"sent": 1}));
+            }
             assert_eq!(name, "advisor-chat");
             let mut s = self.0.lock().unwrap();
             s.advisor_calls.push(body.clone());
@@ -1597,6 +1725,173 @@ mod tests {
             .unwrap();
         let own = core.hr_advisor_own_model().unwrap().unwrap();
         assert!(own.cloud && own.has_key);
+    }
+
+    #[test]
+    fn a_document_is_made_offline_approved_and_sent_for_signature() {
+        use crate::hr_documents::{HrAnswer, HrNewDocument, HrSigner};
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple Bakery", None).unwrap();
+        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        let answers: Vec<HrAnswer> = crate::hr_documents::hr_document_questions("T06", "en")
+            .unwrap()
+            .into_iter()
+            .filter(|q| q.required)
+            .map(|q| HrAnswer {
+                value: q
+                    .options
+                    .first()
+                    .map_or_else(|| "2026-09-15".to_owned(), |o| o.value.clone()),
+                id: q.id,
+            })
+            .collect();
+        let new = HrNewDocument {
+            tid: "T06".into(),
+            answers,
+            jurisdiction: "ON".into(),
+            language: "fr".into(),
+            employee_id: Some(ada),
+            case_id: None,
+        };
+        let id = core.hr_create_document(&new).unwrap();
+        let d = core.hr_document(&id, "fr").unwrap();
+        assert!(d.document.pending_sync);
+        assert_ne!(d.blocks.len(), 0);
+        let text: String = d
+            .blocks
+            .iter()
+            .flat_map(|b| b.segments.iter().map(|s| s.text.clone()))
+            .collect();
+        assert!(text.contains("Maple Bakery"));
+        // Not before it is on the server.
+        assert!(matches!(
+            core.hr_send_for_signature(&id, &[], "fr"),
+            Err(CoreError::InvalidHr(c)) if c == "pending_sync"
+        ));
+        assert_eq!(core.sync().unwrap().pushed, 4);
+        {
+            let s = fake.0.lock().unwrap();
+            let v = s.tables["hr_document_versions"].values().next().unwrap();
+            assert_eq!(v["document_id"], json!(id));
+            assert!(v["content_json"]["blocks"].as_array().unwrap().len() > 3);
+            assert_eq!(v["content_json"]["values"]["org"], json!("Maple Bakery"));
+        }
+        let signer = HrSigner {
+            name: "Ada Lovelace".into(),
+            email: "ada@maple.ca".into(),
+            kind: "employee".into(),
+            order: 1,
+            status: String::new(),
+            signed_at: None,
+        };
+        assert!(matches!(
+            core.hr_send_for_signature(&id, std::slice::from_ref(&signer), "fr"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_status"
+        ));
+        core.hr_approve_document(&id).unwrap();
+        core.sync().unwrap();
+        core.hr_send_for_signature(&id, &[signer], "fr").unwrap();
+        let s = fake.0.lock().unwrap();
+        let sig = s.tables["hr_document_signatures"].values().next().unwrap();
+        assert_eq!(sig["content_hash"].as_str().unwrap().len(), 64);
+        assert_eq!(s.tables["hr_document_recipients"].len(), 1);
+        assert_eq!(
+            s.tables["hr_generated_documents"][&id]["status"],
+            json!("sent_for_signature")
+        );
+        assert_eq!(s.invites, 1);
+        drop(s);
+        assert_eq!(
+            core.hr_document(&id, "en").unwrap().document.status,
+            "sent_for_signature"
+        );
+        assert!(matches!(
+            core.hr_archive_document(&id),
+            Err(CoreError::InvalidHr(c)) if c == "bad_status"
+        ));
+    }
+
+    #[test]
+    fn a_failed_send_takes_back_the_envelope() {
+        use crate::hr_documents::{HrNewDocument, HrSigner};
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let new = HrNewDocument {
+            tid: "T30".into(),
+            answers: crate::hr_documents::hr_document_questions("T30", "en")
+                .unwrap()
+                .into_iter()
+                .filter(|q| q.required)
+                .map(|q| crate::hr_documents::HrAnswer {
+                    id: q.id,
+                    value: "x".into(),
+                })
+                .collect(),
+            jurisdiction: "ON".into(),
+            language: "en".into(),
+            employee_id: None,
+            case_id: None,
+        };
+        let id = core.hr_create_document(&new).unwrap();
+        core.hr_approve_document(&id).unwrap();
+        core.sync().unwrap();
+        fake.0.lock().unwrap().refuse_table = Some("hr_document_recipients".into());
+        let signer = HrSigner {
+            name: "Grace".into(),
+            email: "grace@maple.ca".into(),
+            kind: "external".into(),
+            order: 1,
+            status: String::new(),
+            signed_at: None,
+        };
+        assert!(core.hr_send_for_signature(&id, &[signer], "en").is_err());
+        let s = fake.0.lock().unwrap();
+        assert_eq!(
+            s.tables
+                .get("hr_document_signatures")
+                .map_or(0, BTreeMap::len),
+            0
+        );
+        assert_eq!(
+            s.tables["hr_generated_documents"][&id]["status"],
+            json!("approved")
+        );
+        assert_eq!(s.invites, 0);
+    }
+
+    #[test]
+    fn a_resent_note_that_already_arrived_counts_as_sent() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let case = core
+            .hr_save_case(HrCase {
+                title: "Leave".into(),
+                case_type: "Accommodation".into(),
+                jurisdiction: "Ontario".into(),
+                status: "open".into(),
+                ..HrCase::default()
+            })
+            .unwrap();
+        let note = core.hr_add_case_note(&case, "Met today.").unwrap();
+        // The note reached the server, but its answer was lost.
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("hr_case_notes".into())
+            .or_default()
+            .insert(
+                note.clone(),
+                json!({"id": note, "organization_id": org, "case_id": case, "body": "Met today."}),
+            );
+        core.sync().unwrap();
+        let n = core.hr_case_notes(&case).unwrap();
+        assert_eq!(n.len(), 1);
+        assert_eq!(n[0].sync.error, None);
     }
 
     #[test]

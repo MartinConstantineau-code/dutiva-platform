@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_task_in`, `hr_task_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_answer_in`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_finding_in`, `hr_finding_out`, `hr_membership`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -180,6 +180,39 @@ HrOvertimePay? hrOvertimePay({
   hoursWorked: hoursWorked,
   hourlyRate: hourlyRate,
 );
+
+/// The HR template library, in `lang`, with how each applies to an
+/// organization of `headcount` people.
+List<HrTemplateSummary> hrDocumentTemplates({
+  required String lang,
+  required int headcount,
+  required bool unionized,
+}) => RustLib.instance.api.crateApiCoreHrDocumentTemplates(
+  lang: lang,
+  headcount: headcount,
+  unionized: unionized,
+);
+
+/// The library's categories, in order.
+List<HrTemplateCategory> hrDocumentCategories({required String lang}) =>
+    RustLib.instance.api.crateApiCoreHrDocumentCategories(lang: lang);
+
+/// A template's questions.
+///
+/// # Errors
+/// `InvalidHr("no_template")`.
+List<HrTemplateQuestion> hrDocumentQuestions({required String tid, required String lang}) =>
+    RustLib.instance.api.crateApiCoreHrDocumentQuestions(tid: tid, lang: lang);
+
+/// A template filled with `answers` for `ctx`.
+///
+/// # Errors
+/// `InvalidHr` (`no_template`, `bad_jurisdiction`, `bad_language`).
+HrRendered hrRenderDocument({
+  required String tid,
+  required List<HrAnswer> answers,
+  required HrDocContext ctx,
+}) => RustLib.instance.api.crateApiCoreHrRenderDocument(tid: tid, answers: answers, ctx: ctx);
 
 // Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<DutivaCore>>
 abstract class DutivaCore implements RustOpaqueInterface {
@@ -486,6 +519,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The member's conversations, newest first.
   Future<List<HrAdvisorThread>> hrAdvisorThreads();
 
+  /// Approves a draft.
+  Future<void> hrApproveDocument({required String id});
+
+  /// Archives a document.
+  Future<void> hrArchiveDocument({required String id});
+
   /// A case's notes, oldest first.
   Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
 
@@ -495,10 +534,19 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// HR's compliance score now, from the device's copy.
   Future<HrScore> hrComplianceScore();
 
+  /// Makes a document from a template; returns its id.
+  Future<String> hrCreateDocument({required HrNewDocument new_});
+
   /// Creates the member's organization (self-serve) and lets them in.
   /// `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
   /// platform is full.
   Future<HrDoor> hrCreateOrganization({required String name, String? legalName});
+
+  /// One document, its current version drawn, its trail and signers.
+  Future<HrDocumentDetail> hrDocument({required String id, required String lang});
+
+  /// The organization's documents.
+  Future<List<HrDocument>> hrDocuments({required String lang});
 
   /// HR's door (online): claims any waiting invitation, then reads the
   /// member's organizations. Run after sign-in.
@@ -546,8 +594,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The score by month as the server recorded it, newest first.
   Future<List<HrScoreSnapshot>> hrScoreHistory();
 
+  /// Sends an approved document for signature (online).
+  Future<void> hrSendForSignature({
+    required String id,
+    required List<HrSigner> signers,
+    required String lang,
+  });
+
   /// The tasks: unfinished first by due date, then the rest.
   Future<List<HrTask>> hrTasks();
+
+  /// Takes a document back from its signers (online).
+  Future<void> hrVoidSignature({required String id});
 
   /// Makes reviewed knowledge findable by Mira; how many are left.
   Future<int> indexReviewedKnowledge();
@@ -3493,6 +3551,28 @@ class HrAdvisorTurn {
           lines == other.lines;
 }
 
+/// One answer to a question.
+class HrAnswer {
+  /// The question's id.
+  final String id;
+
+  /// The answer.
+  final String value;
+
+  const HrAnswer({required this.id, required this.value});
+
+  @override
+  int get hashCode => id.hashCode ^ value.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrAnswer &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          value == other.value;
+}
+
 /// A case.
 class HrCase {
   /// The case's id (empty for a new one).
@@ -3647,6 +3727,308 @@ class HrChatLine {
           runtimeType == other.runtimeType &&
           role == other.role &&
           content == other.content;
+}
+
+/// One block of a document, ready to draw.
+class HrDocBlock {
+  /// The block type.
+  final String kind;
+
+  /// Its language.
+  final String lang;
+
+  /// A clause's number.
+  final int? n;
+
+  /// A clause's heading.
+  final String? heading;
+
+  /// The words.
+  final List<HrSegment> segments;
+
+  /// The date line.
+  final String? date;
+
+  /// Signature roles.
+  final List<String> roles;
+
+  /// A note's tone.
+  final String? tone;
+
+  /// Ruled lines.
+  final int? lines;
+
+  /// `left` or `right`.
+  final String? align;
+
+  const HrDocBlock({
+    required this.kind,
+    required this.lang,
+    this.n,
+    this.heading,
+    required this.segments,
+    this.date,
+    required this.roles,
+    this.tone,
+    this.lines,
+    this.align,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      lang.hashCode ^
+      n.hashCode ^
+      heading.hashCode ^
+      segments.hashCode ^
+      date.hashCode ^
+      roles.hashCode ^
+      tone.hashCode ^
+      lines.hashCode ^
+      align.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDocBlock &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          lang == other.lang &&
+          n == other.n &&
+          heading == other.heading &&
+          segments == other.segments &&
+          date == other.date &&
+          roles == other.roles &&
+          tone == other.tone &&
+          lines == other.lines &&
+          align == other.align;
+}
+
+/// Where, in what language, for whom a document is drawn.
+class HrDocContext {
+  /// `ON`, `QC` or `FED`.
+  final String jurisdiction;
+
+  /// `en` or `fr`.
+  final String lang;
+
+  /// Today, `YYYY-MM-DD`.
+  final String today;
+
+  /// The organization's name.
+  final String orgName;
+
+  /// Its headcount.
+  final int headcount;
+
+  /// Under a collective agreement.
+  final bool unionized;
+
+  const HrDocContext({
+    required this.jurisdiction,
+    required this.lang,
+    required this.today,
+    required this.orgName,
+    required this.headcount,
+    required this.unionized,
+  });
+
+  @override
+  int get hashCode =>
+      jurisdiction.hashCode ^
+      lang.hashCode ^
+      today.hashCode ^
+      orgName.hashCode ^
+      headcount.hashCode ^
+      unionized.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDocContext &&
+          runtimeType == other.runtimeType &&
+          jurisdiction == other.jurisdiction &&
+          lang == other.lang &&
+          today == other.today &&
+          orgName == other.orgName &&
+          headcount == other.headcount &&
+          unionized == other.unionized;
+}
+
+/// One entry of a document's audit trail.
+class HrDocEvent {
+  /// What happened.
+  final String event;
+
+  /// Who.
+  final String actor;
+
+  /// More.
+  final String? meta;
+
+  /// When.
+  final String? at;
+
+  const HrDocEvent({required this.event, required this.actor, this.meta, this.at});
+
+  @override
+  int get hashCode => event.hashCode ^ actor.hashCode ^ meta.hashCode ^ at.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDocEvent &&
+          runtimeType == other.runtimeType &&
+          event == other.event &&
+          actor == other.actor &&
+          meta == other.meta &&
+          at == other.at;
+}
+
+/// A generated document.
+class HrDocument {
+  /// Its id.
+  final String id;
+
+  /// Its reference.
+  final String reference;
+
+  /// Its title.
+  final String title;
+
+  /// Its template.
+  final String templateTid;
+
+  /// The person.
+  final String? employeeId;
+
+  /// The case.
+  final String? caseId;
+
+  /// Its jurisdiction.
+  final String jurisdiction;
+
+  /// Its language.
+  final String language;
+
+  /// Its status.
+  final String status;
+
+  /// Its signature's status.
+  final String signatureStatus;
+
+  /// Its risk.
+  final String risk;
+
+  /// The review asked for.
+  final String reviewStatus;
+
+  /// The current version.
+  final int currentVersion;
+
+  /// When it was made.
+  final String? createdAt;
+
+  /// Not yet on the server.
+  final bool pendingSync;
+
+  /// The server's refusal.
+  final String? syncError;
+
+  const HrDocument({
+    required this.id,
+    required this.reference,
+    required this.title,
+    required this.templateTid,
+    this.employeeId,
+    this.caseId,
+    required this.jurisdiction,
+    required this.language,
+    required this.status,
+    required this.signatureStatus,
+    required this.risk,
+    required this.reviewStatus,
+    required this.currentVersion,
+    this.createdAt,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      reference.hashCode ^
+      title.hashCode ^
+      templateTid.hashCode ^
+      employeeId.hashCode ^
+      caseId.hashCode ^
+      jurisdiction.hashCode ^
+      language.hashCode ^
+      status.hashCode ^
+      signatureStatus.hashCode ^
+      risk.hashCode ^
+      reviewStatus.hashCode ^
+      currentVersion.hashCode ^
+      createdAt.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDocument &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          reference == other.reference &&
+          title == other.title &&
+          templateTid == other.templateTid &&
+          employeeId == other.employeeId &&
+          caseId == other.caseId &&
+          jurisdiction == other.jurisdiction &&
+          language == other.language &&
+          status == other.status &&
+          signatureStatus == other.signatureStatus &&
+          risk == other.risk &&
+          reviewStatus == other.reviewStatus &&
+          currentVersion == other.currentVersion &&
+          createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// A document opened.
+class HrDocumentDetail {
+  /// The document.
+  final HrDocument document;
+
+  /// Its current version, drawn.
+  final List<HrDocBlock> blocks;
+
+  /// Its audit trail.
+  final List<HrDocEvent> events;
+
+  /// Who signs.
+  final List<HrSigner> signers;
+
+  const HrDocumentDetail({
+    required this.document,
+    required this.blocks,
+    required this.events,
+    required this.signers,
+  });
+
+  @override
+  int get hashCode => document.hashCode ^ blocks.hashCode ^ events.hashCode ^ signers.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrDocumentDetail &&
+          runtimeType == other.runtimeType &&
+          document == other.document &&
+          blocks == other.blocks &&
+          events == other.events &&
+          signers == other.signers;
 }
 
 /// Where the door leaves the member: in their organizations, or with
@@ -3811,6 +4193,57 @@ class HrMembership {
           accessExpiresAt == other.accessExpiresAt &&
           writes == other.writes &&
           modules == other.modules;
+}
+
+/// A new document from a template.
+class HrNewDocument {
+  /// The template.
+  final String tid;
+
+  /// The answers.
+  final List<HrAnswer> answers;
+
+  /// `ON`, `QC` or `FED`.
+  final String jurisdiction;
+
+  /// `en` or `fr`.
+  final String language;
+
+  /// The person.
+  final String? employeeId;
+
+  /// The case.
+  final String? caseId;
+
+  const HrNewDocument({
+    required this.tid,
+    required this.answers,
+    required this.jurisdiction,
+    required this.language,
+    this.employeeId,
+    this.caseId,
+  });
+
+  @override
+  int get hashCode =>
+      tid.hashCode ^
+      answers.hashCode ^
+      jurisdiction.hashCode ^
+      language.hashCode ^
+      employeeId.hashCode ^
+      caseId.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrNewDocument &&
+          runtimeType == other.runtimeType &&
+          tid == other.tid &&
+          answers == other.answers &&
+          jurisdiction == other.jurisdiction &&
+          language == other.language &&
+          employeeId == other.employeeId &&
+          caseId == other.caseId;
 }
 
 /// One of the member's notifications.
@@ -4200,6 +4633,54 @@ class HrPolicy {
           syncError == other.syncError;
 }
 
+/// One choice of a question.
+class HrQuestionOption {
+  /// What is stored.
+  final String value;
+
+  /// What the member reads.
+  final String label;
+
+  const HrQuestionOption({required this.value, required this.label});
+
+  @override
+  int get hashCode => value.hashCode ^ label.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrQuestionOption &&
+          runtimeType == other.runtimeType &&
+          value == other.value &&
+          label == other.label;
+}
+
+/// A filled template.
+class HrRendered {
+  /// The blocks.
+  final List<HrDocBlock> blocks;
+
+  /// Merge fields filled.
+  final int filled;
+
+  /// Merge fields in all.
+  final int total;
+
+  const HrRendered({required this.blocks, required this.filled, required this.total});
+
+  @override
+  int get hashCode => blocks.hashCode ^ filled.hashCode ^ total.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrRendered &&
+          runtimeType == other.runtimeType &&
+          blocks == other.blocks &&
+          filled == other.filled &&
+          total == other.total;
+}
+
 /// HR's compliance score, computed on the device.
 class HrScore {
   /// 0 to 100; none when no component has anything yet.
@@ -4290,6 +4771,79 @@ class HrScoreSnapshot {
           month == other.month &&
           score == other.score &&
           headcount == other.headcount;
+}
+
+/// A run of a block's words.
+class HrSegment {
+  /// `text`, `filled` or `unfilled`.
+  final String kind;
+
+  /// The words.
+  final String text;
+
+  const HrSegment({required this.kind, required this.text});
+
+  @override
+  int get hashCode => kind.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrSegment &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          text == other.text;
+}
+
+/// One person asked to sign.
+class HrSigner {
+  /// Their name.
+  final String name;
+
+  /// Their email.
+  final String email;
+
+  /// `employer`, `employee`, `manager`, `hr` or `external`.
+  final String kind;
+
+  /// Their place in the order.
+  final int order;
+
+  /// Their status.
+  final String status;
+
+  /// When they signed.
+  final String? signedAt;
+
+  const HrSigner({
+    required this.name,
+    required this.email,
+    required this.kind,
+    required this.order,
+    required this.status,
+    this.signedAt,
+  });
+
+  @override
+  int get hashCode =>
+      name.hashCode ^
+      email.hashCode ^
+      kind.hashCode ^
+      order.hashCode ^
+      status.hashCode ^
+      signedAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrSigner &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          email == other.email &&
+          kind == other.kind &&
+          order == other.order &&
+          status == other.status &&
+          signedAt == other.signedAt;
 }
 
 /// A task.
@@ -4385,6 +4939,188 @@ class HrTask {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// A category of templates.
+class HrTemplateCategory {
+  /// Its id.
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// What it holds.
+  final String description;
+
+  const HrTemplateCategory({required this.id, required this.name, required this.description});
+
+  @override
+  int get hashCode => id.hashCode ^ name.hashCode ^ description.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrTemplateCategory &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          description == other.description;
+}
+
+/// One question the wizard asks.
+class HrTemplateQuestion {
+  /// Its id.
+  final String id;
+
+  /// Its section.
+  final String section;
+
+  /// The question.
+  final String label;
+
+  /// `text`, `textarea`, `date`, `number`, `select` or `radio`.
+  final String kind;
+
+  /// It must be answered.
+  final bool required_;
+
+  /// A placeholder.
+  final String? placeholder;
+
+  /// A hint.
+  final String? hint;
+
+  /// The choices.
+  final List<HrQuestionOption> options;
+
+  const HrTemplateQuestion({
+    required this.id,
+    required this.section,
+    required this.label,
+    required this.kind,
+    required this.required_,
+    this.placeholder,
+    this.hint,
+    required this.options,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      section.hashCode ^
+      label.hashCode ^
+      kind.hashCode ^
+      required_.hashCode ^
+      placeholder.hashCode ^
+      hint.hashCode ^
+      options.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrTemplateQuestion &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          section == other.section &&
+          label == other.label &&
+          kind == other.kind &&
+          required_ == other.required_ &&
+          placeholder == other.placeholder &&
+          hint == other.hint &&
+          options == other.options;
+}
+
+/// One template, as the library lists it.
+class HrTemplateSummary {
+  /// Its display id (`T01`…).
+  final String tid;
+
+  /// Its stable key.
+  final String key;
+
+  /// Its category's id.
+  final String category;
+
+  /// Its name, in the member's language.
+  final String name;
+
+  /// What it is for.
+  final String description;
+
+  /// The jurisdictions it covers.
+  final List<String> jurisdictions;
+
+  /// `low`, `medium` or `high`.
+  final String risk;
+
+  /// A lawyer should review a document made from it.
+  final bool requiresLawyerReview;
+
+  /// About how long the questions take.
+  final int? estMinutes;
+
+  /// Who it is about.
+  final String? subject;
+
+  /// It delivers English and French in one document.
+  final bool bilingual;
+
+  /// `required`, `applies`, `below` or `union`.
+  final String applicability;
+
+  /// Why, in the member's language.
+  final String applicabilityReason;
+
+  const HrTemplateSummary({
+    required this.tid,
+    required this.key,
+    required this.category,
+    required this.name,
+    required this.description,
+    required this.jurisdictions,
+    required this.risk,
+    required this.requiresLawyerReview,
+    this.estMinutes,
+    this.subject,
+    required this.bilingual,
+    required this.applicability,
+    required this.applicabilityReason,
+  });
+
+  @override
+  int get hashCode =>
+      tid.hashCode ^
+      key.hashCode ^
+      category.hashCode ^
+      name.hashCode ^
+      description.hashCode ^
+      jurisdictions.hashCode ^
+      risk.hashCode ^
+      requiresLawyerReview.hashCode ^
+      estMinutes.hashCode ^
+      subject.hashCode ^
+      bilingual.hashCode ^
+      applicability.hashCode ^
+      applicabilityReason.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrTemplateSummary &&
+          runtimeType == other.runtimeType &&
+          tid == other.tid &&
+          key == other.key &&
+          category == other.category &&
+          name == other.name &&
+          description == other.description &&
+          jurisdictions == other.jurisdictions &&
+          risk == other.risk &&
+          requiresLawyerReview == other.requiresLawyerReview &&
+          estMinutes == other.estMinutes &&
+          subject == other.subject &&
+          bilingual == other.bilingual &&
+          applicability == other.applicability &&
+          applicabilityReason == other.applicabilityReason;
 }
 
 /// Dutiva HR: an estimate of statutory termination pay in lieu of notice
