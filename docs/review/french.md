@@ -1755,10 +1755,10 @@ For the reviewer: keep every `{placeholder}` as is; keep the hedges as strong as
 | `HrCommon.homeEmpty` | Nothing needs you yet. A new workspace starts empty on purpose. | Rien ne vous attend encore. Un nouvel espace commence vide, exprès. | Invest: Home, People, Cases, All areas |
 | `HrCommon.setupTitle` | Getting set up | Pour bien commencer | Invest: Home, People, Cases, All areas |
 | `HrCommon.setupPath` | Company profile, then first-hire documents, then policies, then a guided process, then people when you are ready. | Le profil de l’entreprise, puis les documents d’embauche, puis les politiques, puis un processus guidé, puis les personnes quand vous êtes prêt. | Invest: Home, People, Cases, All areas |
-| `HrCommon.peopleTitle` | Your people. | Vos employés. | Invest: Home, People, Cases, All areas |
-| `HrCommon.peopleEmpty` | No one here yet. People you add show up here, name first. | Personne pour l’instant. Les personnes que vous ajoutez paraissent ici, le nom d’abord. | Invest: Home, People, Cases, All areas |
-| `HrCommon.casesTitle` | What needs care. | Ce qui demande du soin. | Invest: Home, People, Cases, All areas |
-| `HrCommon.casesEmpty` | No open cases. Open ones come first; resolved ones stay visible, at the end. | Aucun dossier ouvert. Les dossiers ouverts viennent d’abord; les dossiers réglés restent visibles, à la fin. | Invest: Home, People, Cases, All areas |
+| `HrCommon.peopleTitle` | Your people. | Vos employés. | Invest: records |
+| `HrCommon.peopleEmpty` | No one here yet. People you add show up here, name first. | Personne pour l’instant. Les personnes que vous ajoutez paraissent ici, le nom d’abord. | Invest: records |
+| `HrCommon.casesTitle` | What needs care. | Ce qui demande du soin. | Invest: records |
+| `HrCommon.casesEmpty` | No open cases. Open ones come first; resolved ones stay visible, at the end. | Aucun dossier ouvert. Les dossiers ouverts viennent d’abord; les dossiers réglés restent visibles, à la fin. | Invest: records |
 | `HrCommon.advisorTitle` | Ask, in plain words. | Demandez, en mots simples. | Invest: Home, People, Cases, All areas |
 | `HrCommon.advisorIntro` | The Advisor proposes; you approve. Until it is in the app, these estimates check the statutory minimums. | Le Conseiller propose; vous approuvez. D’ici son arrivée dans l’app, ces estimations vérifient les minimums prévus par la loi. | Invest: Home, People, Cases, All areas |
 | `HrCommon.language` | Language | Langue | Invest: Home, People, Cases, All areas |

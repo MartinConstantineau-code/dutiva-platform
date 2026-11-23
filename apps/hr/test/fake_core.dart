@@ -1,11 +1,52 @@
 // An in-memory stand-in for the core, so every screen runs without the
-// native library. The rules themselves are tested in Rust (`hr.rs`); this
-// answers the cases the widget tests type, and records what it was asked.
+// native library. The rules themselves are tested in Rust (`hr.rs`,
+// `hr_access.rs`, `hr_work.rs`); this answers what the widget tests type,
+// keeps records like the core's copy (pending until a sync), refuses what
+// the core refuses by the same codes, and records what it was asked.
 
 import 'package:dutiva_hr/core_port.dart';
 
 class FakeCore implements CorePort {
+  FakeCore({this.signedIn, this.organization, this.role = 'owner', this.offline = false});
+
   final asked = <String>[];
+
+  /// The signed-in email, if any.
+  String? signedIn;
+
+  /// The member's organization's name, once they have one.
+  String? organization;
+  String role;
+  bool offline;
+
+  /// What `create_organization` answers: null to create, else the
+  /// rejection code (`waitlist`, `capacity_reached`).
+  String? createRefusal;
+
+  final _people = <String, HrPerson>{};
+  final _cases = <String, HrCase>{};
+  final _notes = <HrCaseNote>[];
+  var _ids = 0;
+
+  String _id() => 'id-${++_ids}';
+
+  HrMembership? get _membership => organization == null
+      ? null
+      : HrMembership(
+          organizationId: 'org-1',
+          organizationName: organization!,
+          role: role,
+          grantedModules: const [],
+          accessExpiresAt: null,
+          writes: role == 'owner' || role == 'admin',
+          modules: const ['advisor', 'employees', 'cases'],
+        );
+
+  void _writer() {
+    if (!(_membership?.writes ?? false)) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'not_allowed');
+    }
+  }
 
   @override
   HrTerminationPay? terminationPay(Jurisdiction j, int completedMonths, String annualSalary) {
@@ -30,4 +71,178 @@ class FakeCore implements CorePort {
     if (j != Jurisdiction.ontario) return null;
     return const HrOvertimePay(hours: '6', threshold: '44', rate: '33.00', pay: '198.00');
   }
+
+  @override
+  Future<String?> signedInEmail() async => signedIn;
+
+  @override
+  Future<void> requestCode(String email) async {
+    asked.add('code $email');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+  }
+
+  @override
+  Future<void> verifyCode(String email, String code) async {
+    asked.add('verify $email $code');
+    if (code != '123456') throw const Failure(kind: FailureKind.rejected, code: 'otp_expired');
+    signedIn = email;
+  }
+
+  @override
+  Future<void> signOut() async {
+    asked.add('sign out');
+    signedIn = null;
+    organization = null;
+    _people.clear();
+    _cases.clear();
+    _notes.clear();
+  }
+
+  @override
+  Future<HrDoor> door() async {
+    asked.add('door');
+    final m = _membership;
+    return HrDoor(needsOrganization: m == null, memberships: [?m]);
+  }
+
+  @override
+  Future<HrDoor> createOrganization(String name, String? legalName) async {
+    asked.add('create $name');
+    if (name.trim().isEmpty) throw const Failure(kind: FailureKind.invalidHr, code: 'blank_name');
+    if (createRefusal case final code?) throw Failure(kind: FailureKind.rejected, code: code);
+    organization = name.trim();
+    role = 'owner';
+    return door();
+  }
+
+  @override
+  Future<List<HrMembership>> memberships() async => [?_membership];
+
+  @override
+  Future<HrMembership?> activeMembership() async => _membership;
+
+  @override
+  Future<void> setActiveOrganization(String organizationId) async {}
+
+  @override
+  Future<List<HrPerson>> people() async =>
+      _people.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  @override
+  Future<String> savePerson(HrPerson person) async {
+    _writer();
+    if (person.name.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_name');
+    }
+    final id = person.id.isEmpty ? _id() : person.id;
+    asked.add('save person ${person.name.trim()}');
+    _people[id] = HrPerson(
+      id: id,
+      name: person.name.trim(),
+      title: person.title,
+      email: person.email,
+      phone: person.phone,
+      department: person.department,
+      employmentType: person.employmentType,
+      jurisdiction: person.jurisdiction,
+      startDate: person.startDate,
+      probationEndDate: person.probationEndDate,
+      terminationDate: person.terminationDate,
+      status: person.status,
+      managerId: person.managerId,
+      createdAt: person.createdAt ?? '2026-11-22T12:00:00Z',
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<List<HrCase>> cases() async => _cases.values.toList();
+
+  @override
+  Future<String> saveCase(HrCase c) async {
+    _writer();
+    if (c.title.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_title');
+    }
+    final id = c.id.isEmpty ? _id() : c.id;
+    asked.add('save case ${c.title.trim()}');
+    _cases[id] = HrCase(
+      id: id,
+      title: c.title.trim(),
+      caseType: c.caseType,
+      employeeId: c.employeeId,
+      jurisdiction: c.jurisdiction,
+      status: c.status,
+      dueDate: c.dueDate,
+      createdAt: c.createdAt ?? '2026-11-22T12:00:00Z',
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<List<HrCaseNote>> caseNotes(String caseId) async =>
+      _notes.where((n) => n.caseId == caseId).toList();
+
+  @override
+  Future<String> addCaseNote(String caseId, String body) async {
+    _writer();
+    if (body.trim().isEmpty) throw const Failure(kind: FailureKind.invalidHr, code: 'blank_note');
+    final id = _id();
+    _notes.add(
+      HrCaseNote(
+        id: id,
+        caseId: caseId,
+        body: body.trim(),
+        createdAt: '2026-11-22T12:00:00Z',
+        pendingSync: true,
+      ),
+    );
+    return id;
+  }
+
+  @override
+  Future<SyncResult> sync() async {
+    asked.add('sync');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    var pushed = 0;
+    for (final e in _people.entries.toList()) {
+      if (e.value.pendingSync) pushed++;
+      _people[e.key] = _settled(e.value);
+    }
+    for (final e in _cases.entries.toList()) {
+      if (e.value.pendingSync) pushed++;
+      _cases[e.key] = HrCase(
+        id: e.value.id,
+        title: e.value.title,
+        caseType: e.value.caseType,
+        employeeId: e.value.employeeId,
+        jurisdiction: e.value.jurisdiction,
+        status: e.value.status,
+        dueDate: e.value.dueDate,
+        createdAt: e.value.createdAt,
+        pendingSync: false,
+      );
+    }
+    return SyncResult(pushed: pushed, rejected: 0, accounts: 0, events: 0);
+  }
+
+  HrPerson _settled(HrPerson p) => HrPerson(
+    id: p.id,
+    name: p.name,
+    title: p.title,
+    email: p.email,
+    phone: p.phone,
+    department: p.department,
+    employmentType: p.employmentType,
+    jurisdiction: p.jurisdiction,
+    startDate: p.startDate,
+    probationEndDate: p.probationEndDate,
+    terminationDate: p.terminationDate,
+    status: p.status,
+    managerId: p.managerId,
+    createdAt: p.createdAt,
+    pendingSync: false,
+  );
 }

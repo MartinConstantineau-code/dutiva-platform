@@ -24,8 +24,11 @@ import 'dart:io';
 const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor'};
 
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
-/// destination) and have no vault or device lock yet.
+/// destination).
 const _noCarry = {'hr'};
+
+/// Apps with no device lock yet (HR's joins with its settings, ADR-0020).
+const _noLock = {'hr'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.
@@ -136,7 +139,8 @@ void main() {
       'index.html dark theme-color is not $dark',
     );
     for (final script in [
-      if (!_noCarry.contains(app)) ...['vault_store.js', 'passkey_lock.js'],
+      'vault_store.js',
+      if (!_noLock.contains(app)) 'passkey_lock.js',
       'install.js',
       'boot.js',
       'flutter_bootstrap.js',

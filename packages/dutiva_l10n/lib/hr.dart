@@ -15,3 +15,4 @@ export 'src/msg.dart';
 
 part 'src/hr/common.dart';
 part 'src/hr/estimates.dart';
+part 'src/hr/workspace.dart';

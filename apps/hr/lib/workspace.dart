@@ -1,0 +1,190 @@
+// The app's state over the core: who is signed in, which organization they
+// work in, and its people and cases as the core holds them (ADR-0020).
+// Reads come from the device's copy, so the app opens offline; a change is
+// saved by the core at once and sent on the next sync. No rule lives here:
+// the core decides what a member may see and change.
+
+import 'dart:async';
+
+import 'package:dutiva_l10n/hr.dart';
+import 'package:flutter/foundation.dart';
+
+import 'core_port.dart';
+
+/// Where the person is.
+enum Stage {
+  /// Opening the device's copy.
+  opening,
+
+  /// Nobody signed in on this device.
+  signedOut,
+
+  /// Signed in, in no organization yet: the door asks them to name one.
+  needsOrganization,
+
+  /// In an organization's workspace.
+  ready,
+}
+
+/// One person's view of the workspace.
+class Workspace extends ChangeNotifier {
+  Workspace(this.core);
+
+  final CorePort core;
+
+  Stage stage = Stage.opening;
+  String? email;
+  HrMembership? active;
+  List<HrMembership> memberships = const [];
+  List<HrPerson> people = const [];
+  List<HrCase> cases = const [];
+
+  /// The last sync's problem, shown as a quiet banner; null when it went
+  /// through.
+  Msg? notice;
+  bool syncing = false;
+
+  /// Whether the member may change the organization's records.
+  bool get writes => active?.writes ?? false;
+
+  /// Whether the member may open [module] (the core's scope rule).
+  bool opens(String module) => active?.modules.contains(module) ?? false;
+
+  /// Opens from the device's copy, then syncs in the background.
+  Future<void> load() async {
+    email = await core.signedInEmail();
+    if (email == null) {
+      stage = Stage.signedOut;
+      notifyListeners();
+      return;
+    }
+    await _readLocal();
+    stage = active == null ? Stage.needsOrganization : Stage.ready;
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  Future<void> _readLocal() async {
+    memberships = await core.memberships();
+    active = await core.activeMembership();
+    people = await core.people();
+    cases = await core.cases();
+  }
+
+  /// After the code is accepted: the door, then the workspace.
+  Future<void> signedIn(String signedInEmail) async {
+    email = signedInEmail;
+    final door = await core.door();
+    await _readLocal();
+    stage = door.needsOrganization ? Stage.needsOrganization : Stage.ready;
+    notifyListeners();
+    if (stage == Stage.ready) unawaited(sync());
+  }
+
+  /// Creates the member's organization. Throws the core's [Failure]
+  /// (`rejected` with `waitlist` or `capacity_reached` when full).
+  Future<void> createOrganization(String name, String? legalName) async {
+    await core.createOrganization(name, legalName);
+    await _readLocal();
+    stage = active == null ? Stage.needsOrganization : Stage.ready;
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  Future<void> switchTo(String organizationId) async {
+    await core.setActiveOrganization(organizationId);
+    await _readLocal();
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  Future<void> signOut() async {
+    await core.signOut();
+    email = null;
+    active = null;
+    memberships = const [];
+    people = const [];
+    cases = const [];
+    notice = null;
+    stage = Stage.signedOut;
+    notifyListeners();
+  }
+
+  /// Sends what is queued and reads the organization again. Offline keeps
+  /// everything queued and says so; a lost session sends them to sign in
+  /// without losing anything.
+  Future<void> sync() async {
+    if (syncing || stage == Stage.signedOut) return;
+    syncing = true;
+    notifyListeners();
+    try {
+      await core.sync();
+      notice = null;
+    } on Failure catch (f) {
+      notice = switch (f.kind) {
+        FailureKind.offline => HrAccess.offline,
+        FailureKind.signedOut => HrAccess.signedOut,
+        FailureKind.store || FailureKind.storeLocked => HrAccess.storeError,
+        _ => HrAccess.serverError,
+      };
+    } finally {
+      syncing = false;
+      try {
+        await _readLocal();
+        if (stage == Stage.ready && active == null) stage = Stage.needsOrganization;
+        if (stage == Stage.needsOrganization && active != null) stage = Stage.ready;
+      } on Failure {
+        // The device's copy stays as it was shown.
+      }
+      notifyListeners();
+    }
+  }
+
+  Future<String> savePerson(HrPerson person) async {
+    final id = await core.savePerson(person);
+    people = await core.people();
+    notifyListeners();
+    unawaited(sync());
+    return id;
+  }
+
+  Future<String> saveCase(HrCase c) async {
+    final id = await core.saveCase(c);
+    cases = await core.cases();
+    notifyListeners();
+    unawaited(sync());
+    return id;
+  }
+
+  Future<List<HrCaseNote>> caseNotes(String caseId) => core.caseNotes(caseId);
+
+  Future<void> addCaseNote(String caseId, String body) async {
+    await core.addCaseNote(caseId, body);
+    notifyListeners();
+    unawaited(sync());
+  }
+
+  HrPerson? person(String? id) {
+    if (id == null) return null;
+    for (final p in people) {
+      if (p.id == id) return p;
+    }
+    return null;
+  }
+}
+
+/// The sentence for a rule the core refused, by its code.
+Msg ruleMessage(Failure f) {
+  if (f.kind != FailureKind.invalidHr) return HrAccess.ruleGeneric;
+  return switch (f.code) {
+    'blank_name' => HrAccess.ruleBlankName,
+    'blank_title' => HrAccess.ruleBlankTitle,
+    'blank_note' => HrAccess.ruleBlankNote,
+    'bad_email' => HrAccess.ruleBadEmail,
+    'bad_date' => HrAccess.ruleBadDate,
+    'ends_before_start' => HrAccess.ruleEndsBeforeStart,
+    'not_allowed' => HrAccess.ruleNotAllowed,
+    'too_long' => HrAccess.ruleTooLong,
+    _ => HrAccess.ruleGeneric,
+  };
+}

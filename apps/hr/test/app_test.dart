@@ -1,6 +1,8 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
+import 'package:dutiva_hr/core_port.dart' show HrPerson;
+import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
@@ -12,25 +14,30 @@ import 'fake_core.dart';
 const phone = Size(390, 844);
 const laptop = Size(1280, 800);
 
+/// Pumps the app. By default someone is signed in, in an organization
+/// whose workspace is empty, as a new owner's is.
 Future<FakeCore> pumpApp(
   WidgetTester tester, {
   Size size = phone,
   bool french = false,
   ThemeMode theme = ThemeMode.light,
   Prefs? prefs,
+  FakeCore? core,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
-  final core = FakeCore();
+  final fake = core ?? FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+  final workspace = Workspace(fake);
+  await workspace.load();
   await tester.pumpWidget(
     HrApp(
-      core: core,
+      boot: Future.value(workspace),
       prefs: prefs ?? Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
     ),
   );
   await tester.pumpAndSettle();
-  return core;
+  return fake;
 }
 
 String en(Msg m) => m.en;
@@ -49,6 +56,14 @@ Future<void> reach(WidgetTester tester, Finder finder) async {
 
 Future<void> type(WidgetTester tester, String key, String text) async {
   final field = find.byKey(ValueKey(key));
+  if (field.evaluate().isEmpty) {
+    // Above the fold after a scroll down: scroll the top page back up.
+    await tester.scrollUntilVisible(
+      field,
+      -200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+  }
   await tester.ensureVisible(field);
   await tester.enterText(field, text);
   await tester.pump();
@@ -56,6 +71,14 @@ Future<void> type(WidgetTester tester, String key, String text) async {
 
 Future<void> press(WidgetTester tester, String key) async {
   final button = find.byKey(ValueKey(key));
+  if (button.evaluate().isEmpty) {
+    // Below the fold of a lazy list: scroll the top page until it is built.
+    await tester.scrollUntilVisible(
+      button,
+      200,
+      scrollable: find.byType(Scrollable).hitTestable().first,
+    );
+  }
   await tester.ensureVisible(button);
   await tester.pumpAndSettle();
   await tester.tap(button);
@@ -113,6 +136,137 @@ void main() {
       expect(find.text(HrCommon.peopleEmpty.en), findsOneWidget);
       await openTab(tester, HrCommon.cases);
       expect(find.text(HrCommon.casesEmpty.en), findsOneWidget);
+    });
+
+    testWidgets('the build with no server set says so, never a demo', (tester) async {
+      final boot = Future<Workspace>.error(const NotConfigured())..ignore();
+      await tester.pumpWidget(HrApp(boot: boot, prefs: Prefs()));
+      await tester.pumpAndSettle();
+      expect(find.text(HrAccess.notConfigured.en), findsOneWidget);
+    });
+  });
+
+  group('signing in and the door', () {
+    testWidgets('a new person signs in with a code and names their organization', (tester) async {
+      final core = await pumpApp(tester, core: FakeCore());
+      expect(find.text(HrAccess.signInTitle.en), findsOneWidget);
+      await type(tester, 'email', 'owner@maple.ca');
+      await press(tester, 'send-code');
+      expect(core.asked.last, 'code owner@maple.ca');
+      expect(find.text('Enter the 6-digit code we sent to owner@maple.ca.'), findsOneWidget);
+      await type(tester, 'code', '123456');
+      await press(tester, 'verify');
+      // No organization yet: the door, never a demo.
+      expect(find.text(HrAccess.doorTitle.en), findsOneWidget);
+      await type(tester, 'org-name', 'Maple Bakery');
+      await press(tester, 'create-org');
+      expect(core.asked, contains('create Maple Bakery'));
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.text('Maple Bakery'), findsOneWidget);
+      expect(find.text(HrCommon.homeEmpty.en), findsOneWidget);
+    });
+
+    testWidgets('a wrong code says so, in French', (tester) async {
+      await pumpApp(tester, core: FakeCore(), french: true, theme: ThemeMode.dark);
+      await type(tester, 'email', 'owner@maple.ca');
+      await press(tester, 'send-code');
+      await type(tester, 'code', '000000');
+      await press(tester, 'verify');
+      expect(find.text(HrAccess.badCode.fr), findsOneWidget);
+    });
+
+    testWidgets('a full platform puts them on the waitlist, plainly', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca')..createRefusal = 'waitlist';
+      await pumpApp(tester, core: core, size: laptop);
+      await type(tester, 'org-name', 'Maple Bakery');
+      await press(tester, 'create-org');
+      expect(find.text(HrAccess.waitlist.en), findsOneWidget);
+      expect(find.byType(NavigationRail), findsNothing);
+    });
+
+    testWidgets('signing out erases the device copy and returns to sign-in', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.allAreas);
+      final out = find.byKey(const ValueKey('sign-out'));
+      await reach(tester, out);
+      await tester.tap(out);
+      await tester.pumpAndSettle();
+      expect(core.asked, contains('sign out'));
+      expect(find.text(HrAccess.signInTitle.en), findsOneWidget);
+    });
+  });
+
+  group('people and cases', () {
+    testWidgets('an owner adds a person; it waits to sync, then syncs', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.people);
+      await press(tester, 'add-person');
+      await press(tester, 'save-person');
+      // The core's rule, in the member's words.
+      expect(find.text(HrAccess.ruleBlankName.en), findsOneWidget);
+      await type(tester, 'person-name', 'Ada Lovelace');
+      await press(tester, 'save-person');
+      expect(core.asked, contains('save person Ada Lovelace'));
+      expect(find.text('Ada Lovelace'), findsOneWidget);
+      expect(find.text('1 person'), findsOneWidget);
+      // The save asked for a sync; the record is now the server's.
+      expect(core.asked.last, 'sync');
+      expect(find.text(HrAccess.pending.en), findsNothing);
+    });
+
+    testWidgets('a case about a person, with a note, in French on a laptop', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
+      await core.savePerson(
+        const HrPerson(
+          id: '',
+          name: 'Ada Lovelace',
+          jurisdiction: 'Ontario',
+          status: 'active',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop, french: true);
+      await openTab(tester, HrCommon.cases, french: true);
+      await press(tester, 'open-case');
+      expect(find.text(HrRecords.careNote.fr), findsOneWidget);
+      await type(tester, 'case-title', 'Demande d’adaptation');
+      await press(tester, 'save-case');
+      expect(core.asked, contains('save case Demande d’adaptation'));
+      expect(find.text('1 dossier ouvert'), findsOneWidget);
+      await tester.tap(find.text('Demande d’adaptation'));
+      await tester.pumpAndSettle();
+      expect(find.text(HrRecords.noNotes.fr), findsOneWidget);
+      await type(tester, 'note', 'Rencontre faite; chaise ergonomique commandée.');
+      await press(tester, 'add-note');
+      expect(find.text('Rencontre faite; chaise ergonomique commandée.'), findsOneWidget);
+    });
+
+    testWidgets('a manager reads, is told why, and has no add buttons', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'manager'),
+      );
+      await openTab(tester, HrCommon.people);
+      expect(find.byKey(const ValueKey('add-person')), findsNothing);
+      expect(find.text(HrAccess.readOnly.en), findsOneWidget);
+      await openTab(tester, HrCommon.cases);
+      expect(find.byKey(const ValueKey('open-case')), findsNothing);
+    });
+
+    testWidgets('offline, changes stay on the device and the banner says so', (tester) async {
+      final core = FakeCore(
+        signedIn: 'owner@maple.ca',
+        organization: 'Maple Bakery',
+        offline: true,
+      );
+      await pumpApp(tester, core: core);
+      expect(find.text(HrAccess.offline.en), findsOneWidget);
+      await openTab(tester, HrCommon.people);
+      await press(tester, 'add-person');
+      await type(tester, 'person-name', 'Grace Hopper');
+      await press(tester, 'save-person');
+      expect(find.text('Grace Hopper'), findsOneWidget);
+      expect(find.text(HrAccess.pending.en), findsOneWidget);
     });
   });
 

@@ -14,13 +14,16 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'app.dart';
 import 'core_port.dart';
+import 'records.dart';
 import 'screens.dart';
+import 'workspace.dart';
 
 class Shell extends StatefulWidget {
-  const Shell({super.key, required this.core, required this.prefs});
+  const Shell({super.key, required this.core, required this.prefs, required this.workspace});
 
   final CorePort core;
   final Prefs prefs;
+  final Workspace workspace;
 
   @override
   State<Shell> createState() => _ShellState();
@@ -55,11 +58,19 @@ class _ShellState extends State<Shell> {
     final pages = IndexedStack(
       index: _tab,
       children: [
-        _stack(0, HomeScreen(openAdvisor: () => _select(1))),
+        _stack(
+          0,
+          HomeScreen(
+            workspace: widget.workspace,
+            openAdvisor: () => _select(1),
+            openPeople: () => _select(2),
+            openCases: () => _select(3),
+          ),
+        ),
         _stack(1, AdvisorScreen(core: widget.core)),
-        _stack(2, const PeopleScreen()),
-        _stack(3, const CasesScreen()),
-        _stack(4, AreasScreen(prefs: widget.prefs)),
+        _stack(2, PeopleScreen(workspace: widget.workspace)),
+        _stack(3, CasesScreen(workspace: widget.workspace)),
+        _stack(4, AreasScreen(prefs: widget.prefs, workspace: widget.workspace)),
       ],
     );
     const icons = [

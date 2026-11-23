@@ -4,12 +4,28 @@ Back to [Home](Home.md). Dutiva HR's Flutter app (`apps/hr`, package
 `dutiva_hr`), the native HR product of
 [ADR-0019](../adr/0019-hr-press-ops-sentinel-native.md): phone first, a
 rail on wide windows, and the same app installed from the browser
-([ADR-0008](../adr/0008-web-apps.md)). It is the first slice of HR's
-redesign from the prototype: the shell, the empty workspace, and the
-statutory estimates from the core. It has no HR account, store or sync
-yet, so it opens straight to Home.
+([ADR-0008](../adr/0008-web-apps.md)). It is being built to the whole
+HR workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)), at full
+parity before it ships, to retire the React workspace. Built so far:
+sign-in, the organization door, People, Cases and their notes over the
+core's `hr_work`, and the statutory estimates.
 
 ## What it shows
+
+- **Sign-in with an emailed code**, as every Dutiva app, then **the
+  door**: a member in no organization names one and starts with an
+  empty workspace (self-serve, `create_organization`); a full platform
+  puts them on the waitlist, said plainly. A build with no server set
+  says so; there is no demo to fall back on.
+- **People and Cases from the core's copy.** The lists read the
+  device's encrypted copy, so the app opens offline. Owners and admins
+  add and edit people, open cases and write notes; every other role
+  reads, and is told why. Each record says when it is waiting to sync,
+  or the server's refusal. A case's page carries the gold care edge and
+  a reminder to write what the person would be comfortable reading.
+- **Home** counts open cases and people once there are some, and shows
+  a quiet banner when the last sync could not finish (offline, session
+  ended), with Try again.
 
 - **Five destinations**, from the prototype's bottom bar: Home, Advisor,
   People, Cases and All areas. A Material navigation bar on phones, the
@@ -27,8 +43,10 @@ yet, so it opens straight to Home.
   page carries the standing disclaimer.
 - **All areas**: the prototype's areas, grouped as it groups them. Those
   not in the app yet say so plainly ("Dutiva HR on the web has it").
-  Below them, the language and theme, and the crisis line: 988, in fixed
-  words, with "Dutiva HR does not screen, assess or diagnose anyone."
+  Below them, the organization (switching between the member's
+  organizations, Sync now, Sign out, which erases the device's copy),
+  the language and theme, and the crisis line: 988, in fixed words, with
+  "Dutiva HR does not screen, assess or diagnose anyone."
 
 ## The look
 
@@ -42,32 +60,37 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 
 | File | What it holds |
 |---|---|
-| `lib/main.dart` | Boot: edge to edge, Lora's licence, the core's library, `HrApp`. |
-| `lib/app.dart` | `HrApp` (themes, locales, the system bars) and `Prefs`, the language and theme for the session. |
-| `lib/core_port.dart` | `CorePort`, the app's whole view of the core, `Jurisdiction`, and `BridgeCore`, the real one (the bridge's free functions `hrTerminationPay` and `hrOvertimePay`). |
+| `lib/main.dart` | Boot: edge to edge, Lora's licence, the core's library, HR's encrypted copy (`DutivaCore.openHr`, its key `dutiva.hr.db_key.v1` in the secure store, `hr.db`; in the browser `openWebCore`), the `Workspace`, `HrApp`. `SUPABASE_URL` and `SUPABASE_ANON_KEY` come from `--dart-define`. |
+| `lib/web_core.dart` | The core in the browser: `openWebVault` (`dutiva_web`) with the vault named `hr`. |
+| `lib/app.dart` | `HrApp` (themes, locales, the system bars, and the stage: sign-in, the door, the shell), `Prefs`, and `NotConfigured`. |
+| `lib/core_port.dart` | `CorePort`, the app's whole view of the core (the estimates, sign-in, the door, memberships, people, cases, notes, sync), `Jurisdiction`, and `BridgeCore`, the real one. |
+| `lib/workspace.dart` | `Workspace`, the app's state over the core: the stage, the active membership, people and cases from the device's copy, a sync that turns offline or a lost session into a quiet notice, and `ruleMessage` (the core's `InvalidHr` codes in words). |
+| `lib/sign_in.dart` | `SignInScreen` (email, then the code) and `OrganizationDoor` (name, legal name, the waitlist). |
+| `lib/records.dart` | People (`PeopleScreen`, `PersonForm`) and cases (`CasesScreen`, `CaseForm`, `CaseScreen` with its notes); `SyncLine`, `DateField`, `ChoiceField`. |
 | `lib/shell.dart` | The five destinations, a bar or a rail, each tab with its own stack. |
-| `lib/screens.dart` | `HrPage` and `HrCard`, Home, People, Cases, the Advisor page, All areas and an area not in the app yet. |
+| `lib/screens.dart` | `HrPage`, `HrCard`, `Quiet`, `SyncNotice`, Home, the Advisor page, All areas and an area not in the app yet. |
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
-| `web/` | The installable web app: manifest, page, offline shell (`sw.js`), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core and 12 widget tests: phone and laptop, English and French, light and dark, iOS. |
+| `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 21 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
 `package:dutiva_l10n/hr.dart`: `HrCommon` (the shell, the areas, the
-notices) and `HrEstimates`. The disclaimer, the estimate's hedge, the
+notices), `HrEstimates`, `HrAccess` (sign-in, the door, sync and the
+core's rules) and `HrRecords` (people and cases). The disclaimer, the estimate's hedge, the
 statute names and several area names are ported with the HR web app's
 authored French; the rest is `[FR self-authored]`, and all of it is on
 the French review list (`tool/fr_review.dart`).
 
 ## Not yet
 
-- HR's account, workspace and sync in the core: people, cases, tasks,
-  documents, policies, and the Advisor's conversation on the one AI
-  pattern ([ADR-0018](../adr/0018-one-ai-pattern.md)), adopted in an HR
-  ADR of its own first.
-- The shared sensory and access settings (ADR-0017, Amended).
-- Language and theme kept between visits (they last the session today).
-- The Kotlin and Swift bindings for the `hr` functions, regenerated on
-  Linux (the Windows GNU toolchain cannot link the UniFFI library).
-- Seen on a device or emulator, and the web build served and installed.
+Everything else in ADR-0020, decision 1, in its build order: tasks,
+policies, compliance, notifications and a fuller Home; the Advisor on
+ADR-0018 (an HR ADR first); documents and signing; workflows;
+knowledge; hiring, wellbeing, communications, compensation, analytics,
+memory; settings (team, roles and scopes, modules, billing, AI models),
+support, export and the organization's own deletion; the person's notes,
+leaves, onboarding, reviews and expiries; a manager picker; the device
+lock; language and theme kept between visits; the shared sensory and
+access settings; seen on a device and the web build served.

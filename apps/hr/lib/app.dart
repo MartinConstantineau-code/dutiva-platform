@@ -1,6 +1,7 @@
 // Dutiva HR, the app: the shared look (ADR-0017, HR's Lora titles), both
-// languages, both themes, and the shell. A workspace starts empty on
-// purpose; no app ships a demo in any build (ADR-0019, decision 5).
+// languages, both themes, and where the person is: signing in, naming
+// their organization, or in its workspace (ADR-0020). A workspace starts
+// empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -8,11 +9,13 @@ import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
-import 'core_port.dart';
+import 'screens.dart';
 import 'shell.dart';
+import 'sign_in.dart';
+import 'workspace.dart';
 
 /// The person's choices for this device: language and theme. Kept for the
-/// session today; they persist once the app has a store.
+/// session today; they persist once the app keeps preferences.
 class Prefs extends ChangeNotifier {
   Prefs({this.locale, this.themeMode = ThemeMode.system});
 
@@ -31,10 +34,16 @@ class Prefs extends ChangeNotifier {
   }
 }
 
-class HrApp extends StatelessWidget {
-  const HrApp({super.key, required this.core, required this.prefs});
+/// The build has no server set: said plainly, never a demo instead.
+class NotConfigured implements Exception {
+  const NotConfigured();
+}
 
-  final CorePort core;
+class HrApp extends StatelessWidget {
+  const HrApp({super.key, required this.boot, required this.prefs});
+
+  /// The workspace, once the core is open.
+  final Future<Workspace> boot;
   final Prefs prefs;
 
   @override
@@ -56,7 +65,45 @@ class HrApp extends StatelessWidget {
         value: systemBarsFor(Theme.of(context).brightness),
         child: child!,
       ),
-      home: Shell(core: core, prefs: prefs),
+      home: FutureBuilder<Workspace>(
+        future: boot,
+        builder: (context, snap) {
+          if (snap.hasError) {
+            return _Message(
+              snap.error is NotConfigured ? HrAccess.notConfigured : HrAccess.storeError,
+            );
+          }
+          final w = snap.data;
+          if (w == null) {
+            return const Scaffold(body: Center(child: CircularProgressIndicator.adaptive()));
+          }
+          return ListenableBuilder(
+            listenable: w,
+            builder: (context, _) => switch (w.stage) {
+              Stage.opening => const Scaffold(
+                body: Center(child: CircularProgressIndicator.adaptive()),
+              ),
+              Stage.signedOut => SignInScreen(workspace: w),
+              Stage.needsOrganization => OrganizationDoor(workspace: w),
+              Stage.ready => Shell(core: w.core, prefs: prefs, workspace: w),
+            },
+          );
+        },
+      ),
+    ),
+  );
+}
+
+class _Message extends StatelessWidget {
+  const _Message(this.text);
+  final Msg text;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: Padding(padding: const EdgeInsets.all(Space.lg), child: Quiet(context.t(text))),
+      ),
     ),
   );
 }

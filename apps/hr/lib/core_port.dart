@@ -2,16 +2,27 @@
 // flutter_rust_bridge (`BridgeCore`); tests use an in-memory fake, so every
 // screen is checked in both languages and themes without the native library.
 //
-// Today that is the statutory estimates (the core's `hr` module, ADR-0019):
-// pure rules, no store, so they work before sign-in and offline. People,
-// cases and the rest join when the core syncs HR's workspace.
+// The statutory estimates are pure rules (the core's `hr` module, ADR-0019);
+// the workspace (sign-in, the organization door, people and cases) is the
+// core's `hr_work` (ADR-0020): an organization's records cached on the
+// device and synced. Every rule is the core's; the app only asks.
 
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 
 export 'package:dutiva_bridge/dutiva_bridge.dart'
-    show Failure, FailureKind, HrOvertimePay, HrTerminationPay;
+    show
+        Failure,
+        FailureKind,
+        HrCase,
+        HrCaseNote,
+        HrDoor,
+        HrMembership,
+        HrOvertimePay,
+        HrPerson,
+        HrTerminationPay,
+        SyncResult;
 
-/// HR's jurisdictions, as the core's codes (its fact sheet: three, no more).
+/// HR's jurisdictions for the estimates, as the core's codes.
 enum Jurisdiction {
   ontario('ON'),
   quebec('QC'),
@@ -30,11 +41,38 @@ abstract interface class CorePort {
 
   /// One week's statutory overtime pay; null where not encoded.
   HrOvertimePay? overtimePay(Jurisdiction j, String hoursWorked, String hourlyRate);
+
+  /// The signed-in email, if anyone is signed in on this device.
+  Future<String?> signedInEmail();
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+
+  /// Erases this device's copy of the workspace.
+  Future<void> signOut();
+
+  /// Claims waiting invitations and reads the member's organizations.
+  Future<HrDoor> door();
+  Future<HrDoor> createOrganization(String name, String? legalName);
+  Future<List<HrMembership>> memberships();
+  Future<HrMembership?> activeMembership();
+  Future<void> setActiveOrganization(String organizationId);
+
+  Future<List<HrPerson>> people();
+  Future<String> savePerson(HrPerson person);
+  Future<List<HrCase>> cases();
+  Future<String> saveCase(HrCase c);
+  Future<List<HrCaseNote>> caseNotes(String caseId);
+  Future<String> addCaseNote(String caseId, String body);
+
+  /// Sends what is queued and reads the organization again.
+  Future<SyncResult> sync();
 }
 
 /// The real core.
 class BridgeCore implements CorePort {
-  const BridgeCore();
+  BridgeCore(this._core);
+
+  final DutivaCore _core;
 
   @override
   HrTerminationPay? terminationPay(Jurisdiction j, int completedMonths, String annualSalary) =>
@@ -47,4 +85,43 @@ class BridgeCore implements CorePort {
   @override
   HrOvertimePay? overtimePay(Jurisdiction j, String hoursWorked, String hourlyRate) =>
       hrOvertimePay(jurisdiction: j.code, hoursWorked: hoursWorked, hourlyRate: hourlyRate);
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> signOut() => _core.signOut();
+
+  @override
+  Future<HrDoor> door() => _core.hrDoor();
+  @override
+  Future<HrDoor> createOrganization(String name, String? legalName) =>
+      _core.hrCreateOrganization(name: name, legalName: legalName);
+  @override
+  Future<List<HrMembership>> memberships() => _core.hrMemberships();
+  @override
+  Future<HrMembership?> activeMembership() => _core.hrActiveMembership();
+  @override
+  Future<void> setActiveOrganization(String organizationId) =>
+      _core.setHrActiveOrganization(organizationId: organizationId);
+
+  @override
+  Future<List<HrPerson>> people() => _core.hrPeople();
+  @override
+  Future<String> savePerson(HrPerson person) => _core.hrSavePerson(person: person);
+  @override
+  Future<List<HrCase>> cases() => _core.hrCases();
+  @override
+  Future<String> saveCase(HrCase c) => _core.hrSaveCase(case_: c);
+  @override
+  Future<List<HrCaseNote>> caseNotes(String caseId) => _core.hrCaseNotes(caseId: caseId);
+  @override
+  Future<String> addCaseNote(String caseId, String body) =>
+      _core.hrAddCaseNote(caseId: caseId, body: body);
+
+  @override
+  Future<SyncResult> sync() => _core.sync_();
 }

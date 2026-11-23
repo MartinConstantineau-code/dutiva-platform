@@ -1,8 +1,8 @@
 // HR's screens, phone first and widened after (AGENTS.md rules 7 and 8):
-// Home, the Advisor's statutory estimates, People, Cases and All areas.
-// A workspace starts empty on purpose: no sample person, case or number
-// ships in a live app (ADR-0019, decision 5). Areas the app does not draw
-// yet say so plainly.
+// Home, the Advisor's statutory estimates and All areas (People and Cases
+// are in records.dart). A workspace starts empty on purpose: no sample
+// person, case or number ships in any build (ADR-0019, decision 5). Areas
+// the app does not draw yet say so plainly.
 
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -15,6 +15,7 @@ import 'adaptive.dart';
 import 'app.dart';
 import 'core_port.dart';
 import 'estimates.dart';
+import 'workspace.dart';
 
 /// The widest a page of prose grows on a wide window.
 const _readingColumn = 720.0;
@@ -103,29 +104,99 @@ class Quiet extends StatelessWidget {
   );
 }
 
-class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.openAdvisor});
-  final VoidCallback openAdvisor;
+/// The last sync's problem, quietly, with a way to try again.
+class SyncNotice extends StatelessWidget {
+  const SyncNotice({super.key, required this.workspace});
+  final Workspace workspace;
 
   @override
-  Widget build(BuildContext context) => HrPage(
-    title: context.t(HrCommon.homeTitle),
-    children: [
-      HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))]),
-      HrCard(
-        title: context.t(HrCommon.setupTitle),
-        children: [
-          Quiet(context.t(HrCommon.setupPath)),
-          const SizedBox(height: Space.md),
-          FilledButton.icon(
-            onPressed: openAdvisor,
-            icon: const Icon(LucideIcons.calculator),
-            label: Text(context.t(HrEstimates.noticeTitle)),
+  Widget build(BuildContext context) {
+    final notice = workspace.notice;
+    if (notice == null) return const SizedBox.shrink();
+    return HrCard(
+      children: [
+        Semantics(liveRegion: true, child: Text(context.t(notice))),
+        const SizedBox(height: Space.sm),
+        TextButton(
+          onPressed: workspace.syncing ? null : workspace.sync,
+          child: Text(context.t(HrAccess.retry)),
+        ),
+      ],
+    );
+  }
+}
+
+class HomeScreen extends StatelessWidget {
+  const HomeScreen({
+    super.key,
+    required this.workspace,
+    required this.openAdvisor,
+    required this.openPeople,
+    required this.openCases,
+  });
+  final Workspace workspace;
+  final VoidCallback openAdvisor;
+  final VoidCallback openPeople;
+  final VoidCallback openCases;
+
+  @override
+  Widget build(BuildContext context) =>
+      ListenableBuilder(listenable: workspace, builder: (context, _) => _build(context));
+
+  Widget _build(BuildContext context) {
+    final people = workspace.people.length;
+    final open = workspace.cases.where((c) => c.status != 'resolved').length;
+    final empty = people == 0 && workspace.cases.isEmpty;
+    return HrPage(
+      title: context.t(HrCommon.homeTitle),
+      children: [
+        if (workspace.active case final m?) Quiet(m.organizationName),
+        const SizedBox(height: Space.sm),
+        SyncNotice(workspace: workspace),
+        if (empty)
+          HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
+        else
+          HrCard(
+            children: [
+              ListTile(
+                key: const ValueKey('home-cases'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(LucideIcons.heartHandshake),
+                title: Text(
+                  context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
+                    'n': '$open',
+                  }),
+                ),
+                onTap: openCases,
+              ),
+              ListTile(
+                key: const ValueKey('home-people'),
+                contentPadding: EdgeInsets.zero,
+                leading: const Icon(LucideIcons.users),
+                title: Text(
+                  context.tf(plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther), {
+                    'n': '$people',
+                  }),
+                ),
+                onTap: openPeople,
+              ),
+            ],
           ),
-        ],
-      ),
-    ],
-  );
+        HrCard(
+          title: context.t(HrCommon.setupTitle),
+          children: [
+            Quiet(context.t(HrCommon.setupPath)),
+            const SizedBox(height: Space.md),
+            FilledButton.icon(
+              onPressed: openAdvisor,
+              icon: const Icon(LucideIcons.calculator),
+              label: Text(context.t(HrEstimates.noticeTitle)),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
 }
 
 class AdvisorScreen extends StatelessWidget {
@@ -145,36 +216,13 @@ class AdvisorScreen extends StatelessWidget {
   );
 }
 
-class PeopleScreen extends StatelessWidget {
-  const PeopleScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => HrPage(
-    title: context.t(HrCommon.peopleTitle),
-    children: [
-      HrCard(children: [Quiet(context.t(HrCommon.peopleEmpty))]),
-    ],
-  );
-}
-
-class CasesScreen extends StatelessWidget {
-  const CasesScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => HrPage(
-    title: context.t(HrCommon.casesTitle),
-    children: [
-      HrCard(children: [Quiet(context.t(HrCommon.casesEmpty))]),
-    ],
-  );
-}
-
 /// Every area, grouped as the prototype groups them, then the settings and
 /// the crisis line. Navigation lives here as a destination of its own,
 /// never hidden in a settings sheet.
 class AreasScreen extends StatelessWidget {
-  const AreasScreen({super.key, required this.prefs});
+  const AreasScreen({super.key, required this.prefs, required this.workspace});
   final Prefs prefs;
+  final Workspace workspace;
 
   static const groups = [
     (
@@ -255,6 +303,39 @@ class AreasScreen extends StatelessWidget {
               ),
             ),
           ],
+        ),
+        ListenableBuilder(
+          listenable: workspace,
+          builder: (context, _) => HrCard(
+            title: context.t(HrAccess.organization),
+            children: [
+              if (workspace.active case final m?) Text(m.organizationName),
+              if (workspace.email case final e?) Quiet(e),
+              for (final m in workspace.memberships)
+                if (m.organizationId != workspace.active?.organizationId)
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(LucideIcons.arrowLeftRight),
+                    title: Text(m.organizationName),
+                    subtitle: Text(context.t(HrAccess.switchOrg)),
+                    onTap: () => workspace.switchTo(m.organizationId),
+                  ),
+              const SizedBox(height: Space.sm),
+              TextButton.icon(
+                onPressed: workspace.syncing ? null : workspace.sync,
+                icon: const Icon(LucideIcons.refreshCw),
+                label: Text(context.t(HrAccess.syncNow)),
+              ),
+              const SizedBox(height: Space.sm),
+              Quiet(context.t(HrAccess.signOutNote)),
+              TextButton.icon(
+                key: const ValueKey('sign-out'),
+                onPressed: workspace.signOut,
+                icon: const Icon(LucideIcons.logOut),
+                label: Text(context.t(HrAccess.signOut)),
+              ),
+            ],
+          ),
         ),
         HrCard(
           care: true,
