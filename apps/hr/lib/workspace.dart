@@ -10,6 +10,7 @@ import 'package:dutiva_l10n/hr.dart';
 import 'package:flutter/foundation.dart';
 
 import 'core_port.dart';
+import 'device_model.dart';
 
 /// Where the person is.
 enum Stage {
@@ -28,9 +29,12 @@ enum Stage {
 
 /// One person's view of the workspace.
 class Workspace extends ChangeNotifier {
-  Workspace(this.core);
+  Workspace(this.core, {this.models = const PlatformDeviceModels()});
 
   final CorePort core;
+
+  /// What this device can run for the Advisor (ADR-0021).
+  final DeviceModels models;
 
   Stage stage = Stage.opening;
   String? email;

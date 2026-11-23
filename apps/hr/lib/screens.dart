@@ -13,9 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'app.dart';
-import 'core_port.dart';
 import 'compliance.dart';
-import 'estimates.dart';
 import 'workspace.dart';
 
 /// The widest a page of prose grows on a wide window.
@@ -246,23 +244,6 @@ class HomeScreen extends StatelessWidget {
       ],
     );
   }
-}
-
-class AdvisorScreen extends StatelessWidget {
-  const AdvisorScreen({super.key, required this.core});
-  final CorePort core;
-
-  @override
-  Widget build(BuildContext context) => HrPage(
-    title: context.t(HrCommon.advisorTitle),
-    children: [
-      Quiet(context.t(HrCommon.advisorIntro)),
-      const SizedBox(height: Space.md),
-      TerminationCard(core: core),
-      OvertimeCard(core: core),
-      Quiet(context.t(HrCommon.disclaimer)),
-    ],
-  );
 }
 
 /// Every area, grouped as the prototype groups them, then the settings and

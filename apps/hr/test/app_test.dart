@@ -23,12 +23,13 @@ Future<FakeCore> pumpApp(
   ThemeMode theme = ThemeMode.light,
   Prefs? prefs,
   FakeCore? core,
+  FakeDeviceModels? models,
 }) async {
   tester.view.physicalSize = size;
   tester.view.devicePixelRatio = 1;
   addTearDown(tester.view.reset);
   final fake = core ?? FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery');
-  final workspace = Workspace(fake);
+  final workspace = Workspace(fake, models: models ?? FakeDeviceModels());
   await workspace.load();
   await tester.pumpWidget(
     HrApp(
@@ -46,6 +47,11 @@ String fr(Msg m) => m.fr;
 Future<void> openTab(WidgetTester tester, Msg tab, {bool french = false}) async {
   await tester.tap(find.text(french ? tab.fr : tab.en).last);
   await tester.pumpAndSettle();
+}
+
+Future<void> openEstimates(WidgetTester tester, {bool french = false}) async {
+  await openTab(tester, HrCommon.advisor, french: french);
+  await press(tester, 'open-estimates');
 }
 
 /// Scrolls the page until [finder] is built and on screen.
@@ -355,10 +361,87 @@ void main() {
     });
   });
 
+  group('the Advisor', () {
+    testWidgets('asks Dutiva and shows the legal basis', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.advisor);
+      expect(find.text(HrAdvisor.noConversations.en), findsOneWidget);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'Notice for 8 years in Ontario?');
+      await press(tester, 'advisor-send');
+      expect(core.sentToServer, ['Notice for 8 years in Ontario?']);
+      expect(find.text('Eight weeks for eight years.'), findsOneWidget);
+      expect(find.textContaining('ESA s. 57'), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text('Notice for 8 years in Ontario?'), findsOneWidget);
+    });
+
+    testWidgets('a crisis message shows the fixed reply and 988, and is sent nowhere', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, french: true, theme: ThemeMode.dark);
+      await openTab(tester, HrCommon.advisor, french: true);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'je veux mourir');
+      await press(tester, 'advisor-send');
+      expect(find.byKey(const ValueKey('crisis-card')), findsOneWidget);
+      expect(find.byKey(const ValueKey('crisis-988')), findsOneWidget);
+      expect(core.sentToServer, isEmpty);
+    });
+
+    testWidgets('on this device, the model answers and the conversation stays here', (
+      tester,
+    ) async {
+      final models = FakeDeviceModels();
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..brain = 'device';
+      await pumpApp(tester, core: core, models: models, size: laptop);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'How do I document a warning?');
+      await press(tester, 'advisor-send');
+      expect(models.asked.single.first.role, 'system');
+      expect(find.text('Write it down, dated, and keep a copy.'), findsOneWidget);
+      expect(core.sentToServer, isEmpty);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      expect(find.text(HrAdvisor.onDevice.en), findsOneWidget);
+    });
+
+    testWidgets('no model on this device says where to set one up', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..brain = 'device';
+      await pumpApp(tester, core: core, models: FakeDeviceModels(hasModel: false));
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'new-conversation');
+      await type(tester, 'advisor-input', 'Hello');
+      await press(tester, 'advisor-send');
+      expect(find.text(HrAdvisor.errNoDeviceModel.en), findsOneWidget);
+    });
+
+    testWidgets('where the Advisor thinks: choose this device, keep an own model', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.advisor);
+      await press(tester, 'advisor-settings');
+      expect(find.text(HrAdvisor.safetyNote.en), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('brain-device')));
+      await tester.pumpAndSettle();
+      expect(core.brain, 'device');
+      await press(tester, 'own-advanced');
+      await type(tester, 'own-url', 'http://localhost:11434');
+      await press(tester, 'own-find');
+      expect(find.text('llama3.2'), findsWidgets);
+      await press(tester, 'own-keep');
+      expect(core.own?.model, 'llama3.2');
+      expect(core.brain, 'own');
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);
-      await openTab(tester, HrCommon.advisor);
+      await openEstimates(tester);
       await type(tester, 'salary', '62400');
       await type(tester, 'years', '6');
       await press(tester, 'estimate-notice');
@@ -371,7 +454,7 @@ void main() {
 
     testWidgets('in French, amounts take the French form and one week is singular', (tester) async {
       await pumpApp(tester, french: true, theme: ThemeMode.dark);
-      await openTab(tester, HrCommon.advisor, french: true);
+      await openEstimates(tester, french: true);
       await type(tester, 'salary', '62400');
       await type(tester, 'months', '6');
       await press(tester, 'estimate-notice');
@@ -382,7 +465,7 @@ void main() {
 
     testWidgets('Québec gets its statute and a hedge, never a figure', (tester) async {
       await pumpApp(tester);
-      await openTab(tester, HrCommon.advisor);
+      await openEstimates(tester);
       await tester.tap(find.text(HrEstimates.quebec.en).first);
       await tester.pumpAndSettle();
       await type(tester, 'salary', '62400');
@@ -396,7 +479,7 @@ void main() {
 
     testWidgets('a salary that is not an amount says so under the field', (tester) async {
       await pumpApp(tester);
-      await openTab(tester, HrCommon.advisor);
+      await openEstimates(tester);
       await press(tester, 'estimate-notice');
       expect(find.text(HrEstimates.invalid.en), findsOneWidget);
       expect(find.byKey(const ValueKey('notice-result')), findsNothing);
@@ -404,7 +487,7 @@ void main() {
 
     testWidgets('Ontario overtime: hours over 44 at one and a half', (tester) async {
       final core = await pumpApp(tester, size: laptop);
-      await openTab(tester, HrCommon.advisor);
+      await openEstimates(tester);
       await type(tester, 'rate', '22');
       await type(tester, 'hours', '50');
       await press(tester, 'estimate-overtime');

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import 'adaptive.dart';
+import 'advisor.dart';
 import 'app.dart';
 import 'core_port.dart';
 import 'records.dart';
@@ -67,7 +68,7 @@ class _ShellState extends State<Shell> {
             openCases: () => _select(3),
           ),
         ),
-        _stack(1, AdvisorScreen(core: widget.core)),
+        _stack(1, AdvisorScreen(core: widget.core, models: widget.workspace.models)),
         _stack(2, PeopleScreen(workspace: widget.workspace)),
         _stack(3, CasesScreen(workspace: widget.workspace)),
         _stack(4, AreasScreen(prefs: widget.prefs, workspace: widget.workspace)),

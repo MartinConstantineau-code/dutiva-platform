@@ -14,6 +14,10 @@ dependencies:
     path: ../../packages/dutiva_bridge
   dutiva_design:
     path: ../../packages/dutiva_design
+  # The Advisor on this device (ADR-0021): the platform's model or Gemma,
+  # the one device package every app shares (ADR-0018, decision 3).
+  dutiva_device_ai:
+    path: ../../packages/dutiva_device_ai
   dutiva_l10n:
     path: ../../packages/dutiva_l10n
   # The browser's copy of the workspace (ADR-0008): window lock, OPFS bytes,

@@ -41,11 +41,14 @@ apps. Invest is the first product. Backends live in the product repos.
    a member's own speech provider with their own key, typed by
    them, kept in their vault and sent only to that provider, never
    for a safety reply
-   ([ADR-0014](docs/adr/0014-wellness-own-voice.md)); and Invest's
+   ([ADR-0014](docs/adr/0014-wellness-own-voice.md)); Invest's
    Tally on the device's own model or the holder's own model or
    provider with their own key, kept the same way, never on a crisis
    turn, with the conversation kept on the device
-   ([ADR-0015](docs/adr/0015-invest-tally-own-and-device-models.md)).
+   ([ADR-0015](docs/adr/0015-invest-tally-own-and-device-models.md));
+   and HR's Advisor the same way, seeing only the conversation, never
+   on a crisis turn
+   ([ADR-0021](docs/adr/0021-hr-advisor-ai.md)).
 6. **Money is fixed-precision decimal**, never floating point, with one
    conversion path.
 7. **Every screen is adaptive.** Phone, tablet, a resizable laptop

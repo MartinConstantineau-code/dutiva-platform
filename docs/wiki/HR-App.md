@@ -9,8 +9,9 @@ HR workspace ([ADR-0020](../adr/0020-hr-native-workspace.md)), at full
 parity before it ships, to retire the React workspace. Built so far:
 sign-in, the organization door, People, Cases and their notes over the
 core's `hr_work`; tasks, policies, compliance (the score, findings,
-obligations) and notifications over `hr_compliance`; and the statutory
-estimates.
+obligations) and notifications over `hr_compliance`; the Advisor over
+`hr_advisor` ([ADR-0021](../adr/0021-hr-advisor-ai.md)); and the
+statutory estimates.
 
 ## What it shows
 
@@ -47,7 +48,19 @@ estimates.
   is nothing yet. No sample person, case or number is in the app, in any
   build (ADR-0019, decision 5); a demo lives only on a separate test or
   landing site.
-- **The Advisor's statutory estimates**, from the core's `hr` module
+- **The Advisor** (ADR-0021): new conversations and the earlier ones
+  (the server's, and those kept on this device, marked so), a
+  conversation with the server's jurisdiction, legal basis and notices
+  under each reply, and the standing disclaimer. A crisis message shows
+  HR's fixed reply and the 988 card (911 first when someone else is in
+  danger) and goes nowhere. **Where the Advisor thinks**: Dutiva, this
+  device (the platform's model, or Gemma downloaded on the member's say
+  with its size shown first) or their own model ("Find it for me", the
+  address, key and model under Advanced; a cloud provider is named as
+  one). On this device the app runs the model between the core's turn
+  and the core's filing of the reply.
+- **The Advisor's statutory estimates**, on their own page from the
+  Advisor's tab, from the core's `hr` module
   ([Core](Core.md)): Ontario's termination pay in lieu of notice (ESA
   s. 57 bands and the salary over 52) and one week's overtime (ESA
   s. 22(1)). Québec and Federal show their statute's name and a hedge,
@@ -78,6 +91,9 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/core_port.dart` | `CorePort`, the app's whole view of the core (the estimates, sign-in, the door, memberships, people, cases, notes, sync), `Jurisdiction`, and `BridgeCore`, the real one. |
 | `lib/workspace.dart` | `Workspace`, the app's state over the core: the stage, the active membership, people and cases from the device's copy, a sync that turns offline or a lost session into a quiet notice, and `ruleMessage` (the core's `InvalidHr` codes in words). |
 | `lib/sign_in.dart` | `SignInScreen` (email, then the code) and `OrganizationDoor` (name, legal name, the waitlist). |
+| `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, and `askAdvisor` (where the Advisor thinks: the core's send, or the core's turn, a device engine, the core's answer). |
+| `lib/advisor_settings.dart` | `AdvisorSettings`: "Where the Advisor thinks". |
+| `lib/device_model.dart` | `DeviceEngine` (the platform's model, Gemma) and `DeviceModels` (status, download, remove) over `dutiva_device_ai`, as Invest's. |
 | `lib/compliance.dart` | Tasks (`TasksScreen`, `TaskForm`), policies (`PoliciesScreen`, `PolicyForm`), compliance (`ComplianceScreen`, `ScoreCard`, `FindingForm`, `ObligationForm`) and `NotificationsScreen`; `overdueTasks` and `tasksDueThisWeek` for Home. |
 | `lib/records.dart` | People (`PeopleScreen`, `PersonForm`) and cases (`CasesScreen`, `CaseForm`, `CaseScreen` with its notes); `SyncLine`, `DateField`, `ChoiceField`. |
 | `lib/shell.dart` | The five destinations, a bar or a rail, each tab with its own stack. |
@@ -85,22 +101,23 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 26 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 31 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
 `package:dutiva_l10n/hr.dart`: `HrCommon` (the shell, the areas, the
 notices), `HrEstimates`, `HrAccess` (sign-in, the door, sync and the
-core's rules), `HrRecords` (people and cases) and `HrCompliance` (tasks,
-policies, compliance, notifications). The disclaimer, the estimate's hedge, the
+core's rules), `HrRecords` (people and cases), `HrCompliance` (tasks,
+policies, compliance, notifications) and `HrAdvisor`. The disclaimer, the estimate's hedge, the
 statute names and several area names are ported with the HR web app's
 authored French; the rest is `[FR self-authored]`, and all of it is on
 the French review list (`tool/fr_review.dart`).
 
 ## Not yet
 
-Everything else in ADR-0020, decision 1, in its build order: the Advisor on
-ADR-0018 (an HR ADR first); documents and signing; workflows;
+Everything else in ADR-0020, decision 1, in its build order: the
+server's proposed actions (confirm, then the server runs them);
+attachments; documents and signing; workflows;
 knowledge; hiring, wellbeing, communications, compensation, analytics,
 memory; settings (team, roles and scopes, modules, billing, AI models),
 support, export and the organization's own deletion; the person's notes,

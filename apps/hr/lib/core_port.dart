@@ -12,6 +12,12 @@ import 'package:dutiva_bridge/dutiva_bridge.dart';
 export 'package:dutiva_bridge/dutiva_bridge.dart'
     show
         Failure,
+        HrAdvisorMessage,
+        HrAdvisorReply,
+        HrAdvisorThread,
+        HrAdvisorTurn,
+        HrChatLine,
+        HrOwnModel,
         FailureKind,
         HrCase,
         HrCaseNote,
@@ -88,6 +94,21 @@ abstract interface class CorePort {
 
   /// Marks one notification read (online), or all with null.
   Future<void> markNotificationsRead(String? id);
+
+  // The Advisor (ADR-0021): every rule is the core's, the app runs a
+  // device model between the turn and the answer.
+  Future<String> advisorBrain();
+  Future<void> setAdvisorBrain(String brain);
+  Future<HrOwnModel?> advisorOwnModel();
+  Future<void> setAdvisorOwnModel(String url, String model, String? key);
+  Future<void> clearAdvisorOwnModel();
+  Future<List<String>> advisorOwnProbe(String url, String? key);
+  Future<List<HrAdvisorThread>> advisorThreads();
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId);
+  Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang);
+  Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang);
+  Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply);
+  Future<void> forgetAdvisorThread(String threadId);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -172,6 +193,38 @@ class BridgeCore implements CorePort {
   Future<List<HrNotification>> notifications() => _core.hrNotifications();
   @override
   Future<void> markNotificationsRead(String? id) => _core.hrMarkNotificationsRead(id: id);
+
+  @override
+  Future<String> advisorBrain() => _core.hrAdvisorBrain();
+  @override
+  Future<void> setAdvisorBrain(String brain) => _core.setHrAdvisorBrain(brain: brain);
+  @override
+  Future<HrOwnModel?> advisorOwnModel() => _core.hrAdvisorOwnModel();
+  @override
+  Future<void> setAdvisorOwnModel(String url, String model, String? key) =>
+      _core.setHrAdvisorOwnModel(url: url, model: model, key: key);
+  @override
+  Future<void> clearAdvisorOwnModel() => _core.clearHrAdvisorOwnModel();
+  @override
+  Future<List<String>> advisorOwnProbe(String url, String? key) =>
+      _core.hrAdvisorOwnProbe(url: url, key: key);
+  @override
+  Future<List<HrAdvisorThread>> advisorThreads() => _core.hrAdvisorThreads();
+  @override
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId) =>
+      _core.hrAdvisorMessages(threadId: threadId);
+  @override
+  Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) =>
+      _core.hrAdvisorSend(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang) =>
+      _core.hrAdvisorLocalTurn(threadId: threadId, text: text, lang: lang);
+  @override
+  Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply) =>
+      _core.hrAdvisorLocalAnswer(threadId: threadId, text: text, reply: reply);
+  @override
+  Future<void> forgetAdvisorThread(String threadId) =>
+      _core.forgetHrAdvisorThread(threadId: threadId);
 
   @override
   Future<SyncResult> sync() => _core.sync_();

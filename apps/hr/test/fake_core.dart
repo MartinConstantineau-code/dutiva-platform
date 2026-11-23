@@ -4,7 +4,46 @@
 // keeps records like the core's copy (pending until a sync), refuses what
 // the core refuses by the same codes, and records what it was asked.
 
+import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_hr/core_port.dart';
+import 'package:dutiva_hr/device_model.dart';
+
+/// A device whose model answers at once, or has none.
+class FakeDeviceModels implements DeviceModels {
+  FakeDeviceModels({this.hasModel = true});
+  bool hasModel;
+  final asked = <List<HrChatLine>>[];
+
+  @override
+  Future<DeviceEngine?> ready() async => hasModel ? _Engine(this) : null;
+  @override
+  ai.GemmaModel get gemma => ai.GemmaModel.gemma4E2B;
+  @override
+  Future<ai.DeviceAiStatus> status() async =>
+      const ai.DeviceAiStatus(builtIn: 'unavailable', builtInName: '', gemma: true);
+  @override
+  Future<bool> gemmaReady() async => hasModel;
+  @override
+  Future<void> prepareBuiltIn() async {}
+  @override
+  Stream<double> downloadGemma() => Stream.fromIterable([0.5, 1.0]);
+  @override
+  Future<void> removeGemma() async => hasModel = false;
+}
+
+class _Engine implements DeviceEngine {
+  _Engine(this.models);
+  final FakeDeviceModels models;
+  @override
+  String get name => 'Gemma 4 E2B';
+  @override
+  Future<bool> available() async => true;
+  @override
+  Future<String> answer(List<HrChatLine> lines, {required String lang}) async {
+    models.asked.add(lines);
+    return 'Write it down, dated, and keep a copy.';
+  }
+}
 
 class FakeCore implements CorePort {
   FakeCore({this.signedIn, this.organization, this.role = 'owner', this.offline = false});
@@ -339,6 +378,115 @@ class FakeCore implements CorePort {
       }
     }
   }
+
+  // The Advisor: the core's crisis rule is tested in Rust; here two
+  // phrases stand for it.
+  String brain = 'dutiva';
+  HrOwnModel? own;
+  final threads = <String, List<HrAdvisorMessage>>{};
+  final sentToServer = <String>[];
+
+  bool _crisis(String text) => text.contains('want to die') || text.contains('veux mourir');
+
+  @override
+  Future<String> advisorBrain() async => brain;
+  @override
+  Future<void> setAdvisorBrain(String b) async {
+    if (b == 'own' && own == null) {
+      throw const Failure(kind: FailureKind.rejected, code: 'no_own_model');
+    }
+    brain = b;
+  }
+
+  @override
+  Future<HrOwnModel?> advisorOwnModel() async => own;
+  @override
+  Future<void> setAdvisorOwnModel(String url, String model, String? key) async {
+    if (url.startsWith('http://') && !url.contains('localhost')) {
+      throw const Failure(kind: FailureKind.rejected, code: 'not_private');
+    }
+    own = HrOwnModel(url: url, model: model, hasKey: key != null, cloud: url.startsWith('https'));
+  }
+
+  @override
+  Future<void> clearAdvisorOwnModel() async => own = null;
+  @override
+  Future<List<String>> advisorOwnProbe(String url, String? key) async => ['llama3.2', 'qwen3'];
+
+  @override
+  Future<List<HrAdvisorThread>> advisorThreads() async => [
+    for (final e in threads.entries)
+      HrAdvisorThread(id: e.key, title: e.value.first.content, local: e.key.startsWith('local-')),
+  ];
+
+  @override
+  Future<List<HrAdvisorMessage>> advisorMessages(String threadId) async =>
+      threads[threadId] ?? const [];
+
+  HrAdvisorReply _file(String? thread, String text, String reply, {required bool local}) {
+    final id = thread ?? (local ? 'local-${_id()}' : 'conv-${_id()}');
+    threads.putIfAbsent(id, () => []).addAll([
+      HrAdvisorMessage(role: 'user', content: text),
+      HrAdvisorMessage(role: 'assistant', content: reply),
+    ]);
+    return HrAdvisorReply(
+      kind: 'reply',
+      threadId: id,
+      reply: reply,
+      others: false,
+      jurisdiction: local ? null : 'Ontario',
+      legalBasis: local ? const [] : const ['ESA s. 57'],
+      notes: const [],
+      professionalReview: false,
+    );
+  }
+
+  @override
+  Future<HrAdvisorReply> advisorSend(String? threadId, String text, String lang) async {
+    if (_crisis(text)) {
+      return HrAdvisorReply(
+        kind: 'crisis',
+        reply: lang == 'fr'
+            ? 'Au Canada, appelez ou textez le 988.'
+            : 'In Canada, call or text 988.',
+        others: false,
+        legalBasis: const [],
+        notes: const [],
+        professionalReview: false,
+      );
+    }
+    if (brain == 'device') throw const Failure(kind: FailureKind.rejected, code: 'use_device');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    sentToServer.add(text);
+    return _file(threadId, text, 'Eight weeks for eight years.', local: false);
+  }
+
+  @override
+  Future<HrAdvisorTurn> advisorLocalTurn(String? threadId, String text, String lang) async {
+    if (_crisis(text)) {
+      return const HrAdvisorTurn(
+        kind: 'crisis',
+        others: false,
+        crisisReply: 'In Canada, call or text 988.',
+        lines: [],
+      );
+    }
+    return HrAdvisorTurn(
+      kind: 'turn',
+      others: false,
+      lines: [
+        const HrChatLine(role: 'system', content: 'You are the Advisor.'),
+        HrChatLine(role: 'user', content: text),
+      ],
+    );
+  }
+
+  @override
+  Future<HrAdvisorReply> advisorLocalAnswer(String? threadId, String text, String reply) async =>
+      _file(threadId, text, reply, local: true);
+
+  @override
+  Future<void> forgetAdvisorThread(String threadId) async => threads.remove(threadId);
 
   @override
   Future<SyncResult> sync() async {

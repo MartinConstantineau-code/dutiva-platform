@@ -53,6 +53,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/estimates.dart',
   'packages/dutiva_l10n/lib/src/hr/workspace.dart',
   'packages/dutiva_l10n/lib/src/hr/compliance.dart',
+  'packages/dutiva_l10n/lib/src/hr/advisor.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -109,6 +110,8 @@ const _screens = {
     'sign_in': 'Sign-in and the organization door',
     'workspace': 'Sync and errors',
     'compliance': 'Tasks, policies, compliance, notifications',
+    'advisor': 'Advisor',
+    'advisor_settings': 'Where the Advisor thinks',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {
