@@ -88,6 +88,17 @@ pub struct OpsParty {
     pub sync: OpsSyncState,
 }
 
+/// An account's balance: the exact sum of its recorded movements.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OpsAccountBalance {
+    /// The account.
+    pub account_id: String,
+    /// The sum, exact decimal text (`1234.50`, `-0.30`).
+    pub balance: String,
+    /// Its currency (ISO 4217).
+    pub currency: String,
+}
+
 /// An account (`finance_accounts`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(default)]
@@ -491,6 +502,32 @@ impl Core {
             .map(|m| decimal(Some(&m.amount)))
             .sum();
         Ok(crate::money::to_wire(sum))
+    }
+
+    /// Every account's balance at once (offline): the exact sum of each
+    /// one's stored movements, in its currency, for each account the member
+    /// reaches.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>> {
+        let movements = self.ops_movements()?;
+        Ok(self
+            .ops_accounts()?
+            .into_iter()
+            .map(|a| {
+                let sum: Decimal = movements
+                    .iter()
+                    .filter(|m| m.account_id == a.id)
+                    .map(|m| decimal(Some(&m.amount)))
+                    .sum();
+                OpsAccountBalance {
+                    account_id: a.id,
+                    balance: crate::money::to_wire(sum),
+                    currency: a.currency,
+                }
+            })
+            .collect())
     }
 
     /// The holdings (offline).

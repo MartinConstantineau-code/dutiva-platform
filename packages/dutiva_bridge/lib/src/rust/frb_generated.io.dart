@@ -1224,6 +1224,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsAccount> dco_decode_list_ops_account(dynamic raw);
 
   @protected
+  List<OpsAccountBalance> dco_decode_list_ops_account_balance(dynamic raw);
+
+  @protected
   List<OpsActivity> dco_decode_list_ops_activity(dynamic raw);
 
   @protected
@@ -1264,6 +1267,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<OpsEntity> dco_decode_list_ops_entity(dynamic raw);
+
+  @protected
+  List<OpsExportFile> dco_decode_list_ops_export_file(dynamic raw);
 
   @protected
   List<OpsFiling> dco_decode_list_ops_filing(dynamic raw);
@@ -1315,6 +1321,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<OpsRecentItem> dco_decode_list_ops_recent_item(dynamic raw);
+
+  @protected
+  List<OpsRecordKind> dco_decode_list_ops_record_kind(dynamic raw);
+
+  @protected
+  List<OpsRecordRef> dco_decode_list_ops_record_ref(dynamic raw);
 
   @protected
   List<OpsShareholder> dco_decode_list_ops_shareholder(dynamic raw);
@@ -1575,6 +1587,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsAccount dco_decode_ops_account(dynamic raw);
 
   @protected
+  OpsAccountBalance dco_decode_ops_account_balance(dynamic raw);
+
+  @protected
   OpsActivity dco_decode_ops_activity(dynamic raw);
 
   @protected
@@ -1618,6 +1633,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsEntity dco_decode_ops_entity(dynamic raw);
+
+  @protected
+  OpsExportFile dco_decode_ops_export_file(dynamic raw);
 
   @protected
   OpsFiling dco_decode_ops_filing(dynamic raw);
@@ -1672,6 +1690,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsRecentItem dco_decode_ops_recent_item(dynamic raw);
+
+  @protected
+  OpsRecordKind dco_decode_ops_record_kind(dynamic raw);
+
+  @protected
+  OpsRecordRef dco_decode_ops_record_ref(dynamic raw);
 
   @protected
   OpsShareholder dco_decode_ops_shareholder(dynamic raw);
@@ -3247,6 +3271,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<OpsAccount> sse_decode_list_ops_account(SseDeserializer deserializer);
 
   @protected
+  List<OpsAccountBalance> sse_decode_list_ops_account_balance(SseDeserializer deserializer);
+
+  @protected
   List<OpsActivity> sse_decode_list_ops_activity(SseDeserializer deserializer);
 
   @protected
@@ -3287,6 +3314,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<OpsEntity> sse_decode_list_ops_entity(SseDeserializer deserializer);
+
+  @protected
+  List<OpsExportFile> sse_decode_list_ops_export_file(SseDeserializer deserializer);
 
   @protected
   List<OpsFiling> sse_decode_list_ops_filing(SseDeserializer deserializer);
@@ -3338,6 +3368,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<OpsRecentItem> sse_decode_list_ops_recent_item(SseDeserializer deserializer);
+
+  @protected
+  List<OpsRecordKind> sse_decode_list_ops_record_kind(SseDeserializer deserializer);
+
+  @protected
+  List<OpsRecordRef> sse_decode_list_ops_record_ref(SseDeserializer deserializer);
 
   @protected
   List<OpsShareholder> sse_decode_list_ops_shareholder(SseDeserializer deserializer);
@@ -3598,6 +3634,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   OpsAccount sse_decode_ops_account(SseDeserializer deserializer);
 
   @protected
+  OpsAccountBalance sse_decode_ops_account_balance(SseDeserializer deserializer);
+
+  @protected
   OpsActivity sse_decode_ops_activity(SseDeserializer deserializer);
 
   @protected
@@ -3641,6 +3680,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsEntity sse_decode_ops_entity(SseDeserializer deserializer);
+
+  @protected
+  OpsExportFile sse_decode_ops_export_file(SseDeserializer deserializer);
 
   @protected
   OpsFiling sse_decode_ops_filing(SseDeserializer deserializer);
@@ -3695,6 +3737,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   OpsRecentItem sse_decode_ops_recent_item(SseDeserializer deserializer);
+
+  @protected
+  OpsRecordKind sse_decode_ops_record_kind(SseDeserializer deserializer);
+
+  @protected
+  OpsRecordRef sse_decode_ops_record_ref(SseDeserializer deserializer);
 
   @protected
   OpsShareholder sse_decode_ops_shareholder(SseDeserializer deserializer);
@@ -5303,6 +5351,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_ops_account(List<OpsAccount> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_ops_account_balance(List<OpsAccountBalance> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_ops_activity(List<OpsActivity> self, SseSerializer serializer);
 
   @protected
@@ -5346,6 +5397,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_ops_entity(List<OpsEntity> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_export_file(List<OpsExportFile> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ops_filing(List<OpsFiling> self, SseSerializer serializer);
@@ -5400,6 +5454,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_ops_recent_item(List<OpsRecentItem> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_record_kind(List<OpsRecordKind> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_ops_record_ref(List<OpsRecordRef> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_ops_shareholder(List<OpsShareholder> self, SseSerializer serializer);
@@ -5660,6 +5720,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_ops_account(OpsAccount self, SseSerializer serializer);
 
   @protected
+  void sse_encode_ops_account_balance(OpsAccountBalance self, SseSerializer serializer);
+
+  @protected
   void sse_encode_ops_activity(OpsActivity self, SseSerializer serializer);
 
   @protected
@@ -5703,6 +5766,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_ops_entity(OpsEntity self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_export_file(OpsExportFile self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_filing(OpsFiling self, SseSerializer serializer);
@@ -5757,6 +5823,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_ops_recent_item(OpsRecentItem self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_record_kind(OpsRecordKind self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_ops_record_ref(OpsRecordRef self, SseSerializer serializer);
 
   @protected
   void sse_encode_ops_shareholder(OpsShareholder self, SseSerializer serializer);

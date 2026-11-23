@@ -22,6 +22,9 @@ use crate::api::{Core, now_rfc3339};
 use crate::error::Result;
 use crate::ops::{Kind, OpsSyncState, invalid, one_of, one_of_or, optional_id, required, text};
 
+/// A version's text at most (`document_versions.content`): 1 MiB of UTF-8.
+const MAX_CONTENT: usize = 1_048_576;
+
 /// What a document may be linked to (`document_links.entity_type`).
 pub const OPS_LINKABLE: [&str; 22] = [
     "crm_companies",
@@ -89,6 +92,8 @@ pub struct OpsDocumentVersion {
     pub version_no: u32,
     /// Where its file lives (or will).
     pub storage_path: String,
+    /// Its text (blank for a file), at most 1 MiB of UTF-8.
+    pub content: String,
     /// The SHA-256 of its content, hex.
     pub content_hash: Option<String>,
     /// Who added it.
@@ -268,8 +273,8 @@ impl Core {
 
     /// Adds a version to a document (offline, queued): numbered after the
     /// last, at `storage_path` (blank: the organization's place for it),
-    /// with `content`'s hash; it becomes the document's current version.
-    /// Its id.
+    /// its text kept with it (at most 1 MiB) and its hash computed here; it
+    /// becomes the document's current version. Its id.
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `too_long`, `not_found`).
@@ -295,12 +300,16 @@ impl Core {
         } else {
             path
         };
+        if content.len() > MAX_CONTENT {
+            return Err(invalid("too_long"));
+        }
         let hash = (!content.is_empty()).then(|| ops_content_hash(content));
         let id = self.ops_save(
             Kind::DocumentVersion,
             "",
             json!({
                 "document_id": doc.id, "version_no": n, "storage_path": path,
+                "content": (!content.is_empty()).then_some(content),
                 "content_hash": hash, "author_member_id": self.ops_my_member_id()?,
             }),
         )?;
@@ -493,6 +502,11 @@ mod tests {
             vec![1, 2]
         );
         assert_eq!(versions[1].storage_path, format!("{org}/{doc}/v2"));
+        assert_eq!(versions[1].content, "Second text");
+        assert_eq!(
+            refused(core.ops_add_document_version(&doc, "", &"x".repeat(1_048_577))),
+            "too_long"
+        );
         assert_eq!(
             versions[1].content_hash.as_deref(),
             Some(ops_content_hash("Second text").as_str())

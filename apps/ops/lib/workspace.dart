@@ -50,39 +50,6 @@ String rfc3339(DateTime t) {
 /// The day an RFC 3339 time or a bare day names, as `YYYY-MM-DD`.
 String? dayPart(String? at) => at == null || at.length < 10 ? null : at.substring(0, 10);
 
-/// The record kinds and the module each is reached through (an entity and a
-/// party through either finance or governance), as the core's `Kind`.
-const kindModules = <String, List<String>>{
-  'company': ['relationships'],
-  'contact': ['relationships'],
-  'opportunity': ['relationships'],
-  'activity': ['relationships'],
-  'comms_draft': ['relationships'],
-  'comms_log': ['relationships'],
-  'task': ['work'],
-  'plan': ['work'],
-  'plan_step': ['work'],
-  'workflow': ['work'],
-  'approval': ['work'],
-  'document': ['records'],
-  'document_link': ['records'],
-  'knowledge': ['records'],
-  'entity': ['finance', 'governance'],
-  'party': ['finance', 'governance'],
-  'account': ['finance'],
-  'movement': ['finance'],
-  'holding': ['finance'],
-  'deal': ['finance'],
-  'commitment': ['finance'],
-  'capital_call': ['finance'],
-  'finance_decision': ['finance'],
-  'gov_record': ['governance'],
-  'gov_decision': ['governance'],
-  'officer': ['governance'],
-  'shareholder': ['governance'],
-  'filing': ['governance'],
-};
-
 /// One person's view of the organization's records.
 class Workspace extends ChangeNotifier {
   Workspace(this.core);
@@ -126,6 +93,16 @@ class Workspace extends ChangeNotifier {
   List<OpsFiling> filings = const [];
   List<OpsNotification> notifications = const [];
 
+  /// The core's record kinds, with this member's reach on each.
+  List<OpsRecordKind> kinds = const [];
+
+  /// Each linkable or approvable table's records by title, as the core
+  /// names them.
+  Map<String, List<OpsRecordRef>> refs = const {};
+
+  /// Each account's exact balance (text), as the core summed it.
+  Map<String, String> balances = const {};
+
   /// The last sync's problem, shown quietly; null when it went through.
   Msg? notice;
   bool syncing = false;
@@ -138,15 +115,22 @@ class Workspace extends ChangeNotifier {
   /// The member writes [module].
   bool writes(String module) => active?.modulesWritten.contains(module) ?? false;
 
-  /// The member reads a record of [kind].
-  bool readsKind(String kind) => (kindModules[kind] ?? const []).any(reads);
+  OpsRecordKind? _kind(String kind) => kinds.where((k) => k.kind == kind).firstOrNull;
+
+  /// The member reads a record of [kind] (the core's kind codes).
+  bool readsKind(String kind) => _kind(kind)?.reach.contains('read') ?? false;
 
   /// The member adds and edits records of [kind].
-  bool writesKind(String kind) => (kindModules[kind] ?? const []).any(writes);
+  bool writesKind(String kind) => _kind(kind)?.reach.contains('write') ?? false;
 
   /// The member deletes records of [kind].
-  bool deletesKind(String kind) =>
-      (kindModules[kind] ?? const []).any((m) => active?.modulesDeleted.contains(m) ?? false);
+  bool deletesKind(String kind) => _kind(kind)?.reach.contains('delete') ?? false;
+
+  /// The tables a document may be linked to that the member reads.
+  List<OpsRecordKind> get linkable => [
+    for (final k in kinds)
+      if (k.linkable && k.reach.contains('read')) k,
+  ];
 
   /// Entities, where finance and governance meet.
   bool get readsEntities => reads('finance') || reads('governance');
@@ -207,6 +191,13 @@ class Workspace extends ChangeNotifier {
     shareholders = await core.shareholders();
     filings = await core.filings();
     notifications = await core.notifications();
+    kinds = await core.recordKinds();
+    refs = {
+      for (final k in kinds)
+        if (k.reach.contains('read') && (k.linkable || k.approvable))
+          k.table: await core.recordsOf(k.table),
+    };
+    balances = {for (final b in await core.accountBalances()) b.accountId: b.balance};
   }
 
   /// Nothing of the organization stays in memory once signed out.
@@ -244,6 +235,9 @@ class Workspace extends ChangeNotifier {
     shareholders = const [];
     filings = const [];
     notifications = const [];
+    kinds = const [];
+    refs = const {};
+    balances = const {};
   }
 
   /// True before the organization has any record at all.
@@ -264,38 +258,10 @@ class Workspace extends ChangeNotifier {
   OpsTeamMember? member(String? id) => team.where((m) => m.id == id).firstOrNull;
 
   /// The (id, title) of every stored record of a table, for approvals and
-  /// links: what a person would call it.
-  List<(String, String)> recordsOf(String table) => switch (table) {
-    'crm_companies' => [for (final x in companies) (x.id, x.name)],
-    'crm_contacts' => [for (final x in contacts) (x.id, x.name)],
-    'crm_opportunities' => [for (final x in opportunities) (x.id, x.title)],
-    'comms_drafts' => [for (final x in commsDrafts) (x.id, x.subject)],
-    'comms_log' => [for (final x in commsLog) (x.id, x.counterparty)],
-    'tasks' => [for (final x in tasks) (x.id, x.title)],
-    'plans' => [for (final x in plans) (x.id, x.title)],
-    'workflows' => [for (final x in workflows) (x.id, x.title)],
-    'documents' => [for (final x in documents) (x.id, x.title)],
-    'knowledge_entries' => [for (final x in knowledge) (x.id, x.title)],
-    'finance_entities' => [for (final x in entities) (x.id, x.legalName)],
-    'finance_parties' => [for (final x in parties) (x.id, x.name)],
-    'finance_accounts' => [for (final x in accounts) (x.id, x.name)],
-    'finance_movements' => [for (final x in movements) (x.id, x.memo.isEmpty ? x.amount : x.memo)],
-    'finance_deals' => [for (final x in deals) (x.id, x.title)],
-    'finance_commitments' => [
-      for (final x in commitments) (x.id, partyName(x.partyId) ?? x.committed),
-    ],
-    'finance_capital_calls' => [
-      for (final x in capitalCalls) (x.id, x.reference.isEmpty ? x.dueDate : x.reference),
-    ],
-    'finance_holdings' => [for (final x in holdings) (x.id, partyName(x.partyId) ?? x.kind)],
-    'finance_decisions' => [for (final x in financeDecisions) (x.id, x.title)],
-    'gov_records' => [for (final x in govRecords) (x.id, x.title)],
-    'gov_decisions' => [for (final x in govDecisions) (x.id, x.title)],
-    'gov_officers' => [for (final x in officers) (x.id, partyName(x.partyId) ?? x.title)],
-    'gov_shareholders' => [for (final x in shareholders) (x.id, partyName(x.partyId) ?? '')],
-    'gov_filings' => [for (final x in filings) (x.id, x.kind)],
-    _ => const [],
-  };
+  /// links: what a person would call it, as the core names it.
+  List<(String, String)> recordsOf(String table) => [
+    for (final r in refs[table] ?? const <OpsRecordRef>[]) (r.id, r.title),
+  ];
 
   /// What a person would call a stored record, if it is here.
   String? titleOf(String table, String id) =>

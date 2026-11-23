@@ -225,5 +225,34 @@ abstract final class OpsRules {
       'This device holds another product’s records.',
       'Cet appareil contient les dossiers d’un autre produit.',
     ), // [FR self-authored]
+    'already_member': Msg(
+      'They are already on the team.',
+      'Cette personne fait déjà partie de l’équipe.',
+    ), // [FR self-authored]
+    'already_invited': Msg(
+      'An invitation to that address is already waiting.',
+      'Une invitation à cette adresse attend déjà.',
+    ), // [FR self-authored]
+    'bad_country': Msg(
+      'Enter the country’s two letters, like CA.',
+      'Entrez les deux lettres du pays, comme CA.',
+    ), // [FR self-authored]
+    'bad_locale': Msg(
+      'Choose English or French.',
+      'Choisissez l’anglais ou le français.',
+    ), // [FR self-authored]
+    'bad_value': Msg(
+      'The server refused a value in it. Check the fields and try again.',
+      'Le serveur a refusé une valeur. Vérifiez les champs et réessayez.',
+    ), // [FR self-authored]
+    'workflow_paused': Msg(
+      'It is paused: set it to run first.',
+      'Il est en pause : réglez-le d’abord pour qu’il s’exécute.',
+    ), // [FR self-authored]
+    'filing_status_by_sweep': Msg(
+      // [FR self-authored]
+      'Its status follows its due day. Record it as filed, or take that mark back.',
+      'Son statut suit son échéance. Consignez son dépôt, ou retirez cette mention.',
+    ),
   };
 }

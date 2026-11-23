@@ -31,6 +31,9 @@ dependencies:
   material_ui: ^1.11.1
   # Where the encrypted copy lives on a device.
   path_provider: ^2.1.6
+  # The export leaves through the platform's share sheet (a download in the
+  # browser), as HR's does: a member takes their data and leaves.
+  share_plus: ^13.3.1
   # Language, theme and access, kept between visits.
   shared_preferences: ^2.5.6
   # A draft's or an invitation's mailto: the member's own mail sends it

@@ -1219,6 +1219,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balances(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activate_plan(
@@ -1269,6 +1271,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export_csv(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_finance_decisions(
@@ -1282,6 +1288,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_holdings(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitation_mailto(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations(
     ): Int
@@ -1320,6 +1328,12 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_plans(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_kinds(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_title(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_records_of(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member(
     ): Int
@@ -1379,15 +1393,23 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_task_status(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_start_workflow(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_unfile_filing(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_update_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation(
     ): Int
@@ -2334,6 +2356,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balance(`ptr`: Long,`accountId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balances(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_accounts(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_activate_plan(`ptr`: Long,`id`: RustBuffer.ByValue,`start`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2356,7 +2380,7 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_log(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
-    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`to`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_companies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -2384,6 +2408,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_entities(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export_csv(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_filings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_finance_decisions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2398,10 +2426,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_home(`ptr`: Long,`now`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitation_mailto(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
-    ): Unit
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_leave_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2436,6 +2466,12 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_comms_sent(`ptr`: Long,`id`: RustBuffer.ByValue,`at`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_kinds(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_title(`ptr`: Long,`table`: RustBuffer.ByValue,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_records_of(`ptr`: Long,`table`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_remove_member(`ptr`: Long,`userId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_request_approval(`ptr`: Long,`subjectType`: RustBuffer.ByValue,`subjectId`: RustBuffer.ByValue,`note`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2494,16 +2530,24 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_save_workflow(`ptr`: Long,`w`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(`ptr`: Long,`name`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_role(`ptr`: Long,`userId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`modules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_task_status(`ptr`: Long,`id`: RustBuffer.ByValue,`status`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_shareholders(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_start_workflow(`ptr`: Long,`workflowId`: RustBuffer.ByValue,`subjectType`: RustBuffer.ByValue,`subjectId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_unfile_filing(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_update_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,`country`: RustBuffer.ByValue,`defaultLocale`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_withdraw_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_ops_workflow_runs(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -3906,6 +3950,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance() and 0xFFFF) != 63534) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balances() and 0xFFFF) != 58659) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts() and 0xFFFF) != 52995) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3918,7 +3965,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities() and 0xFFFF) != 64169) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() and 0xFFFF) != 33296) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() and 0xFFFF) != 19470) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() and 0xFFFF) != 42150) {
@@ -3939,7 +3986,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log() and 0xFFFF) != 57371) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() and 0xFFFF) != 23681) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() and 0xFFFF) != 23333) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies() and 0xFFFF) != 3807) {
@@ -3981,6 +4028,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities() and 0xFFFF) != 43450) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export() and 0xFFFF) != 25467) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export_csv() and 0xFFFF) != 59764) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings() and 0xFFFF) != 53795) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4002,10 +4055,13 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home() and 0xFFFF) != 47158) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitation_mailto() and 0xFFFF) != 33628) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations() and 0xFFFF) != 59358) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() and 0xFFFF) != 24086) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() and 0xFFFF) != 4205) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge() and 0xFFFF) != 18421) {
@@ -4059,6 +4115,15 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent() and 0xFFFF) != 6927) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_kinds() and 0xFFFF) != 1774) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_title() and 0xFFFF) != 63752) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_records_of() and 0xFFFF) != 742) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member() and 0xFFFF) != 23788) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4101,7 +4166,7 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity() and 0xFFFF) != 30856) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
-    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() and 0xFFFF) != 64659) {
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() and 0xFFFF) != 21101) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision() and 0xFFFF) != 13818) {
@@ -4146,6 +4211,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() and 0xFFFF) != 19621) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name() and 0xFFFF) != 31950) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role() and 0xFFFF) != 15784) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -4155,10 +4223,19 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders() and 0xFFFF) != 19305) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_start_workflow() and 0xFFFF) != 1409) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks() and 0xFFFF) != 47385) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team() and 0xFFFF) != 51327) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_unfile_filing() and 0xFFFF) != 52737) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_update_organization() and 0xFFFF) != 59983) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation() and 0xFFFF) != 35269) {
@@ -7148,6 +7225,11 @@ public interface DutivaCoreInterface {
     fun `opsAccountBalance`(`accountId`: kotlin.String): kotlin.String
     
     /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+    fun `opsAccountBalances`(): List<OpsAccountBalance>
+    
+    /**
      * The accounts, by name (offline).
      */
     fun `opsAccounts`(): List<OpsAccount>
@@ -7168,7 +7250,7 @@ public interface DutivaCoreInterface {
     fun `opsActivities`(): List<OpsActivity>
     
     /**
-     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
     fun `opsAddDocumentVersion`(`documentId`: kotlin.String, `storagePath`: kotlin.String, `content`: kotlin.String): kotlin.String
     
@@ -7203,9 +7285,9 @@ public interface DutivaCoreInterface {
     fun `opsCommsLog`(): List<OpsCommsLog>
     
     /**
-     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
-    fun `opsCommsMailto`(`id`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): kotlin.String
+    fun `opsCommsMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String
     
     /**
      * The organization's companies, by name (offline).
@@ -7273,6 +7355,16 @@ public interface DutivaCoreInterface {
     fun `opsEntities`(): List<OpsEntity>
     
     /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+    fun `opsExport`(`lang`: kotlin.String): kotlin.String
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+    fun `opsExportCsv`(): List<OpsExportFile>
+    
+    /**
      * The filings, by due day (offline).
      */
     fun `opsFilings`(): List<OpsFiling>
@@ -7308,14 +7400,19 @@ public interface DutivaCoreInterface {
     fun `opsHome`(`now`: kotlin.String): OpsHome
     
     /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+    fun `opsInvitationMailto`(`email`: kotlin.String, `role`: kotlin.String, `lang`: kotlin.String): kotlin.String
+    
+    /**
      * The active organization's open invitations (online; owners and admins).
      */
     fun `opsInvitations`(): List<OpsInvitation>
     
     /**
-     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
-    fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.String
     
     /**
      * The knowledge entries, by title (offline).
@@ -7403,6 +7500,21 @@ public interface DutivaCoreInterface {
     fun `opsRecordCommsSent`(`id`: kotlin.String, `at`: kotlin.String?)
     
     /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+    fun `opsRecordKinds`(): List<OpsRecordKind>
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+    fun `opsRecordTitle`(`table`: kotlin.String, `id`: kotlin.String): kotlin.String?
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+    fun `opsRecordsOf`(`table`: kotlin.String): List<OpsRecordRef>
+    
+    /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
     fun `opsRemoveMember`(`userId`: kotlin.String)
@@ -7473,7 +7585,7 @@ public interface DutivaCoreInterface {
     fun `opsSaveEntity`(`e`: OpsEntity): kotlin.String
     
     /**
-     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
     fun `opsSaveFiling`(`f`: OpsFiling): kotlin.String
     
@@ -7548,6 +7660,11 @@ public interface DutivaCoreInterface {
     fun `opsSaveWorkflow`(`w`: OpsWorkflow): kotlin.String
     
     /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+    fun `opsSetDisplayName`(`name`: kotlin.String)
+    
+    /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
     fun `opsSetRole`(`userId`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
@@ -7563,6 +7680,11 @@ public interface DutivaCoreInterface {
     fun `opsShareholders`(): List<OpsShareholder>
     
     /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+    fun `opsStartWorkflow`(`workflowId`: kotlin.String, `subjectType`: kotlin.String?, `subjectId`: kotlin.String?): kotlin.String
+    
+    /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
     fun `opsTasks`(): List<OpsTask>
@@ -7571,6 +7693,16 @@ public interface DutivaCoreInterface {
      * The active organization's team, by role then joining (offline).
      */
     fun `opsTeam`(): List<OpsTeamMember>
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+    fun `opsUnfileFiling`(`id`: kotlin.String)
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+    fun `opsUpdateOrganization`(`name`: kotlin.String?, `legalName`: kotlin.String?, `country`: kotlin.String?, `defaultLocale`: kotlin.String?)
     
     /**
      * Withdraws an open invitation (online; owners and admins).
@@ -13051,6 +13183,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+    @Throws(DutivaException::class)override fun `opsAccountBalances`(): List<OpsAccountBalance> {
+            return FfiConverterSequenceTypeOpsAccountBalance.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balances(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The accounts, by name (offline).
      */
     @Throws(DutivaException::class)override fun `opsAccounts`(): List<OpsAccount> {
@@ -13121,7 +13270,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
     @Throws(DutivaException::class)override fun `opsAddDocumentVersion`(`documentId`: kotlin.String, `storagePath`: kotlin.String, `content`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
@@ -13243,9 +13392,9 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
-    @Throws(DutivaException::class)override fun `opsCommsMailto`(`id`: kotlin.String, `to`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+    @Throws(DutivaException::class)override fun `opsCommsMailto`(`id`: kotlin.String, `lang`: kotlin.String): kotlin.String {
             return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
@@ -13253,7 +13402,6 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterString.lower(`id`),
-        FfiConverterString.lower(`to`),
         FfiConverterString.lower(`lang`),_status)
 }
     }
@@ -13492,6 +13640,41 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+    @Throws(DutivaException::class)override fun `opsExport`(`lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export(
+        it,
+        
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+    @Throws(DutivaException::class)override fun `opsExportCsv`(): List<OpsExportFile> {
+            return FfiConverterSequenceTypeOpsExportFile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export_csv(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The filings, by due day (offline).
      */
     @Throws(DutivaException::class)override fun `opsFilings`(): List<OpsFiling> {
@@ -13612,6 +13795,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+    @Throws(DutivaException::class)override fun `opsInvitationMailto`(`email`: kotlin.String, `role`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitation_mailto(
+        it,
+        
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`role`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The active organization's open invitations (online; owners and admins).
      */
     @Throws(DutivaException::class)override fun `opsInvitations`(): List<OpsInvitation> {
@@ -13629,10 +13832,10 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
-    @Throws(DutivaException::class)override fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
-        = 
+    @Throws(DutivaException::class)override fun `opsInvite`(`email`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(
@@ -13644,7 +13847,8 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
 }
     }
-    
+    )
+    }
     
 
     
@@ -13943,6 +14147,60 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+    @Throws(DutivaException::class)override fun `opsRecordKinds`(): List<OpsRecordKind> {
+            return FfiConverterSequenceTypeOpsRecordKind.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_kinds(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+    @Throws(DutivaException::class)override fun `opsRecordTitle`(`table`: kotlin.String, `id`: kotlin.String): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_title(
+        it,
+        
+        FfiConverterString.lower(`table`),
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+    @Throws(DutivaException::class)override fun `opsRecordsOf`(`table`: kotlin.String): List<OpsRecordRef> {
+            return FfiConverterSequenceTypeOpsRecordRef.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_records_of(
+        it,
+        
+        FfiConverterString.lower(`table`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
     @Throws(DutivaException::class)override fun `opsRemoveMember`(`userId`: kotlin.String)
@@ -14196,7 +14454,7 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
-     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
     @Throws(DutivaException::class)override fun `opsSaveFiling`(`f`: OpsFiling): kotlin.String {
             return FfiConverterString.lift(
@@ -14466,6 +14724,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+    @Throws(DutivaException::class)override fun `opsSetDisplayName`(`name`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(
+        it,
+        
+        FfiConverterString.lower(`name`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
     @Throws(DutivaException::class)override fun `opsSetRole`(`userId`: kotlin.String, `role`: kotlin.String, `modules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
@@ -14521,6 +14796,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+    @Throws(DutivaException::class)override fun `opsStartWorkflow`(`workflowId`: kotlin.String, `subjectType`: kotlin.String?, `subjectId`: kotlin.String?): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_start_workflow(
+        it,
+        
+        FfiConverterString.lower(`workflowId`),
+        FfiConverterOptionalString.lower(`subjectType`),
+        FfiConverterOptionalString.lower(`subjectId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
     @Throws(DutivaException::class)override fun `opsTasks`(): List<OpsTask> {
@@ -14551,6 +14846,43 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+    @Throws(DutivaException::class)override fun `opsUnfileFiling`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_unfile_filing(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+    @Throws(DutivaException::class)override fun `opsUpdateOrganization`(`name`: kotlin.String?, `legalName`: kotlin.String?, `country`: kotlin.String?, `defaultLocale`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_ops_update_organization(
+        it,
+        
+        FfiConverterOptionalString.lower(`name`),
+        FfiConverterOptionalString.lower(`legalName`),
+        FfiConverterOptionalString.lower(`country`),
+        FfiConverterOptionalString.lower(`defaultLocale`),_status)
+}
+    }
+    
     
 
     
@@ -34164,6 +34496,61 @@ public object FfiConverterTypeOpsAccount: FfiConverterRustBuffer<OpsAccount> {
 
 
 /**
+ * An account's balance: the exact sum of its recorded movements.
+ */
+data class OpsAccountBalance (
+    /**
+     * The account.
+     */
+    var `accountId`: kotlin.String
+    , 
+    /**
+     * The sum, exact decimal text (`1234.50`, `-0.30`).
+     */
+    var `balance`: kotlin.String
+    , 
+    /**
+     * Its currency (ISO 4217).
+     */
+    var `currency`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsAccountBalance: FfiConverterRustBuffer<OpsAccountBalance> {
+    override fun read(buf: ByteBuffer): OpsAccountBalance {
+        return OpsAccountBalance(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsAccountBalance) = (
+            FfiConverterString.allocationSize(value.`accountId`) +
+            FfiConverterString.allocationSize(value.`balance`) +
+            FfiConverterString.allocationSize(value.`currency`)
+    )
+
+    override fun write(value: OpsAccountBalance, buf: ByteBuffer) {
+            FfiConverterString.write(value.`accountId`, buf)
+            FfiConverterString.write(value.`balance`, buf)
+            FfiConverterString.write(value.`currency`, buf)
+    }
+}
+
+
+
+/**
  * An activity (`crm_activities`): what happened, logged.
  */
 data class OpsActivity (
@@ -34756,6 +35143,11 @@ data class OpsCommsDraft (
     var `bodyFr`: kotlin.String
     , 
     /**
+     * Who it is for: one email address, or blank (the person picks in their own mail).
+     */
+    var `toAddress`: kotlin.String
+    , 
+    /**
      * `draft`, `approved`, `sent_recorded`, `dismissed`.
      */
     var `status`: kotlin.String
@@ -34811,6 +35203,7 @@ public object FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer<OpsCommsDraf
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
@@ -34826,6 +35219,7 @@ public object FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer<OpsCommsDraf
             FfiConverterString.allocationSize(value.`subject`) +
             FfiConverterString.allocationSize(value.`bodyEn`) +
             FfiConverterString.allocationSize(value.`bodyFr`) +
+            FfiConverterString.allocationSize(value.`toAddress`) +
             FfiConverterString.allocationSize(value.`status`) +
             FfiConverterOptionalString.allocationSize(value.`recordedAt`) +
             FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
@@ -34841,6 +35235,7 @@ public object FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer<OpsCommsDraf
             FfiConverterString.write(value.`subject`, buf)
             FfiConverterString.write(value.`bodyEn`, buf)
             FfiConverterString.write(value.`bodyFr`, buf)
+            FfiConverterString.write(value.`toAddress`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`recordedAt`, buf)
             FfiConverterOptionalString.write(value.`authorMemberId`, buf)
@@ -35592,6 +35987,11 @@ data class OpsDocumentVersion (
     var `storagePath`: kotlin.String
     , 
     /**
+     * Its text (blank for a file), at most 1 MiB of UTF-8.
+     */
+    var `content`: kotlin.String
+    , 
+    /**
      * The SHA-256 of its content, hex.
      */
     var `contentHash`: kotlin.String?
@@ -35635,6 +36035,7 @@ public object FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer<OpsDocu
             FfiConverterString.read(buf),
             FfiConverterUInt.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -35648,6 +36049,7 @@ public object FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer<OpsDocu
             FfiConverterString.allocationSize(value.`documentId`) +
             FfiConverterUInt.allocationSize(value.`versionNo`) +
             FfiConverterString.allocationSize(value.`storagePath`) +
+            FfiConverterString.allocationSize(value.`content`) +
             FfiConverterOptionalString.allocationSize(value.`contentHash`) +
             FfiConverterOptionalString.allocationSize(value.`authorMemberId`) +
             FfiConverterOptionalString.allocationSize(value.`createdAt`) +
@@ -35660,6 +36062,7 @@ public object FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer<OpsDocu
             FfiConverterString.write(value.`documentId`, buf)
             FfiConverterUInt.write(value.`versionNo`, buf)
             FfiConverterString.write(value.`storagePath`, buf)
+            FfiConverterString.write(value.`content`, buf)
             FfiConverterOptionalString.write(value.`contentHash`, buf)
             FfiConverterOptionalString.write(value.`authorMemberId`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
@@ -35821,6 +36224,61 @@ public object FfiConverterTypeOpsEntity: FfiConverterRustBuffer<OpsEntity> {
 
 
 /**
+ * A file an export made, ready to share.
+ */
+data class OpsExportFile (
+    /**
+     * Its name (`crm_companies.csv`).
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its media type (`text/csv`).
+     */
+    var `mime`: kotlin.String
+    , 
+    /**
+     * Its text.
+     */
+    var `text`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsExportFile: FfiConverterRustBuffer<OpsExportFile> {
+    override fun read(buf: ByteBuffer): OpsExportFile {
+        return OpsExportFile(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsExportFile) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`mime`) +
+            FfiConverterString.allocationSize(value.`text`)
+    )
+
+    override fun write(value: OpsExportFile, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`mime`, buf)
+            FfiConverterString.write(value.`text`, buf)
+    }
+}
+
+
+
+/**
  * A filing (`gov_filings`).
  */
 data class OpsFiling (
@@ -35855,9 +36313,14 @@ data class OpsFiling (
     var `filedAt`: kotlin.String?
     , 
     /**
-     * `upcoming`, `due`, `filed`, `overdue`.
+     * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
      */
     var `status`: kotlin.String
+    , 
+    /**
+     * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+     */
+    var `displayStatus`: kotlin.String
     , 
     /**
      * When it was made.
@@ -35896,6 +36359,7 @@ public object FfiConverterTypeOpsFiling: FfiConverterRustBuffer<OpsFiling> {
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -35910,6 +36374,7 @@ public object FfiConverterTypeOpsFiling: FfiConverterRustBuffer<OpsFiling> {
             FfiConverterString.allocationSize(value.`dueAt`) +
             FfiConverterOptionalString.allocationSize(value.`filedAt`) +
             FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`displayStatus`) +
             FfiConverterOptionalString.allocationSize(value.`createdAt`) +
             FfiConverterBoolean.allocationSize(value.`pendingSync`) +
             FfiConverterOptionalString.allocationSize(value.`syncError`)
@@ -35923,6 +36388,7 @@ public object FfiConverterTypeOpsFiling: FfiConverterRustBuffer<OpsFiling> {
             FfiConverterString.write(value.`dueAt`, buf)
             FfiConverterOptionalString.write(value.`filedAt`, buf)
             FfiConverterString.write(value.`status`, buf)
+            FfiConverterString.write(value.`displayStatus`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
@@ -36813,9 +37279,29 @@ data class OpsMembership (
     var `organizationId`: kotlin.String
     , 
     /**
+     * The member's own id there (`organization_members.id`): what an assignee or an author names.
+     */
+    var `memberId`: kotlin.String
+    , 
+    /**
      * Its name.
      */
     var `name`: kotlin.String
+    , 
+    /**
+     * Its legal name (blank when not given, or for an expired member).
+     */
+    var `legalName`: kotlin.String
+    , 
+    /**
+     * Its country, two letters (`CA`).
+     */
+    var `country`: kotlin.String
+    , 
+    /**
+     * The language it works in by default (`en`, `fr`).
+     */
+    var `defaultLocale`: kotlin.String
     , 
     /**
      * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
@@ -36875,6 +37361,10 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterBoolean.read(buf),
@@ -36887,7 +37377,11 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
 
     override fun allocationSize(value: OpsMembership) = (
             FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`memberId`) +
             FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`legalName`) +
+            FfiConverterString.allocationSize(value.`country`) +
+            FfiConverterString.allocationSize(value.`defaultLocale`) +
             FfiConverterString.allocationSize(value.`role`) +
             FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
             FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
@@ -36900,7 +37394,11 @@ public object FfiConverterTypeOpsMembership: FfiConverterRustBuffer<OpsMembershi
 
     override fun write(value: OpsMembership, buf: ByteBuffer) {
             FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`memberId`, buf)
             FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`legalName`, buf)
+            FfiConverterString.write(value.`country`, buf)
+            FfiConverterString.write(value.`defaultLocale`, buf)
             FfiConverterString.write(value.`role`, buf)
             FfiConverterSequenceString.write(value.`grantedModules`, buf)
             FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
@@ -37763,6 +38261,132 @@ public object FfiConverterTypeOpsRecentItem: FfiConverterRustBuffer<OpsRecentIte
 
 
 /**
+ * A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+ */
+data class OpsRecordKind (
+    /**
+     * The core's code (`company`, `filing`): what a delete names.
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The server's table (`crm_companies`): what a link or an approval names.
+     */
+    var `table`: kotlin.String
+    , 
+    /**
+     * The modules that reach it (an entity and a party: finance or governance).
+     */
+    var `modules`: List<kotlin.String>
+    , 
+    /**
+     * Whether a document may be linked to it (`document_links`).
+     */
+    var `linkable`: kotlin.Boolean
+    , 
+    /**
+     * Whether an approval may be asked of it (`approvals`).
+     */
+    var `approvable`: kotlin.Boolean
+    , 
+    /**
+     * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+     */
+    var `reach`: List<kotlin.String>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsRecordKind: FfiConverterRustBuffer<OpsRecordKind> {
+    override fun read(buf: ByteBuffer): OpsRecordKind {
+        return OpsRecordKind(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterSequenceString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsRecordKind) = (
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`table`) +
+            FfiConverterSequenceString.allocationSize(value.`modules`) +
+            FfiConverterBoolean.allocationSize(value.`linkable`) +
+            FfiConverterBoolean.allocationSize(value.`approvable`) +
+            FfiConverterSequenceString.allocationSize(value.`reach`)
+    )
+
+    override fun write(value: OpsRecordKind, buf: ByteBuffer) {
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`table`, buf)
+            FfiConverterSequenceString.write(value.`modules`, buf)
+            FfiConverterBoolean.write(value.`linkable`, buf)
+            FfiConverterBoolean.write(value.`approvable`, buf)
+            FfiConverterSequenceString.write(value.`reach`, buf)
+    }
+}
+
+
+
+/**
+ * A stored record by its id and what a person would call it.
+ */
+data class OpsRecordRef (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its title (a name, a subject, a party's name, an amount with its currency).
+     */
+    var `title`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeOpsRecordRef: FfiConverterRustBuffer<OpsRecordRef> {
+    override fun read(buf: ByteBuffer): OpsRecordRef {
+        return OpsRecordRef(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: OpsRecordRef) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`)
+    )
+
+    override fun write(value: OpsRecordRef, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+    }
+}
+
+
+
+/**
  * A shareholding (`gov_shareholders`).
  */
 data class OpsShareholder (
@@ -38039,6 +38663,16 @@ data class OpsTeamMember (
     var `userId`: kotlin.String
     , 
     /**
+     * The address they sign in with.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * The name they give themselves (blank when not given).
+     */
+    var `displayName`: kotlin.String
+    , 
+    /**
      * Their role.
      */
     var `role`: kotlin.String
@@ -38076,6 +38710,8 @@ public object FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer<OpsTeamMembe
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
             FfiConverterSequenceString.read(buf),
             FfiConverterOptionalString.read(buf),
             FfiConverterOptionalString.read(buf),
@@ -38085,6 +38721,8 @@ public object FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer<OpsTeamMembe
     override fun allocationSize(value: OpsTeamMember) = (
             FfiConverterString.allocationSize(value.`id`) +
             FfiConverterString.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
             FfiConverterString.allocationSize(value.`role`) +
             FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
             FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
@@ -38094,6 +38732,8 @@ public object FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer<OpsTeamMembe
     override fun write(value: OpsTeamMember, buf: ByteBuffer) {
             FfiConverterString.write(value.`id`, buf)
             FfiConverterString.write(value.`userId`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
             FfiConverterString.write(value.`role`, buf)
             FfiConverterSequenceString.write(value.`grantedModules`, buf)
             FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
@@ -38242,6 +38882,21 @@ data class OpsWorkflowRun (
      * A failed run's error.
      */
     var `error`: kotlin.String?
+    , 
+    /**
+     * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+     */
+    var `subjectType`: kotlin.String?
+    , 
+    /**
+     * …and its row.
+     */
+    var `subjectId`: kotlin.String?
+    , 
+    /**
+     * Who started it (an account id); none for the sweep.
+     */
+    var `createdBy`: kotlin.String?
     
 ){
     
@@ -38263,6 +38918,9 @@ public object FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer<OpsWorkflow
             FfiConverterOptionalString.read(buf),
             FfiConverterString.read(buf),
             FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
         )
     }
 
@@ -38271,7 +38929,10 @@ public object FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer<OpsWorkflow
             FfiConverterString.allocationSize(value.`workflowId`) +
             FfiConverterOptionalString.allocationSize(value.`firedAt`) +
             FfiConverterString.allocationSize(value.`status`) +
-            FfiConverterOptionalString.allocationSize(value.`error`)
+            FfiConverterOptionalString.allocationSize(value.`error`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectType`) +
+            FfiConverterOptionalString.allocationSize(value.`subjectId`) +
+            FfiConverterOptionalString.allocationSize(value.`createdBy`)
     )
 
     override fun write(value: OpsWorkflowRun, buf: ByteBuffer) {
@@ -38280,6 +38941,9 @@ public object FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer<OpsWorkflow
             FfiConverterOptionalString.write(value.`firedAt`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`error`, buf)
+            FfiConverterOptionalString.write(value.`subjectType`, buf)
+            FfiConverterOptionalString.write(value.`subjectId`, buf)
+            FfiConverterOptionalString.write(value.`createdBy`, buf)
     }
 }
 
@@ -49567,6 +50231,34 @@ public object FfiConverterSequenceTypeOpsAccount: FfiConverterRustBuffer<List<Op
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeOpsAccountBalance: FfiConverterRustBuffer<List<OpsAccountBalance>> {
+    override fun read(buf: ByteBuffer): List<OpsAccountBalance> {
+        val len = buf.getInt()
+        return List<OpsAccountBalance>(len) {
+            FfiConverterTypeOpsAccountBalance.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsAccountBalance>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsAccountBalance.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsAccountBalance>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsAccountBalance.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeOpsActivity: FfiConverterRustBuffer<List<OpsActivity>> {
     override fun read(buf: ByteBuffer): List<OpsActivity> {
         val len = buf.getInt()
@@ -49949,6 +50641,34 @@ public object FfiConverterSequenceTypeOpsEntity: FfiConverterRustBuffer<List<Ops
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOpsEntity.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsExportFile: FfiConverterRustBuffer<List<OpsExportFile>> {
+    override fun read(buf: ByteBuffer): List<OpsExportFile> {
+        val len = buf.getInt()
+        return List<OpsExportFile>(len) {
+            FfiConverterTypeOpsExportFile.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsExportFile>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsExportFile.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsExportFile>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsExportFile.write(it, buf)
         }
     }
 }
@@ -50425,6 +51145,62 @@ public object FfiConverterSequenceTypeOpsRecentItem: FfiConverterRustBuffer<List
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeOpsRecentItem.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsRecordKind: FfiConverterRustBuffer<List<OpsRecordKind>> {
+    override fun read(buf: ByteBuffer): List<OpsRecordKind> {
+        val len = buf.getInt()
+        return List<OpsRecordKind>(len) {
+            FfiConverterTypeOpsRecordKind.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsRecordKind>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsRecordKind.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsRecordKind>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsRecordKind.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeOpsRecordRef: FfiConverterRustBuffer<List<OpsRecordRef>> {
+    override fun read(buf: ByteBuffer): List<OpsRecordRef> {
+        val len = buf.getInt()
+        return List<OpsRecordRef>(len) {
+            FfiConverterTypeOpsRecordRef.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<OpsRecordRef>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeOpsRecordRef.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<OpsRecordRef>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeOpsRecordRef.write(it, buf)
         }
     }
 }

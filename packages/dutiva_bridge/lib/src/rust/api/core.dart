@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_proposal_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `assistant_event`, `attachments_in`, `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `draft_capacity_factor`, `draft_charter_article`, `draft_charter_draft`, `draft_charter_finding`, `draft_charter_math`, `draft_compiled_line`, `draft_goal_math`, `draft_own_rule`, `draft_rehearsal_drop`, `draft_risk_read`, `draft_rules_pack`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `headline`, `holding`, `hr_action_item_out`, `hr_action_outcome_out`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_aged_case_out`, `hr_analytics_out`, `hr_answer_in`, `hr_assessment_out`, `hr_attachment_out`, `hr_attention_out`, `hr_authenticity_out`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_claim_out`, `hr_closing_organization_out`, `hr_count_out`, `hr_data_line_out`, `hr_deadline_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_expiries_out`, `hr_expiry_out`, `hr_export_file_out`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_interview_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_leave_now_out`, `hr_membership`, `hr_memory_fact_out`, `hr_milestone_out`, `hr_model_provider_out`, `hr_model_route_out`, `hr_month_point_out`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_proposed_action_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_screening_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_signing_package_out`, `hr_skill_out`, `hr_stored_export_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `hr_ticket_out`, `hr_work_sample_out`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `ops_account_balance_out`, `ops_account_in`, `ops_account_out`, `ops_activity_in`, `ops_activity_out`, `ops_approval_out`, `ops_audit_event_out`, `ops_capital_call_in`, `ops_capital_call_out`, `ops_commitment_in`, `ops_commitment_out`, `ops_comms_draft_in`, `ops_comms_draft_out`, `ops_comms_log_in`, `ops_comms_log_out`, `ops_company_in`, `ops_company_out`, `ops_contact_in`, `ops_contact_out`, `ops_deal_in`, `ops_deal_out`, `ops_document_in`, `ops_document_link_in`, `ops_document_link_out`, `ops_document_out`, `ops_document_version_out`, `ops_door_out`, `ops_entity_in`, `ops_entity_out`, `ops_export_file_out`, `ops_filing_in`, `ops_filing_out`, `ops_finance_decision_in`, `ops_finance_decision_out`, `ops_gov_decision_in`, `ops_gov_decision_out`, `ops_gov_record_in`, `ops_gov_record_out`, `ops_helm_proposal_out`, `ops_holding_in`, `ops_holding_out`, `ops_home_out`, `ops_invitation_out`, `ops_knowledge_entry_in`, `ops_knowledge_entry_out`, `ops_membership_out`, `ops_movement_in`, `ops_movement_out`, `ops_notification_out`, `ops_officer_in`, `ops_officer_out`, `ops_opportunity_in`, `ops_opportunity_out`, `ops_party_in`, `ops_party_out`, `ops_plan_in`, `ops_plan_out`, `ops_plan_step_in`, `ops_plan_step_out`, `ops_recent_item_out`, `ops_record_kind_out`, `ops_record_ref_out`, `ops_shareholder_in`, `ops_shareholder_out`, `ops_task_in`, `ops_task_out`, `ops_team_member_out`, `ops_workflow_in`, `ops_workflow_out`, `ops_workflow_run_out`, `outcome_of`, `paths_view`, `portfolio`, `press_asset_in`, `press_asset_out`, `press_brief_in`, `press_brief_out`, `press_calendar_item_out`, `press_campaign_in`, `press_campaign_out`, `press_chat_line_out`, `press_contact_in`, `press_contact_out`, `press_content_in`, `press_content_out`, `press_desk_counts_out`, `press_desk_run_out`, `press_door_out`, `press_draft_out`, `press_feed_in`, `press_feed_out`, `press_geo_prompt_in`, `press_geo_prompt_out`, `press_keyword_in`, `press_keyword_out`, `press_list_in`, `press_list_member_out`, `press_list_out`, `press_membership_out`, `press_mention_in`, `press_mention_out`, `press_outlet_in`, `press_outlet_out`, `press_own_model_out`, `press_paige_action_out`, `press_paige_message_out`, `press_paige_reply_out`, `press_paige_thread_out`, `press_paige_turn_out`, `press_pitch_in`, `press_pitch_out`, `press_release_in`, `press_release_out`, `press_report_out`, `press_report_outlet_out`, `press_suggestion_out`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -1187,6 +1187,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
   Future<String> opsAccountBalance({required String accountId});
 
+  /// Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+  Future<List<OpsAccountBalance>> opsAccountBalances();
+
   /// The accounts, by name (offline).
   Future<List<OpsAccount>> opsAccounts();
 
@@ -1199,7 +1202,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The organization's activities, latest first (offline).
   Future<List<OpsActivity>> opsActivities();
 
-  /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+  /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
   Future<String> opsAddDocumentVersion({
     required String documentId,
     required String storagePath,
@@ -1224,8 +1227,8 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The organization's comms log, latest first (offline).
   Future<List<OpsCommsLog>> opsCommsLog();
 
-  /// The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
-  Future<String> opsCommsMailto({required String id, required String to, required String lang});
+  /// The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+  Future<String> opsCommsMailto({required String id, required String lang});
 
   /// The organization's companies, by name (offline).
   Future<List<OpsCompany>> opsCompanies();
@@ -1266,6 +1269,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The entities, by legal name (offline).
   Future<List<OpsEntity>> opsEntities();
 
+  /// Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+  Future<String> opsExport({required String lang});
+
+  /// Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+  Future<List<OpsExportFile>> opsExportCsv();
+
   /// The filings, by due day (offline).
   Future<List<OpsFiling>> opsFilings();
 
@@ -1287,11 +1296,18 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
   Future<OpsHome> opsHome({required String now});
 
+  /// The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+  Future<String> opsInvitationMailto({
+    required String email,
+    required String role,
+    required String lang,
+  });
+
   /// The active organization's open invitations (online; owners and admins).
   Future<List<OpsInvitation>> opsInvitations();
 
-  /// Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
-  Future<void> opsInvite({
+  /// Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
+  Future<String> opsInvite({
     required String email,
     required String role,
     required List<String> modules,
@@ -1349,6 +1365,15 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
   Future<void> opsRecordCommsSent({required String id, String? at});
 
+  /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+  Future<List<OpsRecordKind>> opsRecordKinds();
+
+  /// What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+  Future<String?> opsRecordTitle({required String table, required String id});
+
+  /// The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+  Future<List<OpsRecordRef>> opsRecordsOf({required String table});
+
   /// Removes someone from the active organization (online; owners and admins; the last owner stays).
   Future<void> opsRemoveMember({required String userId});
 
@@ -1395,7 +1420,7 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Saves an entity (offline, queued); its parent never makes a cycle.
   Future<String> opsSaveEntity({required OpsEntity e});
 
-  /// Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+  /// Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
   Future<String> opsSaveFiling({required OpsFiling f});
 
   /// Writes a decision journal entry (offline, queued), in the member's own words.
@@ -1440,6 +1465,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Saves a workflow (offline, queued): its steps in order, its recurrence, whether it fires.
   Future<String> opsSaveWorkflow({required OpsWorkflow w});
 
+  /// Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+  Future<void> opsSetDisplayName({required String name});
+
   /// Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
   Future<void> opsSetRole({
     required String userId,
@@ -1454,11 +1482,29 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The shareholders, largest holding first (offline).
   Future<List<OpsShareholder>> opsShareholders();
 
+  /// Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+  Future<String> opsStartWorkflow({
+    required String workflowId,
+    String? subjectType,
+    String? subjectId,
+  });
+
   /// The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
   Future<List<OpsTask>> opsTasks();
 
   /// The active organization's team, by role then joining (offline).
   Future<List<OpsTeamMember>> opsTeam();
+
+  /// Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+  Future<void> opsUnfileFiling({required String id});
+
+  /// Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+  Future<void> opsUpdateOrganization({
+    String? name,
+    String? legalName,
+    String? country,
+    String? defaultLocale,
+  });
 
   /// Withdraws an open invitation (online; owners and admins).
   Future<void> opsWithdrawInvitation({required String id});
@@ -10725,6 +10771,32 @@ class OpsAccount {
           syncError == other.syncError;
 }
 
+/// An account's balance: the exact sum of its recorded movements.
+class OpsAccountBalance {
+  /// The account.
+  final String accountId;
+
+  /// The sum, exact decimal text (`1234.50`, `-0.30`).
+  final String balance;
+
+  /// Its currency (ISO 4217).
+  final String currency;
+
+  const OpsAccountBalance({required this.accountId, required this.balance, required this.currency});
+
+  @override
+  int get hashCode => accountId.hashCode ^ balance.hashCode ^ currency.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsAccountBalance &&
+          runtimeType == other.runtimeType &&
+          accountId == other.accountId &&
+          balance == other.balance &&
+          currency == other.currency;
+}
+
 /// An activity (`crm_activities`): what happened, logged.
 class OpsActivity {
   /// Its id (empty for a new one).
@@ -11131,6 +11203,9 @@ class OpsCommsDraft {
   /// Its words in French.
   final String bodyFr;
 
+  /// Who it is for: one email address, or blank (the person picks in their own mail).
+  final String toAddress;
+
   /// `draft`, `approved`, `sent_recorded`, `dismissed`.
   final String status;
 
@@ -11158,6 +11233,7 @@ class OpsCommsDraft {
     required this.subject,
     required this.bodyEn,
     required this.bodyFr,
+    required this.toAddress,
     required this.status,
     this.recordedAt,
     this.authorMemberId,
@@ -11177,6 +11253,7 @@ class OpsCommsDraft {
       subject.hashCode ^
       bodyEn.hashCode ^
       bodyFr.hashCode ^
+      toAddress.hashCode ^
       status.hashCode ^
       recordedAt.hashCode ^
       authorMemberId.hashCode ^
@@ -11195,6 +11272,7 @@ class OpsCommsDraft {
           subject == other.subject &&
           bodyEn == other.bodyEn &&
           bodyFr == other.bodyFr &&
+          toAddress == other.toAddress &&
           status == other.status &&
           recordedAt == other.recordedAt &&
           authorMemberId == other.authorMemberId &&
@@ -11717,6 +11795,9 @@ class OpsDocumentVersion {
   /// Where its file lives (or will).
   final String storagePath;
 
+  /// Its text (blank for a file), at most 1 MiB of UTF-8.
+  final String content;
+
   /// The SHA-256 of its content, hex.
   final String? contentHash;
 
@@ -11737,6 +11818,7 @@ class OpsDocumentVersion {
     required this.documentId,
     required this.versionNo,
     required this.storagePath,
+    required this.content,
     this.contentHash,
     this.authorMemberId,
     this.createdAt,
@@ -11750,6 +11832,7 @@ class OpsDocumentVersion {
       documentId.hashCode ^
       versionNo.hashCode ^
       storagePath.hashCode ^
+      content.hashCode ^
       contentHash.hashCode ^
       authorMemberId.hashCode ^
       createdAt.hashCode ^
@@ -11765,6 +11848,7 @@ class OpsDocumentVersion {
           documentId == other.documentId &&
           versionNo == other.versionNo &&
           storagePath == other.storagePath &&
+          content == other.content &&
           contentHash == other.contentHash &&
           authorMemberId == other.authorMemberId &&
           createdAt == other.createdAt &&
@@ -11865,6 +11949,32 @@ class OpsEntity {
           syncError == other.syncError;
 }
 
+/// A file an export made, ready to share.
+class OpsExportFile {
+  /// Its name (`crm_companies.csv`).
+  final String name;
+
+  /// Its media type (`text/csv`).
+  final String mime;
+
+  /// Its text.
+  final String text;
+
+  const OpsExportFile({required this.name, required this.mime, required this.text});
+
+  @override
+  int get hashCode => name.hashCode ^ mime.hashCode ^ text.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsExportFile &&
+          runtimeType == other.runtimeType &&
+          name == other.name &&
+          mime == other.mime &&
+          text == other.text;
+}
+
 /// A filing (`gov_filings`).
 class OpsFiling {
   /// Its id (empty for a new one).
@@ -11885,8 +11995,11 @@ class OpsFiling {
   /// When a member recorded it filed.
   final String? filedAt;
 
-  /// `upcoming`, `due`, `filed`, `overdue`.
+  /// `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
   final String status;
+
+  /// What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+  final String displayStatus;
 
   /// When it was made.
   final String? createdAt;
@@ -11905,6 +12018,7 @@ class OpsFiling {
     required this.dueAt,
     this.filedAt,
     required this.status,
+    required this.displayStatus,
     this.createdAt,
     required this.pendingSync,
     this.syncError,
@@ -11921,6 +12035,7 @@ class OpsFiling {
       dueAt.hashCode ^
       filedAt.hashCode ^
       status.hashCode ^
+      displayStatus.hashCode ^
       createdAt.hashCode ^
       pendingSync.hashCode ^
       syncError.hashCode;
@@ -11937,6 +12052,7 @@ class OpsFiling {
           dueAt == other.dueAt &&
           filedAt == other.filedAt &&
           status == other.status &&
+          displayStatus == other.displayStatus &&
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
@@ -12548,8 +12664,20 @@ class OpsMembership {
   /// The organization's id.
   final String organizationId;
 
+  /// The member's own id there (`organization_members.id`): what an assignee or an author names.
+  final String memberId;
+
   /// Its name.
   final String name;
+
+  /// Its legal name (blank when not given, or for an expired member).
+  final String legalName;
+
+  /// Its country, two letters (`CA`).
+  final String country;
+
+  /// The language it works in by default (`en`, `fr`).
+  final String defaultLocale;
 
   /// `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
   final String role;
@@ -12577,7 +12705,11 @@ class OpsMembership {
 
   const OpsMembership({
     required this.organizationId,
+    required this.memberId,
     required this.name,
+    required this.legalName,
+    required this.country,
+    required this.defaultLocale,
     required this.role,
     required this.grantedModules,
     this.accessExpiresAt,
@@ -12591,7 +12723,11 @@ class OpsMembership {
   @override
   int get hashCode =>
       organizationId.hashCode ^
+      memberId.hashCode ^
       name.hashCode ^
+      legalName.hashCode ^
+      country.hashCode ^
+      defaultLocale.hashCode ^
       role.hashCode ^
       grantedModules.hashCode ^
       accessExpiresAt.hashCode ^
@@ -12607,7 +12743,11 @@ class OpsMembership {
       other is OpsMembership &&
           runtimeType == other.runtimeType &&
           organizationId == other.organizationId &&
+          memberId == other.memberId &&
           name == other.name &&
+          legalName == other.legalName &&
+          country == other.country &&
+          defaultLocale == other.defaultLocale &&
           role == other.role &&
           grantedModules == other.grantedModules &&
           accessExpiresAt == other.accessExpiresAt &&
@@ -13197,6 +13337,79 @@ class OpsRecentItem {
           at == other.at;
 }
 
+/// A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+class OpsRecordKind {
+  /// The core's code (`company`, `filing`): what a delete names.
+  final String kind;
+
+  /// The server's table (`crm_companies`): what a link or an approval names.
+  final String table;
+
+  /// The modules that reach it (an entity and a party: finance or governance).
+  final List<String> modules;
+
+  /// Whether a document may be linked to it (`document_links`).
+  final bool linkable;
+
+  /// Whether an approval may be asked of it (`approvals`).
+  final bool approvable;
+
+  /// What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+  final List<String> reach;
+
+  const OpsRecordKind({
+    required this.kind,
+    required this.table,
+    required this.modules,
+    required this.linkable,
+    required this.approvable,
+    required this.reach,
+  });
+
+  @override
+  int get hashCode =>
+      kind.hashCode ^
+      table.hashCode ^
+      modules.hashCode ^
+      linkable.hashCode ^
+      approvable.hashCode ^
+      reach.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsRecordKind &&
+          runtimeType == other.runtimeType &&
+          kind == other.kind &&
+          table == other.table &&
+          modules == other.modules &&
+          linkable == other.linkable &&
+          approvable == other.approvable &&
+          reach == other.reach;
+}
+
+/// A stored record by its id and what a person would call it.
+class OpsRecordRef {
+  /// Its id.
+  final String id;
+
+  /// Its title (a name, a subject, a party's name, an amount with its currency).
+  final String title;
+
+  const OpsRecordRef({required this.id, required this.title});
+
+  @override
+  int get hashCode => id.hashCode ^ title.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is OpsRecordRef &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          title == other.title;
+}
+
 /// A shareholding (`gov_shareholders`).
 class OpsShareholder {
   /// Its id (empty for a new one).
@@ -13390,6 +13603,12 @@ class OpsTeamMember {
   /// The person's account id: what the team's calls name.
   final String userId;
 
+  /// The address they sign in with.
+  final String email;
+
+  /// The name they give themselves (blank when not given).
+  final String displayName;
+
   /// Their role.
   final String role;
 
@@ -13405,6 +13624,8 @@ class OpsTeamMember {
   const OpsTeamMember({
     required this.id,
     required this.userId,
+    required this.email,
+    required this.displayName,
     required this.role,
     required this.grantedModules,
     this.accessExpiresAt,
@@ -13415,6 +13636,8 @@ class OpsTeamMember {
   int get hashCode =>
       id.hashCode ^
       userId.hashCode ^
+      email.hashCode ^
+      displayName.hashCode ^
       role.hashCode ^
       grantedModules.hashCode ^
       accessExpiresAt.hashCode ^
@@ -13427,6 +13650,8 @@ class OpsTeamMember {
           runtimeType == other.runtimeType &&
           id == other.id &&
           userId == other.userId &&
+          email == other.email &&
+          displayName == other.displayName &&
           role == other.role &&
           grantedModules == other.grantedModules &&
           accessExpiresAt == other.accessExpiresAt &&
@@ -13527,17 +13752,36 @@ class OpsWorkflowRun {
   /// A failed run's error.
   final String? error;
 
+  /// What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+  final String? subjectType;
+
+  /// …and its row.
+  final String? subjectId;
+
+  /// Who started it (an account id); none for the sweep.
+  final String? createdBy;
+
   const OpsWorkflowRun({
     required this.id,
     required this.workflowId,
     this.firedAt,
     required this.status,
     this.error,
+    this.subjectType,
+    this.subjectId,
+    this.createdBy,
   });
 
   @override
   int get hashCode =>
-      id.hashCode ^ workflowId.hashCode ^ firedAt.hashCode ^ status.hashCode ^ error.hashCode;
+      id.hashCode ^
+      workflowId.hashCode ^
+      firedAt.hashCode ^
+      status.hashCode ^
+      error.hashCode ^
+      subjectType.hashCode ^
+      subjectId.hashCode ^
+      createdBy.hashCode;
 
   @override
   bool operator ==(Object other) =>
@@ -13548,7 +13792,10 @@ class OpsWorkflowRun {
           workflowId == other.workflowId &&
           firedAt == other.firedAt &&
           status == other.status &&
-          error == other.error;
+          error == other.error &&
+          subjectType == other.subjectType &&
+          subjectId == other.subjectId &&
+          createdBy == other.createdBy;
 }
 
 /// One thing the daily check found overnight, in the holder's language.

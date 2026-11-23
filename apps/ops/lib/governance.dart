@@ -1,7 +1,8 @@
 // An entity's governance records (ADR-0023): the minute book and its
 // decisions, directors and officers, shareholders, and filings. A minute
 // records what was decided and certifies nothing; a filing is filed only
-// when a member records that it was, with the day, and that is final.
+// when a member records that it was, with the day, and the mark may be
+// taken back. Its status otherwise follows its day, as the core shows it.
 
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -13,10 +14,10 @@ import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
-/// A filing's line: its status and its due day, or the day a member
-/// recorded it filed.
+/// A filing's line: its status as the core shows it (by its day) and its
+/// due day, or the day a member recorded it filed.
 String filingLine(BuildContext context, OpsFiling f) => [
-  context.t(OpsFilings.statuses[f.status] ?? OpsFilings.statuses['upcoming']!),
+  context.t(OpsFilings.statuses[f.displayStatus] ?? OpsFilings.statuses['upcoming']!),
   if (f.filedAt != null)
     context.tf(OpsFilings.filedOn, {'day': day(context, f.filedAt)})
   else
@@ -341,9 +342,6 @@ class _FilingFormState extends State<FilingForm> {
   late final _kind = TextEditingController(text: f?.kind);
   late final _jurisdiction = TextEditingController(text: f?.jurisdiction);
   late final _due = TextEditingController(text: f?.dueAt);
-  late String _status = f?.status.isNotEmpty == true && f!.status != 'filed'
-      ? f!.status
-      : 'upcoming';
 
   @override
   void dispose() {
@@ -372,6 +370,23 @@ class _FilingFormState extends State<FilingForm> {
     if (mounted) setState(() => f = w.filings.where((x) => x.id == id).firstOrNull ?? f);
   }
 
+  Future<void> _unfile() async {
+    final w = widget.workspace;
+    final id = f?.id;
+    if (id == null) return;
+    final yes = await confirm(
+      context,
+      key: 'unfile',
+      title: context.t(OpsFilings.unfileAsk),
+      body: context.t(OpsFilings.unfileBody),
+      action: OpsFilings.unfile,
+    );
+    if (!yes || !mounted) return;
+    if (!await attempt(context, () => w.core.unfileFiling(id))) return;
+    await w.changed();
+    if (mounted) setState(() => f = w.filings.where((x) => x.id == id).firstOrNull ?? f);
+  }
+
   @override
   Widget build(BuildContext context) {
     final w = widget.workspace;
@@ -392,7 +407,9 @@ class _FilingFormState extends State<FilingForm> {
           jurisdiction: _jurisdiction.text,
           dueAt: _due.text.trim(),
           filedAt: f?.filedAt,
-          status: _status,
+          // Kept as stored: the sweep moves it by date, never a save.
+          status: f?.status ?? '',
+          displayStatus: f?.displayStatus ?? '',
           createdAt: f?.createdAt,
           pendingSync: false,
         ),
@@ -401,12 +418,27 @@ class _FilingFormState extends State<FilingForm> {
         Field('filing-kind', OpsFilings.kind, _kind),
         Field('filing-jurisdiction', OpsFilings.jurisdiction, _jurisdiction),
         DateField('filing-due', OpsFilings.due, _due),
-        if (!filed)
-          Choice('filing-status', OpsFilings.status, _status, {
-            for (final s in const ['upcoming', 'due', 'overdue']) s: OpsFilings.statuses[s]!,
-          }, (v) => setState(() => _status = v ?? 'upcoming')),
+        if (f case final x? when !filed)
+          Quiet(
+            key: const ValueKey('filing-status'),
+            context.tf(OpsFilings.statusByDate, {
+              'status': context.t(
+                OpsFilings.statuses[x.displayStatus] ?? OpsFilings.statuses['upcoming']!,
+              ),
+            }),
+          ),
       ],
       after: [
+        if (filed && w.writesKind('filing'))
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('filing-unfile'),
+              icon: const Icon(LucideIcons.undo2),
+              label: Text(context.t(OpsFilings.unfile)),
+              onPressed: _unfile,
+            ),
+          ),
         if (!filed && w.writesKind('filing'))
           Align(
             alignment: AlignmentDirectional.centerStart,

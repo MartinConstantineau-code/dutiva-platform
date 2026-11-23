@@ -2275,6 +2275,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsAccountBalance(accountId: String) throws  -> String
     
     /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+    func opsAccountBalances() throws  -> [OpsAccountBalance]
+    
+    /**
      * The accounts, by name (offline).
      */
     func opsAccounts() throws  -> [OpsAccount]
@@ -2295,7 +2300,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsActivities() throws  -> [OpsActivity]
     
     /**
-     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
     func opsAddDocumentVersion(documentId: String, storagePath: String, content: String) throws  -> String
     
@@ -2330,9 +2335,9 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsCommsLog() throws  -> [OpsCommsLog]
     
     /**
-     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
-    func opsCommsMailto(id: String, to: String, lang: String) throws  -> String
+    func opsCommsMailto(id: String, lang: String) throws  -> String
     
     /**
      * The organization's companies, by name (offline).
@@ -2400,6 +2405,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsEntities() throws  -> [OpsEntity]
     
     /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+    func opsExport(lang: String) throws  -> String
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+    func opsExportCsv() throws  -> [OpsExportFile]
+    
+    /**
      * The filings, by due day (offline).
      */
     func opsFilings() throws  -> [OpsFiling]
@@ -2435,14 +2450,19 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsHome(now: String) throws  -> OpsHome
     
     /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+    func opsInvitationMailto(email: String, role: String, lang: String) throws  -> String
+    
+    /**
      * The active organization's open invitations (online; owners and admins).
      */
     func opsInvitations() throws  -> [OpsInvitation]
     
     /**
-     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
-    func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?) throws 
+    func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?) throws  -> String
     
     /**
      * The knowledge entries, by title (offline).
@@ -2530,6 +2550,21 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsRecordCommsSent(id: String, at: String?) throws 
     
     /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+    func opsRecordKinds() throws  -> [OpsRecordKind]
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+    func opsRecordTitle(table: String, id: String) throws  -> String?
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+    func opsRecordsOf(table: String) throws  -> [OpsRecordRef]
+    
+    /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
     func opsRemoveMember(userId: String) throws 
@@ -2600,7 +2635,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsSaveEntity(e: OpsEntity) throws  -> String
     
     /**
-     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
     func opsSaveFiling(f: OpsFiling) throws  -> String
     
@@ -2675,6 +2710,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsSaveWorkflow(w: OpsWorkflow) throws  -> String
     
     /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+    func opsSetDisplayName(name: String) throws 
+    
+    /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
     func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?) throws 
@@ -2690,6 +2730,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func opsShareholders() throws  -> [OpsShareholder]
     
     /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+    func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: String?) throws  -> String
+    
+    /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
     func opsTasks() throws  -> [OpsTask]
@@ -2698,6 +2743,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The active organization's team, by role then joining (offline).
      */
     func opsTeam() throws  -> [OpsTeamMember]
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+    func opsUnfileFiling(id: String) throws 
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+    func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?) throws 
     
     /**
      * Withdraws an open invitation (online; owners and admins).
@@ -7222,6 +7277,18 @@ open func opsAccountBalance(accountId: String)throws  -> String  {
 }
     
     /**
+     * Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+     */
+open func opsAccountBalances()throws  -> [OpsAccountBalance]  {
+    return try  FfiConverterSequenceTypeOpsAccountBalance.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_account_balances(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The accounts, by name (offline).
      */
 open func opsAccounts()throws  -> [OpsAccount]  {
@@ -7272,7 +7339,7 @@ open func opsActivities()throws  -> [OpsActivity]  {
 }
     
     /**
-     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+     * Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
      */
 open func opsAddDocumentVersion(documentId: String, storagePath: String, content: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -7359,15 +7426,14 @@ open func opsCommsLog()throws  -> [OpsCommsLog]  {
 }
     
     /**
-     * The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+     * The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
      */
-open func opsCommsMailto(id: String, to: String, lang: String)throws  -> String  {
+open func opsCommsMailto(id: String, lang: String)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_ops_comms_mailto(
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
-        FfiConverterString.lower(to),
         FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
@@ -7538,6 +7604,31 @@ open func opsEntities()throws  -> [OpsEntity]  {
 }
     
     /**
+     * Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+     */
+open func opsExport(lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+     */
+open func opsExportCsv()throws  -> [OpsExportFile]  {
+    return try  FfiConverterSequenceTypeOpsExportFile.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_export_csv(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The filings, by due day (offline).
      */
 open func opsFilings()throws  -> [OpsFiling]  {
@@ -7623,6 +7714,21 @@ open func opsHome(now: String)throws  -> OpsHome  {
 }
     
     /**
+     * The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+     */
+open func opsInvitationMailto(email: String, role: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invitation_mailto(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The active organization's open invitations (online; owners and admins).
      */
 open func opsInvitations()throws  -> [OpsInvitation]  {
@@ -7635,9 +7741,10 @@ open func opsInvitations()throws  -> [OpsInvitation]  {
 }
     
     /**
-     * Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+     * Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
      */
-open func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+open func opsInvite(email: String, role: String, modules: [String], accessExpiresAt: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_ops_invite(
             self.uniffiCloneHandle(),
@@ -7646,7 +7753,7 @@ open func opsInvite(email: String, role: String, modules: [String], accessExpire
         FfiConverterSequenceString.lower(modules),
         FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
     )
-}
+})
 }
     
     /**
@@ -7859,6 +7966,45 @@ open func opsRecordCommsSent(id: String, at: String?)throws   {try rustCallWithE
 }
     
     /**
+     * Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+     */
+open func opsRecordKinds()throws  -> [OpsRecordKind]  {
+    return try  FfiConverterSequenceTypeOpsRecordKind.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_kinds(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+     */
+open func opsRecordTitle(table: String, id: String)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_record_title(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(table),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+     */
+open func opsRecordsOf(table: String)throws  -> [OpsRecordRef]  {
+    return try  FfiConverterSequenceTypeOpsRecordRef.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_records_of(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(table),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Removes someone from the active organization (online; owners and admins; the last owner stays).
      */
 open func opsRemoveMember(userId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8042,7 +8188,7 @@ open func opsSaveEntity(e: OpsEntity)throws  -> String  {
 }
     
     /**
-     * Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+     * Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
      */
 open func opsSaveFiling(f: OpsFiling)throws  -> String  {
     return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8237,6 +8383,18 @@ open func opsSaveWorkflow(w: OpsWorkflow)throws  -> String  {
 }
     
     /**
+     * Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+     */
+open func opsSetDisplayName(name: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_set_display_name(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(name),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Sets a member's role, a consultant's modules and the access window together (online; owners and admins; only an owner touches an owner). The team is read again.
      */
 open func opsSetRole(userId: String, role: String, modules: [String], accessExpiresAt: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
@@ -8277,6 +8435,21 @@ open func opsShareholders()throws  -> [OpsShareholder]  {
 }
     
     /**
+     * Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+     */
+open func opsStartWorkflow(workflowId: String, subjectType: String?, subjectId: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_start_workflow(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(workflowId),
+        FfiConverterOptionString.lower(subjectType),
+        FfiConverterOptionString.lower(subjectId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The tasks, with `overdue` as of now (offline): open ones by due date, then the closed.
      */
 open func opsTasks()throws  -> [OpsTask]  {
@@ -8298,6 +8471,33 @@ open func opsTeam()throws  -> [OpsTeamMember]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+     */
+open func opsUnfileFiling(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_unfile_filing(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+     */
+open func opsUpdateOrganization(name: String?, legalName: String?, country: String?, defaultLocale: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_ops_update_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(name),
+        FfiConverterOptionString.lower(legalName),
+        FfiConverterOptionString.lower(country),
+        FfiConverterOptionString.lower(defaultLocale),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -29929,6 +30129,85 @@ public func FfiConverterTypeOpsAccount_lower(_ value: OpsAccount) -> RustBuffer 
 
 
 /**
+ * An account's balance: the exact sum of its recorded movements.
+ */
+public struct OpsAccountBalance: Equatable, Hashable {
+    /**
+     * The account.
+     */
+    public var accountId: String
+    /**
+     * The sum, exact decimal text (`1234.50`, `-0.30`).
+     */
+    public var balance: String
+    /**
+     * Its currency (ISO 4217).
+     */
+    public var currency: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The account.
+         */accountId: String, 
+        /**
+         * The sum, exact decimal text (`1234.50`, `-0.30`).
+         */balance: String, 
+        /**
+         * Its currency (ISO 4217).
+         */currency: String) {
+        self.accountId = accountId
+        self.balance = balance
+        self.currency = currency
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsAccountBalance: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsAccountBalance: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsAccountBalance {
+        return
+            try OpsAccountBalance(
+                accountId: FfiConverterString.read(from: &buf), 
+                balance: FfiConverterString.read(from: &buf), 
+                currency: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsAccountBalance, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.accountId, into: &buf)
+        FfiConverterString.write(value.balance, into: &buf)
+        FfiConverterString.write(value.currency, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccountBalance_lift(_ buf: RustBuffer) throws -> OpsAccountBalance {
+    return try FfiConverterTypeOpsAccountBalance.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsAccountBalance_lower(_ value: OpsAccountBalance) -> RustBuffer {
+    return FfiConverterTypeOpsAccountBalance.lower(value)
+}
+
+
+/**
  * An activity (`crm_activities`): what happened, logged.
  */
 public struct OpsActivity: Equatable, Hashable {
@@ -30708,6 +30987,10 @@ public struct OpsCommsDraft: Equatable, Hashable {
      */
     public var bodyFr: String
     /**
+     * Who it is for: one email address, or blank (the person picks in their own mail).
+     */
+    public var toAddress: String
+    /**
      * `draft`, `approved`, `sent_recorded`, `dismissed`.
      */
     public var status: String
@@ -30755,6 +31038,9 @@ public struct OpsCommsDraft: Equatable, Hashable {
          * Its words in French.
          */bodyFr: String, 
         /**
+         * Who it is for: one email address, or blank (the person picks in their own mail).
+         */toAddress: String, 
+        /**
          * `draft`, `approved`, `sent_recorded`, `dismissed`.
          */status: String, 
         /**
@@ -30780,6 +31066,7 @@ public struct OpsCommsDraft: Equatable, Hashable {
         self.subject = subject
         self.bodyEn = bodyEn
         self.bodyFr = bodyFr
+        self.toAddress = toAddress
         self.status = status
         self.recordedAt = recordedAt
         self.authorMemberId = authorMemberId
@@ -30810,6 +31097,7 @@ public struct FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer {
                 subject: FfiConverterString.read(from: &buf), 
                 bodyEn: FfiConverterString.read(from: &buf), 
                 bodyFr: FfiConverterString.read(from: &buf), 
+                toAddress: FfiConverterString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
                 recordedAt: FfiConverterOptionString.read(from: &buf), 
                 authorMemberId: FfiConverterOptionString.read(from: &buf), 
@@ -30826,6 +31114,7 @@ public struct FfiConverterTypeOpsCommsDraft: FfiConverterRustBuffer {
         FfiConverterString.write(value.subject, into: &buf)
         FfiConverterString.write(value.bodyEn, into: &buf)
         FfiConverterString.write(value.bodyFr, into: &buf)
+        FfiConverterString.write(value.toAddress, into: &buf)
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterOptionString.write(value.recordedAt, into: &buf)
         FfiConverterOptionString.write(value.authorMemberId, into: &buf)
@@ -31827,6 +32116,10 @@ public struct OpsDocumentVersion: Equatable, Hashable {
      */
     public var storagePath: String
     /**
+     * Its text (blank for a file), at most 1 MiB of UTF-8.
+     */
+    public var content: String
+    /**
      * The SHA-256 of its content, hex.
      */
     public var contentHash: String?
@@ -31863,6 +32156,9 @@ public struct OpsDocumentVersion: Equatable, Hashable {
          * Where its file lives (or will).
          */storagePath: String, 
         /**
+         * Its text (blank for a file), at most 1 MiB of UTF-8.
+         */content: String, 
+        /**
          * The SHA-256 of its content, hex.
          */contentHash: String?, 
         /**
@@ -31881,6 +32177,7 @@ public struct OpsDocumentVersion: Equatable, Hashable {
         self.documentId = documentId
         self.versionNo = versionNo
         self.storagePath = storagePath
+        self.content = content
         self.contentHash = contentHash
         self.authorMemberId = authorMemberId
         self.createdAt = createdAt
@@ -31908,6 +32205,7 @@ public struct FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer {
                 documentId: FfiConverterString.read(from: &buf), 
                 versionNo: FfiConverterUInt32.read(from: &buf), 
                 storagePath: FfiConverterString.read(from: &buf), 
+                content: FfiConverterString.read(from: &buf), 
                 contentHash: FfiConverterOptionString.read(from: &buf), 
                 authorMemberId: FfiConverterOptionString.read(from: &buf), 
                 createdAt: FfiConverterOptionString.read(from: &buf), 
@@ -31921,6 +32219,7 @@ public struct FfiConverterTypeOpsDocumentVersion: FfiConverterRustBuffer {
         FfiConverterString.write(value.documentId, into: &buf)
         FfiConverterUInt32.write(value.versionNo, into: &buf)
         FfiConverterString.write(value.storagePath, into: &buf)
+        FfiConverterString.write(value.content, into: &buf)
         FfiConverterOptionString.write(value.contentHash, into: &buf)
         FfiConverterOptionString.write(value.authorMemberId, into: &buf)
         FfiConverterOptionString.write(value.createdAt, into: &buf)
@@ -32154,6 +32453,85 @@ public func FfiConverterTypeOpsEntity_lower(_ value: OpsEntity) -> RustBuffer {
 
 
 /**
+ * A file an export made, ready to share.
+ */
+public struct OpsExportFile: Equatable, Hashable {
+    /**
+     * Its name (`crm_companies.csv`).
+     */
+    public var name: String
+    /**
+     * Its media type (`text/csv`).
+     */
+    public var mime: String
+    /**
+     * Its text.
+     */
+    public var text: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its name (`crm_companies.csv`).
+         */name: String, 
+        /**
+         * Its media type (`text/csv`).
+         */mime: String, 
+        /**
+         * Its text.
+         */text: String) {
+        self.name = name
+        self.mime = mime
+        self.text = text
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsExportFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsExportFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsExportFile {
+        return
+            try OpsExportFile(
+                name: FfiConverterString.read(from: &buf), 
+                mime: FfiConverterString.read(from: &buf), 
+                text: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsExportFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.mime, into: &buf)
+        FfiConverterString.write(value.text, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsExportFile_lift(_ buf: RustBuffer) throws -> OpsExportFile {
+    return try FfiConverterTypeOpsExportFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsExportFile_lower(_ value: OpsExportFile) -> RustBuffer {
+    return FfiConverterTypeOpsExportFile.lower(value)
+}
+
+
+/**
  * A filing (`gov_filings`).
  */
 public struct OpsFiling: Equatable, Hashable {
@@ -32182,9 +32560,13 @@ public struct OpsFiling: Equatable, Hashable {
      */
     public var filedAt: String?
     /**
-     * `upcoming`, `due`, `filed`, `overdue`.
+     * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
      */
     public var status: String
+    /**
+     * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+     */
+    public var displayStatus: String
     /**
      * When it was made.
      */
@@ -32220,8 +32602,11 @@ public struct OpsFiling: Equatable, Hashable {
          * When a member recorded it filed.
          */filedAt: String?, 
         /**
-         * `upcoming`, `due`, `filed`, `overdue`.
+         * `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
          */status: String, 
+        /**
+         * What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+         */displayStatus: String, 
         /**
          * When it was made.
          */createdAt: String?, 
@@ -32238,6 +32623,7 @@ public struct OpsFiling: Equatable, Hashable {
         self.dueAt = dueAt
         self.filedAt = filedAt
         self.status = status
+        self.displayStatus = displayStatus
         self.createdAt = createdAt
         self.pendingSync = pendingSync
         self.syncError = syncError
@@ -32266,6 +32652,7 @@ public struct FfiConverterTypeOpsFiling: FfiConverterRustBuffer {
                 dueAt: FfiConverterString.read(from: &buf), 
                 filedAt: FfiConverterOptionString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
+                displayStatus: FfiConverterString.read(from: &buf), 
                 createdAt: FfiConverterOptionString.read(from: &buf), 
                 pendingSync: FfiConverterBool.read(from: &buf), 
                 syncError: FfiConverterOptionString.read(from: &buf)
@@ -32280,6 +32667,7 @@ public struct FfiConverterTypeOpsFiling: FfiConverterRustBuffer {
         FfiConverterString.write(value.dueAt, into: &buf)
         FfiConverterOptionString.write(value.filedAt, into: &buf)
         FfiConverterString.write(value.status, into: &buf)
+        FfiConverterString.write(value.displayStatus, into: &buf)
         FfiConverterOptionString.write(value.createdAt, into: &buf)
         FfiConverterBool.write(value.pendingSync, into: &buf)
         FfiConverterOptionString.write(value.syncError, into: &buf)
@@ -33483,9 +33871,25 @@ public struct OpsMembership: Equatable, Hashable {
      */
     public var organizationId: String
     /**
+     * The member's own id there (`organization_members.id`): what an assignee or an author names.
+     */
+    public var memberId: String
+    /**
      * Its name.
      */
     public var name: String
+    /**
+     * Its legal name (blank when not given, or for an expired member).
+     */
+    public var legalName: String
+    /**
+     * Its country, two letters (`CA`).
+     */
+    public var country: String
+    /**
+     * The language it works in by default (`en`, `fr`).
+     */
+    public var defaultLocale: String
     /**
      * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
      */
@@ -33526,8 +33930,20 @@ public struct OpsMembership: Equatable, Hashable {
          * The organization's id.
          */organizationId: String, 
         /**
+         * The member's own id there (`organization_members.id`): what an assignee or an author names.
+         */memberId: String, 
+        /**
          * Its name.
          */name: String, 
+        /**
+         * Its legal name (blank when not given, or for an expired member).
+         */legalName: String, 
+        /**
+         * Its country, two letters (`CA`).
+         */country: String, 
+        /**
+         * The language it works in by default (`en`, `fr`).
+         */defaultLocale: String, 
         /**
          * `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
          */role: String, 
@@ -33553,7 +33969,11 @@ public struct OpsMembership: Equatable, Hashable {
          * The modules this member deletes in.
          */modulesDeleted: [String]) {
         self.organizationId = organizationId
+        self.memberId = memberId
         self.name = name
+        self.legalName = legalName
+        self.country = country
+        self.defaultLocale = defaultLocale
         self.role = role
         self.grantedModules = grantedModules
         self.accessExpiresAt = accessExpiresAt
@@ -33581,7 +34001,11 @@ public struct FfiConverterTypeOpsMembership: FfiConverterRustBuffer {
         return
             try OpsMembership(
                 organizationId: FfiConverterString.read(from: &buf), 
+                memberId: FfiConverterString.read(from: &buf), 
                 name: FfiConverterString.read(from: &buf), 
+                legalName: FfiConverterString.read(from: &buf), 
+                country: FfiConverterString.read(from: &buf), 
+                defaultLocale: FfiConverterString.read(from: &buf), 
                 role: FfiConverterString.read(from: &buf), 
                 grantedModules: FfiConverterSequenceString.read(from: &buf), 
                 accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
@@ -33595,7 +34019,11 @@ public struct FfiConverterTypeOpsMembership: FfiConverterRustBuffer {
 
     public static func write(_ value: OpsMembership, into buf: inout [UInt8]) {
         FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.memberId, into: &buf)
         FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.legalName, into: &buf)
+        FfiConverterString.write(value.country, into: &buf)
+        FfiConverterString.write(value.defaultLocale, into: &buf)
         FfiConverterString.write(value.role, into: &buf)
         FfiConverterSequenceString.write(value.grantedModules, into: &buf)
         FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
@@ -34766,6 +35194,184 @@ public func FfiConverterTypeOpsRecentItem_lower(_ value: OpsRecentItem) -> RustB
 
 
 /**
+ * A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+ */
+public struct OpsRecordKind: Equatable, Hashable {
+    /**
+     * The core's code (`company`, `filing`): what a delete names.
+     */
+    public var kind: String
+    /**
+     * The server's table (`crm_companies`): what a link or an approval names.
+     */
+    public var table: String
+    /**
+     * The modules that reach it (an entity and a party: finance or governance).
+     */
+    public var modules: [String]
+    /**
+     * Whether a document may be linked to it (`document_links`).
+     */
+    public var linkable: Bool
+    /**
+     * Whether an approval may be asked of it (`approvals`).
+     */
+    public var approvable: Bool
+    /**
+     * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+     */
+    public var reach: [String]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The core's code (`company`, `filing`): what a delete names.
+         */kind: String, 
+        /**
+         * The server's table (`crm_companies`): what a link or an approval names.
+         */table: String, 
+        /**
+         * The modules that reach it (an entity and a party: finance or governance).
+         */modules: [String], 
+        /**
+         * Whether a document may be linked to it (`document_links`).
+         */linkable: Bool, 
+        /**
+         * Whether an approval may be asked of it (`approvals`).
+         */approvable: Bool, 
+        /**
+         * What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+         */reach: [String]) {
+        self.kind = kind
+        self.table = table
+        self.modules = modules
+        self.linkable = linkable
+        self.approvable = approvable
+        self.reach = reach
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsRecordKind: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsRecordKind: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsRecordKind {
+        return
+            try OpsRecordKind(
+                kind: FfiConverterString.read(from: &buf), 
+                table: FfiConverterString.read(from: &buf), 
+                modules: FfiConverterSequenceString.read(from: &buf), 
+                linkable: FfiConverterBool.read(from: &buf), 
+                approvable: FfiConverterBool.read(from: &buf), 
+                reach: FfiConverterSequenceString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsRecordKind, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.table, into: &buf)
+        FfiConverterSequenceString.write(value.modules, into: &buf)
+        FfiConverterBool.write(value.linkable, into: &buf)
+        FfiConverterBool.write(value.approvable, into: &buf)
+        FfiConverterSequenceString.write(value.reach, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordKind_lift(_ buf: RustBuffer) throws -> OpsRecordKind {
+    return try FfiConverterTypeOpsRecordKind.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordKind_lower(_ value: OpsRecordKind) -> RustBuffer {
+    return FfiConverterTypeOpsRecordKind.lower(value)
+}
+
+
+/**
+ * A stored record by its id and what a person would call it.
+ */
+public struct OpsRecordRef: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its title (a name, a subject, a party's name, an amount with its currency).
+     */
+    public var title: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its title (a name, a subject, a party's name, an amount with its currency).
+         */title: String) {
+        self.id = id
+        self.title = title
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension OpsRecordRef: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeOpsRecordRef: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> OpsRecordRef {
+        return
+            try OpsRecordRef(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: OpsRecordRef, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordRef_lift(_ buf: RustBuffer) throws -> OpsRecordRef {
+    return try FfiConverterTypeOpsRecordRef.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeOpsRecordRef_lower(_ value: OpsRecordRef) -> RustBuffer {
+    return FfiConverterTypeOpsRecordRef.lower(value)
+}
+
+
+/**
  * A shareholding (`gov_shareholders`).
  */
 public struct OpsShareholder: Equatable, Hashable {
@@ -35126,6 +35732,14 @@ public struct OpsTeamMember: Equatable, Hashable {
      */
     public var userId: String
     /**
+     * The address they sign in with.
+     */
+    public var email: String
+    /**
+     * The name they give themselves (blank when not given).
+     */
+    public var displayName: String
+    /**
      * Their role.
      */
     public var role: String
@@ -35152,6 +35766,12 @@ public struct OpsTeamMember: Equatable, Hashable {
          * The person's account id: what the team's calls name.
          */userId: String, 
         /**
+         * The address they sign in with.
+         */email: String, 
+        /**
+         * The name they give themselves (blank when not given).
+         */displayName: String, 
+        /**
          * Their role.
          */role: String, 
         /**
@@ -35165,6 +35785,8 @@ public struct OpsTeamMember: Equatable, Hashable {
          */joinedAt: String?) {
         self.id = id
         self.userId = userId
+        self.email = email
+        self.displayName = displayName
         self.role = role
         self.grantedModules = grantedModules
         self.accessExpiresAt = accessExpiresAt
@@ -35189,6 +35811,8 @@ public struct FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer {
             try OpsTeamMember(
                 id: FfiConverterString.read(from: &buf), 
                 userId: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                displayName: FfiConverterString.read(from: &buf), 
                 role: FfiConverterString.read(from: &buf), 
                 grantedModules: FfiConverterSequenceString.read(from: &buf), 
                 accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
@@ -35199,6 +35823,8 @@ public struct FfiConverterTypeOpsTeamMember: FfiConverterRustBuffer {
     public static func write(_ value: OpsTeamMember, into buf: inout [UInt8]) {
         FfiConverterString.write(value.id, into: &buf)
         FfiConverterString.write(value.userId, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.displayName, into: &buf)
         FfiConverterString.write(value.role, into: &buf)
         FfiConverterSequenceString.write(value.grantedModules, into: &buf)
         FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
@@ -35395,6 +36021,18 @@ public struct OpsWorkflowRun: Equatable, Hashable {
      * A failed run's error.
      */
     public var error: String?
+    /**
+     * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+     */
+    public var subjectType: String?
+    /**
+     * …and its row.
+     */
+    public var subjectId: String?
+    /**
+     * Who started it (an account id); none for the sweep.
+     */
+    public var createdBy: String?
 
     // Default memberwise initializers are never public by default, so we
     // declare one manually.
@@ -35413,12 +36051,24 @@ public struct OpsWorkflowRun: Equatable, Hashable {
          */status: String, 
         /**
          * A failed run's error.
-         */error: String?) {
+         */error: String?, 
+        /**
+         * What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+         */subjectType: String?, 
+        /**
+         * …and its row.
+         */subjectId: String?, 
+        /**
+         * Who started it (an account id); none for the sweep.
+         */createdBy: String?) {
         self.id = id
         self.workflowId = workflowId
         self.firedAt = firedAt
         self.status = status
         self.error = error
+        self.subjectType = subjectType
+        self.subjectId = subjectId
+        self.createdBy = createdBy
     }
 
     
@@ -35441,7 +36091,10 @@ public struct FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer {
                 workflowId: FfiConverterString.read(from: &buf), 
                 firedAt: FfiConverterOptionString.read(from: &buf), 
                 status: FfiConverterString.read(from: &buf), 
-                error: FfiConverterOptionString.read(from: &buf)
+                error: FfiConverterOptionString.read(from: &buf), 
+                subjectType: FfiConverterOptionString.read(from: &buf), 
+                subjectId: FfiConverterOptionString.read(from: &buf), 
+                createdBy: FfiConverterOptionString.read(from: &buf)
         )
     }
 
@@ -35451,6 +36104,9 @@ public struct FfiConverterTypeOpsWorkflowRun: FfiConverterRustBuffer {
         FfiConverterOptionString.write(value.firedAt, into: &buf)
         FfiConverterString.write(value.status, into: &buf)
         FfiConverterOptionString.write(value.error, into: &buf)
+        FfiConverterOptionString.write(value.subjectType, into: &buf)
+        FfiConverterOptionString.write(value.subjectId, into: &buf)
+        FfiConverterOptionString.write(value.createdBy, into: &buf)
     }
 }
 
@@ -48007,6 +48663,31 @@ fileprivate struct FfiConverterSequenceTypeOpsAccount: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeOpsAccountBalance: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsAccountBalance]
+
+    public static func write(_ value: [OpsAccountBalance], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsAccountBalance.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsAccountBalance] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsAccountBalance]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsAccountBalance.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeOpsActivity: FfiConverterRustBuffer {
     typealias SwiftType = [OpsActivity]
 
@@ -48349,6 +49030,31 @@ fileprivate struct FfiConverterSequenceTypeOpsEntity: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeOpsEntity.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsExportFile: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsExportFile]
+
+    public static func write(_ value: [OpsExportFile], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsExportFile.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsExportFile] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsExportFile]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsExportFile.read(from: &buf))
         }
         return seq
     }
@@ -48774,6 +49480,56 @@ fileprivate struct FfiConverterSequenceTypeOpsRecentItem: FfiConverterRustBuffer
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeOpsRecentItem.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsRecordKind: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsRecordKind]
+
+    public static func write(_ value: [OpsRecordKind], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsRecordKind.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsRecordKind] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsRecordKind]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsRecordKind.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeOpsRecordRef: FfiConverterRustBuffer {
+    typealias SwiftType = [OpsRecordRef]
+
+    public static func write(_ value: [OpsRecordRef], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeOpsRecordRef.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [OpsRecordRef] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [OpsRecordRef]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeOpsRecordRef.read(from: &buf))
         }
         return seq
     }
@@ -51307,6 +52063,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balance() != 63534) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_account_balances() != 58659) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_accounts() != 52995) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -51319,7 +52078,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_activities() != 64169) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() != 33296) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_add_document_version() != 19470) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_approvals() != 42150) {
@@ -51340,7 +52099,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_log() != 57371) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() != 23681) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_comms_mailto() != 23333) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_companies() != 3807) {
@@ -51382,6 +52141,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_entities() != 43450) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export() != 25467) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_export_csv() != 59764) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_filings() != 53795) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -51403,10 +52168,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_home() != 47158) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitation_mailto() != 33628) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invitations() != 59358) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() != 24086) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_invite() != 4205) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_knowledge() != 18421) {
@@ -51460,6 +52228,15 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_comms_sent() != 6927) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_kinds() != 1774) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_record_title() != 63752) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_records_of() != 742) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_remove_member() != 23788) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -51502,7 +52279,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_entity() != 30856) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() != 64659) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_filing() != 21101) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_finance_decision() != 13818) {
@@ -51547,6 +52324,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_save_workflow() != 19621) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_display_name() != 31950) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_set_role() != 15784) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -51556,10 +52336,19 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_shareholders() != 19305) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_start_workflow() != 1409) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_tasks() != 47385) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_team() != 51327) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_unfile_filing() != 52737) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_update_organization() != 59983) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_ops_withdraw_invitation() != 35269) {

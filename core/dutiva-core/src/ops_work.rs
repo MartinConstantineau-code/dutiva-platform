@@ -11,7 +11,9 @@
 //!   dates and assigns each step as a task; then `completed`, and any plan
 //!   may be `archived`, which is final. Steps keep unique positions;
 //!   moving one renumbers the plan.
-//! - Workflow runs are the server's: read here, never written.
+//! - Workflow runs are the server's: read here, never written. A member
+//!   fires an active workflow by hand (`ops_start_workflow`, online): the
+//!   server writes the run and a task per step.
 //! - An approval starts `pending` and is decided once, `approved` or
 //!   `rejected`, by a manager or above who isn't its requester
 //!   (`approval_needs_manager`, `approval_not_own`, `approval_decided`:
@@ -186,6 +188,13 @@ pub struct OpsWorkflowRun {
     pub status: String,
     /// A failed run's error.
     pub error: Option<String>,
+    /// What a run started by hand is about: a linkable table
+    /// (`OPS_LINKABLE`)…
+    pub subject_type: Option<String>,
+    /// …and its row.
+    pub subject_id: Option<String>,
+    /// Who started it (an account id); none for the sweep.
+    pub created_by: Option<String>,
 }
 
 /// An approval (`approvals`): the one path for the whole app.
@@ -570,6 +579,53 @@ impl Core {
         Ok(out)
     }
 
+    /// Fires an active workflow by hand (online; Work's write;
+    /// `ops_start_workflow`), about one linkable record or none: what waits
+    /// is sent first, then the server writes the run and an open task per
+    /// step, sourced to the run, which are read back. The run's id.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`not_allowed`, `not_found`, `workflow_paused`,
+    /// `no_steps`, `bad_subject`); the remote's errors.
+    pub fn ops_start_workflow(
+        &self,
+        workflow_id: &str,
+        subject_type: Option<&str>,
+        subject_id: Option<&str>,
+    ) -> Result<String> {
+        self.ops_writes(Kind::Task)?;
+        let w = self
+            .ops_workflows()?
+            .into_iter()
+            .find(|w| w.id == workflow_id.trim())
+            .ok_or_else(|| invalid("not_found"))?;
+        if !w.active {
+            return Err(invalid("workflow_paused"));
+        }
+        if w.steps.is_empty() {
+            return Err(invalid("no_steps"));
+        }
+        let subject_type = subject_type.map(str::trim).filter(|s| !s.is_empty());
+        let subject_id = optional_id(subject_id).map_err(|_| invalid("bad_subject"))?;
+        let subject_type = match (subject_type, &subject_id) {
+            (None, Value::Null) => None,
+            (Some(t), Value::String(_)) => {
+                Some(one_of(t, &crate::ops_records::OPS_LINKABLE, "bad_subject")?)
+            }
+            _ => return Err(invalid("bad_subject")),
+        };
+        let mut session = self.fresh_session()?;
+        self.ops_sync_now(&mut session)?;
+        let answer = self.ops_rpc_in(
+            &mut session,
+            "ops_start_workflow",
+            &json!({ "p_workflow": w.id, "p_subject_type": subject_type,
+                     "p_subject_id": subject_id }),
+        )?;
+        self.ops_pull(&mut session, &[Kind::WorkflowRun, Kind::Task])?;
+        Ok(answer["id"].as_str().unwrap_or_default().to_owned())
+    }
+
     /// The approvals, pending first, then newest (offline).
     ///
     /// # Errors
@@ -804,21 +860,48 @@ mod tests {
             refused(core.ops_activate_plan(&plan, "2026-12-01")),
             "bad_status"
         );
-        // Synced, then reordered: every moved step parks first, so no two
-        // share a place on the server at any moment.
+        // Sent: new steps land past every other, then the order is set
+        // through ops_move_plan_step, never by patching a place.
         core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(
+                s.sent
+                    .iter()
+                    .any(|(t, r)| t == "plan_steps" && r["position"].as_i64() > Some(100_000))
+            );
+            let steps = &s.tables["plan_steps"];
+            assert_eq!(steps[&review_step]["position"], json!(1));
+            assert_eq!(steps[&kick]["position"], json!(2));
+            assert_eq!(steps[&collect]["position"], json!(3));
+        }
         core.ops_move_plan_step(&kick, 1).unwrap();
+        // A new step at the end, offline, while the others move.
+        let wrap = core.ops_save_plan_step(&step("Wrap up", 40)).unwrap();
+        fake.0.lock().unwrap().log.clear();
         core.sync().unwrap();
         let s = fake.0.lock().unwrap();
         let steps = &s.tables["plan_steps"];
         assert_eq!(steps[&kick]["position"], json!(1));
         assert_eq!(steps[&review_step]["position"], json!(2));
+        assert_eq!(steps[&collect]["position"], json!(3));
+        assert_eq!(steps[&wrap]["position"], json!(4));
+        assert!(s.log.contains(&"rpc ops_move_plan_step".to_owned()));
         assert!(
-            s.patches
+            !s.patches
                 .iter()
-                .any(|(t, f)| t == "plan_steps" && f["position"].as_i64() > Some(100_000))
+                .any(|(t, f)| t == "plan_steps" && f.get("position").is_some()),
+            "a held step's place moves only through the RPC"
         );
         drop(s);
+        assert_eq!(
+            core.ops_plan_steps(&plan)
+                .unwrap()
+                .iter()
+                .map(|s| s.position)
+                .collect::<Vec<_>>(),
+            vec![1, 2, 3, 4]
+        );
         core.ops_save_plan(&OpsPlan {
             id: plan.clone(),
             title: "Onboard".into(),
@@ -951,5 +1034,89 @@ mod tests {
         // A workflow's deletion takes its runs, here as on the server.
         core.ops_delete_record("workflow", &w).unwrap();
         assert_eq!(core.ops_workflow_runs().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn a_member_fires_a_workflow_by_hand_and_the_server_writes_the_run() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let w = core
+            .ops_save_workflow(&OpsWorkflow {
+                title: "Close the month".into(),
+                steps: vec!["Reconcile".into(), "Report".into()],
+                active: true,
+                ..Default::default()
+            })
+            .unwrap();
+        let paused = core
+            .ops_save_workflow(&OpsWorkflow {
+                title: "Paused".into(),
+                steps: vec!["x".into()],
+                active: false,
+                ..Default::default()
+            })
+            .unwrap();
+        let task = core
+            .ops_save_task(&OpsTask {
+                title: "Year-end".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(
+            refused(core.ops_start_workflow(&paused, None, None)),
+            "workflow_paused"
+        );
+        assert_eq!(
+            refused(core.ops_start_workflow(&w, Some("tasks"), None)),
+            "bad_subject"
+        );
+        assert_eq!(
+            refused(core.ops_start_workflow(&w, Some("payroll"), Some(&task))),
+            "bad_subject"
+        );
+        assert_eq!(
+            refused(core.ops_start_workflow(&uuid::Uuid::new_v4().to_string(), None, None)),
+            "not_found"
+        );
+        // Offline-made, the workflow is sent first; the run and its tasks
+        // come back.
+        let run = core
+            .ops_start_workflow(&w, Some("tasks"), Some(&task))
+            .unwrap();
+        let runs = core.ops_workflow_runs().unwrap();
+        let r = runs.iter().find(|r| r.id == run).unwrap();
+        assert_eq!(
+            (
+                r.status.as_str(),
+                r.subject_type.as_deref(),
+                r.subject_id.as_deref(),
+                r.created_by.as_deref()
+            ),
+            ("done", Some("tasks"), Some(task.as_str()), Some(USER))
+        );
+        let made: Vec<_> = core
+            .ops_tasks()
+            .unwrap()
+            .into_iter()
+            .filter(|t| t.source_id.as_deref() == Some(run.as_str()))
+            .map(|t| (t.title, t.source_type))
+            .collect();
+        assert_eq!(made.len(), 2);
+        assert!(
+            made.iter()
+                .all(|(_, s)| s.as_deref() == Some("workflow_run"))
+        );
+        assert!(
+            fake.0.lock().unwrap().tables["workflows"].contains_key(&w),
+            "sent before the start"
+        );
+        // A viewer fires nothing: refused before the call.
+        become_(&core, &fake, &org, "viewer", &[], None);
+        let before = fake.0.lock().unwrap().log.len();
+        assert_eq!(
+            refused(core.ops_start_workflow(&w, None, None)),
+            "not_allowed"
+        );
+        assert_eq!(fake.0.lock().unwrap().log.len(), before);
     }
 }

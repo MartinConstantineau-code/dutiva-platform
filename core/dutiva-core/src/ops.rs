@@ -3,11 +3,14 @@
 //!
 //! - **The door:** claim any invitation waiting for this email
 //!   (`ops_claim_invitations`), read the member's organizations
-//!   (`ops_memberships`: the role, a consultant's `granted_modules`, the
-//!   access window, `expired`), or create one (`ops_create_org`; its
-//!   creator is its owner). Leaving keeps the last owner. Owners and
-//!   admins manage the team online (`ops_set_role`, `ops_remove_member`,
-//!   invitations).
+//!   (`ops_memberships`: the member's id, the organization's profile, the
+//!   role, a consultant's `granted_modules`, the access window, `expired`)
+//!   and each team (`ops_team`: addresses and names), or create one
+//!   (`ops_create_org`; its creator is its owner). Leaving keeps the last
+//!   owner. Owners and admins manage the team and the profile online
+//!   (`ops_set_role`, `ops_remove_member`, `ops_invite`,
+//!   `ops_update_org`); the invitation's note is written here, handed to
+//!   the inviter's own mail.
 //! - **Reach, as the server decides it** (`DATA_MODEL.md`, Access): every
 //!   role reads every module but a consultant, who reads and drafts only in
 //!   the modules granted; relationships, work and records write at
@@ -28,6 +31,12 @@
 //!   formatted through one path ([`ops_money`]); never a float. A value the
 //!   server sends as `numeric` is read as text.
 //! - **Home:** the first screen's counts and lists, from stored rows only.
+//! - **Export:** everything the member reaches in the active organization,
+//!   as JSON (and one table as CSV), from the device's copy; the trail's
+//!   `export` row is sent on the next sync (`ops_record_export`).
+//! - **Refusals:** a server's code is read as the core's name for the same
+//!   rule (`refusal_code`), so a row's `sync_error` and an online act's
+//!   `InvalidOps` speak the app's words.
 //!
 //! Ops records; people act: nothing here transmits (a comms draft is handed
 //! to the person's own mail as a `mailto:`).
@@ -50,9 +59,16 @@ use crate::remote::Session;
 use crate::store::Store;
 
 const ACTIVE_ORG: &str = "ops_active_organization";
-/// Meta key prefix: the member's own `organization_members.id`, by
-/// organization, as the last sync read the team.
-const MEMBER_ID: &str = "ops_member_id:";
+/// Meta key prefix: a membership's member id and its organization's profile,
+/// by organization, as the door last read them (JSON).
+const ORG_META: &str = "ops_org:";
+/// Meta key prefix: exports taken here and not yet in the trail, by
+/// organization (a count).
+const EXPORTS: &str = "ops_exports:";
+
+/// Where an invited person signs in: Ops's web app (`FACTS.md`), and the
+/// app on any device.
+pub const OPS_SIGN_IN_URL: &str = "https://ops.dutiva.ca/app";
 
 /// The five modules, as the server names them.
 pub const OPS_MODULES: [&str; 5] = ["relationships", "work", "records", "finance", "governance"];
@@ -82,12 +98,21 @@ fn is_deleted(v: &Value) -> bool {
 // ------------------------------------------------------------------ types
 
 /// One of the member's organizations, as the door last read it.
-#[derive(Debug, Clone, PartialEq, Eq)]
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub struct OpsMembership {
     /// The organization's id.
     pub organization_id: String,
+    /// The member's own id there (`organization_members.id`): what an
+    /// assignee or an author names.
+    pub member_id: String,
     /// Its name.
     pub name: String,
+    /// Its legal name (blank when not given, or for an expired member).
+    pub legal_name: String,
+    /// Its country, two letters (`CA`).
+    pub country: String,
+    /// The language it works in by default (`en`, `fr`).
+    pub default_locale: String,
     /// `owner`, `admin`, `manager`, `professional`, `member`, `consultant`
     /// or `viewer`.
     pub role: String,
@@ -239,6 +264,10 @@ pub struct OpsTeamMember {
     pub id: String,
     /// The person's account id: what the team's calls name.
     pub user_id: String,
+    /// The address they sign in with.
+    pub email: String,
+    /// The name they give themselves (blank when not given).
+    pub display_name: String,
     /// Their role.
     pub role: String,
     /// A consultant's modules.
@@ -349,6 +378,47 @@ pub struct OpsRecentItem {
     pub title: String,
     /// When it last changed (or was made).
     pub at: String,
+}
+
+/// A kind of record, as the server names its table: what the app asks the
+/// core instead of keeping its own list.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OpsRecordKind {
+    /// The core's code (`company`, `filing`): what a delete names.
+    pub kind: String,
+    /// The server's table (`crm_companies`): what a link or an approval names.
+    pub table: String,
+    /// The modules that reach it (an entity and a party: finance or
+    /// governance).
+    pub modules: Vec<String>,
+    /// Whether a document may be linked to it (`document_links`).
+    pub linkable: bool,
+    /// Whether an approval may be asked of it (`approvals`).
+    pub approvable: bool,
+    /// What this member may do with it: `read`, `write` (add and edit),
+    /// `delete`; empty out of reach.
+    pub reach: Vec<String>,
+}
+
+/// A stored record by its id and what a person would call it.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OpsRecordRef {
+    /// Its id.
+    pub id: String,
+    /// Its title (a name, a subject, a party's name, an amount with its
+    /// currency).
+    pub title: String,
+}
+
+/// A file an export made, ready to share.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct OpsExportFile {
+    /// Its name (`crm_companies.csv`).
+    pub name: String,
+    /// Its media type (`text/csv`).
+    pub mime: String,
+    /// Its text.
+    pub text: String,
 }
 
 /// Home, the first screen: from stored rows only, within the member's reach.
@@ -505,6 +575,10 @@ impl Kind {
         Self::ALL.into_iter().find(|k| k.code() == code)
     }
 
+    pub(crate) fn from_table(table: &str) -> Option<Self> {
+        Self::ALL.into_iter().find(|k| k.table() == table)
+    }
+
     pub(crate) fn table(self) -> &'static str {
         match self {
             Self::Member => "organization_members",
@@ -646,9 +720,6 @@ impl Kind {
 
     /// What the sync reads, past `select=` and the organization.
     fn select(self) -> String {
-        if self == Self::Member {
-            return "id,user_id,role,granted_modules,access_expires_at,joined_at".to_owned();
-        }
         let mut s = "*".to_owned();
         for c in self.numeric() {
             let _ = write!(s, ",{c}_text:{c}::text");
@@ -729,7 +800,17 @@ fn kind_deletes(m: &OpsMembership, kind: Kind) -> bool {
 /// A stored row made ready to read into a type: nulls dropped (so a
 /// default stands in) and a `numeric` the server sent as a number kept as
 /// its literal text; a column read as text (`value_text`) takes its place.
-fn prepared(kind: Kind, mut v: Value) -> Value {
+fn prepared(kind: Kind, v: Value) -> Value {
+    let mut v = with_numeric_text(kind, v);
+    if let Value::Object(o) = &mut v {
+        o.retain(|_, x| !x.is_null());
+    }
+    v
+}
+
+/// A row with each `numeric` as its literal text (a column read as text,
+/// `value_text`, in its place), nulls kept.
+fn with_numeric_text(kind: Kind, mut v: Value) -> Value {
     if let Value::Object(o) = &mut v {
         for c in kind.numeric() {
             if let Some(t) = o.remove(&format!("{c}_text")) {
@@ -743,7 +824,6 @@ fn prepared(kind: Kind, mut v: Value) -> Value {
                 o.insert((*c).to_owned(), Value::String(text));
             }
         }
-        o.retain(|_, x| !x.is_null());
     }
     v
 }
@@ -976,6 +1056,34 @@ pub(crate) fn optional_id(v: Option<&str>) -> Result<Value> {
     }
 }
 
+/// A server's refusal, as the core names the same rule: a trigger's code
+/// (SQLSTATE `P0001`, the message exactly the code) where the core says it
+/// otherwise, and Postgres's own states where no trigger names one.
+pub(crate) fn refusal_code(code: &str) -> String {
+    match code {
+        "currency_in_use" => "currency_fixed",
+        "back_to_draft" | "approval_starts_pending" | "proposal_transition" => "bad_status",
+        "approval_subject_fixed" | "called_follows_calls" => "immutable",
+        "organization_fixed" => "bad_organization",
+        // A unique index, a foreign key, a CHECK, a missing grant or a row
+        // security refusal (PostgREST's 403).
+        "23505" => "duplicate",
+        "23503" => "not_found",
+        "23514" | "22P02" | "22003" => "bad_value",
+        "42501" | "not_a_member" => "not_allowed",
+        other => other,
+    }
+    .to_owned()
+}
+
+/// An online act's error, a refusal in the core's words.
+fn refused_as_ops(e: CoreError) -> CoreError {
+    match e {
+        CoreError::Rejected(code) => invalid(&refusal_code(&code)),
+        other => other,
+    }
+}
+
 fn modules_ok(role: &str, modules: &[String]) -> bool {
     modules.iter().all(|m| OPS_MODULES.contains(&m.as_str()))
         && (role == "consultant") != modules.is_empty()
@@ -1018,8 +1126,40 @@ impl Store {
              WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
             params![kept],
         )?;
+        tx.execute(
+            "DELETE FROM meta WHERE key LIKE 'ops_org:%'
+             AND substr(key, 9) NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
+        for m in memberships {
+            let extra = json!({
+                "member_id": m.member_id, "legal_name": m.legal_name,
+                "country": m.country, "default_locale": m.default_locale,
+            });
+            tx.execute(
+                "INSERT INTO meta (key, value) VALUES (?1, ?2)
+                 ON CONFLICT (key) DO UPDATE SET value = excluded.value",
+                params![
+                    format!("{ORG_META}{}", m.organization_id),
+                    extra.to_string()
+                ],
+            )?;
+        }
         tx.commit()?;
         Ok(())
+    }
+
+    /// Whether the server already holds a stored row.
+    fn ops_on_server(&self, kind: Kind, id: &str) -> Result<bool> {
+        Ok(self
+            .conn
+            .query_row(
+                "SELECT on_server FROM ops_records WHERE kind = ?1 AND id = ?2",
+                params![kind.code(), id],
+                |r| r.get::<_, bool>(0),
+            )
+            .optional()?
+            .unwrap_or(false))
     }
 
     fn ops_memberships(&self) -> Result<Vec<OpsMembership>> {
@@ -1043,7 +1183,16 @@ impl Store {
         rows.into_iter()
             .map(
                 |(organization_id, name, role, modules, access_expires_at, expired)| {
+                    let extra: Value = self
+                        .meta_get(&format!("{ORG_META}{organization_id}"))?
+                        .and_then(|v| serde_json::from_str(&v).ok())
+                        .unwrap_or_default();
+                    let field = |k: &str| extra[k].as_str().unwrap_or_default().to_owned();
                     Ok(OpsMembership {
+                        member_id: field("member_id"),
+                        legal_name: field("legal_name"),
+                        country: field("country"),
+                        default_locale: field("default_locale"),
                         organization_id,
                         name,
                         role,
@@ -1215,9 +1364,20 @@ impl Core {
     /// `InvalidOps(code)`.
     fn ops_rpc(&self, name: &str, args: &Value) -> Result<Value> {
         let mut session = self.fresh_session()?;
-        let out = self.ops_call(&mut session, |t| self.remote.rpc(t, name, args))?;
+        self.ops_rpc_in(&mut session, name, args)
+    }
+
+    pub(crate) fn ops_rpc_in(
+        &self,
+        session: &mut Session,
+        name: &str,
+        args: &Value,
+    ) -> Result<Value> {
+        let out = self
+            .ops_call(session, |t| self.remote.rpc(t, name, args))
+            .map_err(refused_as_ops)?;
         match out.get("error").and_then(Value::as_str) {
-            Some(code) => Err(invalid(code)),
+            Some(code) => Err(invalid(&refusal_code(code))),
             None => Ok(out),
         }
     }
@@ -1288,9 +1448,19 @@ impl Core {
         let memberships: Vec<OpsMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
             rows.iter()
                 .filter_map(|r| {
+                    let text = |k: &str| {
+                        r.get(k)
+                            .and_then(Value::as_str)
+                            .unwrap_or_default()
+                            .to_owned()
+                    };
                     Some(OpsMembership {
                         organization_id: r.get("organization_id")?.as_str()?.to_owned(),
+                        member_id: text("member_id"),
                         name: r.get("name")?.as_str()?.to_owned(),
+                        legal_name: text("legal_name"),
+                        country: text("country"),
+                        default_locale: text("default_locale"),
                         role: r.get("role")?.as_str()?.to_owned(),
                         granted_modules: r
                             .get("granted_modules")
@@ -1321,30 +1491,30 @@ impl Core {
         })
     }
 
-    /// Reads an organization's team and keeps the member's own id; an
-    /// expired member reads none (and keeps none).
+    /// Reads an organization's team (`ops_team`: each member's address and
+    /// name); an expired member reads none (and keeps none).
     fn ops_read_team(&self, session: &mut Session, m: &OpsMembership) -> Result<()> {
         let org = &m.organization_id;
-        let mine = format!("{MEMBER_ID}{org}");
         if m.is_expired() {
-            self.db().ops_apply(Kind::Member, org, &[])?;
-            return self.db().meta_set(&mine, None);
+            return self.db().ops_apply(Kind::Member, org, &[]);
         }
         let org_id = Uuid::parse_str(org).map_err(|_| invalid("bad_organization"))?;
-        let path = format!(
-            "/rest/v1/organization_members?select={}&organization_id=eq.{org_id}",
-            Kind::Member.select()
-        );
-        let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
-        let rows = rows.as_array().cloned().unwrap_or_default();
-        let me = rows
-            .iter()
-            .find(|r| r.get("user_id").and_then(Value::as_str) == Some(session.user_id.as_str()))
-            .and_then(|r| r.get("id").and_then(Value::as_str))
-            .map(str::to_owned);
-        let db = self.db();
-        db.ops_apply(Kind::Member, org, &rows)?;
-        db.meta_set(&mine, me.as_deref())
+        let rows = self.ops_rpc_in(session, "ops_team", &json!({ "p_org": org_id.to_string() }))?;
+        let rows: Vec<Value> = rows
+            .as_array()
+            .into_iter()
+            .flatten()
+            .map(|r| {
+                let mut r = r.clone();
+                if let Some(o) = r.as_object_mut()
+                    && let Some(id) = o.remove("member_id")
+                {
+                    o.insert("id".into(), id);
+                }
+                r
+            })
+            .collect();
+        self.db().ops_apply(Kind::Member, org, &rows)
     }
 
     /// Creates the member's organization (self-serve); they are its owner
@@ -1384,11 +1554,10 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn ops_my_member_id(&self) -> Result<Option<String>> {
-        let Some(m) = self.ops_active_membership()? else {
-            return Ok(None);
-        };
-        self.db()
-            .meta_get(&format!("{MEMBER_ID}{}", m.organization_id))
+        Ok(self
+            .ops_active_membership()?
+            .map(|m| m.member_id)
+            .filter(|id| !id.is_empty()))
     }
 
     /// The active organization's team, by role then joining (offline).
@@ -1480,20 +1649,22 @@ impl Core {
     }
 
     /// Invites an address into the active organization (online; owners and
-    /// admins): any role but owner, a consultant into at least one module,
-    /// the membership's window once claimed. Nothing is sent: the app hands
-    /// the invitation to the inviter's own mail.
+    /// admins; `ops_invite`): any role but owner, a consultant into at least
+    /// one module, the membership's window once claimed. Nothing is sent:
+    /// the app hands the note ([`Core::ops_invitation_mailto`]) to the
+    /// inviter's own mail. The invitation's id.
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_email`, `bad_role`, `bad_modules`,
-    /// `bad_expiry`, `duplicate`); the remote's errors.
+    /// `bad_expiry`, `already_member`, `already_invited`); the remote's
+    /// errors.
     pub fn ops_invite(
         &self,
         email: &str,
         role: &str,
         modules: &[String],
         access_expires_at: Option<&str>,
-    ) -> Result<()> {
+    ) -> Result<String> {
         let m = self.ops_active()?;
         if !m.manages() {
             return Err(invalid("not_allowed"));
@@ -1506,18 +1677,122 @@ impl Core {
             return Err(invalid("bad_role"));
         }
         let expires = Self::ops_team_check(role, modules, access_expires_at)?;
-        let mut session = self.fresh_session()?;
-        let row = json!({
-            "organization_id": m.organization_id, "email": email, "role": role,
-            "granted_modules": modules, "access_expires_at": expires,
-            "invited_by": session.user_id,
-        });
-        match self.ops_call(&mut session, |t| {
-            self.remote.insert_member_row(t, "org_invites", &row)
-        }) {
-            Err(CoreError::Rejected(code)) if code == "23505" => Err(invalid("duplicate")),
-            other => other,
+        if self
+            .ops_team()?
+            .iter()
+            .any(|t| t.email.eq_ignore_ascii_case(&email))
+        {
+            return Err(invalid("already_member"));
         }
+        let answer = self.ops_rpc(
+            "ops_invite",
+            &json!({ "p_org": m.organization_id, "p_email": email, "p_role": role,
+                     "p_modules": modules, "p_access_expires_at": expires }),
+        )?;
+        Ok(answer["id"].as_str().unwrap_or_default().to_owned())
+    }
+
+    /// The note that invites `email` into the active organization as
+    /// `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words
+    /// (`fr`, else English): the organization, the role, where to sign in
+    /// ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends
+    /// nothing.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`bad_email`, `bad_role`, `no_organization`).
+    pub fn ops_invitation_mailto(&self, email: &str, role: &str, lang: &str) -> Result<String> {
+        let m = self.ops_active()?;
+        let email = email.trim().to_lowercase();
+        if !plausible_email(&email) {
+            return Err(invalid("bad_email"));
+        }
+        let role = role_words(role.trim(), lang).ok_or_else(|| invalid("bad_role"))?;
+        let (subject, body) = if lang == "fr" {
+            (
+                // [FR self-authored]
+                format!("Joignez-vous à {} sur Dutiva Ops", m.name),
+                format!(
+                    "Vous êtes invité à {} sur Dutiva Ops comme {role}. Connectez-vous à \
+                     {OPS_SIGN_IN_URL} avec cette adresse ({email}) : l’invitation vous y attend.",
+                    m.name
+                ),
+            )
+        } else {
+            (
+                format!("Join {} on Dutiva Ops", m.name),
+                format!(
+                    "You are invited to {} on Dutiva Ops as {role}. Sign in at \
+                     {OPS_SIGN_IN_URL} with this email address ({email}); the invitation waits \
+                     for you there.",
+                    m.name
+                ),
+            )
+        };
+        Ok(format!(
+            "mailto:{}?subject={}&body={}",
+            encode_mailto(&email).replace("%40", "@"),
+            encode_mailto(&subject),
+            encode_mailto(&body),
+        ))
+    }
+
+    /// Edits the active organization's profile (online; owners and admins;
+    /// `ops_update_org`): its name, legal name, country (two letters) and
+    /// default language (`en`, `fr`); `None` keeps a field. The door is read
+    /// again.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`not_allowed`, `blank_name`, `too_long`,
+    /// `bad_country`, `bad_locale`); the remote's errors.
+    pub fn ops_update_organization(
+        &self,
+        name: Option<&str>,
+        legal_name: Option<&str>,
+        country: Option<&str>,
+        default_locale: Option<&str>,
+    ) -> Result<()> {
+        let m = self.ops_active()?;
+        if !m.manages() {
+            return Err(invalid("not_allowed"));
+        }
+        let name = name.map(|n| required(n, 200, "blank_name")).transpose()?;
+        let legal_name = legal_name.map(|n| text(n, 300)).transpose()?;
+        let country = country
+            .map(|c| {
+                let c = c.trim().to_ascii_uppercase();
+                if c.len() == 2 && c.chars().all(|x| x.is_ascii_uppercase()) {
+                    Ok(c)
+                } else {
+                    Err(invalid("bad_country"))
+                }
+            })
+            .transpose()?;
+        let locale = default_locale
+            .map(|l| one_of(l.trim(), &["en", "fr"], "bad_locale"))
+            .transpose()?;
+        self.ops_rpc(
+            "ops_update_org",
+            &json!({ "p_org": m.organization_id, "p_name": name, "p_legal_name": legal_name,
+                     "p_country": country, "p_default_locale": locale }),
+        )?;
+        self.ops_door().map(|_| ())
+    }
+
+    /// Sets the name the member goes by, which their teams see (online;
+    /// their own profile; blank: none). The door is read again.
+    ///
+    /// # Errors
+    /// `InvalidOps("too_long")` past 120 characters; the remote's errors.
+    pub fn ops_set_display_name(&self, name: &str) -> Result<()> {
+        self.ops_product()?;
+        let name = text(name, 120)?;
+        let mut session = self.fresh_session()?;
+        let row = json!({ "id": session.user_id, "display_name": name });
+        self.ops_call(&mut session, |t| {
+            self.remote.upsert_member_row(t, "profiles", "id", &row)
+        })
+        .map_err(refused_as_ops)?;
+        self.ops_read_memberships(&mut session).map(|_| ())
     }
 
     /// The active organization's open invitations (online; owners and
@@ -1536,7 +1811,9 @@ impl Core {
              &organization_id=eq.{org}&accepted_at=is.null&order=created_at.desc"
         );
         let mut session = self.fresh_session()?;
-        let rows = self.ops_call(&mut session, |t| self.remote.get_rows(t, &path))?;
+        let rows = self
+            .ops_call(&mut session, |t| self.remote.get_rows(t, &path))
+            .map_err(refused_as_ops)?;
         Ok(rows
             .as_array()
             .into_iter()
@@ -1559,6 +1836,7 @@ impl Core {
         let path = format!("/rest/v1/org_invites?id=eq.{id}&organization_id=eq.{org}");
         let mut session = self.fresh_session()?;
         self.ops_call(&mut session, |t| self.remote.delete_rows(t, &path))
+            .map_err(refused_as_ops)
     }
 
     // ---------------------------------------------------------- the book
@@ -1960,16 +2238,17 @@ impl Core {
         }
         let mut pushed = 0;
         let queued = self.db().ops_queued(&org)?;
-        // Steps reordered on a plan: each first to a free place, so no two
-        // share a position at any moment (`plan_steps_position_uniq`).
-        for (kind, id, _, body, on_server) in &queued {
-            if *kind == Kind::PlanStep && *on_server && !is_deleted(body) {
-                let path = format!("/rest/v1/plan_steps?id=eq.{id}&organization_id=eq.{org_id}");
-                let parked = 100_000 + body["position"].as_i64().unwrap_or(0);
-                let _ = self.ops_call(session, |t| {
-                    self.remote
-                        .patch_rows(t, &path, &json!({ "position": parked }))
-                });
+        // Plans whose steps moved or arrived: their order is set through
+        // `ops_move_plan_step` once the rows are sent, so no two steps share
+        // a place at any moment (`plan_steps_position_uniq`).
+        let mut plans_ordered: Vec<String> = Vec::new();
+        for (kind, _, _, body, _) in &queued {
+            if *kind == Kind::PlanStep
+                && !is_deleted(body)
+                && let Some(plan) = body["plan_id"].as_str()
+                && !plans_ordered.iter().any(|p| p == plan)
+            {
+                plans_ordered.push(plan.to_owned());
             }
         }
         let mut later: Vec<(Kind, String, Value)> = Vec::new();
@@ -1992,16 +2271,33 @@ impl Core {
                         pushed += 1;
                     }
                     Err(CoreError::Rejected(code)) => {
-                        self.db().ops_sent(kind, &id, revision, Some(&code))?;
+                        self.db()
+                            .ops_sent(kind, &id, revision, Some(&refusal_code(&code)))?;
                     }
                     Err(e) => return Err(e),
                 }
                 continue;
             }
-            let mut row = prepared(kind, body);
+            // A held row's patch keeps its nulls, so a field cleared here is
+            // cleared there too; a new row leaves them to the defaults.
+            let mut row = if on_server {
+                with_numeric_text(kind, body)
+            } else {
+                prepared(kind, body)
+            };
             if let Some(obj) = row.as_object_mut() {
                 for c in kind.server_set() {
                     obj.remove(*c);
+                }
+                if kind == Kind::PlanStep {
+                    // A held step's place moves only through the RPC; a new
+                    // one lands past every other and is moved there too.
+                    if on_server {
+                        obj.remove("position");
+                    } else {
+                        let at = obj.get("position").and_then(Value::as_i64).unwrap_or(0);
+                        obj.insert("position".into(), json!(100_000 + at));
+                    }
                 }
                 obj.insert("organization_id".into(), Value::String(org.clone()));
                 let mut deferred = serde_json::Map::new();
@@ -2049,7 +2345,7 @@ impl Core {
             });
             let refused = match sent {
                 Ok(()) => None,
-                Err(CoreError::Rejected(code)) => Some(code),
+                Err(CoreError::Rejected(code)) => Some(refusal_code(&code)),
                 Err(e) => return Err(e),
             };
             if refused.is_some() {
@@ -2068,9 +2364,30 @@ impl Core {
             );
             match self.ops_call(session, |t| self.remote.patch_rows(t, &path, &fields)) {
                 Ok(()) => {}
-                Err(CoreError::Rejected(code)) => self.db().ops_refused(kind, &id, &code)?,
+                Err(CoreError::Rejected(code)) => {
+                    self.db().ops_refused(kind, &id, &refusal_code(&code))?;
+                }
                 Err(e) => return Err(e),
             }
+        }
+        for plan in plans_ordered {
+            self.ops_send_plan_order(session, &org, &plan)?;
+        }
+        // Exports taken here go to the trail, one row each.
+        let key = format!("{EXPORTS}{org}");
+        let mut left: u32 = self
+            .db()
+            .meta_get(&key)?
+            .and_then(|n| n.parse().ok())
+            .unwrap_or(0);
+        while left > 0 {
+            match self.ops_rpc_in(session, "ops_record_export", &json!({ "p_org": org })) {
+                Ok(_) | Err(CoreError::InvalidOps(_)) => {}
+                Err(e) => return Err(e),
+            }
+            left -= 1;
+            let rest = (left > 0).then(|| left.to_string());
+            self.db().meta_set(&key, rest.as_deref())?;
         }
         for kind in Kind::ALL {
             if kind == Kind::Member {
@@ -2092,6 +2409,415 @@ impl Core {
         }
         Ok(pushed)
     }
+
+    /// A plan's steps in the order they have here, set on the server one
+    /// step at a time (`ops_move_plan_step`, each in one transaction); a
+    /// step the server doesn't hold is left out, a refusal stays on its row.
+    fn ops_send_plan_order(&self, session: &mut Session, org: &str, plan: &str) -> Result<()> {
+        let rows = self.db().ops_records(Kind::PlanStep, org)?;
+        let mut steps: Vec<(i64, String)> = rows
+            .into_iter()
+            .filter(|(v, _)| !is_deleted(v) && v["plan_id"].as_str() == Some(plan))
+            .filter_map(|(v, _)| Some((v["position"].as_i64()?, v["id"].as_str()?.to_owned())))
+            .collect();
+        steps.sort();
+        let mut place = 0;
+        for (_, id) in steps {
+            let held = self.db().ops_on_server(Kind::PlanStep, &id)?;
+            if !held {
+                continue;
+            }
+            place += 1;
+            let args = json!({ "p_step": id, "p_position": place });
+            match self.ops_rpc_in(session, "ops_move_plan_step", &args) {
+                Ok(_) => {}
+                Err(CoreError::InvalidOps(code)) => {
+                    self.db().ops_refused(Kind::PlanStep, &id, &code)?;
+                }
+                Err(e) => return Err(e),
+            }
+        }
+        Ok(())
+    }
+
+    /// Reads `kinds` of the active organization again from the server.
+    pub(crate) fn ops_pull(&self, session: &mut Session, kinds: &[Kind]) -> Result<()> {
+        let m = self.ops_active()?;
+        let org_id =
+            Uuid::parse_str(&m.organization_id).map_err(|_| invalid("bad_organization"))?;
+        for kind in kinds {
+            if !kind_reads(&m, *kind) {
+                continue;
+            }
+            let path = format!(
+                "/rest/v1/{}?select={}&organization_id=eq.{org_id}{}",
+                kind.table(),
+                kind.select(),
+                kind.read_filter()
+            );
+            let rows = self.ops_call(session, |t| self.remote.get_rows(t, &path))?;
+            let rows = rows.as_array().cloned().unwrap_or_default();
+            self.db().ops_apply(*kind, &m.organization_id, &rows)?;
+        }
+        Ok(())
+    }
+
+    /// The session's sync as one of Ops's own acts (online).
+    pub(crate) fn ops_sync_now(&self, session: &mut Session) -> Result<()> {
+        self.sync_ops(session).map(|_| ())
+    }
+}
+
+// ----------------------------------------------- kinds, titles and export
+
+impl Core {
+    /// Every kind of record the organization keeps (the team aside), with
+    /// its table, the modules that reach it, whether a document may be
+    /// linked to it or an approval asked of it, and what this member may
+    /// do with it (offline). The app asks this instead of keeping a list.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>> {
+        let m = self.ops_active_membership()?;
+        Ok(Kind::ALL
+            .into_iter()
+            .filter(|k| *k != Kind::Member)
+            .map(|k| {
+                let may = |f: fn(&OpsMembership, Kind) -> bool| m.as_ref().is_some_and(|m| f(m, k));
+                let reach = [
+                    ("read", may(kind_reads)),
+                    ("write", may(kind_writes)),
+                    ("delete", may(kind_deletes)),
+                ]
+                .into_iter()
+                .filter(|(_, on)| *on)
+                .map(|(x, _)| x.to_owned())
+                .collect();
+                OpsRecordKind {
+                    kind: k.code().to_owned(),
+                    table: k.table().to_owned(),
+                    modules: k.modules().iter().map(|x| (*x).to_owned()).collect(),
+                    linkable: crate::ops_records::OPS_LINKABLE.contains(&k.table()),
+                    approvable: crate::ops_work::OPS_APPROVAL_SUBJECTS.contains(&k.table()),
+                    reach,
+                }
+            })
+            .collect())
+    }
+
+    /// The stored records of a table the member reaches, each with what a
+    /// person would call it, by that title (offline): what a link or an
+    /// approval offers. A merged contact is left out.
+    ///
+    /// # Errors
+    /// `InvalidOps("bad_entity")` for a table Ops doesn't keep.
+    pub fn ops_records_of(&self, table: &str) -> Result<Vec<OpsRecordRef>> {
+        let kind = Kind::from_table(table.trim())
+            .filter(|k| *k != Kind::Member)
+            .ok_or_else(|| invalid("bad_entity"))?;
+        let rows = self.ops_rows(kind)?;
+        let parties: Vec<(String, String)> = if matches!(
+            kind,
+            Kind::Commitment | Kind::Holding | Kind::Officer | Kind::Shareholder
+        ) {
+            self.ops_rows(Kind::Party)?
+                .into_iter()
+                .map(|(v, _)| (field(&v, "id"), field(&v, "name")))
+                .collect()
+        } else {
+            Vec::new()
+        };
+        let party = |v: &Value| {
+            let id = field(v, "party_id");
+            parties
+                .iter()
+                .find(|(p, _)| *p == id)
+                .map(|(_, n)| n.clone())
+                .filter(|n| !n.is_empty())
+        };
+        let mut out: Vec<OpsRecordRef> = Vec::new();
+        for (v, _) in rows {
+            if kind == Kind::Contact && !field(&v, "merged_into_id").is_empty() {
+                continue;
+            }
+            let first = |keys: &[&str]| {
+                keys.iter()
+                    .map(|k| field(&v, k))
+                    .find(|x| !x.is_empty())
+                    .unwrap_or_default()
+            };
+            let money = |k: &str| format!("{} {}", field(&v, k), field(&v, "currency"));
+            let title = match kind {
+                Kind::Entity => first(&["legal_name"]),
+                Kind::CommsDraft => first(&["subject"]),
+                Kind::CommsLog => first(&["counterparty", "channel"]),
+                Kind::Movement => {
+                    let memo = first(&["memo"]);
+                    if memo.is_empty() {
+                        money("amount")
+                    } else {
+                        memo
+                    }
+                }
+                Kind::Commitment => party(&v).unwrap_or_else(|| money("committed")),
+                Kind::CapitalCall => first(&["reference", "due_date"]),
+                Kind::Holding => party(&v).unwrap_or_else(|| first(&["kind"])),
+                Kind::Officer => party(&v).unwrap_or_else(|| first(&["title", "role"])),
+                Kind::Shareholder => party(&v).unwrap_or_else(|| first(&["share_class"])),
+                Kind::Filing => first(&["kind"]),
+                Kind::Approval => {
+                    let note = first(&["note"]);
+                    if note.is_empty() {
+                        self.ops_record_title(&field(&v, "subject_type"), &field(&v, "subject_id"))?
+                            .unwrap_or_default()
+                    } else {
+                        note
+                    }
+                }
+                Kind::WorkflowRun => first(&["fired_at"]),
+                Kind::Notification => first(&["title_en"]),
+                Kind::DocumentVersion => first(&["storage_path"]),
+                _ => first(&["title", "name", "subject", "legal_name"]),
+            };
+            out.push(OpsRecordRef {
+                id: field(&v, "id"),
+                title,
+            });
+        }
+        out.sort_by_key(|r| r.title.to_lowercase());
+        Ok(out)
+    }
+
+    /// What a person would call a stored record of `table`, if it is here
+    /// and the member reaches it (offline): an approval's subject, a link.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn ops_record_title(&self, table: &str, id: &str) -> Result<Option<String>> {
+        if table.trim() == "approvals" || Kind::from_table(table.trim()).is_none() {
+            // An approval names its subject; it is never its own subject.
+            return Ok(None);
+        }
+        Ok(self
+            .ops_records_of(table)?
+            .into_iter()
+            .find(|r| r.id == id.trim())
+            .map(|r| r.title))
+    }
+
+    /// Everything the member reaches in the active organization, from the
+    /// device's copy as of the last sync and what waits to be sent, as one
+    /// JSON document (offline): the organization's profile, the member, the
+    /// team, each module's records by table (money as exact decimal text
+    /// beside its currency, dates as stored), their notifications, and the
+    /// trail for owners and admins. No other organization's rows, no key
+    /// or token. The trail's `export` row goes on the next sync. `lang`
+    /// (`fr`, else English) words the note.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`no_organization`, `not_allowed` past the window); a
+    /// store failure.
+    pub fn ops_export(&self, lang: &str) -> Result<String> {
+        let m = self.ops_active()?;
+        if m.is_expired() {
+            return Err(invalid("not_allowed"));
+        }
+        let mut modules = serde_json::Map::new();
+        let mut own = serde_json::Map::new();
+        for kind in Kind::ALL {
+            if kind == Kind::Member || !kind_reads(&m, kind) {
+                continue;
+            }
+            let rows: Vec<Value> = self
+                .ops_rows(kind)?
+                .into_iter()
+                .map(|(v, _)| export_row(v))
+                .collect();
+            let group = match kind.modules() {
+                [] => {
+                    own.insert(kind.table().to_owned(), Value::Array(rows));
+                    continue;
+                }
+                [_, _, ..] => "entities",
+                [one] => *one,
+            };
+            modules
+                .entry(group.to_owned())
+                .or_insert_with(|| json!({}))
+                .as_object_mut()
+                .map(|o| o.insert(kind.table().to_owned(), Value::Array(rows)));
+        }
+        let team: Vec<Value> = self
+            .ops_team()?
+            .into_iter()
+            .map(|t| {
+                json!({ "member_id": t.id, "email": t.email, "display_name": t.display_name,
+                        "role": t.role, "granted_modules": t.granted_modules,
+                        "access_expires_at": t.access_expires_at, "joined_at": t.joined_at })
+            })
+            .collect();
+        let note = if lang == "fr" {
+            // [FR self-authored]
+            "Tout ce que vous atteignez dans cette organisation, tel que cet appareil l’a lu à la \
+             dernière synchronisation, avec ce qui attend d’être envoyé. Les montants sont des \
+             décimales exactes à côté de leur devise; les dates sont telles que consignées."
+        } else {
+            "Everything you reach in this organization, as this device read it at the last sync, \
+             with what waits to be sent. Amounts are exact decimals beside their currency; dates \
+             are as recorded."
+        };
+        let mut doc = json!({
+            "format": "dutiva-ops-export",
+            "version": 1,
+            "exported_at": now_rfc3339(),
+            "language": if lang == "fr" { "fr" } else { "en" },
+            "note": note,
+            "organization": {
+                "id": m.organization_id, "name": m.name, "legal_name": m.legal_name,
+                "country": m.country, "default_locale": m.default_locale,
+            },
+            "member": {
+                "member_id": m.member_id, "role": m.role, "granted_modules": m.granted_modules,
+                "access_expires_at": m.access_expires_at,
+                "modules_read": m.modules_read(), "modules_written": m.modules_written(),
+            },
+            "team": team,
+            "modules": modules,
+        });
+        for (k, v) in own {
+            doc[k] = v;
+        }
+        self.ops_note_export(&m.organization_id)?;
+        Ok(serde_json::to_string_pretty(&doc)?)
+    }
+
+    /// Each table the member reaches that holds a record, as one CSV file
+    /// (`crm_companies.csv`; offline; RFC 4180, a header of every column,
+    /// `id` first; a list or an object as its JSON): the same rows as
+    /// [`Core::ops_export`], one export for the trail.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`no_organization`, `not_allowed` past the window); a
+    /// store failure.
+    pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
+        let m = self.ops_active()?;
+        if m.is_expired() {
+            return Err(invalid("not_allowed"));
+        }
+        let mut out = Vec::new();
+        for kind in Kind::ALL {
+            if kind == Kind::Member || !kind_reads(&m, kind) {
+                continue;
+            }
+            let rows: Vec<Value> = self
+                .ops_rows(kind)?
+                .into_iter()
+                .map(|(v, _)| export_row(v))
+                .collect();
+            if rows.is_empty() {
+                continue;
+            }
+            out.push(OpsExportFile {
+                name: format!("{}.csv", kind.table()),
+                mime: "text/csv".into(),
+                text: csv_of(&rows),
+            });
+        }
+        self.ops_note_export(&m.organization_id)?;
+        Ok(out)
+    }
+
+    /// An export taken here, for the trail on the next sync.
+    fn ops_note_export(&self, org: &str) -> Result<()> {
+        let key = format!("{EXPORTS}{org}");
+        let db = self.db();
+        let n: u32 = db.meta_get(&key)?.and_then(|n| n.parse().ok()).unwrap_or(0);
+        db.meta_set(&key, Some(&(n.saturating_add(1)).to_string()))
+    }
+}
+
+/// A stored row's text field, trimmed (empty for none).
+fn field(v: &Value, k: &str) -> String {
+    v.get(k)
+        .and_then(Value::as_str)
+        .unwrap_or_default()
+        .trim()
+        .to_owned()
+}
+
+/// A row as an export gives it: the device's own markers left out.
+fn export_row(mut v: Value) -> Value {
+    if let Some(o) = v.as_object_mut() {
+        o.retain(|k, _| !k.starts_with('_'));
+    }
+    v
+}
+
+/// Rows as CSV: a header of every column, `id` first.
+fn csv_of(rows: &[Value]) -> String {
+    let mut cols: Vec<String> = vec!["id".to_owned()];
+    let mut rest: std::collections::BTreeSet<String> = std::collections::BTreeSet::new();
+    for r in rows {
+        for k in r.as_object().into_iter().flatten().map(|(k, _)| k) {
+            if k != "id" {
+                rest.insert(k.clone());
+            }
+        }
+    }
+    cols.extend(rest);
+    let mut out = cols
+        .iter()
+        .map(|c| csv_field(c))
+        .collect::<Vec<_>>()
+        .join(",");
+    out.push_str("\r\n");
+    for r in rows {
+        let line = cols
+            .iter()
+            .map(|c| {
+                csv_field(&match r.get(c) {
+                    None | Some(Value::Null) => String::new(),
+                    Some(Value::String(s)) => s.clone(),
+                    Some(other) => other.to_string(),
+                })
+            })
+            .collect::<Vec<_>>()
+            .join(",");
+        out.push_str(&line);
+        out.push_str("\r\n");
+    }
+    out
+}
+
+/// One CSV field, quoted when it must be.
+fn csv_field(s: &str) -> String {
+    if s.contains([',', '"', '\n', '\r']) {
+        format!("\"{}\"", s.replace('"', "\"\""))
+    } else {
+        s.to_owned()
+    }
+}
+
+/// A role in an invitation's sentence (`as a member`, `comme membre`).
+fn role_words(role: &str, lang: &str) -> Option<&'static str> {
+    let fr = lang == "fr";
+    // [FR self-authored]
+    Some(match (role, fr) {
+        ("admin", false) => "an admin",
+        ("admin", true) => "administrateur",
+        ("manager", false) => "a manager",
+        ("manager", true) => "gestionnaire",
+        ("professional", false) => "a professional",
+        ("professional", true) => "professionnel",
+        ("member", false) => "a member",
+        ("member", true) => "membre",
+        ("consultant", false) => "a consultant",
+        ("consultant", true) => "consultant",
+        ("viewer", false) => "a viewer",
+        ("viewer", true) => "lecteur",
+        _ => return None,
+    })
 }
 
 /// An address that could be one: something, `@`, a dotted domain.
@@ -2148,6 +2874,13 @@ pub(crate) mod testkit {
         /// Every inserted or upserted row as the core sent it, by table.
         pub sent: Vec<(String, Value)>,
         pub claimed: u32,
+        /// Each organization's profile (`legal_name`, `country`,
+        /// `default_locale`), as `ops_update_org` left it.
+        pub org_profiles: BTreeMap<String, Value>,
+        /// The sign-in address of each account but the member's own.
+        pub emails: BTreeMap<String, String>,
+        /// `ops_record_export` calls.
+        pub exports: u32,
     }
 
     #[derive(Clone, Default)]
@@ -2167,7 +2900,7 @@ pub(crate) mod testkit {
     }
 
     impl Server {
-        fn member(&self, org: &str, user: &str) -> Option<Value> {
+        pub(crate) fn member(&self, org: &str, user: &str) -> Option<Value> {
             self.tables
                 .get("organization_members")?
                 .values()
@@ -2209,6 +2942,13 @@ pub(crate) mod testkit {
                        "joined_at": "2026-11-20T10:00:00Z"}),
                 );
             id
+        }
+
+        fn email_of(&self, user: &str) -> String {
+            if user == USER {
+                return "ada@maple.ca".into();
+            }
+            self.emails.get(user).cloned().unwrap_or_default()
         }
 
         fn owners(&self, org: &str) -> usize {
@@ -2276,6 +3016,7 @@ pub(crate) mod testkit {
         fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
             panic!("Ops has no check-ins")
         }
+        #[allow(clippy::too_many_lines)]
         fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
             let mut s = self.0.lock().unwrap();
             s.log.push(format!("rpc {name}"));
@@ -2301,7 +3042,17 @@ pub(crate) mod testkit {
                                 .as_str()
                                 .and_then(|t| OffsetDateTime::parse(t, &Rfc3339).ok())
                                 .is_some_and(|t| t <= OffsetDateTime::now_utc());
-                            json!({"organization_id": org, "name": s.orgs[org], "role": m["role"],
+                            let p = s.org_profiles.get(org).cloned().unwrap_or_default();
+                            let p = |k: &str, d: &str| {
+                                if expired {
+                                    json!("")
+                                } else {
+                                    p.get(k).cloned().unwrap_or_else(|| json!(d))
+                                }
+                            };
+                            json!({"organization_id": org, "member_id": m["id"], "name": s.orgs[org],
+                                   "legal_name": p("legal_name", ""), "country": p("country", "CA"),
+                                   "default_locale": p("default_locale", "en"), "role": m["role"],
                                    "granted_modules": m["granted_modules"],
                                    "access_expires_at": m["access_expires_at"], "expired": expired})
                         })
@@ -2367,6 +3118,153 @@ pub(crate) mod testkit {
                         .unwrap()
                         .remove(me["id"].as_str().unwrap());
                     Ok(json!({}))
+                }
+                "ops_team" => {
+                    let expired = s.member(&org, USER).is_none_or(|m| {
+                        m["access_expires_at"]
+                            .as_str()
+                            .and_then(|t| OffsetDateTime::parse(t, &Rfc3339).ok())
+                            .is_some_and(|t| t <= OffsetDateTime::now_utc())
+                    });
+                    if expired {
+                        return Ok(json!([]));
+                    }
+                    let rows: Vec<Value> = s.tables["organization_members"]
+                        .values()
+                        .filter(|m| m["organization_id"] == json!(org))
+                        .map(|m| {
+                            let user = m["user_id"].as_str().unwrap_or_default();
+                            let name = s
+                                .tables
+                                .get("profiles")
+                                .and_then(|p| p.get(user))
+                                .and_then(|p| p["display_name"].as_str())
+                                .unwrap_or_default();
+                            json!({"member_id": m["id"], "user_id": user, "email": s.email_of(user),
+                                   "display_name": name, "role": m["role"],
+                                   "granted_modules": m["granted_modules"],
+                                   "access_expires_at": m["access_expires_at"],
+                                   "joined_at": m["joined_at"]})
+                        })
+                        .collect();
+                    Ok(Value::Array(rows))
+                }
+                "ops_invite" => {
+                    if !matches!(my_role.as_deref(), Some("owner" | "admin")) {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    let email = args["p_email"].as_str().unwrap_or_default().to_owned();
+                    let taken = s
+                        .tables
+                        .get("org_invites")
+                        .into_iter()
+                        .flat_map(BTreeMap::values)
+                        .any(|i| i["organization_id"] == json!(org) && i["email"] == json!(email));
+                    if taken {
+                        return Ok(json!({"error": "already_invited"}));
+                    }
+                    let id = Uuid::new_v4().to_string();
+                    s.tables.entry("org_invites".into()).or_default().insert(
+                        id.clone(),
+                        json!({"id": id, "organization_id": org, "email": email,
+                               "role": args["p_role"], "granted_modules": args["p_modules"],
+                               "access_expires_at": args["p_access_expires_at"],
+                               "invited_by": USER}),
+                    );
+                    Ok(json!({"id": id}))
+                }
+                "ops_update_org" => {
+                    if !matches!(my_role.as_deref(), Some("owner" | "admin")) {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    if let Some(name) = args["p_name"].as_str() {
+                        s.orgs.insert(org.clone(), name.to_owned());
+                    }
+                    let p = s
+                        .org_profiles
+                        .entry(org.clone())
+                        .or_insert_with(|| json!({}));
+                    for (k, a) in [
+                        ("legal_name", "p_legal_name"),
+                        ("country", "p_country"),
+                        ("default_locale", "p_default_locale"),
+                    ] {
+                        if !args[a].is_null() {
+                            p[k] = args[a].clone();
+                        }
+                    }
+                    Ok(json!({}))
+                }
+                "ops_record_export" => {
+                    s.exports += 1;
+                    Ok(json!({}))
+                }
+                "ops_move_plan_step" => {
+                    let step = args["p_step"].as_str().unwrap_or_default().to_owned();
+                    let Some(plan) = s
+                        .tables
+                        .get("plan_steps")
+                        .and_then(|t| t.get(&step))
+                        .map(|r| r["plan_id"].clone())
+                    else {
+                        return Ok(json!({"error": "not_found"}));
+                    };
+                    let steps = s.tables.get_mut("plan_steps").unwrap();
+                    let mut others: Vec<(i64, String)> = steps
+                        .values()
+                        .filter(|r| r["plan_id"] == plan && r["id"] != json!(step))
+                        .map(|r| {
+                            (
+                                r["position"].as_i64().unwrap_or(0),
+                                r["id"].as_str().unwrap().to_owned(),
+                            )
+                        })
+                        .collect();
+                    others.sort();
+                    let at = args["p_position"].as_u64().unwrap_or(0);
+                    if at < 1 || at > others.len() as u64 + 1 {
+                        return Ok(json!({"error": "bad_position"}));
+                    }
+                    let mut order: Vec<String> = others.into_iter().map(|(_, id)| id).collect();
+                    order.insert(usize::try_from(at - 1).unwrap(), step);
+                    for (i, id) in order.iter().enumerate() {
+                        steps.get_mut(id).unwrap()["position"] = json!(i + 1);
+                    }
+                    Ok(json!({}))
+                }
+                "ops_start_workflow" => {
+                    let wf = args["p_workflow"].as_str().unwrap_or_default().to_owned();
+                    let Some(w) = s.tables.get("workflows").and_then(|t| t.get(&wf)).cloned()
+                    else {
+                        return Ok(json!({"error": "not_found"}));
+                    };
+                    if w["active"] != json!(true) {
+                        return Ok(json!({"error": "workflow_paused"}));
+                    }
+                    let steps = w["steps"].as_array().cloned().unwrap_or_default();
+                    if steps.is_empty() {
+                        return Ok(json!({"error": "no_steps"}));
+                    }
+                    let org = w["organization_id"].clone();
+                    let run = Uuid::new_v4().to_string();
+                    s.tables.entry("workflow_runs".into()).or_default().insert(
+                        run.clone(),
+                        json!({"id": run, "organization_id": org, "workflow_id": wf,
+                               "status": "done", "fired_at": "2026-11-23T12:00:00Z",
+                               "subject_type": args["p_subject_type"],
+                               "subject_id": args["p_subject_id"], "created_by": USER}),
+                    );
+                    for step in steps {
+                        let id = Uuid::new_v4().to_string();
+                        s.tables.entry("tasks".into()).or_default().insert(
+                            id.clone(),
+                            json!({"id": id, "organization_id": org, "title": step["title"],
+                                   "status": "open", "priority": "normal",
+                                   "source_type": "workflow_run", "source_id": run,
+                                   "created_at": "2026-11-23T12:00:00Z"}),
+                        );
+                    }
+                    Ok(json!({"id": run}))
                 }
                 _ => Err(CoreError::Rejected("unknown".into())),
             }
@@ -2521,6 +3419,7 @@ mod tests {
             granted_modules: modules.iter().map(|s| (*s).to_owned()).collect(),
             access_expires_at: expires.map(str::to_owned),
             expired: false,
+            ..Default::default()
         }
     }
 
@@ -2695,17 +3594,416 @@ mod tests {
             refused(core.ops_invite("a@b.ca", "consultant", none, None)),
             "bad_modules"
         );
-        core.ops_invite(
-            " Cora@Advisors.CA ",
-            "consultant",
-            &["governance".to_owned()],
-            None,
+        assert_eq!(
+            refused(core.ops_invite("ADA@maple.ca", "member", none, None)),
+            "already_member"
+        );
+        let id = core
+            .ops_invite(
+                " Cora@Advisors.CA ",
+                "consultant",
+                &["governance".to_owned()],
+                None,
+            )
+            .unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            assert!(s.log.contains(&"rpc ops_invite".to_owned()));
+            assert!(
+                !s.log
+                    .iter()
+                    .any(|l| l.contains("org_invites") && l.starts_with("insert"))
+            );
+            let inv = &s.tables["org_invites"][&id];
+            assert_eq!(inv["email"], json!("cora@advisors.ca"));
+            assert_eq!(inv["invited_by"], json!(USER));
+        }
+        assert_eq!(
+            refused(core.ops_invite("cora@advisors.ca", "viewer", none, None)),
+            "already_invited"
+        );
+        // The note for the inviter's own mail, in their language; nothing sent.
+        let before = fake.0.lock().unwrap().log.len();
+        let en = core
+            .ops_invitation_mailto("Cora@Advisors.ca", "consultant", "en")
+            .unwrap();
+        assert_eq!(
+            en,
+            format!(
+                "mailto:cora@advisors.ca?subject=Join%20Maple%20on%20Dutiva%20Ops&body={}",
+                encode_mailto(&format!(
+                    "You are invited to Maple on Dutiva Ops as a consultant. Sign in at \
+                     {OPS_SIGN_IN_URL} with this email address (cora@advisors.ca); the \
+                     invitation waits for you there."
+                ))
+            )
+        );
+        let fr = core
+            .ops_invitation_mailto("cora@advisors.ca", "viewer", "fr")
+            .unwrap();
+        assert!(fr.contains(&encode_mailto("comme lecteur")));
+        assert!(fr.contains(&encode_mailto(OPS_SIGN_IN_URL)));
+        assert!(fr.contains("subject=Joignez-vous%20%C3%A0%20Maple"));
+        assert_eq!(fake.0.lock().unwrap().log.len(), before);
+        assert_eq!(
+            refused(core.ops_invitation_mailto("cora", "member", "en")),
+            "bad_email"
+        );
+        assert_eq!(
+            refused(core.ops_invitation_mailto("a@b.ca", "owner", "en")),
+            "bad_role"
+        );
+    }
+
+    #[test]
+    fn the_door_names_the_member_and_the_team_names_everyone() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let mo = fake.0.lock().unwrap().add_member(&org, OTHER, "member");
+        fake.0
+            .lock()
+            .unwrap()
+            .emails
+            .insert(OTHER.into(), "mo@maple.ca".into());
+        fake.0.lock().unwrap().log.clear();
+        core.ops_door().unwrap();
+        let m = core.ops_active_membership().unwrap().unwrap();
+        let me = fake.0.lock().unwrap().member(&org, USER).unwrap()["id"]
+            .as_str()
+            .unwrap()
+            .to_owned();
+        // The member's id comes with the door, the team through ops_team.
+        assert_eq!(m.member_id, me);
+        assert_eq!(core.ops_my_member_id().unwrap(), Some(me));
+        assert_eq!(
+            (
+                m.country.as_str(),
+                m.default_locale.as_str(),
+                m.legal_name.as_str()
+            ),
+            ("CA", "en", "")
+        );
+        {
+            let log = &fake.0.lock().unwrap().log;
+            assert!(log.contains(&"rpc ops_team".to_owned()));
+            assert!(!log.contains(&"get organization_members".to_owned()));
+        }
+        let them = core
+            .ops_team()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.id == mo)
+            .unwrap();
+        assert_eq!(
+            (them.email.as_str(), them.display_name.as_str()),
+            ("mo@maple.ca", "")
+        );
+        // A name the member gives themselves, seen by the team.
+        assert_eq!(
+            refused(core.ops_set_display_name(&"x".repeat(121))),
+            "too_long"
+        );
+        core.ops_set_display_name("  Ada Lovelace ").unwrap();
+        let mine = core
+            .ops_team()
+            .unwrap()
+            .into_iter()
+            .find(|t| t.user_id == USER)
+            .unwrap();
+        assert_eq!(
+            (mine.email.as_str(), mine.display_name.as_str()),
+            ("ada@maple.ca", "Ada Lovelace")
+        );
+        // Expired, the team leaves the device.
+        become_(
+            &core,
+            &fake,
+            &org,
+            "member",
+            &[],
+            Some("2020-01-01T00:00:00Z"),
+        );
+        assert_eq!(core.ops_team().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn owners_and_admins_edit_the_organizations_profile() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        assert_eq!(
+            refused(core.ops_update_organization(Some("  "), None, None, None)),
+            "blank_name"
+        );
+        assert_eq!(
+            refused(core.ops_update_organization(None, None, Some("Canada"), None)),
+            "bad_country"
+        );
+        assert_eq!(
+            refused(core.ops_update_organization(None, None, None, Some("de"))),
+            "bad_locale"
+        );
+        assert_eq!(
+            refused(core.ops_update_organization(None, Some(&"x".repeat(301)), None, None)),
+            "too_long"
+        );
+        core.ops_update_organization(
+            Some(" Érable & Cie "),
+            Some("Érable et Compagnie inc."),
+            Some("ca"),
+            Some("fr"),
         )
         .unwrap();
-        let s = fake.0.lock().unwrap();
-        let inv = s.tables["org_invites"].values().next().unwrap();
-        assert_eq!(inv["email"], json!("cora@advisors.ca"));
-        assert_eq!(inv["invited_by"], json!(USER));
+        let m = core.ops_active_membership().unwrap().unwrap();
+        assert_eq!(
+            (
+                m.name.as_str(),
+                m.legal_name.as_str(),
+                m.country.as_str(),
+                m.default_locale.as_str()
+            ),
+            ("Érable & Cie", "Érable et Compagnie inc.", "CA", "fr")
+        );
+        // A None keeps the field.
+        core.ops_update_organization(Some("Maple"), None, None, None)
+            .unwrap();
+        let m = core.ops_active_membership().unwrap().unwrap();
+        assert_eq!((m.name.as_str(), m.country.as_str()), ("Maple", "CA"));
+        become_(&core, &fake, &org, "manager", &[], None);
+        let before = fake.0.lock().unwrap().log.len();
+        assert_eq!(
+            refused(core.ops_update_organization(Some("Mine"), None, None, None)),
+            "not_allowed"
+        );
+        assert_eq!(fake.0.lock().unwrap().log.len(), before);
+    }
+
+    #[test]
+    fn the_servers_refusals_read_as_the_cores_codes() {
+        for (server, core_code) in [
+            ("currency_in_use", "currency_fixed"),
+            ("back_to_draft", "bad_status"),
+            ("approval_starts_pending", "bad_status"),
+            ("proposal_transition", "bad_status"),
+            ("approval_subject_fixed", "immutable"),
+            ("called_follows_calls", "immutable"),
+            ("organization_fixed", "bad_organization"),
+            ("23505", "duplicate"),
+            ("23503", "not_found"),
+            ("23514", "bad_value"),
+            ("42501", "not_allowed"),
+            ("not_a_member", "not_allowed"),
+            ("terminal_stage", "terminal_stage"),
+            ("filing_status_by_sweep", "filing_status_by_sweep"),
+            ("over_committed", "over_committed"),
+            ("wrong_currency", "wrong_currency"),
+            ("entity_cycle", "entity_cycle"),
+            ("approval_decided", "approval_decided"),
+        ] {
+            assert_eq!(refusal_code(server), core_code, "{server}");
+        }
+    }
+
+    #[test]
+    fn the_record_kinds_and_their_titles_are_the_cores() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let kinds = core.ops_record_kinds().unwrap();
+        let k = |t: &str| kinds.iter().find(|k| k.table == t).unwrap().clone();
+        assert_eq!(k("finance_entities").modules, vec!["finance", "governance"]);
+        assert_eq!(k("finance_entities").kind, "entity");
+        assert!(k("crm_companies").linkable && !k("crm_companies").approvable);
+        assert!(k("gov_filings").linkable && k("gov_filings").approvable);
+        assert!(!k("document_versions").linkable);
+        assert_eq!(k("document_versions").reach, vec!["read", "write"]);
+        assert_eq!(k("workflow_runs").reach, vec!["read"]);
+        assert_eq!(k("crm_companies").reach, vec!["read", "write", "delete"]);
+        assert!(!kinds.iter().any(|k| k.table == "organization_members"));
+        assert_eq!(
+            kinds.iter().filter(|k| k.linkable).count(),
+            crate::ops_records::OPS_LINKABLE.len()
+        );
+        assert_eq!(
+            kinds.iter().filter(|k| k.approvable).count(),
+            crate::ops_work::OPS_APPROVAL_SUBJECTS.len()
+        );
+        let party = core
+            .ops_save_party(&crate::ops_finance::OpsParty {
+                name: "North Fund".into(),
+                party_type: "investor".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let entity = core
+            .ops_save_entity(&OpsEntity {
+                legal_name: "Maple Holdings".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let commitment = core
+            .ops_save_commitment(&crate::ops_finance::OpsCommitment {
+                party_id: party.clone(),
+                entity_id: entity.clone(),
+                committed: "250000".into(),
+                currency: "CAD".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let account = core
+            .ops_save_account(&crate::ops_finance::OpsAccount {
+                entity_id: entity.clone(),
+                name: "Operating".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let movement = core
+            .ops_save_movement(&OpsMovement {
+                account_id: account,
+                amount: "1 500,50".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        assert_eq!(
+            core.ops_record_title("finance_commitments", &commitment)
+                .unwrap()
+                .as_deref(),
+            Some("North Fund")
+        );
+        assert_eq!(
+            core.ops_record_title("finance_movements", &movement)
+                .unwrap()
+                .as_deref(),
+            Some("1500.50 CAD")
+        );
+        assert_eq!(
+            core.ops_records_of("finance_entities").unwrap(),
+            vec![OpsRecordRef {
+                id: entity.clone(),
+                title: "Maple Holdings".into()
+            }]
+        );
+        let approval = core
+            .ops_request_approval("finance_commitments", &commitment, "")
+            .unwrap();
+        assert_eq!(
+            core.ops_record_title("approvals", &approval).unwrap(),
+            None,
+            "an approval names its subject"
+        );
+        assert_eq!(
+            core.ops_records_of("approvals").unwrap()[0].title,
+            "North Fund"
+        );
+        assert_eq!(refused(core.ops_records_of("payroll")), "bad_entity");
+        // Out of reach, a table lists nothing and a kind says so.
+        become_(&core, &fake, &org, "consultant", &["relationships"], None);
+        assert_eq!(core.ops_records_of("finance_entities").unwrap().len(), 0);
+        let kinds = core.ops_record_kinds().unwrap();
+        let entities = kinds
+            .iter()
+            .find(|k| k.table == "finance_entities")
+            .unwrap();
+        assert_eq!(entities.reach.len(), 0);
+        let companies = kinds.iter().find(|k| k.table == "crm_companies").unwrap();
+        assert_eq!(companies.reach, vec!["read", "write"]);
+    }
+
+    #[test]
+    fn the_export_is_what_the_member_reaches_and_the_trail_hears_of_it() {
+        let fake = Fake::default();
+        let (core, org) = org(&fake);
+        let entity = core
+            .ops_save_entity(&OpsEntity {
+                legal_name: "Maple Holdings".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        let account = core
+            .ops_save_account(&crate::ops_finance::OpsAccount {
+                entity_id: entity,
+                name: "Operating, main".into(),
+                currency: "CAD".into(),
+                ..Default::default()
+            })
+            .unwrap();
+        core.ops_save_movement(&OpsMovement {
+            account_id: account.clone(),
+            amount: "0.10".into(),
+            memo: "Fee \"A\"".into(),
+            ..Default::default()
+        })
+        .unwrap();
+        core.ops_save_company(&OpsCompany {
+            name: "Birch".into(),
+            ..Default::default()
+        })
+        .unwrap();
+        core.sync().unwrap();
+        // Another organization's row on the same device never leaves with it.
+        let other = Uuid::new_v4().to_string();
+        core.db()
+            .ops_put(
+                Kind::Company,
+                &other,
+                &Uuid::new_v4().to_string(),
+                &json!({"name": "Not ours"}),
+            )
+            .unwrap();
+        let doc: Value = serde_json::from_str(&core.ops_export("fr").unwrap()).unwrap();
+        assert_eq!(doc["format"], json!("dutiva-ops-export"));
+        assert_eq!(doc["organization"]["id"], json!(org));
+        assert_eq!(doc["organization"]["name"], json!("Maple"));
+        assert_eq!(doc["member"]["role"], json!("owner"));
+        assert_eq!(doc["team"][0]["email"], json!("ada@maple.ca"));
+        assert!(doc["note"].as_str().unwrap().starts_with("Tout ce que"));
+        let companies = doc["modules"]["relationships"]["crm_companies"]
+            .as_array()
+            .unwrap();
+        assert_eq!(companies.len(), 1);
+        assert_eq!(companies[0]["name"], json!("Birch"));
+        let m = &doc["modules"]["finance"]["finance_movements"][0];
+        assert_eq!(
+            (m["amount"].clone(), m["currency"].clone()),
+            (json!("0.10"), json!("CAD"))
+        );
+        assert!(doc["modules"]["entities"]["finance_entities"].is_array());
+        assert!(!doc.to_string().contains("Not ours"));
+        assert!(!doc.to_string().contains("access_token"));
+        // Each table as CSV, quoted where it must be; an empty one left out.
+        let files = core.ops_export_csv().unwrap();
+        let names: Vec<&str> = files.iter().map(|f| f.name.as_str()).collect();
+        assert!(names.contains(&"crm_companies.csv") && !names.contains(&"tasks.csv"));
+        let csv = &files
+            .iter()
+            .find(|f| f.name == "finance_movements.csv")
+            .unwrap()
+            .text;
+        let mut lines = csv.split("\r\n");
+        let header: Vec<&str> = lines.next().unwrap().split(',').collect();
+        assert_eq!(header[0], "id");
+        assert!(header.contains(&"amount") && header.contains(&"currency"));
+        assert!(csv.contains("\"Fee \"\"A\"\"\""));
+        assert!(csv.contains(",0.10,"));
+        // Each export goes to the trail on the next sync, once.
+        assert_eq!(fake.0.lock().unwrap().exports, 0);
+        core.sync().unwrap();
+        assert_eq!(fake.0.lock().unwrap().exports, 2);
+        core.sync().unwrap();
+        assert_eq!(fake.0.lock().unwrap().exports, 2);
+        // A consultant's export holds their modules only.
+        become_(&core, &fake, &org, "consultant", &["relationships"], None);
+        let doc: Value = serde_json::from_str(&core.ops_export("en").unwrap()).unwrap();
+        let modules: Vec<&String> = doc["modules"].as_object().unwrap().keys().collect();
+        assert_eq!(modules, vec!["relationships"]);
+        assert!(
+            core.ops_export_csv()
+                .unwrap()
+                .iter()
+                .all(|f| f.name.starts_with("crm_"))
+        );
+        assert!(
+            doc.get("audit_events").is_none(),
+            "the trail is the admins'"
+        );
     }
 
     #[test]
@@ -2931,7 +4229,8 @@ mod tests {
             .into_iter()
             .find(|c| c.id == cedar)
             .unwrap();
-        assert_eq!(c.sync.error.as_deref(), Some("42501"));
+        // Read in the core's words: row security's 42501 is `not_allowed`.
+        assert_eq!(c.sync.error.as_deref(), Some("not_allowed"));
         assert!(!c.sync.pending);
         fake.0.lock().unwrap().refuse = None;
         // Another member's row arrives on the next sync.

@@ -49,11 +49,11 @@ class _AccountFormState extends State<AccountForm> {
     super.dispose();
   }
 
+  /// The balance as the core summed it (`ops_account_balances`).
   Future<void> _read() async {
     final id = a?.id;
     if (id == null) return;
-    final b = await widget.workspace.core.accountBalance(id);
-    if (mounted) setState(() => _balance = b);
+    if (mounted) setState(() => _balance = widget.workspace.balances[id]);
   }
 
   @override

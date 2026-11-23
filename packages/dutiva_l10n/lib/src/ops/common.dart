@@ -281,15 +281,7 @@ abstract final class OpsTeam {
     'Lui écrire de nouveau',
   ); // [FR self-authored]
   static const withdraw = Msg('Withdraw', 'Retirer'); // [FR self-authored]
-  static const mailSubject = Msg(
-    'Join {org} on Dutiva Ops',
-    'Joignez-vous à {org} sur Dutiva Ops',
-  ); // [FR self-authored]
-  static const mailBody = Msg(
-    // [FR self-authored]
-    'You are invited to {org} on Dutiva Ops as {role}. Sign in at {url} with this email address ({email}); the invitation waits for you there.',
-    'Vous êtes invité à {org} sur Dutiva Ops comme {role}. Connectez-vous à {url} avec cette adresse ({email}); l’invitation vous y attend.',
-  );
+  static const noName = Msg('No name given', 'Aucun nom donné'); // [FR self-authored]
   static const audit = Msg('Audit trail', 'Journal d’audit'); // [FR self-authored]
   static const noAudit = Msg(
     'Nothing in the trail yet.',
@@ -301,6 +293,61 @@ abstract final class OpsTeam {
     'delete': Msg('Deleted', 'Suppression'), // [FR self-authored]
     'export': Msg('Exported', 'Exportation'), // [FR self-authored]
   };
+}
+
+/// The organization's profile and the name the member goes by (Settings).
+abstract final class OpsProfile {
+  static const edit = Msg('Edit the organization', 'Modifier l’organisation'); // [FR self-authored]
+  static const name = Msg('Name', 'Nom'); // [FR self-authored]
+  static const legalName = Msg('Legal name', 'Raison sociale'); // [FR self-authored]
+  static const legalNameNote = Msg(
+    'As registered, if it differs from the name.',
+    'Telle qu’enregistrée, si elle diffère du nom.',
+  ); // [FR self-authored]
+  static const country = Msg('Country', 'Pays'); // [FR self-authored]
+  static const countryNote = Msg(
+    'Its two letters, like CA.',
+    'Ses deux lettres, comme CA.',
+  ); // [FR self-authored]
+  static const language = Msg('Language it works in', 'Langue de travail'); // [FR self-authored]
+  static const languages = {
+    'en': Msg('English', 'Anglais'), // [FR self-authored]
+    'fr': Msg('French', 'Français'), // [FR self-authored]
+  };
+  static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+  static const yourName = Msg(
+    'Your name on the team',
+    'Votre nom dans l’équipe',
+  ); // [FR self-authored]
+  static const yourNameNote = Msg(
+    // [FR self-authored]
+    'Your team sees it beside your role. Left blank, they see the email you sign in with.',
+    'Votre équipe le voit à côté de votre rôle. S’il est vide, elle voit le courriel avec lequel vous vous connectez.',
+  );
+  static const onlyManagers = Msg(
+    'Owners and admins edit the organization.',
+    'Les propriétaires et les administrateurs modifient l’organisation.',
+  ); // [FR self-authored]
+}
+
+/// Taking your data and leaving (self-serve: nothing waits on anyone).
+abstract final class OpsExport {
+  static const title = Msg('Your data', 'Vos données'); // [FR self-authored]
+  static const note = Msg(
+    // [FR self-authored]
+    'Take everything you reach in this organization, as this device holds it: one JSON file, or one CSV file per kind of record. The audit trail notes that you did.',
+    'Emportez tout ce que vous atteignez dans cette organisation, tel que cet appareil le garde : un fichier JSON, ou un fichier CSV par type de dossier. Le journal d’audit note que vous l’avez fait.',
+  );
+  static const json = Msg('Export as JSON', 'Exporter en JSON'); // [FR self-authored]
+  static const csv = Msg(
+    'Export as spreadsheets (CSV)',
+    'Exporter en tableurs (CSV)',
+  ); // [FR self-authored]
+  static const subject = Msg('Dutiva Ops: {org}', 'Dutiva Ops : {org}'); // [FR self-authored]
+  static const nothing = Msg(
+    'Nothing to export yet.',
+    'Rien à exporter pour l’instant.',
+  ); // [FR self-authored]
 }
 
 /// Deleting a record.

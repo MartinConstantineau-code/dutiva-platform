@@ -34,18 +34,23 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   (a draft recorded sent, a filing recorded filed, a task done or
   cancelled, an archived plan, a cancelled call) says why it no longer
   changes.
-- **Reach from the membership**: `Workspace.reads`, `writes`,
-  `readsKind`, `writesKind` and `deletesKind` read the core's
-  `modules_read`, `modules_written` and `modules_deleted`; the app never
-  works them out. A destination the member doesn't read has no tab, an
-  add button shows only where they write, Delete only where they delete.
+- **Reach and the rules' lists from the core**: `Workspace.reads` and
+  `writes` read the membership's `modules_read` and `modules_written`;
+  `readsKind`, `writesKind` and `deletesKind` read each kind's `reach`
+  from `ops_record_kinds`, which also says which tables a document links
+  to (`Workspace.linkable`) and which an approval names. What a person
+  calls a record (a link's target, an approval's subject, a picker's
+  rows) is the core's `ops_records_of`, kept per table as
+  `Workspace.refs`. The app keeps no list of its own. A destination the
+  member doesn't read has no tab, an add button shows only where they
+  write, Delete only where they delete.
 - **Lifecycles as pills** (`Moves`): a stage, a status, a document's
   state; the core refuses a move its rules don't allow
   (`terminal_stage`, `bad_status`, `no_version`).
 - **Money** is the core's exact decimal text with its currency, shown
-  with `formatMoney`; a balance (`ops_account_balance`) and a
-  commitment's received sum (`called`) are the core's, never added up
-  in the app. Amounts are typed as the person writes them (`1500,50`
+  with `formatMoney`; the balances (`ops_account_balances`, every
+  account in one call, as `Workspace.balances`) and a commitment's
+  received sum (`called`) are the core's, never added up in the app. Amounts are typed as the person writes them (`1500,50`
   in French); the core reads them exactly.
 
 ## What it shows
@@ -75,8 +80,8 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   its currency), companies, contacts (a duplicate refused by the core's
   dedupe key; a merge into another keeps history and moves its
   activities), activities, **drafts** handed to the member's own mail
-  (the core writes the `mailto:`, `ops_comms_mailto`; what is on screen
-  is kept first) and recorded sent only by the member's "I sent it",
+  (the recipient kept on the draft; the core writes the `mailto:`,
+  `ops_comms_mailto`; what is on screen is kept first) and recorded sent only by the member's "I sent it",
   asked first and final, and the correspondence log. Nothing transmits.
 - **Work**: tasks (all or mine; late marked; status moves; repeating
   every so many days, weeks, months or years until a day), approvals
@@ -84,13 +89,16 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   core's `approval_not_own` and `approval_needs_manager` in words),
   plans with ordered steps (moved up and down, `ops_move_plan_step`)
   and Activate on a start day (each step a task; "no steps" refused),
-  workflows (steps one per line, a schedule, paused or running) and
-  their runs as the server wrote them, read only.
+  workflows (steps one per line, a schedule, paused or running), **Start
+  it now** on a running one (`ops_start_workflow`, online), about one
+  record or none (a kind, then the record), and their runs as the server
+  wrote them, read only, with who started one and what it was about.
 - **Records**: documents (folder, tags, kind; in force only with a
-  version), their versions added as text (never changed; the current
-  one marked), a possible-duplicate warning when another document has
-  the same text's hash (never merged), links to any linkable record
-  (`OPS_LINKABLE`, those the member reads), and knowledge entries
+  version), their versions added as text (kept with the version, never
+  changed; the current one marked), a possible-duplicate warning when
+  another document has the same text's hash (never merged), links to any
+  linkable record (the core's `linkable` kinds the member reads), and
+  knowledge entries
   (procedures, references, notes, EN and FR) with when a person last
   reviewed them, never hidden, and "I reviewed it".
 - **Entities**: the registry as a holdings tree (who holds how much;
@@ -99,22 +107,33 @@ Built as Press is ([Press app](Press-App.md)): `core_port.dart`
   pills and "log a decision", commitments with their capital calls and
   the sum received, never past what was committed, holdings, the
   decision journal) and **governance** (the minute book, decisions,
-  directors and officers, shareholders, filings with "Record it as
-  filed", its day picked, asked first and final), each only for a
+  directors and officers, shareholders, filings whose status follows
+  their due day as the core shows it (`display_status`; no one sets it)
+  with "Record it as filed", its day picked and asked first, and "Take
+  back the filed mark" for a mistake), each only for a
   member who reads that module. The standing lines: Ops keeps the
   record and your books stay where they are; a minute records what was
   decided and certifies nothing.
-- **Settings**: the organization, the member's role, modules and
+- **Settings**: the organization (its legal name and country), **Edit
+  the organization** for owners and admins (name, legal name, country,
+  the language it works in; `ops_update_organization`), **your name on
+  the team** (`ops_set_display_name`), the member's role, modules and
   window, switching organization, sync now, leave (refused for the only
   owner, said why), sign out (which erases the device's copy). **The
-  team** for owners and admins: each member's role, a consultant's
-  modules and the access window set together (`ops_set_role`), removing
-  someone, **inviting** by email (any role but owner) and then the
-  inviter's own mail opens with a note naming the organization, the
-  role, the sign-in address (`https://ops.dutiva.ca`) and the address
-  to sign in with; open invitations to write again or withdraw; the
-  audit trail. Others see the team and that owners and admins manage
-  it. Language, theme, and the shared sensory and access settings.
+  team**, each person by the name they gave or the address they sign in
+  with, and their role (so in every assignee picker); for owners and
+  admins: each member's role, a consultant's modules and the access
+  window set together (`ops_set_role`), removing someone, **inviting** by
+  email (any role but owner) and then the inviter's own mail opens with
+  the core's note in the reader's language (`ops_invitation_mailto`: the
+  organization, the role, the sign-in address and the address to sign in
+  with; the app hard-codes none of it); open invitations to write again
+  or withdraw; the audit trail. Others see the team and that owners and
+  admins manage it. **Your data**: everything the member reaches, as the
+  core's JSON (`ops_export`) or one CSV per table (`ops_export_csv`),
+  handed to the platform's share sheet (`share_plus`; a download in the
+  browser), the trail told on the sync that follows. Language, theme,
+  and the shared sensory and access settings.
 
 Every date is picked from the platform's calendar (`DateField`), kept
 as `YYYY-MM-DD` (a moment's unchanged day keeps its time). Each record
@@ -143,9 +162,14 @@ manager decides, a member can't), documents with versions, the
 duplicate and links, knowledge reviewed, the entity tree and its cycle,
 an account's exact balance in both languages, commitments and calls
 past committed, deals and the journal, governance through a filing
-recorded filed, reach (a one-module consultant, a governance
-consultant, a viewer with no add or edit button, a member who writes no
-finance), deleting, invitations to the person's own mail, roles and
-grants, settings, and that every `InvalidOps` code in this wiki has its
-words and the catalogue makes no claim the fact sheet forbids. The mail
-app is swapped out (`ui.openLink`).
+recorded filed and taken back, a filing's status shown from its day and
+never chosen, a workflow started by hand about a record and a paused one
+with no start, reach (a one-module consultant, a governance consultant,
+a viewer with no add or edit button, a member who writes no finance),
+deleting, invitations to the person's own mail in the core's words, the
+team by name and address in its list and in a picker, the member's own
+name and the organization's profile, the export through the share
+sheet (the core's JSON and CSV), roles and grants, settings, and that
+every `InvalidOps` code in this wiki has its words and the catalogue
+makes no claim the fact sheet forbids. The mail app and the share sheet
+are swapped out (`ui.openLink`, `ui.shareFiles`).

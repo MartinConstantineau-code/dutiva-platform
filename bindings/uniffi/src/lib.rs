@@ -2947,17 +2947,48 @@ impl DutivaCore {
         Ok(self.0.ops_remove_member(&user_id)?)
     }
 
-    /// Invites an address into the active organization (online; owners and admins): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the invitation to the inviter's own mail.
+    /// Invites an address into the active organization (online; owners and admins; `ops_invite`): any role but owner, a consultant into at least one module, the membership's window once claimed. Nothing is sent: the app hands the note ([`Core::ops_invitation_mailto`]) to the inviter's own mail. The invitation's id.
     pub fn ops_invite(
         &self,
         email: String,
         role: String,
         modules: Vec<String>,
         access_expires_at: Option<String>,
-    ) -> Result<()> {
+    ) -> Result<String> {
         Ok(self
             .0
             .ops_invite(&email, &role, &modules, access_expires_at.as_deref())?)
+    }
+
+    /// The note that invites `email` into the active organization as `role`, as a `mailto:` for the inviter's own mail, in `lang`'s words (`fr`, else English): the organization, the role, where to sign in ([`OPS_SIGN_IN_URL`]) and with which address. Offline; Ops sends nothing.
+    pub fn ops_invitation_mailto(
+        &self,
+        email: String,
+        role: String,
+        lang: String,
+    ) -> Result<String> {
+        Ok(self.0.ops_invitation_mailto(&email, &role, &lang)?)
+    }
+
+    /// Edits the active organization's profile (online; owners and admins; `ops_update_org`): its name, legal name, country (two letters) and default language (`en`, `fr`); `None` keeps a field. The door is read again.
+    pub fn ops_update_organization(
+        &self,
+        name: Option<String>,
+        legal_name: Option<String>,
+        country: Option<String>,
+        default_locale: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.ops_update_organization(
+            name.as_deref(),
+            legal_name.as_deref(),
+            country.as_deref(),
+            default_locale.as_deref(),
+        )?)
+    }
+
+    /// Sets the name the member goes by, which their teams see (online; their own profile; blank: none). The door is read again.
+    pub fn ops_set_display_name(&self, name: String) -> Result<()> {
+        Ok(self.0.ops_set_display_name(&name)?)
     }
 
     /// The active organization's open invitations (online; owners and admins).
@@ -3018,6 +3049,46 @@ impl DutivaCore {
     /// Home as of `now` (RFC 3339 with the member's offset; blank for this moment in UTC): the member's tasks due that day and those late, approvals they may decide, open opportunities, the records changed last, filings due within 30 days or late, unread notifications. From stored rows only, within the member's reach.
     pub fn ops_home(&self, now: String) -> Result<OpsHome> {
         Ok(ops_home_out(self.0.ops_home(&now)?))
+    }
+
+    /// Every kind of record the organization keeps (the team aside), with its table, the modules that reach it, whether a document may be linked to it or an approval asked of it, and what this member may do with it (offline). The app asks this instead of keeping a list.
+    pub fn ops_record_kinds(&self) -> Result<Vec<OpsRecordKind>> {
+        Ok(self
+            .0
+            .ops_record_kinds()?
+            .into_iter()
+            .map(ops_record_kind_out)
+            .collect())
+    }
+
+    /// The stored records of a table the member reaches, each with what a person would call it, by that title (offline): what a link or an approval offers. A merged contact is left out.
+    pub fn ops_records_of(&self, table: String) -> Result<Vec<OpsRecordRef>> {
+        Ok(self
+            .0
+            .ops_records_of(&table)?
+            .into_iter()
+            .map(ops_record_ref_out)
+            .collect())
+    }
+
+    /// What a person would call a stored record of `table`, if it is here and the member reaches it (offline): an approval's subject, a link.
+    pub fn ops_record_title(&self, table: String, id: String) -> Result<Option<String>> {
+        Ok(self.0.ops_record_title(&table, &id)?)
+    }
+
+    /// Everything the member reaches in the active organization, from the device's copy as of the last sync and what waits to be sent, as one JSON document (offline): the organization's profile, the member, the team, each module's records by table (money as exact decimal text beside its currency, dates as stored), their notifications, and the trail for owners and admins. No other organization's rows, no key or token. The trail's `export` row goes on the next sync. `lang` (`fr`, else English) words the note.
+    pub fn ops_export(&self, lang: String) -> Result<String> {
+        Ok(self.0.ops_export(&lang)?)
+    }
+
+    /// Each table the member reaches that holds a record, as one CSV file (`crm_companies.csv`; offline; RFC 4180, a header of every column, `id` first; a list or an object as its JSON): the same rows as [`Core::ops_export`], one export for the trail.
+    pub fn ops_export_csv(&self) -> Result<Vec<OpsExportFile>> {
+        Ok(self
+            .0
+            .ops_export_csv()?
+            .into_iter()
+            .map(ops_export_file_out)
+            .collect())
     }
 
     /// The organization's companies, by name (offline).
@@ -3100,9 +3171,9 @@ impl DutivaCore {
         Ok(self.0.ops_save_comms_draft(&ops_comms_draft_in(d))?)
     }
 
-    /// The `mailto:` that hands a draft to the member's own mail, to `to` (none: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
-    pub fn ops_comms_mailto(&self, id: String, to: String, lang: String) -> Result<String> {
-        Ok(self.0.ops_comms_mailto(&id, &to, &lang)?)
+    /// The `mailto:` that hands a draft to the member's own mail, to its `to_address` (blank: the person picks), in `lang`'s words (the other language's when those are blank). Ops never sends.
+    pub fn ops_comms_mailto(&self, id: String, lang: String) -> Result<String> {
+        Ok(self.0.ops_comms_mailto(&id, &lang)?)
     }
 
     /// Records that a draft went out, as the member attests (now, or the time given): `sent_recorded`, final.
@@ -3200,6 +3271,20 @@ impl DutivaCore {
             .collect())
     }
 
+    /// Fires an active workflow by hand (online; Work's write; `ops_start_workflow`), about one linkable record or none: what waits is sent first, then the server writes the run and an open task per step, sourced to the run, which are read back. The run's id.
+    pub fn ops_start_workflow(
+        &self,
+        workflow_id: String,
+        subject_type: Option<String>,
+        subject_id: Option<String>,
+    ) -> Result<String> {
+        Ok(self.0.ops_start_workflow(
+            &workflow_id,
+            subject_type.as_deref(),
+            subject_id.as_deref(),
+        )?)
+    }
+
     /// The approvals, pending first, then newest (offline).
     pub fn ops_approvals(&self) -> Result<Vec<OpsApproval>> {
         Ok(self
@@ -3252,7 +3337,7 @@ impl DutivaCore {
             .collect())
     }
 
-    /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), with `content`'s hash; it becomes the document's current version. Its id.
+    /// Adds a version to a document (offline, queued): numbered after the last, at `storage_path` (blank: the organization's place for it), its text kept with it (at most 1 MiB) and its hash computed here; it becomes the document's current version. Its id.
     pub fn ops_add_document_version(
         &self,
         document_id: String,
@@ -3381,6 +3466,16 @@ impl DutivaCore {
     /// An account's balance: the exact sum of its stored movements, in its currency (offline). A record, not a ledger: what was booked here.
     pub fn ops_account_balance(&self, account_id: String) -> Result<String> {
         Ok(self.0.ops_account_balance(&account_id)?)
+    }
+
+    /// Every account's balance at once (offline): the exact sum of each one's stored movements, in its currency, for each account the member reaches.
+    pub fn ops_account_balances(&self) -> Result<Vec<OpsAccountBalance>> {
+        Ok(self
+            .0
+            .ops_account_balances()?
+            .into_iter()
+            .map(ops_account_balance_out)
+            .collect())
     }
 
     /// The holdings (offline).
@@ -3525,9 +3620,14 @@ impl DutivaCore {
             .collect())
     }
 
-    /// Saves a filing (offline, queued): `upcoming`, `due` or `overdue`; `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+    /// Saves a filing (offline, queued). A new one is `upcoming` (blank) or `filed` (on `filed_at`, today when blank); a held one keeps its status, which only the sweep moves by date ([`Core::ops_mark_filing_filed`] records it filed, [`Core::ops_unfile_filing`] takes that back); a filed one is edited only once taken back.
     pub fn ops_save_filing(&self, f: OpsFiling) -> Result<String> {
         Ok(self.0.ops_save_filing(&ops_filing_in(f))?)
+    }
+
+    /// Takes back a filing's filed mark (offline, queued): `upcoming` again, its filed day cleared; the sweep re-dates it on its next pass.
+    pub fn ops_unfile_filing(&self, id: String) -> Result<()> {
+        Ok(self.0.ops_unfile_filing(&id)?)
     }
 
     /// Records a filing filed, on `on` (today when blank): a member's record that it was filed, not a certification. Final.
@@ -12677,6 +12777,25 @@ fn ops_account_in(x: OpsAccount) -> dutiva_core::ops_finance::OpsAccount {
     }
 }
 
+/// An account's balance: the exact sum of its recorded movements.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OpsAccountBalance {
+    /// The account.
+    pub account_id: String,
+    /// The sum, exact decimal text (`1234.50`, `-0.30`).
+    pub balance: String,
+    /// Its currency (ISO 4217).
+    pub currency: String,
+}
+
+fn ops_account_balance_out(x: dutiva_core::ops_finance::OpsAccountBalance) -> OpsAccountBalance {
+    OpsAccountBalance {
+        account_id: x.account_id,
+        balance: x.balance,
+        currency: x.currency,
+    }
+}
+
 /// An activity (`crm_activities`): what happened, logged.
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsActivity {
@@ -12938,6 +13057,8 @@ pub struct OpsCommsDraft {
     pub body_en: String,
     /// Its words in French.
     pub body_fr: String,
+    /// Who it is for: one email address, or blank (the person picks in their own mail).
+    pub to_address: String,
     /// `draft`, `approved`, `sent_recorded`, `dismissed`.
     pub status: String,
     /// When a member recorded that it went out.
@@ -12963,6 +13084,7 @@ fn ops_comms_draft_out(x: dutiva_core::ops_relationships::OpsCommsDraft) -> OpsC
         subject: x.subject,
         body_en: x.body_en,
         body_fr: x.body_fr,
+        to_address: x.to_address,
         status: x.status,
         recorded_at: x.recorded_at,
         author_member_id: x.author_member_id,
@@ -12978,6 +13100,7 @@ fn ops_comms_draft_in(x: OpsCommsDraft) -> dutiva_core::ops_relationships::OpsCo
         subject: x.subject,
         body_en: x.body_en,
         body_fr: x.body_fr,
+        to_address: x.to_address,
         status: x.status,
         recorded_at: x.recorded_at,
         author_member_id: x.author_member_id,
@@ -13346,6 +13469,8 @@ pub struct OpsDocumentVersion {
     pub version_no: u32,
     /// Where its file lives (or will).
     pub storage_path: String,
+    /// Its text (blank for a file), at most 1 MiB of UTF-8.
+    pub content: String,
     /// The SHA-256 of its content, hex.
     pub content_hash: Option<String>,
     /// Who added it.
@@ -13366,6 +13491,7 @@ fn ops_document_version_out(x: dutiva_core::ops_records::OpsDocumentVersion) -> 
         document_id: x.document_id,
         version_no: x.version_no,
         storage_path: x.storage_path,
+        content: x.content,
         content_hash: x.content_hash,
         author_member_id: x.author_member_id,
         created_at: x.created_at,
@@ -13422,6 +13548,25 @@ fn ops_entity_in(x: OpsEntity) -> dutiva_core::ops_finance::OpsEntity {
     }
 }
 
+/// A file an export made, ready to share.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OpsExportFile {
+    /// Its name (`crm_companies.csv`).
+    pub name: String,
+    /// Its media type (`text/csv`).
+    pub mime: String,
+    /// Its text.
+    pub text: String,
+}
+
+fn ops_export_file_out(x: dutiva_core::ops::OpsExportFile) -> OpsExportFile {
+    OpsExportFile {
+        name: x.name,
+        mime: x.mime,
+        text: x.text,
+    }
+}
+
 /// A filing (`gov_filings`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsFiling {
@@ -13437,8 +13582,10 @@ pub struct OpsFiling {
     pub due_at: String,
     /// When a member recorded it filed.
     pub filed_at: Option<String>,
-    /// `upcoming`, `due`, `filed`, `overdue`.
+    /// `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep moves it by date; a member records `filed` or takes it back.
     pub status: String,
+    /// What to show, derived on read as of today (never stored): `filed` once recorded; else `overdue` past its day, `due` within [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+    pub display_status: String,
     /// When it was made.
     pub created_at: Option<String>,
     /// Changed here and not yet accepted by the server.
@@ -13458,6 +13605,7 @@ fn ops_filing_out(x: dutiva_core::ops_governance::OpsFiling) -> OpsFiling {
         due_at: x.due_at,
         filed_at: x.filed_at,
         status: x.status,
+        display_status: x.display_status,
         created_at: x.created_at,
     }
 }
@@ -13471,6 +13619,7 @@ fn ops_filing_in(x: OpsFiling) -> dutiva_core::ops_governance::OpsFiling {
         due_at: x.due_at,
         filed_at: x.filed_at,
         status: x.status,
+        display_status: x.display_status,
         created_at: x.created_at,
         sync: dutiva_core::ops::OpsSyncState::default(),
     }
@@ -13883,8 +14032,16 @@ fn ops_knowledge_entry_in(x: OpsKnowledgeEntry) -> dutiva_core::ops_records::Ops
 pub struct OpsMembership {
     /// The organization's id.
     pub organization_id: String,
+    /// The member's own id there (`organization_members.id`): what an assignee or an author names.
+    pub member_id: String,
     /// Its name.
     pub name: String,
+    /// Its legal name (blank when not given, or for an expired member).
+    pub legal_name: String,
+    /// Its country, two letters (`CA`).
+    pub country: String,
+    /// The language it works in by default (`en`, `fr`).
+    pub default_locale: String,
     /// `owner`, `admin`, `manager`, `professional`, `member`, `consultant` or `viewer`.
     pub role: String,
     /// A consultant's modules; empty for every other role.
@@ -13911,7 +14068,11 @@ fn ops_membership_out(x: dutiva_core::ops::OpsMembership) -> OpsMembership {
         modules_deleted: x.modules_deleted(),
         expired: x.is_expired(),
         organization_id: x.organization_id,
+        member_id: x.member_id,
         name: x.name,
+        legal_name: x.legal_name,
+        country: x.country,
+        default_locale: x.default_locale,
         role: x.role,
         granted_modules: x.granted_modules,
         access_expires_at: x.access_expires_at,
@@ -14307,6 +14468,50 @@ fn ops_recent_item_out(x: dutiva_core::ops::OpsRecentItem) -> OpsRecentItem {
     }
 }
 
+/// A kind of record, as the server names its table: what the app asks the core instead of keeping its own list.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OpsRecordKind {
+    /// The core's code (`company`, `filing`): what a delete names.
+    pub kind: String,
+    /// The server's table (`crm_companies`): what a link or an approval names.
+    pub table: String,
+    /// The modules that reach it (an entity and a party: finance or governance).
+    pub modules: Vec<String>,
+    /// Whether a document may be linked to it (`document_links`).
+    pub linkable: bool,
+    /// Whether an approval may be asked of it (`approvals`).
+    pub approvable: bool,
+    /// What this member may do with it: `read`, `write` (add and edit), `delete`; empty out of reach.
+    pub reach: Vec<String>,
+}
+
+fn ops_record_kind_out(x: dutiva_core::ops::OpsRecordKind) -> OpsRecordKind {
+    OpsRecordKind {
+        kind: x.kind,
+        table: x.table,
+        modules: x.modules,
+        linkable: x.linkable,
+        approvable: x.approvable,
+        reach: x.reach,
+    }
+}
+
+/// A stored record by its id and what a person would call it.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct OpsRecordRef {
+    /// Its id.
+    pub id: String,
+    /// Its title (a name, a subject, a party's name, an amount with its currency).
+    pub title: String,
+}
+
+fn ops_record_ref_out(x: dutiva_core::ops::OpsRecordRef) -> OpsRecordRef {
+    OpsRecordRef {
+        id: x.id,
+        title: x.title,
+    }
+}
+
 /// A shareholding (`gov_shareholders`).
 #[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
 pub struct OpsShareholder {
@@ -14442,6 +14647,10 @@ pub struct OpsTeamMember {
     pub id: String,
     /// The person's account id: what the team's calls name.
     pub user_id: String,
+    /// The address they sign in with.
+    pub email: String,
+    /// The name they give themselves (blank when not given).
+    pub display_name: String,
     /// Their role.
     pub role: String,
     /// A consultant's modules.
@@ -14456,6 +14665,8 @@ fn ops_team_member_out(x: dutiva_core::ops::OpsTeamMember) -> OpsTeamMember {
     OpsTeamMember {
         id: x.id,
         user_id: x.user_id,
+        email: x.email,
+        display_name: x.display_name,
         role: x.role,
         granted_modules: x.granted_modules,
         access_expires_at: x.access_expires_at,
@@ -14530,6 +14741,12 @@ pub struct OpsWorkflowRun {
     pub status: String,
     /// A failed run's error.
     pub error: Option<String>,
+    /// What a run started by hand is about: a linkable table (`OPS_LINKABLE`)…
+    pub subject_type: Option<String>,
+    /// …and its row.
+    pub subject_id: Option<String>,
+    /// Who started it (an account id); none for the sweep.
+    pub created_by: Option<String>,
 }
 
 fn ops_workflow_run_out(x: dutiva_core::ops_work::OpsWorkflowRun) -> OpsWorkflowRun {
@@ -14539,5 +14756,8 @@ fn ops_workflow_run_out(x: dutiva_core::ops_work::OpsWorkflowRun) -> OpsWorkflow
         fired_at: x.fired_at,
         status: x.status,
         error: x.error,
+        subject_type: x.subject_type,
+        subject_id: x.subject_id,
+        created_by: x.created_by,
     }
 }

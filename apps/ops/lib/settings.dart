@@ -1,9 +1,11 @@
-// Settings: which organization, the member's own role and reach, the team
+// Settings: which organization and its profile (owners and admins edit
+// it), the member's own name, role and reach, the team by name and address
 // (owners and admins: roles, a consultant's modules and window, invites
-// handed to the inviter's own mail, withdrawing them, the audit trail),
-// this device's choices (language, theme, sensory and access), syncing,
-// leaving and signing out. Self-serve throughout (AGENTS.md): nothing here
-// waits on anyone at Dutiva.
+// handed to the inviter's own mail in the core's words, withdrawing them,
+// the audit trail), taking one's data (the core's export, through the
+// platform's share sheet), this device's choices (language, theme, sensory
+// and access), syncing, leaving and signing out. Self-serve throughout
+// (AGENTS.md): nothing here waits on anyone at Dutiva.
 
 import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/dutiva_design.dart';
@@ -16,9 +18,6 @@ import 'app.dart';
 import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
-
-/// Where an invited person signs in (FACTS.md: `ops.dutiva.ca`).
-const signInAddress = 'https://ops.dutiva.ca';
 
 /// The modules a consultant may be granted, in the server's order.
 const moduleOrder = ['relationships', 'work', 'records', 'finance', 'governance'];
@@ -89,6 +88,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
               children: [
                 if (m != null) ...[
                   Text(m.name, style: Theme.of(context).textTheme.titleMedium),
+                  if ([m.legalName, m.country].where((x) => x.isNotEmpty).join(' · ')
+                      case final line when line.isNotEmpty)
+                    Quiet(line),
                   Quiet(
                     context.tf(OpsCommon.yourRole, {
                       'role': context.t(OpsRoles.names[m.role] ?? OpsCommon.none),
@@ -108,6 +110,27 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                 ],
                 if (w.email case final e?) Quiet(e),
+                if (m != null && m.manages)
+                  ListTile(
+                    key: const ValueKey('org-edit'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(LucideIcons.building2),
+                    title: Text(context.t(OpsProfile.edit)),
+                    onTap: () => open(context, OrganizationScreen(workspace: w)),
+                  ),
+                if (m != null)
+                  ListTile(
+                    key: const ValueKey('my-name'),
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(LucideIcons.idCard),
+                    title: Text(context.t(OpsProfile.yourName)),
+                    subtitle: Text(
+                      w.member(w.myId)?.displayName.isNotEmpty == true
+                          ? w.member(w.myId)!.displayName
+                          : context.t(OpsTeam.noName),
+                    ),
+                    onTap: () => open(context, NameScreen(workspace: w)),
+                  ),
                 for (final other in w.memberships)
                   if (other.organizationId != m?.organizationId)
                     ListTile(
@@ -157,6 +180,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             ),
             TeamCard(workspace: w),
             if (m?.manages ?? false) AuditCard(workspace: w),
+            if (m != null && !m.expired) ExportCard(workspace: w),
             OpsCard(
               title: context.t(OpsCommon.language),
               children: [
@@ -295,12 +319,12 @@ class _TeamCardState extends State<TeamCard> {
             contentPadding: EdgeInsets.zero,
             leading: const Icon(LucideIcons.user),
             title: Text(
-              w.isMe(m.id)
-                  ? '${context.t(OpsCommon.you)} · ${context.t(OpsRoles.names[m.role] ?? OpsCommon.none)}'
-                  : context.t(OpsRoles.names[m.role] ?? OpsCommon.none),
+              '${w.isMe(m.id) ? context.t(OpsCommon.you) : personWords(m)} · '
+              '${context.t(OpsRoles.names[m.role] ?? OpsCommon.none)}',
             ),
             subtitle: Text(
               [
+                if (m.displayName.isNotEmpty || w.isMe(m.id)) m.email,
                 if (m.joinedAt != null)
                   context.tf(OpsTeam.joined, {'day': day(context, m.joinedAt)}),
                 if (m.grantedModules.isNotEmpty) modulesWords(context, m.grantedModules),
@@ -336,7 +360,7 @@ class _TeamCardState extends State<TeamCard> {
                     key: ValueKey('invitation-mail-${i.id}'),
                     tooltip: context.t(OpsTeam.writeAgain),
                     icon: const Icon(LucideIcons.mail),
-                    onPressed: () => openLink(inviteMailto(context, w, i.email, i.role)),
+                    onPressed: () => mailInvitation(context, w, i.email, i.role),
                   ),
                   TextButton(
                     key: ValueKey('withdraw-${i.id}'),
@@ -352,22 +376,15 @@ class _TeamCardState extends State<TeamCard> {
   }
 }
 
-/// The note for an invited person, handed to the inviter's own mail: who
-/// invites them, as what, and where to sign in with which address. Ops
-/// sends nothing (ADR-0023, decision 6).
-Uri inviteMailto(BuildContext context, Workspace w, String email, String role) {
-  final org = w.active?.name ?? '';
-  final subject = context.tf(OpsTeam.mailSubject, {'org': org});
-  final body = context.tf(OpsTeam.mailBody, {
-    'org': org,
-    'role': context.t(OpsRoles.names[role] ?? OpsCommon.none).toLowerCase(),
-    'url': signInAddress,
-    'email': email,
+/// The note for an invited person, written by the core in the reader's
+/// language (who invites them, as what, where to sign in and with which
+/// address), handed to the inviter's own mail. Ops sends nothing (ADR-0023,
+/// decision 6).
+Future<void> mailInvitation(BuildContext context, Workspace w, String email, String role) async {
+  final lang = context.isFrench ? 'fr' : 'en';
+  await attempt(context, () async {
+    await openLink(Uri.parse(await w.core.invitationMailto(email, role, lang)));
   });
-  return Uri.parse(
-    'mailto:$email'
-    '?subject=${Uri.encodeComponent(subject)}&body=${Uri.encodeComponent(body)}',
-  );
 }
 
 /// The role, a consultant's modules and the access window, set together.
@@ -498,6 +515,9 @@ class _MemberScreenState extends State<MemberScreen> {
     return OpsScreen(
       title: w.isMe(m.id) ? context.t(OpsCommon.you) : context.t(OpsTeam.member),
       children: [
+        if (personWords(m).isNotEmpty)
+          Text(personWords(m), style: Theme.of(context).textTheme.titleMedium),
+        if (m.displayName.isNotEmpty) Quiet(m.email),
         if (m.joinedAt != null) ...[
           Quiet(context.tf(OpsTeam.joined, {'day': day(context, m.joinedAt)})),
           const SizedBox(height: Space.md),
@@ -571,9 +591,8 @@ class _InviteScreenState extends State<InviteScreen> {
       );
       Feel.commit();
       if (!mounted) return;
-      final link = inviteMailto(context, w, email, _role);
       say(context, OpsTeam.invited);
-      await openLink(link);
+      await mailInvitation(context, w, email, _role);
       navigator.pop();
     } on Failure catch (f) {
       if (mounted) setState(() => _error = failureWords(f));
@@ -606,6 +625,200 @@ class _InviteScreenState extends State<InviteScreen> {
         icon: const Icon(LucideIcons.mail),
         onPressed: _invite,
         label: Text(context.t(OpsTeam.sendInvite)),
+      ),
+    ],
+  );
+}
+
+/// The organization's profile, by its owners and admins (online).
+class OrganizationScreen extends StatefulWidget {
+  const OrganizationScreen({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<OrganizationScreen> createState() => _OrganizationScreenState();
+}
+
+class _OrganizationScreenState extends State<OrganizationScreen> {
+  late final m = widget.workspace.active;
+  late final _name = TextEditingController(text: m?.name);
+  late final _legal = TextEditingController(text: m?.legalName);
+  late final _country = TextEditingController(text: m?.country);
+  late String _locale = m?.defaultLocale == 'fr' ? 'fr' : 'en';
+  Msg? _error;
+
+  @override
+  void dispose() {
+    for (final c in [_name, _legal, _country]) {
+      c.dispose();
+    }
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final w = widget.workspace;
+    final navigator = Navigator.of(context);
+    try {
+      await w.core.updateOrganization(
+        name: _name.text,
+        legalName: _legal.text,
+        country: _country.text,
+        defaultLocale: _locale,
+      );
+      Feel.commit();
+      await w.changed();
+      if (mounted) say(context, OpsProfile.saved);
+      navigator.pop();
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = failureWords(f));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OpsScreen(
+    title: context.t(OpsProfile.edit),
+    children: [
+      Field('org-name', OpsProfile.name, _name),
+      Field('org-legal-name', OpsProfile.legalName, _legal, note: OpsProfile.legalNameNote),
+      Field('org-country', OpsProfile.country, _country, note: OpsProfile.countryNote),
+      Choice(
+        'org-locale',
+        OpsProfile.language,
+        _locale,
+        OpsProfile.languages,
+        (v) => setState(() => _locale = v ?? 'en'),
+      ),
+      if (_error != null) FormError(context.t(_error!)),
+      const SizedBox(height: Space.md),
+      FilledButton(
+        key: const ValueKey('org-save'),
+        onPressed: _save,
+        child: Text(context.t(OpsCommon.save)),
+      ),
+    ],
+  );
+}
+
+/// The name the member goes by, which their teams see (online).
+class NameScreen extends StatefulWidget {
+  const NameScreen({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<NameScreen> createState() => _NameScreenState();
+}
+
+class _NameScreenState extends State<NameScreen> {
+  late final _name = TextEditingController(
+    text: widget.workspace.member(widget.workspace.myId)?.displayName,
+  );
+  Msg? _error;
+
+  @override
+  void dispose() {
+    _name.dispose();
+    super.dispose();
+  }
+
+  Future<void> _save() async {
+    final w = widget.workspace;
+    final navigator = Navigator.of(context);
+    try {
+      await w.core.setDisplayName(_name.text);
+      Feel.commit();
+      await w.changed();
+      navigator.pop();
+    } on Failure catch (f) {
+      if (mounted) setState(() => _error = failureWords(f));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => OpsScreen(
+    title: context.t(OpsProfile.yourName),
+    children: [
+      Quiet(context.t(OpsProfile.yourNameNote)),
+      const SizedBox(height: Space.md),
+      Field('my-name-field', OpsProfile.name, _name),
+      if (_error != null) FormError(context.t(_error!)),
+      const SizedBox(height: Space.md),
+      FilledButton(
+        key: const ValueKey('my-name-save'),
+        onPressed: _save,
+        child: Text(context.t(OpsCommon.save)),
+      ),
+    ],
+  );
+}
+
+/// Taking one's data (self-serve): the core's export of what the member
+/// reaches, as JSON or one CSV per table, through the platform's share
+/// sheet (a download in the browser). The trail hears of it on the next
+/// sync.
+class ExportCard extends StatelessWidget {
+  const ExportCard({super.key, required this.workspace});
+  final Workspace workspace;
+
+  String _stem() {
+    final org = (workspace.active?.name ?? 'ops')
+        .toLowerCase()
+        .replaceAll(RegExp(r'[^a-z0-9]+'), '-')
+        .replaceAll(RegExp(r'^-+|-+$'), '');
+    return 'dutiva-ops-${org.isEmpty ? 'export' : org}-${dayOf()}';
+  }
+
+  Future<void> _json(BuildContext context) async {
+    final w = workspace;
+    final lang = context.isFrench ? 'fr' : 'en';
+    final subject = context.tf(OpsExport.subject, {'org': w.active?.name ?? ''});
+    final ok = await attempt(context, () async {
+      final text = await w.core.export(lang);
+      await shareFiles([('${_stem()}.json', 'application/json', text)], subject);
+    });
+    if (ok) await w.sync();
+  }
+
+  Future<void> _csv(BuildContext context) async {
+    final w = workspace;
+    final subject = context.tf(OpsExport.subject, {'org': w.active?.name ?? ''});
+    var none = false;
+    final ok = await attempt(context, () async {
+      final files = await w.core.exportCsv();
+      if (files.isEmpty) {
+        none = true;
+        return;
+      }
+      await shareFiles([for (final f in files) ('${_stem()}-${f.name}', f.mime, f.text)], subject);
+    });
+    if (!context.mounted) return;
+    if (none) say(context, OpsExport.nothing);
+    if (ok) await w.sync();
+  }
+
+  @override
+  Widget build(BuildContext context) => OpsCard(
+    key: const ValueKey('export'),
+    title: context.t(OpsExport.title),
+    children: [
+      Quiet(context.t(OpsExport.note)),
+      const SizedBox(height: Space.sm),
+      Wrap(
+        spacing: Space.sm,
+        runSpacing: Space.sm,
+        children: [
+          FilledButton.tonalIcon(
+            key: const ValueKey('export-json'),
+            icon: const Icon(LucideIcons.download),
+            label: Text(context.t(OpsExport.json)),
+            onPressed: () => _json(context),
+          ),
+          OutlinedButton.icon(
+            key: const ValueKey('export-csv'),
+            icon: const Icon(LucideIcons.sheet),
+            label: Text(context.t(OpsExport.csv)),
+            onPressed: () => _csv(context),
+          ),
+        ],
       ),
     ],
   );

@@ -157,14 +157,12 @@ class _EntityScreenState extends State<EntityScreen> {
     super.dispose();
   }
 
+  /// The balances as the core summed them, all in one call
+  /// (`ops_account_balances`, on the workspace's read).
   Future<void> _read() async {
     final w = widget.workspace;
     if (!w.reads('finance')) return;
-    final out = <String, String>{};
-    for (final a in w.accounts.where((a) => a.entityId == widget.entityId)) {
-      out[a.id] = await w.core.accountBalance(a.id);
-    }
-    if (mounted) setState(() => _balances = out);
+    if (mounted) setState(() => _balances = w.balances);
   }
 
   @override

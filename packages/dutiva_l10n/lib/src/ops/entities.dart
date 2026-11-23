@@ -382,8 +382,25 @@ abstract final class OpsFilings {
   ); // [FR self-authored]
   static const filedBody = Msg(
     // [FR self-authored]
-    'You are recording that it was filed. Ops files nothing and checks nothing with the authority; once recorded, it is final.',
-    'Vous consignez qu’elle a été déposée. Ops ne dépose rien et ne vérifie rien auprès de l’autorité; une fois consignée, c’est définitif.',
+    'You are recording that it was filed. Ops files nothing and checks nothing with the authority; a mark made by mistake can be taken back.',
+    'Vous consignez qu’elle a été déposée. Ops ne dépose rien et ne vérifie rien auprès de l’autorité; une mention faite par erreur peut être retirée.',
+  );
+  static const statusByDate = Msg(
+    '{status}, by its due day',
+    '{status}, selon son échéance',
+  ); // [FR self-authored]
+  static const unfile = Msg(
+    'Take back the filed mark',
+    'Retirer la mention de dépôt',
+  ); // [FR self-authored]
+  static const unfileAsk = Msg(
+    'Take back the filed mark?',
+    'Retirer la mention de dépôt?',
+  ); // [FR self-authored]
+  static const unfileBody = Msg(
+    // [FR self-authored]
+    'It goes back to upcoming, and its status follows its due day again.',
+    'Elle redevient à venir, et son statut suit de nouveau son échéance.',
   );
   static const filedOn = Msg(
     'Recorded as filed on {day}',

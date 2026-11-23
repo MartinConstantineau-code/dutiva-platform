@@ -6,6 +6,8 @@
 // codes; the rules themselves are tested in Rust (`ops.rs` and its
 // modules). Amounts are summed as exact cents, never as doubles.
 
+import 'dart:convert';
+
 import 'package:dutiva_ops/core_port.dart';
 
 const _rank = {'owner': 100, 'admin': 80, 'manager': 50, 'professional': 40, 'member': 30};
@@ -53,6 +55,61 @@ class FakeCore implements CorePort {
   /// A second organization the member belongs to, if any.
   String? other;
 
+  /// The organization's profile, as `updateOrganization` left it.
+  String legalName = '';
+  String country = 'CA';
+  String defaultLocale = 'en';
+
+  /// Exports taken (each one a row in the trail on a real sync).
+  int exports = 0;
+
+  /// The kinds of record, as the core's `Kind`: the code, the table, the
+  /// modules that reach it (the fake's copy for tests).
+  static const _kinds = [
+    ('company', 'crm_companies', ['relationships']),
+    ('contact', 'crm_contacts', ['relationships']),
+    ('opportunity', 'crm_opportunities', ['relationships']),
+    ('activity', 'crm_activities', ['relationships']),
+    ('comms_draft', 'comms_drafts', ['relationships']),
+    ('comms_log', 'comms_log', ['relationships']),
+    ('entity', 'finance_entities', ['finance', 'governance']),
+    ('party', 'finance_parties', ['finance', 'governance']),
+    ('account', 'finance_accounts', ['finance']),
+    ('movement', 'finance_movements', ['finance']),
+    ('holding', 'finance_holdings', ['finance']),
+    ('deal', 'finance_deals', ['finance']),
+    ('commitment', 'finance_commitments', ['finance']),
+    ('capital_call', 'finance_capital_calls', ['finance']),
+    ('finance_decision', 'finance_decisions', ['finance']),
+    ('document', 'documents', ['records']),
+    ('document_version', 'document_versions', ['records']),
+    ('document_link', 'document_links', ['records']),
+    ('knowledge', 'knowledge_entries', ['records']),
+    ('gov_record', 'gov_records', ['governance']),
+    ('gov_decision', 'gov_decisions', ['governance']),
+    ('officer', 'gov_officers', ['governance']),
+    ('shareholder', 'gov_shareholders', ['governance']),
+    ('filing', 'gov_filings', ['governance']),
+    ('task', 'tasks', ['work']),
+    ('plan', 'plans', ['work']),
+    ('plan_step', 'plan_steps', ['work']),
+    ('workflow', 'workflows', ['work']),
+    ('workflow_run', 'workflow_runs', ['work']),
+    ('approval', 'approvals', ['work']),
+  ];
+  static const _linkable = {
+    'crm_companies', 'crm_contacts', 'crm_opportunities', 'comms_log', 'tasks', 'plans', //
+    'workflows', 'approvals', 'knowledge_entries', 'finance_entities', 'finance_parties',
+    'finance_accounts', 'finance_deals', 'finance_commitments', 'finance_capital_calls',
+    'finance_holdings', 'finance_decisions', 'gov_records', 'gov_decisions', 'gov_officers',
+    'gov_shareholders', 'gov_filings',
+  };
+  static const _approvable = {
+    'crm_opportunities', 'comms_drafts', 'tasks', 'plans', 'workflows', 'documents', //
+    'knowledge_entries', 'finance_movements', 'finance_deals', 'finance_commitments',
+    'finance_capital_calls', 'finance_decisions', 'gov_records', 'gov_decisions', 'gov_filings',
+  };
+
   static const me = 'm-me';
   static const _offlineFailure = Failure(kind: FailureKind.offline, code: '');
   static Failure no(String code) => Failure(kind: FailureKind.invalidOps, code: code);
@@ -61,6 +118,8 @@ class FakeCore implements CorePort {
     const OpsTeamMember(
       id: me,
       userId: 'u-me',
+      email: 'ada@maple.ca',
+      displayName: '',
       role: 'owner',
       grantedModules: [],
       joinedAt: '2026-11-01T12:00:00Z',
@@ -142,7 +201,11 @@ class FakeCore implements CorePort {
       ? null
       : OpsMembership(
           organizationId: 'org-1',
+          memberId: me,
           name: organization!,
+          legalName: expired ? '' : legalName,
+          country: expired ? '' : country,
+          defaultLocale: expired ? '' : defaultLocale,
           role: role,
           grantedModules: granted,
           accessExpiresAt: expiresAt,
@@ -158,7 +221,11 @@ class FakeCore implements CorePort {
     if (other case final o?)
       OpsMembership(
         organizationId: 'org-2',
+        memberId: 'm-me-2',
         name: o,
+        legalName: '',
+        country: 'CA',
+        defaultLocale: 'en',
         role: 'member',
         grantedModules: const [],
         expired: false,
@@ -244,6 +311,43 @@ class FakeCore implements CorePort {
   @override
   Future<String?> myMemberId() async => organization == null ? null : me;
 
+  @override
+  Future<void> updateOrganization({
+    String? name,
+    String? legalName,
+    String? country,
+    String? defaultLocale,
+  }) async {
+    if (offline) throw _offlineFailure;
+    if (!_manages) throw no('not_allowed');
+    if (name != null && name.trim().isEmpty) throw no('blank_name');
+    if (country != null && !RegExp(r'^[A-Za-z]{2}$').hasMatch(country.trim())) {
+      throw no('bad_country');
+    }
+    if (name != null) organization = name.trim();
+    if (legalName != null) this.legalName = legalName.trim();
+    if (country != null) this.country = country.trim().toUpperCase();
+    if (defaultLocale != null) this.defaultLocale = defaultLocale;
+  }
+
+  @override
+  Future<void> setDisplayName(String name) async {
+    if (offline) throw _offlineFailure;
+    if (name.trim().length > 120) throw no('too_long');
+    final at = teamList.indexWhere((m) => m.id == me);
+    final m = teamList[at];
+    teamList[at] = OpsTeamMember(
+      id: m.id,
+      userId: m.userId,
+      email: m.email,
+      displayName: name.trim(),
+      role: m.role,
+      grantedModules: m.grantedModules,
+      accessExpiresAt: m.accessExpiresAt,
+      joinedAt: m.joinedAt,
+    );
+  }
+
   // The team.
   @override
   Future<List<OpsTeamMember>> team() async => organization == null ? const [] : List.of(teamList);
@@ -263,6 +367,8 @@ class FakeCore implements CorePort {
     teamList[at] = OpsTeamMember(
       id: m.id,
       userId: m.userId,
+      email: m.email,
+      displayName: m.displayName,
       role: role,
       grantedModules: modules,
       accessExpiresAt: expires,
@@ -282,16 +388,18 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<void> invite(String email, String role, List<String> modules, String? expires) async {
+  Future<String> invite(String email, String role, List<String> modules, String? expires) async {
     if (offline) throw _offlineFailure;
     if (!_manages) throw no('not_allowed');
     if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) throw no('bad_email');
     if (role == 'owner') throw no('bad_role');
     if ((role == 'consultant') != modules.isNotEmpty) throw no('bad_modules');
-    if (invitationList.any((i) => i.email == email.toLowerCase())) throw no('duplicate');
+    if (teamList.any((m) => m.email == email.toLowerCase())) throw no('already_member');
+    if (invitationList.any((i) => i.email == email.toLowerCase())) throw no('already_invited');
+    final id = _id();
     invitationList.add(
       OpsInvitation(
-        id: _id(),
+        id: id,
         email: email.toLowerCase(),
         role: role,
         grantedModules: modules,
@@ -299,6 +407,138 @@ class FakeCore implements CorePort {
         createdAt: _now,
       ),
     );
+    return id;
+  }
+
+  /// The core's note (`ops_invitation_mailto`), as the fake writes it.
+  @override
+  Future<String> invitationMailto(String email, String role, String lang) async {
+    if (!RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(email)) throw no('bad_email');
+    final org = organization ?? '';
+    final subject = lang == 'fr' ? 'Joignez-vous à $org sur Dutiva Ops' : 'Join $org on Dutiva Ops';
+    final body = lang == 'fr'
+        ? 'Vous êtes invité à $org sur Dutiva Ops comme $role. Connectez-vous à '
+              'https://ops.dutiva.ca/app avec cette adresse (${email.toLowerCase()}).'
+        : 'You are invited to $org on Dutiva Ops as a $role. Sign in at '
+              'https://ops.dutiva.ca/app with this email address (${email.toLowerCase()}).';
+    final link =
+        'mailto:${email.toLowerCase()}?subject=${Uri.encodeComponent(subject)}'
+        '&body=${Uri.encodeComponent(body)}';
+    mailto.add(link);
+    return link;
+  }
+
+  @override
+  Future<List<OpsRecordKind>> recordKinds() async => [
+    for (final (kind, table, modules) in _kinds)
+      OpsRecordKind(
+        kind: kind,
+        table: table,
+        modules: modules,
+        linkable: _linkable.contains(table),
+        approvable: _approvable.contains(table),
+        reach: [
+          if (modules.any(_read.contains)) 'read',
+          if (kind != 'workflow_run' && modules.any(_written.contains)) 'write',
+          if (kind != 'workflow_run' &&
+              kind != 'document_version' &&
+              modules.any(_deletedIn.contains))
+            'delete',
+        ],
+      ),
+  ];
+
+  String? _partyName(String? id) => partyList.where((p) => p.id == id).firstOrNull?.name;
+
+  @override
+  Future<List<OpsRecordRef>> recordsOf(String table) async {
+    final kind = _kinds.where((k) => k.$2 == table).firstOrNull;
+    if (kind == null) throw no('bad_entity');
+    if (!kind.$3.any(_read.contains)) return const [];
+    final List<(String, String)> rows = switch (table) {
+      'crm_companies' => [for (final x in companyList) (x.id, x.name)],
+      'crm_contacts' => [
+        for (final x in contactList)
+          if (x.mergedIntoId == null) (x.id, x.name),
+      ],
+      'crm_opportunities' => [for (final x in opportunityList) (x.id, x.title)],
+      'comms_drafts' => [for (final x in draftList) (x.id, x.subject)],
+      'comms_log' => [for (final x in logList) (x.id, x.counterparty)],
+      'tasks' => [for (final x in taskList) (x.id, x.title)],
+      'plans' => [for (final x in planList) (x.id, x.title)],
+      'workflows' => [for (final x in workflowList) (x.id, x.title)],
+      'documents' => [for (final x in documentList) (x.id, x.title)],
+      'knowledge_entries' => [for (final x in knowledgeList) (x.id, x.title)],
+      'finance_entities' => [for (final x in entityList) (x.id, x.legalName)],
+      'finance_parties' => [for (final x in partyList) (x.id, x.name)],
+      'finance_accounts' => [for (final x in accountList) (x.id, x.name)],
+      'finance_movements' => [
+        for (final x in movementList) (x.id, x.memo.isEmpty ? '${x.amount} ${x.currency}' : x.memo),
+      ],
+      'finance_deals' => [for (final x in dealList) (x.id, x.title)],
+      'finance_commitments' => [
+        for (final x in commitmentList)
+          (x.id, _partyName(x.partyId) ?? '${x.committed} ${x.currency}'),
+      ],
+      'finance_capital_calls' => [
+        for (final x in callList) (x.id, x.reference.isEmpty ? x.dueDate : x.reference),
+      ],
+      'finance_holdings' => [for (final x in holdingList) (x.id, _partyName(x.partyId) ?? x.kind)],
+      'finance_decisions' => [for (final x in journalList) (x.id, x.title)],
+      'gov_records' => [for (final x in govRecordList) (x.id, x.title)],
+      'gov_decisions' => [for (final x in govDecisionList) (x.id, x.title)],
+      'gov_officers' => [for (final x in officerList) (x.id, _partyName(x.partyId) ?? x.title)],
+      'gov_shareholders' => [
+        for (final x in shareholderList) (x.id, _partyName(x.partyId) ?? x.shareClass),
+      ],
+      'gov_filings' => [for (final x in filingList) (x.id, x.kind)],
+      _ => const [],
+    };
+    return [for (final (id, title) in rows) OpsRecordRef(id: id, title: title)]
+      ..sort((a, b) => a.title.toLowerCase().compareTo(b.title.toLowerCase()));
+  }
+
+  /// The core's export, as the fake writes it: the organization and what
+  /// the member reaches of a few kinds.
+  @override
+  Future<String> export(String lang) async {
+    if (organization == null) throw no('no_organization');
+    if (expired) throw no('not_allowed');
+    exports++;
+    return const JsonEncoder.withIndent('  ').convert({
+      'format': 'dutiva-ops-export',
+      'language': lang,
+      'organization': {'name': organization, 'legal_name': legalName, 'country': country},
+      'modules': {
+        if (_read.contains('relationships'))
+          'relationships': {
+            'crm_companies': [
+              for (final c in companyList) {'id': c.id, 'name': c.name},
+            ],
+          },
+        if (_read.contains('finance'))
+          'finance': {
+            'finance_movements': [
+              for (final m in movementList)
+                {'id': m.id, 'amount': m.amount, 'currency': m.currency},
+            ],
+          },
+      },
+    });
+  }
+
+  @override
+  Future<List<OpsExportFile>> exportCsv() async {
+    if (organization == null) throw no('no_organization');
+    exports++;
+    return [
+      if (_read.contains('relationships') && companyList.isNotEmpty)
+        OpsExportFile(
+          name: 'crm_companies.csv',
+          mime: 'text/csv',
+          text: 'id,name\r\n${[for (final c in companyList) '${c.id},${c.name}\r\n'].join()}',
+        ),
+    ];
   }
 
   @override
@@ -496,6 +736,7 @@ class FakeCore implements CorePort {
         subject: d.subject,
         bodyEn: d.bodyEn,
         bodyFr: d.bodyFr,
+        toAddress: d.toAddress.trim().toLowerCase(),
         status: status ?? d.status,
         recordedAt: recordedAt ?? d.recordedAt,
         authorMemberId: d.authorMemberId ?? me,
@@ -515,15 +756,19 @@ class FakeCore implements CorePort {
       throw no('terminal_stage');
     }
     if (d.status == 'sent_recorded') throw no('bad_status');
+    final to = d.toAddress.trim();
+    if (to.isNotEmpty && !RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(to)) {
+      throw no('bad_email');
+    }
     return _keep(draftList, d.id, (id) => _draft(d, id), (x) => x.id);
   }
 
   @override
-  Future<String> commsMailto(String id, String to, String lang) async {
+  Future<String> commsMailto(String id, String lang) async {
     final d = draftList.firstWhere((x) => x.id == id);
     final body = lang == 'fr' && d.bodyFr.isNotEmpty ? d.bodyFr : d.bodyEn;
     final link =
-        'mailto:${Uri.encodeComponent(to)}?subject=${Uri.encodeComponent(d.subject)}'
+        'mailto:${d.toAddress}?subject=${Uri.encodeComponent(d.subject)}'
         '&body=${Uri.encodeComponent(body)}';
     mailto.add(link);
     return link;
@@ -749,6 +994,48 @@ class FakeCore implements CorePort {
   @override
   Future<List<OpsWorkflowRun>> workflowRuns() async => _reach('work', runList);
 
+  /// The server's `ops_start_workflow`, as the fake writes it.
+  @override
+  Future<String> startWorkflow(String workflowId, String? subjectType, String? subjectId) async {
+    _writes('work');
+    if (offline) throw _offlineFailure;
+    final w = workflowList.where((x) => x.id == workflowId).firstOrNull;
+    if (w == null) throw no('not_found');
+    if (!w.active) throw no('workflow_paused');
+    if (w.steps.isEmpty) throw no('no_steps');
+    if ((subjectType == null) != (subjectId == null)) throw no('bad_subject');
+    final run = _id();
+    runList.insert(
+      0,
+      OpsWorkflowRun(
+        id: run,
+        workflowId: workflowId,
+        firedAt: _now,
+        status: 'done',
+        subjectType: subjectType,
+        subjectId: subjectId,
+        createdBy: 'u-me',
+      ),
+    );
+    for (final step in w.steps) {
+      taskList.add(
+        OpsTask(
+          id: _id(),
+          title: step,
+          status: 'open',
+          priority: 'normal',
+          sourceType: 'workflow_run',
+          sourceId: run,
+          recurrenceUnit: '',
+          overdue: false,
+          createdAt: _now,
+          pendingSync: false,
+        ),
+      );
+    }
+    return run;
+  }
+
   @override
   Future<List<OpsApproval>> approvals() async =>
       _reach('work', approvalList)
@@ -851,6 +1138,7 @@ class FakeCore implements CorePort {
         documentId: documentId,
         versionNo: n,
         storagePath: path.isEmpty ? 'org-1/$documentId/v$n' : path,
+        content: content,
         contentHash: hash,
         authorMemberId: me,
         createdAt: _now,
@@ -1048,11 +1336,18 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<String> accountBalance(String accountId) async => wire(
-    movementList
-        .where((m) => m.accountId == accountId)
-        .fold(BigInt.zero, (s, m) => s + cents(m.amount)!),
-  );
+  Future<List<OpsAccountBalance>> accountBalances() async => [
+    for (final a in _reach('finance', accountList))
+      OpsAccountBalance(
+        accountId: a.id,
+        balance: wire(
+          movementList
+              .where((m) => m.accountId == a.id)
+              .fold(BigInt.zero, (s, m) => s + cents(m.amount)!),
+        ),
+        currency: a.currency,
+      ),
+  ];
 
   @override
   Future<List<OpsHolding>> holdings() async => _reach('finance', holdingList);
@@ -1340,22 +1635,74 @@ class FakeCore implements CorePort {
     dueAt: f.dueAt,
     filedAt: filedAt ?? f.filedAt,
     status: status ?? f.status,
+    displayStatus: '',
     createdAt: f.createdAt ?? _now,
     pendingSync: true,
   );
 
+  /// A filing's status to show, as the core derives it from its day.
+  OpsFiling _shown(OpsFiling f) {
+    final today = DateTime.now().toIso8601String().substring(0, 10);
+    final soon = DateTime.now().add(const Duration(days: 30)).toIso8601String().substring(0, 10);
+    final shows = f.status == 'filed'
+        ? 'filed'
+        : f.dueAt.compareTo(today) < 0
+        ? 'overdue'
+        : f.dueAt.compareTo(soon) <= 0
+        ? 'due'
+        : 'upcoming';
+    return OpsFiling(
+      id: f.id,
+      entityId: f.entityId,
+      kind: f.kind,
+      jurisdiction: f.jurisdiction,
+      dueAt: f.dueAt,
+      filedAt: f.filedAt,
+      status: f.status,
+      displayStatus: shows,
+      createdAt: f.createdAt,
+      pendingSync: f.pendingSync,
+      syncError: f.syncError,
+    );
+  }
+
   @override
   Future<List<OpsFiling>> filings() async =>
-      _reach('governance', filingList)..sort((a, b) => a.dueAt.compareTo(b.dueAt));
+      [for (final f in _reach('governance', filingList)) _shown(f)]
+        ..sort((a, b) => a.dueAt.compareTo(b.dueAt));
   @override
   Future<String> saveFiling(OpsFiling f) async {
     _writes('governance');
     if (f.kind.trim().isEmpty) throw no('blank_title');
     if (f.dueAt.length != 10) throw no('bad_date');
-    if (f.status == 'filed') throw no('bad_status');
     final before = filingList.where((x) => x.id == f.id).firstOrNull;
     if (before?.status == 'filed') throw no('already_filed');
-    return _keep(filingList, f.id, (id) => _filing(f, id), (x) => x.id);
+    // Only the sweep moves a held one by date; a new one is upcoming.
+    final status = before?.status ?? (f.status.isEmpty ? 'upcoming' : f.status);
+    if (status != (before?.status ?? 'upcoming') || (f.status.isNotEmpty && f.status != status)) {
+      throw no('filing_status_by_sweep');
+    }
+    return _keep(filingList, f.id, (id) => _filing(f, id, status: status), (x) => x.id);
+  }
+
+  @override
+  Future<void> unfileFiling(String id) async {
+    _writes('governance');
+    final at = filingList.indexWhere((x) => x.id == id);
+    if (at < 0) throw no('not_found');
+    final f = filingList[at];
+    if (f.status != 'filed') throw no('bad_status');
+    filingList[at] = OpsFiling(
+      id: f.id,
+      entityId: f.entityId,
+      kind: f.kind,
+      jurisdiction: f.jurisdiction,
+      dueAt: f.dueAt,
+      status: 'upcoming',
+      displayStatus: '',
+      createdAt: f.createdAt,
+      pendingSync: true,
+    );
   }
 
   @override

@@ -618,7 +618,7 @@ class _CommsDraftFormState extends State<CommsDraftForm> {
   late final _subject = TextEditingController(text: d?.subject);
   late final _bodyEn = TextEditingController(text: d?.bodyEn);
   late final _bodyFr = TextEditingController(text: d?.bodyFr);
-  final _to = TextEditingController();
+  late final _to = TextEditingController(text: d?.toAddress);
   late String _channel = d?.channel.isNotEmpty == true ? d!.channel : 'email';
   late String _status = d?.status.isNotEmpty == true ? d!.status : 'draft';
 
@@ -636,6 +636,7 @@ class _CommsDraftFormState extends State<CommsDraftForm> {
     subject: _subject.text,
     bodyEn: _bodyEn.text,
     bodyFr: _bodyFr.text,
+    toAddress: _to.text,
     status: _status,
     recordedAt: d?.recordedAt,
     authorMemberId: d?.authorMemberId,
@@ -650,7 +651,7 @@ class _CommsDraftFormState extends State<CommsDraftForm> {
     final lang = context.isFrench ? 'fr' : 'en';
     await attempt(context, () async {
       final id = await w.core.saveCommsDraft(_draft());
-      final link = await w.core.commsMailto(id, _to.text.trim(), lang);
+      final link = await w.core.commsMailto(id, lang);
       await w.changed();
       await openLink(Uri.parse(link));
     });
@@ -700,6 +701,13 @@ class _CommsDraftFormState extends State<CommsDraftForm> {
           (v) => setState(() => _channel = v ?? 'email'),
         ),
         Field('draft-subject', OpsComms.subject, _subject),
+        Field(
+          'draft-to',
+          OpsComms.to,
+          _to,
+          type: TextInputType.emailAddress,
+          note: OpsComms.toNote,
+        ),
         Field('draft-body-en', OpsComms.bodyEn, _bodyEn, lines: 5),
         Field('draft-body-fr', OpsComms.bodyFr, _bodyFr, lines: 5),
         if (!sent)
@@ -719,13 +727,6 @@ class _CommsDraftFormState extends State<CommsDraftForm> {
             children: [
               Quiet(context.t(OpsComms.neverSends)),
               const SizedBox(height: Space.sm),
-              Field(
-                'draft-to',
-                OpsComms.to,
-                _to,
-                type: TextInputType.emailAddress,
-                note: OpsComms.toNote,
-              ),
               Wrap(
                 spacing: Space.sm,
                 runSpacing: Space.sm,

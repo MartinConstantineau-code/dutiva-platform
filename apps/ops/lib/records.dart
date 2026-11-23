@@ -13,33 +13,6 @@ import 'core_port.dart';
 import 'ui.dart';
 import 'workspace.dart';
 
-/// What a document may be linked to (the core's `OPS_LINKABLE`), and the
-/// kind each table's rows are reached as.
-const linkable = <String, String>{
-  'crm_companies': 'company',
-  'crm_contacts': 'contact',
-  'crm_opportunities': 'opportunity',
-  'comms_log': 'comms_log',
-  'tasks': 'task',
-  'plans': 'plan',
-  'workflows': 'workflow',
-  'approvals': 'approval',
-  'knowledge_entries': 'knowledge',
-  'finance_entities': 'entity',
-  'finance_parties': 'party',
-  'finance_accounts': 'account',
-  'finance_deals': 'deal',
-  'finance_commitments': 'commitment',
-  'finance_capital_calls': 'capital_call',
-  'finance_holdings': 'holding',
-  'finance_decisions': 'finance_decision',
-  'gov_records': 'gov_record',
-  'gov_decisions': 'gov_decision',
-  'gov_officers': 'officer',
-  'gov_shareholders': 'shareholder',
-  'gov_filings': 'filing',
-};
-
 class RecordsScreen extends StatelessWidget {
   const RecordsScreen({super.key, required this.workspace});
   final Workspace workspace;
@@ -220,8 +193,8 @@ class _DocumentFormState extends State<DocumentForm> {
         if (l.documentId == id) l,
     ];
     final types = {
-      for (final MapEntry(key: table, value: kind) in linkable.entries)
-        if (w.readsKind(kind)) table: OpsTables.names[table]!,
+      for (final k in w.linkable)
+        k.table: OpsTables.names[k.table] ?? OpsTables.names['documents']!,
     };
     final dupTitles = [
       for (final other in _duplicates)

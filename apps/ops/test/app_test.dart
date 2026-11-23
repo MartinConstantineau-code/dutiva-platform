@@ -21,6 +21,10 @@ const laptop = Size(1280, 800);
 /// Links handed to the member's own mail, instead of opening them.
 final opened = <Uri>[];
 
+/// Files handed to the share sheet, instead of sharing them: name, media
+/// type, text.
+final shared = <(String, String, String)>[];
+
 /// Pumps the app. By default someone is signed in, the owner of an
 /// organization that is empty, as a new owner's is.
 Future<FakeCore> pumpApp(
@@ -39,6 +43,8 @@ Future<FakeCore> pumpApp(
     opened.add(uri);
     return true;
   };
+  shared.clear();
+  ui.shareFiles = (files, subject) async => shared.addAll(files);
   final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Works');
   final workspace = Workspace(fake);
   await workspace.load();
@@ -338,6 +344,7 @@ void main() {
           jurisdiction: 'Ontario',
           dueAt: dayAt(10),
           status: 'upcoming',
+          displayStatus: '',
           pendingSync: false,
         ),
       );
@@ -511,7 +518,9 @@ void main() {
       await enter(tester, 'draft-to', 'ana@birch.ca');
       await tap(tester, 'draft-mail');
       expect(opened.single.scheme, 'mailto');
-      expect(opened.single.toString(), contains('ana%40birch.ca'));
+      // The recipient is kept on the draft; the core's mailto names it.
+      expect(opened.single.toString(), startsWith('mailto:ana@birch.ca?'));
+      expect(core.draftList.single.toAddress, 'ana@birch.ca');
       expect(core.draftList.single.status, 'draft');
 
       await settleSnack(tester);
@@ -628,6 +637,61 @@ void main() {
         find.textContaining(w(OpsWorkflows.runStatuses['failed']!, french: true)),
         findsOneWidget,
       );
+    });
+
+    testWidgets('a workflow started by hand: the server writes the run, its steps are tasks', (
+      tester,
+    ) async {
+      final core = await seeded();
+      await core.saveWorkflow(
+        const OpsWorkflow(
+          id: 'wf-1',
+          title: 'Month-end',
+          steps: ['Reconcile', 'Report'],
+          recurrenceUnit: '',
+          active: true,
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.work);
+      await tap(tester, 'workflow-wf-1');
+      expect(text(OpsWorkflows.startNote), findsOneWidget);
+      await pick(tester, 'workflow-about-kind', w(OpsTables.names['crm_companies']!));
+      await pick(tester, 'workflow-about', 'Birch Supply');
+      await tap(tester, 'workflow-start-now');
+      final run = core.runList.single;
+      expect((run.status, run.subjectType, run.subjectId), ('done', 'crm_companies', 'co-1'));
+      expect(
+        [
+          for (final t in core.taskList)
+            if (t.sourceId == run.id) t.title,
+        ],
+        ['Reconcile', 'Report'],
+      );
+      expect(text(OpsWorkflows.started), findsOneWidget);
+      await settleSnack(tester);
+      await reach(tester, key('workflow-run-${run.id}'));
+      expect(find.textContaining('Birch Supply'), findsWidgets);
+    });
+
+    testWidgets('a paused workflow is not started, and a viewer has no start', (tester) async {
+      final core = await seeded();
+      await core.saveWorkflow(
+        const OpsWorkflow(
+          id: 'wf-2',
+          title: 'Quarterly',
+          steps: ['Review'],
+          recurrenceUnit: '',
+          active: false,
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.work);
+      await tap(tester, 'workflow-wf-2');
+      expect(key('workflow-start'), findsNothing);
+      expect(core.runList, isEmpty);
     });
 
     testWidgets('approvals: my own is refused, a manager decides another\'s', (tester) async {
@@ -812,7 +876,7 @@ void main() {
       await tap(tester, 'new-account');
       await enter(tester, 'account-name', 'Operating');
       await tap(tester, 'save');
-      final a = core.accountList.single;
+      expect(core.accountList, hasLength(1));
       for (final amount in ['1000', '-120.50']) {
         await tap(tester, 'new-movement');
         await enter(tester, 'movement-amount', amount);
@@ -824,7 +888,7 @@ void main() {
       expect(find.text(rule('bad_amount')), findsOneWidget);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(await core.accountBalance(a.id), '879.50');
+      expect((await core.accountBalances()).single.balance, '879.50');
       await reach(tester, key('balance'));
       expect(tester.widget<Text>(key('balance')).data, 'CA\$879.50');
       expect(find.text('−CA\$120.50'), findsOneWidget);
@@ -951,6 +1015,54 @@ void main() {
       expect(core.filingList.single.status, 'filed');
       expect(find.textContaining('Consignée comme déposée le'), findsOneWidget);
       expect(key('save'), findsNothing);
+      // A mark made by mistake is taken back: upcoming again, by its day.
+      await tap(tester, 'filing-unfile');
+      expect(text(OpsFilings.unfileBody, french: true), findsOneWidget);
+      await tap(tester, 'unfile-confirm');
+      expect(core.filingList.single.status, 'upcoming');
+      expect(core.filingList.single.filedAt, isNull);
+    });
+
+    testWidgets('a filing\'s status follows its day, as the core shows it; no one sets it', (
+      tester,
+    ) async {
+      final core = await seeded();
+      await core.saveFiling(
+        OpsFiling(
+          id: 'fi-late',
+          entityId: 'en-1',
+          kind: 'HST return',
+          jurisdiction: 'CRA',
+          dueAt: DateTime.now()
+              .subtract(const Duration(days: 5))
+              .toIso8601String()
+              .substring(0, 10),
+          status: '',
+          displayStatus: '',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      await goTo(tester, OpsCommon.entities);
+      await tap(tester, 'entity-en-1');
+      await reach(tester, key('filing-fi-late'));
+      // Stored upcoming; shown late, from its day.
+      expect(core.filingList.single.status, 'upcoming');
+      expect(find.textContaining(w(OpsFilings.statuses['overdue']!)), findsWidgets);
+      await tap(tester, 'filing-fi-late');
+      // No status to choose: the line says it follows the due day.
+      expect(find.byKey(const ValueKey('filing-status')), findsOneWidget);
+      expect(find.byType(DropdownButtonFormField<String>), findsNothing);
+      expect(
+        find.text(
+          w(OpsFilings.statusByDate).replaceAll('{status}', w(OpsFilings.statuses['overdue']!)),
+        ),
+        findsOneWidget,
+      );
+      await enter(tester, 'filing-jurisdiction', 'Revenue Canada');
+      await tap(tester, 'save');
+      expect(core.filingList.single.jurisdiction, 'Revenue Canada');
+      expect(core.filingList.single.status, 'upcoming');
     });
   });
 
@@ -1049,10 +1161,12 @@ void main() {
       expect((i.email, i.role), ('kim@advisors.ca', 'consultant'));
       expect(i.grantedModules, ['records']);
       final mail = opened.single;
+      // The core wrote the note; the app only opened it.
+      expect(mail.toString(), core.mailto.single);
       expect(mail.scheme, 'mailto');
       expect(mail.path, 'kim@advisors.ca');
       final body = Uri.decodeComponent(mail.toString());
-      expect(body, contains('https://ops.dutiva.ca'));
+      expect(body, contains('https://ops.dutiva.ca/app'));
       expect(body, contains('(kim@advisors.ca)'));
       expect(body, contains('Maple Works'));
 
@@ -1067,7 +1181,14 @@ void main() {
     ) async {
       final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Works');
       core.teamList.add(
-        const OpsTeamMember(id: 'm-2', userId: 'u-2', role: 'member', grantedModules: []),
+        const OpsTeamMember(
+          id: 'm-2',
+          userId: 'u-2',
+          email: 'mo@maple.ca',
+          displayName: '',
+          role: 'member',
+          grantedModules: [],
+        ),
       );
       await pumpApp(tester, core: core, french: true);
       await tap(tester, 'open-settings');
@@ -1082,6 +1203,120 @@ void main() {
       expect(m.role, 'consultant');
       expect(m.grantedModules, ['finance']);
       expect(m.accessExpiresAt, dayOf());
+    });
+
+    testWidgets('the team shows each person by name, or address, in lists and pickers', (
+      tester,
+    ) async {
+      final core = await seeded();
+      core.teamList.addAll(const [
+        OpsTeamMember(
+          id: 'm-2',
+          userId: 'u-2',
+          email: 'mo@maple.ca',
+          displayName: 'Mo Tremblay',
+          role: 'member',
+          grantedModules: [],
+        ),
+        OpsTeamMember(
+          id: 'm-3',
+          userId: 'u-3',
+          email: 'kim@advisors.ca',
+          displayName: '',
+          role: 'viewer',
+          grantedModules: [],
+        ),
+      ]);
+      await pumpApp(tester, core: core, french: true);
+      await goTo(tester, OpsCommon.work, french: true);
+      await tap(tester, 'new-task');
+      await tap(tester, 'task-assignee');
+      expect(
+        find.text('Mo Tremblay · ${w(OpsRoles.names['member']!, french: true)}'),
+        findsWidgets,
+      );
+      await tester.tap(
+        find.text('Mo Tremblay · ${w(OpsRoles.names['member']!, french: true)}').last,
+      );
+      await tester.pumpAndSettle();
+      await enter(tester, 'task-title', 'Appeler Birch');
+      await tap(tester, 'save');
+      expect(core.taskList.single.assigneeMemberId, 'm-2');
+      await goTo(tester, OpsCommon.home, french: true);
+      await tap(tester, 'open-settings');
+      await reach(tester, key('member-m-2'));
+      expect(
+        find.text('Mo Tremblay · ${w(OpsRoles.names['member']!, french: true)}'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('mo@maple.ca'), findsOneWidget);
+      expect(
+        find.text('kim@advisors.ca · ${w(OpsRoles.names['viewer']!, french: true)}'),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the member names themself; the owner edits the organization', (tester) async {
+      final core = await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'my-name');
+      await enter(tester, 'my-name-field', 'Lee Chan');
+      await tap(tester, 'my-name-save');
+      expect(core.teamList.single.displayName, 'Lee Chan');
+      await reach(tester, key('my-name'));
+      expect(find.text('Lee Chan'), findsOneWidget);
+
+      await tap(tester, 'org-edit');
+      await enter(tester, 'org-country', 'Canada');
+      await tap(tester, 'org-save');
+      expect(find.text(rule('bad_country')), findsOneWidget);
+      await enter(tester, 'org-name', 'Maple Works Co');
+      await enter(tester, 'org-legal-name', 'Maple Works Cooperative Inc.');
+      await enter(tester, 'org-country', 'ca');
+      await pick(tester, 'org-locale', w(OpsProfile.languages['fr']!));
+      await tap(tester, 'org-save');
+      expect(core.organization, 'Maple Works Co');
+      expect(
+        (core.legalName, core.country, core.defaultLocale),
+        ('Maple Works Cooperative Inc.', 'CA', 'fr'),
+      );
+      expect(find.text('Maple Works Co'), findsWidgets);
+      expect(find.text('Maple Works Cooperative Inc. · CA'), findsOneWidget);
+    });
+
+    testWidgets('someone who doesn\'t manage has no edit of the organization', (tester) async {
+      final core = await seeded(role: 'member');
+      await pumpApp(tester, core: core);
+      await tap(tester, 'open-settings');
+      expect(key('org-edit'), findsNothing);
+      expect(key('my-name'), findsOneWidget);
+    });
+
+    testWidgets('a member takes their data: the core\'s export, through the share sheet', (
+      tester,
+    ) async {
+      final core = await seeded();
+      await pumpApp(tester, core: core, french: true);
+      await tap(tester, 'open-settings');
+      await reach(tester, key('export'));
+      expect(text(OpsExport.note, french: true), findsOneWidget);
+      final syncs = core.syncs;
+      await tap(tester, 'export-json');
+      final (name, mime, body) = shared.single;
+      expect(name, startsWith('dutiva-ops-maple-works-'));
+      expect(name, endsWith('.json'));
+      expect(mime, 'application/json');
+      expect(body, await core.export('fr'));
+      expect(body, contains('"language": "fr"'));
+      expect(body, contains('Birch Supply'));
+      // The trail hears of it on the sync that follows.
+      expect(core.syncs, greaterThan(syncs));
+
+      shared.clear();
+      await tap(tester, 'export-csv');
+      expect(shared.map((f) => f.$1).single, endsWith('-crm_companies.csv'));
+      expect(shared.single.$2, 'text/csv');
+      expect(shared.single.$3, contains('co-1,Birch Supply'));
     });
 
     testWidgets('someone who doesn\'t manage sees the team, not its controls', (tester) async {

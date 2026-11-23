@@ -143,6 +143,22 @@ abstract final class OpsWorkflows {
     'done': Msg('Done', 'Terminée'), // [FR self-authored]
     'failed': Msg('Failed', 'Échouée'), // [FR self-authored]
   };
+  static const start = Msg('Start it now', 'Le lancer maintenant'); // [FR self-authored]
+  static const startNote = Msg(
+    // [FR self-authored]
+    'Each step becomes an open task now. The server writes the run; it needs a connection.',
+    'Chaque étape devient une tâche ouverte dès maintenant. Le serveur écrit l’exécution; il faut une connexion.',
+  );
+  static const aboutKind = Msg(
+    'About a kind of record',
+    'À propos d’un type de dossier',
+  ); // [FR self-authored]
+  static const about = Msg('About', 'À propos de'); // [FR self-authored]
+  static const started = Msg(
+    'Started: its tasks are in Work.',
+    'Lancé : ses tâches sont dans Travail.',
+  ); // [FR self-authored]
+  static const runAbout = Msg('About {title}', 'À propos de {title}'); // [FR self-authored]
 }
 
 /// Approvals (`approvals`): the one path for the whole app.

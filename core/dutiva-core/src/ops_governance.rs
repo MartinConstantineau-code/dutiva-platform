@@ -135,13 +135,36 @@ pub struct OpsFiling {
     pub due_at: String,
     /// When a member recorded it filed.
     pub filed_at: Option<String>,
-    /// `upcoming`, `due`, `filed`, `overdue`.
+    /// `upcoming`, `due`, `filed`, `overdue`, as stored: the server's sweep
+    /// moves it by date; a member records `filed` or takes it back.
     pub status: String,
+    /// What to show, derived on read as of today (never stored): `filed`
+    /// once recorded; else `overdue` past its day, `due` within
+    /// [`FILING_DUE_DAYS`] days, `upcoming` beyond.
+    #[serde(skip)]
+    pub display_status: String,
     /// When it was made.
     pub created_at: Option<String>,
     /// Its sync state.
     #[serde(skip)]
     pub sync: OpsSyncState,
+}
+
+/// A filing is `due` from this many days before its day (as Home's
+/// horizon), `overdue` after it.
+pub const FILING_DUE_DAYS: i64 = 30;
+
+/// A filing's status to show on `today`, from its record and its day.
+fn filing_display(f: &OpsFiling, today: time::Date) -> String {
+    if f.status == "filed" {
+        return "filed".into();
+    }
+    match day(Some(&f.due_at)).ok().flatten() {
+        Some(d) if d < today => "overdue",
+        Some(d) if d <= today + time::Duration::days(FILING_DUE_DAYS) => "due",
+        _ => "upcoming",
+    }
+    .into()
 }
 
 impl Core {
@@ -316,31 +339,47 @@ impl Core {
     /// # Errors
     /// A store failure.
     pub fn ops_filings(&self) -> Result<Vec<OpsFiling>> {
+        let today = today();
         let mut out = self.ops_list(Kind::Filing, |f: &mut OpsFiling, s| f.sync = s)?;
+        for f in &mut out {
+            f.display_status = filing_display(f, today);
+        }
         out.sort_by(|a, b| a.due_at.cmp(&b.due_at));
         Ok(out)
     }
 
-    /// Saves a filing (offline, queued): `upcoming`, `due` or `overdue`;
-    /// `filed` comes only from [`Core::ops_mark_filing_filed`] and is final.
+    /// Saves a filing (offline, queued). A new one is `upcoming` (blank) or
+    /// `filed` (on `filed_at`, today when blank); a held one keeps its
+    /// status, which only the sweep moves by date
+    /// ([`Core::ops_mark_filing_filed`] records it filed,
+    /// [`Core::ops_unfile_filing`] takes that back); a filed one is edited
+    /// only once taken back.
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `no_entity`, `bad_kind`, `too_long`,
-    /// `bad_date`, `bad_status`, `already_filed`, `not_found`).
+    /// `bad_date`, `filing_status_by_sweep`, `already_filed`, `not_found`).
     pub fn ops_save_filing(&self, f: &OpsFiling) -> Result<String> {
         self.ops_writes(Kind::Filing)?;
-        if !f.id.trim().is_empty() {
+        let asked = f.status.trim();
+        let (status, filed_at) = if f.id.trim().is_empty() {
+            match asked {
+                "" | "upcoming" => ("upcoming".to_owned(), None),
+                "filed" => (
+                    "filed".to_owned(),
+                    Some(day_opt(f.filed_at.as_deref())?.unwrap_or_else(|| day_text(today()))),
+                ),
+                _ => return Err(invalid("filing_status_by_sweep")),
+            }
+        } else {
             let before: OpsFiling = self.ops_get(Kind::Filing, &f.id)?;
             if before.status == "filed" {
                 return Err(invalid("already_filed"));
             }
-        }
-        let status = one_of_or(
-            &f.status,
-            "upcoming",
-            &["upcoming", "due", "overdue"],
-            "bad_status",
-        )?;
+            if !asked.is_empty() && asked != before.status {
+                return Err(invalid("filing_status_by_sweep"));
+            }
+            (before.status, None)
+        };
         let due = day(Some(&f.due_at))?.ok_or_else(|| invalid("bad_date"))?;
         self.ops_save(
             Kind::Filing,
@@ -349,9 +388,29 @@ impl Core {
                 "entity_id": self.ops_ref_required(Kind::Entity, &f.entity_id, "no_entity")?,
                 "kind": required(&f.kind, 100, "bad_kind")?,
                 "jurisdiction": text(&f.jurisdiction, 100)?,
-                "due_at": day_text(due), "status": status, "filed_at": null,
+                "due_at": day_text(due), "status": status, "filed_at": filed_at,
             }),
         )
+    }
+
+    /// Takes back a filing's filed mark (offline, queued): `upcoming` again,
+    /// its filed day cleared; the sweep re-dates it on its next pass.
+    ///
+    /// # Errors
+    /// `InvalidOps` (`not_allowed`, `bad_status` when it isn't filed,
+    /// `not_found`).
+    pub fn ops_unfile_filing(&self, id: &str) -> Result<()> {
+        self.ops_writes(Kind::Filing)?;
+        let f: OpsFiling = self.ops_get(Kind::Filing, id)?;
+        if f.status != "filed" {
+            return Err(invalid("bad_status"));
+        }
+        self.ops_save(
+            Kind::Filing,
+            &f.id,
+            json!({ "status": "upcoming", "filed_at": null }),
+        )
+        .map(|_| ())
     }
 
     /// Records a filing filed, on `on` (today when blank): a member's
@@ -482,10 +541,12 @@ mod tests {
     }
 
     #[test]
-    fn a_filing_is_filed_once_by_a_members_record_and_home_shows_what_is_due() {
+    #[allow(clippy::too_many_lines)]
+    fn a_filing_is_filed_by_a_members_record_and_shows_its_date() {
         let fake = Fake::default();
         let (core, _) = org(&fake);
         let (e, _) = entity_and_party(&core);
+        let on = |days: i64| day_text(today() + time::Duration::days(days));
         let filing = |kind: &str, due: &str| OpsFiling {
             entity_id: e.clone(),
             kind: kind.into(),
@@ -497,40 +558,93 @@ mod tests {
             refused(core.ops_save_filing(&filing("Annual return", ""))),
             "bad_date"
         );
-        assert_eq!(
-            refused(core.ops_save_filing(&OpsFiling {
-                status: "filed".into(),
-                ..filing("T2", "2026-12-31")
-            })),
-            "bad_status"
-        );
+        // A member files a new one upcoming or filed; the sweep moves the rest.
+        for status in ["due", "overdue"] {
+            assert_eq!(
+                refused(core.ops_save_filing(&OpsFiling {
+                    status: status.into(),
+                    ..filing("T2", &on(200))
+                })),
+                "filing_status_by_sweep"
+            );
+        }
         let soon = core
-            .ops_save_filing(&filing("Annual return", "2026-12-01"))
+            .ops_save_filing(&filing("Annual return", &on(8)))
             .unwrap();
-        core.ops_save_filing(&filing("T2", "2027-06-30")).unwrap();
-        let late = core.ops_save_filing(&filing("HST", "2026-10-31")).unwrap();
-        let home = core.ops_home("2026-11-23T09:00:00-05:00").unwrap();
+        let later = core.ops_save_filing(&filing("T2", &on(200))).unwrap();
+        let late = core.ops_save_filing(&filing("HST", &on(-23))).unwrap();
+        let filed = core
+            .ops_save_filing(&OpsFiling {
+                status: "filed".into(),
+                ..filing("Payroll", &on(-40))
+            })
+            .unwrap();
+        let by_id = |id: &str| {
+            core.ops_filings()
+                .unwrap()
+                .into_iter()
+                .find(|f| f.id == id)
+                .unwrap()
+        };
+        // What shows is derived from the day, as of today; what is stored
+        // stays until the sweep or a member's record moves it.
+        for (id, shows) in [
+            (&soon, "due"),
+            (&later, "upcoming"),
+            (&late, "overdue"),
+            (&filed, "filed"),
+        ] {
+            assert_eq!(by_id(id).display_status, shows, "{id}");
+        }
+        assert_eq!(by_id(&late).status, "upcoming");
+        assert_eq!(by_id(&filed).filed_at, Some(on(0)));
+        // A held one keeps its status: a save never moves it.
+        let mut f = by_id(&late);
+        f.status = "overdue".into();
+        assert_eq!(refused(core.ops_save_filing(&f)), "filing_status_by_sweep");
+        f.status = String::new();
+        f.jurisdiction = "CA".into();
+        core.ops_save_filing(&f).unwrap();
+        assert_eq!(
+            (
+                by_id(&late).status.as_str(),
+                by_id(&late).jurisdiction.as_str()
+            ),
+            ("upcoming", "CA")
+        );
+        let home = core.ops_home("").unwrap();
         let due: Vec<_> = home.upcoming_filings.iter().map(|f| f.id.clone()).collect();
         assert_eq!(due, vec![late.clone(), soon.clone()]);
-        core.ops_mark_filing_filed(&late, Some("2026-11-20"))
-            .unwrap();
-        let f = core
-            .ops_filings()
-            .unwrap()
-            .into_iter()
-            .find(|f| f.id == late)
-            .unwrap();
+        core.ops_mark_filing_filed(&late, Some(&on(-1))).unwrap();
+        let f = by_id(&late);
         assert_eq!(
-            (f.status.as_str(), f.filed_at.as_deref()),
-            ("filed", Some("2026-11-20"))
+            (
+                f.status.as_str(),
+                f.display_status.as_str(),
+                f.filed_at.clone()
+            ),
+            ("filed", "filed", Some(on(-1)))
         );
         assert_eq!(
             refused(core.ops_mark_filing_filed(&late, None)),
             "already_filed"
         );
         assert_eq!(refused(core.ops_save_filing(&f)), "already_filed");
-        let home = core.ops_home("2026-11-23T09:00:00-05:00").unwrap();
+        let home = core.ops_home("").unwrap();
         assert_eq!(home.upcoming_filings.len(), 1);
+        // Taken back, it is upcoming again until the sweep re-dates it.
+        core.sync().unwrap();
+        core.ops_unfile_filing(&late).unwrap();
+        let f = by_id(&late);
+        assert_eq!(
+            (f.status.as_str(), f.display_status.as_str(), f.filed_at),
+            ("upcoming", "overdue", None)
+        );
+        assert_eq!(refused(core.ops_unfile_filing(&late)), "bad_status");
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        assert_eq!(s.tables["gov_filings"][&late]["status"], json!("upcoming"));
+        assert!(s.tables["gov_filings"][&late]["filed_at"].is_null());
     }
 
     #[test]

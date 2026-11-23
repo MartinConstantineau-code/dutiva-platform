@@ -155,6 +155,9 @@ pub struct OpsCommsDraft {
     pub body_en: String,
     /// Its words in French.
     pub body_fr: String,
+    /// Who it is for: one email address, or blank (the person picks in
+    /// their own mail).
+    pub to_address: String,
     /// `draft`, `approved`, `sent_recorded`, `dismissed`.
     pub status: String,
     /// When a member recorded that it went out.
@@ -435,7 +438,8 @@ impl Core {
     ///
     /// # Errors
     /// `InvalidOps` (`not_allowed`, `bad_channel`, `bad_status`,
-    /// `terminal_stage`, `too_long`, `not_found`, `no_organization`).
+    /// `terminal_stage`, `bad_email`, `too_long`, `not_found`,
+    /// `no_organization`).
     pub fn ops_save_comms_draft(&self, d: &OpsCommsDraft) -> Result<String> {
         self.ops_writes(Kind::CommsDraft)?;
         let status = one_of_or(
@@ -444,9 +448,14 @@ impl Core {
             &["draft", "approved", "dismissed"],
             "bad_status",
         )?;
+        let to = d.to_address.trim().to_lowercase();
+        if !to.is_empty() && !plausible_email(&to) {
+            return Err(invalid("bad_email"));
+        }
         let mut fields = json!({
             "channel": one_of_or(&d.channel, "email", &CHANNELS, "bad_channel")?,
             "subject": text(&d.subject, 300)?,
+            "to_address": to,
             "body_en": text(&d.body_en, 50000)?, "body_fr": text(&d.body_fr, 50000)?,
             "status": status,
         });
@@ -463,18 +472,15 @@ impl Core {
         self.ops_save(Kind::CommsDraft, &d.id, fields)
     }
 
-    /// The `mailto:` that hands a draft to the member's own mail, to `to`
-    /// (none: the person picks), in `lang`'s words (the other language's
-    /// when those are blank). Ops never sends.
+    /// The `mailto:` that hands a draft to the member's own mail, to its
+    /// `to_address` (blank: the person picks), in `lang`'s words (the other
+    /// language's when those are blank). Ops never sends.
     ///
     /// # Errors
-    /// `InvalidOps` (`bad_email`, `not_found`, `no_organization`).
-    pub fn ops_comms_mailto(&self, id: &str, to: &str, lang: &str) -> Result<String> {
+    /// `InvalidOps` (`not_found`, `no_organization`).
+    pub fn ops_comms_mailto(&self, id: &str, lang: &str) -> Result<String> {
         let d: OpsCommsDraft = self.ops_get(Kind::CommsDraft, id)?;
-        let to = to.trim();
-        if !to.is_empty() && !plausible_email(to) {
-            return Err(invalid("bad_email"));
-        }
+        let to = d.to_address.trim();
         let (a, b) = if lang == "fr" {
             (&d.body_fr, &d.body_en)
         } else {
@@ -717,11 +723,19 @@ mod tests {
         let fake = Fake::default();
         let (core, _) = org(&fake);
         let me = core.ops_my_member_id().unwrap();
+        assert_eq!(
+            refused(core.ops_save_comms_draft(&OpsCommsDraft {
+                to_address: "zoe".into(),
+                ..Default::default()
+            })),
+            "bad_email"
+        );
         let id = core
             .ops_save_comms_draft(&OpsCommsDraft {
                 subject: "Renewal & terms".into(),
                 body_en: "Hello Zoé".into(),
                 body_fr: "Bonjour Zoé".into(),
+                to_address: " Zoe@Birch.ca ".into(),
                 ..Default::default()
             })
             .unwrap();
@@ -736,13 +750,19 @@ mod tests {
             })),
             "bad_status"
         );
+        assert_eq!(d.to_address, "zoe@birch.ca");
         assert_eq!(
-            core.ops_comms_mailto(&id, "zoe@birch.ca", "fr").unwrap(),
+            core.ops_comms_mailto(&id, "fr").unwrap(),
             "mailto:zoe@birch.ca?subject=Renewal%20%26%20terms&body=Bonjour%20Zo%C3%A9"
         );
-        assert_eq!(
-            refused(core.ops_comms_mailto(&id, "zoe", "en")),
-            "bad_email"
+        // Blank, the person picks in their own mail.
+        let mut open = d.clone();
+        open.to_address = String::new();
+        core.ops_save_comms_draft(&open).unwrap();
+        assert!(
+            core.ops_comms_mailto(&id, "en")
+                .unwrap()
+                .starts_with("mailto:?subject=")
         );
         let before = fake.0.lock().unwrap().log.len();
         core.ops_record_comms_sent(&id, None).unwrap();

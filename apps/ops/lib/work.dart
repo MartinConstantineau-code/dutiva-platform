@@ -697,12 +697,15 @@ class _WorkflowFormState extends State<WorkflowForm> with Redraws {
         ),
       ],
       after: [
+        if (f case final wf? when wf.active && w.writesKind('task'))
+          StartWorkflowCard(workspace: w, workflowId: wf.id),
         OpsCard(
           title: context.t(OpsWorkflows.runs),
           children: [
             if (runs.isEmpty) Quiet(context.t(OpsWorkflows.noRuns)),
             for (final r in runs)
               ListTile(
+                key: ValueKey('workflow-run-${r.id}'),
                 contentPadding: EdgeInsets.zero,
                 title: Text(
                   context.t(
@@ -712,11 +715,84 @@ class _WorkflowFormState extends State<WorkflowForm> with Redraws {
                 subtitle: Text(
                   [
                     if (r.firedAt != null) formatWhen(r.firedAt!, french: context.isFrench),
+                    if (r.createdBy case final by?)
+                      if (w.team.where((t) => t.userId == by).firstOrNull case final t?)
+                        memberWords(context, w, t.id),
+                    if ((r.subjectType, r.subjectId) case (final t?, final i?))
+                      if (w.titleOf(t, i) case final title?)
+                        context.tf(OpsWorkflows.runAbout, {'title': title}),
                     ?r.error,
                   ].join(' · '),
                 ),
               ),
           ],
+        ),
+      ],
+    );
+  }
+}
+
+/// Fires a workflow by hand (online), about one record or none: the server
+/// writes the run and each step becomes an open task.
+class StartWorkflowCard extends StatefulWidget {
+  const StartWorkflowCard({super.key, required this.workspace, required this.workflowId});
+  final Workspace workspace;
+  final String workflowId;
+
+  @override
+  State<StartWorkflowCard> createState() => _StartWorkflowCardState();
+}
+
+class _StartWorkflowCardState extends State<StartWorkflowCard> {
+  String? _table;
+  String? _record;
+
+  Future<void> _start() async {
+    final w = widget.workspace;
+    final ok = await attempt(
+      context,
+      () => w.core.startWorkflow(widget.workflowId, _table, _table == null ? null : _record),
+    );
+    if (!ok) return;
+    await w.changed();
+    if (mounted) say(context, OpsWorkflows.started);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final w = widget.workspace;
+    return OpsCard(
+      key: const ValueKey('workflow-start'),
+      title: context.t(OpsWorkflows.start),
+      children: [
+        Quiet(context.t(OpsWorkflows.startNote)),
+        const SizedBox(height: Space.sm),
+        RecordChoice(
+          'workflow-about-kind',
+          OpsWorkflows.aboutKind,
+          _table,
+          [
+            for (final k in w.linkable)
+              (k.table, context.t(OpsTables.names[k.table] ?? OpsTables.names['tasks']!)),
+          ],
+          (v) => setState(() {
+            _table = v;
+            _record = null;
+          }),
+        ),
+        if (_table case final t?)
+          RecordChoice(
+            'workflow-about',
+            OpsWorkflows.about,
+            _record,
+            w.recordsOf(t),
+            (v) => setState(() => _record = v),
+          ),
+        FilledButton.tonalIcon(
+          key: const ValueKey('workflow-start-now'),
+          icon: const Icon(LucideIcons.play),
+          label: Text(context.t(OpsWorkflows.start)),
+          onPressed: _start,
         ),
       ],
     );

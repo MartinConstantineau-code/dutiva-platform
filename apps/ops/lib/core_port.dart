@@ -14,6 +14,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         Failure,
         FailureKind,
         OpsAccount,
+        OpsAccountBalance,
         OpsActivity,
         OpsApproval,
         OpsAuditEvent,
@@ -29,6 +30,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         OpsDocumentVersion,
         OpsDoor,
         OpsEntity,
+        OpsExportFile,
         OpsFiling,
         OpsFinanceDecision,
         OpsGovDecision,
@@ -46,6 +48,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         OpsPlan,
         OpsPlanStep,
         OpsRecentItem,
+        OpsRecordKind,
+        OpsRecordRef,
         OpsShareholder,
         OpsTask,
         OpsTeamMember,
@@ -71,13 +75,42 @@ abstract interface class CorePort {
   Future<void> setActiveOrganization(String organizationId);
   Future<String?> myMemberId();
 
+  /// The organization's profile (owners and admins; online); a null keeps
+  /// the field.
+  Future<void> updateOrganization({
+    String? name,
+    String? legalName,
+    String? country,
+    String? defaultLocale,
+  });
+
+  /// The name the member goes by, which their teams see (online).
+  Future<void> setDisplayName(String name);
+
   // The team (owners and admins write; online).
   Future<List<OpsTeamMember>> team();
   Future<void> setRole(String userId, String role, List<String> modules, String? expires);
   Future<void> removeMember(String userId);
-  Future<void> invite(String email, String role, List<String> modules, String? expires);
+
+  /// Records an invitation; its id. Nothing is sent.
+  Future<String> invite(String email, String role, List<String> modules, String? expires);
+
+  /// The core's note for the inviter's own mail, as a `mailto:`.
+  Future<String> invitationMailto(String email, String role, String lang);
   Future<List<OpsInvitation>> invitations();
   Future<void> withdrawInvitation(String id);
+
+  // The rules' lists, the core's: each kind's table, modules, links and
+  // approvals, and this member's reach; a table's records by title.
+  Future<List<OpsRecordKind>> recordKinds();
+  Future<List<OpsRecordRef>> recordsOf(String table);
+
+  /// Everything the member reaches, as the core's JSON (offline).
+  Future<String> export(String lang);
+
+  /// Each table the member reaches that holds a record, as the core's CSV
+  /// (offline).
+  Future<List<OpsExportFile>> exportCsv();
 
   // Relationships.
   Future<List<OpsCompany>> companies();
@@ -94,8 +127,9 @@ abstract interface class CorePort {
   Future<List<OpsCommsDraft>> commsDrafts();
   Future<String> saveCommsDraft(OpsCommsDraft d);
 
-  /// The `mailto:` that hands a draft to the member's own mail.
-  Future<String> commsMailto(String id, String to, String lang);
+  /// The `mailto:` that hands a draft to the member's own mail, to its
+  /// recipient.
+  Future<String> commsMailto(String id, String lang);
 
   /// The member's own mark that a draft went out; final.
   Future<void> recordCommsSent(String id);
@@ -115,6 +149,9 @@ abstract interface class CorePort {
   Future<List<OpsWorkflow>> workflows();
   Future<String> saveWorkflow(OpsWorkflow w);
   Future<List<OpsWorkflowRun>> workflowRuns();
+
+  /// Fires an active workflow by hand (online); the run's id.
+  Future<String> startWorkflow(String workflowId, String? subjectType, String? subjectId);
   Future<List<OpsApproval>> approvals();
   Future<String> requestApproval(String subjectType, String subjectId, String note);
   Future<void> decideApproval(String id, bool approve, String note);
@@ -142,8 +179,8 @@ abstract interface class CorePort {
   Future<List<OpsMovement>> movements();
   Future<String> saveMovement(OpsMovement m);
 
-  /// The exact sum of an account's recorded movements, as text.
-  Future<String> accountBalance(String accountId);
+  /// Every account's exact balance, in one call.
+  Future<List<OpsAccountBalance>> accountBalances();
   Future<List<OpsHolding>> holdings();
   Future<String> saveHolding(OpsHolding h);
   Future<List<OpsDeal>> deals();
@@ -169,6 +206,9 @@ abstract interface class CorePort {
 
   /// The member's record that a filing was filed on [on] (`YYYY-MM-DD`).
   Future<void> markFilingFiled(String id, String? on);
+
+  /// Takes a filed mark back: upcoming again, for the sweep to re-date.
+  Future<void> unfileFiling(String id);
 
   // What the server writes.
   Future<List<OpsNotification>> notifications();
@@ -215,6 +255,20 @@ class BridgeCore implements CorePort {
       _core.setOpsActiveOrganization(organizationId: organizationId);
   @override
   Future<String?> myMemberId() => _core.opsMyMemberId();
+  @override
+  Future<void> updateOrganization({
+    String? name,
+    String? legalName,
+    String? country,
+    String? defaultLocale,
+  }) => _core.opsUpdateOrganization(
+    name: name,
+    legalName: legalName,
+    country: country,
+    defaultLocale: defaultLocale,
+  );
+  @override
+  Future<void> setDisplayName(String name) => _core.opsSetDisplayName(name: name);
 
   @override
   Future<List<OpsTeamMember>> team() => _core.opsTeam();
@@ -224,12 +278,23 @@ class BridgeCore implements CorePort {
   @override
   Future<void> removeMember(String userId) => _core.opsRemoveMember(userId: userId);
   @override
-  Future<void> invite(String email, String role, List<String> modules, String? expires) =>
+  Future<String> invite(String email, String role, List<String> modules, String? expires) =>
       _core.opsInvite(email: email, role: role, modules: modules, accessExpiresAt: expires);
+  @override
+  Future<String> invitationMailto(String email, String role, String lang) =>
+      _core.opsInvitationMailto(email: email, role: role, lang: lang);
   @override
   Future<List<OpsInvitation>> invitations() => _core.opsInvitations();
   @override
   Future<void> withdrawInvitation(String id) => _core.opsWithdrawInvitation(id: id);
+  @override
+  Future<List<OpsRecordKind>> recordKinds() => _core.opsRecordKinds();
+  @override
+  Future<List<OpsRecordRef>> recordsOf(String table) => _core.opsRecordsOf(table: table);
+  @override
+  Future<String> export(String lang) => _core.opsExport(lang: lang);
+  @override
+  Future<List<OpsExportFile>> exportCsv() => _core.opsExportCsv();
 
   @override
   Future<List<OpsCompany>> companies() => _core.opsCompanies();
@@ -259,8 +324,7 @@ class BridgeCore implements CorePort {
   @override
   Future<String> saveCommsDraft(OpsCommsDraft d) => _core.opsSaveCommsDraft(d: d);
   @override
-  Future<String> commsMailto(String id, String to, String lang) =>
-      _core.opsCommsMailto(id: id, to: to, lang: lang);
+  Future<String> commsMailto(String id, String lang) => _core.opsCommsMailto(id: id, lang: lang);
   @override
   Future<void> recordCommsSent(String id) => _core.opsRecordCommsSent(id: id, at: null);
 
@@ -291,6 +355,9 @@ class BridgeCore implements CorePort {
   Future<String> saveWorkflow(OpsWorkflow w) => _core.opsSaveWorkflow(w: w);
   @override
   Future<List<OpsWorkflowRun>> workflowRuns() => _core.opsWorkflowRuns();
+  @override
+  Future<String> startWorkflow(String workflowId, String? subjectType, String? subjectId) => _core
+      .opsStartWorkflow(workflowId: workflowId, subjectType: subjectType, subjectId: subjectId);
   @override
   Future<List<OpsApproval>> approvals() => _core.opsApprovals();
   @override
@@ -343,7 +410,7 @@ class BridgeCore implements CorePort {
   @override
   Future<String> saveMovement(OpsMovement m) => _core.opsSaveMovement(m: m);
   @override
-  Future<String> accountBalance(String accountId) => _core.opsAccountBalance(accountId: accountId);
+  Future<List<OpsAccountBalance>> accountBalances() => _core.opsAccountBalances();
   @override
   Future<List<OpsHolding>> holdings() => _core.opsHoldings();
   @override
@@ -387,6 +454,8 @@ class BridgeCore implements CorePort {
   Future<String> saveFiling(OpsFiling f) => _core.opsSaveFiling(f: f);
   @override
   Future<void> markFilingFiled(String id, String? on) => _core.opsMarkFilingFiled(id: id, on_: on);
+  @override
+  Future<void> unfileFiling(String id) => _core.opsUnfileFiling(id: id);
 
   @override
   Future<List<OpsNotification>> notifications() => _core.opsNotifications();

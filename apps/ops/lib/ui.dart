@@ -3,12 +3,15 @@
 // native feel (Cupertino on Apple platforms, haptics on choices and
 // commits; AGENTS.md rule 8).
 
+import 'dart:convert';
+
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/ops.dart';
 import 'package:flutter/services.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:share_plus/share_plus.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import 'core_port.dart';
@@ -18,6 +21,20 @@ import 'workspace.dart';
 /// Opens a link outside the app (the member's own mail for a `mailto:`);
 /// a test replaces it.
 Future<bool> Function(Uri) openLink = launchUrl;
+
+/// Hands files to the platform's share sheet (a download in the browser):
+/// each a name, a media type and its text. A test replaces it.
+Future<void> Function(List<(String, String, String)> files, String subject) shareFiles =
+    (files, subject) => SharePlus.instance.share(
+      ShareParams(
+        files: [
+          for (final (name, mime, text) in files)
+            XFile.fromData(utf8.encode(text), mimeType: mime, name: name),
+        ],
+        fileNameOverrides: [for (final (name, _, _) in files) name],
+        subject: subject,
+      ),
+    );
 
 /// True on Apple platforms, where Cupertino controls are the native ones.
 bool isCupertino(BuildContext context) =>
@@ -426,14 +443,19 @@ class RecordChoice extends StatelessWidget {
   );
 }
 
-/// A team member, by role (the team carries no names): "You" for the
-/// member themself.
+/// What a team member goes by: the name they gave, else the address they
+/// sign in with, else their role; "You" for the member themself.
+String personWords(OpsTeamMember m) => m.displayName.isNotEmpty ? m.displayName : m.email;
+
+/// A team member in a line: "You", or their name (or address) and role.
 String memberWords(BuildContext context, Workspace w, String? id) {
   if (id == null) return '';
   if (w.isMe(id)) return context.t(OpsCommon.you);
   final m = w.member(id);
   if (m == null) return context.t(OpsCommon.someone);
-  return '${context.t(OpsRoles.names[m.role] ?? OpsCommon.someone)} · ${day(context, m.joinedAt)}';
+  final role = context.t(OpsRoles.names[m.role] ?? OpsCommon.someone);
+  final who = personWords(m);
+  return who.isEmpty ? role : '$who · $role';
 }
 
 /// A choice of team member.
