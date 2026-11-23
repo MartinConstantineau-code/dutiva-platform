@@ -72,8 +72,9 @@ void main() {
     // ear's one-time download: 1.
     expect(files['voice'], hasLength(44));
     // ADR-0012: Mira & your data, the own-server line on sign-in and Mira's
-    // own-model line.
-    expect(files['mind'], hasLength(103));
+    // own-model line; ADR-0018 as amended adds the "Where Mira thinks"
+    // screen's words (36).
+    expect(files['mind'], hasLength(139));
   });
 
   test('the guide has nine sections, each titled and described, and its starters', () {
