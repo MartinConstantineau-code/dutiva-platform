@@ -101,6 +101,12 @@ code in this repository. Read it alongside:
   Supabase project, the specs' domain kept with the core holding its
   rules, Paige on ADR-0018, the newsroom as plain HTML outside the app.
   Being built over a fake.
+- [ADR-0023](../adr/0023-ops-native.md) (accepted 2026-11-23):
+  Dutiva Ops native and self-serve for any organization, its own
+  Supabase project, the specs' modules kept with the core holding their
+  rules and exact amounts, five destinations (finance and governance
+  meet under Entities), Helm on ADR-0018 at the top of every page.
+  To be built over a fake.
 - [ADR-0021](../adr/0021-hr-advisor-ai.md) (accepted 2026-11-22): HR's
   Advisor on ADR-0018: all three places to think, the server decides
   what `dutiva` sees, a local model sees only the conversation, and a
