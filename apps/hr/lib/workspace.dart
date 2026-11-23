@@ -38,6 +38,13 @@ class Workspace extends ChangeNotifier {
   List<HrMembership> memberships = const [];
   List<HrPerson> people = const [];
   List<HrCase> cases = const [];
+  List<HrTask> tasks = const [];
+  List<HrPolicy> policies = const [];
+  List<HrFinding> findings = const [];
+  List<HrObligation> obligations = const [];
+  List<HrScoreSnapshot> scoreHistory = const [];
+  List<HrNotification> notifications = const [];
+  HrScore? score;
 
   /// The last sync's problem, shown as a quiet banner; null when it went
   /// through.
@@ -69,7 +76,21 @@ class Workspace extends ChangeNotifier {
     active = await core.activeMembership();
     people = await core.people();
     cases = await core.cases();
+    await _readCompliance();
+    notifications = await core.notifications();
   }
+
+  Future<void> _readCompliance() async {
+    tasks = await core.tasks();
+    policies = await core.policies();
+    findings = await core.findings();
+    obligations = await core.obligations();
+    score = await core.complianceScore();
+    scoreHistory = await core.scoreHistory();
+  }
+
+  /// Notifications not read yet.
+  int get unread => notifications.where((n) => n.readAt == null).length;
 
   /// After the code is accepted: the door, then the workspace.
   Future<void> signedIn(String signedInEmail) async {
@@ -105,6 +126,13 @@ class Workspace extends ChangeNotifier {
     memberships = const [];
     people = const [];
     cases = const [];
+    tasks = const [];
+    policies = const [];
+    findings = const [];
+    obligations = const [];
+    scoreHistory = const [];
+    notifications = const [];
+    score = null;
     notice = null;
     stage = Stage.signedOut;
     notifyListeners();
@@ -157,6 +185,27 @@ class Workspace extends ChangeNotifier {
   }
 
   Future<List<HrCaseNote>> caseNotes(String caseId) => core.caseNotes(caseId);
+
+  Future<String> _saved(Future<String> save) async {
+    final id = await save;
+    await _readCompliance();
+    notifyListeners();
+    unawaited(sync());
+    return id;
+  }
+
+  Future<String> saveTask(HrTask t) => _saved(core.saveTask(t));
+  Future<String> savePolicy(HrPolicy p) => _saved(core.savePolicy(p));
+  Future<String> saveFinding(HrFinding f) => _saved(core.saveFinding(f));
+  Future<String> saveObligation(HrObligation o) => _saved(core.saveObligation(o));
+
+  /// Marks one notification read, or all. Throws the core's [Failure]
+  /// (offline: it needs the network).
+  Future<void> markRead(String? id) async {
+    await core.markNotificationsRead(id);
+    notifications = await core.notifications();
+    notifyListeners();
+  }
 
   Future<void> addCaseNote(String caseId, String body) async {
     await core.addCaseNote(caseId, body);

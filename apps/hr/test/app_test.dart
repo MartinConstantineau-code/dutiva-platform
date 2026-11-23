@@ -1,7 +1,7 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
-import 'package:dutiva_hr/core_port.dart' show HrPerson;
+import 'package:dutiva_hr/core_port.dart' show HrNotification, HrPerson, HrScore, HrScoreComponent;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -270,6 +270,91 @@ void main() {
     });
   });
 
+  group('tasks, policies and compliance', () {
+    testWidgets('a task is added from All areas and ticked done', (tester) async {
+      final core = await pumpApp(tester);
+      await openTab(tester, HrCommon.allAreas);
+      await tester.tap(find.text(HrCompliance.tasks.en));
+      await tester.pumpAndSettle();
+      expect(find.text(HrCompliance.tasksEmpty.en), findsOneWidget);
+      await press(tester, 'add-task');
+      await type(tester, 'task-title', 'Post the ESA poster');
+      await press(tester, 'save-task');
+      expect(core.asked, contains('save task Post the ESA poster open'));
+      await tester.tap(find.byType(Checkbox).first);
+      await tester.pumpAndSettle();
+      expect(core.asked, contains('save task Post the ESA poster completed'));
+    });
+
+    testWidgets('a member adds a task but not a policy', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'member'),
+      );
+      await openTab(tester, HrCommon.allAreas);
+      final policies = find.text(HrCommon.policies.en);
+      await reach(tester, policies);
+      await tester.tap(policies);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('add-policy')), findsNothing);
+      expect(find.text(HrAccess.readOnly.en), findsOneWidget);
+    });
+
+    testWidgets('an owner adds a policy that needs a review, in French', (tester) async {
+      final core = await pumpApp(tester, french: true, size: laptop);
+      await openTab(tester, HrCommon.allAreas, french: true);
+      final policies = find.text(HrCommon.policies.fr);
+      await reach(tester, policies);
+      await tester.tap(policies);
+      await tester.pumpAndSettle();
+      await press(tester, 'add-policy');
+      await type(tester, 'policy-name', 'Politique de congés');
+      await press(tester, 'save-policy');
+      expect(core.asked, contains('save policy Politique de congés up_to_date'));
+      expect(find.text('Politique de congés'), findsOneWidget);
+    });
+
+    testWidgets('the score is the core\'s, capped and explained, never "compliant"', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..score = const HrScore(
+          score: 69,
+          capped: true,
+          openCritical: 1,
+          components: [
+            HrScoreComponent(key: 'policies', done: 2, total: 2, pct: 100),
+            HrScoreComponent(key: 'findings', done: 0, total: 1, pct: 0),
+          ],
+        );
+      await pumpApp(tester, core: core, theme: ThemeMode.dark);
+      // Home shows the score once there is one.
+      expect(find.byKey(const ValueKey('score')), findsOneWidget);
+      expect(find.text(HrCompliance.scoreCapped.en), findsOneWidget);
+      expect(find.text(HrCompliance.scoreNote.en), findsOneWidget);
+      expect(find.textContaining(RegExp(r'\bcompliant\b')), findsNothing);
+    });
+
+    testWidgets('a notification is read from the bell', (tester) async {
+      final core = FakeCore(signedIn: 'owner@maple.ca', organization: 'Maple Bakery')
+        ..notes.add(
+          const HrNotification(
+            id: 'n1',
+            kind: 'signing_completed',
+            titleEn: 'Offer letter signed',
+            titleFr: 'Lettre d’offre signée',
+          ),
+        );
+      await pumpApp(tester, core: core);
+      expect(find.text('1'), findsOneWidget);
+      await press(tester, 'open-notifications');
+      await tester.tap(find.text('Offer letter signed'));
+      await tester.pumpAndSettle();
+      expect(core.asked, contains('read n1'));
+      expect(find.byKey(const ValueKey('mark-all-read')), findsNothing);
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);
@@ -333,13 +418,15 @@ void main() {
     testWidgets('an area not in the app yet says where it is', (tester) async {
       await pumpApp(tester);
       await openTab(tester, HrCommon.allAreas);
-      await tester.tap(find.text(HrCommon.policies.en));
+      final hiring = find.text(HrCommon.hiring.en);
+      await reach(tester, hiring);
+      await tester.tap(hiring);
       await tester.pumpAndSettle();
       expect(find.text(HrCommon.notHereYet.en), findsOneWidget);
       // Back returns within the tab; the bar stays.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text(HrCommon.groupLaw.en), findsOneWidget);
+      expect(find.text(HrCommon.groupPeople.en), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 

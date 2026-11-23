@@ -2489,6 +2489,91 @@ impl DutivaCore {
         Ok(self.0.hr_add_case_note(&case_id, &body)?)
     }
 
+    /// The tasks: unfinished first by due date, then the rest.
+    pub fn hr_tasks(&self) -> Result<Vec<HrTask>, Failure> {
+        Ok(self.0.hr_tasks()?.into_iter().map(hr_task_out).collect())
+    }
+
+    /// Adds (empty id) or changes a task; returns its id.
+    pub fn hr_save_task(&self, task: HrTask) -> Result<String, Failure> {
+        Ok(self.0.hr_save_task(hr_task_in(task))?)
+    }
+
+    /// The policies, by name.
+    pub fn hr_policies(&self) -> Result<Vec<HrPolicy>, Failure> {
+        Ok(self
+            .0
+            .hr_policies()?
+            .into_iter()
+            .map(hr_policy_out)
+            .collect())
+    }
+
+    /// Adds or changes a policy; returns its id.
+    pub fn hr_save_policy(&self, policy: HrPolicy) -> Result<String, Failure> {
+        Ok(self.0.hr_save_policy(hr_policy_in(policy))?)
+    }
+
+    /// The findings: open first, most severe first.
+    pub fn hr_findings(&self) -> Result<Vec<HrFinding>, Failure> {
+        Ok(self
+            .0
+            .hr_findings()?
+            .into_iter()
+            .map(hr_finding_out)
+            .collect())
+    }
+
+    /// Adds or changes a finding; returns its id.
+    pub fn hr_save_finding(&self, finding: HrFinding) -> Result<String, Failure> {
+        Ok(self.0.hr_save_finding(hr_finding_in(finding))?)
+    }
+
+    /// The obligations, by when they are next due.
+    pub fn hr_obligations(&self) -> Result<Vec<HrObligation>, Failure> {
+        Ok(self
+            .0
+            .hr_obligations()?
+            .into_iter()
+            .map(hr_obligation_out)
+            .collect())
+    }
+
+    /// Adds or changes an obligation; returns its id.
+    pub fn hr_save_obligation(&self, obligation: HrObligation) -> Result<String, Failure> {
+        Ok(self.0.hr_save_obligation(hr_obligation_in(obligation))?)
+    }
+
+    /// HR's compliance score now, from the device's copy.
+    pub fn hr_compliance_score(&self) -> Result<HrScore, Failure> {
+        Ok(hr_score_out(self.0.hr_compliance_score()?))
+    }
+
+    /// The score by month as the server recorded it, newest first.
+    pub fn hr_score_history(&self) -> Result<Vec<HrScoreSnapshot>, Failure> {
+        Ok(self
+            .0
+            .hr_score_history()?
+            .into_iter()
+            .map(hr_score_snapshot_out)
+            .collect())
+    }
+
+    /// The member's notifications, newest first.
+    pub fn hr_notifications(&self) -> Result<Vec<HrNotification>, Failure> {
+        Ok(self
+            .0
+            .hr_notifications()?
+            .into_iter()
+            .map(hr_notification_out)
+            .collect())
+    }
+
+    /// Marks one notification read (online), or every one with none.
+    pub fn hr_mark_notifications_read(&self, id: Option<String>) -> Result<(), Failure> {
+        Ok(self.0.hr_mark_notifications_read(id.as_deref())?)
+    }
+
     /// Puts a vault's saved bytes back at `db_path` before it is opened
     /// there (the browser, ADR-0008); never over a vault already there.
     /// The bytes stay encrypted: only the key that wrote them opens them.
@@ -6124,5 +6209,332 @@ fn hr_note_out(n: dutiva_core::hr_work::HrCaseNote) -> HrCaseNote {
         created_at: n.created_at,
         pending_sync: n.sync.pending,
         sync_error: n.sync.error,
+    }
+}
+
+// ------------------------------------------- HR tasks, policies, compliance
+
+/// A task.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrTask {
+    /// The task's id (empty for a new one).
+    pub id: String,
+    /// What to do.
+    pub title: String,
+    /// More about it.
+    pub description: Option<String>,
+    /// The jurisdiction it concerns.
+    pub jurisdiction: Option<String>,
+    /// `general`, `document`, `onboarding`, `policy`, `law_update`, `renewal`, `signature` or `review`.
+    pub category: String,
+    /// `low`, `medium`, `high` or `critical`.
+    pub priority: String,
+    /// `open`, `in_progress`, `blocked`, `completed` or `cancelled`.
+    pub status: String,
+    /// When it is due (`YYYY-MM-DD`).
+    pub due_date: Option<String>,
+    /// When it was completed (RFC 3339).
+    pub completed_at: Option<String>,
+    /// What made it, if anything did; read only.
+    pub linked_kind: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// A policy.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrPolicy {
+    /// The policy's id (empty for a new one).
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// `up_to_date`, `needs_review` or `missing`.
+    pub status: String,
+    /// When it was last reviewed (`YYYY-MM-DD`).
+    pub last_reviewed: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// A compliance finding.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrFinding {
+    /// The finding's id (empty for a new one).
+    pub id: String,
+    /// What was found.
+    pub title: String,
+    /// More about it.
+    pub description: Option<String>,
+    /// What to do about it.
+    pub recommendation: Option<String>,
+    /// `info`, `low`, `medium`, `high` or `critical`.
+    pub severity: String,
+    /// The area it falls in.
+    pub category: String,
+    /// `open`, `accepted`, `in_progress`, `resolved` or `dismissed`.
+    pub status: String,
+    /// When it was resolved or dismissed (RFC 3339).
+    pub resolved_at: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// A recurring legal obligation.
+#[derive(Debug, Clone, PartialEq, Eq, Default)]
+pub struct HrObligation {
+    /// The obligation's id (empty for a new one).
+    pub id: String,
+    /// What is owed.
+    pub title: String,
+    /// The area it falls in.
+    pub area: Option<String>,
+    /// The jurisdiction it comes from.
+    pub jurisdiction: Option<String>,
+    /// When it is next due (`YYYY-MM-DD`).
+    pub due_on: Option<String>,
+    /// How often it comes back, in words.
+    pub recurrence: Option<String>,
+    /// Who owns it, by name.
+    pub owner_name: Option<String>,
+    /// `ok`, `in_progress` or `needs_evidence`.
+    pub status: String,
+    /// The evidence, in words.
+    pub evidence: Option<String>,
+    /// When the record was made (RFC 3339).
+    pub created_at: Option<String>,
+    /// Changed here and not yet accepted by the server.
+    pub pending_sync: bool,
+    /// The server's refusal code for the last change, if any.
+    pub sync_error: Option<String>,
+}
+
+/// One month of the score, as the server recorded it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrScoreSnapshot {
+    /// The month (`YYYY-MM-01`).
+    pub month: String,
+    /// The score, 0 to 100.
+    pub score: u32,
+    /// The headcount that month, if known.
+    pub headcount: Option<u32>,
+}
+
+/// One part of the score.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrScoreComponent {
+    /// `policies`, `tasks`, `findings` or `obligations`.
+    pub key: String,
+    /// How many are done.
+    pub done: u32,
+    /// How many count.
+    pub total: u32,
+    /// The share done, 0 to 100; none when nothing counts.
+    pub pct: Option<u32>,
+}
+
+/// One of the member's notifications.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrNotification {
+    /// Its id.
+    pub id: String,
+    /// What happened (`signing_completed`, `signing_declined`…).
+    pub kind: String,
+    /// The title in English.
+    pub title_en: String,
+    /// The title in French.
+    pub title_fr: String,
+    /// More, in English.
+    pub body_en: Option<String>,
+    /// More, in French.
+    pub body_fr: Option<String>,
+    /// When it was read (RFC 3339), if it was.
+    pub read_at: Option<String>,
+    /// When it came (RFC 3339).
+    pub created_at: Option<String>,
+}
+
+/// HR's compliance score, computed on the device.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrScore {
+    /// 0 to 100; none when no component has anything yet.
+    pub score: Option<u32>,
+    /// Held at the critical ceiling (69) by an open critical finding.
+    pub capped: bool,
+    /// Open critical findings.
+    pub open_critical: u32,
+    /// Its parts, in order.
+    pub components: Vec<HrScoreComponent>,
+}
+
+fn hr_task_out(x: dutiva_core::hr_compliance::HrTask) -> HrTask {
+    HrTask {
+        id: x.id,
+        title: x.title,
+        description: x.description,
+        jurisdiction: x.jurisdiction,
+        category: x.category,
+        priority: x.priority,
+        status: x.status,
+        due_date: x.due_date,
+        completed_at: x.completed_at,
+        linked_kind: x.linked_kind,
+        created_at: x.created_at,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+fn hr_task_in(x: HrTask) -> dutiva_core::hr_compliance::HrTask {
+    dutiva_core::hr_compliance::HrTask {
+        id: x.id,
+        title: x.title,
+        description: x.description,
+        jurisdiction: x.jurisdiction,
+        category: x.category,
+        priority: x.priority,
+        status: x.status,
+        due_date: x.due_date,
+        completed_at: x.completed_at,
+        linked_kind: x.linked_kind,
+        created_at: x.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_policy_out(x: dutiva_core::hr_compliance::HrPolicy) -> HrPolicy {
+    HrPolicy {
+        id: x.id,
+        name: x.name,
+        status: x.status,
+        last_reviewed: x.last_reviewed,
+        created_at: x.created_at,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+fn hr_policy_in(x: HrPolicy) -> dutiva_core::hr_compliance::HrPolicy {
+    dutiva_core::hr_compliance::HrPolicy {
+        id: x.id,
+        name: x.name,
+        status: x.status,
+        last_reviewed: x.last_reviewed,
+        created_at: x.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_finding_out(x: dutiva_core::hr_compliance::HrFinding) -> HrFinding {
+    HrFinding {
+        id: x.id,
+        title: x.title,
+        description: x.description,
+        recommendation: x.recommendation,
+        severity: x.severity,
+        category: x.category,
+        status: x.status,
+        resolved_at: x.resolved_at,
+        created_at: x.created_at,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+fn hr_finding_in(x: HrFinding) -> dutiva_core::hr_compliance::HrFinding {
+    dutiva_core::hr_compliance::HrFinding {
+        id: x.id,
+        title: x.title,
+        description: x.description,
+        recommendation: x.recommendation,
+        severity: x.severity,
+        category: x.category,
+        status: x.status,
+        resolved_at: x.resolved_at,
+        created_at: x.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_obligation_out(x: dutiva_core::hr_compliance::HrObligation) -> HrObligation {
+    HrObligation {
+        id: x.id,
+        title: x.title,
+        area: x.area,
+        jurisdiction: x.jurisdiction,
+        due_on: x.due_on,
+        recurrence: x.recurrence,
+        owner_name: x.owner_name,
+        status: x.status,
+        evidence: x.evidence,
+        created_at: x.created_at,
+        pending_sync: x.sync.pending,
+        sync_error: x.sync.error,
+    }
+}
+fn hr_obligation_in(x: HrObligation) -> dutiva_core::hr_compliance::HrObligation {
+    dutiva_core::hr_compliance::HrObligation {
+        id: x.id,
+        title: x.title,
+        area: x.area,
+        jurisdiction: x.jurisdiction,
+        due_on: x.due_on,
+        recurrence: x.recurrence,
+        owner_name: x.owner_name,
+        status: x.status,
+        evidence: x.evidence,
+        created_at: x.created_at,
+        sync: dutiva_core::hr_work::HrSyncState::default(),
+    }
+}
+
+fn hr_score_snapshot_out(x: dutiva_core::hr_compliance::HrScoreSnapshot) -> HrScoreSnapshot {
+    HrScoreSnapshot {
+        month: x.month,
+        score: x.score,
+        headcount: x.headcount,
+    }
+}
+
+fn hr_score_component_out(x: dutiva_core::hr_compliance::HrScoreComponent) -> HrScoreComponent {
+    HrScoreComponent {
+        key: x.key,
+        done: x.done,
+        total: x.total,
+        pct: x.pct,
+    }
+}
+
+fn hr_notification_out(x: dutiva_core::hr_compliance::HrNotification) -> HrNotification {
+    HrNotification {
+        id: x.id,
+        kind: x.kind,
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+        read_at: x.read_at,
+        created_at: x.created_at,
+    }
+}
+
+fn hr_score_out(x: dutiva_core::hr_compliance::HrScore) -> HrScore {
+    HrScore {
+        score: x.score,
+        capped: x.capped,
+        open_critical: x.open_critical,
+        components: x
+            .components
+            .into_iter()
+            .map(hr_score_component_out)
+            .collect(),
     }
 }

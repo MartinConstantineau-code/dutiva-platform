@@ -897,17 +897,41 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge(
     ): Int
@@ -1477,17 +1501,41 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_notifications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_obligations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(`ptr`: Long,`finding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_obligation(`ptr`: Long,`obligation`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(`ptr`: Long,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(`ptr`: Long,`policy`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(`ptr`: Long,`task`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_score_history(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_index_reviewed_knowledge(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Int
@@ -2343,22 +2391,58 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() and 0xFFFF) != 49029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() and 0xFFFF) != 45029) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() and 0xFFFF) != 16565) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door() and 0xFFFF) != 25152) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() and 0xFFFF) != 13302) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() and 0xFFFF) != 58673) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships() and 0xFFFF) != 13196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() and 0xFFFF) != 60426) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations() and 0xFFFF) != 14520) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people() and 0xFFFF) != 432) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies() and 0xFFFF) != 26612) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding() and 0xFFFF) != 1772) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation() and 0xFFFF) != 36807) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person() and 0xFFFF) != 7073) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy() and 0xFFFF) != 65398) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task() and 0xFFFF) != 64410) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history() and 0xFFFF) != 46628) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() and 0xFFFF) != 7448) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() and 0xFFFF) != 26101) {
@@ -3990,6 +4074,11 @@ public interface DutivaCoreInterface {
     fun `hrCases`(): List<HrCase>
     
     /**
+     * HR's compliance score now, from the device's copy.
+     */
+    fun `hrComplianceScore`(): HrScore
+    
+    /**
      * Creates the member's organization (self-serve) and lets them in.
      * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
      * platform is full.
@@ -4003,9 +4092,29 @@ public interface DutivaCoreInterface {
     fun `hrDoor`(): HrDoor
     
     /**
+     * The findings: open first, most severe first.
+     */
+    fun `hrFindings`(): List<HrFinding>
+    
+    /**
+     * Marks one notification read (online), or every one with none.
+     */
+    fun `hrMarkNotificationsRead`(`id`: kotlin.String?)
+    
+    /**
      * The member's organizations, as last read.
      */
     fun `hrMemberships`(): List<HrMembership>
+    
+    /**
+     * The member's notifications, newest first.
+     */
+    fun `hrNotifications`(): List<HrNotification>
+    
+    /**
+     * The obligations, by when they are next due.
+     */
+    fun `hrObligations`(): List<HrObligation>
     
     /**
      * The team, by name.
@@ -4013,14 +4122,49 @@ public interface DutivaCoreInterface {
     fun `hrPeople`(): List<HrPerson>
     
     /**
+     * The policies, by name.
+     */
+    fun `hrPolicies`(): List<HrPolicy>
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     fun `hrSaveCase`(`case`: HrCase): kotlin.String
     
     /**
+     * Adds or changes a finding; returns its id.
+     */
+    fun `hrSaveFinding`(`finding`: HrFinding): kotlin.String
+    
+    /**
+     * Adds or changes an obligation; returns its id.
+     */
+    fun `hrSaveObligation`(`obligation`: HrObligation): kotlin.String
+    
+    /**
      * Adds (empty id) or changes a person; returns the id.
      */
     fun `hrSavePerson`(`person`: HrPerson): kotlin.String
+    
+    /**
+     * Adds or changes a policy; returns its id.
+     */
+    fun `hrSavePolicy`(`policy`: HrPolicy): kotlin.String
+    
+    /**
+     * Adds (empty id) or changes a task; returns its id.
+     */
+    fun `hrSaveTask`(`task`: HrTask): kotlin.String
+    
+    /**
+     * The score by month as the server recorded it, newest first.
+     */
+    fun `hrScoreHistory`(): List<HrScoreSnapshot>
+    
+    /**
+     * The tasks: unfinished first by due date, then the rest.
+     */
+    fun `hrTasks`(): List<HrTask>
     
     /**
      * Makes reviewed knowledge findable by Mira; how many are left.
@@ -6691,6 +6835,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * HR's compliance score now, from the device's copy.
+     */
+    @Throws(DutivaException::class)override fun `hrComplianceScore`(): HrScore {
+            return FfiConverterTypeHrScore.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Creates the member's organization (self-serve) and lets them in.
      * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
      * platform is full.
@@ -6730,6 +6891,40 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The findings: open first, most severe first.
+     */
+    @Throws(DutivaException::class)override fun `hrFindings`(): List<HrFinding> {
+            return FfiConverterSequenceTypeHrFinding.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Marks one notification read (online), or every one with none.
+     */
+    @Throws(DutivaException::class)override fun `hrMarkNotificationsRead`(`id`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(
+        it,
+        
+        FfiConverterOptionalString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The member's organizations, as last read.
      */
     @Throws(DutivaException::class)override fun `hrMemberships`(): List<HrMembership> {
@@ -6747,6 +6942,40 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The member's notifications, newest first.
+     */
+    @Throws(DutivaException::class)override fun `hrNotifications`(): List<HrNotification> {
+            return FfiConverterSequenceTypeHrNotification.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_notifications(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The obligations, by when they are next due.
+     */
+    @Throws(DutivaException::class)override fun `hrObligations`(): List<HrObligation> {
+            return FfiConverterSequenceTypeHrObligation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_obligations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The team, by name.
      */
     @Throws(DutivaException::class)override fun `hrPeople`(): List<HrPerson> {
@@ -6754,6 +6983,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The policies, by name.
+     */
+    @Throws(DutivaException::class)override fun `hrPolicies`(): List<HrPolicy> {
+            return FfiConverterSequenceTypeHrPolicy.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(
         it,
         _status)
 }
@@ -6782,6 +7028,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Adds or changes a finding; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveFinding`(`finding`: HrFinding): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(
+        it,
+        
+        FfiConverterTypeHrFinding.lower(`finding`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds or changes an obligation; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveObligation`(`obligation`: HrObligation): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_obligation(
+        it,
+        
+        FfiConverterTypeHrObligation.lower(`obligation`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * Adds (empty id) or changes a person; returns the id.
      */
     @Throws(DutivaException::class)override fun `hrSavePerson`(`person`: HrPerson): kotlin.String {
@@ -6792,6 +7074,76 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         it,
         
         FfiConverterTypeHrPerson.lower(`person`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds or changes a policy; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrSavePolicy`(`policy`: HrPolicy): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(
+        it,
+        
+        FfiConverterTypeHrPolicy.lower(`policy`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Adds (empty id) or changes a task; returns its id.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveTask`(`task`: HrTask): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(
+        it,
+        
+        FfiConverterTypeHrTask.lower(`task`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The score by month as the server recorded it, newest first.
+     */
+    @Throws(DutivaException::class)override fun `hrScoreHistory`(): List<HrScoreSnapshot> {
+            return FfiConverterSequenceTypeHrScoreSnapshot.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_score_history(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The tasks: unfinished first by due date, then the rest.
+     */
+    @Throws(DutivaException::class)override fun `hrTasks`(): List<HrTask> {
+            return FfiConverterSequenceTypeHrTask.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(
+        it,
+        _status)
 }
     }
     )
@@ -15796,6 +16148,125 @@ public object FfiConverterTypeHrDoor: FfiConverterRustBuffer<HrDoor> {
 
 
 /**
+ * A compliance finding.
+ */
+data class HrFinding (
+    /**
+     * The finding's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What was found.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * More about it.
+     */
+    var `description`: kotlin.String?
+    , 
+    /**
+     * What to do about it.
+     */
+    var `recommendation`: kotlin.String?
+    , 
+    /**
+     * `info`, `low`, `medium`, `high` or `critical`.
+     */
+    var `severity`: kotlin.String
+    , 
+    /**
+     * The area it falls in.
+     */
+    var `category`: kotlin.String
+    , 
+    /**
+     * `open`, `accepted`, `in_progress`, `resolved` or `dismissed`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was resolved or dismissed (RFC 3339).
+     */
+    var `resolvedAt`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrFinding: FfiConverterRustBuffer<HrFinding> {
+    override fun read(buf: ByteBuffer): HrFinding {
+        return HrFinding(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrFinding) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`description`) +
+            FfiConverterOptionalString.allocationSize(value.`recommendation`) +
+            FfiConverterString.allocationSize(value.`severity`) +
+            FfiConverterString.allocationSize(value.`category`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`resolvedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrFinding, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`description`, buf)
+            FfiConverterOptionalString.write(value.`recommendation`, buf)
+            FfiConverterString.write(value.`severity`, buf)
+            FfiConverterString.write(value.`category`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`resolvedAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
  * One organization the member belongs to.
  */
 data class HrMembership (
@@ -15878,6 +16349,228 @@ public object FfiConverterTypeHrMembership: FfiConverterRustBuffer<HrMembership>
             FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
             FfiConverterBoolean.write(value.`writes`, buf)
             FfiConverterSequenceString.write(value.`modules`, buf)
+    }
+}
+
+
+
+/**
+ * One of the member's notifications.
+ */
+data class HrNotification (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What happened (`signing_completed`, `signing_declined`…).
+     */
+    var `kind`: kotlin.String
+    , 
+    /**
+     * The title in English.
+     */
+    var `titleEn`: kotlin.String
+    , 
+    /**
+     * The title in French.
+     */
+    var `titleFr`: kotlin.String
+    , 
+    /**
+     * More, in English.
+     */
+    var `bodyEn`: kotlin.String?
+    , 
+    /**
+     * More, in French.
+     */
+    var `bodyFr`: kotlin.String?
+    , 
+    /**
+     * When it was read (RFC 3339), if it was.
+     */
+    var `readAt`: kotlin.String?
+    , 
+    /**
+     * When it came (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrNotification: FfiConverterRustBuffer<HrNotification> {
+    override fun read(buf: ByteBuffer): HrNotification {
+        return HrNotification(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrNotification) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`kind`) +
+            FfiConverterString.allocationSize(value.`titleEn`) +
+            FfiConverterString.allocationSize(value.`titleFr`) +
+            FfiConverterOptionalString.allocationSize(value.`bodyEn`) +
+            FfiConverterOptionalString.allocationSize(value.`bodyFr`) +
+            FfiConverterOptionalString.allocationSize(value.`readAt`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: HrNotification, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`kind`, buf)
+            FfiConverterString.write(value.`titleEn`, buf)
+            FfiConverterString.write(value.`titleFr`, buf)
+            FfiConverterOptionalString.write(value.`bodyEn`, buf)
+            FfiConverterOptionalString.write(value.`bodyFr`, buf)
+            FfiConverterOptionalString.write(value.`readAt`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+    }
+}
+
+
+
+/**
+ * A recurring legal obligation.
+ */
+data class HrObligation (
+    /**
+     * The obligation's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What is owed.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * The area it falls in.
+     */
+    var `area`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction it comes from.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * When it is next due (`YYYY-MM-DD`).
+     */
+    var `dueOn`: kotlin.String?
+    , 
+    /**
+     * How often it comes back, in words.
+     */
+    var `recurrence`: kotlin.String?
+    , 
+    /**
+     * Who owns it, by name.
+     */
+    var `ownerName`: kotlin.String?
+    , 
+    /**
+     * `ok`, `in_progress` or `needs_evidence`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * The evidence, in words.
+     */
+    var `evidence`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrObligation: FfiConverterRustBuffer<HrObligation> {
+    override fun read(buf: ByteBuffer): HrObligation {
+        return HrObligation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrObligation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`area`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterOptionalString.allocationSize(value.`dueOn`) +
+            FfiConverterOptionalString.allocationSize(value.`recurrence`) +
+            FfiConverterOptionalString.allocationSize(value.`ownerName`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`evidence`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrObligation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`area`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterOptionalString.write(value.`dueOn`, buf)
+            FfiConverterOptionalString.write(value.`recurrence`, buf)
+            FfiConverterOptionalString.write(value.`ownerName`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`evidence`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
     }
 }
 
@@ -16085,6 +16778,409 @@ public object FfiConverterTypeHrPerson: FfiConverterRustBuffer<HrPerson> {
             FfiConverterOptionalString.write(value.`terminationDate`, buf)
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`managerId`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * A policy.
+ */
+data class HrPolicy (
+    /**
+     * The policy's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * `up_to_date`, `needs_review` or `missing`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it was last reviewed (`YYYY-MM-DD`).
+     */
+    var `lastReviewed`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrPolicy: FfiConverterRustBuffer<HrPolicy> {
+    override fun read(buf: ByteBuffer): HrPolicy {
+        return HrPolicy(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrPolicy) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`lastReviewed`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrPolicy, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`lastReviewed`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * HR's compliance score, computed on the device.
+ */
+data class HrScore (
+    /**
+     * 0 to 100; none when no component has anything yet.
+     */
+    var `score`: kotlin.UInt?
+    , 
+    /**
+     * Held at the critical ceiling (69) by an open critical finding.
+     */
+    var `capped`: kotlin.Boolean
+    , 
+    /**
+     * Open critical findings.
+     */
+    var `openCritical`: kotlin.UInt
+    , 
+    /**
+     * Its parts, in order.
+     */
+    var `components`: List<HrScoreComponent>
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrScore: FfiConverterRustBuffer<HrScore> {
+    override fun read(buf: ByteBuffer): HrScore {
+        return HrScore(
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterSequenceTypeHrScoreComponent.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrScore) = (
+            FfiConverterOptionalUInt.allocationSize(value.`score`) +
+            FfiConverterBoolean.allocationSize(value.`capped`) +
+            FfiConverterUInt.allocationSize(value.`openCritical`) +
+            FfiConverterSequenceTypeHrScoreComponent.allocationSize(value.`components`)
+    )
+
+    override fun write(value: HrScore, buf: ByteBuffer) {
+            FfiConverterOptionalUInt.write(value.`score`, buf)
+            FfiConverterBoolean.write(value.`capped`, buf)
+            FfiConverterUInt.write(value.`openCritical`, buf)
+            FfiConverterSequenceTypeHrScoreComponent.write(value.`components`, buf)
+    }
+}
+
+
+
+/**
+ * One part of the score.
+ */
+data class HrScoreComponent (
+    /**
+     * `policies`, `tasks`, `findings` or `obligations`.
+     */
+    var `key`: kotlin.String
+    , 
+    /**
+     * How many are done.
+     */
+    var `done`: kotlin.UInt
+    , 
+    /**
+     * How many count.
+     */
+    var `total`: kotlin.UInt
+    , 
+    /**
+     * The share done, 0 to 100; none when nothing counts.
+     */
+    var `pct`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrScoreComponent: FfiConverterRustBuffer<HrScoreComponent> {
+    override fun read(buf: ByteBuffer): HrScoreComponent {
+        return HrScoreComponent(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrScoreComponent) = (
+            FfiConverterString.allocationSize(value.`key`) +
+            FfiConverterUInt.allocationSize(value.`done`) +
+            FfiConverterUInt.allocationSize(value.`total`) +
+            FfiConverterOptionalUInt.allocationSize(value.`pct`)
+    )
+
+    override fun write(value: HrScoreComponent, buf: ByteBuffer) {
+            FfiConverterString.write(value.`key`, buf)
+            FfiConverterUInt.write(value.`done`, buf)
+            FfiConverterUInt.write(value.`total`, buf)
+            FfiConverterOptionalUInt.write(value.`pct`, buf)
+    }
+}
+
+
+
+/**
+ * One month of the score, as the server recorded it.
+ */
+data class HrScoreSnapshot (
+    /**
+     * The month (`YYYY-MM-01`).
+     */
+    var `month`: kotlin.String
+    , 
+    /**
+     * The score, 0 to 100.
+     */
+    var `score`: kotlin.UInt
+    , 
+    /**
+     * The headcount that month, if known.
+     */
+    var `headcount`: kotlin.UInt?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrScoreSnapshot: FfiConverterRustBuffer<HrScoreSnapshot> {
+    override fun read(buf: ByteBuffer): HrScoreSnapshot {
+        return HrScoreSnapshot(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrScoreSnapshot) = (
+            FfiConverterString.allocationSize(value.`month`) +
+            FfiConverterUInt.allocationSize(value.`score`) +
+            FfiConverterOptionalUInt.allocationSize(value.`headcount`)
+    )
+
+    override fun write(value: HrScoreSnapshot, buf: ByteBuffer) {
+            FfiConverterString.write(value.`month`, buf)
+            FfiConverterUInt.write(value.`score`, buf)
+            FfiConverterOptionalUInt.write(value.`headcount`, buf)
+    }
+}
+
+
+
+/**
+ * A task.
+ */
+data class HrTask (
+    /**
+     * The task's id (empty for a new one).
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * What to do.
+     */
+    var `title`: kotlin.String
+    , 
+    /**
+     * More about it.
+     */
+    var `description`: kotlin.String?
+    , 
+    /**
+     * The jurisdiction it concerns.
+     */
+    var `jurisdiction`: kotlin.String?
+    , 
+    /**
+     * `general`, `document`, `onboarding`, `policy`, `law_update`, `renewal`, `signature` or `review`.
+     */
+    var `category`: kotlin.String
+    , 
+    /**
+     * `low`, `medium`, `high` or `critical`.
+     */
+    var `priority`: kotlin.String
+    , 
+    /**
+     * `open`, `in_progress`, `blocked`, `completed` or `cancelled`.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    var `dueDate`: kotlin.String?
+    , 
+    /**
+     * When it was completed (RFC 3339).
+     */
+    var `completedAt`: kotlin.String?
+    , 
+    /**
+     * What made it, if anything did; read only.
+     */
+    var `linkedKind`: kotlin.String?
+    , 
+    /**
+     * When the record was made (RFC 3339).
+     */
+    var `createdAt`: kotlin.String?
+    , 
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrTask: FfiConverterRustBuffer<HrTask> {
+    override fun read(buf: ByteBuffer): HrTask {
+        return HrTask(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrTask) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`title`) +
+            FfiConverterOptionalString.allocationSize(value.`description`) +
+            FfiConverterOptionalString.allocationSize(value.`jurisdiction`) +
+            FfiConverterString.allocationSize(value.`category`) +
+            FfiConverterString.allocationSize(value.`priority`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterOptionalString.allocationSize(value.`dueDate`) +
+            FfiConverterOptionalString.allocationSize(value.`completedAt`) +
+            FfiConverterOptionalString.allocationSize(value.`linkedKind`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrTask, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`title`, buf)
+            FfiConverterOptionalString.write(value.`description`, buf)
+            FfiConverterOptionalString.write(value.`jurisdiction`, buf)
+            FfiConverterString.write(value.`category`, buf)
+            FfiConverterString.write(value.`priority`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterOptionalString.write(value.`dueDate`, buf)
+            FfiConverterOptionalString.write(value.`completedAt`, buf)
+            FfiConverterOptionalString.write(value.`linkedKind`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
@@ -23878,6 +24974,34 @@ public object FfiConverterSequenceTypeHrCaseNote: FfiConverterRustBuffer<List<Hr
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer<List<HrFinding>> {
+    override fun read(buf: ByteBuffer): List<HrFinding> {
+        val len = buf.getInt()
+        return List<HrFinding>(len) {
+            FfiConverterTypeHrFinding.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrFinding>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrFinding.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrFinding>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrFinding.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<HrMembership>> {
     override fun read(buf: ByteBuffer): List<HrMembership> {
         val len = buf.getInt()
@@ -23906,6 +25030,62 @@ public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrNotification: FfiConverterRustBuffer<List<HrNotification>> {
+    override fun read(buf: ByteBuffer): List<HrNotification> {
+        val len = buf.getInt()
+        return List<HrNotification>(len) {
+            FfiConverterTypeHrNotification.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrNotification>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrNotification.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrNotification>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrNotification.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrObligation: FfiConverterRustBuffer<List<HrObligation>> {
+    override fun read(buf: ByteBuffer): List<HrObligation> {
+        val len = buf.getInt()
+        return List<HrObligation>(len) {
+            FfiConverterTypeHrObligation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrObligation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrObligation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrObligation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrObligation.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrPerson: FfiConverterRustBuffer<List<HrPerson>> {
     override fun read(buf: ByteBuffer): List<HrPerson> {
         val len = buf.getInt()
@@ -23924,6 +25104,118 @@ public object FfiConverterSequenceTypeHrPerson: FfiConverterRustBuffer<List<HrPe
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrPerson.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrPolicy: FfiConverterRustBuffer<List<HrPolicy>> {
+    override fun read(buf: ByteBuffer): List<HrPolicy> {
+        val len = buf.getInt()
+        return List<HrPolicy>(len) {
+            FfiConverterTypeHrPolicy.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrPolicy>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrPolicy.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrPolicy>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrPolicy.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrScoreComponent: FfiConverterRustBuffer<List<HrScoreComponent>> {
+    override fun read(buf: ByteBuffer): List<HrScoreComponent> {
+        val len = buf.getInt()
+        return List<HrScoreComponent>(len) {
+            FfiConverterTypeHrScoreComponent.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrScoreComponent>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrScoreComponent.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrScoreComponent>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrScoreComponent.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrScoreSnapshot: FfiConverterRustBuffer<List<HrScoreSnapshot>> {
+    override fun read(buf: ByteBuffer): List<HrScoreSnapshot> {
+        val len = buf.getInt()
+        return List<HrScoreSnapshot>(len) {
+            FfiConverterTypeHrScoreSnapshot.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrScoreSnapshot>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrScoreSnapshot.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrScoreSnapshot>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrScoreSnapshot.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrTask: FfiConverterRustBuffer<List<HrTask>> {
+    override fun read(buf: ByteBuffer): List<HrTask> {
+        val len = buf.getInt()
+        return List<HrTask>(len) {
+            FfiConverterTypeHrTask.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrTask>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrTask.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrTask>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrTask.write(it, buf)
         }
     }
 }

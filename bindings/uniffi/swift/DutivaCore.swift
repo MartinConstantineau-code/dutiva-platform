@@ -1163,6 +1163,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrCases() throws  -> [HrCase]
     
     /**
+     * HR's compliance score now, from the device's copy.
+     */
+    func hrComplianceScore() throws  -> HrScore
+    
+    /**
      * Creates the member's organization (self-serve) and lets them in.
      * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
      * platform is full.
@@ -1176,9 +1181,29 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrDoor() throws  -> HrDoor
     
     /**
+     * The findings: open first, most severe first.
+     */
+    func hrFindings() throws  -> [HrFinding]
+    
+    /**
+     * Marks one notification read (online), or every one with none.
+     */
+    func hrMarkNotificationsRead(id: String?) throws 
+    
+    /**
      * The member's organizations, as last read.
      */
     func hrMemberships() throws  -> [HrMembership]
+    
+    /**
+     * The member's notifications, newest first.
+     */
+    func hrNotifications() throws  -> [HrNotification]
+    
+    /**
+     * The obligations, by when they are next due.
+     */
+    func hrObligations() throws  -> [HrObligation]
     
     /**
      * The team, by name.
@@ -1186,14 +1211,49 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrPeople() throws  -> [HrPerson]
     
     /**
+     * The policies, by name.
+     */
+    func hrPolicies() throws  -> [HrPolicy]
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     func hrSaveCase(`case`: HrCase) throws  -> String
     
     /**
+     * Adds or changes a finding; returns its id.
+     */
+    func hrSaveFinding(finding: HrFinding) throws  -> String
+    
+    /**
+     * Adds or changes an obligation; returns its id.
+     */
+    func hrSaveObligation(obligation: HrObligation) throws  -> String
+    
+    /**
      * Adds (empty id) or changes a person; returns the id.
      */
     func hrSavePerson(person: HrPerson) throws  -> String
+    
+    /**
+     * Adds or changes a policy; returns its id.
+     */
+    func hrSavePolicy(policy: HrPolicy) throws  -> String
+    
+    /**
+     * Adds (empty id) or changes a task; returns its id.
+     */
+    func hrSaveTask(task: HrTask) throws  -> String
+    
+    /**
+     * The score by month as the server recorded it, newest first.
+     */
+    func hrScoreHistory() throws  -> [HrScoreSnapshot]
+    
+    /**
+     * The tasks: unfinished first by due date, then the rest.
+     */
+    func hrTasks() throws  -> [HrTask]
     
     /**
      * Makes reviewed knowledge findable by Mira; how many are left.
@@ -3575,6 +3635,18 @@ open func hrCases()throws  -> [HrCase]  {
 }
     
     /**
+     * HR's compliance score now, from the device's copy.
+     */
+open func hrComplianceScore()throws  -> HrScore  {
+    return try  FfiConverterTypeHrScore_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Creates the member's organization (self-serve) and lets them in.
      * `Rejected("waitlist")` or `Rejected("capacity_reached")` when the
      * platform is full.
@@ -3604,6 +3676,30 @@ open func hrDoor()throws  -> HrDoor  {
 }
     
     /**
+     * The findings: open first, most severe first.
+     */
+open func hrFindings()throws  -> [HrFinding]  {
+    return try  FfiConverterSequenceTypeHrFinding.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Marks one notification read (online), or every one with none.
+     */
+open func hrMarkNotificationsRead(id: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The member's organizations, as last read.
      */
 open func hrMemberships()throws  -> [HrMembership]  {
@@ -3616,12 +3712,48 @@ open func hrMemberships()throws  -> [HrMembership]  {
 }
     
     /**
+     * The member's notifications, newest first.
+     */
+open func hrNotifications()throws  -> [HrNotification]  {
+    return try  FfiConverterSequenceTypeHrNotification.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_notifications(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The obligations, by when they are next due.
+     */
+open func hrObligations()throws  -> [HrObligation]  {
+    return try  FfiConverterSequenceTypeHrObligation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_obligations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The team, by name.
      */
 open func hrPeople()throws  -> [HrPerson]  {
     return try  FfiConverterSequenceTypeHrPerson.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The policies, by name.
+     */
+open func hrPolicies()throws  -> [HrPolicy]  {
+    return try  FfiConverterSequenceTypeHrPolicy.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -3641,6 +3773,32 @@ open func hrSaveCase(`case`: HrCase)throws  -> String  {
 }
     
     /**
+     * Adds or changes a finding; returns its id.
+     */
+open func hrSaveFinding(finding: HrFinding)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHrFinding_lower(finding),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds or changes an obligation; returns its id.
+     */
+open func hrSaveObligation(obligation: HrObligation)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_obligation(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHrObligation_lower(obligation),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * Adds (empty id) or changes a person; returns the id.
      */
 open func hrSavePerson(person: HrPerson)throws  -> String  {
@@ -3649,6 +3807,56 @@ open func hrSavePerson(person: HrPerson)throws  -> String  {
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(
             self.uniffiCloneHandle(),
         FfiConverterTypeHrPerson_lower(person),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds or changes a policy; returns its id.
+     */
+open func hrSavePolicy(policy: HrPolicy)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHrPolicy_lower(policy),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Adds (empty id) or changes a task; returns its id.
+     */
+open func hrSaveTask(task: HrTask)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_task(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHrTask_lower(task),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The score by month as the server recorded it, newest first.
+     */
+open func hrScoreHistory()throws  -> [HrScoreSnapshot]  {
+    return try  FfiConverterSequenceTypeHrScoreSnapshot.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_score_history(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The tasks: unfinished first by due date, then the rest.
+     */
+open func hrTasks()throws  -> [HrTask]  {
+    return try  FfiConverterSequenceTypeHrTask.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(
+            self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
 }
@@ -11601,6 +11809,165 @@ public func FfiConverterTypeHrDoor_lower(_ value: HrDoor) -> RustBuffer {
 
 
 /**
+ * A compliance finding.
+ */
+public struct HrFinding: Equatable, Hashable {
+    /**
+     * The finding's id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What was found.
+     */
+    public var title: String
+    /**
+     * More about it.
+     */
+    public var description: String?
+    /**
+     * What to do about it.
+     */
+    public var recommendation: String?
+    /**
+     * `info`, `low`, `medium`, `high` or `critical`.
+     */
+    public var severity: String
+    /**
+     * The area it falls in.
+     */
+    public var category: String
+    /**
+     * `open`, `accepted`, `in_progress`, `resolved` or `dismissed`.
+     */
+    public var status: String
+    /**
+     * When it was resolved or dismissed (RFC 3339).
+     */
+    public var resolvedAt: String?
+    /**
+     * When the record was made (RFC 3339).
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The finding's id (empty for a new one).
+         */id: String, 
+        /**
+         * What was found.
+         */title: String, 
+        /**
+         * More about it.
+         */description: String?, 
+        /**
+         * What to do about it.
+         */recommendation: String?, 
+        /**
+         * `info`, `low`, `medium`, `high` or `critical`.
+         */severity: String, 
+        /**
+         * The area it falls in.
+         */category: String, 
+        /**
+         * `open`, `accepted`, `in_progress`, `resolved` or `dismissed`.
+         */status: String, 
+        /**
+         * When it was resolved or dismissed (RFC 3339).
+         */resolvedAt: String?, 
+        /**
+         * When the record was made (RFC 3339).
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.recommendation = recommendation
+        self.severity = severity
+        self.category = category
+        self.status = status
+        self.resolvedAt = resolvedAt
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrFinding: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrFinding: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrFinding {
+        return
+            try HrFinding(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                recommendation: FfiConverterOptionString.read(from: &buf), 
+                severity: FfiConverterString.read(from: &buf), 
+                category: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                resolvedAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrFinding, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterOptionString.write(value.recommendation, into: &buf)
+        FfiConverterString.write(value.severity, into: &buf)
+        FfiConverterString.write(value.category, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.resolvedAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFinding_lift(_ buf: RustBuffer) throws -> HrFinding {
+    return try FfiConverterTypeHrFinding.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrFinding_lower(_ value: HrFinding) -> RustBuffer {
+    return FfiConverterTypeHrFinding.lower(value)
+}
+
+
+/**
  * One organization the member belongs to.
  */
 public struct HrMembership: Equatable, Hashable {
@@ -11718,6 +12085,304 @@ public func FfiConverterTypeHrMembership_lift(_ buf: RustBuffer) throws -> HrMem
 #endif
 public func FfiConverterTypeHrMembership_lower(_ value: HrMembership) -> RustBuffer {
     return FfiConverterTypeHrMembership.lower(value)
+}
+
+
+/**
+ * One of the member's notifications.
+ */
+public struct HrNotification: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * What happened (`signing_completed`, `signing_declined`…).
+     */
+    public var kind: String
+    /**
+     * The title in English.
+     */
+    public var titleEn: String
+    /**
+     * The title in French.
+     */
+    public var titleFr: String
+    /**
+     * More, in English.
+     */
+    public var bodyEn: String?
+    /**
+     * More, in French.
+     */
+    public var bodyFr: String?
+    /**
+     * When it was read (RFC 3339), if it was.
+     */
+    public var readAt: String?
+    /**
+     * When it came (RFC 3339).
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * What happened (`signing_completed`, `signing_declined`…).
+         */kind: String, 
+        /**
+         * The title in English.
+         */titleEn: String, 
+        /**
+         * The title in French.
+         */titleFr: String, 
+        /**
+         * More, in English.
+         */bodyEn: String?, 
+        /**
+         * More, in French.
+         */bodyFr: String?, 
+        /**
+         * When it was read (RFC 3339), if it was.
+         */readAt: String?, 
+        /**
+         * When it came (RFC 3339).
+         */createdAt: String?) {
+        self.id = id
+        self.kind = kind
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+        self.readAt = readAt
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrNotification: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrNotification: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrNotification {
+        return
+            try HrNotification(
+                id: FfiConverterString.read(from: &buf), 
+                kind: FfiConverterString.read(from: &buf), 
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterOptionString.read(from: &buf), 
+                bodyFr: FfiConverterOptionString.read(from: &buf), 
+                readAt: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrNotification, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.kind, into: &buf)
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterOptionString.write(value.bodyEn, into: &buf)
+        FfiConverterOptionString.write(value.bodyFr, into: &buf)
+        FfiConverterOptionString.write(value.readAt, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrNotification_lift(_ buf: RustBuffer) throws -> HrNotification {
+    return try FfiConverterTypeHrNotification.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrNotification_lower(_ value: HrNotification) -> RustBuffer {
+    return FfiConverterTypeHrNotification.lower(value)
+}
+
+
+/**
+ * A recurring legal obligation.
+ */
+public struct HrObligation: Equatable, Hashable {
+    /**
+     * The obligation's id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What is owed.
+     */
+    public var title: String
+    /**
+     * The area it falls in.
+     */
+    public var area: String?
+    /**
+     * The jurisdiction it comes from.
+     */
+    public var jurisdiction: String?
+    /**
+     * When it is next due (`YYYY-MM-DD`).
+     */
+    public var dueOn: String?
+    /**
+     * How often it comes back, in words.
+     */
+    public var recurrence: String?
+    /**
+     * Who owns it, by name.
+     */
+    public var ownerName: String?
+    /**
+     * `ok`, `in_progress` or `needs_evidence`.
+     */
+    public var status: String
+    /**
+     * The evidence, in words.
+     */
+    public var evidence: String?
+    /**
+     * When the record was made (RFC 3339).
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The obligation's id (empty for a new one).
+         */id: String, 
+        /**
+         * What is owed.
+         */title: String, 
+        /**
+         * The area it falls in.
+         */area: String?, 
+        /**
+         * The jurisdiction it comes from.
+         */jurisdiction: String?, 
+        /**
+         * When it is next due (`YYYY-MM-DD`).
+         */dueOn: String?, 
+        /**
+         * How often it comes back, in words.
+         */recurrence: String?, 
+        /**
+         * Who owns it, by name.
+         */ownerName: String?, 
+        /**
+         * `ok`, `in_progress` or `needs_evidence`.
+         */status: String, 
+        /**
+         * The evidence, in words.
+         */evidence: String?, 
+        /**
+         * When the record was made (RFC 3339).
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.area = area
+        self.jurisdiction = jurisdiction
+        self.dueOn = dueOn
+        self.recurrence = recurrence
+        self.ownerName = ownerName
+        self.status = status
+        self.evidence = evidence
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrObligation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrObligation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrObligation {
+        return
+            try HrObligation(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                area: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                dueOn: FfiConverterOptionString.read(from: &buf), 
+                recurrence: FfiConverterOptionString.read(from: &buf), 
+                ownerName: FfiConverterOptionString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                evidence: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrObligation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.area, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterOptionString.write(value.dueOn, into: &buf)
+        FfiConverterOptionString.write(value.recurrence, into: &buf)
+        FfiConverterOptionString.write(value.ownerName, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.evidence, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrObligation_lift(_ buf: RustBuffer) throws -> HrObligation {
+    return try FfiConverterTypeHrObligation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrObligation_lower(_ value: HrObligation) -> RustBuffer {
+    return FfiConverterTypeHrObligation.lower(value)
 }
 
 
@@ -11992,6 +12657,561 @@ public func FfiConverterTypeHrPerson_lift(_ buf: RustBuffer) throws -> HrPerson 
 #endif
 public func FfiConverterTypeHrPerson_lower(_ value: HrPerson) -> RustBuffer {
     return FfiConverterTypeHrPerson.lower(value)
+}
+
+
+/**
+ * A policy.
+ */
+public struct HrPolicy: Equatable, Hashable {
+    /**
+     * The policy's id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * `up_to_date`, `needs_review` or `missing`.
+     */
+    public var status: String
+    /**
+     * When it was last reviewed (`YYYY-MM-DD`).
+     */
+    public var lastReviewed: String?
+    /**
+     * When the record was made (RFC 3339).
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The policy's id (empty for a new one).
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * `up_to_date`, `needs_review` or `missing`.
+         */status: String, 
+        /**
+         * When it was last reviewed (`YYYY-MM-DD`).
+         */lastReviewed: String?, 
+        /**
+         * When the record was made (RFC 3339).
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.status = status
+        self.lastReviewed = lastReviewed
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrPolicy: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrPolicy: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrPolicy {
+        return
+            try HrPolicy(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                lastReviewed: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrPolicy, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.lastReviewed, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrPolicy_lift(_ buf: RustBuffer) throws -> HrPolicy {
+    return try FfiConverterTypeHrPolicy.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrPolicy_lower(_ value: HrPolicy) -> RustBuffer {
+    return FfiConverterTypeHrPolicy.lower(value)
+}
+
+
+/**
+ * HR's compliance score, computed on the device.
+ */
+public struct HrScore: Equatable, Hashable {
+    /**
+     * 0 to 100; none when no component has anything yet.
+     */
+    public var score: UInt32?
+    /**
+     * Held at the critical ceiling (69) by an open critical finding.
+     */
+    public var capped: Bool
+    /**
+     * Open critical findings.
+     */
+    public var openCritical: UInt32
+    /**
+     * Its parts, in order.
+     */
+    public var components: [HrScoreComponent]
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * 0 to 100; none when no component has anything yet.
+         */score: UInt32?, 
+        /**
+         * Held at the critical ceiling (69) by an open critical finding.
+         */capped: Bool, 
+        /**
+         * Open critical findings.
+         */openCritical: UInt32, 
+        /**
+         * Its parts, in order.
+         */components: [HrScoreComponent]) {
+        self.score = score
+        self.capped = capped
+        self.openCritical = openCritical
+        self.components = components
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrScore: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrScore: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrScore {
+        return
+            try HrScore(
+                score: FfiConverterOptionUInt32.read(from: &buf), 
+                capped: FfiConverterBool.read(from: &buf), 
+                openCritical: FfiConverterUInt32.read(from: &buf), 
+                components: FfiConverterSequenceTypeHrScoreComponent.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrScore, into buf: inout [UInt8]) {
+        FfiConverterOptionUInt32.write(value.score, into: &buf)
+        FfiConverterBool.write(value.capped, into: &buf)
+        FfiConverterUInt32.write(value.openCritical, into: &buf)
+        FfiConverterSequenceTypeHrScoreComponent.write(value.components, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScore_lift(_ buf: RustBuffer) throws -> HrScore {
+    return try FfiConverterTypeHrScore.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScore_lower(_ value: HrScore) -> RustBuffer {
+    return FfiConverterTypeHrScore.lower(value)
+}
+
+
+/**
+ * One part of the score.
+ */
+public struct HrScoreComponent: Equatable, Hashable {
+    /**
+     * `policies`, `tasks`, `findings` or `obligations`.
+     */
+    public var key: String
+    /**
+     * How many are done.
+     */
+    public var done: UInt32
+    /**
+     * How many count.
+     */
+    public var total: UInt32
+    /**
+     * The share done, 0 to 100; none when nothing counts.
+     */
+    public var pct: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * `policies`, `tasks`, `findings` or `obligations`.
+         */key: String, 
+        /**
+         * How many are done.
+         */done: UInt32, 
+        /**
+         * How many count.
+         */total: UInt32, 
+        /**
+         * The share done, 0 to 100; none when nothing counts.
+         */pct: UInt32?) {
+        self.key = key
+        self.done = done
+        self.total = total
+        self.pct = pct
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrScoreComponent: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrScoreComponent: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrScoreComponent {
+        return
+            try HrScoreComponent(
+                key: FfiConverterString.read(from: &buf), 
+                done: FfiConverterUInt32.read(from: &buf), 
+                total: FfiConverterUInt32.read(from: &buf), 
+                pct: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrScoreComponent, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.key, into: &buf)
+        FfiConverterUInt32.write(value.done, into: &buf)
+        FfiConverterUInt32.write(value.total, into: &buf)
+        FfiConverterOptionUInt32.write(value.pct, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScoreComponent_lift(_ buf: RustBuffer) throws -> HrScoreComponent {
+    return try FfiConverterTypeHrScoreComponent.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScoreComponent_lower(_ value: HrScoreComponent) -> RustBuffer {
+    return FfiConverterTypeHrScoreComponent.lower(value)
+}
+
+
+/**
+ * One month of the score, as the server recorded it.
+ */
+public struct HrScoreSnapshot: Equatable, Hashable {
+    /**
+     * The month (`YYYY-MM-01`).
+     */
+    public var month: String
+    /**
+     * The score, 0 to 100.
+     */
+    public var score: UInt32
+    /**
+     * The headcount that month, if known.
+     */
+    public var headcount: UInt32?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The month (`YYYY-MM-01`).
+         */month: String, 
+        /**
+         * The score, 0 to 100.
+         */score: UInt32, 
+        /**
+         * The headcount that month, if known.
+         */headcount: UInt32?) {
+        self.month = month
+        self.score = score
+        self.headcount = headcount
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrScoreSnapshot: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrScoreSnapshot: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrScoreSnapshot {
+        return
+            try HrScoreSnapshot(
+                month: FfiConverterString.read(from: &buf), 
+                score: FfiConverterUInt32.read(from: &buf), 
+                headcount: FfiConverterOptionUInt32.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrScoreSnapshot, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.month, into: &buf)
+        FfiConverterUInt32.write(value.score, into: &buf)
+        FfiConverterOptionUInt32.write(value.headcount, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScoreSnapshot_lift(_ buf: RustBuffer) throws -> HrScoreSnapshot {
+    return try FfiConverterTypeHrScoreSnapshot.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrScoreSnapshot_lower(_ value: HrScoreSnapshot) -> RustBuffer {
+    return FfiConverterTypeHrScoreSnapshot.lower(value)
+}
+
+
+/**
+ * A task.
+ */
+public struct HrTask: Equatable, Hashable {
+    /**
+     * The task's id (empty for a new one).
+     */
+    public var id: String
+    /**
+     * What to do.
+     */
+    public var title: String
+    /**
+     * More about it.
+     */
+    public var description: String?
+    /**
+     * The jurisdiction it concerns.
+     */
+    public var jurisdiction: String?
+    /**
+     * `general`, `document`, `onboarding`, `policy`, `law_update`, `renewal`, `signature` or `review`.
+     */
+    public var category: String
+    /**
+     * `low`, `medium`, `high` or `critical`.
+     */
+    public var priority: String
+    /**
+     * `open`, `in_progress`, `blocked`, `completed` or `cancelled`.
+     */
+    public var status: String
+    /**
+     * When it is due (`YYYY-MM-DD`).
+     */
+    public var dueDate: String?
+    /**
+     * When it was completed (RFC 3339).
+     */
+    public var completedAt: String?
+    /**
+     * What made it, if anything did; read only.
+     */
+    public var linkedKind: String?
+    /**
+     * When the record was made (RFC 3339).
+     */
+    public var createdAt: String?
+    /**
+     * Changed here and not yet accepted by the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal code for the last change, if any.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The task's id (empty for a new one).
+         */id: String, 
+        /**
+         * What to do.
+         */title: String, 
+        /**
+         * More about it.
+         */description: String?, 
+        /**
+         * The jurisdiction it concerns.
+         */jurisdiction: String?, 
+        /**
+         * `general`, `document`, `onboarding`, `policy`, `law_update`, `renewal`, `signature` or `review`.
+         */category: String, 
+        /**
+         * `low`, `medium`, `high` or `critical`.
+         */priority: String, 
+        /**
+         * `open`, `in_progress`, `blocked`, `completed` or `cancelled`.
+         */status: String, 
+        /**
+         * When it is due (`YYYY-MM-DD`).
+         */dueDate: String?, 
+        /**
+         * When it was completed (RFC 3339).
+         */completedAt: String?, 
+        /**
+         * What made it, if anything did; read only.
+         */linkedKind: String?, 
+        /**
+         * When the record was made (RFC 3339).
+         */createdAt: String?, 
+        /**
+         * Changed here and not yet accepted by the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal code for the last change, if any.
+         */syncError: String?) {
+        self.id = id
+        self.title = title
+        self.description = description
+        self.jurisdiction = jurisdiction
+        self.category = category
+        self.priority = priority
+        self.status = status
+        self.dueDate = dueDate
+        self.completedAt = completedAt
+        self.linkedKind = linkedKind
+        self.createdAt = createdAt
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrTask: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrTask: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrTask {
+        return
+            try HrTask(
+                id: FfiConverterString.read(from: &buf), 
+                title: FfiConverterString.read(from: &buf), 
+                description: FfiConverterOptionString.read(from: &buf), 
+                jurisdiction: FfiConverterOptionString.read(from: &buf), 
+                category: FfiConverterString.read(from: &buf), 
+                priority: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                dueDate: FfiConverterOptionString.read(from: &buf), 
+                completedAt: FfiConverterOptionString.read(from: &buf), 
+                linkedKind: FfiConverterOptionString.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrTask, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterOptionString.write(value.description, into: &buf)
+        FfiConverterOptionString.write(value.jurisdiction, into: &buf)
+        FfiConverterString.write(value.category, into: &buf)
+        FfiConverterString.write(value.priority, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterOptionString.write(value.dueDate, into: &buf)
+        FfiConverterOptionString.write(value.completedAt, into: &buf)
+        FfiConverterOptionString.write(value.linkedKind, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTask_lift(_ buf: RustBuffer) throws -> HrTask {
+    return try FfiConverterTypeHrTask.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTask_lower(_ value: HrTask) -> RustBuffer {
+    return FfiConverterTypeHrTask.lower(value)
 }
 
 
@@ -20939,6 +22159,31 @@ fileprivate struct FfiConverterSequenceTypeHrCaseNote: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrFinding: FfiConverterRustBuffer {
+    typealias SwiftType = [HrFinding]
+
+    public static func write(_ value: [HrFinding], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrFinding.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrFinding] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrFinding]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrFinding.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer {
     typealias SwiftType = [HrMembership]
 
@@ -20964,6 +22209,56 @@ fileprivate struct FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrNotification: FfiConverterRustBuffer {
+    typealias SwiftType = [HrNotification]
+
+    public static func write(_ value: [HrNotification], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrNotification.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrNotification] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrNotification]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrNotification.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrObligation: FfiConverterRustBuffer {
+    typealias SwiftType = [HrObligation]
+
+    public static func write(_ value: [HrObligation], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrObligation.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrObligation] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrObligation]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrObligation.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrPerson: FfiConverterRustBuffer {
     typealias SwiftType = [HrPerson]
 
@@ -20981,6 +22276,106 @@ fileprivate struct FfiConverterSequenceTypeHrPerson: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrPerson.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrPolicy: FfiConverterRustBuffer {
+    typealias SwiftType = [HrPolicy]
+
+    public static func write(_ value: [HrPolicy], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrPolicy.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrPolicy] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrPolicy]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrPolicy.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrScoreComponent: FfiConverterRustBuffer {
+    typealias SwiftType = [HrScoreComponent]
+
+    public static func write(_ value: [HrScoreComponent], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrScoreComponent.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrScoreComponent] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrScoreComponent]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrScoreComponent.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrScoreSnapshot: FfiConverterRustBuffer {
+    typealias SwiftType = [HrScoreSnapshot]
+
+    public static func write(_ value: [HrScoreSnapshot], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrScoreSnapshot.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrScoreSnapshot] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrScoreSnapshot]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrScoreSnapshot.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrTask: FfiConverterRustBuffer {
+    typealias SwiftType = [HrTask]
+
+    public static func write(_ value: [HrTask], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrTask.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrTask] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrTask]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrTask.read(from: &buf))
         }
         return seq
     }
@@ -22599,22 +23994,58 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() != 49029) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() != 45029) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization() != 16565) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door() != 25152) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() != 13302) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read() != 58673) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships() != 13196) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() != 60426) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations() != 14520) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people() != 432) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies() != 26612) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 26903) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding() != 1772) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation() != 36807) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person() != 7073) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_policy() != 65398) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_task() != 64410) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_score_history() != 46628) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() != 7448) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_index_reviewed_knowledge() != 26101) {

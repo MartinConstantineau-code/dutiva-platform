@@ -66,6 +66,7 @@ pub enum CoreError {
     /// `blank_name`, `blank_title`, `blank_note`, `bad_email`, `bad_date`,
     /// `ends_before_start`, `bad_jurisdiction`, `bad_status`,
     /// `bad_case_type`, `bad_employment_type`, `bad_person`, `bad_manager`,
+    /// `bad_category`, `bad_priority`, `bad_severity`,
     /// `too_long`, `not_found`, `no_case`, `no_organization`,
     /// `not_a_member`, `not_allowed` (the member's role or scope does not
     /// write it), or `not_hr` (another product).

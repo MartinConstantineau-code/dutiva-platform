@@ -23,6 +23,17 @@ class FakeCore implements CorePort {
   /// rejection code (`waitlist`, `capacity_reached`).
   String? createRefusal;
 
+  final _tasks = <String, HrTask>{};
+  final _policies = <String, HrPolicy>{};
+  final _findings = <String, HrFinding>{};
+  final _obligations = <String, HrObligation>{};
+
+  /// The member's notifications; tests seed them.
+  final notes = <HrNotification>[];
+
+  /// What the core's score says; tests set it (the formula is the
+  /// core's, tested in Rust).
+  HrScore score = const HrScore(capped: false, openCritical: 0, components: []);
   final _people = <String, HrPerson>{};
   final _cases = <String, HrCase>{};
   final _notes = <HrCaseNote>[];
@@ -200,6 +211,133 @@ class FakeCore implements CorePort {
       ),
     );
     return id;
+  }
+
+  void _member() {
+    if (_membership == null) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'not_allowed');
+    }
+  }
+
+  @override
+  Future<List<HrTask>> tasks() async => _tasks.values.toList();
+
+  @override
+  Future<String> saveTask(HrTask t) async {
+    // Any member writes tasks (is_org_member).
+    _member();
+    if (t.title.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_title');
+    }
+    final id = t.id.isEmpty ? _id() : t.id;
+    asked.add('save task ${t.title.trim()} ${t.status}');
+    _tasks[id] = HrTask(
+      id: id,
+      title: t.title.trim(),
+      description: t.description,
+      category: t.category,
+      priority: t.priority,
+      status: t.status,
+      dueDate: t.dueDate,
+      completedAt: t.status == 'completed' ? '2026-11-22T12:00:00Z' : null,
+      linkedKind: t.linkedKind,
+      createdAt: t.createdAt ?? '2026-11-22T12:00:00Z',
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<List<HrPolicy>> policies() async => _policies.values.toList();
+
+  @override
+  Future<String> savePolicy(HrPolicy p) async {
+    _writer();
+    if (p.name.trim().isEmpty) throw const Failure(kind: FailureKind.invalidHr, code: 'blank_name');
+    final id = p.id.isEmpty ? _id() : p.id;
+    asked.add('save policy ${p.name.trim()} ${p.status}');
+    _policies[id] = HrPolicy(
+      id: id,
+      name: p.name.trim(),
+      status: p.status,
+      lastReviewed: p.lastReviewed,
+      createdAt: p.createdAt,
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<List<HrFinding>> findings() async => _findings.values.toList();
+
+  @override
+  Future<String> saveFinding(HrFinding f) async {
+    _member();
+    if (f.title.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_title');
+    }
+    final id = f.id.isEmpty ? _id() : f.id;
+    asked.add('save finding ${f.title.trim()} ${f.severity}');
+    _findings[id] = HrFinding(
+      id: id,
+      title: f.title.trim(),
+      severity: f.severity,
+      category: f.category,
+      status: f.status,
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<List<HrObligation>> obligations() async => _obligations.values.toList();
+
+  @override
+  Future<String> saveObligation(HrObligation o) async {
+    _writer();
+    if (o.title.trim().isEmpty) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'blank_title');
+    }
+    final id = o.id.isEmpty ? _id() : o.id;
+    asked.add('save obligation ${o.title.trim()}');
+    _obligations[id] = HrObligation(
+      id: id,
+      title: o.title.trim(),
+      status: o.status,
+      dueOn: o.dueOn,
+      pendingSync: true,
+    );
+    return id;
+  }
+
+  @override
+  Future<HrScore> complianceScore() async => score;
+
+  @override
+  Future<List<HrScoreSnapshot>> scoreHistory() async => const [];
+
+  @override
+  Future<List<HrNotification>> notifications() async => List.of(notes);
+
+  @override
+  Future<void> markNotificationsRead(String? id) async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    asked.add('read ${id ?? 'all'}');
+    for (var i = 0; i < notes.length; i++) {
+      final n = notes[i];
+      if (id == null || n.id == id) {
+        notes[i] = HrNotification(
+          id: n.id,
+          kind: n.kind,
+          titleEn: n.titleEn,
+          titleFr: n.titleFr,
+          bodyEn: n.bodyEn,
+          bodyFr: n.bodyFr,
+          readAt: '2026-11-22T12:00:00Z',
+          createdAt: n.createdAt,
+        );
+      }
+    }
   }
 
   @override

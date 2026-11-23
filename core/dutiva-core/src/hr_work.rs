@@ -30,7 +30,7 @@ const ACTIVE_ORG: &str = "hr_active_organization";
 /// Rows read per kind and sync (newest first).
 const ROWS_KEPT: u32 = 1000;
 
-fn invalid(code: &str) -> CoreError {
+pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidHr(code.to_owned())
 }
 
@@ -119,16 +119,38 @@ pub(crate) enum Kind {
     Person,
     Case,
     CaseNote,
+    Task,
+    Policy,
+    Finding,
+    Obligation,
+    ScoreSnapshot,
+    Notification,
 }
 
 impl Kind {
-    const ALL: [Self; 3] = [Self::Person, Self::Case, Self::CaseNote];
+    const ALL: [Self; 9] = [
+        Self::Person,
+        Self::Case,
+        Self::CaseNote,
+        Self::Task,
+        Self::Policy,
+        Self::Finding,
+        Self::Obligation,
+        Self::ScoreSnapshot,
+        Self::Notification,
+    ];
 
-    fn code(self) -> &'static str {
+    pub(crate) fn code(self) -> &'static str {
         match self {
             Self::Person => "person",
             Self::Case => "case",
             Self::CaseNote => "case_note",
+            Self::Task => "task",
+            Self::Policy => "policy",
+            Self::Finding => "finding",
+            Self::Obligation => "obligation",
+            Self::ScoreSnapshot => "score_snapshot",
+            Self::Notification => "notification",
         }
     }
 
@@ -137,10 +159,18 @@ impl Kind {
             Self::Person => "employees",
             Self::Case => "hr_cases",
             Self::CaseNote => "hr_case_notes",
+            Self::Task => "compliance_tasks",
+            Self::Policy => "hr_policies",
+            Self::Finding => "compliance_findings",
+            Self::Obligation => "hr_obligations",
+            Self::ScoreSnapshot => "compliance_score_snapshots",
+            Self::Notification => "hr_workspace_notifications",
         }
     }
 
-    /// The columns read and written (the server's names).
+    /// The columns read (the server's names). A change writes back the
+    /// row as last read with the member's fields over it, so a column the
+    /// app does not edit (a task's `metadata`, say) survives.
     fn columns(self) -> &'static str {
         match self {
             Self::Person => {
@@ -149,15 +179,62 @@ impl Kind {
             }
             Self::Case => "id,title,case_type,employee_id,jurisdiction,status,due_date,created_at",
             Self::CaseNote => "id,case_id,body,created_by,created_at",
+            Self::Task => {
+                "id,title,description,jurisdiction,category,priority,status,assigned_to,\
+                 document_id,due_at,completed_at,metadata,created_at"
+            }
+            Self::Policy => "id,name,status,last_reviewed,created_at",
+            Self::Finding => {
+                "id,title,description,recommendation,severity,category,status,document_id,\
+                 resolved_at,created_at"
+            }
+            Self::Obligation => {
+                "id,title,area,jurisdiction,due_on,recurrence,owner_name,status,evidence,created_at"
+            }
+            Self::ScoreSnapshot => "id,month,score,headcount,formula_version,created_at",
+            Self::Notification => {
+                "id,kind,title_en,title_fr,body_en,body_fr,href,document_id,read_at,created_at"
+            }
         }
     }
 
-    fn module(self) -> HrModule {
+    /// The module whose scope covers it; `None` for the ambient feed
+    /// (notifications are not module-scoped, migration 0244).
+    fn module(self) -> Option<HrModule> {
         match self {
-            Self::Person => HrModule::Employees,
-            Self::Case | Self::CaseNote => HrModule::Cases,
+            Self::Person => Some(HrModule::Employees),
+            Self::Case | Self::CaseNote => Some(HrModule::Cases),
+            Self::Task | Self::Finding | Self::Obligation | Self::ScoreSnapshot => {
+                Some(HrModule::Compliance)
+            }
+            Self::Policy => Some(HrModule::Policies),
+            Self::Notification => None,
         }
     }
+
+    /// Whether only owners and admins write it (`is_org_admin`); tasks and
+    /// findings take any member's change (`is_org_member`).
+    fn admin_writes(self) -> bool {
+        !matches!(self, Self::Task | Self::Finding)
+    }
+
+    /// Whether the device drafts changes to it (the score's snapshots and
+    /// the notifications are only read; a notification is marked read
+    /// through its RPC).
+    fn writable(self) -> bool {
+        !matches!(self, Self::ScoreSnapshot | Self::Notification)
+    }
+
+    /// Whether the rows are the member's own (`user_id`), not everyone's.
+    fn own_rows(self) -> bool {
+        matches!(self, Self::Notification)
+    }
+}
+
+/// Whether a member may open records of `kind`.
+fn kind_visible(m: &HrMembership, kind: Kind) -> bool {
+    kind.module()
+        .is_none_or(|module| module_visible(m.role, &m.granted_modules, module))
 }
 
 /// A record's sync state, as every view carries it.
@@ -289,18 +366,18 @@ pub const HR_JURISDICTIONS: [&str; 6] = [
     "Remote Federal",
 ];
 
-fn text(value: Option<String>, max: usize, code: &str) -> Result<Option<String>> {
+pub(crate) fn text(value: Option<String>, max: usize, code: &str) -> Result<Option<String>> {
     match value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()) {
         Some(v) if v.chars().count() > max => Err(invalid(code)),
         other => Ok(other),
     }
 }
 
-fn required(value: &str, max: usize, code: &str) -> Result<String> {
+pub(crate) fn required(value: &str, max: usize, code: &str) -> Result<String> {
     text(Some(value.to_owned()), max, code)?.ok_or_else(|| invalid(code))
 }
 
-fn day(value: Option<String>) -> Result<Option<String>> {
+pub(crate) fn day(value: Option<String>) -> Result<Option<String>> {
     let Some(v) = value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()) else {
         return Ok(None);
     };
@@ -309,7 +386,7 @@ fn day(value: Option<String>) -> Result<Option<String>> {
     Ok(Some(v))
 }
 
-fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
+pub(crate) fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
     if allowed.contains(&value) {
         Ok(value.to_owned())
     } else {
@@ -317,7 +394,7 @@ fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
     }
 }
 
-fn uuid_or(value: Option<String>, code: &str) -> Result<Option<String>> {
+pub(crate) fn uuid_or(value: Option<String>, code: &str) -> Result<Option<String>> {
     match value.filter(|v| !v.is_empty()) {
         Some(v) => Uuid::parse_str(&v)
             .map(|u| Some(u.to_string()))
@@ -444,7 +521,7 @@ impl Store {
     }
 
     /// Saves one record drafted on this device: a new revision, queued.
-    fn put_record(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+    pub(crate) fn put_record(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
         self.conn.execute(
             "INSERT INTO hr_records (kind, id, organization_id, body, revision, sent, error)
              VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
@@ -455,7 +532,7 @@ impl Store {
         Ok(())
     }
 
-    fn record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
+    pub(crate) fn record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
         self.conn
             .query_row(
                 "SELECT body FROM hr_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
@@ -468,7 +545,7 @@ impl Store {
     }
 
     /// Every record of `kind` in `org`, with its sync state.
-    fn records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, HrSyncState)>> {
+    pub(crate) fn records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, HrSyncState)>> {
         self.conn
             .prepare(
                 "SELECT body, revision > sent AND error IS NULL, error FROM hr_records
@@ -519,6 +596,16 @@ impl Store {
             "UPDATE hr_records SET sent = max(sent, ?3), error = ?4
              WHERE kind = ?1 AND id = ?2",
             params![kind.code(), id, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// Changes a record's body as the server already holds it (a
+    /// notification marked read): no new revision, nothing queued.
+    pub(crate) fn replace_body(&self, kind: Kind, id: &str, body: &Value) -> Result<()> {
+        self.conn.execute(
+            "UPDATE hr_records SET body = ?3 WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id, body.to_string()],
         )?;
         Ok(())
     }
@@ -601,18 +688,37 @@ impl Core {
             .ok_or_else(|| invalid("no_organization"))
     }
 
-    fn hr_writer(&self, kind: Kind) -> Result<HrMembership> {
+    pub(crate) fn hr_writer(&self, kind: Kind) -> Result<HrMembership> {
         let m = self.hr_active()?;
-        if !m.writes() || !module_visible(m.role, &m.granted_modules, kind.module()) {
+        if (kind.admin_writes() && !m.writes()) || !kind_visible(&m, kind) {
             return Err(invalid("not_allowed"));
         }
         Ok(m)
     }
 
-    fn hr_reader(&self, kind: Kind) -> Result<Option<HrMembership>> {
+    pub(crate) fn hr_reader(&self, kind: Kind) -> Result<Option<HrMembership>> {
         Ok(self
             .hr_active_membership()?
-            .filter(|m| module_visible(m.role, &m.granted_modules, kind.module())))
+            .filter(|m| kind_visible(m, kind)))
+    }
+
+    /// Saves a change over the row as last read, so columns the app does
+    /// not edit survive; stamps a new record's `created_at`.
+    pub(crate) fn hr_put(&self, kind: Kind, org: &str, id: &str, fields: Value) -> Result<()> {
+        let mut body = self
+            .db()
+            .record(kind, org, id)?
+            .unwrap_or_else(|| json!({}));
+        if let (Some(base), Value::Object(over)) = (body.as_object_mut(), fields) {
+            for (k, v) in over {
+                base.insert(k, v);
+            }
+        }
+        if body.get("created_at").is_none_or(Value::is_null) {
+            body["created_at"] = Value::String(crate::api::now_rfc3339());
+        }
+        body["id"] = Value::String(id.to_owned());
+        self.db().put_record(kind, org, id, &body)
     }
 
     /// The door (online): claims any invitation waiting for this email,
@@ -693,7 +799,7 @@ impl Core {
         self.hr_read_memberships(&mut session)
     }
 
-    fn typed<T: serde::de::DeserializeOwned>(
+    pub(crate) fn typed<T: serde::de::DeserializeOwned>(
         rows: Vec<(Value, HrSyncState)>,
     ) -> Vec<(T, HrSyncState)> {
         rows.into_iter()
@@ -854,13 +960,13 @@ impl Core {
         Ok(id)
     }
 
-    fn signed_in_user_id(&self) -> Option<String> {
+    pub(crate) fn signed_in_user_id(&self) -> Option<String> {
         self.fresh_session().ok().map(|s| s.user_id)
     }
 
     /// A new id for an empty one; an existing one must be this
     /// organization's record of that kind.
-    fn hr_id(&self, kind: Kind, org: &str, id: &str) -> Result<String> {
+    pub(crate) fn hr_id(&self, kind: Kind, org: &str, id: &str) -> Result<String> {
         if id.is_empty() {
             return Ok(Uuid::new_v4().to_string());
         }
@@ -871,7 +977,13 @@ impl Core {
     }
 
     /// Keeps the server's `created_at` on a change, or stamps a new record.
-    fn keep_created_at(&self, kind: Kind, org: &str, id: &str, body: &mut Value) -> Result<()> {
+    pub(crate) fn keep_created_at(
+        &self,
+        kind: Kind,
+        org: &str,
+        id: &str,
+        body: &mut Value,
+    ) -> Result<()> {
         let created = self
             .db()
             .record(kind, org, id)?
@@ -895,6 +1007,9 @@ impl Core {
         let mut pushed = 0;
         let queued = self.db().queued_records(&org)?;
         for (kind, id, revision, body) in queued {
+            if !kind.writable() {
+                continue;
+            }
             let mut row = body;
             row["organization_id"] = Value::String(org.clone());
             if let Some(obj) = row.as_object_mut() {
@@ -912,12 +1027,18 @@ impl Core {
                 pushed += 1;
             }
         }
+        let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
         for kind in Kind::ALL {
-            if !module_visible(m.role, &m.granted_modules, kind.module()) {
+            if !kind_visible(&m, kind) {
                 continue;
             }
+            let mine = if kind.own_rows() {
+                format!("&user_id=eq.{user}")
+            } else {
+                String::new()
+            };
             let path = format!(
-                "/rest/v1/{}?select={}&organization_id=eq.{}&order=created_at.desc&limit={ROWS_KEPT}",
+                "/rest/v1/{}?select={}&organization_id=eq.{}{mine}&order=created_at.desc&limit={ROWS_KEPT}",
                 kind.table(),
                 kind.columns(),
                 Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?,
@@ -1016,6 +1137,15 @@ mod tests {
             let mut s = self.0.lock().unwrap();
             match name {
                 "claim_org_invitations" => Ok(json!(0)),
+                "mark_hr_workspace_notification_read" => {
+                    let id = args["p_id"].as_str().unwrap().to_owned();
+                    let rows = s
+                        .tables
+                        .entry("hr_workspace_notifications".into())
+                        .or_default();
+                    rows.get_mut(&id).unwrap()["read_at"] = json!("2026-11-22T12:00:00Z");
+                    Ok(Value::Null)
+                }
                 "create_organization" if s.waitlist => Ok(json!({"error": "WAITLIST"})),
                 "create_organization" => {
                     let id = Uuid::new_v4().to_string();
@@ -1206,6 +1336,103 @@ mod tests {
             }])
             .unwrap();
         assert_eq!(core.hr_people().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn tasks_keep_what_the_app_does_not_edit_and_completion_is_stamped() {
+        use crate::hr_compliance::HrTask;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let id = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("compliance_tasks".into())
+            .or_default()
+            .insert(
+                id.clone(),
+                json!({"id": id, "organization_id": org, "title": "Review the leave policy",
+                       "category": "policy", "priority": "high", "status": "open",
+                       "due_at": "2026-12-01T00:00:00+00:00",
+                       "metadata": {"kind": "policy_review", "policy_id": "p1"},
+                       "created_at": "2026-11-01T00:00:00Z"}),
+            );
+        core.sync().unwrap();
+        let t = core.hr_tasks().unwrap().remove(0);
+        assert_eq!(t.due_date.as_deref(), Some("2026-12-01"));
+        assert_eq!(t.linked_kind.as_deref(), Some("policy_review"));
+
+        core.hr_save_task(HrTask {
+            status: "completed".into(),
+            ..t
+        })
+        .unwrap();
+        assert!(core.hr_tasks().unwrap()[0].completed_at.is_some());
+        core.sync().unwrap();
+        let s = fake.0.lock().unwrap();
+        let row = &s.tables["compliance_tasks"][&id];
+        assert_eq!(row["metadata"]["policy_id"], json!("p1"));
+        assert_eq!(row["status"], json!("completed"));
+        assert!(row["completed_at"].is_string());
+        assert_eq!(row["due_at"], json!("2026-12-01"));
+    }
+
+    #[test]
+    fn any_member_writes_tasks_but_only_admins_write_policies() {
+        use crate::hr_compliance::{HrPolicy, HrTask};
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        fake.0.lock().unwrap().role = "member".into();
+        core.sync().unwrap();
+        core.hr_save_task(HrTask {
+            title: "Post the ESA poster".into(),
+            category: "general".into(),
+            priority: "medium".into(),
+            status: "open".into(),
+            ..HrTask::default()
+        })
+        .unwrap();
+        assert!(matches!(
+            core.hr_save_policy(HrPolicy {
+                name: "Leave".into(),
+                status: "up_to_date".into(),
+                ..HrPolicy::default()
+            }),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+    }
+
+    #[test]
+    fn notifications_are_read_and_marked_read() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let id = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("hr_workspace_notifications".into())
+            .or_default()
+            .insert(
+                id.clone(),
+                json!({"id": id, "organization_id": org, "user_id": USER,
+                       "kind": "signing_completed", "title_en": "Signed", "title_fr": "Signé",
+                       "read_at": null, "created_at": "2026-11-22T10:00:00Z"}),
+            );
+        core.sync().unwrap();
+        let n = core.hr_notifications().unwrap();
+        assert_eq!(n.len(), 1);
+        assert!(n[0].read_at.is_none());
+        core.hr_mark_notifications_read(Some(&id)).unwrap();
+        assert!(core.hr_notifications().unwrap()[0].read_at.is_some());
+        // Marking read queues nothing.
+        assert_eq!(core.sync().unwrap().pushed, 0);
     }
 
     #[test]

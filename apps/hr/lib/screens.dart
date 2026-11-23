@@ -14,6 +14,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'adaptive.dart';
 import 'app.dart';
 import 'core_port.dart';
+import 'compliance.dart';
 import 'estimates.dart';
 import 'workspace.dart';
 
@@ -147,12 +148,60 @@ class HomeScreen extends StatelessWidget {
     final people = workspace.people.length;
     final open = workspace.cases.where((c) => c.status != 'resolved').length;
     final empty = people == 0 && workspace.cases.isEmpty;
+    final now = DateTime.now();
+    final overdue = overdueTasks(workspace.tasks, today(now));
+    final dueSoon = tasksDueThisWeek(workspace.tasks, now);
+    final unread = workspace.unread;
     return HrPage(
       title: context.t(HrCommon.homeTitle),
       children: [
-        if (workspace.active case final m?) Quiet(m.organizationName),
+        Row(
+          children: [
+            if (workspace.active case final m?) Expanded(child: Quiet(m.organizationName)),
+            Badge.count(
+              count: unread,
+              isLabelVisible: unread > 0,
+              child: IconButton(
+                key: const ValueKey('open-notifications'),
+                tooltip: context.t(HrCompliance.notifications),
+                icon: const Icon(LucideIcons.bell),
+                onPressed: () => Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NotificationsScreen(workspace: workspace),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: Space.sm),
         SyncNotice(workspace: workspace),
+        if (overdue > 0 || dueSoon > 0)
+          HrCard(
+            care: overdue > 0,
+            children: [
+              if (overdue > 0)
+                Text(
+                  context.tf(
+                    plural(overdue, HrCompliance.overdueCount, HrCompliance.overdueCountOther),
+                    {'n': '$overdue'},
+                  ),
+                ),
+              if (dueSoon > 0)
+                Text(
+                  context.tf(plural(dueSoon, HrCompliance.dueSoon, HrCompliance.dueSoonOther), {
+                    'n': '$dueSoon',
+                  }),
+                ),
+              TextButton(
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute<void>(builder: (_) => TasksScreen(workspace: workspace))),
+                child: Text(context.t(HrCompliance.tasks)),
+              ),
+            ],
+          ),
+        if (workspace.score?.score != null) ScoreCard(score: workspace.score),
         if (empty)
           HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
         else
@@ -225,6 +274,7 @@ class AreasScreen extends StatelessWidget {
   final Workspace workspace;
 
   static const groups = [
+    (HrCommon.groupWorkspace, [HrCompliance.tasks, HrCompliance.notifications]),
     (
       HrCommon.groupPeople,
       [HrCommon.workflows, HrCommon.hiring, HrCommon.wellbeing, HrCommon.messages],
@@ -233,6 +283,15 @@ class AreasScreen extends StatelessWidget {
     (HrCommon.groupPay, [HrCommon.compensation, HrCommon.compliance]),
     (HrCommon.groupWhole, [HrCommon.analytics]),
   ];
+
+  /// The area's screen where the app draws it; else where it is today.
+  Widget _page(Msg area) => switch (area) {
+    HrCompliance.tasks => TasksScreen(workspace: workspace),
+    HrCompliance.notifications => NotificationsScreen(workspace: workspace),
+    HrCommon.policies => PoliciesScreen(workspace: workspace),
+    HrCommon.compliance => ComplianceScreen(workspace: workspace),
+    _ => AreaScreen(area: area),
+  };
 
   @override
   Widget build(BuildContext context) {
@@ -251,7 +310,7 @@ class AreasScreen extends StatelessWidget {
                   trailing: Icon(LucideIcons.chevronRight, color: t.text3),
                   onTap: () =>
                       Navigator.of(context)
-                          .push(MaterialPageRoute<void>(builder: (_) => AreaScreen(area: area))),
+                          .push(MaterialPageRoute<void>(builder: (_) => _page(area))),
                 ),
             ],
           ),

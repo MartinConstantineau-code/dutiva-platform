@@ -78,7 +78,9 @@ class SyncLine extends StatelessWidget {
       children: [
         Icon(LucideIcons.cloudUpload, size: 14, color: t.text3),
         const SizedBox(width: Space.xs),
-        Text(context.t(HrAccess.pending), style: TextStyle(color: t.text3, fontSize: 13)),
+        Flexible(
+          child: Text(context.t(HrAccess.pending), style: TextStyle(color: t.text3, fontSize: 13)),
+        ),
       ],
     );
   }

@@ -10,7 +10,8 @@
 // - Invest's native words: `InvestLedger` and the app's own `strings.dart`;
 // - the words every app shares for carrying a memory (`CarryText`);
 // - Wellness's own `strings.dart`;
-// - all of HR's catalogue (`HrCommon`, `HrEstimates`): it mixes strings
+// - all of HR's catalogue (`HrCommon`, `HrEstimates`, `HrAccess`,
+//   `HrRecords`, `HrCompliance`): it mixes strings
 //   ported from the HR web app with self-authored ones, so a reviewer
 //   sees every one.
 // Invest's ported catalogue (common, memories, errors, status) carries the
@@ -50,6 +51,8 @@ const _sources = [
   'apps/invest/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/hr/common.dart',
   'packages/dutiva_l10n/lib/src/hr/estimates.dart',
+  'packages/dutiva_l10n/lib/src/hr/workspace.dart',
+  'packages/dutiva_l10n/lib/src/hr/compliance.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -101,7 +104,11 @@ const _screens = {
   'hr': {
     'shell': 'Navigation',
     'app': 'Navigation',
-    'screens': 'Home, People, Cases, All areas',
+    'screens': 'Home, All areas',
+    'records': 'People and Cases',
+    'sign_in': 'Sign-in and the organization door',
+    'workspace': 'Sync and errors',
+    'compliance': 'Tasks, policies, compliance, notifications',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {

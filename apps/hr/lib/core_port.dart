@@ -16,9 +16,17 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrCase,
         HrCaseNote,
         HrDoor,
+        HrFinding,
         HrMembership,
+        HrNotification,
+        HrObligation,
         HrOvertimePay,
         HrPerson,
+        HrPolicy,
+        HrScore,
+        HrScoreComponent,
+        HrScoreSnapshot,
+        HrTask,
         HrTerminationPay,
         SyncResult;
 
@@ -63,6 +71,23 @@ abstract interface class CorePort {
   Future<String> saveCase(HrCase c);
   Future<List<HrCaseNote>> caseNotes(String caseId);
   Future<String> addCaseNote(String caseId, String body);
+
+  Future<List<HrTask>> tasks();
+  Future<String> saveTask(HrTask task);
+  Future<List<HrPolicy>> policies();
+  Future<String> savePolicy(HrPolicy policy);
+  Future<List<HrFinding>> findings();
+  Future<String> saveFinding(HrFinding finding);
+  Future<List<HrObligation>> obligations();
+  Future<String> saveObligation(HrObligation obligation);
+
+  /// HR's compliance score, computed by the core from the device's copy.
+  Future<HrScore> complianceScore();
+  Future<List<HrScoreSnapshot>> scoreHistory();
+  Future<List<HrNotification>> notifications();
+
+  /// Marks one notification read (online), or all with null.
+  Future<void> markNotificationsRead(String? id);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -121,6 +146,32 @@ class BridgeCore implements CorePort {
   @override
   Future<String> addCaseNote(String caseId, String body) =>
       _core.hrAddCaseNote(caseId: caseId, body: body);
+
+  @override
+  Future<List<HrTask>> tasks() => _core.hrTasks();
+  @override
+  Future<String> saveTask(HrTask task) => _core.hrSaveTask(task: task);
+  @override
+  Future<List<HrPolicy>> policies() => _core.hrPolicies();
+  @override
+  Future<String> savePolicy(HrPolicy policy) => _core.hrSavePolicy(policy: policy);
+  @override
+  Future<List<HrFinding>> findings() => _core.hrFindings();
+  @override
+  Future<String> saveFinding(HrFinding finding) => _core.hrSaveFinding(finding: finding);
+  @override
+  Future<List<HrObligation>> obligations() => _core.hrObligations();
+  @override
+  Future<String> saveObligation(HrObligation obligation) =>
+      _core.hrSaveObligation(obligation: obligation);
+  @override
+  Future<HrScore> complianceScore() => _core.hrComplianceScore();
+  @override
+  Future<List<HrScoreSnapshot>> scoreHistory() => _core.hrScoreHistory();
+  @override
+  Future<List<HrNotification>> notifications() => _core.hrNotifications();
+  @override
+  Future<void> markNotificationsRead(String? id) => _core.hrMarkNotificationsRead(id: id);
 
   @override
   Future<SyncResult> sync() => _core.sync_();
