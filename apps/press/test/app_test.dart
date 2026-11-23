@@ -1,0 +1,386 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
+import 'package:dutiva_access/dutiva_access.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/press.dart';
+import 'package:dutiva_press/app.dart';
+import 'package:dutiva_press/core_port.dart';
+import 'package:dutiva_press/media.dart' as media;
+import 'package:dutiva_press/workspace.dart';
+import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'fake_core.dart';
+
+const phone = Size(390, 844);
+const laptop = Size(1280, 800);
+
+/// Pumps the app. By default someone is signed in, at an organization's
+/// desk that is empty, as a new owner's is.
+Future<FakeCore> pumpApp(
+  WidgetTester tester, {
+  Size size = phone,
+  bool french = false,
+  ThemeMode theme = ThemeMode.light,
+  Prefs? prefs,
+  FakeCore? core,
+}) async {
+  tester.view.physicalSize = size;
+  tester.view.devicePixelRatio = 1;
+  addTearDown(tester.view.reset);
+  final fake = core ?? FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+  final workspace = Workspace(fake);
+  await workspace.load();
+  await tester.pumpWidget(
+    PressApp(
+      boot: Future.value(workspace),
+      prefs: prefs ?? Prefs(locale: french ? supportedLocales.last : null, themeMode: theme),
+    ),
+  );
+  await tester.pumpAndSettle();
+  return fake;
+}
+
+/// The words in English, or French.
+String w(Msg m, {bool french = false}) => french ? m.fr : m.en;
+
+Future<void> reach(WidgetTester tester, Finder f) async {
+  // As a person would: done typing, so the field stops holding the view.
+  FocusManager.instance.primaryFocus?.unfocus();
+  await tester.pump();
+  await tester.scrollUntilVisible(f, 200, scrollable: find.byType(Scrollable).first);
+  await tester.pumpAndSettle();
+}
+
+Future<void> enter(WidgetTester tester, String key, String text) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.enterText(f, text);
+}
+
+Future<void> tap(WidgetTester tester, String key) async {
+  final f = find.byKey(ValueKey(key));
+  await reach(tester, f);
+  await tester.tap(f);
+  await tester.pumpAndSettle();
+}
+
+Future<void> pick(WidgetTester tester, String key, Msg option, {bool french = false}) async {
+  await tap(tester, key);
+  await tester.tap(find.text(w(option, french: french)).last);
+  await tester.pumpAndSettle();
+}
+
+Future<void> goTo(WidgetTester tester, Msg tab, {bool french = false}) async {
+  await tester.tap(find.text(w(tab, french: french)).last);
+  await tester.pumpAndSettle();
+}
+
+void main() {
+  group('the shell', () {
+    testWidgets('a phone has the bottom bar with the five destinations, each empty', (
+      tester,
+    ) async {
+      await pumpApp(tester);
+      expect(find.byType(NavigationBar), findsOneWidget);
+      expect(find.byKey(const ValueKey('empty-desk')), findsOneWidget);
+      for (final (tab, empty) in [
+        (PressCommon.plan, PressCampaigns.empty),
+        (PressCommon.studio, PressStudio.noReleases),
+        (PressCommon.media, PressMedia.noPitches),
+        (PressCommon.signal, PressSignal.noCoverage),
+      ]) {
+        await goTo(tester, tab);
+        expect(find.text(empty.en), findsOneWidget);
+      }
+    });
+
+    testWidgets('a laptop window has the rail, in French and dark', (tester) async {
+      await pumpApp(tester, size: laptop, french: true, theme: ThemeMode.dark);
+      expect(find.byType(NavigationRail), findsOneWidget);
+      expect(find.byType(NavigationBar), findsNothing);
+      expect(find.text(PressDesk.title.fr), findsOneWidget);
+      await goTo(tester, PressCommon.signal, french: true);
+      expect(find.text(PressSignal.noCoverage.fr), findsOneWidget);
+    });
+
+    testWidgets('iOS gets the Cupertino tab bar', (tester) async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      await pumpApp(tester);
+      expect(find.byType(CupertinoTabBar), findsOneWidget);
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    testWidgets('the build with no server set says so, never a demo', (tester) async {
+      final boot = Future<Workspace>.error(const NotConfigured())..ignore();
+      await tester.pumpWidget(PressApp(boot: boot, prefs: Prefs()));
+      await tester.pumpAndSettle();
+      expect(find.text(PressCommon.notConfigured.en), findsOneWidget);
+    });
+  });
+
+  group('signing in and the door', () {
+    testWidgets('a new person signs in with a code and names their organization', (tester) async {
+      final core = await pumpApp(tester, core: FakeCore());
+      await enter(tester, 'email', 'lee@maple.ca');
+      await tap(tester, 'send-code');
+      await enter(tester, 'code', '123456');
+      await tap(tester, 'verify');
+      expect(find.text(PressCommon.doorTitle.en), findsOneWidget);
+      await tap(tester, 'create-org');
+      expect(find.text(PressRules.codes['blank_name']!.en), findsOneWidget);
+      await enter(tester, 'org-name', 'Maple Bakery');
+      await tap(tester, 'create-org');
+      expect(core.organization, 'Maple Bakery');
+      expect(find.text('Maple Bakery'), findsOneWidget);
+      expect(find.byType(NavigationBar), findsOneWidget);
+    });
+
+    testWidgets('a wrong code says so, in French', (tester) async {
+      await pumpApp(tester, core: FakeCore(), french: true);
+      await enter(tester, 'email', 'lee@maple.ca');
+      await tap(tester, 'send-code');
+      await enter(tester, 'code', '000000');
+      await tap(tester, 'verify');
+      expect(find.text(PressCommon.badCode.fr), findsOneWidget);
+    });
+  });
+
+  group('the desk', () {
+    testWidgets('counts come from the records, and hide-counts hides them', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveCampaign(
+        const PressCampaign(
+          id: '',
+          name: 'Spring launch',
+          channel: 'press',
+          status: 'active',
+          objective: '',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core);
+      expect(find.byKey(const ValueKey('empty-desk')), findsNothing);
+      expect(
+        find.descendant(of: find.byKey(const ValueKey('count-active')), matching: find.text('1')),
+        findsOneWidget,
+      );
+
+      final prefs = Prefs(access: const AccessSettings().with_(AccessSetting.hideCounts, true));
+      await pumpApp(tester, core: core, prefs: prefs);
+      expect(find.byKey(const ValueKey('count-active')), findsNothing);
+      expect(find.text(PressDesk.comingUp.en), findsOneWidget);
+    });
+
+    testWidgets('offline, the desk says it is kept on this device', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery', offline: true),
+      );
+      expect(find.text(PressCommon.syncFailed.en), findsOneWidget);
+    });
+  });
+
+  group('plan', () {
+    testWidgets('a campaign is refused without a name, then saved and on the calendar', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.plan);
+      await tap(tester, 'new-campaign');
+      await tap(tester, 'campaign-save');
+      expect(find.text(PressRules.codes['blank_name']!.en), findsOneWidget);
+      await enter(tester, 'campaign-name', 'Spring launch');
+      await pick(tester, 'campaign-status', PressCampaigns.statuses['active']!);
+      await enter(tester, 'campaign-starts', dayOf());
+      await tap(tester, 'campaign-save');
+      expect(core.campaignList.single.status, 'active');
+      expect(find.byKey(ValueKey('campaign-${core.campaignList.single.id}')), findsOneWidget);
+      expect(
+        find.byKey(ValueKey('calendar-campaign-${core.campaignList.single.id}')),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the calendar moves a month at a time, in French', (tester) async {
+      await pumpApp(tester, french: true);
+      await goTo(tester, PressCommon.plan, french: true);
+      final now = DateTime.now();
+      final month = find.byKey(const ValueKey('calendar-month'));
+      await reach(tester, month);
+      expect(
+        (tester.widget<Text>(month).data ?? '').toLowerCase(),
+        contains(formatMonth(dayOf(DateTime(now.year, now.month)), french: true)),
+      );
+      await tap(tester, 'calendar-next');
+      expect(
+        tester.widget<Text>(month).data,
+        formatMonth(dayOf(DateTime(now.year, now.month + 1)), french: true),
+      );
+    });
+  });
+
+  group('studio', () {
+    testWidgets('a release reaches the newsroom only in both languages, once asked', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-release');
+      await enter(tester, 'release-title-en', 'Maple opens a second bakery');
+      await enter(tester, 'release-body-en', 'Maple Bakery opens on Queen Street.');
+      await tap(tester, 'release-publish');
+      expect(find.text(PressStudio.publishAsk.en), findsOneWidget);
+      await tap(tester, 'publish-confirm');
+      expect(find.text(PressRules.codes['not_bilingual']!.en), findsOneWidget);
+      expect(core.releaseList.single.newsroomState, 'internal');
+
+      await enter(tester, 'release-title-fr', 'Maple ouvre une deuxième boulangerie');
+      await enter(tester, 'release-body-fr', 'La boulangerie Maple ouvre rue Queen.');
+      await tap(tester, 'release-publish');
+      await tap(tester, 'publish-confirm');
+      expect(core.releaseList.single.newsroomState, 'published');
+      expect(find.byKey(const ValueKey('release-in-newsroom')), findsOneWidget);
+
+      await tap(tester, 'release-unpublish');
+      expect(core.releaseList.single.newsroomState, 'internal');
+      expect(find.byKey(const ValueKey('release-publish')), findsOneWidget);
+    });
+
+    testWidgets('cancelling the ask publishes nothing', (tester) async {
+      final core = await pumpApp(tester);
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-release');
+      await enter(tester, 'release-title-en', 'News');
+      await tap(tester, 'release-publish');
+      await tap(tester, 'publish-cancel');
+      expect(core.releaseList, isEmpty);
+    });
+
+    testWidgets('content marked published needs its address', (tester) async {
+      final core = await pumpApp(tester, french: true, theme: ThemeMode.dark);
+      await goTo(tester, PressCommon.studio, french: true);
+      await tap(tester, 'new-content');
+      await enter(tester, 'content-title-fr', 'Notre nouveau pain');
+      await pick(tester, 'content-status', PressStudio.statuses['published']!, french: true);
+      await tap(tester, 'content-save');
+      expect(find.text(PressRules.codes['no_address']!.fr), findsOneWidget);
+      await enter(tester, 'content-url', 'https://maple.ca/pain');
+      await tap(tester, 'content-save');
+      expect(core.contentList.single.titleFr, 'Notre nouveau pain');
+      expect(find.text('Notre nouveau pain'), findsOneWidget);
+    });
+  });
+
+  group('media', () {
+    testWidgets('a pitch opens in the person\'s mail, is marked sent, then its outcome', (
+      tester,
+    ) async {
+      final opened = <Uri>[];
+      media.openLink = (u) async {
+        opened.add(u);
+        return true;
+      };
+      addTearDown(() => media.openLink = (_) async => false);
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.media);
+      await tap(tester, 'new-outlet');
+      await enter(tester, 'outlet-name', 'Toronto Star');
+      await tap(tester, 'outlet-save');
+      await tap(tester, 'new-contact');
+      await enter(tester, 'contact-name', 'Sam Reporter');
+      await pick(tester, 'contact-outlet', const Msg('Toronto Star', 'Toronto Star'));
+      await enter(tester, 'contact-email', 'sam@star.ca');
+      await tap(tester, 'contact-save');
+      expect(core.contactList.single.outletId, core.outletList.single.id);
+
+      await tap(tester, 'new-pitch');
+      await pick(tester, 'pitch-contact', const Msg('Sam Reporter', 'Sam Reporter'));
+      await enter(tester, 'pitch-subject-en', 'A second bakery');
+      await tap(tester, 'pitch-open-mail');
+      expect(opened.single.toString(), startsWith('mailto:sam@star.ca'));
+      expect(core.pitchList.single.outletId, core.outletList.single.id);
+
+      await tap(tester, 'pitch-mark-sent');
+      expect(core.pitchList.single.status, 'sent');
+      expect(find.byKey(const ValueKey('pitch-mark-sent')), findsNothing);
+      await pick(tester, 'pitch-outcome', PressMedia.statuses['coverage']!);
+      await enter(tester, 'pitch-outcome-note', 'Story ran Friday');
+      await tap(tester, 'pitch-outcome-save');
+      expect(core.pitchList.single.status, 'coverage');
+      expect(core.pitchList.single.outcomeNote, 'Story ran Friday');
+    });
+
+    testWidgets('a pitch with no contact cannot open in mail', (tester) async {
+      await pumpApp(tester);
+      await goTo(tester, PressCommon.media);
+      await tap(tester, 'new-pitch');
+      await enter(tester, 'pitch-subject-en', 'Hello');
+      await tap(tester, 'pitch-open-mail');
+      expect(find.text(PressRules.codes['no_contact']!.en), findsOneWidget);
+    });
+  });
+
+  group('signal', () {
+    testWidgets('logged coverage shows in Signal and on the desk', (tester) async {
+      final core = await pumpApp(tester);
+      await goTo(tester, PressCommon.signal);
+      await tap(tester, 'new-mention');
+      await enter(tester, 'mention-title', 'Maple opens on Queen');
+      await enter(tester, 'mention-source', 'Toronto Star');
+      await pick(tester, 'mention-tone', PressSignal.tones['positive']!);
+      await tap(tester, 'mention-save');
+      expect(core.mentionList.single.sentiment, 'positive');
+      expect(find.byKey(ValueKey('mention-${core.mentionList.single.id}')), findsOneWidget);
+      await goTo(tester, PressCommon.desk);
+      expect(find.text('Maple opens on Queen'), findsOneWidget);
+    });
+  });
+
+  group('settings', () {
+    testWidgets('the only owner cannot leave, and is told why', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery', onlyOwner: true),
+      );
+      await tap(tester, 'open-settings');
+      await tap(tester, 'leave');
+      await tap(tester, 'leave-confirm');
+      expect(find.text(PressCommon.lastOwner.en), findsOneWidget);
+    });
+
+    testWidgets('leaving returns to the door', (tester) async {
+      final core = await pumpApp(tester);
+      await tap(tester, 'open-settings');
+      await tap(tester, 'leave');
+      await tap(tester, 'leave-confirm');
+      expect(core.organization, isNull);
+      expect(find.text(PressCommon.doorTitle.en), findsOneWidget);
+    });
+
+    testWidgets('signing out erases the device copy and returns to sign-in, in French', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, french: true, size: laptop);
+      await tap(tester, 'open-settings');
+      expect(find.text(PressCommon.signOutNote.fr), findsOneWidget);
+      await tap(tester, 'sign-out');
+      expect(core.signedIn, isNull);
+      expect(find.text(PressCommon.signInTitle.fr), findsOneWidget);
+    });
+
+    testWidgets('language and theme are this device\'s choices', (tester) async {
+      final kept = <String, String?>{};
+      final prefs = Prefs(write: (k, v) async => kept[k] = v);
+      await pumpApp(tester, prefs: prefs);
+      await tap(tester, 'open-settings');
+      await tester.tap(find.text('Français'));
+      await tester.pumpAndSettle();
+      expect(kept[languageKey], 'fr');
+      expect(find.text(PressCommon.settings.fr), findsWidgets);
+      await tester.tap(find.text(PressCommon.themeDark.fr));
+      await tester.pumpAndSettle();
+      expect(kept[themeKey], 'dark');
+    });
+  });
+}

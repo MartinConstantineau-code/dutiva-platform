@@ -1,0 +1,152 @@
+// What the Press app needs from the core. The real one is the Rust core over
+// flutter_rust_bridge (`BridgeCore`); tests use an in-memory fake, so every
+// screen is checked in both languages and themes without the native library.
+//
+// Every rule is the core's (`press.rs`, ADR-0022): who may move a campaign,
+// when a release reaches the newsroom, when a pitch is sent. The app only
+// asks, and shows the core's refusal codes in words.
+
+import 'package:dutiva_bridge/dutiva_bridge.dart';
+
+export 'package:dutiva_bridge/dutiva_bridge.dart'
+    show
+        Failure,
+        FailureKind,
+        PressCalendarItem,
+        PressCampaign,
+        PressContact,
+        PressContent,
+        PressDeskCounts,
+        PressDoor,
+        PressMembership,
+        PressMention,
+        PressOutlet,
+        PressPitch,
+        PressRelease,
+        SyncResult;
+
+abstract interface class CorePort {
+  /// The signed-in email, if anyone is signed in on this device.
+  Future<String?> signedInEmail();
+  Future<void> requestCode(String email);
+  Future<void> verifyCode(String email, String code);
+
+  /// Erases this device's copy of the desk.
+  Future<void> signOut();
+
+  /// Claims waiting invitations and reads the member's organizations.
+  Future<PressDoor> door();
+  Future<PressDoor> createOrganization(String name);
+  Future<PressDoor> leaveOrganization();
+  Future<List<PressMembership>> memberships();
+  Future<PressMembership?> activeMembership();
+  Future<void> setActiveOrganization(String organizationId);
+
+  Future<List<PressCampaign>> campaigns();
+  Future<String> saveCampaign(PressCampaign c);
+  Future<List<PressContent>> content();
+  Future<String> saveContent(PressContent c);
+  Future<List<PressRelease>> releases();
+  Future<String> saveRelease(PressRelease r);
+  Future<void> publishRelease(String id);
+  Future<void> unpublishRelease(String id);
+  Future<List<PressOutlet>> outlets();
+  Future<String> saveOutlet(PressOutlet o);
+  Future<List<PressContact>> contacts();
+  Future<String> saveContact(PressContact c);
+  Future<List<PressPitch>> pitches();
+  Future<String> savePitch(PressPitch p);
+  Future<String> pitchMailto(String id, String lang);
+  Future<void> markPitchSent(String id);
+  Future<void> pitchOutcome(String id, String outcome, String note);
+  Future<List<PressMention>> mentions();
+  Future<String> saveMention(PressMention m);
+
+  /// The editorial calendar between two days, in [lang]'s words (offline).
+  Future<List<PressCalendarItem>> calendar(String from, String to, String lang);
+
+  /// The Desk's counts as of [today] (offline).
+  Future<PressDeskCounts> deskCounts(String today);
+
+  /// Sends what is queued and reads the desk again.
+  Future<SyncResult> sync();
+}
+
+/// The real core.
+class BridgeCore implements CorePort {
+  BridgeCore(this._core);
+
+  final DutivaCore _core;
+
+  @override
+  Future<String?> signedInEmail() => _core.signedInEmail();
+  @override
+  Future<void> requestCode(String email) => _core.requestCode(email: email);
+  @override
+  Future<void> verifyCode(String email, String code) => _core.verifyCode(email: email, code: code);
+  @override
+  Future<void> signOut() => _core.signOut();
+
+  @override
+  Future<PressDoor> door() => _core.pressDoor();
+  @override
+  Future<PressDoor> createOrganization(String name) => _core.pressCreateOrganization(name: name);
+  @override
+  Future<PressDoor> leaveOrganization() => _core.pressLeaveOrganization();
+  @override
+  Future<List<PressMembership>> memberships() => _core.pressMemberships();
+  @override
+  Future<PressMembership?> activeMembership() => _core.pressActiveMembership();
+  @override
+  Future<void> setActiveOrganization(String organizationId) =>
+      _core.setPressActiveOrganization(organizationId: organizationId);
+
+  @override
+  Future<List<PressCampaign>> campaigns() => _core.pressCampaigns();
+  @override
+  Future<String> saveCampaign(PressCampaign c) => _core.pressSaveCampaign(campaign: c);
+  @override
+  Future<List<PressContent>> content() => _core.pressContent();
+  @override
+  Future<String> saveContent(PressContent c) => _core.pressSaveContent(content: c);
+  @override
+  Future<List<PressRelease>> releases() => _core.pressReleases();
+  @override
+  Future<String> saveRelease(PressRelease r) => _core.pressSaveRelease(release: r);
+  @override
+  Future<void> publishRelease(String id) => _core.pressPublishRelease(id: id);
+  @override
+  Future<void> unpublishRelease(String id) => _core.pressUnpublishRelease(id: id);
+  @override
+  Future<List<PressOutlet>> outlets() => _core.pressOutlets();
+  @override
+  Future<String> saveOutlet(PressOutlet o) => _core.pressSaveOutlet(outlet: o);
+  @override
+  Future<List<PressContact>> contacts() => _core.pressContacts();
+  @override
+  Future<String> saveContact(PressContact c) => _core.pressSaveContact(contact: c);
+  @override
+  Future<List<PressPitch>> pitches() => _core.pressPitches();
+  @override
+  Future<String> savePitch(PressPitch p) => _core.pressSavePitch(pitch: p);
+  @override
+  Future<String> pitchMailto(String id, String lang) => _core.pressPitchMailto(id: id, lang: lang);
+  @override
+  Future<void> markPitchSent(String id) => _core.pressMarkPitchSent(id: id, at: null);
+  @override
+  Future<void> pitchOutcome(String id, String outcome, String note) =>
+      _core.pressPitchOutcome(id: id, outcome: outcome, note: note);
+  @override
+  Future<List<PressMention>> mentions() => _core.pressMentions();
+  @override
+  Future<String> saveMention(PressMention m) => _core.pressSaveMention(mention: m);
+
+  @override
+  Future<List<PressCalendarItem>> calendar(String from, String to, String lang) =>
+      _core.pressCalendar(from: from, to: to, lang: lang);
+  @override
+  Future<PressDeskCounts> deskCounts(String today) => _core.pressDeskCounts(today: today);
+
+  @override
+  Future<SyncResult> sync() => _core.sync_();
+}

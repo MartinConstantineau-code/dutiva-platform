@@ -1,0 +1,297 @@
+// Press's building blocks: a page, a card, quiet words, form helpers, the
+// core's refusals in words, and native feel (Cupertino on Apple platforms,
+// haptics on choices and commits; AGENTS.md rule 8).
+
+import 'package:dutiva_design/dutiva_design.dart';
+import 'package:dutiva_l10n/dutiva_l10n.dart';
+import 'package:dutiva_l10n/press.dart';
+import 'package:flutter/services.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'core_port.dart';
+
+/// True on Apple platforms, where Cupertino controls are the native ones.
+bool isCupertino(BuildContext context) =>
+    const {TargetPlatform.iOS, TargetPlatform.macOS}.contains(Theme.of(context).platform);
+
+/// Haptics, the way native apps use them.
+abstract final class Feel {
+  static void selection() => HapticFeedback.selectionClick();
+  static void commit() => HapticFeedback.mediumImpact();
+}
+
+const _column = 720.0;
+
+/// The words for a failure: the core's rule by its code, else plainly.
+Msg failureWords(Failure f) => switch (f.kind) {
+  FailureKind.invalidPress => PressRules.codes[f.code] ?? PressCommon.failed,
+  FailureKind.offline => PressCommon.offline,
+  _ => PressCommon.failed,
+};
+
+/// A top-level page: a title, then a reading column that scrolls.
+class PressPage extends StatelessWidget {
+  const PressPage({
+    super.key,
+    required this.title,
+    required this.children,
+    this.actions = const [],
+  });
+
+  final String title;
+  final List<Widget> children;
+  final List<Widget> actions;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      bottom: false,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _column),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(Space.lg, Space.lg, Space.lg, Space.xl),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
+                      child: Text(title, style: Theme.of(context).textTheme.headlineSmall),
+                    ),
+                  ),
+                  ...actions,
+                ],
+              ),
+              const SizedBox(height: Space.md),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A pushed screen: an app bar, then a reading column.
+class PressScreen extends StatelessWidget {
+  const PressScreen({super.key, required this.title, required this.children});
+
+  final String title;
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: Text(title)),
+    body: SafeArea(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: _column),
+          child: ListView(
+            keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+            padding: const EdgeInsets.all(Space.lg),
+            children: children,
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
+/// A card with an optional title.
+class PressCard extends StatelessWidget {
+  const PressCard({super.key, this.title, required this.children, this.trailing});
+  final String? title;
+  final List<Widget> children;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    // A Material, so the rows on it ripple on it, not under it.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: Space.md),
+      child: Material(
+        color: t.panel,
+        shape: RoundedRectangleBorder(
+          side: BorderSide(color: t.line),
+          borderRadius: BorderRadius.circular(Radii.panel),
+        ),
+        child: Padding(
+          padding: const EdgeInsets.all(Space.lg),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (title != null)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: Space.sm),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Semantics(
+                          header: true,
+                          child: Text(title!, style: Theme.of(context).textTheme.titleMedium),
+                        ),
+                      ),
+                      ?trailing,
+                    ],
+                  ),
+                ),
+              ...children,
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Secondary words.
+class Quiet extends StatelessWidget {
+  const Quiet(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Text(
+    text,
+    style: Theme.of(context).textTheme.bodyMedium?.copyWith(color: DutivaTokens.of(context).text2),
+  );
+}
+
+/// An error line under a form, announced to screen readers.
+class FormError extends StatelessWidget {
+  const FormError(this.text, {super.key});
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(top: Space.sm),
+    child: Semantics(
+      liveRegion: true,
+      child: Text(text, style: TextStyle(color: DutivaTokens.of(context).neg)),
+    ),
+  );
+}
+
+/// A record not yet accepted, or refused, said under it.
+class SyncLine extends StatelessWidget {
+  const SyncLine({super.key, required this.pending, this.error});
+  final bool pending;
+  final String? error;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = DutivaTokens.of(context);
+    if (error != null) {
+      return Text(context.t(PressCommon.refused), style: TextStyle(color: t.neg));
+    }
+    if (!pending) return const SizedBox.shrink();
+    return Text(context.t(PressCommon.pending), style: TextStyle(color: t.text2));
+  }
+}
+
+/// A text field with a label and a key.
+class Field extends StatelessWidget {
+  const Field(this.keyName, this.label, this.controller, {super.key, this.lines = 1, this.type});
+  final String keyName;
+  final Msg label;
+  final TextEditingController controller;
+  final int lines;
+  final TextInputType? type;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.md),
+    child: TextField(
+      key: ValueKey(keyName),
+      controller: controller,
+      minLines: lines,
+      maxLines: lines == 1 ? 1 : lines + 4,
+      keyboardType: type ?? (lines > 1 ? TextInputType.multiline : TextInputType.text),
+      decoration: InputDecoration(labelText: context.t(label)),
+    ),
+  );
+}
+
+/// A choice among the core's codes, each in words.
+class Choice extends StatelessWidget {
+  const Choice(
+    this.keyName,
+    this.label,
+    this.value,
+    this.options,
+    this.onChanged, {
+    super.key,
+    this.empty,
+  });
+  final String keyName;
+  final Msg label;
+  final String? value;
+  final Map<String, Msg> options;
+  final ValueChanged<String?> onChanged;
+
+  /// The words for no choice, when none may be made.
+  final Msg? empty;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.only(bottom: Space.md),
+    child: DropdownButtonFormField<String?>(
+      key: ValueKey(keyName),
+      initialValue: value,
+      isExpanded: true,
+      decoration: InputDecoration(labelText: context.t(label)),
+      items: [
+        if (empty != null) DropdownMenuItem(value: null, child: Text(context.t(empty!))),
+        for (final MapEntry(:key, :value) in options.entries)
+          DropdownMenuItem(value: key, child: Text(context.t(value))),
+      ],
+      onChanged: onChanged,
+    ),
+  );
+}
+
+/// A plain list row that opens a record.
+class RecordTile extends StatelessWidget {
+  const RecordTile({
+    super.key,
+    required this.title,
+    this.subtitle,
+    this.pending = false,
+    this.error,
+    required this.onTap,
+  });
+  final String title;
+  final String? subtitle;
+  final bool pending;
+  final String? error;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    contentPadding: EdgeInsets.zero,
+    title: Text(title),
+    subtitle: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        if (subtitle != null && subtitle!.isNotEmpty) Text(subtitle!),
+        SyncLine(pending: pending, error: error),
+      ],
+    ),
+    trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
+    onTap: onTap,
+  );
+}
+
+/// Pushes a screen in the current tab.
+Future<T?> open<T>(BuildContext context, Widget page) =>
+    Navigator.of(context).push(MaterialPageRoute<T>(builder: (_) => page));
+
+/// The words in the member's language, else the other's.
+String inLang(BuildContext context, String en, String fr) {
+  final (a, b) = context.isFrench ? (fr, en) : (en, fr);
+  return a.trim().isEmpty ? b : a;
+}
+
+/// An optional field's text, or null when blank.
+String? orNull(TextEditingController c) => c.text.trim().isEmpty ? null : c.text.trim();

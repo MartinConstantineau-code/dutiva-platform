@@ -23,11 +23,15 @@ import 'dart:convert';
 import 'dart:io';
 
 /// Each web app and the token its page is painted with.
-const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor'};
+const _apps = {'wellness': 'bg', 'invest': 'floor', 'hr': 'floor', 'press': 'floor'};
+
+/// Apps painted with another file's colours (Press wears the shared base,
+/// ADR-0022).
+const _tokens = {'press': 'dutiva'};
 
 /// Apps that take no carried memory (ADR-0002: Dutiva HR is never a
-/// destination).
-const _noCarry = {'hr'};
+/// destination; Press keeps no memory yet, ADR-0022).
+const _noCarry = {'hr', 'press'};
 
 /// A product's colours: its own file over the shared base when it names
 /// one (ADR-0017), its own file alone otherwise.
@@ -58,7 +62,7 @@ void main() {
       _problems.add('$app: no $web (ADR-0008: every app is also a web app)');
       continue;
     }
-    final colors = _colors(app);
+    final colors = _colors(_tokens[app] ?? app);
     final light = ((colors['light'] as Map)[token] as String).toUpperCase();
     final dark = ((colors['dark'] as Map)[token] as String).toUpperCase();
 
@@ -98,7 +102,7 @@ void main() {
     }
     final share = m['share_target'] as Map<String, dynamic>?;
     if (_noCarry.contains(app)) {
-      _must(share == null, app, 'manifest has a share target (HR never receives one, ADR-0002)');
+      _must(share == null, app, 'manifest has a share target (this app never receives one, ADR-0002)');
     } else {
       _must(
         share != null && share['method'] == 'POST' && '${share['action']}'.contains('share-target'),
@@ -165,7 +169,7 @@ void main() {
     _must(sw.contains("addEventListener('fetch'"), app, 'sw.js serves nothing offline');
     _must(sw.contains("searchParams.has('share-target')"), app, 'sw.js takes no share');
     if (_noCarry.contains(app)) {
-      _must(!sw.contains('formData'), app, 'sw.js reads a share (HR never receives one)');
+      _must(!sw.contains('formData'), app, 'sw.js reads a share (this app never receives one)');
     }
     _must(
       sw.contains('url.origin !== self.location.origin) return;'),

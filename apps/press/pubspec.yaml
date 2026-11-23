@@ -1,0 +1,45 @@
+name: dutiva_press
+description: "Dutiva Press: the native app (ADR-0022), phone first, at parity in the browser."
+publish_to: 'none'
+version: 0.1.0+1
+
+resolution: workspace
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  cupertino_ui: ^1.1.7
+  # Sensory and access settings, every app's (ADR-0017, decision 4).
+  dutiva_access:
+    path: ../../packages/dutiva_access
+  dutiva_bridge:
+    path: ../../packages/dutiva_bridge
+  dutiva_design:
+    path: ../../packages/dutiva_design
+  dutiva_l10n:
+    path: ../../packages/dutiva_l10n
+  # The browser's copy of the desk (ADR-0008): window lock, OPFS bytes,
+  # WebCrypto-wrapped key, shared with the other apps.
+  dutiva_web:
+    path: ../../packages/dutiva_web
+  flutter:
+    sdk: flutter
+  # The desk copy's key lives in the platform's secure store.
+  flutter_secure_storage: ^11.2.0
+  lucide_icons_flutter: ^4.0.2
+  material_ui: ^1.11.1
+  # Where the encrypted copy lives on a device.
+  path_provider: ^2.1.6
+  # Language, theme and access, kept between visits.
+  shared_preferences: ^2.5.6
+  # A pitch's mailto: the member's own mail sends it (the desk never does).
+  url_launcher: ^6.3.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true

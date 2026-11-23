@@ -67,6 +67,9 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/models.dart',
   'packages/dutiva_l10n/lib/src/hr/close.dart',
   'packages/dutiva_l10n/lib/src/hr/calendar.dart',
+  'packages/dutiva_l10n/lib/src/press/common.dart',
+  'packages/dutiva_l10n/lib/src/press/desk.dart',
+  'packages/dutiva_l10n/lib/src/press/book.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -331,6 +334,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Every app: sensory and access'
         : i.source.contains('/hr/')
         ? 'Dutiva HR'
+        : i.source.contains('/press/')
+        ? 'Dutiva Press'
         : 'Dutiva Invest';
     (groups[group] ??= []).add(i);
   }

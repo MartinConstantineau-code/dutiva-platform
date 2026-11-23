@@ -9,6 +9,7 @@ environment:
 workspace:
   - apps/invest
   - apps/hr
+  - apps/press
   - apps/wellness
   - packages/dutiva_design
   - packages/dutiva_l10n
