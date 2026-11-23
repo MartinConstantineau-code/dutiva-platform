@@ -122,7 +122,9 @@ statutory estimates.
   (its routes and providers), as the web's Settings has it. **Delete the
   organization**, for its owner: closed at once to every member, deleted
   for good after 30 days unless kept (from the door or Settings); refused
-  while a paid plan is live or a record is under legal hold. **Sensory and
+  while a paid plan is live or a record is under legal hold. Its owners
+  and admins are emailed when it is asked, kept and deleted (the server's
+  doing). **Sensory and
   access**, every app's six (`dutiva_access`): low stimulation (no
   ripple on a tap, no shadow), reduce motion, larger text, reading-friendly
   type, hide counts (Home says it in words, the bell shows a dot) and
