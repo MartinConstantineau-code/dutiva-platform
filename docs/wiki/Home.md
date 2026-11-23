@@ -96,6 +96,11 @@ code in this repository. Read it alongside:
   an organization's records and syncs them; the React workspace retired
   at cutover. Being built: sign-in, the door, people, cases, tasks,
   policies, compliance, notifications, the Advisor.
+- [ADR-0022](../adr/0022-press-native.md) (accepted 2026-11-23):
+  Dutiva Press native and self-serve for any organization, its own
+  Supabase project, the specs' domain kept with the core holding its
+  rules, Paige on ADR-0018, the newsroom as plain HTML outside the app.
+  Being built over a fake.
 - [ADR-0021](../adr/0021-hr-advisor-ai.md) (accepted 2026-11-22): HR's
   Advisor on ADR-0018: all three places to think, the server decides
   what `dutiva` sees, a local model sees only the conversation, and a
