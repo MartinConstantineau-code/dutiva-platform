@@ -857,6 +857,25 @@ class FakeCore implements CorePort {
     sweeps.add(what);
   }
 
+  String newsroomContact = '';
+  @override
+  Future<String?> newsroomUrl(String lang, String? releaseId) async {
+    final base = lang == 'fr'
+        ? 'https://press.dutiva.ca/fr/salle-de-presse/org'
+        : 'https://press.dutiva.ca/newsroom/org';
+    if (releaseId == null) return base;
+    final r = releaseList.where((x) => x.id == releaseId).firstOrNull;
+    return r != null && r.newsroomState == 'published' ? '$base/${r.id}' : null;
+  }
+
+  @override
+  Future<String> newsroomEmail() async => newsroomContact;
+  @override
+  Future<void> setNewsroomEmail(String email) async {
+    if (email.isNotEmpty && !email.contains('@')) throw _no('bad_email');
+    newsroomContact = email.trim();
+  }
+
   @override
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang) async {
     bool inside(String? d) => d != null && d.compareTo(from) >= 0 && d.compareTo('${to}z') <= 0;

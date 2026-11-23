@@ -167,3 +167,25 @@ abstract final class PressDelete {
     'Il quitte ce bureau pour tous les membres de l’organisation.',
   ); // [FR self-authored]
 }
+
+/// The public newsroom, as the app points to it.
+abstract final class PressNewsroom {
+  static const title = Msg('Your newsroom', 'Votre salle de presse'); // [FR self-authored]
+  static const intro = Msg(
+    'Releases you publish and press-kit items you show appear here, for anyone to read.',
+    'Les communiqués que vous publiez et les éléments du dossier que vous affichez y paraissent, et tout le monde peut les lire.',
+  ); // [FR self-authored]
+  static const open = Msg('Open the newsroom', 'Ouvrir la salle de presse'); // [FR self-authored]
+  static const openRelease = Msg('Open it in the newsroom', 'L’ouvrir dans la salle de presse'); // [FR self-authored]
+  static const contact = Msg('Press contact email', 'Courriel des relations de presse'); // [FR self-authored]
+  static const contactNote = Msg(
+    'Shown in the newsroom as an email link. Leave it empty to show none.',
+    'Affiché dans la salle de presse comme lien de courriel. Laissez-le vide pour n’en afficher aucun.',
+  ); // [FR self-authored]
+  static const noContact = Msg('No press contact shown.', 'Aucun contact de presse affiché.'); // [FR self-authored]
+  static const onlyManagers = Msg(
+    'Owners and admins set the press contact.',
+    'Les propriétaires et les administrateurs choisissent le contact de presse.',
+  ); // [FR self-authored]
+  static const saved = Msg('Saved.', 'Enregistré.'); // [FR self-authored]
+}

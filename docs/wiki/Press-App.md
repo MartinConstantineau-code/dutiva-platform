@@ -73,6 +73,11 @@ project exists, the app is built and tested over the in-memory fake
   first) or their own model with "Find it for me" and the address, model
   and key under Advanced. The turn on this device is built by the core
   and run by `dutiva_device_ai` (`device_model.dart`).
+- **Your newsroom** (in Settings): the organization's public address
+  in the reader's language with Open, and its press contact email
+  (owners and admins set it; others read it). A release in the
+  newsroom offers "Open it in the newsroom". The newsroom itself is
+  rendered from Press's repo (ADR-0022, decision 6).
 - **Settings**: switch organization, sync now, leave (refused for the
   only owner, said why), sign out (which erases the device's copy),
   language, theme, and the shared sensory and access settings.

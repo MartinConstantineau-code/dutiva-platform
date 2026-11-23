@@ -2472,6 +2472,17 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressMentions() throws  -> [PressMention]
     
     /**
+     * The newsroom's contact email, as last read; empty when none.
+     */
+    func pressNewsroomEmail() throws  -> String
+    
+    /**
+     * The public newsroom's address in `lang`, or a release's there (none
+     * for a release not in the newsroom).
+     */
+    func pressNewsroomUrl(lang: String, releaseId: String?) throws  -> String?
+    
+    /**
      * The desk's outlets (offline).
      */
     func pressOutlets() throws  -> [PressOutlet]
@@ -2631,6 +2642,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
      */
     func pressSetAssetVisible(id: String, visible: Bool) throws 
+    
+    /**
+     * Sets the newsroom's contact email (online; owners and admins).
+     */
+    func pressSetNewsroomEmail(email: String) throws 
     
     /**
      * The review queue's pending proposals, as last synced (offline).
@@ -7147,6 +7163,33 @@ open func pressMentions()throws  -> [PressMention]  {
 }
     
     /**
+     * The newsroom's contact email, as last read; empty when none.
+     */
+open func pressNewsroomEmail()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The public newsroom's address in `lang`, or a release's there (none
+     * for a release not in the newsroom).
+     */
+open func pressNewsroomUrl(lang: String, releaseId: String?)throws  -> String?  {
+    return try  FfiConverterOptionString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),
+        FfiConverterOptionString.lower(releaseId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The desk's outlets (offline).
      */
 open func pressOutlets()throws  -> [PressOutlet]  {
@@ -7562,6 +7605,18 @@ open func pressSetAssetVisible(id: String, visible: Bool)throws   {try rustCallW
             self.uniffiCloneHandle(),
         FfiConverterString.lower(id),
         FfiConverterBool.lower(visible),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Sets the newsroom's contact email (online; owners and admins).
+     */
+open func pressSetNewsroomEmail(email: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),uniffiCallStatus
     )
 }
 }
@@ -42655,6 +42710,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() != 29715) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email() != 57306) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url() != 60704) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() != 49522) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -42749,6 +42810,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() != 60417) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email() != 25319) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions() != 23565) {

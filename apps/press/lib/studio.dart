@@ -9,6 +9,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'media.dart' show openLink;
 import 'kit.dart';
 import 'paige.dart';
 import 'ui.dart';
@@ -215,6 +216,24 @@ class _ReleaseFormState extends State<ReleaseForm> {
 
   bool get _inNewsroom => r?.newsroomState == 'published';
 
+  /// The release's public address, once it is in the newsroom.
+  String? _publicUrl;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _findUrl();
+  }
+
+  Future<void> _findUrl() async {
+    final id = r?.id;
+    final lang = context.isFrench ? 'fr' : 'en';
+    final url = id == null || !_inNewsroom
+        ? null
+        : await widget.workspace.core.newsroomUrl(lang, id);
+    if (mounted) setState(() => _publicUrl = url);
+  }
+
   @override
   void dispose() {
     for (final t in [_titleEn, _titleFr, _bodyEn, _bodyFr, _slug, _scheduled]) {
@@ -291,6 +310,7 @@ class _ReleaseFormState extends State<ReleaseForm> {
     await widget.workspace.changed();
     if (!mounted) return;
     setState(() => r = widget.workspace.releases.where((x) => x.id == id).firstOrNull ?? r);
+    await _findUrl();
   }
 
   Future<void> _unpublish() async {
@@ -354,6 +374,15 @@ class _ReleaseFormState extends State<ReleaseForm> {
             style: TextStyle(color: DutivaTokens.of(context).pos),
           ),
           if (r?.publishedAt case final at?) Quiet(formatDay(at, french: fr)),
+          if (_publicUrl case final u?)
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: TextButton(
+                key: const ValueKey('release-open-newsroom'),
+                onPressed: () => openLink(Uri.parse(u)),
+                child: Text(context.t(PressNewsroom.openRelease)),
+              ),
+            ),
           const SizedBox(height: Space.sm),
         ],
         if (_inNewsroom)

@@ -177,6 +177,7 @@ abstract final class PressRules {
     'already_sent': Msg('Already marked sent.', 'Déjà marquée comme envoyée.'), // [FR self-authored]
     'not_sent': Msg('Mark it sent first.', 'Marquez-la d’abord comme envoyée.'), // [FR self-authored]
     'last_owner': PressCommon.lastOwner,
+    'not_allowed': Msg('Only owners and admins can do that.', 'Seuls les propriétaires et les administrateurs peuvent le faire.'), // [FR self-authored]
     'sent_kept': Msg('A sent pitch stays on the record.', 'Une proposition envoyée reste au dossier.'), // [FR self-authored]
     'blank_keyword': Msg('Enter a keyword.', 'Entrez un mot-clé.'), // [FR self-authored]
     'blank_prompt': Msg('Enter the question to track.', 'Entrez la question à suivre.'), // [FR self-authored]

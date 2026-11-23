@@ -394,10 +394,12 @@ void main() {
       final prefs = Prefs(write: (k, v) async => kept[k] = v);
       await pumpApp(tester, prefs: prefs);
       await tap(tester, 'open-settings');
+      await reach(tester, find.text('Français'));
       await tester.tap(find.text('Français'));
       await tester.pumpAndSettle();
       expect(kept[languageKey], 'fr');
       expect(find.text(PressCommon.settings.fr), findsWidgets);
+      await reach(tester, find.text(PressCommon.themeDark.fr));
       await tester.tap(find.text(PressCommon.themeDark.fr));
       await tester.pumpAndSettle();
       expect(kept[themeKey], 'dark');
@@ -827,6 +829,46 @@ void main() {
       await tester.pump(const Duration(seconds: 5));
       await tap(tester, 'sweep-feeds');
       expect(find.text(PressReview.tooSoon.en), findsOneWidget);
+    });
+  });
+
+  group('the newsroom', () {
+    testWidgets('settings show its address and set its press contact', (tester) async {
+      final opened = <Uri>[];
+      media.openLink = (u) async {
+        opened.add(u);
+        return true;
+      };
+      addTearDown(() => media.openLink = (_) async => false);
+      final core = await pumpApp(tester, french: true);
+      await tap(tester, 'open-settings');
+      await reach(tester, find.byKey(const ValueKey('newsroom-url')));
+      expect(find.text('https://press.dutiva.ca/fr/salle-de-presse/org'), findsOneWidget);
+      await tap(tester, 'newsroom-open');
+      expect(opened.single.toString(), 'https://press.dutiva.ca/fr/salle-de-presse/org');
+      await enter(tester, 'newsroom-email', 'presse');
+      await tap(tester, 'newsroom-save');
+      expect(find.text(PressRules.codes['bad_email']!.fr), findsOneWidget);
+      await enter(tester, 'newsroom-email', 'presse@maple.ca');
+      await tap(tester, 'newsroom-save');
+      expect(core.newsroomContact, 'presse@maple.ca');
+      expect(find.text(PressNewsroom.saved.fr), findsOneWidget);
+    });
+
+    testWidgets('a published release links to its public page', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-release');
+      await enter(tester, 'release-title-en', 'Maple opens');
+      await enter(tester, 'release-title-fr', 'Maple ouvre');
+      await enter(tester, 'release-body-en', 'Text');
+      await enter(tester, 'release-body-fr', 'Texte');
+      expect(find.byKey(const ValueKey('release-open-newsroom')), findsNothing);
+      await tap(tester, 'release-publish');
+      await tap(tester, 'publish-confirm');
+      expect(core.releaseList.single.newsroomState, 'published');
+      await reach(tester, find.byKey(const ValueKey('release-open-newsroom')));
+      expect(find.text(PressNewsroom.openRelease.en), findsOneWidget);
     });
   });
 }

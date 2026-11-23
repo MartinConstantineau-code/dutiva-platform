@@ -1293,6 +1293,13 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The desk's mentions (offline).
   Future<List<PressMention>> pressMentions();
 
+  /// The newsroom's contact email, as last read; empty when none.
+  Future<String> pressNewsroomEmail();
+
+  /// The public newsroom's address in `lang`, or a release's there (none
+  /// for a release not in the newsroom).
+  Future<String?> pressNewsroomUrl({required String lang, String? releaseId});
+
   /// The desk's outlets (offline).
   Future<List<PressOutlet>> pressOutlets();
 
@@ -1405,6 +1412,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Shows a press-kit asset in the public newsroom, or takes it out: the human act.
   Future<void> pressSetAssetVisible({required String id, required bool visible});
+
+  /// Sets the newsroom's contact email (online; owners and admins).
+  Future<void> pressSetNewsroomEmail({required String email});
 
   /// The review queue's pending proposals, as last synced (offline).
   Future<List<PressSuggestion>> pressSuggestions();

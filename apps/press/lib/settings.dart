@@ -10,6 +10,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'app.dart';
 import 'core_port.dart';
+import 'media.dart' show openLink;
 import 'ui.dart';
 import 'workspace.dart';
 
@@ -113,6 +114,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
             ],
           ),
+          NewsroomCard(workspace: w),
           PressCard(
             title: context.t(PressCommon.language),
             children: [
@@ -181,6 +183,105 @@ class _SettingsScreenState extends State<SettingsScreen> {
           ),
         ],
       ),
+    );
+  }
+}
+
+/// The organization's public newsroom: its address, and the press contact
+/// it shows (owners and admins set it).
+class NewsroomCard extends StatefulWidget {
+  const NewsroomCard({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<NewsroomCard> createState() => _NewsroomCardState();
+}
+
+class _NewsroomCardState extends State<NewsroomCard> {
+  final _email = TextEditingController();
+  String? _url;
+  Msg? _note;
+  bool _error = false;
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _load();
+  }
+
+  @override
+  void dispose() {
+    _email.dispose();
+    super.dispose();
+  }
+
+  Future<void> _load() async {
+    final core = widget.workspace.core;
+    final url = await core.newsroomUrl(context.isFrench ? 'fr' : 'en', null);
+    final email = await core.newsroomEmail();
+    if (!mounted) return;
+    setState(() {
+      _url = url;
+      if (_email.text.isEmpty) _email.text = email;
+    });
+  }
+
+  Future<void> _save() async {
+    try {
+      await widget.workspace.core.setNewsroomEmail(_email.text);
+      Feel.commit();
+      setState(() {
+        _note = PressNewsroom.saved;
+        _error = false;
+      });
+    } on Failure catch (f) {
+      setState(() {
+        _note = failureWords(f);
+        _error = true;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final manages = widget.workspace.active?.manages ?? false;
+    final url = _url;
+    return PressCard(
+      key: const ValueKey('newsroom'),
+      title: context.t(PressNewsroom.title),
+      children: [
+        Quiet(context.t(PressNewsroom.intro)),
+        if (url != null) ...[
+          const SizedBox(height: Space.sm),
+          SelectableText(url, key: const ValueKey('newsroom-url')),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton(
+              key: const ValueKey('newsroom-open'),
+              onPressed: () => openLink(Uri.parse(url)),
+              child: Text(context.t(PressNewsroom.open)),
+            ),
+          ),
+        ],
+        const SizedBox(height: Space.sm),
+        if (manages) ...[
+          Field('newsroom-email', PressNewsroom.contact, _email, type: TextInputType.emailAddress),
+          Quiet(context.t(PressNewsroom.contactNote)),
+          const SizedBox(height: Space.sm),
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: FilledButton.tonal(
+              key: const ValueKey('newsroom-save'),
+              onPressed: _save,
+              child: Text(context.t(PressCommon.save)),
+            ),
+          ),
+          if (_note case final n?) _error ? FormError(context.t(n)) : Quiet(context.t(n)),
+        ] else ...[
+          Text(_email.text.isEmpty ? context.t(PressNewsroom.noContact) : _email.text),
+          Quiet(context.t(PressNewsroom.onlyManagers)),
+        ],
+      ],
     );
   }
 }

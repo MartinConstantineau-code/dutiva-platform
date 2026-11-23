@@ -774,6 +774,88 @@ impl Core {
         self.press_delete(k, id)
     }
 
+    // --------------------------------------------------------- newsroom
+
+    /// The active organization's public newsroom address in `lang`
+    /// (`/newsroom/<org>` or `/fr/salle-de-presse/<org>`), or of one of its
+    /// releases when `release_id` is given and that release is in the
+    /// newsroom (offline). `None` for a release that is not.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_language`, `not_found`, `no_organization`).
+    pub fn press_newsroom_url(
+        &self,
+        lang: &str,
+        release_id: Option<&str>,
+    ) -> Result<Option<String>> {
+        let m = self.press_active()?;
+        let base = match lang {
+            "en" => format!("{}/newsroom/{}", crate::press::PRESS_NEWSROOM_BASE, m.slug),
+            "fr" => format!(
+                "{}/fr/salle-de-presse/{}",
+                crate::press::PRESS_NEWSROOM_BASE,
+                m.slug
+            ),
+            _ => return Err(invalid("bad_language")),
+        };
+        let Some(id) = release_id else {
+            return Ok(Some(base));
+        };
+        let r: crate::press::PressRelease = self.press_get(Kind::Release, id.trim())?;
+        Ok((r.newsroom_state == "published" && !r.slug.is_empty())
+            .then(|| format!("{base}/{}", r.slug)))
+    }
+
+    /// The active organization's newsroom contact email, as last read
+    /// (offline); empty when none is set.
+    ///
+    /// # Errors
+    /// `InvalidPress("no_organization")`; a store failure.
+    pub fn press_newsroom_email(&self) -> Result<String> {
+        let m = self.press_active()?;
+        Ok(self
+            .db()
+            .meta_get(&format!(
+                "{}{}",
+                crate::press::NEWSROOM_EMAIL,
+                m.organization_id
+            ))?
+            .unwrap_or_default())
+    }
+
+    /// Sets the newsroom's contact email (online; owners and admins). Empty
+    /// clears it.
+    ///
+    /// # Errors
+    /// `InvalidPress` (`bad_email`, `not_allowed`, `no_organization`);
+    /// `Offline`, `SignedOut`.
+    pub fn press_set_newsroom_email(&self, email: &str) -> Result<()> {
+        let m = self.press_active()?;
+        let email = email.trim();
+        let ok = email.is_empty()
+            || email.split_once('@').is_some_and(|(local, domain)| {
+                !local.is_empty()
+                    && domain.contains('.')
+                    && !domain.starts_with('.')
+                    && !domain.ends_with('.')
+                    && !email.chars().any(char::is_whitespace)
+            });
+        if !ok || email.chars().count() > 254 {
+            return Err(invalid("bad_email"));
+        }
+        if !m.manages() {
+            return Err(invalid("not_allowed"));
+        }
+        self.press_rpc(
+            "press_set_newsroom_email",
+            &json!({ "p_org": m.organization_id, "p_email": email }),
+        )?;
+        self.db().meta_set(
+            &format!("{}{}", crate::press::NEWSROOM_EMAIL, m.organization_id),
+            (!email.is_empty()).then_some(email),
+        )
+    }
+
     // ------------------------------------------- what the server keeps
 
     /// The review queue's pending proposals, newest first, as last synced

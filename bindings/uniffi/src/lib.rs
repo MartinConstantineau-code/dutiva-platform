@@ -3199,6 +3199,26 @@ impl DutivaCore {
         Ok(press_report_out(self.0.press_report(&month, &today)?))
     }
 
+    /// The public newsroom's address in `lang`, or a release's there (none
+    /// for a release not in the newsroom).
+    pub fn press_newsroom_url(
+        &self,
+        lang: String,
+        release_id: Option<String>,
+    ) -> Result<Option<String>> {
+        Ok(self.0.press_newsroom_url(&lang, release_id.as_deref())?)
+    }
+
+    /// The newsroom's contact email, as last read; empty when none.
+    pub fn press_newsroom_email(&self) -> Result<String> {
+        Ok(self.0.press_newsroom_email()?)
+    }
+
+    /// Sets the newsroom's contact email (online; owners and admins).
+    pub fn press_set_newsroom_email(&self, email: String) -> Result<()> {
+        Ok(self.0.press_set_newsroom_email(&email)?)
+    }
+
     /// Where Paige thinks on this device: `dutiva`, `device` or `own`.
     pub fn press_paige_brain(&self) -> Result<String> {
         Ok(self.0.press_paige_brain()?)

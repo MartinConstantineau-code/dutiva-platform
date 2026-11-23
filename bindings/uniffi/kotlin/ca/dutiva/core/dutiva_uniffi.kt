@@ -1285,6 +1285,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain(
@@ -1348,6 +1352,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_save_release(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions(
     ): Int
@@ -2192,6 +2198,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_mentions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(`ptr`: Long,`lang`: RustBuffer.ByValue,`releaseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_outlets(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_brain(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2255,6 +2265,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_save_release(`ptr`: Long,`release`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_asset_visible(`ptr`: Long,`id`: RustBuffer.ByValue,`visible`: Byte,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(`ptr`: Long,`email`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggestions(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -3593,6 +3605,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() and 0xFFFF) != 29715) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email() and 0xFFFF) != 57306) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_url() and 0xFFFF) != 60704) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_outlets() and 0xFFFF) != 49522) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -3687,6 +3705,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_asset_visible() and 0xFFFF) != 60417) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email() and 0xFFFF) != 25319) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions() and 0xFFFF) != 23565) {
@@ -6624,6 +6645,17 @@ public interface DutivaCoreInterface {
     fun `pressMentions`(): List<PressMention>
     
     /**
+     * The newsroom's contact email, as last read; empty when none.
+     */
+    fun `pressNewsroomEmail`(): kotlin.String
+    
+    /**
+     * The public newsroom's address in `lang`, or a release's there (none
+     * for a release not in the newsroom).
+     */
+    fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String?
+    
+    /**
      * The desk's outlets (offline).
      */
     fun `pressOutlets`(): List<PressOutlet>
@@ -6783,6 +6815,11 @@ public interface DutivaCoreInterface {
      * Shows a press-kit asset in the public newsroom, or takes it out: the human act.
      */
     fun `pressSetAssetVisible`(`id`: kotlin.String, `visible`: kotlin.Boolean)
+    
+    /**
+     * Sets the newsroom's contact email (online; owners and admins).
+     */
+    fun `pressSetNewsroomEmail`(`email`: kotlin.String)
     
     /**
      * The review queue's pending proposals, as last synced (offline).
@@ -12435,6 +12472,43 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The newsroom's contact email, as last read; empty when none.
+     */
+    @Throws(DutivaException::class)override fun `pressNewsroomEmail`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_email(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The public newsroom's address in `lang`, or a release's there (none
+     * for a release not in the newsroom).
+     */
+    @Throws(DutivaException::class)override fun `pressNewsroomUrl`(`lang`: kotlin.String, `releaseId`: kotlin.String?): kotlin.String? {
+            return FfiConverterOptionalString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_newsroom_url(
+        it,
+        
+        FfiConverterString.lower(`lang`),
+        FfiConverterOptionalString.lower(`releaseId`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The desk's outlets (offline).
      */
     @Throws(DutivaException::class)override fun `pressOutlets`(): List<PressOutlet> {
@@ -13008,6 +13082,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
         
         FfiConverterString.lower(`id`),
         FfiConverterBoolean.lower(`visible`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Sets the newsroom's contact email (online; owners and admins).
+     */
+    @Throws(DutivaException::class)override fun `pressSetNewsroomEmail`(`email`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_press_set_newsroom_email(
+        it,
+        
+        FfiConverterString.lower(`email`),_status)
 }
     }
     

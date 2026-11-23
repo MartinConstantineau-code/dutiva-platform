@@ -88,6 +88,18 @@ follows), [ADR-0008](0008-web-apps.md) (the web app at parity).
    project's anon reads, not from the Flutter app, so search engines
    and link previews read it. Its host and renderer are settled when it
    is built (step 6).
+
+   *Settled 2026-11-23 (step 6):* each organization has its own
+   newsroom at `press.dutiva.ca/newsroom/<organization>` and
+   `/newsroom/<organization>/<release>`, in French at
+   `/fr/salle-de-presse/…`. It is plain HTML rendered on request by a
+   small Vercel deployment from Press's repo, which reads only through
+   two anonymous database functions that return an organization's
+   published releases and shown kit items (an unknown and an
+   unpublished address answer the same 404). Its one contact line is
+   the organization's press email, set by its owners and admins in the
+   app. It goes live with Press's Supabase project.
+
 7. **Mobile first, and a web app**, as every app (AGENTS.md rules 7 and
    8; ADR-0008): phone first, widened; an installable, offline web app
    at parity.

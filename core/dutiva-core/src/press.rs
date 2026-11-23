@@ -39,6 +39,10 @@ use crate::remote::Session;
 use crate::store::Store;
 
 const ACTIVE_ORG: &str = "press_active_organization";
+/// Meta key prefix for an organization's newsroom contact email.
+pub(crate) const NEWSROOM_EMAIL: &str = "press_newsroom_email:";
+/// Where the public newsroom is served (ADR-0022, decision 6).
+pub const PRESS_NEWSROOM_BASE: &str = "https://press.dutiva.ca";
 
 pub(crate) fn invalid(code: &str) -> CoreError {
     CoreError::InvalidPress(code.to_owned())
@@ -927,7 +931,7 @@ impl Core {
         });
         let user = Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?;
         let path = format!(
-            "/rest/v1/press_access?select=org_id,role,press_orgs!inner(name,slug)&user_id=eq.{user}"
+            "/rest/v1/press_access?select=org_id,role,press_orgs!inner(name,slug,newsroom_email)&user_id=eq.{user}"
         );
         let rows = self.press_call(session, |t| self.remote.get_rows(t, &path))?;
         let memberships: Vec<PressMembership> = rows.as_array().map_or_else(Vec::new, |rows| {
@@ -943,6 +947,16 @@ impl Core {
                 .collect()
         });
         self.db().press_replace_memberships(&memberships)?;
+        // Each organization's newsroom contact, as last read.
+        for r in rows.as_array().into_iter().flatten() {
+            if let Some(org) = r.get("org_id").and_then(Value::as_str) {
+                let email = r["press_orgs"]["newsroom_email"].as_str().unwrap_or("");
+                self.db().meta_set(
+                    &format!("{NEWSROOM_EMAIL}{org}"),
+                    (!email.is_empty()).then_some(email),
+                )?;
+            }
+        }
         Ok(if memberships.is_empty() {
             PressDoor::NeedsOrganization
         } else {
@@ -1804,6 +1818,8 @@ mod tests {
         claimed: u32,
         /// Every function called: its name and body.
         calls: Vec<(String, Value)>,
+        /// The newsroom contact email, by organization.
+        newsroom_email: BTreeMap<String, String>,
     }
 
     #[derive(Clone, Default)]
@@ -1881,6 +1897,16 @@ mod tests {
                         .push((id.clone(), name, slug.clone(), "owner".into()));
                     Ok(json!({"id": id, "slug": slug}))
                 }
+                "press_set_newsroom_email" => {
+                    let org = args["p_org"].as_str().unwrap().to_owned();
+                    let role = s.orgs.iter().find(|o| o.0 == org).map(|o| o.3.clone());
+                    if role.as_deref() == Some("member") {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    let email = args["p_email"].as_str().unwrap().to_owned();
+                    s.newsroom_email.insert(org, email);
+                    Ok(json!({"ok": true}))
+                }
                 "press_leave_org" => {
                     let id = args["p_org"].as_str().unwrap();
                     let at = s.orgs.iter().position(|o| o.0 == id).unwrap();
@@ -1902,7 +1928,8 @@ mod tests {
                         .iter()
                         .map(|(id, name, slug, role)| {
                             json!({"org_id": id, "role": role,
-                                   "press_orgs": {"name": name, "slug": slug}})
+                                   "press_orgs": {"name": name, "slug": slug,
+                                    "newsroom_email": s.newsroom_email.get(id).cloned().unwrap_or_default()}})
                         })
                         .collect(),
                 ));
@@ -2784,6 +2811,51 @@ mod tests {
         assert_eq!(s.calls[1].0, "press-desk");
         assert_eq!(s.calls[1].1["action"], json!("sync-feeds"));
         assert_eq!(s.calls[1].1["org_id"], json!(org));
+    }
+
+    #[test]
+    fn the_newsroom_has_an_address_per_organization_and_its_contact() {
+        let fake = Fake::default();
+        let (core, org) = desk(&fake);
+        assert_eq!(
+            core.press_newsroom_url("en", None).unwrap().as_deref(),
+            Some("https://press.dutiva.ca/newsroom/maple")
+        );
+        let release = core
+            .press_save_release(&PressRelease {
+                title_en: "Maple opens".into(),
+                title_fr: "Maple ouvre".into(),
+                body_en: "Text".into(),
+                body_fr: "Texte".into(),
+                ..PressRelease::default()
+            })
+            .unwrap();
+        // Not in the newsroom: no public address.
+        assert_eq!(core.press_newsroom_url("fr", Some(&release)).unwrap(), None);
+        core.press_publish_release(&release).unwrap();
+        assert_eq!(
+            core.press_newsroom_url("fr", Some(&release))
+                .unwrap()
+                .as_deref(),
+            Some("https://press.dutiva.ca/fr/salle-de-presse/maple/maple-opens")
+        );
+        assert_eq!(refused(core.press_newsroom_url("de", None)), "bad_language");
+
+        assert_eq!(core.press_newsroom_email().unwrap(), "");
+        assert_eq!(
+            refused(core.press_set_newsroom_email("not an email")),
+            "bad_email"
+        );
+        core.press_set_newsroom_email(" press@maple.ca ").unwrap();
+        assert_eq!(core.press_newsroom_email().unwrap(), "press@maple.ca");
+        // Another member's change arrives with the door.
+        fake.0
+            .lock()
+            .unwrap()
+            .newsroom_email
+            .insert(org, "media@maple.ca".into());
+        core.press_door().unwrap();
+        assert_eq!(core.press_newsroom_email().unwrap(), "media@maple.ca");
     }
 
     #[test]

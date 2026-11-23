@@ -130,6 +130,11 @@ abstract interface class CorePort {
   /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
   Future<void> runSweep(String what);
 
+  /// The public newsroom's address in [lang], or a release's there.
+  Future<String?> newsroomUrl(String lang, String? releaseId);
+  Future<String> newsroomEmail();
+  Future<void> setNewsroomEmail(String email);
+
   /// The editorial calendar between two days, in [lang]'s words (offline).
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang);
 
@@ -297,6 +302,14 @@ class BridgeCore implements CorePort {
       _core.pressResolveSuggestion(id: id, accept: accept);
   @override
   Future<void> runSweep(String what) => _core.pressRunSweep(what: what);
+
+  @override
+  Future<String?> newsroomUrl(String lang, String? releaseId) =>
+      _core.pressNewsroomUrl(lang: lang, releaseId: releaseId);
+  @override
+  Future<String> newsroomEmail() => _core.pressNewsroomEmail();
+  @override
+  Future<void> setNewsroomEmail(String email) => _core.pressSetNewsroomEmail(email: email);
 
   @override
   Future<List<PressCalendarItem>> calendar(String from, String to, String lang) =>
