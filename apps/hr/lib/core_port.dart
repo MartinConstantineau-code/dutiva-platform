@@ -40,6 +40,9 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrFieldValue,
         HrFinding,
         HrGenericRecord,
+        HrInvitation,
+        HrOrganization,
+        HrTeamMember,
         HrRecordSpec,
         HrFlowAnswered,
         HrFlowDomain,
@@ -172,6 +175,19 @@ abstract interface class CorePort {
   List<HrRecordSpec> recordSpecs();
   Future<List<HrGenericRecord>> records(String kind, String? personId);
   Future<String> saveRecord(String kind, String id, String? personId, List<HrFieldValue> values);
+
+  // Settings, team and billing (`hr_settings`).
+  Future<HrOrganization> organizationSettings();
+  Future<void> saveOrganization(HrOrganization o);
+  Future<List<HrTeamMember>> team();
+  Future<List<HrInvitation>> invitations();
+  Future<bool> invite(String email, String role, List<String> modules, String? until);
+  Future<void> revokeInvitation(String id);
+  Future<void> setMemberRole(String memberId, String role);
+  Future<void> setMemberScope(String memberId, List<String> modules, String? until);
+  Future<void> removeMember(String memberId);
+  Future<String> billingCheckout(String plan, String period);
+  Future<String> billingPortal();
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -347,6 +363,33 @@ class BridgeCore implements CorePort {
   @override
   Future<String> saveRecord(String kind, String id, String? personId, List<HrFieldValue> values) =>
       _core.hrSaveRecord(kind: kind, id: id, personId: personId, values: values);
+
+  @override
+  Future<HrOrganization> organizationSettings() => _core.hrOrganization();
+  @override
+  Future<void> saveOrganization(HrOrganization o) => _core.hrSaveOrganization(organization: o);
+  @override
+  Future<List<HrTeamMember>> team() => _core.hrTeam();
+  @override
+  Future<List<HrInvitation>> invitations() => _core.hrInvitations();
+  @override
+  Future<bool> invite(String email, String role, List<String> modules, String? until) =>
+      _core.hrInvite(email: email, role: role, grantedModules: modules, accessExpiresAt: until);
+  @override
+  Future<void> revokeInvitation(String id) => _core.hrRevokeInvitation(id: id);
+  @override
+  Future<void> setMemberRole(String memberId, String role) =>
+      _core.hrSetMemberRole(memberId: memberId, role: role);
+  @override
+  Future<void> setMemberScope(String memberId, List<String> modules, String? until) =>
+      _core.hrSetMemberScope(memberId: memberId, grantedModules: modules, accessExpiresAt: until);
+  @override
+  Future<void> removeMember(String memberId) => _core.hrRemoveMember(memberId: memberId);
+  @override
+  Future<String> billingCheckout(String plan, String period) =>
+      _core.hrBillingCheckout(plan: plan, period: period);
+  @override
+  Future<String> billingPortal() => _core.hrBillingPortal();
 
   @override
   Future<SyncResult> sync() => _core.sync_();

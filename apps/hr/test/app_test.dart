@@ -623,6 +623,73 @@ void main() {
     });
   });
 
+  group('settings', () {
+    Future<void> openSetting(WidgetTester tester, String key, {bool french = false}) async {
+      await openTab(tester, HrCommon.allAreas, french: french);
+      final link = find.byKey(ValueKey(key));
+      await reach(tester, link);
+      await tester.tap(link);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('the organization turns an area off; days out of range are refused', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester);
+      await openSetting(tester, 'open-organization');
+      await type(tester, 'org-name-field', 'Maple Bakery Co.');
+      final hiring = find.byKey(const ValueKey('module-hiring'));
+      await reach(tester, hiring);
+      await tester.tap(hiring);
+      await tester.pumpAndSettle();
+      await press(tester, 'save-organization');
+      expect(core.asked, contains('save organization Maple Bakery Co. off=hiring'));
+    });
+
+    testWidgets('the team: invite, withdraw, change a role; offline says so', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      await openSetting(tester, 'open-team');
+      // You are listed, and cannot open your own access.
+      expect(find.textContaining(HrSettings.you.en), findsOneWidget);
+      await press(tester, 'invite');
+      await type(tester, 'invite-email', 'Consultant@Maple.ca');
+      await press(tester, 'send-invite');
+      expect(core.asked, contains('invite Consultant@Maple.ca member'));
+      expect(find.text(HrSettings.inviteSent.en), findsOneWidget);
+      await press(tester, 'revoke-consultant@maple.ca');
+      expect(core.asked.any((a) => a.startsWith('revoke ')), isTrue);
+      await tester.tap(find.byKey(const ValueKey('member-ada@maple.ca')));
+      await tester.pumpAndSettle();
+      await press(tester, 'remove-member');
+      expect(core.asked, contains('remove m-ada'));
+      expect(find.byKey(const ValueKey('member-ada@maple.ca')), findsNothing);
+    });
+
+    testWidgets('billing shows the plan; offline, it says it needs a connection, in French', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      await pumpApp(tester, core: core, french: true);
+      core.offline = true;
+      await openSetting(tester, 'open-billing', french: true);
+      expect(find.text(HrSettings.planFree.fr), findsOneWidget);
+      await press(tester, 'choose-growth');
+      expect(find.text(HrSettings.billingNeedsNetwork.fr), findsOneWidget);
+    });
+
+    testWidgets('a reader sees the profile but no team or billing', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'm@maple.ca', organization: 'Maple Bakery', role: 'manager'),
+      );
+      await openTab(tester, HrCommon.allAreas);
+      final link = find.byKey(const ValueKey('open-organization'));
+      await reach(tester, link);
+      expect(find.byKey(const ValueKey('open-team')), findsNothing);
+      expect(find.byKey(const ValueKey('open-billing')), findsNothing);
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);

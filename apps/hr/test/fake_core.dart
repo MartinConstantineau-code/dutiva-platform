@@ -883,6 +883,122 @@ class FakeCore implements CorePort {
     return key;
   }
 
+  // Settings, team and billing; the rules are tested in Rust.
+  HrOrganization? _org;
+  final invites = <HrInvitation>[];
+  final _team = <HrTeamMember>[
+    const HrTeamMember(
+      memberId: 'm-me',
+      userId: 'u1',
+      email: 'owner@maple.ca',
+      displayName: '',
+      role: 'owner',
+      status: 'active',
+      grantedModules: [],
+      me: true,
+    ),
+    const HrTeamMember(
+      memberId: 'm-ada',
+      userId: 'u2',
+      email: 'ada@maple.ca',
+      displayName: 'Ada Lovelace',
+      role: 'member',
+      status: 'active',
+      grantedModules: [],
+      me: false,
+    ),
+  ];
+
+  @override
+  Future<HrOrganization> organizationSettings() async =>
+      _org ??
+      HrOrganization(
+        id: 'org-1',
+        name: organization ?? '',
+        defaultJurisdiction: 'Ontario',
+        defaultLanguage: 'EN',
+        jurisdictions: const ['Ontario'],
+        modulesOff: const [],
+        policyReviewDays: 90,
+        signingReminderDays: 3,
+        plan: 'free',
+        subscriptionStatus: 'inactive',
+        billingPeriod: 'monthly',
+        pendingSync: false,
+      );
+
+  @override
+  Future<void> saveOrganization(HrOrganization o) async {
+    _writer();
+    if (o.policyReviewDays < 30) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'bad_number');
+    }
+    asked.add('save organization ${o.name} off=${o.modulesOff.join(',')}');
+    _org = o;
+  }
+
+  void _online() {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+  }
+
+  @override
+  Future<List<HrTeamMember>> team() async {
+    _online();
+    return List.of(_team);
+  }
+
+  @override
+  Future<List<HrInvitation>> invitations() async {
+    _online();
+    return List.of(invites);
+  }
+
+  @override
+  Future<bool> invite(String email, String role, List<String> modules, String? until) async {
+    _online();
+    asked.add('invite $email $role');
+    invites.add(HrInvitation(id: _id(), email: email.trim().toLowerCase(), role: role));
+    return true;
+  }
+
+  @override
+  Future<void> revokeInvitation(String id) async {
+    _online();
+    asked.add('revoke $id');
+    invites.removeWhere((i) => i.id == id);
+  }
+
+  @override
+  Future<void> setMemberRole(String memberId, String role) async {
+    _online();
+    asked.add('role $memberId $role');
+  }
+
+  @override
+  Future<void> setMemberScope(String memberId, List<String> modules, String? until) async {
+    _online();
+    asked.add('scope $memberId ${modules.join(',')}');
+  }
+
+  @override
+  Future<void> removeMember(String memberId) async {
+    _online();
+    asked.add('remove $memberId');
+    _team.removeWhere((m) => m.memberId == memberId);
+  }
+
+  @override
+  Future<String> billingCheckout(String plan, String period) async {
+    _online();
+    return 'https://checkout.stripe.com/c/pay';
+  }
+
+  @override
+  Future<String> billingPortal() async {
+    _online();
+    return 'https://billing.stripe.com/p/session';
+  }
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');

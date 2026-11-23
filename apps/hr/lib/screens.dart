@@ -17,6 +17,7 @@ import 'compliance.dart';
 import 'documents.dart';
 import 'flows.dart';
 import 'more_records.dart';
+import 'settings.dart';
 import 'workspace.dart';
 
 /// The widest a page of prose grows on a wide window.
@@ -361,6 +362,7 @@ class AreasScreen extends StatelessWidget {
             children: [
               if (workspace.active case final m?) Text(m.organizationName),
               if (workspace.email case final e?) Quiet(e),
+              SettingsLinks(workspace: workspace),
               for (final m in workspace.memberships)
                 if (m.organizationId != workspace.active?.organizationId)
                   ListTile(

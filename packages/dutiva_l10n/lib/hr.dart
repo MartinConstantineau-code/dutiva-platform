@@ -18,6 +18,7 @@ part 'src/hr/common.dart';
 part 'src/hr/estimates.dart';
 part 'src/hr/fields.dart';
 part 'src/hr/flows.dart';
+part 'src/hr/settings.dart';
 part 'src/hr/compliance.dart';
 part 'src/hr/documents.dart';
 part 'src/hr/workspace.dart';
