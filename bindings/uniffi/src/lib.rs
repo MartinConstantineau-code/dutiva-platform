@@ -3280,11 +3280,13 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         lang: String,
+        files: Vec<PressAttachment>,
     ) -> Result<PressPaigeReply> {
         Ok(press_paige_reply_out(self.0.press_paige_send(
             thread_id.as_deref(),
             &text,
             &lang,
+            &attachments_in(files),
         )?))
     }
 
@@ -3294,11 +3296,13 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         lang: String,
+        files: Vec<PressAttachment>,
     ) -> Result<PressPaigeTurn> {
         Ok(press_paige_turn_out(self.0.press_paige_local_turn(
             thread_id.as_deref(),
             &text,
             &lang,
+            &attachments_in(files),
         )?))
     }
 
@@ -3308,11 +3312,13 @@ impl DutivaCore {
         thread_id: Option<String>,
         text: String,
         reply: String,
+        file_names: Vec<String>,
     ) -> Result<PressPaigeReply> {
         Ok(press_paige_reply_out(self.0.press_paige_local_answer(
             thread_id.as_deref(),
             &text,
             &reply,
+            &file_names,
         )?))
     }
 
@@ -3335,6 +3341,98 @@ impl DutivaCore {
     /// Asks the sweep to run now: `sync-feeds` or `check-prompts` (online).
     pub fn press_run_sweep(&self, what: String) -> Result<()> {
         Ok(self.0.press_run_sweep(&what)?)
+    }
+
+    /// What a pasted link says about itself (online; no model).
+    pub fn press_fetch_meta(&self, url: String) -> Result<PressLinkMeta> {
+        let x = self.0.press_fetch_meta(&url)?;
+        Ok(PressLinkMeta {
+            title: x.title,
+            source: x.source,
+            published_at: x.published_at,
+            url: x.url,
+        })
+    }
+
+    /// A content draft in both languages (online); it fills the form only.
+    pub fn press_draft_content(
+        &self,
+        kind: String,
+        channel: String,
+        title: String,
+        notes: String,
+    ) -> Result<PressDraft> {
+        Ok(press_draft_out(
+            self.0
+                .press_draft_content(&kind, &channel, &title, &notes)?,
+        ))
+    }
+
+    /// A release draft in both languages (online); it fills the form only.
+    pub fn press_write_release(&self, angle: String, facts: String) -> Result<PressDraft> {
+        Ok(press_draft_out(self.0.press_write_release(&angle, &facts)?))
+    }
+
+    /// The machine's tone for a headline: a suggestion, never the person's mark.
+    pub fn press_suggest_tone(
+        &self,
+        title: String,
+        source: String,
+        mention_id: Option<String>,
+    ) -> Result<String> {
+        Ok(self
+            .0
+            .press_suggest_tone(&title, &source, mention_id.as_deref())?)
+    }
+
+    /// The month's opening paragraph over the core's own numbers (online).
+    pub fn press_month_summary(
+        &self,
+        month: String,
+        today: String,
+        lang: String,
+    ) -> Result<String> {
+        Ok(self.0.press_month_summary(&month, &today, &lang)?)
+    }
+
+    /// Asks Paige for a pitch to a contact, for the review queue (online).
+    pub fn press_propose_pitch(
+        &self,
+        contact_id: String,
+        angle: String,
+        lang: String,
+    ) -> Result<()> {
+        Ok(self.0.press_propose_pitch(&contact_id, &angle, &lang)?)
+    }
+
+    /// Asks Paige which contacts suit a story, for the review queue (online).
+    pub fn press_propose_media_list(
+        &self,
+        story: String,
+        list_id: Option<String>,
+        list_name: String,
+        lang: String,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .press_propose_media_list(&story, list_id.as_deref(), &list_name, &lang)?)
+    }
+
+    /// Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
+    pub fn press_propose_brief(
+        &self,
+        kind: String,
+        subject: String,
+        contact_id: Option<String>,
+    ) -> Result<()> {
+        Ok(self
+            .0
+            .press_propose_brief(&kind, &subject, contact_id.as_deref())?)
+    }
+
+    /// Asks Paige for prompts worth tracking, for the review queue (online).
+    pub fn press_propose_prompts(&self, lang: String) -> Result<()> {
+        Ok(self.0.press_propose_prompts(&lang)?)
     }
 
     /// HR's door (online): claims any waiting invitation, then reads the
@@ -11773,4 +11871,60 @@ fn press_paige_turn_out(x: dutiva_core::press_paige::PressPaigeTurn) -> PressPai
         crisis_reply: x.crisis_reply,
         lines: x.lines.into_iter().map(press_chat_line_out).collect(),
     }
+}
+
+// ------------------------------------------------ Paige's ops (press_ops.rs)
+
+/// A draft for a form, in both languages; written nowhere.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressDraft {
+    /// Title (or headline) in English.
+    pub title_en: String,
+    /// Title in French.
+    pub title_fr: String,
+    /// Text in English.
+    pub body_en: String,
+    /// Text in French.
+    pub body_fr: String,
+}
+
+fn press_draft_out(x: dutiva_core::press_ops::PressDraft) -> PressDraft {
+    PressDraft {
+        title_en: x.title_en,
+        title_fr: x.title_fr,
+        body_en: x.body_en,
+        body_fr: x.body_fr,
+    }
+}
+
+/// What a pasted link says about itself.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressLinkMeta {
+    /// Its headline.
+    pub title: String,
+    /// Where it appeared.
+    pub source: String,
+    /// When it was published, if it says.
+    pub published_at: Option<String>,
+    /// Its address, unwrapped.
+    pub url: String,
+}
+
+/// A file attached to a message for Paige.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record, Default)]
+pub struct PressAttachment {
+    /// Its file name (its extension says what it is).
+    pub name: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+}
+
+fn attachments_in(files: Vec<PressAttachment>) -> Vec<dutiva_core::press_ops::PressAttachment> {
+    files
+        .into_iter()
+        .map(|f| dutiva_core::press_ops::PressAttachment {
+            name: f.name,
+            bytes: f.bytes,
+        })
+        .collect()
 }

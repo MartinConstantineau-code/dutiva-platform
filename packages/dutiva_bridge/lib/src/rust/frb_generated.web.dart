@@ -1157,6 +1157,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PressAsset> dco_decode_list_press_asset(dynamic raw);
 
   @protected
+  List<PressAttachment> dco_decode_list_press_attachment(dynamic raw);
+
+  @protected
   List<PressBrief> dco_decode_list_press_brief(dynamic raw);
 
   @protected
@@ -1505,6 +1508,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressAsset dco_decode_press_asset(dynamic raw);
 
   @protected
+  PressAttachment dco_decode_press_attachment(dynamic raw);
+
+  @protected
   PressBrief dco_decode_press_brief(dynamic raw);
 
   @protected
@@ -1532,6 +1538,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressDoor dco_decode_press_door(dynamic raw);
 
   @protected
+  PressDraft dco_decode_press_draft(dynamic raw);
+
+  @protected
   PressFeed dco_decode_press_feed(dynamic raw);
 
   @protected
@@ -1539,6 +1548,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressKeyword dco_decode_press_keyword(dynamic raw);
+
+  @protected
+  PressLinkMeta dco_decode_press_link_meta(dynamic raw);
 
   @protected
   PressList dco_decode_press_list(dynamic raw);
@@ -2853,6 +2865,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<PressAsset> sse_decode_list_press_asset(SseDeserializer deserializer);
 
   @protected
+  List<PressAttachment> sse_decode_list_press_attachment(SseDeserializer deserializer);
+
+  @protected
   List<PressBrief> sse_decode_list_press_brief(SseDeserializer deserializer);
 
   @protected
@@ -3201,6 +3216,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressAsset sse_decode_press_asset(SseDeserializer deserializer);
 
   @protected
+  PressAttachment sse_decode_press_attachment(SseDeserializer deserializer);
+
+  @protected
   PressBrief sse_decode_press_brief(SseDeserializer deserializer);
 
   @protected
@@ -3228,6 +3246,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   PressDoor sse_decode_press_door(SseDeserializer deserializer);
 
   @protected
+  PressDraft sse_decode_press_draft(SseDeserializer deserializer);
+
+  @protected
   PressFeed sse_decode_press_feed(SseDeserializer deserializer);
 
   @protected
@@ -3235,6 +3256,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   PressKeyword sse_decode_press_keyword(SseDeserializer deserializer);
+
+  @protected
+  PressLinkMeta sse_decode_press_link_meta(SseDeserializer deserializer);
 
   @protected
   PressList sse_decode_press_list(SseDeserializer deserializer);
@@ -4579,6 +4603,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_press_asset(List<PressAsset> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_press_attachment(List<PressAttachment> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_press_brief(List<PressBrief> self, SseSerializer serializer);
 
   @protected
@@ -4933,6 +4960,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_press_asset(PressAsset self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_attachment(PressAttachment self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_brief(PressBrief self, SseSerializer serializer);
 
   @protected
@@ -4960,6 +4990,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_press_door(PressDoor self, SseSerializer serializer);
 
   @protected
+  void sse_encode_press_draft(PressDraft self, SseSerializer serializer);
+
+  @protected
   void sse_encode_press_feed(PressFeed self, SseSerializer serializer);
 
   @protected
@@ -4967,6 +5000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_press_keyword(PressKeyword self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_press_link_meta(PressLinkMeta self, SseSerializer serializer);
 
   @protected
   void sse_encode_press_list(PressList self, SseSerializer serializer);

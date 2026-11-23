@@ -20,6 +20,7 @@
 //! writes come back with an undo, and consequential ones wait in the review
 //! queue for a person ([`Core::press_resolve_suggestion`]).
 
+use std::fmt::Write as _;
 use std::time::Duration;
 
 use serde::Deserialize;
@@ -31,6 +32,16 @@ use crate::error::{CoreError, Result};
 use crate::http::{Client, Method, Request};
 use crate::model_api::{chat_base, model_names, strip_thinking, turn_signal};
 use crate::press::{Kind, invalid};
+use crate::press_ops::{PressAttachment, Ready, ready};
+
+/// The member's words as kept, with the files they sent named first.
+fn with_manifest(text: &str, names: &[String]) -> String {
+    let mut lines: Vec<String> = names.iter().map(|n| format!("[{n}]")).collect();
+    if !text.is_empty() {
+        lines.push(text.to_owned());
+    }
+    lines.join("\n")
+}
 
 const BRAIN_KEY: &str = "press_paige_brain";
 const URL_KEY: &str = "press_paige_own_url";
@@ -260,9 +271,9 @@ fn title_of(messages: &[PressPaigeMessage]) -> String {
         })
 }
 
-fn checked(text: &str) -> Result<&str> {
+fn checked(text: &str, files: bool) -> Result<&str> {
     let t = text.trim();
-    if t.is_empty() {
+    if t.is_empty() && !files {
         return Err(CoreError::Rejected("empty_message".into()));
     }
     if t.chars().count() > PRESS_MESSAGE_MAX {
@@ -533,10 +544,12 @@ impl Core {
         thread_id: Option<&str>,
         text: &str,
         lang: &str,
+        files: &[PressAttachment],
     ) -> Result<PressPaigeReply> {
         lang_ok(lang)?;
         let m = self.press_active()?;
-        let text = checked(text)?;
+        let text = checked(text, !files.is_empty())?;
+        let files = ready(files)?;
         let history = self.paige_history(&m.organization_id, thread_id)?;
         if let Some((others, reply)) = Self::paige_crisis(text, &history, lang) {
             return Ok(PressPaigeReply {
@@ -548,8 +561,8 @@ impl Core {
         }
         match self.press_paige_brain()?.as_str() {
             "device" => Err(CoreError::Rejected("use_device".into())),
-            "own" => self.paige_own_turn(thread_id, text, lang),
-            _ => self.paige_server_turn(&m.organization_id, thread_id, text, lang),
+            "own" => self.paige_own_turn(thread_id, text, lang, &files),
+            _ => self.paige_server_turn(&m.organization_id, thread_id, text, lang, &files),
         }
     }
 
@@ -577,15 +590,20 @@ impl Core {
         thread_id: Option<&str>,
         text: &str,
         lang: &str,
+        files: &[Ready],
     ) -> Result<PressPaigeReply> {
         if thread_id.is_some_and(|t| t.starts_with(PRESS_LOCAL_PREFIX)) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
         // The server's default conversation has no id of its own.
         let wire = thread_id.filter(|t| *t != PRESS_DEFAULT_THREAD);
-        let data = self.press_ai(json!({
+        let mut body = json!({
             "kind": "chat", "message": text, "lang": lang, "thread_id": wire,
-        }))?;
+        });
+        if !files.is_empty() {
+            body["attachments"] = files.iter().map(Ready::wire).collect();
+        }
+        let data = self.press_ai(body)?;
         if data.get("crisis").and_then(Value::as_bool) == Some(true) {
             // The server's own crisis rule caught what this one did not.
             let reply = data["reply"].as_str().unwrap_or_default().to_owned();
@@ -617,7 +635,8 @@ impl Core {
             .press_record(Kind::PaigeThread, org, &thread)?
             .unwrap_or_else(|| json!({ "id": thread, "messages": [], "created_at": now }));
         if let Some(list) = kept.get_mut("messages").and_then(Value::as_array_mut) {
-            list.push(json!({ "role": "user", "content": text, "at": now }));
+            let names: Vec<String> = files.iter().map(|f| f.name().to_owned()).collect();
+            list.push(json!({ "role": "user", "content": with_manifest(text, &names), "at": now }));
             list.push(json!({ "role": "assistant", "content": reply, "at": now,
                               "message_id": message_id,
                               "action": action.as_ref().map(action_json) }));
@@ -647,10 +666,12 @@ impl Core {
         thread_id: Option<&str>,
         text: &str,
         lang: &str,
+        files: &[PressAttachment],
     ) -> Result<PressPaigeTurn> {
         lang_ok(lang)?;
         let m = self.press_active()?;
-        let text = checked(text)?;
+        let text = checked(text, !files.is_empty())?;
+        let files = ready(files)?;
         if thread_id.is_some_and(|t| !t.starts_with(PRESS_LOCAL_PREFIX)) {
             return Err(CoreError::Rejected("thread_not_found".into()));
         }
@@ -682,9 +703,23 @@ impl Core {
                 content: msg.content.clone(),
             });
         }
+        // A model here or the member's own reads text; an image goes to
+        // Dutiva only. (The crisis rule has already run.)
+        if files.iter().any(Ready::is_image) {
+            return Err(CoreError::Rejected("image_dutiva_only".into()));
+        }
+        let mut content = text.to_owned();
+        for f in &files {
+            if let Ready::Text { name, text } = f {
+                if !content.is_empty() {
+                    content.push_str("\n\n");
+                }
+                let _ = write!(content, "[{name}]\n{text}");
+            }
+        }
         lines.push(PressChatLine {
             role: "user".into(),
-            content: text.to_owned(),
+            content,
         });
         Ok(PressPaigeTurn {
             kind: "turn".into(),
@@ -704,9 +739,10 @@ impl Core {
         thread_id: Option<&str>,
         text: &str,
         reply: &str,
+        file_names: &[String],
     ) -> Result<PressPaigeReply> {
         let m = self.press_active()?;
-        let text = checked(text)?;
+        let text = checked(text, !file_names.is_empty())?;
         let reply: String = strip_thinking(reply).chars().take(REPLY_MAX).collect();
         let reply = reply.trim().to_owned();
         if reply.is_empty() {
@@ -727,7 +763,9 @@ impl Core {
             (id, body)
         };
         if let Some(list) = body.get_mut("messages").and_then(Value::as_array_mut) {
-            list.push(json!({ "role": "user", "content": text, "at": now }));
+            list.push(
+                json!({ "role": "user", "content": with_manifest(text, file_names), "at": now }),
+            );
             list.push(json!({ "role": "assistant", "content": reply, "at": now }));
         }
         body["updated_at"] = Value::String(now);
@@ -757,8 +795,23 @@ impl Core {
         thread_id: Option<&str>,
         text: &str,
         lang: &str,
+        files: &[Ready],
     ) -> Result<PressPaigeReply> {
-        let turn = self.press_paige_local_turn(thread_id, text, lang)?;
+        if files.iter().any(Ready::is_image) {
+            return Err(CoreError::Rejected("image_dutiva_only".into()));
+        }
+        let names: Vec<String> = files.iter().map(|f| f.name().to_owned()).collect();
+        let raw: Vec<PressAttachment> = files
+            .iter()
+            .filter_map(|f| match f {
+                Ready::Text { name, text } => Some(PressAttachment {
+                    name: name.clone(),
+                    bytes: text.as_bytes().to_vec(),
+                }),
+                Ready::Image { .. } => None,
+            })
+            .collect();
+        let turn = self.press_paige_local_turn(thread_id, text, lang, &raw)?;
         let model = self
             .press_paige_own_model()?
             .ok_or_else(|| CoreError::Rejected("no_own_model".into()))?;
@@ -793,7 +846,7 @@ impl Core {
             .or_else(|| body["message"]["content"].as_str())
             .unwrap_or_default()
             .to_owned();
-        self.press_paige_local_answer(thread_id, text, &reply)
+        self.press_paige_local_answer(thread_id, text, &reply, &names)
     }
 
     /// Undoes what Paige did in an assistant turn, while the server still

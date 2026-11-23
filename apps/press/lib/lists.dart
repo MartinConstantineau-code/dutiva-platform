@@ -57,12 +57,14 @@ class _ListFormState extends State<ListForm> {
   late final _name = TextEditingController(text: l?.name);
   late final _note = TextEditingController(text: l?.note);
   String? _pick;
+  final _story = TextEditingController();
   Msg? _error;
 
   @override
   void dispose() {
     _name.dispose();
     _note.dispose();
+    _story.dispose();
     super.dispose();
   }
 
@@ -160,6 +162,29 @@ class _ListFormState extends State<ListForm> {
                         onPressed: () => _remove(m.id),
                       ),
                     ),
+                  const SizedBox(height: Space.sm),
+                  Field('list-story', PressHelp.story, _story, lines: 2),
+                  Align(
+                    alignment: AlignmentDirectional.centerStart,
+                    child: TextButton.icon(
+                      key: const ValueKey('list-ask'),
+                      icon: const Icon(LucideIcons.sparkles),
+                      onPressed: () async {
+                        if (_story.text.trim().isEmpty) return;
+                        final lang = context.isFrench ? 'fr' : 'en';
+                        final ok = await withPaige(context, () async {
+                          await w.core.proposeMediaList(_story.text, list.id, '', lang);
+                          return true;
+                        });
+                        if (ok == true && context.mounted) {
+                          _story.clear();
+                          say(context, PressHelp.proposed);
+                          await w.sync();
+                        }
+                      },
+                      label: Text(context.t(PressHelp.askList)),
+                    ),
+                  ),
                   if (others.isNotEmpty) ...[
                     const SizedBox(height: Space.sm),
                     // A fresh field once someone is added: the one picked is

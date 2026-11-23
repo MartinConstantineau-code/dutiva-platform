@@ -96,6 +96,33 @@ class _MentionFormState extends State<MentionForm> {
     super.dispose();
   }
 
+  /// The machine's tone, shown apart until the person takes it.
+  String? _suggested;
+
+  Future<void> _fetch() async {
+    final core = widget.workspace.core;
+    final meta = await withPaige(context, () => core.fetchMeta(_url.text));
+    if (meta == null || !mounted) return;
+    setState(() {
+      _url.text = meta.url;
+      if (_title.text.trim().isEmpty) _title.text = meta.title;
+      if (_source.text.trim().isEmpty) _source.text = meta.source;
+      if (_published.text.trim().isEmpty && meta.publishedAt != null) {
+        _published.text = meta.publishedAt!.substring(0, 10);
+      }
+    });
+  }
+
+  Future<void> _suggestTone() async {
+    if (_title.text.trim().isEmpty) {
+      setState(() => _error = PressRules.codes['blank_title']);
+      return;
+    }
+    final core = widget.workspace.core;
+    final t = await withPaige(context, () => core.suggestTone(_title.text, _source.text, m?.id));
+    if (t != null && mounted) setState(() => _suggested = t);
+  }
+
   Future<void> _save() async {
     final navigator = Navigator.of(context);
     try {
@@ -134,14 +161,57 @@ class _MentionFormState extends State<MentionForm> {
         Field('mention-title', PressSignal.headline, _title),
         Field('mention-source', PressSignal.source, _source),
         Field('mention-url', PressSignal.url, _url, type: TextInputType.url),
-        DateField('mention-published', PressSignal.publishedOn, _published),
-        Choice(
-          'mention-tone',
-          PressSignal.tone,
-          _tone,
-          PressSignal.tones,
-          (v) => setState(() => _tone = v ?? 'neutral'),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('mention-fetch'),
+            icon: const Icon(LucideIcons.sparkles),
+            onPressed: _fetch,
+            label: Text(context.t(PressHelp.fromLink)),
+          ),
         ),
+        DateField('mention-published', PressSignal.publishedOn, _published),
+        // A fresh field when Paige's suggestion is taken.
+        KeyedSubtree(
+          key: ValueKey('tone-$_tone'),
+          child: Choice(
+            'mention-tone',
+            PressSignal.tone,
+            _tone,
+            PressSignal.tones,
+            (v) => setState(() => _tone = v ?? 'neutral'),
+          ),
+        ),
+        if (_suggested case final t?)
+          Row(
+            children: [
+              Expanded(
+                child: Quiet(
+                  context.tf(PressHelp.toneSays, {
+                    'tone': context.t(PressSignal.tones[t]!).toLowerCase(),
+                  }),
+                ),
+              ),
+              TextButton(
+                key: const ValueKey('mention-tone-use'),
+                onPressed: () => setState(() {
+                  _tone = t;
+                  _suggested = null;
+                }),
+                child: Text(context.t(PressHelp.useTone)),
+              ),
+            ],
+          )
+        else
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('mention-tone-suggest'),
+              icon: const Icon(LucideIcons.sparkles),
+              onPressed: _suggestTone,
+              label: Text(context.t(PressHelp.tone)),
+            ),
+          ),
         Choice(
           'mention-outlet',
           PressMedia.outlet,

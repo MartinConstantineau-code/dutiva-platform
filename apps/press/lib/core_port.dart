@@ -41,6 +41,9 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         PressPaigeReply,
         PressChatLine,
         PressPaigeTurn,
+        PressDraft,
+        PressLinkMeta,
+        PressAttachment,
         SyncResult;
 
 abstract interface class CorePort {
@@ -117,9 +120,36 @@ abstract interface class CorePort {
   Future<List<String>> paigeOwnProbe(String url, String? key);
   Future<List<PressPaigeThread>> paigeThreads();
   Future<List<PressPaigeMessage>> paigeMessages(String threadId);
-  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang);
-  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang);
-  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply);
+  Future<PressPaigeReply> paigeSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]);
+  Future<PressPaigeTurn> paigeLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]);
+  Future<PressPaigeReply> paigeLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]);
+
+  // Paige's help in the forms (online): prefills write nothing; proposals
+  // wait in the review queue.
+  Future<PressLinkMeta> fetchMeta(String url);
+  Future<PressDraft> draftContent(String kind, String channel, String title, String notes);
+  Future<PressDraft> writeRelease(String angle, String facts);
+  Future<String> suggestTone(String title, String source, String? mentionId);
+  Future<String> monthSummary(String month, String today, String lang);
+  Future<void> proposePitch(String contactId, String angle, String lang);
+  Future<void> proposeMediaList(String story, String? listId, String listName, String lang);
+  Future<void> proposeBrief(String kind, String subject, String? contactId);
+  Future<void> proposePrompts(String lang);
   Future<void> forgetPaigeThread(String threadId);
   Future<void> paigeUndo(String threadId, String messageId);
 
@@ -283,14 +313,56 @@ class BridgeCore implements CorePort {
   Future<List<PressPaigeMessage>> paigeMessages(String threadId) =>
       _core.pressPaigeMessages(threadId: threadId);
   @override
-  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang) =>
-      _core.pressPaigeSend(threadId: threadId, text: text, lang: lang);
+  Future<PressPaigeReply> paigeSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]) => _core.pressPaigeSend(threadId: threadId, text: text, lang: lang, files: files);
   @override
-  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang) =>
-      _core.pressPaigeLocalTurn(threadId: threadId, text: text, lang: lang);
+  Future<PressPaigeTurn> paigeLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]) => _core.pressPaigeLocalTurn(threadId: threadId, text: text, lang: lang, files: files);
   @override
-  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply) =>
-      _core.pressPaigeLocalAnswer(threadId: threadId, text: text, reply: reply);
+  Future<PressPaigeReply> paigeLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]) => _core.pressPaigeLocalAnswer(
+    threadId: threadId,
+    text: text,
+    reply: reply,
+    fileNames: fileNames,
+  );
+  @override
+  Future<PressLinkMeta> fetchMeta(String url) => _core.pressFetchMeta(url: url);
+  @override
+  Future<PressDraft> draftContent(String kind, String channel, String title, String notes) =>
+      _core.pressDraftContent(kind: kind, channel: channel, title: title, notes: notes);
+  @override
+  Future<PressDraft> writeRelease(String angle, String facts) =>
+      _core.pressWriteRelease(angle: angle, facts: facts);
+  @override
+  Future<String> suggestTone(String title, String source, String? mentionId) =>
+      _core.pressSuggestTone(title: title, source: source, mentionId: mentionId);
+  @override
+  Future<String> monthSummary(String month, String today, String lang) =>
+      _core.pressMonthSummary(month: month, today: today, lang: lang);
+  @override
+  Future<void> proposePitch(String contactId, String angle, String lang) =>
+      _core.pressProposePitch(contactId: contactId, angle: angle, lang: lang);
+  @override
+  Future<void> proposeMediaList(String story, String? listId, String listName, String lang) =>
+      _core.pressProposeMediaList(story: story, listId: listId, listName: listName, lang: lang);
+  @override
+  Future<void> proposeBrief(String kind, String subject, String? contactId) =>
+      _core.pressProposeBrief(kind: kind, subject: subject, contactId: contactId);
+  @override
+  Future<void> proposePrompts(String lang) => _core.pressProposePrompts(lang: lang);
   @override
   Future<void> forgetPaigeThread(String threadId) =>
       _core.forgetPressPaigeThread(threadId: threadId);

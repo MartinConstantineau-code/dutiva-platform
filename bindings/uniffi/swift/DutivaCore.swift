@@ -2427,9 +2427,19 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressDoor() throws  -> PressDoor
     
     /**
+     * A content draft in both languages (online); it fills the form only.
+     */
+    func pressDraftContent(kind: String, channel: String, title: String, notes: String) throws  -> PressDraft
+    
+    /**
      * The desk's feeds (offline).
      */
     func pressFeeds() throws  -> [PressFeed]
+    
+    /**
+     * What a pasted link says about itself (online; no model).
+     */
+    func pressFetchMeta(url: String) throws  -> PressLinkMeta
     
     /**
      * The desk's geo prompts (offline).
@@ -2472,6 +2482,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressMentions() throws  -> [PressMention]
     
     /**
+     * The month's opening paragraph over the core's own numbers (online).
+     */
+    func pressMonthSummary(month: String, today: String, lang: String) throws  -> String
+    
+    /**
      * The newsroom's contact email, as last read; empty when none.
      */
     func pressNewsroomEmail() throws  -> String
@@ -2495,12 +2510,12 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * Files a reply from this device's model in the conversation kept here.
      */
-    func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String) throws  -> PressPaigeReply
+    func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String]) throws  -> PressPaigeReply
     
     /**
      * The turn for a model on this device (or the fixed reply for a crisis turn).
      */
-    func pressPaigeLocalTurn(threadId: String?, text: String, lang: String) throws  -> PressPaigeTurn
+    func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeTurn
     
     /**
      * A conversation's messages (offline).
@@ -2520,7 +2535,7 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     /**
      * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
      */
-    func pressPaigeSend(threadId: String?, text: String, lang: String) throws  -> PressPaigeReply
+    func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment]) throws  -> PressPaigeReply
     
     /**
      * The member's conversations with Paige, newest first (offline).
@@ -2546,6 +2561,26 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The desk's pitches (offline).
      */
     func pressPitches() throws  -> [PressPitch]
+    
+    /**
+     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
+     */
+    func pressProposeBrief(kind: String, subject: String, contactId: String?) throws 
+    
+    /**
+     * Asks Paige which contacts suit a story, for the review queue (online).
+     */
+    func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String) throws 
+    
+    /**
+     * Asks Paige for a pitch to a contact, for the review queue (online).
+     */
+    func pressProposePitch(contactId: String, angle: String, lang: String) throws 
+    
+    /**
+     * Asks Paige for prompts worth tracking, for the review queue (online).
+     */
+    func pressProposePrompts(lang: String) throws 
     
     /**
      * Publishes a release to the newsroom: the human act.
@@ -2649,6 +2684,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func pressSetNewsroomEmail(email: String) throws 
     
     /**
+     * The machine's tone for a headline: a suggestion, never the person's mark.
+     */
+    func pressSuggestTone(title: String, source: String, mentionId: String?) throws  -> String
+    
+    /**
      * The review queue's pending proposals, as last synced (offline).
      */
     func pressSuggestions() throws  -> [PressSuggestion]
@@ -2657,6 +2697,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Takes a release back out of the newsroom.
      */
     func pressUnpublishRelease(id: String) throws 
+    
+    /**
+     * A release draft in both languages (online); it fills the form only.
+     */
+    func pressWriteRelease(angle: String, facts: String) throws  -> PressDraft
     
     /**
      * What the provider notes hold for the `days` days ending `today`.
@@ -7053,6 +7098,22 @@ open func pressDoor()throws  -> PressDoor  {
 }
     
     /**
+     * A content draft in both languages (online); it fills the form only.
+     */
+open func pressDraftContent(kind: String, channel: String, title: String, notes: String)throws  -> PressDraft  {
+    return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_draft_content(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(channel),
+        FfiConverterString.lower(title),
+        FfiConverterString.lower(notes),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The desk's feeds (offline).
      */
 open func pressFeeds()throws  -> [PressFeed]  {
@@ -7060,6 +7121,19 @@ open func pressFeeds()throws  -> [PressFeed]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_press_feeds(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * What a pasted link says about itself (online; no model).
+     */
+open func pressFetchMeta(url: String)throws  -> PressLinkMeta  {
+    return try  FfiConverterTypePressLinkMeta_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_fetch_meta(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(url),uniffiCallStatus
     )
 })
 }
@@ -7163,6 +7237,21 @@ open func pressMentions()throws  -> [PressMention]  {
 }
     
     /**
+     * The month's opening paragraph over the core's own numbers (online).
+     */
+open func pressMonthSummary(month: String, today: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_month_summary(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(month),
+        FfiConverterString.lower(today),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The newsroom's contact email, as last read; empty when none.
      */
 open func pressNewsroomEmail()throws  -> String  {
@@ -7216,14 +7305,15 @@ open func pressPaigeBrain()throws  -> String  {
     /**
      * Files a reply from this device's model in the conversation kept here.
      */
-open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String)throws  -> PressPaigeReply  {
+open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String, fileNames: [String])throws  -> PressPaigeReply  {
     return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_answer(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(reply),uniffiCallStatus
+        FfiConverterString.lower(reply),
+        FfiConverterSequenceString.lower(fileNames),uniffiCallStatus
     )
 })
 }
@@ -7231,14 +7321,15 @@ open func pressPaigeLocalAnswer(threadId: String?, text: String, reply: String)t
     /**
      * The turn for a model on this device (or the fixed reply for a crisis turn).
      */
-open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String)throws  -> PressPaigeTurn  {
+open func pressPaigeLocalTurn(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeTurn  {
     return try  FfiConverterTypePressPaigeTurn_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_local_turn(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypePressAttachment.lower(files),uniffiCallStatus
     )
 })
 }
@@ -7285,14 +7376,15 @@ open func pressPaigeOwnProbe(url: String, key: String?)throws  -> [String]  {
     /**
      * Sends the member's words to Paige where she thinks (`dutiva` or `own`).
      */
-open func pressPaigeSend(threadId: String?, text: String, lang: String)throws  -> PressPaigeReply  {
+open func pressPaigeSend(threadId: String?, text: String, lang: String, files: [PressAttachment])throws  -> PressPaigeReply  {
     return try  FfiConverterTypePressPaigeReply_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_press_paige_send(
             self.uniffiCloneHandle(),
         FfiConverterOptionString.lower(threadId),
         FfiConverterString.lower(text),
-        FfiConverterString.lower(lang),uniffiCallStatus
+        FfiConverterString.lower(lang),
+        FfiConverterSequenceTypePressAttachment.lower(files),uniffiCallStatus
     )
 })
 }
@@ -7360,6 +7452,61 @@ open func pressPitches()throws  -> [PressPitch]  {
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Asks Paige for a brief (`interview_prep` or `crisis`), for the review queue (online).
+     */
+open func pressProposeBrief(kind: String, subject: String, contactId: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_brief(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(kind),
+        FfiConverterString.lower(subject),
+        FfiConverterOptionString.lower(contactId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks Paige which contacts suit a story, for the review queue (online).
+     */
+open func pressProposeMediaList(story: String, listId: String?, listName: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_media_list(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(story),
+        FfiConverterOptionString.lower(listId),
+        FfiConverterString.lower(listName),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks Paige for a pitch to a contact, for the review queue (online).
+     */
+open func pressProposePitch(contactId: String, angle: String, lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_pitch(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(contactId),
+        FfiConverterString.lower(angle),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Asks Paige for prompts worth tracking, for the review queue (online).
+     */
+open func pressProposePrompts(lang: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_propose_prompts(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -7622,6 +7769,21 @@ open func pressSetNewsroomEmail(email: String)throws   {try rustCallWithError(Ff
 }
     
     /**
+     * The machine's tone for a headline: a suggestion, never the person's mark.
+     */
+open func pressSuggestTone(title: String, source: String, mentionId: String?)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_suggest_tone(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(title),
+        FfiConverterString.lower(source),
+        FfiConverterOptionString.lower(mentionId),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The review queue's pending proposals, as last synced (offline).
      */
 open func pressSuggestions()throws  -> [PressSuggestion]  {
@@ -7643,6 +7805,20 @@ open func pressUnpublishRelease(id: String)throws   {try rustCallWithError(FfiCo
         FfiConverterString.lower(id),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * A release draft in both languages (online); it fills the form only.
+     */
+open func pressWriteRelease(angle: String, facts: String)throws  -> PressDraft  {
+    return try  FfiConverterTypePressDraft_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_press_write_release(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(angle),
+        FfiConverterString.lower(facts),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -28883,6 +29059,75 @@ public func FfiConverterTypePressAsset_lower(_ value: PressAsset) -> RustBuffer 
 
 
 /**
+ * A file attached to a message for Paige.
+ */
+public struct PressAttachment: Equatable, Hashable {
+    /**
+     * Its file name (its extension says what it is).
+     */
+    public var name: String
+    /**
+     * Its bytes.
+     */
+    public var bytes: Data
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its file name (its extension says what it is).
+         */name: String, 
+        /**
+         * Its bytes.
+         */bytes: Data) {
+        self.name = name
+        self.bytes = bytes
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressAttachment: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressAttachment: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressAttachment {
+        return
+            try PressAttachment(
+                name: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterData.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressAttachment, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterData.write(value.bytes, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressAttachment_lift(_ buf: RustBuffer) throws -> PressAttachment {
+    return try FfiConverterTypePressAttachment.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressAttachment_lower(_ value: PressAttachment) -> RustBuffer {
+    return FfiConverterTypePressAttachment.lower(value)
+}
+
+
+/**
  * A brief: interview prep, crisis language or a coverage summary.
  */
 public struct PressBrief: Equatable, Hashable {
@@ -29954,6 +30199,95 @@ public func FfiConverterTypePressDoor_lower(_ value: PressDoor) -> RustBuffer {
 
 
 /**
+ * A draft for a form, in both languages; written nowhere.
+ */
+public struct PressDraft: Equatable, Hashable {
+    /**
+     * Title (or headline) in English.
+     */
+    public var titleEn: String
+    /**
+     * Title in French.
+     */
+    public var titleFr: String
+    /**
+     * Text in English.
+     */
+    public var bodyEn: String
+    /**
+     * Text in French.
+     */
+    public var bodyFr: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Title (or headline) in English.
+         */titleEn: String, 
+        /**
+         * Title in French.
+         */titleFr: String, 
+        /**
+         * Text in English.
+         */bodyEn: String, 
+        /**
+         * Text in French.
+         */bodyFr: String) {
+        self.titleEn = titleEn
+        self.titleFr = titleFr
+        self.bodyEn = bodyEn
+        self.bodyFr = bodyFr
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressDraft: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressDraft: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressDraft {
+        return
+            try PressDraft(
+                titleEn: FfiConverterString.read(from: &buf), 
+                titleFr: FfiConverterString.read(from: &buf), 
+                bodyEn: FfiConverterString.read(from: &buf), 
+                bodyFr: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressDraft, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.titleEn, into: &buf)
+        FfiConverterString.write(value.titleFr, into: &buf)
+        FfiConverterString.write(value.bodyEn, into: &buf)
+        FfiConverterString.write(value.bodyFr, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDraft_lift(_ buf: RustBuffer) throws -> PressDraft {
+    return try FfiConverterTypePressDraft.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressDraft_lower(_ value: PressDraft) -> RustBuffer {
+    return FfiConverterTypePressDraft.lower(value)
+}
+
+
+/**
  * A news feed the sweep reads.
  */
 public struct PressFeed: Equatable, Hashable {
@@ -30347,6 +30681,95 @@ public func FfiConverterTypePressKeyword_lift(_ buf: RustBuffer) throws -> Press
 #endif
 public func FfiConverterTypePressKeyword_lower(_ value: PressKeyword) -> RustBuffer {
     return FfiConverterTypePressKeyword.lower(value)
+}
+
+
+/**
+ * What a pasted link says about itself.
+ */
+public struct PressLinkMeta: Equatable, Hashable {
+    /**
+     * Its headline.
+     */
+    public var title: String
+    /**
+     * Where it appeared.
+     */
+    public var source: String
+    /**
+     * When it was published, if it says.
+     */
+    public var publishedAt: String?
+    /**
+     * Its address, unwrapped.
+     */
+    public var url: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its headline.
+         */title: String, 
+        /**
+         * Where it appeared.
+         */source: String, 
+        /**
+         * When it was published, if it says.
+         */publishedAt: String?, 
+        /**
+         * Its address, unwrapped.
+         */url: String) {
+        self.title = title
+        self.source = source
+        self.publishedAt = publishedAt
+        self.url = url
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension PressLinkMeta: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypePressLinkMeta: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> PressLinkMeta {
+        return
+            try PressLinkMeta(
+                title: FfiConverterString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                publishedAt: FfiConverterOptionString.read(from: &buf), 
+                url: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: PressLinkMeta, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.title, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterOptionString.write(value.publishedAt, into: &buf)
+        FfiConverterString.write(value.url, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressLinkMeta_lift(_ buf: RustBuffer) throws -> PressLinkMeta {
+    return try FfiConverterTypePressLinkMeta.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypePressLinkMeta_lower(_ value: PressLinkMeta) -> RustBuffer {
+    return FfiConverterTypePressLinkMeta.lower(value)
 }
 
 
@@ -40386,6 +40809,31 @@ fileprivate struct FfiConverterSequenceTypePressAsset: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypePressAttachment: FfiConverterRustBuffer {
+    typealias SwiftType = [PressAttachment]
+
+    public static func write(_ value: [PressAttachment], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypePressAttachment.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [PressAttachment] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [PressAttachment]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypePressAttachment.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypePressBrief: FfiConverterRustBuffer {
     typealias SwiftType = [PressBrief]
 
@@ -42683,7 +43131,13 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_door() != 48293) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_draft_content() != 28823) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_feeds() != 57711) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_fetch_meta() != 33127) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_geo_prompts() != 27939) {
@@ -42710,6 +43164,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_mentions() != 29715) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_month_summary() != 58371) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_newsroom_email() != 57306) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -42722,10 +43179,10 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_brain() != 20364) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() != 31702) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_answer() != 31771) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() != 57404) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_local_turn() != 3881) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_messages() != 43846) {
@@ -42737,7 +43194,7 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_own_probe() != 65051) {
         return InitializationResult.apiChecksumMismatch
     }
-    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() != 35520) {
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_send() != 4435) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_paige_threads() != 7259) {
@@ -42753,6 +43210,18 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_pitches() != 33274) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_brief() != 28160) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_media_list() != 23841) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_pitch() != 4625) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_propose_prompts() != 35813) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_publish_release() != 63043) {
@@ -42815,10 +43284,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_set_newsroom_email() != 25319) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggest_tone() != 42524) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_suggestions() != 23565) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_unpublish_release() != 56164) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_press_write_release() != 47966) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_provider_note() != 46151) {

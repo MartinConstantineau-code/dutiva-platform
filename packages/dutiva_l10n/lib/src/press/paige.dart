@@ -169,3 +169,84 @@ abstract final class PressReview {
     'Elle vient de tourner. Réessayez dans une minute.',
   ); // [FR self-authored]
 }
+
+/// Paige's help inside the desk's forms, and the files sent to her.
+abstract final class PressHelp {
+  static const draft = Msg('Draft with Paige', 'Rédiger avec Paige'); // [FR self-authored]
+  static const drafting = Msg('Paige is drafting…', 'Paige rédige…'); // [FR self-authored]
+  static const drafted = Msg(
+    'Paige filled the form. Read it, change what you like, then save.',
+    'Paige a rempli le formulaire. Relisez-le, modifiez ce que vous voulez, puis enregistrez.',
+  ); // [FR self-authored]
+  static const needNotes = Msg(
+    'Give Paige a title or a few notes first.',
+    'Donnez d’abord un titre ou quelques notes à Paige.',
+  ); // [FR self-authored]
+  static const needAngle = Msg(
+    'Write the headline’s angle first; the text can hold the facts.',
+    'Écrivez d’abord l’angle dans le titre; le texte peut contenir les faits.',
+  ); // [FR self-authored]
+  static const fromLink = Msg('Fill from the link', 'Remplir à partir du lien'); // [FR self-authored]
+  static const tone = Msg('Suggest a tone', 'Suggérer un ton'); // [FR self-authored]
+  static const toneSays = Msg('Paige reads it as {tone}.', 'Paige le lit comme {tone}.'); // [FR self-authored]
+  static const useTone = Msg('Use it', 'L’utiliser'); // [FR self-authored]
+  static const proposed = Msg(
+    'Asked. Paige’s proposal will wait for you on the Desk.',
+    'C’est demandé. La proposition de Paige vous attendra au Bureau.',
+  ); // [FR self-authored]
+  static const askPitch = Msg('Ask Paige for this pitch', 'Demander cette proposition à Paige'); // [FR self-authored]
+  static const askList = Msg('Ask Paige who fits', 'Demander à Paige qui convient'); // [FR self-authored]
+  static const story = Msg('The story', 'Le sujet'); // [FR self-authored]
+  static const askBrief = Msg('Ask Paige for a brief', 'Demander une note à Paige'); // [FR self-authored]
+  static const subject = Msg('What it is about', 'De quoi il s’agit'); // [FR self-authored]
+  static const askPrompts = Msg('Suggest prompts to track', 'Suggérer des questions à suivre'); // [FR self-authored]
+  static const failed = Msg(
+    'Paige could not help with that just now. Try again in a moment.',
+    'Paige n’a pas pu aider pour l’instant. Réessayez dans un moment.',
+  ); // [FR self-authored]
+
+  static const attach = Msg('Attach a file', 'Joindre un fichier'); // [FR self-authored]
+  static const removeFile = Msg('Remove {name}', 'Retirer {name}'); // [FR self-authored]
+  static const attachHint = Msg(
+    'Images and text files (.txt, .md, .csv), up to four.',
+    'Images et fichiers texte (.txt, .md, .csv), jusqu’à quatre.',
+  ); // [FR self-authored]
+  static const attachTooMany = Msg('Four files at most.', 'Quatre fichiers au plus.'); // [FR self-authored]
+  static const attachTooLarge = Msg('That file is too large.', 'Ce fichier est trop volumineux.'); // [FR self-authored]
+  static const attachUnsupported = Msg(
+    'Paige reads images and text files only.',
+    'Paige ne lit que les images et les fichiers texte.',
+  ); // [FR self-authored]
+  static const attachImageDutiva = Msg(
+    'Only Paige on Dutiva reads images. A model on this device or your own reads text files.',
+    'Seule Paige sur Dutiva lit les images. Un modèle sur cet appareil ou le vôtre lit les fichiers texte.',
+  ); // [FR self-authored]
+
+  // The Desk's noticed line and the month so far.
+  static const noticedNegative = Msg(
+    'The latest coverage, “{title}”, reads negative.',
+    'La dernière retombée, « {title} », est négative.',
+  ); // [FR self-authored]
+  static const noticedEnding = Msg(
+    '“{name}” ends {when}.',
+    '« {name} » se termine le {when}.',
+  ); // [FR self-authored]
+  static const noticedCited = Msg(
+    'An AI answer cites you for “{prompt}”.',
+    'Une réponse d’IA vous cite pour « {prompt} ».',
+  ); // [FR self-authored]
+  static const noticedFeeds = Msg(
+    '{n} feeds have not been read yet.',
+    '{n} fils n’ont pas encore été lus.',
+  ); // [FR self-authored]
+  static const monthSoFar = Msg('This month so far', 'Ce mois-ci jusqu’à maintenant'); // [FR self-authored]
+
+  // The report.
+  static const writeIntro = Msg('Write the opening with Paige', 'Rédiger l’introduction avec Paige'); // [FR self-authored]
+  static const introNote = Msg(
+    'Paige writes the words; the numbers are the desk’s own.',
+    'Paige écrit les mots; les chiffres sont ceux du bureau.',
+  ); // [FR self-authored]
+  static const copyMarkdown = Msg('Copy as Markdown', 'Copier en Markdown'); // [FR self-authored]
+  static const copied = Msg('Copied.', 'Copié.'); // [FR self-authored]
+}

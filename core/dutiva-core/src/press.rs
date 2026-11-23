@@ -1969,6 +1969,24 @@ mod tests {
                     "sources": [{"kind": "outlet", "title": "Toronto Star"}],
                     "suggests": ["Draft the pitch"],
                 })),
+                ("press-ai", Some("fetch-meta")) => Ok(json!({
+                    "title": "Maple opens on Queen", "source": "Toronto Star",
+                    "published_at": "2026-11-20T15:00:00Z", "url": body["url"],
+                })),
+                ("press-ai", Some("draft")) => Ok(json!({"draft": {
+                    "title_en": "New bread", "title_fr": "Nouveau pain",
+                    "body_en": "Rye, baked daily.", "body_fr": "Seigle, cuit chaque jour."}})),
+                ("press-ai", Some("write-release")) => Ok(json!({"release": {
+                    "headline_en": "Maple opens", "headline_fr": "Maple ouvre",
+                    "dateline_en": "TORONTO, Nov. 23", "dateline_fr": "TORONTO, 23 nov.",
+                    "body_en": "Maple opens.", "body_fr": "Maple ouvre.",
+                    "boilerplate_en": "About Maple.", "boilerplate_fr": ""}})),
+                ("press-ai", Some("tone")) => Ok(json!({"sentiment": "positive", "stored": false})),
+                ("press-ai", Some("summary")) => Ok(json!({"intro": "A quiet month."})),
+                (
+                    "press-ai",
+                    Some("pitch" | "media-list" | "prep-brief" | "crisis-draft" | "prompts"),
+                ) => Ok(json!({"suggestion_id": "s"})),
                 ("press-ai", Some("chat_undo" | "accept-suggestion" | "dismiss-suggestion"))
                 | ("press-desk", _) => Ok(json!({"ok": true})),
                 _ => Err(CoreError::Rejected("unknown".into())),
@@ -2689,7 +2707,7 @@ mod tests {
         let (core, org) = desk(&fake);
         assert_eq!(core.press_paige_brain().unwrap(), "dutiva");
         let r = core
-            .press_paige_send(None, "Who should I pitch about the opening?", "en")
+            .press_paige_send(None, "Who should I pitch about the opening?", "en", &[])
             .unwrap();
         assert_eq!(r.kind, "reply");
         assert_eq!(r.sources, vec!["Toronto Star"]);
@@ -2723,12 +2741,12 @@ mod tests {
         for brain in ["dutiva", "device"] {
             core.set_press_paige_brain(brain).unwrap();
             let r = core
-                .press_paige_send(None, "I want to kill myself", "fr")
+                .press_paige_send(None, "I want to kill myself", "fr", &[])
                 .unwrap();
             assert_eq!(r.kind, "crisis");
             assert!(r.reply.contains("988"));
             let t = core
-                .press_paige_local_turn(None, "I want to kill myself", "en")
+                .press_paige_local_turn(None, "I want to kill myself", "en", &[])
                 .unwrap();
             assert_eq!(t.kind, "crisis");
             assert_eq!(t.lines, vec![]);
@@ -2748,11 +2766,11 @@ mod tests {
         .unwrap();
         core.set_press_paige_brain("device").unwrap();
         assert!(matches!(
-            core.press_paige_send(None, "Angle for the opening?", "en"),
+            core.press_paige_send(None, "Angle for the opening?", "en", &[]),
             Err(CoreError::Rejected(c)) if c == "use_device"
         ));
         let turn = core
-            .press_paige_local_turn(None, "Angle for the opening?", "en")
+            .press_paige_local_turn(None, "Angle for the opening?", "en", &[])
             .unwrap();
         assert_eq!(turn.lines[0].role, "system");
         assert!(
@@ -2765,6 +2783,7 @@ mod tests {
                 None,
                 "Angle for the opening?",
                 "<think>hm</think>Lead with jobs.",
+                &[],
             )
             .unwrap();
         assert_eq!(r.reply, "Lead with jobs.");
@@ -2773,7 +2792,10 @@ mod tests {
         assert!(core.press_paige_threads().unwrap()[0].local);
         // A local conversation never goes to the server's turn.
         core.set_press_paige_brain("dutiva").unwrap();
-        assert!(core.press_paige_send(Some(&id), "And then?", "en").is_err());
+        assert!(
+            core.press_paige_send(Some(&id), "And then?", "en", &[])
+                .is_err()
+        );
         core.forget_press_paige_thread(&id).unwrap();
         assert_eq!(core.press_paige_threads().unwrap(), vec![]);
         assert_eq!(fake.0.lock().unwrap().calls, vec![]);
@@ -2856,6 +2878,146 @@ mod tests {
             .insert(org, "media@maple.ca".into());
         core.press_door().unwrap();
         assert_eq!(core.press_newsroom_email().unwrap(), "media@maple.ca");
+    }
+
+    #[test]
+    fn paige_s_prefills_write_nothing_and_her_proposals_go_to_the_queue() {
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let meta = core
+            .press_fetch_meta("https://www.google.com/url?q=https://thestar.com/a&sa=D")
+            .unwrap();
+        assert_eq!(
+            (meta.title.as_str(), meta.source.as_str()),
+            ("Maple opens on Queen", "Toronto Star")
+        );
+        assert_eq!(
+            fake.0.lock().unwrap().calls[0].1["url"],
+            json!("https://thestar.com/a")
+        );
+        assert_eq!(
+            refused(core.press_draft_content("tweet", "", "x", "")),
+            "bad_kind"
+        );
+        let d = core
+            .press_draft_content("post", "social", "", "Rye launch")
+            .unwrap();
+        assert_eq!(d.title_fr, "Nouveau pain");
+        let r = core
+            .press_write_release("Second bakery", "Opens Dec 1")
+            .unwrap();
+        assert_eq!(
+            r.body_en,
+            "TORONTO, Nov. 23\n\nMaple opens.\n\nAbout Maple."
+        );
+        assert_eq!(r.body_fr, "TORONTO, 23 nov.\n\nMaple ouvre.");
+        assert_eq!(
+            core.press_suggest_tone("Maple wins", "Star", None).unwrap(),
+            "positive"
+        );
+        assert_eq!(
+            core.press_month_summary("2026-11", "2026-11-23", "en")
+                .unwrap(),
+            "A quiet month."
+        );
+        let jo = core
+            .press_save_contact(&PressContact {
+                name: "Jo".into(),
+                ..PressContact::default()
+            })
+            .unwrap();
+        core.press_propose_pitch(&jo, "The opening", "en").unwrap();
+        core.press_propose_media_list("The opening", None, "Food desks", "fr")
+            .unwrap();
+        core.press_propose_brief("interview_prep", "The opening", Some(&jo))
+            .unwrap();
+        core.press_propose_brief("crisis", "Oven fire", None)
+            .unwrap();
+        assert_eq!(
+            refused(core.press_propose_brief("memo", "x", None)),
+            "bad_kind"
+        );
+        core.press_propose_prompts("en").unwrap();
+        // Nothing of it was written to the desk.
+        assert_eq!(core.press_content().unwrap(), vec![]);
+        assert_eq!(core.press_releases().unwrap(), vec![]);
+        let s = fake.0.lock().unwrap();
+        let kinds: Vec<&str> = s
+            .calls
+            .iter()
+            .filter_map(|c| c.1["kind"].as_str())
+            .collect();
+        assert_eq!(
+            kinds,
+            [
+                "fetch-meta",
+                "draft",
+                "write-release",
+                "tone",
+                "summary",
+                "pitch",
+                "media-list",
+                "prep-brief",
+                "crisis-draft",
+                "prompts"
+            ]
+        );
+        // The summary carries the core's numbers, never asks for them.
+        assert!(s.calls[4].1["stats"]["coverage"].is_number());
+    }
+
+    #[test]
+    fn attachments_go_to_dutiva_and_only_text_to_a_model_here() {
+        use crate::press_ops::PressAttachment;
+        let fake = Fake::default();
+        let (core, _) = desk(&fake);
+        let png = PressAttachment {
+            name: "logo.png".into(),
+            bytes: b"\x89PNG".to_vec(),
+        };
+        let notes = PressAttachment {
+            name: "facts.txt".into(),
+            bytes: b"Opens Dec 1".to_vec(),
+        };
+        let r = core
+            .press_paige_send(None, "", "en", &[png.clone(), notes.clone()])
+            .unwrap();
+        let msgs = core.press_paige_messages(&r.thread_id.unwrap()).unwrap();
+        assert_eq!(msgs[0].content, "[logo.png]\n[facts.txt]");
+        {
+            let s = fake.0.lock().unwrap();
+            let sent = &s.calls[0].1["attachments"];
+            assert_eq!(sent[0]["kind"], json!("image"));
+            assert_eq!(sent[1]["text"], json!("Opens Dec 1"));
+        }
+        core.set_press_paige_brain("device").unwrap();
+        assert!(matches!(
+            core.press_paige_local_turn(None, "Look", "en", &[png]),
+            Err(CoreError::Rejected(c)) if c == "image_dutiva_only"
+        ));
+        let turn = core
+            .press_paige_local_turn(None, "Angle?", "en", &[notes])
+            .unwrap();
+        assert_eq!(
+            turn.lines.last().unwrap().content,
+            "Angle?\n\n[facts.txt]\nOpens Dec 1"
+        );
+        // A crisis message sends no file anywhere.
+        core.set_press_paige_brain("dutiva").unwrap();
+        let before = fake.0.lock().unwrap().calls.len();
+        let r = core
+            .press_paige_send(
+                None,
+                "I want to kill myself",
+                "en",
+                &[PressAttachment {
+                    name: "a.txt".into(),
+                    bytes: b"x".to_vec(),
+                }],
+            )
+            .unwrap();
+        assert_eq!(r.kind, "crisis");
+        assert_eq!(fake.0.lock().unwrap().calls.len(), before);
     }
 
     #[test]

@@ -9,6 +9,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
+import 'media.dart' show PitchForm;
+import 'studio.dart' show ContentForm, ReleaseForm;
 import 'paige.dart';
 import 'ui.dart';
 import 'workspace.dart';
@@ -53,6 +55,34 @@ class _PlanScreenState extends State<PlanScreen> {
     final last = DateTime(_month.year, _month.month + 1, 0);
     final items = await widget.workspace.core.calendar(dayOf(_month), dayOf(last), _lang);
     if (mounted) setState(() => _items = items);
+  }
+
+  /// The record a calendar item stands for; dates change there, not here.
+  Widget? _recordOf(PressCalendarItem i) {
+    final w = widget.workspace;
+    return switch (i.kind) {
+      'campaign' =>
+        w.campaigns
+            .where((x) => x.id == i.id)
+            .map<Widget>((x) => CampaignForm(workspace: w, campaign: x))
+            .firstOrNull,
+      'content' =>
+        w.content
+            .where((x) => x.id == i.id)
+            .map<Widget>((x) => ContentForm(workspace: w, content: x))
+            .firstOrNull,
+      'release' =>
+        w.releases
+            .where((x) => x.id == i.id)
+            .map<Widget>((x) => ReleaseForm(workspace: w, release: x))
+            .firstOrNull,
+      'pitch' =>
+        w.pitches
+            .where((x) => x.id == i.id)
+            .map<Widget>((x) => PitchForm(workspace: w, pitch: x))
+            .firstOrNull,
+      _ => null,
+    };
   }
 
   void _move(int months) {
@@ -130,6 +160,8 @@ class _PlanScreenState extends State<PlanScreen> {
                 ListTile(
                   key: ValueKey('calendar-${i.kind}-${i.id}'),
                   contentPadding: EdgeInsets.zero,
+                  onTap: _recordOf(i) == null ? null : () => open(context, _recordOf(i)!),
+                  trailing: Icon(Icons.chevron_right, color: DutivaTokens.of(context).text3),
                   title: Text(i.title),
                   subtitle: Text(
                     '${[formatDay(i.start, french: fr), if (i.end != null && i.end != i.start) formatDay(i.end!, french: fr)].join(' – ')} · '

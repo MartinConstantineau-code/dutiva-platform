@@ -8,6 +8,7 @@
 // tab: a phone's bottom bar holds five destinations (AGENTS.md rule 8).
 
 import 'package:dutiva_design/dutiva_design.dart';
+import 'package:file_selector/file_selector.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -28,10 +29,11 @@ Future<PressPaigeReply> askPaige(
   required String? threadId,
   required String text,
   required String lang,
+  List<PressAttachment> files = const [],
 }) async {
   final brain = await core.paigeBrain();
-  if (brain != 'device') return core.paigeSend(threadId, text, lang);
-  final turn = await core.paigeLocalTurn(threadId, text, lang);
+  if (brain != 'device') return core.paigeSend(threadId, text, lang, files);
+  final turn = await core.paigeLocalTurn(threadId, text, lang, files);
   if (turn.kind == 'crisis') {
     return PressPaigeReply(
       kind: 'crisis',
@@ -44,8 +46,40 @@ Future<PressPaigeReply> askPaige(
   final engine = await models.ready();
   if (engine == null) throw const Failure(kind: FailureKind.rejected, code: 'no_device_model');
   final answer = await engine.answer(turn.lines, lang: lang);
-  return core.paigeLocalAnswer(threadId, text, answer);
+  return core.paigeLocalAnswer(threadId, text, answer, [for (final f in files) f.name]);
 }
+
+/// The system's file picker, for what Paige reads: images and text files.
+Future<List<PressAttachment>> pickPaigeFiles() async {
+  const group = XTypeGroup(
+    label: 'files',
+    extensions: ['png', 'jpg', 'jpeg', 'webp', 'gif', 'txt', 'md', 'csv'],
+    mimeTypes: [
+      'image/png',
+      'image/jpeg',
+      'image/webp',
+      'image/gif',
+      'text/plain',
+      'text/markdown',
+      'text/csv',
+    ],
+    uniformTypeIdentifiers: [
+      'public.png',
+      'public.jpeg',
+      'org.webmproject.webp',
+      'com.compuserve.gif',
+      'public.plain-text',
+      'net.daringfireball.markdown',
+      'public.comma-separated-values-text',
+    ],
+  );
+  final files = await openFiles(acceptedTypeGroups: const [group]);
+  return [for (final f in files) PressAttachment(name: f.name, bytes: await f.readAsBytes())];
+}
+
+/// The picker the conversation uses; a test swaps it.
+@visibleForTesting
+Future<List<PressAttachment>> Function() paigeFilePicker = pickPaigeFiles;
 
 /// What went wrong with Paige, in words.
 Msg paigeTrouble(Failure f) => switch ((f.kind, f.code)) {
@@ -56,6 +90,10 @@ Msg paigeTrouble(Failure f) => switch ((f.kind, f.code)) {
   (_, 'no_route' || 'no_key' || 'usage_unavailable') => PressPaige.errNotReady,
   (_, 'own_model_unreachable' || 'needs_key' || 'own_model_missing') => PressPaige.errOwn,
   (_, 'not_undoable') => PressPaige.errUndo,
+  (_, 'attach_too_many') => PressHelp.attachTooMany,
+  (_, 'attach_too_large' || 'attach_too_much_text') => PressHelp.attachTooLarge,
+  (_, 'attach_unsupported') => PressHelp.attachUnsupported,
+  (_, 'image_dutiva_only') => PressHelp.attachImageDutiva,
   _ => PressPaige.errGeneric,
 };
 
@@ -165,10 +203,20 @@ class _ConversationScreenState extends State<ConversationScreen> {
   List<String> _suggests = const [];
   PressPaigeReply? _crisis;
   final _text = TextEditingController();
+  List<PressAttachment> _files = const [];
   bool _busy = false;
   Msg? _error;
 
   CorePort get _core => widget.workspace.core;
+
+  Future<void> _attach() async {
+    final picked = await paigeFilePicker();
+    if (picked.isEmpty || !mounted) return;
+    setState(() {
+      _files = [..._files, ...picked];
+      _error = _files.length > 4 ? PressHelp.attachTooMany : null;
+    });
+  }
 
   @override
   void initState() {
@@ -191,7 +239,8 @@ class _ConversationScreenState extends State<ConversationScreen> {
 
   Future<void> _send([String? said]) async {
     final text = (said ?? _text.text).trim();
-    if (text.isEmpty || _busy) return;
+    final files = said == null ? _files : const <PressAttachment>[];
+    if (text.isEmpty && files.isEmpty || _busy) return;
     final lang = context.isFrench ? 'fr' : 'en';
     setState(() {
       _busy = true;
@@ -205,8 +254,10 @@ class _ConversationScreenState extends State<ConversationScreen> {
         threadId: _thread,
         text: text,
         lang: lang,
+        files: files,
       );
       _text.clear();
+      _files = const [];
       if (r.kind == 'crisis') {
         setState(() => _crisis = r);
       } else {
@@ -296,6 +347,25 @@ class _ConversationScreenState extends State<ConversationScreen> {
                     ],
                   ),
                 ),
+                if (_files.isNotEmpty)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.lg, 0),
+                    child: Wrap(
+                      spacing: Space.sm,
+                      runSpacing: Space.xs,
+                      children: [
+                        for (final (i, f) in _files.indexed)
+                          InputChip(
+                            key: ValueKey('file-${f.name}'),
+                            label: Text(f.name),
+                            deleteButtonTooltipMessage: context.tf(PressHelp.removeFile, {
+                              'name': f.name,
+                            }),
+                            onDeleted: () => setState(() => _files = [..._files]..removeAt(i)),
+                          ),
+                      ],
+                    ),
+                  ),
                 Container(
                   decoration: BoxDecoration(
                     border: Border(top: BorderSide(color: tk.line)),
@@ -303,6 +373,13 @@ class _ConversationScreenState extends State<ConversationScreen> {
                   padding: const EdgeInsets.fromLTRB(Space.lg, Space.sm, Space.sm, Space.sm),
                   child: Row(
                     children: [
+                      IconButton(
+                        key: const ValueKey('paige-attach'),
+                        tooltip:
+                            '${context.t(PressHelp.attach)}. ${context.t(PressHelp.attachHint)}',
+                        icon: const Icon(LucideIcons.paperclip),
+                        onPressed: _busy ? null : _attach,
+                      ),
                       Expanded(
                         child: TextField(
                           key: const ValueKey('paige-text'),

@@ -414,3 +414,25 @@ class DeleteAction extends StatelessWidget {
     onPressed: () => _delete(context),
   );
 }
+
+/// Asks Paige for help in a form; when she cannot, says so in a snackbar
+/// and gives back null.
+Future<T?> withPaige<T>(BuildContext context, Future<T> Function() ask) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final words = context.t;
+  try {
+    return await ask();
+  } on Failure catch (f) {
+    final msg = f.kind == FailureKind.offline ? PressCommon.offline : PressHelp.failed;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(SnackBar(content: Text(words(msg))));
+    return null;
+  }
+}
+
+/// A short word in a snackbar; it replaces the one showing, so the
+/// newest word is never queued behind an older one.
+void say(BuildContext context, Msg m) => ScaffoldMessenger.of(context)
+  ..hideCurrentSnackBar()
+  ..showSnackBar(SnackBar(content: Text(context.t(m))));

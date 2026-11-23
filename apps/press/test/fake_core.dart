@@ -727,14 +727,36 @@ class FakeCore implements CorePort {
     ]);
   }
 
+  /// The files the last message carried, and Paige's help asked for.
+  List<PressAttachment> lastFiles = const [];
+  final asked = <String>[];
+
   @override
-  Future<PressPaigeReply> paigeSend(String? threadId, String text, String lang) async {
+  Future<PressPaigeReply> paigeSend(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]) async {
     if (_crisis(text)) return _crisisReply(lang);
+    lastFiles = files;
     if (text.length > 2000) {
       throw const Failure(kind: FailureKind.rejected, code: 'message_too_long');
     }
     if (offline) throw _offline;
     if (brain == 'own') return paigeLocalAnswer(threadId, text, 'From your own model.');
+    if (text.isEmpty && files.isNotEmpty) {
+      final thread = threadId ?? 'default';
+      _file(thread, files.map((f) => '[${f.name}]').join('\n'), 'I read the file.');
+      return PressPaigeReply(
+        kind: 'reply',
+        threadId: thread,
+        reply: 'I read the file.',
+        others: false,
+        sources: const [],
+        suggests: const [],
+      );
+    }
     sent.add(text);
     final thread = threadId ?? 'default';
     final id = _id();
@@ -768,7 +790,15 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<PressPaigeTurn> paigeLocalTurn(String? threadId, String text, String lang) async {
+  Future<PressPaigeTurn> paigeLocalTurn(
+    String? threadId,
+    String text,
+    String lang, [
+    List<PressAttachment> files = const [],
+  ]) async {
+    if (files.any((f) => !f.name.endsWith('.txt'))) {
+      throw const Failure(kind: FailureKind.rejected, code: 'image_dutiva_only');
+    }
     if (_crisis(text)) {
       return PressPaigeTurn(
         kind: 'crisis',
@@ -788,7 +818,12 @@ class FakeCore implements CorePort {
   }
 
   @override
-  Future<PressPaigeReply> paigeLocalAnswer(String? threadId, String text, String reply) async {
+  Future<PressPaigeReply> paigeLocalAnswer(
+    String? threadId,
+    String text,
+    String reply, [
+    List<String> fileNames = const [],
+  ]) async {
     final thread = threadId ?? 'local-${_id()}';
     _file(thread, text, reply);
     return PressPaigeReply(
@@ -803,6 +838,64 @@ class FakeCore implements CorePort {
 
   @override
   Future<void> forgetPaigeThread(String threadId) async => threads.remove(threadId);
+
+  @override
+  Future<PressLinkMeta> fetchMeta(String url) async {
+    asked.add('fetch-meta');
+    if (offline) throw _offline;
+    return PressLinkMeta(
+      title: 'Maple opens on Queen',
+      source: 'Toronto Star',
+      publishedAt: '2026-11-20T15:00:00Z',
+      url: url.replaceFirst('?utm_source=x', ''),
+    );
+  }
+
+  @override
+  Future<PressDraft> draftContent(String kind, String channel, String title, String notes) async {
+    asked.add('draft');
+    return const PressDraft(
+      titleEn: 'New rye bread',
+      titleFr: 'Nouveau pain de seigle',
+      bodyEn: 'Baked daily.',
+      bodyFr: 'Cuit chaque jour.',
+    );
+  }
+
+  @override
+  Future<PressDraft> writeRelease(String angle, String facts) async {
+    asked.add('write-release');
+    return const PressDraft(
+      titleEn: 'Maple opens a second bakery',
+      titleFr: 'Maple ouvre une deuxième boulangerie',
+      bodyEn: 'TORONTO, Nov. 23\n\nMaple opens.',
+      bodyFr: 'TORONTO, 23 nov.\n\nMaple ouvre.',
+    );
+  }
+
+  @override
+  Future<String> suggestTone(String title, String source, String? mentionId) async {
+    asked.add('tone');
+    return 'positive';
+  }
+
+  @override
+  Future<String> monthSummary(String month, String today, String lang) async {
+    asked.add('summary');
+    return lang == 'fr' ? 'Un mois tranquille.' : 'A quiet month.';
+  }
+
+  @override
+  Future<void> proposePitch(String contactId, String angle, String lang) async =>
+      asked.add('pitch');
+  @override
+  Future<void> proposeMediaList(String story, String? listId, String listName, String lang) async =>
+      asked.add('media-list');
+  @override
+  Future<void> proposeBrief(String kind, String subject, String? contactId) async =>
+      asked.add(kind == 'crisis' ? 'crisis-draft' : 'prep-brief');
+  @override
+  Future<void> proposePrompts(String lang) async => asked.add('prompts');
 
   @override
   Future<void> paigeUndo(String threadId, String messageId) async {

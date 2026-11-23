@@ -121,6 +121,28 @@ class _ContentFormState extends State<ContentForm> {
     super.dispose();
   }
 
+  /// Paige fills the four fields from the kind, the channel and the
+  /// English title and text as notes; the person saves.
+  Future<void> _draft() async {
+    if (_titleEn.text.trim().isEmpty && _bodyEn.text.trim().isEmpty) {
+      say(context, PressHelp.needNotes);
+      return;
+    }
+    final core = widget.workspace.core;
+    final d = await withPaige(
+      context,
+      () => core.draftContent(_kind, _channel.text, _titleEn.text, _bodyEn.text),
+    );
+    if (d == null || !mounted) return;
+    setState(() {
+      _titleEn.text = d.titleEn;
+      _titleFr.text = d.titleFr;
+      _bodyEn.text = d.bodyEn;
+      _bodyFr.text = d.bodyFr;
+    });
+    say(context, PressHelp.drafted);
+  }
+
   Future<void> _save() async {
     final navigator = Navigator.of(context);
     try {
@@ -174,6 +196,15 @@ class _ContentFormState extends State<ContentForm> {
       Field('content-title-fr', PressStudio.titleFr, _titleFr),
       Field('content-body-en', PressStudio.bodyEn, _bodyEn, lines: 4),
       Field('content-body-fr', PressStudio.bodyFr, _bodyFr, lines: 4),
+      Align(
+        alignment: AlignmentDirectional.centerStart,
+        child: TextButton.icon(
+          key: const ValueKey('content-draft'),
+          icon: const Icon(LucideIcons.sparkles),
+          onPressed: _draft,
+          label: Text(context.t(PressHelp.draft)),
+        ),
+      ),
       Field('content-channel', PressStudio.channel, _channel),
       Choice('content-status', PressStudio.status, _status, {
         for (final s in _contentStatuses) s: PressStudio.statuses[s]!,
@@ -270,6 +301,25 @@ class _ReleaseFormState extends State<ReleaseForm> {
     }
   }
 
+  /// Paige writes both languages from the English headline (the angle)
+  /// and text (the facts); the person reads, changes and saves.
+  Future<void> _write() async {
+    if (_titleEn.text.trim().isEmpty) {
+      say(context, PressHelp.needAngle);
+      return;
+    }
+    final core = widget.workspace.core;
+    final d = await withPaige(context, () => core.writeRelease(_titleEn.text, _bodyEn.text));
+    if (d == null || !mounted) return;
+    setState(() {
+      _titleEn.text = d.titleEn;
+      _titleFr.text = d.titleFr;
+      _bodyEn.text = d.bodyEn;
+      _bodyFr.text = d.bodyFr;
+    });
+    say(context, PressHelp.drafted);
+  }
+
   Future<void> _publish() async {
     final yes = await showAdaptiveDialog<bool>(
       context: context,
@@ -351,6 +401,16 @@ class _ReleaseFormState extends State<ReleaseForm> {
         Field('release-title-fr', PressStudio.headlineFr, _titleFr),
         Field('release-body-en', PressStudio.bodyEn, _bodyEn, lines: 6),
         Field('release-body-fr', PressStudio.bodyFr, _bodyFr, lines: 6),
+        if (!_inNewsroom)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('release-draft'),
+              icon: const Icon(LucideIcons.sparkles),
+              onPressed: _write,
+              label: Text(context.t(PressHelp.draft)),
+            ),
+          ),
         Field('release-slug', PressStudio.slug, _slug),
         if (!_inNewsroom) ...[
           Choice('release-state', PressStudio.status, _state, {

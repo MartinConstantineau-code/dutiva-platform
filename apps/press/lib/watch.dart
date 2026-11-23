@@ -190,6 +190,25 @@ class AnswersCard extends StatelessWidget {
       ),
       children: [
         Quiet(context.t(PressAnswers.hedge)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('ask-prompts'),
+            icon: const Icon(LucideIcons.sparkles),
+            onPressed: () async {
+              final lang = context.isFrench ? 'fr' : 'en';
+              final ok = await withPaige(context, () async {
+                await w.core.proposePrompts(lang);
+                return true;
+              });
+              if (ok == true && context.mounted) {
+                say(context, PressHelp.proposed);
+                await w.sync();
+              }
+            },
+            label: Text(context.t(PressHelp.askPrompts)),
+          ),
+        ),
         const SizedBox(height: Space.sm),
         if (w.geoPrompts.isEmpty) Quiet(context.t(PressAnswers.empty)),
         for (final p in w.geoPrompts)

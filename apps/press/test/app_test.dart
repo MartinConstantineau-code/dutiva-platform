@@ -5,9 +5,11 @@ import 'package:dutiva_l10n/press.dart';
 import 'package:dutiva_press/app.dart';
 import 'package:dutiva_press/core_port.dart';
 import 'package:dutiva_press/media.dart' as media;
+import 'package:dutiva_press/paige.dart' as paige;
 import 'package:dutiva_press/workspace.dart';
 import 'package:dutiva_web/web_vault.dart' show VaultOpenElsewhere;
 import 'package:flutter/foundation.dart' show debugDefaultTargetPlatformOverride;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -869,6 +871,190 @@ void main() {
       expect(core.releaseList.single.newsroomState, 'published');
       await reach(tester, find.byKey(const ValueKey('release-open-newsroom')));
       expect(find.text(PressNewsroom.openRelease.en), findsOneWidget);
+    });
+  });
+
+  group('Paige in the forms', () {
+    testWidgets('coverage fills from its link, and her tone is a suggestion until taken', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.signal);
+      await tap(tester, 'new-mention');
+      await enter(tester, 'mention-url', 'https://thestar.com/a?utm_source=x');
+      await tap(tester, 'mention-fetch');
+      expect(find.text('Maple opens on Queen'), findsOneWidget);
+      expect(find.text('Toronto Star'), findsOneWidget);
+      await tap(tester, 'mention-tone-suggest');
+      expect(find.text('Paige reads it as positive.'), findsOneWidget);
+      await tap(tester, 'mention-tone-use');
+      await tap(tester, 'mention-save');
+      expect(core.mentionList.single.sentiment, 'positive');
+      expect(core.mentionList.single.url, 'https://thestar.com/a');
+    });
+
+    testWidgets('content and releases are drafted into the form, saved by the person', (
+      tester,
+    ) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'new-content');
+      await tap(tester, 'content-draft');
+      expect(find.text(PressHelp.needNotes.en), findsOneWidget);
+      await enter(tester, 'content-title-en', 'Rye launch');
+      await tap(tester, 'content-draft');
+      expect(find.text('Nouveau pain de seigle'), findsOneWidget);
+      expect(core.contentList, isEmpty);
+      // The note that she drafted it clears before the save.
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      await tap(tester, 'content-save');
+      expect(core.contentList.single.titleFr, 'Nouveau pain de seigle');
+
+      await tap(tester, 'new-release');
+      await enter(tester, 'release-title-en', 'Second bakery');
+      await tap(tester, 'release-draft');
+      expect(find.text('Maple ouvre une deuxième boulangerie'), findsOneWidget);
+      expect(core.releaseList, isEmpty);
+    });
+
+    testWidgets('a pitch, a list, a brief and prompts are asked for, to the review queue', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveContact(
+        const PressContact(
+          id: '',
+          name: 'Sam Reporter',
+          beat: '',
+          email: 'sam@star.ca',
+          note: '',
+          pendingSync: false,
+        ),
+      );
+      await core.saveList(
+        const PressList(id: '', name: 'Food desks', note: '', pendingSync: false),
+      );
+      await pumpApp(tester, core: core, size: laptop);
+      await goTo(tester, PressCommon.media);
+      await tap(tester, 'new-pitch');
+      expect(find.byKey(const ValueKey('pitch-ask')), findsNothing);
+      await pick(tester, 'pitch-contact', const Msg('Sam Reporter', 'Sam Reporter'));
+      await tap(tester, 'pitch-ask');
+      expect(find.text(PressHelp.proposed.en), findsOneWidget);
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tap(tester, 'list-${core.listList.single.id}');
+      await enter(tester, 'list-story', 'The second bakery opens');
+      await tap(tester, 'list-ask');
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await goTo(tester, PressCommon.studio);
+      await tap(tester, 'ask-brief');
+      await pick(tester, 'ask-brief-kind', PressKit.briefKinds['crisis']!);
+      await enter(tester, 'ask-brief-subject', 'A fire in the kitchen');
+      await tap(tester, 'ask-brief-send');
+      await goTo(tester, PressCommon.signal);
+      await tap(tester, 'ask-prompts');
+      expect(core.asked, ['pitch', 'media-list', 'crisis-draft', 'prompts']);
+      // Asking wrote nothing to the desk itself.
+      expect(core.pitchList, isEmpty);
+      expect(core.briefList, isEmpty);
+    });
+
+    testWidgets('files go to Paige, and a model here takes text only', (tester) async {
+      paige.paigeFilePicker = () async => [
+        PressAttachment(name: 'logo.png', bytes: Uint8List.fromList([1, 2, 3])),
+      ];
+      addTearDown(() => paige.paigeFilePicker = () async => const []);
+      final core = await pumpApp(tester);
+      await tap(tester, 'open-paige');
+      await tap(tester, 'paige-new');
+      await tap(tester, 'paige-attach');
+      expect(find.byKey(const ValueKey('file-logo.png')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('paige-send')));
+      await tester.pumpAndSettle();
+      expect(core.lastFiles.single.name, 'logo.png');
+      expect(find.text('I read the file.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('file-logo.png')), findsNothing);
+
+      core.brain = 'device';
+      await tap(tester, 'paige-attach');
+      await tester.enterText(find.byKey(const ValueKey('paige-text')), 'Look');
+      await tester.tap(find.byKey(const ValueKey('paige-send')));
+      await tester.pumpAndSettle();
+      expect(find.text(PressHelp.attachImageDutiva.en), findsOneWidget);
+    });
+  });
+
+  group('the desk and the report', () {
+    testWidgets('the desk notices negative coverage and counts the month so far', (tester) async {
+      final core = FakeCore(signedIn: 'lee@maple.ca', organization: 'Maple Bakery');
+      await core.saveMention(
+        PressMention(
+          id: '',
+          source: 'Blog',
+          title: 'Long lines at Maple',
+          url: '',
+          sentiment: 'negative',
+          publishedAt: '${dayOf().substring(0, 7)}-01T12:00:00Z',
+          pendingSync: false,
+        ),
+      );
+      await pumpApp(tester, core: core, size: laptop);
+      expect(
+        find.text('The latest coverage, “Long lines at Maple”, reads negative.'),
+        findsOneWidget,
+      );
+      expect(
+        find.descendant(
+          of: find.byKey(const ValueKey('count-month-coverage')),
+          matching: find.text('1'),
+        ),
+        findsOneWidget,
+      );
+    });
+
+    testWidgets('the report gets Paige\'s opening and copies as Markdown', (tester) async {
+      String? copied;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(SystemChannels.platform, (
+        call,
+      ) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String;
+        }
+        return null;
+      });
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
+      await pumpApp(tester, french: true, size: laptop);
+      await goTo(tester, PressCommon.signal, french: true);
+      await tap(tester, 'open-report');
+      await tap(tester, 'report-intro-write');
+      expect(find.text('Un mois tranquille.'), findsOneWidget);
+      await tap(tester, 'report-copy');
+      expect(copied, startsWith('# ${PressReportText.title.fr}'));
+      expect(copied, contains('Un mois tranquille.'));
+      expect(copied, contains('## ${PressReportText.coverage.fr}'));
+      expect(find.text(PressHelp.copied.fr), findsOneWidget);
+    });
+
+    testWidgets('a calendar item opens its record', (tester) async {
+      final core = await pumpApp(tester, size: laptop);
+      await goTo(tester, PressCommon.plan);
+      await tap(tester, 'new-campaign');
+      await enter(tester, 'campaign-name', 'Spring launch');
+      await tap(tester, 'campaign-starts');
+      await tester.tap(find.text('OK'));
+      await tester.pumpAndSettle();
+      await tap(tester, 'campaign-save');
+      await tap(tester, 'calendar-campaign-${core.campaignList.single.id}');
+      expect(find.byKey(const ValueKey('campaign-name')), findsOneWidget);
+      expect(find.text('Spring launch'), findsWidgets);
     });
   });
 }

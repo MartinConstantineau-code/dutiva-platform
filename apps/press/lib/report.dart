@@ -5,6 +5,8 @@
 import 'package:dutiva_design/dutiva_design.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/press.dart';
+import 'package:flutter/services.dart';
+import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'core_port.dart';
@@ -26,6 +28,7 @@ class _ReportScreenState extends State<ReportScreen> {
   late final String _today = dayOf(widget.today);
   late String _month = _today.substring(0, 7);
   PressReport? _report;
+  String? _intro;
 
   @override
   void initState() {
@@ -36,6 +39,59 @@ class _ReportScreenState extends State<ReportScreen> {
   Future<void> _read() async {
     final r = await widget.workspace.core.report(_month, _today);
     if (mounted) setState(() => _report = r);
+  }
+
+  Future<void> _writeIntro() async {
+    final core = widget.workspace.core;
+    final lang = context.isFrench ? 'fr' : 'en';
+    final i = await withPaige(context, () => core.monthSummary(_month, _today, lang));
+    if (i != null && mounted) setState(() => _intro = i);
+  }
+
+  /// The month as Markdown, in the reader's language: the core's numbers,
+  /// and Paige's opening when she wrote one.
+  Future<void> _copy() async {
+    final r = _report;
+    if (r == null) return;
+    final t = context.t;
+    final fr = context.isFrench;
+    final lines = <String>[
+      '# ${t(PressReportText.title)} — ${formatMonth('${r.month}-01', french: fr)}',
+      '',
+      if (_intro case final i?) ...[i, ''],
+      '## ${t(PressReportText.coverage)}',
+      '- ${t(PressReportText.items)}: ${r.coverage}',
+      '- ${t(PressSignal.tones['positive']!)}: ${r.positive}',
+      '- ${t(PressSignal.tones['neutral']!)}: ${r.neutral}',
+      '- ${t(PressSignal.tones['negative']!)}: ${r.negative}',
+      for (final o in r.topOutlets) '- ${o.name}: ${o.count}',
+      '',
+      '## ${t(PressReportText.content)}',
+      '- ${r.contentPublished}',
+      '',
+      '## ${t(PressReportText.campaigns)}',
+      '- ${t(PressCampaigns.statuses['draft']!)}: ${r.campaignsDraft}',
+      '- ${t(PressCampaigns.statuses['active']!)}: ${r.campaignsActive}',
+      '- ${t(PressCampaigns.statuses['paused']!)}: ${r.campaignsPaused}',
+      '- ${t(PressCampaigns.statuses['done']!)}: ${r.campaignsDone}',
+      '',
+      '## ${t(PressReportText.search)}',
+      '- ${t(PressReportText.checked)}: ${r.keywordsChecked}',
+      '- ${t(PressReportText.better)}: ${r.keywordsUp}',
+      '- ${t(PressReportText.worse)}: ${r.keywordsDown}',
+      '- ${t(PressReportText.flat)}: ${r.keywordsFlat}',
+      '',
+      '## ${t(PressReportText.answers)}',
+      '- ${t(PressReportText.checked)}: ${r.promptsChecked}',
+      '- ${t(PressAnswers.results['cited']!)}: ${r.promptsCited}',
+      '- ${t(PressAnswers.results['mentioned']!)}: ${r.promptsMentioned}',
+      '- ${t(PressAnswers.results['absent']!)}: ${r.promptsAbsent}',
+      '',
+      t(PressReportText.from),
+    ];
+    await Clipboard.setData(ClipboardData(text: lines.join('\n')));
+    Feel.commit();
+    if (mounted) say(context, PressHelp.copied);
   }
 
   @override
@@ -55,6 +111,28 @@ class _ReportScreenState extends State<ReportScreen> {
       title: context.t(PressReportText.title),
       children: [
         Quiet(context.t(PressReportText.from)),
+        if (_intro case final i?) ...[
+          const SizedBox(height: Space.md),
+          Text(i, key: const ValueKey('report-intro')),
+          Quiet(context.t(PressHelp.introNote)),
+        ],
+        Wrap(
+          spacing: Space.sm,
+          children: [
+            TextButton.icon(
+              key: const ValueKey('report-intro-write'),
+              icon: const Icon(LucideIcons.sparkles),
+              onPressed: _writeIntro,
+              label: Text(context.t(PressHelp.writeIntro)),
+            ),
+            TextButton.icon(
+              key: const ValueKey('report-copy'),
+              icon: const Icon(LucideIcons.copy),
+              onPressed: _report == null ? null : _copy,
+              label: Text(context.t(PressHelp.copyMarkdown)),
+            ),
+          ],
+        ),
         const SizedBox(height: Space.md),
         if (r == null)
           const Center(child: CircularProgressIndicator.adaptive())
@@ -70,7 +148,10 @@ class _ReportScreenState extends State<ReportScreen> {
             (v) {
               if (v == null) return;
               Feel.selection();
-              setState(() => _month = v);
+              setState(() {
+                _month = v;
+                _intro = null;
+              });
               _read();
             },
           ),

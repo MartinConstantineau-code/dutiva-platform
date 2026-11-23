@@ -123,6 +123,8 @@ pub mod press;
 #[cfg(feature = "press_workspace")]
 pub mod press_desk;
 #[cfg(feature = "press_workspace")]
+pub mod press_ops;
+#[cfg(feature = "press_workspace")]
 pub mod press_paige;
 #[cfg(feature = "preview")]
 mod preview;

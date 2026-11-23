@@ -29,6 +29,11 @@ project exists, the app is built and tested over the in-memory fake
   coming up in the next two weeks (the calendar), the latest coverage.
   Its counts include AI answers citing the organization. Before the
   first records it says what is missing instead of a card of zeros.
+  Under the counts, **this month so far** (coverage, content published),
+  from the core's report. A **noticed** line says what Paige would point
+  out (the latest coverage reading negative, a campaign ending within the
+  week, an AI answer citing the organization, feeds never read), worked
+  out on the device with no model.
   The **review inbox** lists Paige's proposals waiting for a person
   (accept or dismiss, online); accepting a release for the newsroom
   only opens it for the person's own publish. **The sweep** card says
@@ -37,7 +42,7 @@ project exists, the app is built and tested over the in-memory fake
   coming up. Settings open from its corner.
 - **Plan**: campaigns (name, channel, status, objective, budget, dates)
   and the calendar a month at a time, the core's synthesis of stored
-  dates; dates change in their own records.
+  dates; each item opens its record, where its dates change.
 - **Studio**: content and releases, each in English and French.
   Publishing a release to the public newsroom is its own act, asked for
   in a dialog; the core refuses it without both languages
@@ -61,11 +66,22 @@ project exists, the app is built and tested over the in-memory fake
   prompts with a person's spot-checks marked apart from the sweep's,
   under a standing hedge that one answer is one reading; **feeds** the
   sweep reads (public addresses only); and **the month's report**, the
-  core's arithmetic over what the desk recorded, any month with data.
+  core's arithmetic over what the desk recorded, any month with data,
+  with Paige's opening paragraph on request (her words, the desk's
+  numbers) and Copy as Markdown.
+- **Paige in the forms** (online; a sparkle marks each): coverage fills
+  from its pasted link and gets a tone suggestion the person can take;
+  content and releases are drafted into the form in both languages and
+  saved only by the person; a pitch to a contact, who on the desk suits
+  a list's story, an interview-prep or crisis brief, and prompts to
+  track are asked for and wait in the review queue. When she cannot
+  help, a snackbar says so; a newer note replaces an older one.
 - **Paige**: her conversations (a `device` or `own` one marked as kept
   on this device, and forgettable) and a conversation: her reply, what
   she did on the desk with an undo while the server allows, the desk
-  records she stood on, and suggestions to ask next. A crisis message
+  records she stood on, and suggestions to ask next. Files attach to a
+  message (images and text files, up to four; a model on this device
+  reads text only, said plainly). A crisis message
   reaches no model anywhere: the core's fixed reply in a card with 988
   (and 911 when someone else is in danger). **Where Paige thinks** is
   HR's Advisor screen in Press's words: `dutiva`, this device's model

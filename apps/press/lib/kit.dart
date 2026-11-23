@@ -65,6 +65,15 @@ class BriefsCard extends StatelessWidget {
       ),
       children: [
         if (w.briefs.isEmpty) Quiet(context.t(PressKit.noBriefs)),
+        Align(
+          alignment: AlignmentDirectional.centerStart,
+          child: TextButton.icon(
+            key: const ValueKey('ask-brief'),
+            icon: const Icon(LucideIcons.sparkles),
+            onPressed: () => open(context, AskBriefScreen(workspace: w)),
+            label: Text(context.t(PressHelp.askBrief)),
+          ),
+        ),
         for (final b in w.briefs)
           RecordTile(
             key: ValueKey('brief-${b.id}'),
@@ -313,4 +322,69 @@ class _BriefFormState extends State<BriefForm> {
       ),
     ],
   );
+}
+
+/// Asks Paige for a brief; it waits in the review queue.
+class AskBriefScreen extends StatefulWidget {
+  const AskBriefScreen({super.key, required this.workspace});
+  final Workspace workspace;
+
+  @override
+  State<AskBriefScreen> createState() => _AskBriefScreenState();
+}
+
+class _AskBriefScreenState extends State<AskBriefScreen> {
+  final _subject = TextEditingController();
+  String _kind = 'interview_prep';
+  String? _contact;
+
+  @override
+  void dispose() {
+    _subject.dispose();
+    super.dispose();
+  }
+
+  Future<void> _ask() async {
+    if (_subject.text.trim().isEmpty) return;
+    final navigator = Navigator.of(context);
+    final w = widget.workspace;
+    final ok = await withPaige(context, () async {
+      await w.core.proposeBrief(_kind, _subject.text, _kind == 'crisis' ? null : _contact);
+      return true;
+    });
+    if (ok != true || !mounted) return;
+    say(context, PressHelp.proposed);
+    await w.sync();
+    navigator.pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final contacts = {for (final c in widget.workspace.contacts) c.id: Msg(c.name, c.name)};
+    return PressScreen(
+      title: context.t(PressHelp.askBrief),
+      children: [
+        Choice('ask-brief-kind', PressKit.kind, _kind, {
+          for (final k in ['interview_prep', 'crisis']) k: PressKit.briefKinds[k]!,
+        }, (v) => setState(() => _kind = v ?? 'interview_prep')),
+        Field('ask-brief-subject', PressHelp.subject, _subject, lines: 3),
+        if (_kind == 'interview_prep' && contacts.isNotEmpty)
+          Choice(
+            'ask-brief-contact',
+            PressMedia.contact,
+            _contact,
+            contacts,
+            (v) => setState(() => _contact = v),
+            empty: PressCommon.none,
+          ),
+        const SizedBox(height: Space.md),
+        FilledButton.icon(
+          key: const ValueKey('ask-brief-send'),
+          icon: const Icon(LucideIcons.sparkles),
+          onPressed: _ask,
+          label: Text(context.t(PressHelp.askBrief)),
+        ),
+      ],
+    );
+  }
 }

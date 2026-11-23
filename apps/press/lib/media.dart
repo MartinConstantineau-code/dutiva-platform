@@ -414,6 +414,26 @@ class _PitchFormState extends State<PitchForm> {
           value: _campaign,
           onChanged: (v) => setState(() => _campaign = v),
         ),
+        if (_contact case final contact? when p == null)
+          Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: TextButton.icon(
+              key: const ValueKey('pitch-ask'),
+              icon: const Icon(LucideIcons.sparkles),
+              onPressed: () async {
+                final lang = context.isFrench ? 'fr' : 'en';
+                final ok = await withPaige(context, () async {
+                  await w.core.proposePitch(contact, _subjectEn.text, lang);
+                  return true;
+                });
+                if (ok == true && context.mounted) {
+                  say(context, PressHelp.proposed);
+                  await w.sync();
+                }
+              },
+              label: Text(context.t(PressHelp.askPitch)),
+            ),
+          ),
         Field('pitch-subject-en', PressMedia.subjectEn, _subjectEn),
         Field('pitch-subject-fr', PressMedia.subjectFr, _subjectFr),
         Field('pitch-body-en', PressStudio.bodyEn, _bodyEn, lines: 5),

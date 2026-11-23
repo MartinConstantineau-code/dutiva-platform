@@ -32,6 +32,9 @@ class DeskScreen extends StatefulWidget {
 
 class _DeskScreenState extends State<DeskScreen> {
   PressDeskCounts? _counts;
+
+  /// This month so far, from the core's report.
+  PressReport? _month;
   List<PressCalendarItem> _coming = const [];
   String _lang = 'en';
 
@@ -63,13 +66,47 @@ class _DeskScreenState extends State<DeskScreen> {
     final core = widget.workspace.core;
     final today = dayOf(_today);
     final counts = await core.deskCounts(today);
+    final month = await core.report(today.substring(0, 7), today);
     final coming = await core.calendar(today, dayOf(_today.add(const Duration(days: 14))), _lang);
     if (mounted) {
       setState(() {
         _counts = counts;
+        _month = month;
         _coming = coming;
       });
     }
+  }
+
+  /// What Paige would say she noticed: arithmetic over the desk, no model
+  /// (the specs' `pressStats`). The newest coverage reading negative, a
+  /// campaign ending within the week, an AI answer citing the organization,
+  /// feeds never read; the first that holds.
+  String? _noticed(BuildContext context) {
+    final w = widget.workspace;
+    final fr = context.isFrench;
+    final latest = w.mentions.firstOrNull;
+    if (latest != null && latest.sentiment == 'negative') {
+      return context.tf(PressHelp.noticedNegative, {'title': latest.title});
+    }
+    final today = dayOf(_today);
+    final weekOut = dayOf(_today.add(const Duration(days: 7)));
+    for (final c in w.campaigns) {
+      final end = c.endsOn;
+      if (c.status == 'active' &&
+          end != null &&
+          end.compareTo(today) >= 0 &&
+          end.compareTo(weekOut) <= 0) {
+        return context.tf(PressHelp.noticedEnding, {
+          'name': c.name,
+          'when': formatDay(end, french: fr),
+        });
+      }
+    }
+    final cited = w.geoPrompts.where((p) => p.result == 'cited').firstOrNull;
+    if (cited != null) return context.tf(PressHelp.noticedCited, {'prompt': cited.prompt});
+    final unread = w.feeds.where((f) => f.lastSyncedAt == null).length;
+    if (unread > 0) return context.tf(PressHelp.noticedFeeds, {'n': '$unread'});
+    return null;
   }
 
   @override
@@ -114,6 +151,17 @@ class _DeskScreenState extends State<DeskScreen> {
       ],
       children: [
         Quiet(context.t(PressDesk.title)),
+        if (_noticed(context) case final n? when !access.focusMode) ...[
+          const SizedBox(height: Space.sm),
+          Row(
+            key: const ValueKey('noticed'),
+            children: [
+              Icon(LucideIcons.sparkles, size: 16, color: DutivaTokens.of(context).text2),
+              const SizedBox(width: Space.xs),
+              Expanded(child: Quiet(n)),
+            ],
+          ),
+        ],
         const SizedBox(height: Space.md),
         if (w.notice != null) ...[Quiet(context.t(w.notice!)), const SizedBox(height: Space.sm)],
         if (empty)
@@ -143,6 +191,15 @@ class _DeskScreenState extends State<DeskScreen> {
                 children: [
                   count('count-cited', PressDesk.promptsCited, c?.promptsCited),
                   const Spacer(),
+                ],
+              ),
+              const SizedBox(height: Space.md),
+              Quiet(context.t(PressHelp.monthSoFar)),
+              const SizedBox(height: Space.xs),
+              Row(
+                children: [
+                  count('count-month-coverage', PressReportText.coverage, _month?.coverage),
+                  count('count-month-content', PressReportText.content, _month?.contentPublished),
                 ],
               ),
             ],
