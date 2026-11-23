@@ -146,10 +146,13 @@ pub(crate) enum Kind {
     LawUpdate,
     /// One of `hr_more`'s schema-driven kinds, by its place in `SPECS`.
     More(u8),
+    /// The organization's own row (`organizations`): read by its id, and
+    /// only ever patched with the fields a member may change.
+    Organization,
 }
 
 impl Kind {
-    const FIXED: [Self; 17] = [
+    const FIXED: [Self; 18] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -167,6 +170,7 @@ impl Kind {
         Self::DocRecipient,
         Self::FlowRun,
         Self::LawUpdate,
+        Self::Organization,
     ];
 
     /// Every kind: the fixed ones, then `hr_more`'s.
@@ -205,6 +209,7 @@ impl Kind {
             Self::DocRecipient => "doc_recipient",
             Self::FlowRun => "flow_run",
             Self::LawUpdate => "law_update",
+            Self::Organization => "organization",
             Self::More(_) => "",
         }
     }
@@ -229,6 +234,7 @@ impl Kind {
             Self::DocAudit => "hr_document_audit_events",
             Self::DocRecipient => "hr_document_recipients",
             Self::LawUpdate => "law_updates",
+            Self::Organization => "organizations",
             Self::FlowRun | Self::More(_) => "",
         }
     }
@@ -282,6 +288,11 @@ impl Kind {
                 "id,jurisdiction,law_name,url,reference_url,change_summary,ai_analysis_en,\
                  ai_analysis_fr,review_status,detected_at"
             }
+            Self::Organization => {
+                "id,name,legal_name,website,industry,default_jurisdiction,default_language,\
+                 jurisdictions,enabled_modules,policy_review_days,signing_reminder_days,plan,\
+                 subscription_status,billing_period,created_at"
+            }
             Self::FlowRun | Self::More(_) => "",
         })
     }
@@ -303,7 +314,7 @@ impl Kind {
             Self::FlowRun => Some(HrModule::Workflows),
             Self::LawUpdate => Some(HrModule::Knowledge),
             Self::More(_) => self.spec().map(|s| s.module),
-            Self::Notification => None,
+            Self::Notification | Self::Organization => None,
         }
     }
 
@@ -332,6 +343,26 @@ impl Kind {
     /// Whether the server takes it once and never changes it (a note, a
     /// document's version or audit entry): inserted, not upserted, and a
     /// retry that finds it already there counts as sent.
+    /// The fields a patch of this kind may send; `None` for the kinds
+    /// written by upsert or insert.
+    fn patch_fields(self) -> Option<&'static [&'static str]> {
+        match self {
+            Self::Organization => Some(&[
+                "name",
+                "legal_name",
+                "website",
+                "industry",
+                "default_jurisdiction",
+                "default_language",
+                "jurisdictions",
+                "enabled_modules",
+                "policy_review_days",
+                "signing_reminder_days",
+            ]),
+            _ => None,
+        }
+    }
+
     fn insert_only(self) -> bool {
         matches!(self, Self::CaseNote | Self::DocVersion | Self::DocAudit)
             || self.spec().is_some_and(|s| s.insert_only)
@@ -350,6 +381,7 @@ impl Kind {
             Self::LawUpdate => "&event_type=eq.change&jurisdiction=in.(Ontario,Quebec,Federal)\
                  &order=detected_at.desc&limit=50"
                 .to_owned(),
+            Self::Organization => format!("&id=eq.{org}"),
             Self::Notification | Self::Conversation => format!(
                 "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc&limit={ROWS_KEPT}"
             ),
@@ -1172,7 +1204,18 @@ impl Core {
             }
             let refused = self
                 .with_renewal(session, |t| {
-                    if kind.insert_only() {
+                    if let Some(keys) = kind.patch_fields() {
+                        let fields: serde_json::Map<String, Value> = keys
+                            .iter()
+                            .filter_map(|k| row.get(*k).map(|v| ((*k).to_owned(), v.clone())))
+                            .collect();
+                        let path = format!(
+                            "/rest/v1/{}?id=eq.{}",
+                            kind.table(),
+                            Uuid::parse_str(&id).map_err(|_| invalid("not_found"))?
+                        );
+                        self.remote.patch_rows(t, &path, &Value::Object(fields))
+                    } else if kind.insert_only() {
                         self.remote.insert_member_row(t, kind.table(), &row)
                     } else {
                         self.remote.upsert_member_row(t, kind.table(), "id", &row)
@@ -1298,6 +1341,14 @@ mod tests {
             let mut s = self.0.lock().unwrap();
             match name {
                 "claim_org_invitations" => Ok(json!(0)),
+                "org_member_directory" => Ok(json!([
+                    {"member_id": "11111111-1111-4111-8111-111111111111", "user_id": USER,
+                     "email": "owner@example.ca", "role": s.role, "status": "active"},
+                    {"member_id": "22222222-2222-4222-8222-222222222222", "user_id": "u2",
+                     "email": "grace@example.ca", "role": "owner", "status": "active"},
+                    {"member_id": "33333333-3333-4333-8333-333333333333", "user_id": "u3",
+                     "email": "ada@example.ca", "role": "member", "status": "active"}
+                ])),
                 "mark_hr_workspace_notification_read" => {
                     let id = args["p_id"].as_str().unwrap().to_owned();
                     let rows = s
@@ -1337,6 +1388,30 @@ mod tests {
                 .split('?')
                 .next()
                 .unwrap_or_default();
+            if table == "organizations" {
+                let id = path
+                    .split("id=eq.")
+                    .nth(1)
+                    .unwrap()
+                    .split('&')
+                    .next()
+                    .unwrap();
+                return Ok(Value::Array(
+                    s.tables
+                        .get(table)
+                        .and_then(|r| r.get(id))
+                        .cloned()
+                        .into_iter()
+                        .collect(),
+                ));
+            }
+            if table == "organization_invitations" {
+                return Ok(Value::Array(
+                    s.tables
+                        .get(table)
+                        .map_or_else(Vec::new, |r| r.values().cloned().collect()),
+                ));
+            }
             if table == "law_updates" {
                 assert!(path.contains("event_type=eq.change"));
                 return Ok(Value::Array(
@@ -1395,11 +1470,14 @@ mod tests {
                 .next()
                 .unwrap()
                 .to_owned();
+            // Members live behind org_member_directory here: a patch to one
+            // is kept as a row of its own.
             let row = s
                 .tables
-                .get_mut(&table)
-                .and_then(|r| r.get_mut(&id))
-                .unwrap();
+                .entry(table)
+                .or_default()
+                .entry(id.clone())
+                .or_insert_with(|| json!({ "id": id }));
             for (k, v) in fields.as_object().unwrap() {
                 row[k] = v.clone();
             }
@@ -1428,6 +1506,16 @@ mod tests {
             Ok(())
         }
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            if name == "send-org-invite" {
+                return Ok(json!({"emailed": true}));
+            }
+            if name == "create-portal-session" {
+                return Ok(json!({"url": "https://billing.stripe.com/p/session"}));
+            }
+            if name == "create-checkout-session" {
+                assert_eq!(body["billingPeriod"], json!("annual"));
+                return Ok(json!({"url": "https://checkout.stripe.com/c/pay"}));
+            }
             if name == "send-signing-invite" {
                 self.0.lock().unwrap().invites += 1;
                 return Ok(json!({"sent": 1}));
@@ -2098,6 +2186,109 @@ mod tests {
                 .iter()
                 .any(|x| x.key == "base_salary" && x.value == "62400.50")
         );
+    }
+
+    #[test]
+    fn settings_sync_by_patch_and_the_team_cannot_lock_itself_out() {
+        use crate::hr_settings::HrOrganization;
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        fake.0
+            .lock()
+            .unwrap()
+            .tables
+            .entry("organizations".into())
+            .or_default()
+            .insert(
+                org.clone(),
+                json!({"id": org, "name": "Maple", "plan": "growth", "subscription_status": "active",
+                       "default_jurisdiction": "Ontario", "default_language": "EN",
+                       "jurisdictions": ["Ontario"], "enabled_modules": {"hiring": false},
+                       "policy_review_days": 90, "signing_reminder_days": 3}),
+            );
+        core.sync().unwrap();
+        let o = core.hr_organization().unwrap();
+        assert_eq!(
+            (o.plan.as_str(), o.modules_off.clone()),
+            ("growth", vec!["hiring".to_owned()])
+        );
+        assert!(matches!(
+            core.hr_save_organization(HrOrganization { policy_review_days: 10, ..o.clone() }),
+            Err(CoreError::InvalidHr(c)) if c == "bad_number"
+        ));
+        core.hr_save_organization(HrOrganization {
+            name: "Maple Bakery".into(),
+            jurisdictions: vec!["Ontario".into(), "Quebec".into()],
+            modules_off: vec![],
+            plan: "pro".into(),
+            ..o
+        })
+        .unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let row = &s.tables["organizations"][&org];
+            assert_eq!(row["name"], json!("Maple Bakery"));
+            // Billing is the server's: never sent.
+            assert_eq!(row["plan"], json!("growth"));
+            assert_eq!(row["enabled_modules"]["hiring"], json!(true));
+        }
+
+        // The team: a non-owner admin cannot touch an owner, nobody changes
+        // their own membership.
+        fake.0.lock().unwrap().role = "admin".into();
+        core.sync().unwrap();
+        let team = core.hr_team().unwrap();
+        assert!(
+            team.iter()
+                .find(|m| m.email == "owner@example.ca")
+                .unwrap()
+                .me
+        );
+        assert!(matches!(
+            core.hr_set_member_role("11111111-1111-4111-8111-111111111111", "viewer"),
+            Err(CoreError::InvalidHr(c)) if c == "not_yourself"
+        ));
+        assert!(matches!(
+            core.hr_remove_member("22222222-2222-4222-8222-222222222222"),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+        assert!(matches!(
+            core.hr_invite("new@example.ca", "owner", &[], None),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+        core.hr_set_member_role("33333333-3333-4333-8333-333333333333", "manager")
+            .unwrap();
+        assert!(
+            core.hr_invite(
+                "Consultant@Example.ca",
+                "consultant",
+                &["cases".to_owned()],
+                None
+            )
+            .unwrap()
+        );
+        let inv = core.hr_invitations().unwrap();
+        assert_eq!(inv[0].email, "consultant@example.ca");
+        core.hr_revoke_invitation(&inv[0].id).unwrap();
+        assert_eq!(core.hr_invitations().unwrap().len(), 0);
+
+        assert!(
+            core.hr_billing_portal()
+                .unwrap()
+                .starts_with("https://billing.stripe.com")
+        );
+        assert!(
+            core.hr_billing_checkout("pro", "annual")
+                .unwrap()
+                .starts_with("https://")
+        );
+        assert!(matches!(
+            core.hr_billing_checkout("enterprise", "annual"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_plan"
+        ));
     }
 
     #[test]

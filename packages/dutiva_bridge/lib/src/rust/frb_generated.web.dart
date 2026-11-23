@@ -188,6 +188,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrObligation dco_decode_box_autoadd_hr_obligation(dynamic raw);
 
   @protected
+  HrOrganization dco_decode_box_autoadd_hr_organization(dynamic raw);
+
+  @protected
   HrOvertimePay dco_decode_box_autoadd_hr_overtime_pay(dynamic raw);
 
   @protected
@@ -482,6 +485,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrGuideSummary dco_decode_hr_guide_summary(dynamic raw);
 
   @protected
+  HrInvitation dco_decode_hr_invitation(dynamic raw);
+
+  @protected
   HrLawUpdate dco_decode_hr_law_update(dynamic raw);
 
   @protected
@@ -495,6 +501,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrObligation dco_decode_hr_obligation(dynamic raw);
+
+  @protected
+  HrOrganization dco_decode_hr_organization(dynamic raw);
 
   @protected
   HrOvertimePay dco_decode_hr_overtime_pay(dynamic raw);
@@ -534,6 +543,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTask dco_decode_hr_task(dynamic raw);
+
+  @protected
+  HrTeamMember dco_decode_hr_team_member(dynamic raw);
 
   @protected
   HrTemplateCategory dco_decode_hr_template_category(dynamic raw);
@@ -740,6 +752,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrGuideSummary> dco_decode_list_hr_guide_summary(dynamic raw);
 
   @protected
+  List<HrInvitation> dco_decode_list_hr_invitation(dynamic raw);
+
+  @protected
   List<HrLawUpdate> dco_decode_list_hr_law_update(dynamic raw);
 
   @protected
@@ -777,6 +792,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrTask> dco_decode_list_hr_task(dynamic raw);
+
+  @protected
+  List<HrTeamMember> dco_decode_list_hr_team_member(dynamic raw);
 
   @protected
   List<HrTemplateCategory> dco_decode_list_hr_template_category(dynamic raw);
@@ -1378,6 +1396,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrObligation sse_decode_box_autoadd_hr_obligation(SseDeserializer deserializer);
 
   @protected
+  HrOrganization sse_decode_box_autoadd_hr_organization(SseDeserializer deserializer);
+
+  @protected
   HrOvertimePay sse_decode_box_autoadd_hr_overtime_pay(SseDeserializer deserializer);
 
   @protected
@@ -1672,6 +1693,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrGuideSummary sse_decode_hr_guide_summary(SseDeserializer deserializer);
 
   @protected
+  HrInvitation sse_decode_hr_invitation(SseDeserializer deserializer);
+
+  @protected
   HrLawUpdate sse_decode_hr_law_update(SseDeserializer deserializer);
 
   @protected
@@ -1685,6 +1709,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrObligation sse_decode_hr_obligation(SseDeserializer deserializer);
+
+  @protected
+  HrOrganization sse_decode_hr_organization(SseDeserializer deserializer);
 
   @protected
   HrOvertimePay sse_decode_hr_overtime_pay(SseDeserializer deserializer);
@@ -1724,6 +1751,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTask sse_decode_hr_task(SseDeserializer deserializer);
+
+  @protected
+  HrTeamMember sse_decode_hr_team_member(SseDeserializer deserializer);
 
   @protected
   HrTemplateCategory sse_decode_hr_template_category(SseDeserializer deserializer);
@@ -1930,6 +1960,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   List<HrGuideSummary> sse_decode_list_hr_guide_summary(SseDeserializer deserializer);
 
   @protected
+  List<HrInvitation> sse_decode_list_hr_invitation(SseDeserializer deserializer);
+
+  @protected
   List<HrLawUpdate> sse_decode_list_hr_law_update(SseDeserializer deserializer);
 
   @protected
@@ -1967,6 +2000,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrTask> sse_decode_list_hr_task(SseDeserializer deserializer);
+
+  @protected
+  List<HrTeamMember> sse_decode_list_hr_team_member(SseDeserializer deserializer);
 
   @protected
   List<HrTemplateCategory> sse_decode_list_hr_template_category(SseDeserializer deserializer);
@@ -2585,6 +2621,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_box_autoadd_hr_obligation(HrObligation self, SseSerializer serializer);
 
   @protected
+  void sse_encode_box_autoadd_hr_organization(HrOrganization self, SseSerializer serializer);
+
+  @protected
   void sse_encode_box_autoadd_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
 
   @protected
@@ -2879,6 +2918,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_guide_summary(HrGuideSummary self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_invitation(HrInvitation self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_law_update(HrLawUpdate self, SseSerializer serializer);
 
   @protected
@@ -2892,6 +2934,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_obligation(HrObligation self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_organization(HrOrganization self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_overtime_pay(HrOvertimePay self, SseSerializer serializer);
@@ -2931,6 +2976,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_task(HrTask self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_team_member(HrTeamMember self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_template_category(HrTemplateCategory self, SseSerializer serializer);
@@ -3140,6 +3188,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_list_hr_guide_summary(List<HrGuideSummary> self, SseSerializer serializer);
 
   @protected
+  void sse_encode_list_hr_invitation(List<HrInvitation> self, SseSerializer serializer);
+
+  @protected
   void sse_encode_list_hr_law_update(List<HrLawUpdate> self, SseSerializer serializer);
 
   @protected
@@ -3177,6 +3228,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_task(List<HrTask> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_team_member(List<HrTeamMember> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_template_category(

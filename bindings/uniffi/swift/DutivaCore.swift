@@ -1219,6 +1219,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrArchiveDocument(id: String) throws 
     
     /**
+     * Stripe's checkout for a plan (online), to open in the browser.
+     */
+    func hrBillingCheckout(plan: String, period: String) throws  -> String
+    
+    /**
+     * Stripe's billing portal (online), to open in the browser.
+     */
+    func hrBillingPortal() throws  -> String
+    
+    /**
      * A case's notes, oldest first.
      */
     func hrCaseNotes(caseId: String) throws  -> [HrCaseNote]
@@ -1292,6 +1302,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrFlowStart(slug: String, lang: String) throws  -> HrFlowRun
     
     /**
+     * Invitations not yet accepted (online).
+     */
+    func hrInvitations() throws  -> [HrInvitation]
+    
+    /**
+     * Invites someone (online); whether the email went.
+     */
+    func hrInvite(email: String, role: String, grantedModules: [String], accessExpiresAt: String?) throws  -> Bool
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     func hrLawUpdates(lang: String) throws  -> [HrLawUpdate]
@@ -1317,6 +1337,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrObligations() throws  -> [HrObligation]
     
     /**
+     * The organization's settings, as last synced.
+     */
+    func hrOrganization() throws  -> HrOrganization
+    
+    /**
      * The team, by name.
      */
     func hrPeople() throws  -> [HrPerson]
@@ -1332,6 +1357,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrRecords(kind: String, personId: String?) throws  -> [HrGenericRecord]
     
     /**
+     * Removes a member (online).
+     */
+    func hrRemoveMember(memberId: String) throws 
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    func hrRevokeInvitation(id: String) throws 
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     func hrSaveCase(`case`: HrCase) throws  -> String
@@ -1345,6 +1380,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Adds or changes an obligation; returns its id.
      */
     func hrSaveObligation(obligation: HrObligation) throws  -> String
+    
+    /**
+     * Changes the organization's settings (queued); billing stays the server's.
+     */
+    func hrSaveOrganization(organization: HrOrganization) throws 
     
     /**
      * Adds (empty id) or changes a person; returns the id.
@@ -1377,9 +1417,24 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrSendForSignature(id: String, signers: [HrSigner], lang: String) throws 
     
     /**
+     * Changes a member's role (online).
+     */
+    func hrSetMemberRole(memberId: String, role: String) throws 
+    
+    /**
+     * Changes a scoped member's modules and end date (online).
+     */
+    func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?) throws 
+    
+    /**
      * The tasks: unfinished first by due date, then the rest.
      */
     func hrTasks() throws  -> [HrTask]
+    
+    /**
+     * The team (online).
+     */
+    func hrTeam() throws  -> [HrTeamMember]
     
     /**
      * Takes a document back from its signers (online).
@@ -3919,6 +3974,32 @@ open func hrArchiveDocument(id: String)throws   {try rustCallWithError(FfiConver
 }
     
     /**
+     * Stripe's checkout for a plan (online), to open in the browser.
+     */
+open func hrBillingCheckout(plan: String, period: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(plan),
+        FfiConverterString.lower(period),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Stripe's billing portal (online), to open in the browser.
+     */
+open func hrBillingPortal()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * A case's notes, oldest first.
      */
 open func hrCaseNotes(caseId: String)throws  -> [HrCaseNote]  {
@@ -4107,6 +4188,34 @@ open func hrFlowStart(slug: String, lang: String)throws  -> HrFlowRun  {
 }
     
     /**
+     * Invitations not yet accepted (online).
+     */
+open func hrInvitations()throws  -> [HrInvitation]  {
+    return try  FfiConverterSequenceTypeHrInvitation.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invitations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Invites someone (online); whether the email went.
+     */
+open func hrInvite(email: String, role: String, grantedModules: [String], accessExpiresAt: String?)throws  -> Bool  {
+    return try  FfiConverterBool.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(email),
+        FfiConverterString.lower(role),
+        FfiConverterSequenceString.lower(grantedModules),
+        FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
 open func hrLawUpdates(lang: String)throws  -> [HrLawUpdate]  {
@@ -4168,6 +4277,18 @@ open func hrObligations()throws  -> [HrObligation]  {
 }
     
     /**
+     * The organization's settings, as last synced.
+     */
+open func hrOrganization()throws  -> HrOrganization  {
+    return try  FfiConverterTypeHrOrganization_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_organization(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The team, by name.
      */
 open func hrPeople()throws  -> [HrPerson]  {
@@ -4203,6 +4324,30 @@ open func hrRecords(kind: String, personId: String?)throws  -> [HrGenericRecord]
         FfiConverterOptionString.lower(personId),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Removes a member (online).
+     */
+open func hrRemoveMember(memberId: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(memberId),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+open func hrRevokeInvitation(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -4242,6 +4387,18 @@ open func hrSaveObligation(obligation: HrObligation)throws  -> String  {
         FfiConverterTypeHrObligation_lower(obligation),uniffiCallStatus
     )
 })
+}
+    
+    /**
+     * Changes the organization's settings (queued); billing stays the server's.
+     */
+open func hrSaveOrganization(organization: HrOrganization)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterTypeHrOrganization_lower(organization),uniffiCallStatus
+    )
+}
 }
     
     /**
@@ -4326,12 +4483,51 @@ open func hrSendForSignature(id: String, signers: [HrSigner], lang: String)throw
 }
     
     /**
+     * Changes a member's role (online).
+     */
+open func hrSetMemberRole(memberId: String, role: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(memberId),
+        FfiConverterString.lower(role),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Changes a scoped member's modules and end date (online).
+     */
+open func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(memberId),
+        FfiConverterSequenceString.lower(grantedModules),
+        FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * The tasks: unfinished first by due date, then the rest.
      */
 open func hrTasks()throws  -> [HrTask]  {
     return try  FfiConverterSequenceTypeHrTask.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The team (online).
+     */
+open func hrTeam()throws  -> [HrTeamMember]  {
+    return try  FfiConverterSequenceTypeHrTeamMember.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_team(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -15156,6 +15352,95 @@ public func FfiConverterTypeHrGuideSummary_lower(_ value: HrGuideSummary) -> Rus
 
 
 /**
+ * An invitation not yet accepted.
+ */
+public struct HrInvitation: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Who it is for.
+     */
+    public var email: String
+    /**
+     * The role it gives.
+     */
+    public var role: String
+    /**
+     * When it expires.
+     */
+    public var expiresAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Who it is for.
+         */email: String, 
+        /**
+         * The role it gives.
+         */role: String, 
+        /**
+         * When it expires.
+         */expiresAt: String?) {
+        self.id = id
+        self.email = email
+        self.role = role
+        self.expiresAt = expiresAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrInvitation: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrInvitation: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrInvitation {
+        return
+            try HrInvitation(
+                id: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                expiresAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrInvitation, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterOptionString.write(value.expiresAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrInvitation_lift(_ buf: RustBuffer) throws -> HrInvitation {
+    return try FfiConverterTypeHrInvitation.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrInvitation_lower(_ value: HrInvitation) -> RustBuffer {
+    return FfiConverterTypeHrInvitation.lower(value)
+}
+
+
+/**
  * A change in a watched law.
  */
 public struct HrLawUpdate: Equatable, Hashable {
@@ -15799,6 +16084,215 @@ public func FfiConverterTypeHrObligation_lift(_ buf: RustBuffer) throws -> HrObl
 #endif
 public func FfiConverterTypeHrObligation_lower(_ value: HrObligation) -> RustBuffer {
     return FfiConverterTypeHrObligation.lower(value)
+}
+
+
+/**
+ * The organization's settings.
+ */
+public struct HrOrganization: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * Its legal name.
+     */
+    public var legalName: String?
+    /**
+     * Its website.
+     */
+    public var website: String?
+    /**
+     * Its industry.
+     */
+    public var industry: String?
+    /**
+     * Its main jurisdiction.
+     */
+    public var defaultJurisdiction: String
+    /**
+     * `EN`, `FR` or `BOTH`.
+     */
+    public var defaultLanguage: String
+    /**
+     * Every jurisdiction it has people in.
+     */
+    public var jurisdictions: [String]
+    /**
+     * The HR modules it does not use.
+     */
+    public var modulesOff: [String]
+    /**
+     * Days between policy reviews.
+     */
+    public var policyReviewDays: UInt32
+    /**
+     * Days between signing reminders.
+     */
+    public var signingReminderDays: UInt32
+    /**
+     * Its plan: the server's.
+     */
+    public var plan: String
+    /**
+     * Its subscription's status.
+     */
+    public var subscriptionStatus: String
+    /**
+     * `monthly` or `annual`.
+     */
+    public var billingPeriod: String
+    /**
+     * Not yet on the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * Its legal name.
+         */legalName: String?, 
+        /**
+         * Its website.
+         */website: String?, 
+        /**
+         * Its industry.
+         */industry: String?, 
+        /**
+         * Its main jurisdiction.
+         */defaultJurisdiction: String, 
+        /**
+         * `EN`, `FR` or `BOTH`.
+         */defaultLanguage: String, 
+        /**
+         * Every jurisdiction it has people in.
+         */jurisdictions: [String], 
+        /**
+         * The HR modules it does not use.
+         */modulesOff: [String], 
+        /**
+         * Days between policy reviews.
+         */policyReviewDays: UInt32, 
+        /**
+         * Days between signing reminders.
+         */signingReminderDays: UInt32, 
+        /**
+         * Its plan: the server's.
+         */plan: String, 
+        /**
+         * Its subscription's status.
+         */subscriptionStatus: String, 
+        /**
+         * `monthly` or `annual`.
+         */billingPeriod: String, 
+        /**
+         * Not yet on the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal.
+         */syncError: String?) {
+        self.id = id
+        self.name = name
+        self.legalName = legalName
+        self.website = website
+        self.industry = industry
+        self.defaultJurisdiction = defaultJurisdiction
+        self.defaultLanguage = defaultLanguage
+        self.jurisdictions = jurisdictions
+        self.modulesOff = modulesOff
+        self.policyReviewDays = policyReviewDays
+        self.signingReminderDays = signingReminderDays
+        self.plan = plan
+        self.subscriptionStatus = subscriptionStatus
+        self.billingPeriod = billingPeriod
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrOrganization: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrOrganization: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrOrganization {
+        return
+            try HrOrganization(
+                id: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                legalName: FfiConverterOptionString.read(from: &buf), 
+                website: FfiConverterOptionString.read(from: &buf), 
+                industry: FfiConverterOptionString.read(from: &buf), 
+                defaultJurisdiction: FfiConverterString.read(from: &buf), 
+                defaultLanguage: FfiConverterString.read(from: &buf), 
+                jurisdictions: FfiConverterSequenceString.read(from: &buf), 
+                modulesOff: FfiConverterSequenceString.read(from: &buf), 
+                policyReviewDays: FfiConverterUInt32.read(from: &buf), 
+                signingReminderDays: FfiConverterUInt32.read(from: &buf), 
+                plan: FfiConverterString.read(from: &buf), 
+                subscriptionStatus: FfiConverterString.read(from: &buf), 
+                billingPeriod: FfiConverterString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrOrganization, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterOptionString.write(value.legalName, into: &buf)
+        FfiConverterOptionString.write(value.website, into: &buf)
+        FfiConverterOptionString.write(value.industry, into: &buf)
+        FfiConverterString.write(value.defaultJurisdiction, into: &buf)
+        FfiConverterString.write(value.defaultLanguage, into: &buf)
+        FfiConverterSequenceString.write(value.jurisdictions, into: &buf)
+        FfiConverterSequenceString.write(value.modulesOff, into: &buf)
+        FfiConverterUInt32.write(value.policyReviewDays, into: &buf)
+        FfiConverterUInt32.write(value.signingReminderDays, into: &buf)
+        FfiConverterString.write(value.plan, into: &buf)
+        FfiConverterString.write(value.subscriptionStatus, into: &buf)
+        FfiConverterString.write(value.billingPeriod, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOrganization_lift(_ buf: RustBuffer) throws -> HrOrganization {
+    return try FfiConverterTypeHrOrganization.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrOrganization_lower(_ value: HrOrganization) -> RustBuffer {
+    return FfiConverterTypeHrOrganization.lower(value)
 }
 
 
@@ -17152,6 +17646,145 @@ public func FfiConverterTypeHrTask_lift(_ buf: RustBuffer) throws -> HrTask {
 #endif
 public func FfiConverterTypeHrTask_lower(_ value: HrTask) -> RustBuffer {
     return FfiConverterTypeHrTask.lower(value)
+}
+
+
+/**
+ * One member of the team.
+ */
+public struct HrTeamMember: Equatable, Hashable {
+    /**
+     * The membership's id.
+     */
+    public var memberId: String
+    /**
+     * Their account's id.
+     */
+    public var userId: String
+    /**
+     * Their email.
+     */
+    public var email: String
+    /**
+     * Their name.
+     */
+    public var displayName: String
+    /**
+     * Their role.
+     */
+    public var role: String
+    /**
+     * Their status.
+     */
+    public var status: String
+    /**
+     * Modules a scoped member opens.
+     */
+    public var grantedModules: [String]
+    /**
+     * When their access ends.
+     */
+    public var accessExpiresAt: String?
+    /**
+     * The signed-in member.
+     */
+    public var me: Bool
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The membership's id.
+         */memberId: String, 
+        /**
+         * Their account's id.
+         */userId: String, 
+        /**
+         * Their email.
+         */email: String, 
+        /**
+         * Their name.
+         */displayName: String, 
+        /**
+         * Their role.
+         */role: String, 
+        /**
+         * Their status.
+         */status: String, 
+        /**
+         * Modules a scoped member opens.
+         */grantedModules: [String], 
+        /**
+         * When their access ends.
+         */accessExpiresAt: String?, 
+        /**
+         * The signed-in member.
+         */me: Bool) {
+        self.memberId = memberId
+        self.userId = userId
+        self.email = email
+        self.displayName = displayName
+        self.role = role
+        self.status = status
+        self.grantedModules = grantedModules
+        self.accessExpiresAt = accessExpiresAt
+        self.me = me
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrTeamMember: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrTeamMember: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrTeamMember {
+        return
+            try HrTeamMember(
+                memberId: FfiConverterString.read(from: &buf), 
+                userId: FfiConverterString.read(from: &buf), 
+                email: FfiConverterString.read(from: &buf), 
+                displayName: FfiConverterString.read(from: &buf), 
+                role: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf), 
+                grantedModules: FfiConverterSequenceString.read(from: &buf), 
+                accessExpiresAt: FfiConverterOptionString.read(from: &buf), 
+                me: FfiConverterBool.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrTeamMember, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.memberId, into: &buf)
+        FfiConverterString.write(value.userId, into: &buf)
+        FfiConverterString.write(value.email, into: &buf)
+        FfiConverterString.write(value.displayName, into: &buf)
+        FfiConverterString.write(value.role, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+        FfiConverterSequenceString.write(value.grantedModules, into: &buf)
+        FfiConverterOptionString.write(value.accessExpiresAt, into: &buf)
+        FfiConverterBool.write(value.me, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTeamMember_lift(_ buf: RustBuffer) throws -> HrTeamMember {
+    return try FfiConverterTypeHrTeamMember.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTeamMember_lower(_ value: HrTeamMember) -> RustBuffer {
+    return FfiConverterTypeHrTeamMember.lower(value)
 }
 
 
@@ -27035,6 +27668,31 @@ fileprivate struct FfiConverterSequenceTypeHrGuideSummary: FfiConverterRustBuffe
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrInvitation: FfiConverterRustBuffer {
+    typealias SwiftType = [HrInvitation]
+
+    public static func write(_ value: [HrInvitation], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrInvitation.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrInvitation] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrInvitation]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrInvitation.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer {
     typealias SwiftType = [HrLawUpdate]
 
@@ -27352,6 +28010,31 @@ fileprivate struct FfiConverterSequenceTypeHrTask: FfiConverterRustBuffer {
         seq.reserveCapacity(Int(len))
         for _ in 0 ..< len {
             seq.append(try FfiConverterTypeHrTask.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+fileprivate struct FfiConverterSequenceTypeHrTeamMember: FfiConverterRustBuffer {
+    typealias SwiftType = [HrTeamMember]
+
+    public static func write(_ value: [HrTeamMember], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrTeamMember.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrTeamMember] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrTeamMember]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrTeamMember.read(from: &buf))
         }
         return seq
     }
@@ -29205,6 +29888,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document() != 38222) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout() != 40904) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal() != 32922) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() != 53608) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29247,6 +29936,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() != 64249) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations() != 31992) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite() != 54412) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29262,6 +29957,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations() != 14520) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_organization() != 59387) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people() != 432) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29271,6 +29969,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() != 43990) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member() != 58134) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation() != 21097) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() != 26903) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29278,6 +29982,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation() != 36807) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_organization() != 15563) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person() != 7073) {
@@ -29298,7 +30005,16 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() != 49441) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role() != 7400) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() != 65500) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() != 7448) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_team() != 14454) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_void_signature() != 14221) {

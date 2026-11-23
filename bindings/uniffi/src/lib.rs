@@ -2794,6 +2794,93 @@ impl DutivaCore {
             .hr_save_record(&kind, &id, person_id.as_deref(), &values)?)
     }
 
+    /// The organization's settings, as last synced.
+    pub fn hr_organization(&self) -> Result<HrOrganization> {
+        Ok(hr_organization_out(self.0.hr_organization()?))
+    }
+
+    /// Changes the organization's settings (queued); billing stays the server's.
+    pub fn hr_save_organization(&self, organization: HrOrganization) -> Result<()> {
+        Ok(self
+            .0
+            .hr_save_organization(hr_organization_in(organization))?)
+    }
+
+    /// The team (online).
+    pub fn hr_team(&self) -> Result<Vec<HrTeamMember>> {
+        Ok(self
+            .0
+            .hr_team()?
+            .into_iter()
+            .map(hr_team_member_out)
+            .collect())
+    }
+
+    /// Invitations not yet accepted (online).
+    pub fn hr_invitations(&self) -> Result<Vec<HrInvitation>> {
+        Ok(self
+            .0
+            .hr_invitations()?
+            .into_iter()
+            .map(hr_invitation_out)
+            .collect())
+    }
+
+    /// Invites someone (online); whether the email went.
+    pub fn hr_invite(
+        &self,
+        email: String,
+        role: String,
+        granted_modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<bool> {
+        Ok(self.0.hr_invite(
+            &email,
+            &role,
+            &granted_modules,
+            access_expires_at.as_deref(),
+        )?)
+    }
+
+    /// Withdraws an invitation (online).
+    pub fn hr_revoke_invitation(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_revoke_invitation(&id)?)
+    }
+
+    /// Changes a member's role (online).
+    pub fn hr_set_member_role(&self, member_id: String, role: String) -> Result<()> {
+        Ok(self.0.hr_set_member_role(&member_id, &role)?)
+    }
+
+    /// Changes a scoped member's modules and end date (online).
+    pub fn hr_set_member_scope(
+        &self,
+        member_id: String,
+        granted_modules: Vec<String>,
+        access_expires_at: Option<String>,
+    ) -> Result<()> {
+        Ok(self.0.hr_set_member_scope(
+            &member_id,
+            &granted_modules,
+            access_expires_at.as_deref(),
+        )?)
+    }
+
+    /// Removes a member (online).
+    pub fn hr_remove_member(&self, member_id: String) -> Result<()> {
+        Ok(self.0.hr_remove_member(&member_id)?)
+    }
+
+    /// Stripe's checkout for a plan (online), to open in the browser.
+    pub fn hr_billing_checkout(&self, plan: String, period: String) -> Result<String> {
+        Ok(self.0.hr_billing_checkout(&plan, &period)?)
+    }
+
+    /// Stripe's billing portal (online), to open in the browser.
+    pub fn hr_billing_portal(&self) -> Result<String> {
+        Ok(self.0.hr_billing_portal()?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -8108,4 +8195,144 @@ pub fn hr_record_specs() -> Vec<HrRecordSpec> {
         .into_iter()
         .map(hr_record_spec_out)
         .collect()
+}
+
+// ------------------------------------------------ HR settings (ADR-0020)
+
+/// The organization's settings.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrOrganization {
+    /// Its id.
+    pub id: String,
+    /// Its name.
+    pub name: String,
+    /// Its legal name.
+    pub legal_name: Option<String>,
+    /// Its website.
+    pub website: Option<String>,
+    /// Its industry.
+    pub industry: Option<String>,
+    /// Its main jurisdiction.
+    pub default_jurisdiction: String,
+    /// `EN`, `FR` or `BOTH`.
+    pub default_language: String,
+    /// Every jurisdiction it has people in.
+    pub jurisdictions: Vec<String>,
+    /// The HR modules it does not use.
+    pub modules_off: Vec<String>,
+    /// Days between policy reviews.
+    pub policy_review_days: u32,
+    /// Days between signing reminders.
+    pub signing_reminder_days: u32,
+    /// Its plan: the server's.
+    pub plan: String,
+    /// Its subscription's status.
+    pub subscription_status: String,
+    /// `monthly` or `annual`.
+    pub billing_period: String,
+    /// Not yet on the server.
+    pub pending_sync: bool,
+    /// The server's refusal.
+    pub sync_error: Option<String>,
+}
+
+/// One member of the team.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrTeamMember {
+    /// The membership's id.
+    pub member_id: String,
+    /// Their account's id.
+    pub user_id: String,
+    /// Their email.
+    pub email: String,
+    /// Their name.
+    pub display_name: String,
+    /// Their role.
+    pub role: String,
+    /// Their status.
+    pub status: String,
+    /// Modules a scoped member opens.
+    pub granted_modules: Vec<String>,
+    /// When their access ends.
+    pub access_expires_at: Option<String>,
+    /// The signed-in member.
+    pub me: bool,
+}
+
+/// An invitation not yet accepted.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrInvitation {
+    /// Its id.
+    pub id: String,
+    /// Who it is for.
+    pub email: String,
+    /// The role it gives.
+    pub role: String,
+    /// When it expires.
+    pub expires_at: Option<String>,
+}
+
+fn hr_organization_out(x: dutiva_core::hr_settings::HrOrganization) -> HrOrganization {
+    HrOrganization {
+        id: x.id,
+        name: x.name,
+        legal_name: x.legal_name,
+        website: x.website,
+        industry: x.industry,
+        default_jurisdiction: x.default_jurisdiction,
+        default_language: x.default_language,
+        jurisdictions: x.jurisdictions,
+        modules_off: x.modules_off,
+        policy_review_days: x.policy_review_days,
+        signing_reminder_days: x.signing_reminder_days,
+        plan: x.plan,
+        subscription_status: x.subscription_status,
+        billing_period: x.billing_period,
+        pending_sync: x.pending_sync,
+        sync_error: x.sync_error,
+    }
+}
+
+fn hr_organization_in(x: HrOrganization) -> dutiva_core::hr_settings::HrOrganization {
+    dutiva_core::hr_settings::HrOrganization {
+        id: x.id,
+        name: x.name,
+        legal_name: x.legal_name,
+        website: x.website,
+        industry: x.industry,
+        default_jurisdiction: x.default_jurisdiction,
+        default_language: x.default_language,
+        jurisdictions: x.jurisdictions,
+        modules_off: x.modules_off,
+        policy_review_days: x.policy_review_days,
+        signing_reminder_days: x.signing_reminder_days,
+        plan: x.plan,
+        subscription_status: x.subscription_status,
+        billing_period: x.billing_period,
+        pending_sync: x.pending_sync,
+        sync_error: x.sync_error,
+    }
+}
+
+fn hr_team_member_out(x: dutiva_core::hr_settings::HrTeamMember) -> HrTeamMember {
+    HrTeamMember {
+        member_id: x.member_id,
+        user_id: x.user_id,
+        email: x.email,
+        display_name: x.display_name,
+        role: x.role,
+        status: x.status,
+        granted_modules: x.granted_modules,
+        access_expires_at: x.access_expires_at,
+        me: x.me,
+    }
+}
+
+fn hr_invitation_out(x: dutiva_core::hr_settings::HrInvitation) -> HrInvitation {
+    HrInvitation {
+        id: x.id,
+        email: x.email,
+        role: x.role,
+        expires_at: x.expires_at,
+    }
 }

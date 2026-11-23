@@ -935,6 +935,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
@@ -963,6 +967,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(
@@ -973,17 +981,25 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_organization(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_policies(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_finding(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person(
     ): Int
@@ -997,7 +1013,13 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_team(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_void_signature(
     ): Int
@@ -1595,6 +1617,10 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_archive_document(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(`ptr`: Long,`plan`: RustBuffer.ByValue,`period`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_case_notes(`ptr`: Long,`caseId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1623,6 +1649,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(`ptr`: Long,`slug`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invitations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1633,18 +1663,26 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_obligations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_organization(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_people(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_policies(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_records(`ptr`: Long,`kind`: RustBuffer.ByValue,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(`ptr`: Long,`memberId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_case(`ptr`: Long,`case`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_finding(`ptr`: Long,`finding`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_obligation(`ptr`: Long,`obligation`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_organization(`ptr`: Long,`organization`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_person(`ptr`: Long,`person`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_policy(`ptr`: Long,`policy`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1657,7 +1695,13 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_send_for_signature(`ptr`: Long,`id`: RustBuffer.ByValue,`signers`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(`ptr`: Long,`memberId`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(`ptr`: Long,`memberId`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_void_signature(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
@@ -2592,6 +2636,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_archive_document() and 0xFFFF) != 38222) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_checkout() and 0xFFFF) != 40904) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_billing_portal() and 0xFFFF) != 32922) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_case_notes() and 0xFFFF) != 53608) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2634,6 +2684,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() and 0xFFFF) != 64249) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations() and 0xFFFF) != 31992) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite() and 0xFFFF) != 54412) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2649,6 +2705,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_obligations() and 0xFFFF) != 14520) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_organization() and 0xFFFF) != 59387) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_people() and 0xFFFF) != 432) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2658,6 +2717,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_records() and 0xFFFF) != 43990) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_remove_member() and 0xFFFF) != 58134) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_revoke_invitation() and 0xFFFF) != 21097) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_case() and 0xFFFF) != 26903) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2665,6 +2730,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_obligation() and 0xFFFF) != 36807) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_organization() and 0xFFFF) != 15563) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_save_person() and 0xFFFF) != 7073) {
@@ -2685,7 +2753,16 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_send_for_signature() and 0xFFFF) != 49441) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role() and 0xFFFF) != 7400) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() and 0xFFFF) != 65500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() and 0xFFFF) != 7448) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_team() and 0xFFFF) != 14454) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_void_signature() and 0xFFFF) != 14221) {
@@ -4382,6 +4459,16 @@ public interface DutivaCoreInterface {
     fun `hrArchiveDocument`(`id`: kotlin.String)
     
     /**
+     * Stripe's checkout for a plan (online), to open in the browser.
+     */
+    fun `hrBillingCheckout`(`plan`: kotlin.String, `period`: kotlin.String): kotlin.String
+    
+    /**
+     * Stripe's billing portal (online), to open in the browser.
+     */
+    fun `hrBillingPortal`(): kotlin.String
+    
+    /**
      * A case's notes, oldest first.
      */
     fun `hrCaseNotes`(`caseId`: kotlin.String): List<HrCaseNote>
@@ -4455,6 +4542,16 @@ public interface DutivaCoreInterface {
     fun `hrFlowStart`(`slug`: kotlin.String, `lang`: kotlin.String): HrFlowRun
     
     /**
+     * Invitations not yet accepted (online).
+     */
+    fun `hrInvitations`(): List<HrInvitation>
+    
+    /**
+     * Invites someone (online); whether the email went.
+     */
+    fun `hrInvite`(`email`: kotlin.String, `role`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.Boolean
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate>
@@ -4480,6 +4577,11 @@ public interface DutivaCoreInterface {
     fun `hrObligations`(): List<HrObligation>
     
     /**
+     * The organization's settings, as last synced.
+     */
+    fun `hrOrganization`(): HrOrganization
+    
+    /**
      * The team, by name.
      */
     fun `hrPeople`(): List<HrPerson>
@@ -4495,6 +4597,16 @@ public interface DutivaCoreInterface {
     fun `hrRecords`(`kind`: kotlin.String, `personId`: kotlin.String?): List<HrGenericRecord>
     
     /**
+     * Removes a member (online).
+     */
+    fun `hrRemoveMember`(`memberId`: kotlin.String)
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    fun `hrRevokeInvitation`(`id`: kotlin.String)
+    
+    /**
      * Opens (empty id) or changes a case; returns the id.
      */
     fun `hrSaveCase`(`case`: HrCase): kotlin.String
@@ -4508,6 +4620,11 @@ public interface DutivaCoreInterface {
      * Adds or changes an obligation; returns its id.
      */
     fun `hrSaveObligation`(`obligation`: HrObligation): kotlin.String
+    
+    /**
+     * Changes the organization's settings (queued); billing stays the server's.
+     */
+    fun `hrSaveOrganization`(`organization`: HrOrganization)
     
     /**
      * Adds (empty id) or changes a person; returns the id.
@@ -4540,9 +4657,24 @@ public interface DutivaCoreInterface {
     fun `hrSendForSignature`(`id`: kotlin.String, `signers`: List<HrSigner>, `lang`: kotlin.String)
     
     /**
+     * Changes a member's role (online).
+     */
+    fun `hrSetMemberRole`(`memberId`: kotlin.String, `role`: kotlin.String)
+    
+    /**
+     * Changes a scoped member's modules and end date (online).
+     */
+    fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
      * The tasks: unfinished first by due date, then the rest.
      */
     fun `hrTasks`(): List<HrTask>
+    
+    /**
+     * The team (online).
+     */
+    fun `hrTeam`(): List<HrTeamMember>
     
     /**
      * Takes a document back from its signers (online).
@@ -7426,6 +7558,42 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Stripe's checkout for a plan (online), to open in the browser.
+     */
+    @Throws(DutivaException::class)override fun `hrBillingCheckout`(`plan`: kotlin.String, `period`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_checkout(
+        it,
+        
+        FfiConverterString.lower(`plan`),
+        FfiConverterString.lower(`period`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Stripe's billing portal (online), to open in the browser.
+     */
+    @Throws(DutivaException::class)override fun `hrBillingPortal`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_billing_portal(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * A case's notes, oldest first.
      */
     @Throws(DutivaException::class)override fun `hrCaseNotes`(`caseId`: kotlin.String): List<HrCaseNote> {
@@ -7684,6 +7852,44 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Invitations not yet accepted (online).
+     */
+    @Throws(DutivaException::class)override fun `hrInvitations`(): List<HrInvitation> {
+            return FfiConverterSequenceTypeHrInvitation.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invitations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Invites someone (online); whether the email went.
+     */
+    @Throws(DutivaException::class)override fun `hrInvite`(`email`: kotlin.String, `role`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?): kotlin.Boolean {
+            return FfiConverterBoolean.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(
+        it,
+        
+        FfiConverterString.lower(`email`),
+        FfiConverterString.lower(`role`),
+        FfiConverterSequenceString.lower(`grantedModules`),
+        FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The law changes Dutiva noticed, newest first.
      */
     @Throws(DutivaException::class)override fun `hrLawUpdates`(`lang`: kotlin.String): List<HrLawUpdate> {
@@ -7770,6 +7976,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * The organization's settings, as last synced.
+     */
+    @Throws(DutivaException::class)override fun `hrOrganization`(): HrOrganization {
+            return FfiConverterTypeHrOrganization.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_organization(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The team, by name.
      */
     @Throws(DutivaException::class)override fun `hrPeople`(): List<HrPerson> {
@@ -7819,6 +8042,40 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Removes a member (online).
+     */
+    @Throws(DutivaException::class)override fun `hrRemoveMember`(`memberId`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_remove_member(
+        it,
+        
+        FfiConverterString.lower(`memberId`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Withdraws an invitation (online).
+     */
+    @Throws(DutivaException::class)override fun `hrRevokeInvitation`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_revoke_invitation(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
     
 
     
@@ -7873,6 +8130,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     }
     )
     }
+    
+
+    
+    /**
+     * Changes the organization's settings (queued); billing stays the server's.
+     */
+    @Throws(DutivaException::class)override fun `hrSaveOrganization`(`organization`: HrOrganization)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_save_organization(
+        it,
+        
+        FfiConverterTypeHrOrganization.lower(`organization`),_status)
+}
+    }
+    
     
 
     
@@ -7988,6 +8262,43 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Changes a member's role (online).
+     */
+    @Throws(DutivaException::class)override fun `hrSetMemberRole`(`memberId`: kotlin.String, `role`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_role(
+        it,
+        
+        FfiConverterString.lower(`memberId`),
+        FfiConverterString.lower(`role`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Changes a scoped member's modules and end date (online).
+     */
+    @Throws(DutivaException::class)override fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(
+        it,
+        
+        FfiConverterString.lower(`memberId`),
+        FfiConverterSequenceString.lower(`grantedModules`),
+        FfiConverterOptionalString.lower(`accessExpiresAt`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * The tasks: unfinished first by due date, then the rest.
      */
     @Throws(DutivaException::class)override fun `hrTasks`(): List<HrTask> {
@@ -7995,6 +8306,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The team (online).
+     */
+    @Throws(DutivaException::class)override fun `hrTeam`(): List<HrTeamMember> {
+            return FfiConverterSequenceTypeHrTeamMember.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_team(
         it,
         _status)
 }
@@ -19099,6 +19427,69 @@ public object FfiConverterTypeHrGuideSummary: FfiConverterRustBuffer<HrGuideSumm
 
 
 /**
+ * An invitation not yet accepted.
+ */
+data class HrInvitation (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Who it is for.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * The role it gives.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * When it expires.
+     */
+    var `expiresAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrInvitation: FfiConverterRustBuffer<HrInvitation> {
+    override fun read(buf: ByteBuffer): HrInvitation {
+        return HrInvitation(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrInvitation) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterOptionalString.allocationSize(value.`expiresAt`)
+    )
+
+    override fun write(value: HrInvitation, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterOptionalString.write(value.`expiresAt`, buf)
+    }
+}
+
+
+
+/**
  * A change in a watched law.
  */
 data class HrLawUpdate (
@@ -19567,6 +19958,165 @@ public object FfiConverterTypeHrObligation: FfiConverterRustBuffer<HrObligation>
             FfiConverterString.write(value.`status`, buf)
             FfiConverterOptionalString.write(value.`evidence`, buf)
             FfiConverterOptionalString.write(value.`createdAt`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * The organization's settings.
+ */
+data class HrOrganization (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its legal name.
+     */
+    var `legalName`: kotlin.String?
+    , 
+    /**
+     * Its website.
+     */
+    var `website`: kotlin.String?
+    , 
+    /**
+     * Its industry.
+     */
+    var `industry`: kotlin.String?
+    , 
+    /**
+     * Its main jurisdiction.
+     */
+    var `defaultJurisdiction`: kotlin.String
+    , 
+    /**
+     * `EN`, `FR` or `BOTH`.
+     */
+    var `defaultLanguage`: kotlin.String
+    , 
+    /**
+     * Every jurisdiction it has people in.
+     */
+    var `jurisdictions`: List<kotlin.String>
+    , 
+    /**
+     * The HR modules it does not use.
+     */
+    var `modulesOff`: List<kotlin.String>
+    , 
+    /**
+     * Days between policy reviews.
+     */
+    var `policyReviewDays`: kotlin.UInt
+    , 
+    /**
+     * Days between signing reminders.
+     */
+    var `signingReminderDays`: kotlin.UInt
+    , 
+    /**
+     * Its plan: the server's.
+     */
+    var `plan`: kotlin.String
+    , 
+    /**
+     * Its subscription's status.
+     */
+    var `subscriptionStatus`: kotlin.String
+    , 
+    /**
+     * `monthly` or `annual`.
+     */
+    var `billingPeriod`: kotlin.String
+    , 
+    /**
+     * Not yet on the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrOrganization: FfiConverterRustBuffer<HrOrganization> {
+    override fun read(buf: ByteBuffer): HrOrganization {
+        return HrOrganization(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrOrganization) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterOptionalString.allocationSize(value.`legalName`) +
+            FfiConverterOptionalString.allocationSize(value.`website`) +
+            FfiConverterOptionalString.allocationSize(value.`industry`) +
+            FfiConverterString.allocationSize(value.`defaultJurisdiction`) +
+            FfiConverterString.allocationSize(value.`defaultLanguage`) +
+            FfiConverterSequenceString.allocationSize(value.`jurisdictions`) +
+            FfiConverterSequenceString.allocationSize(value.`modulesOff`) +
+            FfiConverterUInt.allocationSize(value.`policyReviewDays`) +
+            FfiConverterUInt.allocationSize(value.`signingReminderDays`) +
+            FfiConverterString.allocationSize(value.`plan`) +
+            FfiConverterString.allocationSize(value.`subscriptionStatus`) +
+            FfiConverterString.allocationSize(value.`billingPeriod`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrOrganization, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterOptionalString.write(value.`legalName`, buf)
+            FfiConverterOptionalString.write(value.`website`, buf)
+            FfiConverterOptionalString.write(value.`industry`, buf)
+            FfiConverterString.write(value.`defaultJurisdiction`, buf)
+            FfiConverterString.write(value.`defaultLanguage`, buf)
+            FfiConverterSequenceString.write(value.`jurisdictions`, buf)
+            FfiConverterSequenceString.write(value.`modulesOff`, buf)
+            FfiConverterUInt.write(value.`policyReviewDays`, buf)
+            FfiConverterUInt.write(value.`signingReminderDays`, buf)
+            FfiConverterString.write(value.`plan`, buf)
+            FfiConverterString.write(value.`subscriptionStatus`, buf)
+            FfiConverterString.write(value.`billingPeriod`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
     }
@@ -20552,6 +21102,109 @@ public object FfiConverterTypeHrTask: FfiConverterRustBuffer<HrTask> {
             FfiConverterOptionalString.write(value.`createdAt`, buf)
             FfiConverterBoolean.write(value.`pendingSync`, buf)
             FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
+ * One member of the team.
+ */
+data class HrTeamMember (
+    /**
+     * The membership's id.
+     */
+    var `memberId`: kotlin.String
+    , 
+    /**
+     * Their account's id.
+     */
+    var `userId`: kotlin.String
+    , 
+    /**
+     * Their email.
+     */
+    var `email`: kotlin.String
+    , 
+    /**
+     * Their name.
+     */
+    var `displayName`: kotlin.String
+    , 
+    /**
+     * Their role.
+     */
+    var `role`: kotlin.String
+    , 
+    /**
+     * Their status.
+     */
+    var `status`: kotlin.String
+    , 
+    /**
+     * Modules a scoped member opens.
+     */
+    var `grantedModules`: List<kotlin.String>
+    , 
+    /**
+     * When their access ends.
+     */
+    var `accessExpiresAt`: kotlin.String?
+    , 
+    /**
+     * The signed-in member.
+     */
+    var `me`: kotlin.Boolean
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrTeamMember: FfiConverterRustBuffer<HrTeamMember> {
+    override fun read(buf: ByteBuffer): HrTeamMember {
+        return HrTeamMember(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterSequenceString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrTeamMember) = (
+            FfiConverterString.allocationSize(value.`memberId`) +
+            FfiConverterString.allocationSize(value.`userId`) +
+            FfiConverterString.allocationSize(value.`email`) +
+            FfiConverterString.allocationSize(value.`displayName`) +
+            FfiConverterString.allocationSize(value.`role`) +
+            FfiConverterString.allocationSize(value.`status`) +
+            FfiConverterSequenceString.allocationSize(value.`grantedModules`) +
+            FfiConverterOptionalString.allocationSize(value.`accessExpiresAt`) +
+            FfiConverterBoolean.allocationSize(value.`me`)
+    )
+
+    override fun write(value: HrTeamMember, buf: ByteBuffer) {
+            FfiConverterString.write(value.`memberId`, buf)
+            FfiConverterString.write(value.`userId`, buf)
+            FfiConverterString.write(value.`email`, buf)
+            FfiConverterString.write(value.`displayName`, buf)
+            FfiConverterString.write(value.`role`, buf)
+            FfiConverterString.write(value.`status`, buf)
+            FfiConverterSequenceString.write(value.`grantedModules`, buf)
+            FfiConverterOptionalString.write(value.`accessExpiresAt`, buf)
+            FfiConverterBoolean.write(value.`me`, buf)
     }
 }
 
@@ -29247,6 +29900,34 @@ public object FfiConverterSequenceTypeHrGuideSummary: FfiConverterRustBuffer<Lis
 /**
  * @suppress
  */
+public object FfiConverterSequenceTypeHrInvitation: FfiConverterRustBuffer<List<HrInvitation>> {
+    override fun read(buf: ByteBuffer): List<HrInvitation> {
+        val len = buf.getInt()
+        return List<HrInvitation>(len) {
+            FfiConverterTypeHrInvitation.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrInvitation>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrInvitation.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrInvitation>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrInvitation.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
 public object FfiConverterSequenceTypeHrLawUpdate: FfiConverterRustBuffer<List<HrLawUpdate>> {
     override fun read(buf: ByteBuffer): List<HrLawUpdate> {
         val len = buf.getInt()
@@ -29601,6 +30282,34 @@ public object FfiConverterSequenceTypeHrTask: FfiConverterRustBuffer<List<HrTask
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrTask.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrTeamMember: FfiConverterRustBuffer<List<HrTeamMember>> {
+    override fun read(buf: ByteBuffer): List<HrTeamMember> {
+        val len = buf.getInt()
+        return List<HrTeamMember>(len) {
+            FfiConverterTypeHrTeamMember.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrTeamMember>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrTeamMember.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrTeamMember>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrTeamMember.write(it, buf)
         }
     }
 }

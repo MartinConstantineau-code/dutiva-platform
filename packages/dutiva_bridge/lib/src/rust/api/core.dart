@@ -7,8 +7,8 @@ import '../frb_generated.dart';
 
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_answer_in`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_law_update_out`, `hr_membership`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
-// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
+// These functions are ignored because they are not marked as `pub`: `bi_text`, `break_of`, `business_check`, `call_action`, `checkin`, `checkup`, `checkups_of`, `community_post`, `community_space`, `drop_line`, `ear_failure`, `exercise`, `guide_view`, `holding`, `hr_advisor_message_out`, `hr_advisor_reply_out`, `hr_advisor_thread_out`, `hr_advisor_turn_out`, `hr_answer_in`, `hr_case_in`, `hr_case_out`, `hr_chat_line_out`, `hr_doc_block_out`, `hr_doc_context_in`, `hr_doc_event_out`, `hr_document_detail_out`, `hr_document_out`, `hr_door`, `hr_field_spec_out`, `hr_field_value_in`, `hr_field_value_out`, `hr_finding_in`, `hr_finding_out`, `hr_flow_answered_out`, `hr_flow_domain_out`, `hr_flow_option_out`, `hr_flow_run_out`, `hr_flow_step_out`, `hr_flow_summary_out`, `hr_formula_line_out`, `hr_generic_record_out`, `hr_guide_block_out`, `hr_guide_note_out`, `hr_guide_out`, `hr_guide_section_out`, `hr_guide_summary_out`, `hr_invitation_out`, `hr_law_update_out`, `hr_membership`, `hr_new_document_in`, `hr_note_out`, `hr_notification_out`, `hr_obligation_in`, `hr_obligation_out`, `hr_organization_in`, `hr_organization_out`, `hr_overtime`, `hr_own_model_out`, `hr_person_in`, `hr_person_out`, `hr_policy_in`, `hr_policy_out`, `hr_question_option_out`, `hr_record_spec_out`, `hr_rendered_out`, `hr_score_component_out`, `hr_score_out`, `hr_score_snapshot_out`, `hr_segment_out`, `hr_signer_in`, `hr_signer_out`, `hr_task_in`, `hr_task_out`, `hr_team_member_out`, `hr_template_category_out`, `hr_template_question_out`, `hr_template_summary_out`, `hr_termination`, `journal_entry`, `journey_privacy`, `knowledge_topic`, `live_event`, `local_disabled`, `memory`, `mira_event`, `mira_page`, `note_request`, `of`, `outcome_of`, `paths_view`, `portfolio`, `proposal`, `review_desk`, `review_evidence`, `run`, `shock_of`, `shocks_in`, `steady`, `stress_of`, `trade_of`, `trades_of`, `value_change`, `value_trend`, `with`, `with`
+// These function are ignored because they are on traits that is not defined in current crate (put an empty `#[frb]` on it to unignore): `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `assert_fields_are_eq`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `clone`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `eq`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `fmt`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`, `from`
 
 /// The kinds of line a field-guide section takes, the default first: the
 /// core's rule, so the app offers only what the core accepts.
@@ -546,6 +546,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Archives a document.
   Future<void> hrArchiveDocument({required String id});
 
+  /// Stripe's checkout for a plan (online), to open in the browser.
+  Future<String> hrBillingCheckout({required String plan, required String period});
+
+  /// Stripe's billing portal (online), to open in the browser.
+  Future<String> hrBillingPortal();
+
   /// A case's notes, oldest first.
   Future<List<HrCaseNote>> hrCaseNotes({required String caseId});
 
@@ -591,6 +597,17 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// Starts a workflow run, kept on this device.
   Future<HrFlowRun> hrFlowStart({required String slug, required String lang});
 
+  /// Invitations not yet accepted (online).
+  Future<List<HrInvitation>> hrInvitations();
+
+  /// Invites someone (online); whether the email went.
+  Future<bool> hrInvite({
+    required String email,
+    required String role,
+    required List<String> grantedModules,
+    String? accessExpiresAt,
+  });
+
   /// The law changes Dutiva noticed, newest first.
   Future<List<HrLawUpdate>> hrLawUpdates({required String lang});
 
@@ -606,6 +623,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The obligations, by when they are next due.
   Future<List<HrObligation>> hrObligations();
 
+  /// The organization's settings, as last synced.
+  Future<HrOrganization> hrOrganization();
+
   /// The team, by name.
   Future<List<HrPerson>> hrPeople();
 
@@ -615,6 +635,12 @@ abstract class DutivaCore implements RustOpaqueInterface {
   /// The records of `kind`, for one person when given.
   Future<List<HrGenericRecord>> hrRecords({required String kind, String? personId});
 
+  /// Removes a member (online).
+  Future<void> hrRemoveMember({required String memberId});
+
+  /// Withdraws an invitation (online).
+  Future<void> hrRevokeInvitation({required String id});
+
   /// Opens (empty id) or changes a case; returns the id.
   Future<String> hrSaveCase({required HrCase case_});
 
@@ -623,6 +649,9 @@ abstract class DutivaCore implements RustOpaqueInterface {
 
   /// Adds or changes an obligation; returns its id.
   Future<String> hrSaveObligation({required HrObligation obligation});
+
+  /// Changes the organization's settings (queued); billing stays the server's.
+  Future<void> hrSaveOrganization({required HrOrganization organization});
 
   /// Adds (empty id) or changes a person; returns the id.
   Future<String> hrSavePerson({required HrPerson person});
@@ -651,8 +680,21 @@ abstract class DutivaCore implements RustOpaqueInterface {
     required String lang,
   });
 
+  /// Changes a member's role (online).
+  Future<void> hrSetMemberRole({required String memberId, required String role});
+
+  /// Changes a scoped member's modules and end date (online).
+  Future<void> hrSetMemberScope({
+    required String memberId,
+    required List<String> grantedModules,
+    String? accessExpiresAt,
+  });
+
   /// The tasks: unfinished first by due date, then the rest.
   Future<List<HrTask>> hrTasks();
+
+  /// The team (online).
+  Future<List<HrTeamMember>> hrTeam();
 
   /// Takes a document back from its signers (online).
   Future<void> hrVoidSignature({required String id});
@@ -4819,6 +4861,36 @@ class HrGuideSummary {
           guide == other.guide;
 }
 
+/// An invitation not yet accepted.
+class HrInvitation {
+  /// Its id.
+  final String id;
+
+  /// Who it is for.
+  final String email;
+
+  /// The role it gives.
+  final String role;
+
+  /// When it expires.
+  final String? expiresAt;
+
+  const HrInvitation({required this.id, required this.email, required this.role, this.expiresAt});
+
+  @override
+  int get hashCode => id.hashCode ^ email.hashCode ^ role.hashCode ^ expiresAt.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrInvitation &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          email == other.email &&
+          role == other.role &&
+          expiresAt == other.expiresAt;
+}
+
 /// A change in a watched law.
 class HrLawUpdate {
   /// Its id.
@@ -5133,6 +5205,117 @@ class HrObligation {
           status == other.status &&
           evidence == other.evidence &&
           createdAt == other.createdAt &&
+          pendingSync == other.pendingSync &&
+          syncError == other.syncError;
+}
+
+/// The organization's settings.
+class HrOrganization {
+  /// Its id.
+  final String id;
+
+  /// Its name.
+  final String name;
+
+  /// Its legal name.
+  final String? legalName;
+
+  /// Its website.
+  final String? website;
+
+  /// Its industry.
+  final String? industry;
+
+  /// Its main jurisdiction.
+  final String defaultJurisdiction;
+
+  /// `EN`, `FR` or `BOTH`.
+  final String defaultLanguage;
+
+  /// Every jurisdiction it has people in.
+  final List<String> jurisdictions;
+
+  /// The HR modules it does not use.
+  final List<String> modulesOff;
+
+  /// Days between policy reviews.
+  final int policyReviewDays;
+
+  /// Days between signing reminders.
+  final int signingReminderDays;
+
+  /// Its plan: the server's.
+  final String plan;
+
+  /// Its subscription's status.
+  final String subscriptionStatus;
+
+  /// `monthly` or `annual`.
+  final String billingPeriod;
+
+  /// Not yet on the server.
+  final bool pendingSync;
+
+  /// The server's refusal.
+  final String? syncError;
+
+  const HrOrganization({
+    required this.id,
+    required this.name,
+    this.legalName,
+    this.website,
+    this.industry,
+    required this.defaultJurisdiction,
+    required this.defaultLanguage,
+    required this.jurisdictions,
+    required this.modulesOff,
+    required this.policyReviewDays,
+    required this.signingReminderDays,
+    required this.plan,
+    required this.subscriptionStatus,
+    required this.billingPeriod,
+    required this.pendingSync,
+    this.syncError,
+  });
+
+  @override
+  int get hashCode =>
+      id.hashCode ^
+      name.hashCode ^
+      legalName.hashCode ^
+      website.hashCode ^
+      industry.hashCode ^
+      defaultJurisdiction.hashCode ^
+      defaultLanguage.hashCode ^
+      jurisdictions.hashCode ^
+      modulesOff.hashCode ^
+      policyReviewDays.hashCode ^
+      signingReminderDays.hashCode ^
+      plan.hashCode ^
+      subscriptionStatus.hashCode ^
+      billingPeriod.hashCode ^
+      pendingSync.hashCode ^
+      syncError.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrOrganization &&
+          runtimeType == other.runtimeType &&
+          id == other.id &&
+          name == other.name &&
+          legalName == other.legalName &&
+          website == other.website &&
+          industry == other.industry &&
+          defaultJurisdiction == other.defaultJurisdiction &&
+          defaultLanguage == other.defaultLanguage &&
+          jurisdictions == other.jurisdictions &&
+          modulesOff == other.modulesOff &&
+          policyReviewDays == other.policyReviewDays &&
+          signingReminderDays == other.signingReminderDays &&
+          plan == other.plan &&
+          subscriptionStatus == other.subscriptionStatus &&
+          billingPeriod == other.billingPeriod &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
 }
@@ -5729,6 +5912,75 @@ class HrTask {
           createdAt == other.createdAt &&
           pendingSync == other.pendingSync &&
           syncError == other.syncError;
+}
+
+/// One member of the team.
+class HrTeamMember {
+  /// The membership's id.
+  final String memberId;
+
+  /// Their account's id.
+  final String userId;
+
+  /// Their email.
+  final String email;
+
+  /// Their name.
+  final String displayName;
+
+  /// Their role.
+  final String role;
+
+  /// Their status.
+  final String status;
+
+  /// Modules a scoped member opens.
+  final List<String> grantedModules;
+
+  /// When their access ends.
+  final String? accessExpiresAt;
+
+  /// The signed-in member.
+  final bool me;
+
+  const HrTeamMember({
+    required this.memberId,
+    required this.userId,
+    required this.email,
+    required this.displayName,
+    required this.role,
+    required this.status,
+    required this.grantedModules,
+    this.accessExpiresAt,
+    required this.me,
+  });
+
+  @override
+  int get hashCode =>
+      memberId.hashCode ^
+      userId.hashCode ^
+      email.hashCode ^
+      displayName.hashCode ^
+      role.hashCode ^
+      status.hashCode ^
+      grantedModules.hashCode ^
+      accessExpiresAt.hashCode ^
+      me.hashCode;
+
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      other is HrTeamMember &&
+          runtimeType == other.runtimeType &&
+          memberId == other.memberId &&
+          userId == other.userId &&
+          email == other.email &&
+          displayName == other.displayName &&
+          role == other.role &&
+          status == other.status &&
+          grantedModules == other.grantedModules &&
+          accessExpiresAt == other.accessExpiresAt &&
+          me == other.me;
 }
 
 /// A category of templates.
