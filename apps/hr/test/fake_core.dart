@@ -801,6 +801,88 @@ class FakeCore implements CorePort {
   @override
   Future<List<HrLawUpdate>> lawUpdates(String lang) async => List.of(laws);
 
+  // Schema-driven records: four kinds standing for the core's ten; the
+  // schema rules are tested in Rust.
+  final _more = <String, HrGenericRecord>{};
+  final _moreKind = <String, String>{};
+
+  static HrFieldSpec _f(
+    String key,
+    String kind, {
+    bool required = false,
+    List<String> options = const [],
+  }) => HrFieldSpec(key: key, kind: kind, required_: required, options: options);
+
+  @override
+  List<HrRecordSpec> recordSpecs() => [
+    HrRecordSpec(
+      kind: 'employee_note',
+      module: 'employees',
+      ofPerson: true,
+      title: 'body',
+      insertOnly: true,
+      fields: [_f('body', 'para', required: true)],
+    ),
+    HrRecordSpec(
+      kind: 'leave',
+      module: 'employees',
+      ofPerson: true,
+      title: 'leave_type',
+      insertOnly: false,
+      fields: [
+        _f('leave_type', 'text', required: true),
+        _f('is_protected', 'flag'),
+        _f('start_date', 'date'),
+      ],
+    ),
+    HrRecordSpec(
+      kind: 'compensation',
+      module: 'compensation',
+      ofPerson: true,
+      title: 'base_salary',
+      insertOnly: false,
+      fields: [_f('base_salary', 'money', required: true), _f('effective_date', 'date')],
+    ),
+    HrRecordSpec(
+      kind: 'wellbeing',
+      module: 'wellbeing',
+      ofPerson: false,
+      title: 'name',
+      insertOnly: false,
+      fields: [
+        _f('name', 'text', required: true),
+        _f('status', 'choice', options: const ['planned', 'active']),
+      ],
+    ),
+  ];
+
+  @override
+  Future<List<HrGenericRecord>> records(String kind, String? personId) async => [
+    for (final e in _more.entries)
+      if (_moreKind[e.key] == kind && (personId == null || e.value.personId == personId)) e.value,
+  ];
+
+  @override
+  Future<String> saveRecord(
+    String kind,
+    String id,
+    String? personId,
+    List<HrFieldValue> values,
+  ) async {
+    _writer();
+    final spec = recordSpecs().firstWhere((s) => s.kind == kind);
+    for (final f in spec.fields) {
+      if (f.required_ && values.every((v) => v.key != f.key || v.value.trim().isEmpty)) {
+        throw const Failure(kind: FailureKind.invalidHr, code: 'missing_answers');
+      }
+    }
+    final key = id.isEmpty ? _id() : id;
+    asked.add('save $kind ${values.map((v) => '${v.key}=${v.value}').join(' ')}');
+    _moreKind[key] = kind;
+    _more[key] = HrGenericRecord(id: key, personId: personId, values: values, pendingSync: true);
+    return key;
+  }
+
   @override
   Future<SyncResult> sync() async {
     asked.add('sync');

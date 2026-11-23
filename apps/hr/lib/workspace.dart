@@ -97,6 +97,13 @@ class Workspace extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Something was saved through the core directly: lists redraw, and the
+  /// change goes to the server.
+  void changed() {
+    notifyListeners();
+    unawaited(sync());
+  }
+
   /// People still employed: the headcount templates apply to.
   int get headcount => people.where((p) => p.status != 'terminated').length;
 

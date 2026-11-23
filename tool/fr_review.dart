@@ -56,6 +56,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/advisor.dart',
   'packages/dutiva_l10n/lib/src/hr/documents.dart',
   'packages/dutiva_l10n/lib/src/hr/flows.dart',
+  'packages/dutiva_l10n/lib/src/hr/fields.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.
@@ -116,6 +117,7 @@ const _screens = {
     'advisor_settings': 'Where the Advisor thinks',
     'documents': 'Documents',
     'flows': 'Workflows and knowledge',
+    'more_records': 'People records, hiring, wellbeing, messages, pay',
     'estimates': 'Advisor: statutory estimates',
   },
   'invest': {
@@ -237,7 +239,7 @@ List<Item> _read(String path) {
     final cls = classes.lastWhere((c) => c.start < m.start, orElse: () => classes.first).group(1)!;
     final member = members.lastWhere((c) => c.start < m.start).group(1)!;
     final before = s.substring((m.start - 80).clamp(0, m.start), m.start);
-    final key = RegExp(r"'([\w-]+)'\s*:\s*(?:const\s+)?$").firstMatch(before)?.group(1);
+    final key = RegExp(r"'([\w.-]+)'\s*:\s*(?:const\s+)?$").firstMatch(before)?.group(1);
     final base = '$cls.$member';
     final String id;
     if (key != null) {

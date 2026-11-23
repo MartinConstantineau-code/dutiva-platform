@@ -2,7 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/core_port.dart'
-    show HrLawUpdate, HrNotification, HrPerson, HrScore, HrScoreComponent;
+    show HrFieldValue, HrLawUpdate, HrNotification, HrPerson, HrScore, HrScoreComponent;
 import 'package:dutiva_hr/workspace.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -538,6 +538,91 @@ void main() {
     });
   });
 
+  group('a person\'s records, pay, wellbeing', () {
+    Future<FakeCore> withAda(
+      WidgetTester tester, {
+      String role = 'owner',
+      bool french = false,
+    }) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      await core.savePerson(
+        const HrPerson(
+          id: '',
+          name: 'Ada Lovelace',
+          jurisdiction: 'Ontario',
+          status: 'active',
+          pendingSync: false,
+        ),
+      );
+      core.role = role;
+      await pumpApp(tester, core: core, french: french);
+      return core;
+    }
+
+    testWidgets('a leave is added from the person\'s page; a required field is asked for', (
+      tester,
+    ) async {
+      final core = await withAda(tester);
+      await openTab(tester, HrCommon.people);
+      await tester.tap(find.text('Ada Lovelace'));
+      await tester.pumpAndSettle();
+      await press(tester, 'person-leave');
+      await press(tester, 'add-leave');
+      await press(tester, 'save-record');
+      expect(find.text(HrDocuments.missing.en), findsOneWidget);
+      await type(tester, 'field-leave_type', 'Parental');
+      await tester.tap(find.byKey(const ValueKey('field-is_protected')));
+      await tester.pumpAndSettle();
+      await press(tester, 'save-record');
+      expect(core.asked, contains('save leave leave_type=Parental is_protected=true'));
+      expect(find.text('Parental'), findsOneWidget);
+    });
+
+    testWidgets('a saved note stays as written, in French', (tester) async {
+      await withAda(tester, french: true);
+      await openTab(tester, HrCommon.people, french: true);
+      await tester.tap(find.text('Ada Lovelace'));
+      await tester.pumpAndSettle();
+      await press(tester, 'person-employee_note');
+      await press(tester, 'add-employee_note');
+      await type(tester, 'field-body', 'A demandé un bureau plus calme.');
+      await press(tester, 'save-record');
+      await tester.tap(find.text('A demandé un bureau plus calme.'));
+      await tester.pumpAndSettle();
+      expect(find.text(HrFields.fixed.fr), findsOneWidget);
+      expect(find.byKey(const ValueKey('save-record')), findsNothing);
+    });
+
+    testWidgets('pay reads as money with the person\'s name; a reader sees wellbeing only', (
+      tester,
+    ) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery');
+      final ada = await core.savePerson(
+        const HrPerson(
+          id: '',
+          name: 'Ada Lovelace',
+          jurisdiction: 'Ontario',
+          status: 'active',
+          pendingSync: false,
+        ),
+      );
+      await core.saveRecord('compensation', '', ada, const [
+        HrFieldValue(key: 'base_salary', value: '62400.50'),
+      ]);
+      core.role = 'manager';
+      await pumpApp(tester, core: core);
+      await openTab(tester, HrCommon.allAreas);
+      final pay = find.text(HrCommon.compensation.en);
+      await reach(tester, pay);
+      await tester.tap(pay);
+      await tester.pumpAndSettle();
+      expect(find.text(formatMoney('62400.50', 'CAD', french: false)), findsOneWidget);
+      expect(find.textContaining('Ada Lovelace'), findsOneWidget);
+      expect(find.byKey(const ValueKey('add-compensation')), findsNothing);
+      expect(find.text(HrAccess.readOnly.en), findsOneWidget);
+    });
+  });
+
   group('the statutory estimates', () {
     testWidgets('Ontario termination pay is the core\'s figure, in CA dollars', (tester) async {
       final core = await pumpApp(tester);
@@ -601,15 +686,15 @@ void main() {
     testWidgets('an area not in the app yet says where it is', (tester) async {
       await pumpApp(tester);
       await openTab(tester, HrCommon.allAreas);
-      final hiring = find.text(HrCommon.hiring.en);
-      await reach(tester, hiring);
-      await tester.tap(hiring);
+      final analytics = find.text(HrCommon.analytics.en);
+      await reach(tester, analytics);
+      await tester.tap(analytics);
       await tester.pumpAndSettle();
       expect(find.text(HrCommon.notHereYet.en), findsOneWidget);
       // Back returns within the tab; the bar stays.
       await tester.pageBack();
       await tester.pumpAndSettle();
-      expect(find.text(HrCommon.groupPeople.en), findsOneWidget);
+      expect(find.text(HrCommon.groupWhole.en), findsOneWidget);
       expect(find.byType(NavigationBar), findsOneWidget);
     });
 

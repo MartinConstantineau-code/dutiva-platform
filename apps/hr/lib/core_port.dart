@@ -36,7 +36,11 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrCase,
         HrCaseNote,
         HrDoor,
+        HrFieldSpec,
+        HrFieldValue,
         HrFinding,
+        HrGenericRecord,
+        HrRecordSpec,
         HrFlowAnswered,
         HrFlowDomain,
         HrFlowOption,
@@ -163,6 +167,11 @@ abstract interface class CorePort {
   Future<HrFlowRun> flowBack(String id, String lang);
   Future<void> forgetFlowRun(String id);
   Future<List<HrLawUpdate>> lawUpdates(String lang);
+
+  // The rest of HR's records, one schema per kind (`hr_more`).
+  List<HrRecordSpec> recordSpecs();
+  Future<List<HrGenericRecord>> records(String kind, String? personId);
+  Future<String> saveRecord(String kind, String id, String? personId, List<HrFieldValue> values);
 
   /// Sends what is queued and reads the organization again.
   Future<SyncResult> sync();
@@ -329,6 +338,15 @@ class BridgeCore implements CorePort {
   Future<void> forgetFlowRun(String id) => _core.forgetHrFlowRun(id: id);
   @override
   Future<List<HrLawUpdate>> lawUpdates(String lang) => _core.hrLawUpdates(lang: lang);
+
+  @override
+  List<HrRecordSpec> recordSpecs() => hrRecordSpecs();
+  @override
+  Future<List<HrGenericRecord>> records(String kind, String? personId) =>
+      _core.hrRecords(kind: kind, personId: personId);
+  @override
+  Future<String> saveRecord(String kind, String id, String? personId, List<HrFieldValue> values) =>
+      _core.hrSaveRecord(kind: kind, id: id, personId: personId, values: values);
 
   @override
   Future<SyncResult> sync() => _core.sync_();

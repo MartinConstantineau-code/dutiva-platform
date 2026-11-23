@@ -13,6 +13,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'adaptive.dart';
 import 'core_port.dart';
 import 'screens.dart';
+import 'more_records.dart' show PersonRecords;
 import 'sign_in.dart' show FormError;
 import 'workspace.dart';
 
@@ -352,7 +353,10 @@ class _PersonFormState extends State<PersonForm> {
               keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
               padding: const EdgeInsets.all(Space.lg),
               children: [
-                if (p != null) SyncLine(pending: p.pendingSync, error: p.syncError),
+                if (p != null) ...[
+                  SyncLine(pending: p.pendingSync, error: p.syncError),
+                  PersonRecords(workspace: widget.workspace, personId: p.id),
+                ],
                 if (!writes) Quiet(context.t(HrAccess.readOnly)),
                 const SizedBox(height: Space.sm),
                 field(HrRecords.name, _name, key: const ValueKey('person-name')),

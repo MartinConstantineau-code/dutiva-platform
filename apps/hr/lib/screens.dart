@@ -16,6 +16,7 @@ import 'app.dart';
 import 'compliance.dart';
 import 'documents.dart';
 import 'flows.dart';
+import 'more_records.dart';
 import 'workspace.dart';
 
 /// The widest a page of prose grows on a wide window.
@@ -276,6 +277,10 @@ class AreasScreen extends StatelessWidget {
     HrCommon.documents => DocumentsScreen(workspace: workspace),
     HrCommon.workflows => WorkflowsScreen(workspace: workspace),
     HrCommon.knowledge => KnowledgeScreen(workspace: workspace),
+    HrCommon.hiring => HiringScreen(workspace: workspace),
+    HrCommon.wellbeing => RecordsScreen(workspace: workspace, kind: 'wellbeing'),
+    HrCommon.messages => RecordsScreen(workspace: workspace, kind: 'communication'),
+    HrCommon.compensation => RecordsScreen(workspace: workspace, kind: 'compensation'),
     _ => AreaScreen(area: area),
   };
 
