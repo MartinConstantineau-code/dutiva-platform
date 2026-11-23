@@ -43,6 +43,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/wellness/phone_mind.dart',
   'apps/wellness/lib/strings.dart',
   'packages/dutiva_l10n/lib/src/carry.dart',
+  'packages/dutiva_l10n/lib/src/access.dart',
   'packages/dutiva_l10n/lib/src/invest/ledger.dart',
   'packages/dutiva_l10n/lib/src/invest/checkups.dart',
   'packages/dutiva_l10n/lib/src/invest/trades.dart',
@@ -322,6 +323,8 @@ String _csv(String s) => '"${s.replaceAll('"', '""')}"';
         ? 'Dutiva Wellness'
         : i.source.endsWith('carry.dart')
         ? 'Every app: carrying a memory'
+        : i.source.endsWith('src/access.dart')
+        ? 'Every app: sensory and access'
         : i.source.contains('/hr/')
         ? 'Dutiva HR'
         : 'Dutiva Invest';

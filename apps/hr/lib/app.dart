@@ -3,6 +3,7 @@
 // their organization, or in its workspace (ADR-0020). A workspace starts
 // empty on purpose; no app ships a demo in any build (ADR-0019, decision 5).
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -16,6 +17,8 @@ import 'sign_in.dart';
 import 'signing.dart';
 import 'workspace.dart';
 
+/// The prefix of every choice kept on this device.
+const prefsApp = 'hr';
 const themeKey = 'hr.theme';
 const languageKey = 'hr.language';
 const lockKey = 'hr.lock';
@@ -34,6 +37,7 @@ class Prefs extends ChangeNotifier {
     this.locale,
     this.themeMode = ThemeMode.system,
     this.lock = false,
+    this.access = const AccessSettings(),
     this.write = _keepNothing,
   });
 
@@ -42,8 +46,10 @@ class Prefs extends ChangeNotifier {
     String? theme,
     String? language,
     bool lock = false,
+    AccessSettings access = const AccessSettings(),
     required PrefWriter write,
   }) => Prefs(
+    access: access,
     themeMode: ThemeMode.values.where((m) => m.name == theme).firstOrNull ?? ThemeMode.system,
     locale: switch (language) {
       'fr' => supportedLocales.last,
@@ -63,6 +69,15 @@ class Prefs extends ChangeNotifier {
   /// The app asks the device to unlock it (Face ID, fingerprint, passcode;
   /// a passkey in the browser).
   bool lock;
+
+  /// The sensory and access settings, every app's (ADR-0017).
+  AccessSettings access;
+
+  Future<void> setAccess(AccessSetting setting, bool on) async {
+    access = access.with_(setting, on);
+    notifyListeners();
+    await write(setting.key(prefsApp), on ? 'on' : null);
+  }
 
   Future<void> setLocale(Locale? value) async {
     locale = value;
@@ -110,8 +125,8 @@ class HrApp extends StatelessWidget {
     builder: (context, _) => MaterialApp(
       onGenerateTitle: (c) => c.t(HrCommon.appName),
       debugShowCheckedModeBanner: false,
-      theme: hrTheme(Brightness.light),
-      darkTheme: hrTheme(Brightness.dark),
+      theme: _theme(Brightness.light),
+      darkTheme: _theme(Brightness.dark),
       themeMode: prefs.themeMode,
       locale: prefs.locale,
       supportedLocales: supportedLocales,
@@ -119,11 +134,21 @@ class HrApp extends StatelessWidget {
       localeResolutionCallback: (locale, supported) =>
           locale?.languageCode == 'fr' ? supported.last : supported.first,
       // The system bars' icons follow the theme, light on dark, dark on light.
-      builder: (context, child) => AnnotatedRegion<SystemUiOverlayStyle>(
-        value: systemBarsFor(Theme.of(context).brightness),
-        // The lock covers the whole navigator, sheets and dialogs included;
-        // never the public signing page, which no one signs in to.
-        child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
+      // Sensory and access at the root, so every screen reads them the
+      // same way: larger text on top of the device's, reduce motion joined
+      // to the device's own.
+      builder: (context, child) => MediaQuery(
+        data: applyAccess(MediaQuery.of(context), prefs.access),
+        child: AccessScope(
+          settings: prefs.access,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: systemBarsFor(Theme.of(context).brightness),
+            // The lock covers the whole navigator, sheets and dialogs
+            // included; never the public signing page, which no one signs
+            // in to.
+            child: signToken != null ? child! : _LockGate(boot: boot, prefs: prefs, child: child!),
+          ),
+        ),
       ),
       home: FutureBuilder<Workspace>(
         future: boot,
@@ -153,6 +178,20 @@ class HrApp extends StatelessWidget {
       ),
     ),
   );
+}
+
+extension on HrApp {
+  /// HR's look, with reading-friendly type when it is on, and quieter
+  /// under low stimulation: no ripple on a tap, no shadow under anything.
+  ThemeData _theme(Brightness b) {
+    final base = accessTheme(hrTheme(b), prefs.access);
+    if (!prefs.access.lowStimulation) return base;
+    return base.copyWith(
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      shadowColor: Colors.transparent,
+    );
+  }
 }
 
 /// The lock over the signed-in app, once the copy has opened.

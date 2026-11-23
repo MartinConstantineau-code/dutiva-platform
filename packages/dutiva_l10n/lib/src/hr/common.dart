@@ -107,4 +107,42 @@ abstract final class HrCommon {
     'Unlock Dutiva HR',
     'Déverrouiller Dutiva RH',
   ); // [FR self-authored]
+
+  // Sensory and access (the names are every app's, `AccessText`): what
+  // each setting does in HR.
+  static const lowStimulationHint = Msg(
+    // [FR self-authored]
+    'Taps leave no ripple and nothing casts a shadow.',
+    'Les touches ne laissent aucune onde et rien ne projette d’ombre.',
+  );
+  static const reduceMotionHint = Msg(
+    // [FR self-authored]
+    'Screens change at once, with no movement, even when your device allows it.',
+    'Les écrans changent d’un coup, sans mouvement, même si votre appareil le permet.',
+  );
+  static const hideCountsHint = Msg(
+    // [FR self-authored]
+    'Home says what is waiting in words, not numbers, and the bell shows a dot.',
+    'L’accueil dit ce qui attend en mots plutôt qu’en chiffres, et la cloche montre un point.',
+  );
+  static const focusModeHint = Msg(
+    // [FR self-authored]
+    'Home shows only the tasks that are due; the rest waits in its tabs.',
+    'L’accueil ne montre que les tâches à faire; le reste attend dans ses onglets.',
+  );
+  static const overdueWords = Msg(
+    'Some tasks are overdue',
+    'Des tâches sont en retard',
+  ); // [FR self-authored]
+  static const dueSoonWords = Msg(
+    // [FR self-authored]
+    'Some tasks are due this week',
+    'Des tâches sont dues cette semaine',
+  );
+  static const openCasesWords = Msg('Open cases', 'Dossiers ouverts'); // [FR self-authored]
+  static const focusNothing = Msg(
+    // [FR self-authored]
+    'No task is due this week. The rest waits in its tabs.',
+    'Aucune tâche n’est due cette semaine. Le reste attend dans ses onglets.',
+  );
 }

@@ -37,6 +37,7 @@ HR, Press, Ops and Sentinel join as native apps
 | 2026-11-22 | One shared base for every app (ADR-0017), with Invest's role names, Invest's dark moss ladder, one shared green (`#27573A` light, `#7FBF9A` dark), the platform's own font everywhere (the system font stack on the web; Wellness keeps Lora for titles only), and Invest's web brand on the calm palette. Retired: "obsidian terminal", Inter, JetBrains Mono, DM Sans, Wellness's sage |
 | 2026-11-22 | One palette for every app (ADR-0017, Amended, point 5): navy, gold and clay are shared roles in the base, no product has colours of its own, every top bar is on the cream page; only a feature's drawing (mood dots, hero, Mira) keeps its own. HR adds only Lora titles (`tokens/hr.json`) |
 | 2026-11-22 | From Wellness, for every app (ADR-0017, Amended): the page is the light cream `#FDF8EC`; prose at 15 and 17 with data at 14 and 15 (`data`, `dataLarge`); Lora titles for HR, Press and Ops; one shared set of sensory and access settings |
+| 2026-11-23 | One set of sensory and access settings (`packages/dutiva_access`): the six names (`AccessText`), how they are kept (`<app>.low_stimulation`…), larger text one step over the device's, reduce motion joined to the device's, reading-friendly type that loosens the lines, and one panel of switches. What an app quiets, which numbers become words and what its focus keeps are that app's own |
 | Always | No emoji. Icons from `lucide_icons_flutter` only |
 
 ## Not covered: ask the founder
@@ -110,8 +111,8 @@ hero banner and mood dots, the watch's dark-only theme.
 - Wellness's gold and clay are a shade lighter than the shared ones in
   light (`#8A6D14`, `#955738`); they take the shared values when
   Wellness moves onto the base (step 2).
-- The shared sensory and access settings are decided, not built: one
-  package, drawn from Wellness's, in every app (ADR-0017, Amended).
+- The shared sensory and access settings (`packages/dutiva_access`,
+  ADR-0017, Amended) are in Wellness and HR; Invest has not joined yet.
 
 - Wellness still uses its own role names (`bg`/`surface`/`accent`),
   its lighter dark page (`#141A13`), its sage accent and DM Sans: all

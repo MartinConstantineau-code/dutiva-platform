@@ -11,6 +11,9 @@ environment:
 dependencies:
   connectivity_plus: 7.3.2
   cupertino_ui: ^1.1.7
+  # Sensory and access settings, every app's (ADR-0017, decision 4).
+  dutiva_access:
+    path: ../../packages/dutiva_access
   dutiva_bridge:
     path: ../../packages/dutiva_bridge
   dutiva_carry:

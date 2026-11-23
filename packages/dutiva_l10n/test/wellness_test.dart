@@ -52,8 +52,10 @@ void main() {
       files['common'],
       hasLength(51),
     ); // the sign-in bar's words and the email placeholder (landing.ts, portal.ts)
-    // S5: the sensory & access panel and its worded forms.
-    expect(files['access'], hasLength(14));
+    // S5: the sensory & access panel and its worded forms; the panel's
+    // title, the six names and two shared hints are every app's now
+    // (`AccessText`, ADR-0017), so Wellness keeps its own five.
+    expect(files['access'], hasLength(5));
     expect(files['memories'], hasLength(21));
     expect(files['today'], hasLength(98)); // portal.ts, the check-in on Today; S2a adds the Not sure yet affordance and the sensory-load words; S2c adds Mira's reflection label; S2d adds the per-entry visibility choice; S5 adds the glance's worded forms
     expect(files['mira'], hasLength(66)); // portal.ts, Mira's conversation; the crisis turn's words (ADR-0005); S3d adds the Discuss-with-Mira seeds; S4 adds the reflection's seed; S5 adds the photo line's worded form; the header's More menu; Android's bubble

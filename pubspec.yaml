@@ -19,3 +19,4 @@ workspace:
   - packages/dutiva_mind
   - packages/dutiva_mira
   - packages/dutiva_web
+  - packages/dutiva_access

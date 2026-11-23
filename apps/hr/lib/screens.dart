@@ -4,6 +4,7 @@
 // person, case or number ships in any build (ADR-0019, decision 5). Areas
 // the app does not draw yet say so plainly.
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
@@ -155,14 +156,18 @@ class HomeScreen extends StatelessWidget {
     final overdue = overdueTasks(workspace.tasks, today(now));
     final dueSoon = tasksDueThisWeek(workspace.tasks, now);
     final unread = workspace.unread;
+    final access = AccessScope.of(context);
+    final words = access.hideCounts;
+    // Focus: only the tasks that are due; the rest waits in its tabs.
+    final focus = access.focusMode;
     return HrPage(
       title: context.t(HrCommon.homeTitle),
       children: [
         Row(
           children: [
             if (workspace.active case final m?) Expanded(child: Quiet(m.organizationName)),
-            Badge.count(
-              count: unread,
+            Badge(
+              label: words ? null : Text('$unread'),
               isLabelVisible: unread > 0,
               child: IconButton(
                 key: const ValueKey('open-notifications'),
@@ -185,16 +190,25 @@ class HomeScreen extends StatelessWidget {
             children: [
               if (overdue > 0)
                 Text(
-                  context.tf(
-                    plural(overdue, HrCompliance.overdueCount, HrCompliance.overdueCountOther),
-                    {'n': '$overdue'},
-                  ),
+                  words
+                      ? context.t(HrCommon.overdueWords)
+                      : context.tf(
+                          plural(
+                            overdue,
+                            HrCompliance.overdueCount,
+                            HrCompliance.overdueCountOther,
+                          ),
+                          {'n': '$overdue'},
+                        ),
                 ),
               if (dueSoon > 0)
                 Text(
-                  context.tf(plural(dueSoon, HrCompliance.dueSoon, HrCompliance.dueSoonOther), {
-                    'n': '$dueSoon',
-                  }),
+                  words
+                      ? context.t(HrCommon.dueSoonWords)
+                      : context.tf(
+                          plural(dueSoon, HrCompliance.dueSoon, HrCompliance.dueSoonOther),
+                          {'n': '$dueSoon'},
+                        ),
                 ),
               TextButton(
                 onPressed: () => Navigator.of(
@@ -204,48 +218,57 @@ class HomeScreen extends StatelessWidget {
               ),
             ],
           ),
-        if (workspace.score?.score != null) ScoreCard(score: workspace.score),
-        if (empty)
-          HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
-        else
+        if (focus && overdue == 0 && dueSoon == 0)
+          HrCard(children: [Quiet(context.t(HrCommon.focusNothing))]),
+        if (!focus) ...[
+          if (workspace.score?.score != null) ScoreCard(score: workspace.score),
+          if (empty)
+            HrCard(children: [Quiet(context.t(HrCommon.homeEmpty))])
+          else
+            HrCard(
+              children: [
+                ListTile(
+                  key: const ValueKey('home-cases'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.heartHandshake),
+                  title: Text(
+                    words
+                        ? context.t(HrCommon.openCasesWords)
+                        : context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
+                            'n': '$open',
+                          }),
+                  ),
+                  onTap: openCases,
+                ),
+                ListTile(
+                  key: const ValueKey('home-people'),
+                  contentPadding: EdgeInsets.zero,
+                  leading: const Icon(LucideIcons.users),
+                  title: Text(
+                    words
+                        ? context.t(HrCommon.people)
+                        : context.tf(
+                            plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther),
+                            {'n': '$people'},
+                          ),
+                  ),
+                  onTap: openPeople,
+                ),
+              ],
+            ),
           HrCard(
+            title: context.t(HrCommon.setupTitle),
             children: [
-              ListTile(
-                key: const ValueKey('home-cases'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.heartHandshake),
-                title: Text(
-                  context.tf(plural(open, HrRecords.openCount, HrRecords.openCountOther), {
-                    'n': '$open',
-                  }),
-                ),
-                onTap: openCases,
-              ),
-              ListTile(
-                key: const ValueKey('home-people'),
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(LucideIcons.users),
-                title: Text(
-                  context.tf(plural(people, HrRecords.peopleCount, HrRecords.peopleCountOther), {
-                    'n': '$people',
-                  }),
-                ),
-                onTap: openPeople,
+              Quiet(context.t(HrCommon.setupPath)),
+              const SizedBox(height: Space.md),
+              FilledButton.icon(
+                onPressed: openAdvisor,
+                icon: const Icon(LucideIcons.calculator),
+                label: Text(context.t(HrEstimates.noticeTitle)),
               ),
             ],
           ),
-        HrCard(
-          title: context.t(HrCommon.setupTitle),
-          children: [
-            Quiet(context.t(HrCommon.setupPath)),
-            const SizedBox(height: Space.md),
-            FilledButton.icon(
-              onPressed: openAdvisor,
-              icon: const Icon(LucideIcons.calculator),
-              label: Text(context.t(HrEstimates.noticeTitle)),
-            ),
-          ],
-        ),
+        ],
       ],
     );
   }
@@ -357,6 +380,29 @@ class AreasScreen extends StatelessWidget {
             ),
             const SizedBox(height: Space.md),
             LockSwitch(prefs: prefs),
+          ],
+        ),
+        HrCard(
+          title: context.t(AccessText.title),
+          children: [
+            ListenableBuilder(
+              listenable: prefs,
+              builder: (context, _) => AccessPanel(
+                settings: prefs.access,
+                hints: const {
+                  AccessSetting.lowStimulation: HrCommon.lowStimulationHint,
+                  AccessSetting.reduceMotion: HrCommon.reduceMotionHint,
+                  AccessSetting.largerText: AccessText.largerTextHint,
+                  AccessSetting.readingType: AccessText.readingTypeHint,
+                  AccessSetting.hideCounts: HrCommon.hideCountsHint,
+                  AccessSetting.focusMode: HrCommon.focusModeHint,
+                },
+                onChanged: (s, on) {
+                  Feel.selection();
+                  prefs.setAccess(s, on);
+                },
+              ),
+            ),
           ],
         ),
         ListenableBuilder(

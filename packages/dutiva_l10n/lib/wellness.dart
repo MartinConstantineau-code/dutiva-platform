@@ -9,6 +9,7 @@
 /// the community, Mira's practices) move over with their screens.
 library;
 
+import 'src/access.dart';
 import 'src/msg.dart';
 
 export 'src/msg.dart';

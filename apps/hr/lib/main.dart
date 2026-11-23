@@ -1,6 +1,7 @@
 import 'dart:async';
 import 'dart:math';
 
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_design/hr.dart' show registerHrFontLicenses;
 import 'package:flutter/foundation.dart' show kIsWeb;
@@ -39,10 +40,14 @@ Future<void> main() async {
   String? theme;
   String? language;
   String? lock;
+  final kept = <String, String?>{};
   try {
     theme = await store.getString(themeKey);
     language = await store.getString(languageKey);
     lock = await store.getString(lockKey);
+    for (final s in AccessSetting.values) {
+      kept[s.key(prefsApp)] = await store.getString(s.key(prefsApp));
+    }
   } on Object catch (e) {
     debugPrint('hr: preferences unavailable: ${e.runtimeType}');
   }
@@ -51,6 +56,7 @@ Future<void> main() async {
     // A signing link is read in its own language.
     language: link == null ? language : (link.french ? 'fr' : 'en'),
     lock: lock == 'on',
+    access: AccessSettings.fromStored((k) => kept[k], prefsApp),
     write: (key, value) => value == null ? store.remove(key) : store.setString(key, value),
   );
   runApp(HrApp(boot: _boot(), prefs: prefs, signToken: link?.token));

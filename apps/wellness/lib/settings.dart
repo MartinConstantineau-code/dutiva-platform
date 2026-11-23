@@ -3,6 +3,8 @@
 // nothing personal and must apply before the vault opens and after
 // sign-out.
 
+import 'package:dutiva_access/dutiva_access.dart';
+
 import 'background_sync.dart';
 import 'app_lock.dart';
 
@@ -148,6 +150,17 @@ class Prefs extends ChangeNotifier {
 
   /// One thing at a time: today only, then the rest waits.
   bool focusMode;
+
+  /// The six sensory and access settings, as every app reads them
+  /// (dutiva_access).
+  AccessSettings get access => AccessSettings({
+    if (lowStimulation) AccessSetting.lowStimulation,
+    if (reduceMotion) AccessSetting.reduceMotion,
+    if (largerText) AccessSetting.largerText,
+    if (readingType) AccessSetting.readingType,
+    if (hideCounts) AccessSetting.hideCounts,
+    if (focusMode) AccessSetting.focusMode,
+  });
 
   /// The member's own server, when they chose one (ADR-0012); null for
   /// Dutiva's. The core opens against it at the next boot.

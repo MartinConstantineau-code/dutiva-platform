@@ -132,7 +132,11 @@ choices for every app:
    settings (low stimulation, reduced motion, larger text,
    reading-friendly type, hide counts, focus) become one shared
    package, with the same names and behaviour in every app, kept on the
-   device and never synced. Not built.
+   device and never synced. Built (2026-11-23): `packages/dutiva_access`
+   holds the six settings, their kept names (`<app>.low_stimulation`…),
+   larger text, reduce motion, reading-friendly type and the switches;
+   each app decides what its quiet, its words for counts and its focus
+   are. Wellness and HR use it; Invest has not joined yet.
 5. **One palette for every app, Wellness and Invest included.** No
    product has colours of its own. HR's navy and gold and Wellness's
    clay join the base as shared roles: `navy` and `navySoft` (an ink

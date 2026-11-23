@@ -9,6 +9,7 @@ import 'package:dutiva_web/browser_bar.dart';
 import 'dart:math';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
+import 'package:dutiva_access/dutiva_access.dart';
 import 'package:dutiva_bridge/dutiva_bridge.dart';
 import 'package:dutiva_carry/dutiva_carry.dart';
 import 'package:dutiva_design/wellness.dart';
@@ -258,20 +259,12 @@ class WellnessApp extends StatelessWidget {
       supportedLocales: supportedLocales,
       localizationsDelegates: GlobalMaterialLocalizations.delegates,
       builder: (context, child) {
-        // Sensory & access (S5), applied at the root so every screen
-        // reads them the same way: larger text composes with the
-        // device's scale, and reduce motion joins the OS setting —
-        // either one stills the app.
-        final data = MediaQuery.of(context);
-        var applied = data;
-        if (prefs.largerText) {
-          applied = applied.copyWith(textScaler: _LargerTextScaler(data.textScaler));
-        }
-        if (prefs.reduceMotion || data.disableAnimations) {
-          applied = applied.copyWith(disableAnimations: true);
-        }
+        // Sensory & access (S5; dutiva_access, every app's), applied at
+        // the root so every screen reads them the same way: larger text
+        // composes with the device's scale, and reduce motion joins the
+        // OS setting — either one stills the app.
         return MediaQuery(
-          data: applied,
+          data: applyAccess(MediaQuery.of(context), prefs.access),
           child: AnnotatedRegion<SystemUiOverlayStyle>(
             value: systemBarsFor(Theme.of(context).brightness),
             // The lock wraps the root navigator: whatever is pushed over
@@ -298,60 +291,8 @@ class WellnessApp extends StatelessWidget {
   }
 
   ThemeData _theme(WellnessTokens t, Brightness brightness) {
-    final base = wellnessTheme(t, brightness);
-    if (!prefs.readingType) return base;
-    return base.copyWith(textTheme: _readingText(base.textTheme));
+    return accessTheme(wellnessTheme(t, brightness), prefs.access);
   }
-}
-
-/// The device's text scale, with one extra step on top (S5, larger
-/// text): it composes with the OS scale instead of replacing it, so a
-/// member who already enlarges text on their device gets one step more.
-class _LargerTextScaler extends TextScaler {
-  const _LargerTextScaler(this.base);
-  final TextScaler base;
-
-  /// The extra step.
-  static const extra = 1.25;
-
-  @override
-  double scale(double fontSize) => base.scale(fontSize) * extra;
-
-  @override
-  TextScaler clamp({double minScaleFactor = 0, double maxScaleFactor = double.infinity}) =>
-      _LargerTextScaler(
-        base.clamp(minScaleFactor: minScaleFactor / extra, maxScaleFactor: maxScaleFactor / extra),
-      );
-
-  @override
-  double get textScaleFactor => base.scale(1) * extra;
-}
-
-/// Reading-friendly type (S5): the face stays — no other reading face
-/// is bundled (Lora is the display face; body text is DM Sans) — but every style gains room: taller lines and wider
-/// letter spacing.
-TextTheme _readingText(TextTheme base) {
-  TextStyle? loose(TextStyle? s) => s?.copyWith(
-    height: ((s.height ?? 1.4) * 1.15).clamp(1.2, 2.0),
-    letterSpacing: (s.letterSpacing ?? 0) + 0.2,
-  );
-  return base.copyWith(
-    displayLarge: loose(base.displayLarge),
-    displayMedium: loose(base.displayMedium),
-    displaySmall: loose(base.displaySmall),
-    headlineLarge: loose(base.headlineLarge),
-    headlineMedium: loose(base.headlineMedium),
-    headlineSmall: loose(base.headlineSmall),
-    titleLarge: loose(base.titleLarge),
-    titleMedium: loose(base.titleMedium),
-    titleSmall: loose(base.titleSmall),
-    bodyLarge: loose(base.bodyLarge),
-    bodyMedium: loose(base.bodyMedium),
-    bodySmall: loose(base.bodySmall),
-    labelLarge: loose(base.labelLarge),
-    labelMedium: loose(base.labelMedium),
-    labelSmall: loose(base.labelSmall),
-  );
 }
 
 /// Signed in → the shell; signed out → sign-in. Syncs when the app returns
