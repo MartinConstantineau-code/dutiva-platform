@@ -1249,6 +1249,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrCases() throws  -> [HrCase]
     
     /**
+     * A signed document's completion record as text.
+     */
+    func hrCompletionRecord(id: String, lang: String) throws  -> HrExportFile
+    
+    /**
      * HR's compliance score now, from the device's copy.
      */
     func hrComplianceScore() throws  -> HrScore
@@ -1281,6 +1286,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrDocument(id: String, lang: String) throws  -> HrDocumentDetail
     
     /**
+     * A document's stored copies, newest first (offline).
+     */
+    func hrDocumentExports(id: String) throws  -> [HrStoredExport]
+    
+    /**
      * The organization's documents.
      */
     func hrDocuments(lang: String) throws  -> [HrDocument]
@@ -1295,6 +1305,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Everything the member may read in the organization, as JSON.
      */
     func hrExport() throws  -> String
+    
+    /**
+     * A signed document as a watermarked PDF (online; owners and admins).
+     */
+    func hrExportDocumentPdf(id: String, lang: String) throws  -> HrExportFile
     
     /**
      * The findings: open first, most severe first.
@@ -1460,6 +1475,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Changes a scoped member's modules and end date (online).
      */
     func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?) throws 
+    
+    /**
+     * A signed link to a stored copy, good for an hour (online).
+     */
+    func hrStoredExportLink(exportId: String, lang: String) throws  -> String
     
     /**
      * Asks Dutiva for help (online); the request's reference.
@@ -4091,6 +4111,20 @@ open func hrCases()throws  -> [HrCase]  {
 }
     
     /**
+     * A signed document's completion record as text.
+     */
+open func hrCompletionRecord(id: String, lang: String)throws  -> HrExportFile  {
+    return try  FfiConverterTypeHrExportFile_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_completion_record(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * HR's compliance score now, from the device's copy.
      */
 open func hrComplianceScore()throws  -> HrScore  {
@@ -4171,6 +4205,19 @@ open func hrDocument(id: String, lang: String)throws  -> HrDocumentDetail  {
 }
     
     /**
+     * A document's stored copies, newest first (offline).
+     */
+open func hrDocumentExports(id: String)throws  -> [HrStoredExport]  {
+    return try  FfiConverterSequenceTypeHrStoredExport.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document_exports(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * The organization's documents.
      */
 open func hrDocuments(lang: String)throws  -> [HrDocument]  {
@@ -4204,6 +4251,20 @@ open func hrExport()throws  -> String  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * A signed document as a watermarked PDF (online; owners and admins).
+     */
+open func hrExportDocumentPdf(id: String, lang: String)throws  -> HrExportFile  {
+    return try  FfiConverterTypeHrExportFile_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document_pdf(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -4637,6 +4698,20 @@ open func hrSetMemberScope(memberId: String, grantedModules: [String], accessExp
         FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * A signed link to a stored copy, good for an hour (online).
+     */
+open func hrStoredExportLink(exportId: String, lang: String)throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_stored_export_link(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(exportId),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -14984,6 +15059,95 @@ public func FfiConverterTypeHrExpiry_lower(_ value: HrExpiry) -> RustBuffer {
 
 
 /**
+ * A file an export made, ready to share.
+ */
+public struct HrExportFile: Equatable, Hashable {
+    /**
+     * Its file name.
+     */
+    public var name: String
+    /**
+     * Its media type.
+     */
+    public var mime: String
+    /**
+     * Its bytes.
+     */
+    public var bytes: Data
+    /**
+     * The export's id.
+     */
+    public var exportId: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its file name.
+         */name: String, 
+        /**
+         * Its media type.
+         */mime: String, 
+        /**
+         * Its bytes.
+         */bytes: Data, 
+        /**
+         * The export's id.
+         */exportId: String) {
+        self.name = name
+        self.mime = mime
+        self.bytes = bytes
+        self.exportId = exportId
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrExportFile: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrExportFile: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrExportFile {
+        return
+            try HrExportFile(
+                name: FfiConverterString.read(from: &buf), 
+                mime: FfiConverterString.read(from: &buf), 
+                bytes: FfiConverterData.read(from: &buf), 
+                exportId: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrExportFile, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.mime, into: &buf)
+        FfiConverterData.write(value.bytes, into: &buf)
+        FfiConverterString.write(value.exportId, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExportFile_lift(_ buf: RustBuffer) throws -> HrExportFile {
+    return try FfiConverterTypeHrExportFile.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrExportFile_lower(_ value: HrExportFile) -> RustBuffer {
+    return FfiConverterTypeHrExportFile.lower(value)
+}
+
+
+/**
  * One field, as the app draws its form.
  */
 public struct HrFieldSpec: Equatable, Hashable {
@@ -19666,6 +19830,95 @@ public func FfiConverterTypeHrSkill_lift(_ buf: RustBuffer) throws -> HrSkill {
 #endif
 public func FfiConverterTypeHrSkill_lower(_ value: HrSkill) -> RustBuffer {
     return FfiConverterTypeHrSkill.lower(value)
+}
+
+
+/**
+ * A stored copy of an exported document.
+ */
+public struct HrStoredExport: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * The version exported.
+     */
+    public var version: UInt32
+    /**
+     * Its size in bytes.
+     */
+    public var sizeBytes: UInt32?
+    /**
+     * When.
+     */
+    public var createdAt: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * The version exported.
+         */version: UInt32, 
+        /**
+         * Its size in bytes.
+         */sizeBytes: UInt32?, 
+        /**
+         * When.
+         */createdAt: String?) {
+        self.id = id
+        self.version = version
+        self.sizeBytes = sizeBytes
+        self.createdAt = createdAt
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrStoredExport: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrStoredExport: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrStoredExport {
+        return
+            try HrStoredExport(
+                id: FfiConverterString.read(from: &buf), 
+                version: FfiConverterUInt32.read(from: &buf), 
+                sizeBytes: FfiConverterOptionUInt32.read(from: &buf), 
+                createdAt: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrStoredExport, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterUInt32.write(value.version, into: &buf)
+        FfiConverterOptionUInt32.write(value.sizeBytes, into: &buf)
+        FfiConverterOptionString.write(value.createdAt, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrStoredExport_lift(_ buf: RustBuffer) throws -> HrStoredExport {
+    return try FfiConverterTypeHrStoredExport.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrStoredExport_lower(_ value: HrStoredExport) -> RustBuffer {
+    return FfiConverterTypeHrStoredExport.lower(value)
 }
 
 
@@ -30815,6 +31068,31 @@ fileprivate struct FfiConverterSequenceTypeHrSkill: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrStoredExport: FfiConverterRustBuffer {
+    typealias SwiftType = [HrStoredExport]
+
+    public static func write(_ value: [HrStoredExport], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrStoredExport.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrStoredExport] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrStoredExport]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrStoredExport.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrTask: FfiConverterRustBuffer {
     typealias SwiftType = [HrTask]
 
@@ -32728,6 +33006,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() != 49029) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record() != 48764) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() != 45029) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -32746,6 +33027,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document() != 10292) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document_exports() != 18395) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents() != 13516) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -32753,6 +33037,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() != 19863) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf() != 39459) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() != 13302) {
@@ -32852,6 +33139,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() != 65500) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link() != 25425) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request() != 47961) {

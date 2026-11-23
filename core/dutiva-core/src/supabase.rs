@@ -1644,6 +1644,62 @@ impl Remote for Supabase {
         }
     }
 
+    #[cfg(feature = "hr_workspace")]
+    fn upload_object(
+        &self,
+        access_token: &str,
+        bucket: &str,
+        path: &str,
+        content_type: &str,
+        bytes: &[u8],
+    ) -> Result<()> {
+        let resp = self
+            .agent
+            .send(
+                Request::new(
+                    Method::Post,
+                    format!("{}/storage/v1/object/{bucket}/{path}", self.base),
+                )
+                .header("apikey", &self.anon_key)
+                .header("Authorization", format!("Bearer {access_token}"))
+                .header("Content-Type", content_type)
+                .header("x-upsert", "true")
+                .bytes(bytes),
+            )
+            .map_err(|()| CoreError::Offline)?;
+        let status = resp.status;
+        resp.discard();
+        match status {
+            200..=299 => Ok(()),
+            401 => Err(CoreError::SignedOut),
+            403 => Err(CoreError::Rejected("forbidden".into())),
+            413 => Err(CoreError::Rejected("too_large".into())),
+            s => Err(CoreError::Server(format!("http_{s}"))),
+        }
+    }
+
+    #[cfg(feature = "hr_workspace")]
+    fn sign_object(
+        &self,
+        access_token: &str,
+        bucket: &str,
+        path: &str,
+        seconds: u32,
+    ) -> Result<String> {
+        let (status, body) = self.write(
+            false,
+            &format!("/storage/v1/object/sign/{bucket}/{path}"),
+            access_token,
+            &json!({ "expiresIn": seconds }),
+            None,
+        )?;
+        write_status_any(status, &body)?;
+        body["signedURL"]
+            .as_str()
+            .map(|u| format!("{}/storage/v1{u}", self.base))
+            .ok_or_else(|| CoreError::Server("bad_response".into()))
+    }
+
     #[cfg(feature = "photo")]
     fn sign_photo(&self, access_token: &str, path: &str, seconds: u32) -> Result<String> {
         let (status, body) = self.write(
@@ -1990,7 +2046,8 @@ fn write_status(status: u16, body: &Value) -> Result<()> {
     feature = "practice",
     feature = "community",
     feature = "mira",
-    feature = "checkups"
+    feature = "checkups",
+    feature = "hr_workspace"
 ))]
 fn write_status_any(status: u16, body: &Value) -> Result<()> {
     match status {

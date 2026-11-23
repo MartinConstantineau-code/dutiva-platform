@@ -947,6 +947,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_confirm_memory(
@@ -959,11 +961,15 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document_exports(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(
     ): Int
@@ -1030,6 +1036,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request(
     ): Int
@@ -1645,6 +1653,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_completion_record(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1657,11 +1667,15 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document_exports(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_documents(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document_pdf(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1729,6 +1743,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(`ptr`: Long,`memberId`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_stored_export_link(`ptr`: Long,`exportId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_support_request(`ptr`: Long,`category`: RustBuffer.ByValue,`subject`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2686,6 +2702,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() and 0xFFFF) != 49029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record() and 0xFFFF) != 48764) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() and 0xFFFF) != 45029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2704,6 +2723,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document() and 0xFFFF) != 10292) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_document_exports() and 0xFFFF) != 18395) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents() and 0xFFFF) != 13516) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2711,6 +2733,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() and 0xFFFF) != 19863) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export_document_pdf() and 0xFFFF) != 39459) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() and 0xFFFF) != 13302) {
@@ -2810,6 +2835,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() and 0xFFFF) != 65500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_stored_export_link() and 0xFFFF) != 25425) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request() and 0xFFFF) != 47961) {
@@ -4545,6 +4573,11 @@ public interface DutivaCoreInterface {
     fun `hrCases`(): List<HrCase>
     
     /**
+     * A signed document's completion record as text.
+     */
+    fun `hrCompletionRecord`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile
+    
+    /**
      * HR's compliance score now, from the device's copy.
      */
     fun `hrComplianceScore`(): HrScore
@@ -4577,6 +4610,11 @@ public interface DutivaCoreInterface {
     fun `hrDocument`(`id`: kotlin.String, `lang`: kotlin.String): HrDocumentDetail
     
     /**
+     * A document's stored copies, newest first (offline).
+     */
+    fun `hrDocumentExports`(`id`: kotlin.String): List<HrStoredExport>
+    
+    /**
      * The organization's documents.
      */
     fun `hrDocuments`(`lang`: kotlin.String): List<HrDocument>
@@ -4591,6 +4629,11 @@ public interface DutivaCoreInterface {
      * Everything the member may read in the organization, as JSON.
      */
     fun `hrExport`(): kotlin.String
+    
+    /**
+     * A signed document as a watermarked PDF (online; owners and admins).
+     */
+    fun `hrExportDocumentPdf`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile
     
     /**
      * The findings: open first, most severe first.
@@ -4756,6 +4799,11 @@ public interface DutivaCoreInterface {
      * Changes a scoped member's modules and end date (online).
      */
     fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * A signed link to a stored copy, good for an hour (online).
+     */
+    fun `hrStoredExportLink`(`exportId`: kotlin.String, `lang`: kotlin.String): kotlin.String
     
     /**
      * Asks Dutiva for help (online); the request's reference.
@@ -7761,6 +7809,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A signed document's completion record as text.
+     */
+    @Throws(DutivaException::class)override fun `hrCompletionRecord`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile {
+            return FfiConverterTypeHrExportFile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_completion_record(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * HR's compliance score now, from the device's copy.
      */
     @Throws(DutivaException::class)override fun `hrComplianceScore`(): HrScore {
@@ -7871,6 +7938,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * A document's stored copies, newest first (offline).
+     */
+    @Throws(DutivaException::class)override fun `hrDocumentExports`(`id`: kotlin.String): List<HrStoredExport> {
+            return FfiConverterSequenceTypeHrStoredExport.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_document_exports(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * The organization's documents.
      */
     @Throws(DutivaException::class)override fun `hrDocuments`(`lang`: kotlin.String): List<HrDocument> {
@@ -7916,6 +8001,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * A signed document as a watermarked PDF (online; owners and admins).
+     */
+    @Throws(DutivaException::class)override fun `hrExportDocumentPdf`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile {
+            return FfiConverterTypeHrExportFile.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export_document_pdf(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -8516,6 +8620,25 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * A signed link to a stored copy, good for an hour (online).
+     */
+    @Throws(DutivaException::class)override fun `hrStoredExportLink`(`exportId`: kotlin.String, `lang`: kotlin.String): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_stored_export_link(
+        it,
+        
+        FfiConverterString.lower(`exportId`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -19307,6 +19430,69 @@ public object FfiConverterTypeHrExpiry: FfiConverterRustBuffer<HrExpiry> {
 
 
 /**
+ * A file an export made, ready to share.
+ */
+data class HrExportFile (
+    /**
+     * Its file name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * Its media type.
+     */
+    var `mime`: kotlin.String
+    , 
+    /**
+     * Its bytes.
+     */
+    var `bytes`: kotlin.ByteArray
+    , 
+    /**
+     * The export's id.
+     */
+    var `exportId`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrExportFile: FfiConverterRustBuffer<HrExportFile> {
+    override fun read(buf: ByteBuffer): HrExportFile {
+        return HrExportFile(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterByteArray.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrExportFile) = (
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`mime`) +
+            FfiConverterByteArray.allocationSize(value.`bytes`) +
+            FfiConverterString.allocationSize(value.`exportId`)
+    )
+
+    override fun write(value: HrExportFile, buf: ByteBuffer) {
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`mime`, buf)
+            FfiConverterByteArray.write(value.`bytes`, buf)
+            FfiConverterString.write(value.`exportId`, buf)
+    }
+}
+
+
+
+/**
  * One field, as the app draws its form.
  */
 data class HrFieldSpec (
@@ -22712,6 +22898,69 @@ public object FfiConverterTypeHrSkill: FfiConverterRustBuffer<HrSkill> {
             FfiConverterBoolean.write(value.`demonstrated`, buf)
             FfiConverterString.write(value.`evidence`, buf)
             FfiConverterString.write(value.`proficiency`, buf)
+    }
+}
+
+
+
+/**
+ * A stored copy of an exported document.
+ */
+data class HrStoredExport (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * The version exported.
+     */
+    var `version`: kotlin.UInt
+    , 
+    /**
+     * Its size in bytes.
+     */
+    var `sizeBytes`: kotlin.UInt?
+    , 
+    /**
+     * When.
+     */
+    var `createdAt`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrStoredExport: FfiConverterRustBuffer<HrStoredExport> {
+    override fun read(buf: ByteBuffer): HrStoredExport {
+        return HrStoredExport(
+            FfiConverterString.read(buf),
+            FfiConverterUInt.read(buf),
+            FfiConverterOptionalUInt.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrStoredExport) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterUInt.allocationSize(value.`version`) +
+            FfiConverterOptionalUInt.allocationSize(value.`sizeBytes`) +
+            FfiConverterOptionalString.allocationSize(value.`createdAt`)
+    )
+
+    override fun write(value: HrStoredExport, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterUInt.write(value.`version`, buf)
+            FfiConverterOptionalUInt.write(value.`sizeBytes`, buf)
+            FfiConverterOptionalString.write(value.`createdAt`, buf)
     }
 }
 
@@ -32633,6 +32882,34 @@ public object FfiConverterSequenceTypeHrSkill: FfiConverterRustBuffer<List<HrSki
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrSkill.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrStoredExport: FfiConverterRustBuffer<List<HrStoredExport>> {
+    override fun read(buf: ByteBuffer): List<HrStoredExport> {
+        val len = buf.getInt()
+        return List<HrStoredExport>(len) {
+            FfiConverterTypeHrStoredExport.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrStoredExport>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrStoredExport.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrStoredExport>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrStoredExport.write(it, buf)
         }
     }
 }

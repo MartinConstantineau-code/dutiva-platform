@@ -38,6 +38,8 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrDocContext,
         HrDocEvent,
         HrDocument,
+        HrExportFile,
+        HrStoredExport,
         HrDocumentDetail,
         HrNewDocument,
         HrQuestionOption,
@@ -171,6 +173,18 @@ abstract interface class CorePort {
   HrRendered renderDocument(String tid, List<HrAnswer> answers, HrDocContext ctx);
   Future<List<HrDocument>> documents(String lang);
   Future<HrDocumentDetail> document(String id, String lang);
+
+  /// A signed document as a watermarked PDF (online; owners and admins).
+  Future<HrExportFile> exportDocumentPdf(String id, String lang);
+
+  /// A document's stored copies, newest first.
+  Future<List<HrStoredExport>> documentExports(String id);
+
+  /// A signed link to a stored copy, good for an hour (online).
+  Future<String> storedExportLink(String exportId, String lang);
+
+  /// A signed document's completion record as text.
+  Future<HrExportFile> completionRecord(String id, String lang);
   Future<String> createDocument(HrNewDocument doc);
   Future<void> approveDocument(String id);
   Future<void> archiveDocument(String id);
@@ -353,6 +367,21 @@ class BridgeCore implements CorePort {
   Future<List<HrDocument>> documents(String lang) => _core.hrDocuments(lang: lang);
   @override
   Future<HrDocumentDetail> document(String id, String lang) => _core.hrDocument(id: id, lang: lang);
+
+  @override
+  Future<HrExportFile> exportDocumentPdf(String id, String lang) =>
+      _core.hrExportDocumentPdf(id: id, lang: lang);
+
+  @override
+  Future<List<HrStoredExport>> documentExports(String id) => _core.hrDocumentExports(id: id);
+
+  @override
+  Future<String> storedExportLink(String exportId, String lang) =>
+      _core.hrStoredExportLink(exportId: exportId, lang: lang);
+
+  @override
+  Future<HrExportFile> completionRecord(String id, String lang) =>
+      _core.hrCompletionRecord(id: id, lang: lang);
   @override
   Future<String> createDocument(HrNewDocument doc) => _core.hrCreateDocument(new_: doc);
   @override

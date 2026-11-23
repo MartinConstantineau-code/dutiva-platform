@@ -72,6 +72,32 @@ abstract final class HrDocuments {
     'The document is out for signature, but the email did not go. Try sending the invitation again from the web.',
     'Le document est en signature, mais le courriel n’est pas parti. Renvoyez l’invitation à partir du Web.',
   );
+  // Exports; ported from the web's doclib.ts and exportProtection.ts
+  // unless marked [FR self-authored].
+  static const statusExported = Msg('Exported', 'Exporté');
+  static const exportPdf = Msg('Download PDF', 'Télécharger le PDF');
+  static const storedExports = Msg('Stored exports', 'Exports enregistrés');
+  static const completionRecord = Msg('Completion record', 'Registre de complétion');
+  static const downloadRecord = Msg('Download record', 'Télécharger le registre');
+  static const exportFailed = Msg(
+    'Could not export this document.',
+    'Impossible d’exporter ce document.',
+  );
+  static const exportLimit = Msg(
+    // [FR self-authored]: the web names the wait; here it is a while.
+    'Export limit reached — too many exports in a short time. Try again in a while.',
+    'Limite d’exportation atteinte — trop d’exportations en peu de temps. Réessayez dans un moment.',
+  );
+  static const exportNote = Msg(
+    // [FR self-authored]
+    'Each page carries who exported it, when, and an export ID. A copy is kept for your organization.',
+    'Chaque page indique qui l’a exportée, quand, et un ID d’exportation. Une copie est gardée pour votre organisation.',
+  );
+  static const exportVersion = Msg(
+    // [FR self-authored]
+    'Version {n} · {date}',
+    'Version {n} · {date}',
+  );
   static const needsNetwork = Msg(
     'Sending for signature needs a connection.',
     'L’envoi pour signature demande une connexion.',

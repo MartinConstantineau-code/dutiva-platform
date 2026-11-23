@@ -72,7 +72,11 @@ statutory estimates.
   approve it, send it for signature (signers in order, each emailed a
   private link, no account needed; online), take it back, or archive it.
   A document's page draws its frozen content, its signers and its
-  history.
+  history. Once signed, owners and admins download it as a PDF (the
+  core's, every page marked with who exported it and an export ID; a
+  copy kept for the organization, opened again from Stored exports), and
+  anyone may download the completion record; too many exports in a short
+  time are refused, as on the web.
 - **Workflows** (All areas): the calculators and the guided decisions,
   and the runs on this device. A run asks one thing at a time (a choice,
   a task, a number), shows what to watch, can go back, and ends with
@@ -140,7 +144,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/advisor.dart` | `AdvisorScreen` (the tab), `ConversationScreen`, `CrisisCard`, `EstimatesScreen`, and `askAdvisor` (where the Advisor thinks: the core's send, or the core's turn, a device engine, the core's answer). |
 | `lib/advisor_settings.dart` | `AdvisorSettings`: "Where the Advisor thinks". |
 | `lib/device_model.dart` | `DeviceEngine` (the platform's model, Gemma) and `DeviceModels` (status, download, remove) over `dutiva_device_ai`, as Invest's. |
-| `lib/documents.dart` | `DocumentsScreen` (documents and the library), `GenerateScreen` (questions and the live preview), `DocumentScreen` (approve, send, take back, archive), `DocPaper` (draws the core's blocks), and the signers sheet. |
+| `lib/documents.dart` | `DocumentsScreen` (documents and the library), `GenerateScreen` (questions and the live preview), `DocumentScreen` (approve, send, take back, archive; once signed, the PDF, the completion record and the stored copies), `DocPaper` (draws the core's blocks), and the signers sheet. |
 | `lib/flows.dart` | `WorkflowsScreen`, `FlowRunScreen` (a run, step by step, and its ending), `KnowledgeScreen` and `GuideScreen`. |
 | `lib/more_records.dart` | `RecordsScreen` and `RecordForm` (any schema-driven kind, labels from `HrFields`), `HiringScreen`, and `PersonRecords` (the links on a person's page). |
 | `lib/settings.dart` | `SettingsLinks`, `OrganizationScreen`, `TeamScreen` (with the invite and member sheets) and `BillingScreen`. |
@@ -154,7 +158,7 @@ gold edge. Money goes through `formatMoney` and `dataStyle`.
 | `lib/estimates.dart` | The two estimate cards: the jurisdiction, the fields, the answer or the hedge. |
 | `lib/adaptive.dart` | `isCupertino` and `Feel` (haptics), as Invest's. |
 | `web/` | The installable web app: manifest, page, offline shell (`sw.js`), the vault's page side (`vault_store.js`, shared), HR's own mark as its icons. No share target: HR never receives a carried memory (ADR-0002); `tool/check_pwa.dart` checks that it has none. No device lock yet. |
-| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 52 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, the estimates; phone and laptop, English and French, light and dark, iOS. |
+| `test/fake_core.dart`, `test/app_test.dart` | The fake core (records pending until a sync, the core's refusal codes, roles) and 54 widget tests: sign-in, the door and the waitlist, people, cases and notes, a reading role, offline, sign-out, tasks, policies by role, the score, notifications, the Advisor on Dutiva and on the device, a crisis message, where it thinks, a document from the library to signature, a reader in the library, a calculator run to its template, knowledge and the law feed, a leave from a person's page, a note kept as written, pay for a reader, the organization's areas, the team, billing offline, a reader's settings, the export, help offline then sent, memory confirmed and a held fact kept, analytics with nothing yet, every card in both languages at both sizes, an overdue task opened from it, a role without it, a candidate's assessment read tab by tab with nothing to change in both languages, a reader with none to open, a signed document exported as a PDF with its copy opened again and the guard's refusal, a reader with the record and no PDF, the estimates; phone and laptop, English and French, light and dark, iOS. |
 
 ## Strings
 
@@ -170,7 +174,7 @@ the French review list (`tool/fr_review.dart`).
 
 Everything else in ADR-0020, decision 1, in its build order: the
 server's proposed actions (confirm, then the server runs them);
-attachments; DOCX and PDF export of a document, and the public
+attachments; the public
 `/sign/<token>` page for signers (in the web build); the organization's AI model routes (a platform admin's, in the web); the
 organization's own deletion (no server path yet: a privacy request through Help meanwhile); a manager picker; the device lock;
 language and theme kept between visits; the shared sensory and access

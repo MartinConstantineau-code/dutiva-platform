@@ -10,8 +10,10 @@ import 'package:dutiva_l10n/dutiva_l10n.dart';
 import 'package:dutiva_l10n/hr.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
+import 'care.dart' show ShareBytes, shareBytes;
 import 'compliance.dart' show today;
 import 'core_port.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
@@ -36,6 +38,7 @@ Msg docStatusName(String s) => switch (s) {
   'partially_signed' => HrDocuments.statusPartial,
   'signed' => HrDocuments.statusSigned,
   'archived' => HrDocuments.statusArchived,
+  'exported' => HrDocuments.statusExported,
   _ => HrDocuments.statusOther,
 };
 
@@ -538,9 +541,21 @@ class _GenerateScreenState extends State<GenerateScreen> {
 
 /// A document's page.
 class DocumentScreen extends StatefulWidget {
-  const DocumentScreen({super.key, required this.workspace, required this.id});
+  const DocumentScreen({
+    super.key,
+    required this.workspace,
+    required this.id,
+    this.share = shareBytes,
+    this.open = openLink,
+  });
   final Workspace workspace;
   final String id;
+  final ShareBytes share;
+  final Future<void> Function(String url) open;
+
+  static Future<void> openLink(String url) async {
+    await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+  }
 
   @override
   State<DocumentScreen> createState() => _DocumentScreenState();
@@ -548,6 +563,7 @@ class DocumentScreen extends StatefulWidget {
 
 class _DocumentScreenState extends State<DocumentScreen> {
   HrDocumentDetail? _detail;
+  List<HrStoredExport> _stored = const [];
   Msg? _error;
 
   @override
@@ -559,7 +575,13 @@ class _DocumentScreenState extends State<DocumentScreen> {
   Future<void> _load() async {
     try {
       final d = await widget.workspace.core.document(widget.id, _lang(context));
-      if (mounted) setState(() => _detail = d);
+      final stored = await widget.workspace.core.documentExports(widget.id);
+      if (mounted) {
+        setState(() {
+          _detail = d;
+          _stored = stored;
+        });
+      }
     } on Failure {
       // Shown as it was.
     }
@@ -576,11 +598,22 @@ class _DocumentScreenState extends State<DocumentScreen> {
           Failure(kind: FailureKind.offline) => HrDocuments.needsNetwork,
           Failure(kind: FailureKind.invalidHr, code: 'pending_sync') => HrDocuments.pendingSync,
           Failure(kind: FailureKind.rejected, code: 'invite_failed') => HrDocuments.inviteFailed,
+          Failure(kind: FailureKind.invalidHr, code: 'export_limit') => HrDocuments.exportLimit,
+          Failure(kind: FailureKind.rejected || FailureKind.server) => HrDocuments.exportFailed,
           _ => ruleMessage(f),
         },
       );
     }
     await _load();
+  }
+
+  Future<void> _shareFile(Future<HrExportFile> Function(String lang) make) async {
+    final lang = _lang(context);
+    await _do(() async {
+      final f = await make(lang);
+      await widget.share(f.name, f.bytes, f.mime);
+      widget.workspace.changed();
+    });
   }
 
   Future<void> _send() async {
@@ -648,6 +681,14 @@ class _DocumentScreenState extends State<DocumentScreen> {
                           onPressed: () => _do(() => w.voidSignature(doc.id)),
                           child: Text(context.t(HrDocuments.voidIt)),
                         ),
+                      if (doc.signatureStatus == 'signed')
+                        FilledButton.icon(
+                          key: const ValueKey('export-pdf'),
+                          onPressed: () =>
+                              _shareFile((lang) => w.core.exportDocumentPdf(doc.id, lang)),
+                          icon: const Icon(LucideIcons.fileDown),
+                          label: Text(context.t(HrDocuments.exportPdf)),
+                        ),
                       if (!out && doc.status != 'archived')
                         TextButton(
                           key: const ValueKey('archive-document'),
@@ -675,6 +716,47 @@ class _DocumentScreenState extends State<DocumentScreen> {
                                   })
                                 : '${s.email} · ${s.status}',
                           ),
+                        ),
+                    ],
+                  ),
+                if (doc.signatureStatus == 'signed')
+                  HrCard(
+                    title: context.t(HrDocuments.completionRecord),
+                    children: [
+                      if (w.writes) Quiet(context.t(HrDocuments.exportNote)),
+                      TextButton.icon(
+                        key: const ValueKey('completion-record'),
+                        onPressed: () =>
+                            _shareFile((lang) => w.core.completionRecord(doc.id, lang)),
+                        icon: const Icon(LucideIcons.fileText),
+                        label: Text(context.t(HrDocuments.downloadRecord)),
+                      ),
+                    ],
+                  ),
+                if (_stored.isNotEmpty)
+                  HrCard(
+                    title: context.t(HrDocuments.storedExports),
+                    children: [
+                      for (final e in _stored)
+                        ListTile(
+                          key: ValueKey('stored-${e.id}'),
+                          contentPadding: EdgeInsets.zero,
+                          leading: const Icon(LucideIcons.fileDown),
+                          title: Text(
+                            context.tf(HrDocuments.exportVersion, {
+                              'n': '${e.version}',
+                              'date': e.createdAt == null
+                                  ? ''
+                                  : formatDay(
+                                      e.createdAt!.substring(0, 10),
+                                      french: context.isFrench,
+                                    ),
+                            }),
+                          ),
+                          onTap: () {
+                            final lang = _lang(context);
+                            _do(() async => widget.open(await w.core.storedExportLink(e.id, lang)));
+                          },
                         ),
                     ],
                   ),

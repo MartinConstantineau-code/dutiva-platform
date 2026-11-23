@@ -2,6 +2,7 @@ import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoTabBar;
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_hr/app.dart';
 import 'package:dutiva_hr/care.dart' show ExportScreen;
+import 'package:dutiva_hr/documents.dart' show DocumentScreen;
 import 'package:dutiva_hr/core_port.dart'
     show
         HrAgedCase,
@@ -506,6 +507,61 @@ void main() {
       expect(core.sentForSignature.single.single.email, 'ada@maple.ca');
       expect(find.textContaining(HrDocuments.statusSent.en), findsOneWidget);
       expect(find.byKey(const ValueKey('void-document')), findsOneWidget);
+    });
+
+    Future<(FakeCore, List<String>, List<String>)> openSigned(
+      WidgetTester tester, {
+      String role = 'owner',
+      bool french = false,
+    }) async {
+      final core = FakeCore(signedIn: 'o@maple.ca', organization: 'Maple Bakery', role: role);
+      final id = core.addSigned();
+      await pumpApp(tester, core: core, french: french, size: laptop);
+      final shared = <String>[];
+      final opened = <String>[];
+      final nav = tester.state<NavigatorState>(find.byType(Navigator).last);
+      final ws = Workspace(core);
+      await ws.load();
+      nav.push(
+        MaterialPageRoute<void>(
+          builder: (_) => DocumentScreen(
+            workspace: ws,
+            id: id,
+            share: (name, bytes, mime) async => shared.add('$name $mime ${bytes.length}'),
+            open: (url) async => opened.add(url),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      return (core, shared, opened);
+    }
+
+    testWidgets('a signed document leaves as a PDF, its copy kept and opened again', (
+      tester,
+    ) async {
+      final (core, shared, opened) = await openSigned(tester);
+      expect(find.text(HrDocuments.exportNote.en), findsOneWidget);
+      await press(tester, 'export-pdf');
+      expect(shared.single, 'dutiva-offer-letter-20261122.pdf application/pdf 8');
+      expect(find.textContaining(HrDocuments.statusExported.en), findsOneWidget);
+      final copy = find.byKey(const ValueKey('stored-x0'));
+      await reach(tester, copy);
+      await tester.tap(copy);
+      await tester.pumpAndSettle();
+      expect(opened.single, 'https://files.example/x0.pdf');
+      await press(tester, 'completion-record');
+      expect(shared.last, startsWith('DOC-2026-1120-090000-completion.txt text/plain'));
+      // The guard's refusal is said plainly, in French too.
+      core.exportLimited = true;
+      await press(tester, 'completion-record');
+      expect(find.text(HrDocuments.exportLimit.en), findsOneWidget);
+    });
+
+    testWidgets('a reader keeps the record but exports no PDF, in French', (tester) async {
+      final (_, shared, _) = await openSigned(tester, role: 'manager', french: true);
+      expect(find.byKey(const ValueKey('export-pdf')), findsNothing);
+      await press(tester, 'completion-record');
+      expect(shared.single, startsWith('DOC-2026-1120-090000-completion.txt'));
     });
 
     testWidgets('a reader sees the library but makes nothing, in French', (tester) async {

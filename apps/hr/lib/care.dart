@@ -6,6 +6,7 @@
 // legal hold stays).
 
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:dutiva_design/hr.dart';
 import 'package:dutiva_l10n/dutiva_l10n.dart';
@@ -45,6 +46,16 @@ Future<void> shareJson(String name, String text, String subject) => SharePlus.in
     files: [XFile.fromData(utf8.encode(text), mimeType: 'application/json', name: name)],
     fileNameOverrides: [name],
     subject: subject,
+  ),
+);
+
+/// Shares bytes the way the platform shares a file; tests replace it.
+typedef ShareBytes = Future<void> Function(String name, Uint8List bytes, String mime);
+
+Future<void> shareBytes(String name, Uint8List bytes, String mime) => SharePlus.instance.share(
+  ShareParams(
+    files: [XFile.fromData(bytes, mimeType: mime, name: name)],
+    fileNameOverrides: [name],
   ),
 );
 

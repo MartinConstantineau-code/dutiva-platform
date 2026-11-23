@@ -482,6 +482,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrExpiry dco_decode_hr_expiry(dynamic raw);
 
   @protected
+  HrExportFile dco_decode_hr_export_file(dynamic raw);
+
+  @protected
   HrFieldSpec dco_decode_hr_field_spec(dynamic raw);
 
   @protected
@@ -606,6 +609,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrSkill dco_decode_hr_skill(dynamic raw);
+
+  @protected
+  HrStoredExport dco_decode_hr_stored_export(dynamic raw);
 
   @protected
   HrTask dco_decode_hr_task(dynamic raw);
@@ -894,6 +900,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrSkill> dco_decode_list_hr_skill(dynamic raw);
+
+  @protected
+  List<HrStoredExport> dco_decode_list_hr_stored_export(dynamic raw);
 
   @protected
   List<HrTask> dco_decode_list_hr_task(dynamic raw);
@@ -1810,6 +1819,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrExpiry sse_decode_hr_expiry(SseDeserializer deserializer);
 
   @protected
+  HrExportFile sse_decode_hr_export_file(SseDeserializer deserializer);
+
+  @protected
   HrFieldSpec sse_decode_hr_field_spec(SseDeserializer deserializer);
 
   @protected
@@ -1934,6 +1946,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrSkill sse_decode_hr_skill(SseDeserializer deserializer);
+
+  @protected
+  HrStoredExport sse_decode_hr_stored_export(SseDeserializer deserializer);
 
   @protected
   HrTask sse_decode_hr_task(SseDeserializer deserializer);
@@ -2222,6 +2237,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrSkill> sse_decode_list_hr_skill(SseDeserializer deserializer);
+
+  @protected
+  List<HrStoredExport> sse_decode_list_hr_stored_export(SseDeserializer deserializer);
 
   @protected
   List<HrTask> sse_decode_list_hr_task(SseDeserializer deserializer);
@@ -3155,6 +3173,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_expiry(HrExpiry self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_export_file(HrExportFile self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_field_spec(HrFieldSpec self, SseSerializer serializer);
 
   @protected
@@ -3279,6 +3300,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_skill(HrSkill self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_stored_export(HrStoredExport self, SseSerializer serializer);
 
   @protected
   void sse_encode_hr_task(HrTask self, SseSerializer serializer);
@@ -3570,6 +3594,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_skill(List<HrSkill> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_stored_export(List<HrStoredExport> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_task(List<HrTask> self, SseSerializer serializer);

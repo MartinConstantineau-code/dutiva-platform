@@ -2955,6 +2955,41 @@ impl DutivaCore {
         ))
     }
 
+    /// A signed document as a watermarked PDF (online; owners and admins).
+    pub fn hr_export_document_pdf(
+        &self,
+        id: String,
+        lang: String,
+    ) -> Result<HrExportFile, Failure> {
+        Ok(hr_export_file_out(
+            self.0.hr_export_document_pdf(&id, &lang)?,
+        ))
+    }
+
+    /// A document's stored copies, newest first (offline).
+    pub fn hr_document_exports(&self, id: String) -> Result<Vec<HrStoredExport>, Failure> {
+        Ok(self
+            .0
+            .hr_document_exports(&id)?
+            .into_iter()
+            .map(hr_stored_export_out)
+            .collect())
+    }
+
+    /// A signed link to a stored copy, good for an hour (online).
+    pub fn hr_stored_export_link(
+        &self,
+        export_id: String,
+        lang: String,
+    ) -> Result<String, Failure> {
+        Ok(self.0.hr_stored_export_link(&export_id, &lang)?)
+    }
+
+    /// A signed document's completion record as text.
+    pub fn hr_completion_record(&self, id: String, lang: String) -> Result<HrExportFile, Failure> {
+        Ok(hr_export_file_out(self.0.hr_completion_record(&id, &lang)?))
+    }
+
     /// Puts a vault's saved bytes back at `db_path` before it is opened
     /// there (the browser, ADR-0008); never over a vault already there.
     /// The bytes stay encrypted: only the key that wrote them opens them.
@@ -8758,5 +8793,51 @@ fn hr_assessment_out(x: dutiva_core::hr_hiring::HrAssessment) -> HrAssessment {
         work_sample: x.work_sample.map(hr_work_sample_out),
         interview: x.interview.map(hr_interview_out),
         scores: x.scores.map(hr_authenticity_out),
+    }
+}
+
+// ------------------------------------------------- HR document exports (ADR-0020)
+
+/// A file an export made, ready to share.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrExportFile {
+    /// Its file name.
+    pub name: String,
+    /// Its media type.
+    pub mime: String,
+    /// Its bytes.
+    pub bytes: Vec<u8>,
+    /// The export's id.
+    pub export_id: String,
+}
+
+/// A stored copy of an exported document.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrStoredExport {
+    /// Its id.
+    pub id: String,
+    /// The version exported.
+    pub version: u32,
+    /// Its size in bytes.
+    pub size_bytes: Option<u32>,
+    /// When.
+    pub created_at: Option<String>,
+}
+
+fn hr_export_file_out(x: dutiva_core::hr_export::HrExportFile) -> HrExportFile {
+    HrExportFile {
+        name: x.name,
+        mime: x.mime,
+        bytes: x.bytes,
+        export_id: x.export_id,
+    }
+}
+
+fn hr_stored_export_out(x: dutiva_core::hr_export::HrStoredExport) -> HrStoredExport {
+    HrStoredExport {
+        id: x.id,
+        version: x.version,
+        size_bytes: x.size_bytes.and_then(|v| u32::try_from(v).ok()),
+        created_at: x.created_at,
     }
 }

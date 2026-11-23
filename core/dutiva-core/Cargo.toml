@@ -26,7 +26,7 @@ hr = []
 # that gets them one, and the organization's records cached on the device
 # and synced through the per-row revision outbox; its Advisor (ADR-0021)
 # runs the crisis rule before any model.
-hr_workspace = ["hr", "sync", "safety", "dep:sha2"]
+hr_workspace = ["hr", "sync", "safety", "dep:sha2", "dep:png", "dep:miniz_oxide"]
 # A seeded, always-offline book for UI previews and binding checks.
 preview = ["sync"]
 # The memory record: what the member keeps and lets the assistant read
@@ -114,6 +114,11 @@ time = { version = "0.3.55", features = ["formatting", "parsing", "macros"] }
 uuid = { version = "1.29.2", features = ["v4", "serde"] }
 # The content hash kept on every HR signature envelope (ADR-0020, decision 8).
 sha2 = { version = "0.11.1", optional = true }
+# HR's document export draws its own PDF (ADR-0020): `png` reads a drawn
+# signature and `miniz_oxide` compresses the page and image streams. Both
+# pure Rust, both already in the tree through `image`.
+png = { version = "0.18.1", optional = true }
+miniz_oxide = { version = "0.9.1", optional = true }
 rusqlite = { version = "0.41.1", features = ["sqlcipher"], optional = true }
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp"], optional = true }
 # The stored crisis patterns are ECMA regexes; regex has no lookahead,

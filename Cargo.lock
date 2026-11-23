@@ -753,6 +753,8 @@ dependencies = [
  "image",
  "js-sys",
  "libsqlite3-sys",
+ "miniz_oxide 0.9.1",
+ "png",
  "regex",
  "rusqlite",
  "rust_decimal",

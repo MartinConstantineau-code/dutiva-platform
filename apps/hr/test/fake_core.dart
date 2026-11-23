@@ -4,6 +4,8 @@
 // keeps records like the core's copy (pending until a sync), refuses what
 // the core refuses by the same codes, and records what it was asked.
 
+import 'dart:typed_data';
+
 import 'package:dutiva_device_ai/dutiva_device_ai.dart' as ai;
 import 'package:dutiva_hr/core_port.dart';
 import 'package:dutiva_hr/device_model.dart';
@@ -653,6 +655,83 @@ class FakeCore implements CorePort {
     _docs[id] = (
       _with(_docs[id]!.$1, status: 'sent_for_signature', signature: 'sent'),
       _docs[id]!.$2,
+    );
+  }
+
+  // Exports: the PDF, the guard and the stored copy are the core's,
+  // tested in Rust; the fake hands back a file and keeps a copy.
+  final stored = <String, List<HrStoredExport>>{};
+  bool exportLimited = false;
+
+  /// A document everyone has signed, as a sync would bring it.
+  String addSigned() {
+    final id = _id();
+    _docs[id] = (
+      HrDocument(
+        id: id,
+        reference: 'DOC-2026-1120-090000',
+        title: 'Offer letter',
+        templateTid: 'T02',
+        jurisdiction: 'ON',
+        language: 'en',
+        status: 'signed',
+        signatureStatus: 'signed',
+        risk: 'low',
+        reviewStatus: 'not_required',
+        currentVersion: 1,
+        pendingSync: false,
+      ),
+      const <HrDocBlock>[],
+    );
+    return id;
+  }
+
+  void _exportGuard() {
+    if (exportLimited) throw const Failure(kind: FailureKind.invalidHr, code: 'export_limit');
+  }
+
+  @override
+  Future<HrExportFile> exportDocumentPdf(String id, String lang) async {
+    _writer();
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    _exportGuard();
+    asked.add('export pdf $id $lang');
+    (stored[id] ??= []).insert(
+      0,
+      HrStoredExport(
+        id: 'x${stored[id]?.length ?? 0}',
+        version: 1,
+        createdAt: '2026-11-22T12:00:00Z',
+      ),
+    );
+    _docs[id] = (_with(_docs[id]!.$1, status: 'exported'), _docs[id]!.$2);
+    return HrExportFile(
+      name: 'dutiva-offer-letter-20261122.pdf',
+      mime: 'application/pdf',
+      bytes: Uint8List.fromList('%PDF-1.7'.codeUnits),
+      exportId: 'e1',
+    );
+  }
+
+  @override
+  Future<List<HrStoredExport>> documentExports(String id) async => stored[id] ?? const [];
+
+  @override
+  Future<String> storedExportLink(String exportId, String lang) async {
+    _exportGuard();
+    asked.add('link $exportId');
+    return 'https://files.example/$exportId.pdf';
+  }
+
+  @override
+  Future<HrExportFile> completionRecord(String id, String lang) async {
+    _exportGuard();
+    asked.add('record $id $lang');
+    return HrExportFile(
+      name: 'DOC-2026-1120-090000-completion.txt',
+      mime: 'text/plain',
+      bytes: Uint8List.fromList('Signers:'.codeUnits),
+      exportId: 'e2',
     );
   }
 

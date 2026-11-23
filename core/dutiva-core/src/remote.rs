@@ -821,6 +821,39 @@ pub trait Remote: Send + Sync {
         Err(crate::CoreError::Offline)
     }
 
+    /// Stores a file in a private bucket at `path`, replacing one there.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "hr_workspace")]
+    fn upload_object(
+        &self,
+        access_token: &str,
+        bucket: &str,
+        path: &str,
+        content_type: &str,
+        bytes: &[u8],
+    ) -> Result<()> {
+        let _ = (access_token, bucket, path, content_type, bytes);
+        Err(crate::CoreError::Offline)
+    }
+
+    /// A signed link to a file in a private bucket, good for `seconds`.
+    ///
+    /// # Errors
+    /// See the trait's error contract.
+    #[cfg(feature = "hr_workspace")]
+    fn sign_object(
+        &self,
+        access_token: &str,
+        bucket: &str,
+        path: &str,
+        seconds: u32,
+    ) -> Result<String> {
+        let _ = (access_token, bucket, path, seconds);
+        Err(crate::CoreError::Offline)
+    }
+
     /// A signed link to a photo, good for `seconds`.
     ///
     /// # Errors

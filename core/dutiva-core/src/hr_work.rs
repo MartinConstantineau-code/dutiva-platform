@@ -163,10 +163,19 @@ pub(crate) enum Kind {
     /// A candidate's five authenticity scores (`hr_authenticity_scores`):
     /// the server's assessment, read only.
     Authenticity,
+    /// A document's signature envelope (`hr_document_signatures`): written
+    /// online when it is sent, read here.
+    DocSignature,
+    /// A stored copy of an exported document (`hr_document_exports`):
+    /// written online at the export, read here.
+    DocExport,
+    /// The device's own trail of what it exported (the web's local audit):
+    /// on this device only, the velocity guard's memory.
+    ExportTrail,
 }
 
 impl Kind {
-    const FIXED: [Self; 24] = [
+    const FIXED: [Self; 27] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -191,6 +200,9 @@ impl Kind {
         Self::WorkSample,
         Self::Interview,
         Self::Authenticity,
+        Self::DocSignature,
+        Self::DocExport,
+        Self::ExportTrail,
     ];
 
     /// The kinds an export carries: the organization's records and the
@@ -245,6 +257,9 @@ impl Kind {
             Self::WorkSample => "work_sample",
             Self::Interview => "interview",
             Self::Authenticity => "authenticity",
+            Self::DocSignature => "doc_signature",
+            Self::DocExport => "doc_export",
+            Self::ExportTrail => "export_trail",
             Self::More(_) => "",
         }
     }
@@ -276,7 +291,9 @@ impl Kind {
             Self::WorkSample => "hr_work_samples",
             Self::Interview => "hr_defense_interviews",
             Self::Authenticity => "hr_authenticity_scores",
-            Self::FlowRun | Self::More(_) => "",
+            Self::DocSignature => "hr_document_signatures",
+            Self::DocExport => "hr_document_exports",
+            Self::FlowRun | Self::ExportTrail | Self::More(_) => "",
         }
     }
 
@@ -323,7 +340,7 @@ impl Kind {
             Self::DocAudit => "id,document_id,event_type,actor_label,meta,created_at",
             Self::DocRecipient => {
                 "id,document_id,signature_id,recipient_type,name,email,signing_order,status,\
-                 signed_at,viewed_at,created_at"
+                 signed_at,signed_name,signature_image,viewed_at,created_at"
             }
             Self::LawUpdate => {
                 "id,jurisdiction,law_name,url,reference_url,change_summary,ai_analysis_en,\
@@ -352,7 +369,13 @@ impl Kind {
             Self::Authenticity => {
                 "id,candidate_id,qualification,evidence,capability,reasoning,motivation,overall,                 explanations,last_updated,created_at,hr_candidates!inner(organization_id)"
             }
-            Self::FlowRun | Self::MemoryAudit | Self::More(_) => "",
+            Self::DocSignature => {
+                "id,document_id,provider,external_envelope_id,status,sent_at,signed_at,                 content_hash,created_at"
+            }
+            Self::DocExport => {
+                "id,document_id,version_number,format,export_event_id,storage_path,file_sha256,                 size_bytes,content_type,created_at"
+            }
+            Self::FlowRun | Self::MemoryAudit | Self::ExportTrail | Self::More(_) => "",
         })
     }
 
@@ -369,9 +392,13 @@ impl Kind {
             Self::Conversation | Self::AdvisorLocal | Self::MemoryFact | Self::MemoryAudit => {
                 Some(HrModule::Advisor)
             }
-            Self::Document | Self::DocVersion | Self::DocAudit | Self::DocRecipient => {
-                Some(HrModule::Documents)
-            }
+            Self::Document
+            | Self::DocVersion
+            | Self::DocAudit
+            | Self::DocRecipient
+            | Self::DocSignature
+            | Self::DocExport
+            | Self::ExportTrail => Some(HrModule::Documents),
             Self::FlowRun => Some(HrModule::Workflows),
             Self::LawUpdate => Some(HrModule::Knowledge),
             Self::More(_) => self.spec().map(|s| s.module),
@@ -405,6 +432,9 @@ impl Kind {
                 | Self::WorkSample
                 | Self::Interview
                 | Self::Authenticity
+                | Self::DocSignature
+                | Self::DocExport
+                | Self::ExportTrail
         )
     }
 
@@ -450,7 +480,10 @@ impl Kind {
 
     /// Whether a sync reads it from the server (a local conversation never).
     fn pulled(self) -> bool {
-        !matches!(self, Self::AdvisorLocal | Self::FlowRun | Self::MemoryAudit)
+        !matches!(
+            self,
+            Self::AdvisorLocal | Self::FlowRun | Self::MemoryAudit | Self::ExportTrail
+        )
     }
 
     /// The rows a sync reads, past the select: the organization's (newest
@@ -1378,6 +1411,11 @@ mod tests {
         invites: u32,
         /// Every path a sync read.
         reads: Vec<String>,
+        /// Files stored, by path, with their sizes.
+        uploads: BTreeMap<String, usize>,
+        /// Export claims made, and whether the next is refused.
+        claims: u32,
+        refuse_claim: bool,
     }
 
     #[derive(Clone, Default)]
@@ -1554,6 +1592,28 @@ mod tests {
             rows.insert(id, row);
             Ok(())
         }
+        fn upload_object(
+            &self,
+            _: &str,
+            bucket: &str,
+            path: &str,
+            kind: &str,
+            bytes: &[u8],
+        ) -> Result<()> {
+            assert_eq!((bucket, kind), ("hr-document-exports", "application/pdf"));
+            self.0
+                .lock()
+                .unwrap()
+                .uploads
+                .insert(path.to_owned(), bytes.len());
+            Ok(())
+        }
+        fn sign_object(&self, _: &str, bucket: &str, path: &str, seconds: u32) -> Result<String> {
+            assert!(self.0.lock().unwrap().uploads.contains_key(path));
+            Ok(format!(
+                "https://files.example/{bucket}/{path}?ttl={seconds}"
+            ))
+        }
         fn patch_rows(&self, _: &str, path: &str, fields: &Value) -> Result<()> {
             let mut s = self.0.lock().unwrap();
             let table = path
@@ -1621,6 +1681,15 @@ mod tests {
             if name == "create-checkout-session" {
                 assert_eq!(body["billingPeriod"], json!("annual"));
                 return Ok(json!({"url": "https://checkout.stripe.com/c/pay"}));
+            }
+            if name == "record-export" {
+                let mut s = self.0.lock().unwrap();
+                s.claims += 1;
+                if s.refuse_claim {
+                    return Err(CoreError::Rejected("rate_limited".into()));
+                }
+                assert_eq!(body["content_sha256"].as_str().unwrap().len(), 64);
+                return Ok(json!({"export_id": Uuid::new_v4().to_string()}));
             }
             if name == "send-signing-invite" {
                 self.0.lock().unwrap().invites += 1;
@@ -1985,6 +2054,7 @@ mod tests {
     }
 
     #[test]
+    #[allow(clippy::too_many_lines)] // A document's whole life, made to exported.
     fn a_document_is_made_offline_approved_and_sent_for_signature() {
         use crate::hr_documents::{HrAnswer, HrNewDocument, HrSigner};
         let fake = Fake::default();
@@ -2067,6 +2137,109 @@ mod tests {
             core.hr_archive_document(&id),
             Err(CoreError::InvalidHr(c)) if c == "bad_status"
         ));
+
+        // Not signed yet: nothing to export.
+        assert!(matches!(
+            core.hr_export_document_pdf(&id, "fr"),
+            Err(CoreError::InvalidHr(c)) if c == "not_signed"
+        ));
+        // Ada signs; the server records it and a sync brings it.
+        {
+            let mut s = fake.0.lock().unwrap();
+            for r in s
+                .tables
+                .get_mut("hr_document_recipients")
+                .unwrap()
+                .values_mut()
+            {
+                r["status"] = json!("signed");
+                r["signed_at"] = json!("2026-11-20T15:00:00Z");
+                r["signed_name"] = json!("Ada Lovelace");
+                r["signature_image"] = json!(
+                    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR4nGNgYGD4z8DAwAAABQQBAIrTKCcAAAAASUVORK5CYII="
+                );
+            }
+            let doc = s
+                .tables
+                .get_mut("hr_generated_documents")
+                .unwrap()
+                .get_mut(&id)
+                .unwrap();
+            doc["status"] = json!("signed");
+            doc["signature_status"] = json!("signed");
+        }
+        core.sync().unwrap();
+        let file = core.hr_export_document_pdf(&id, "fr").unwrap();
+        assert!(file.name.starts_with("dutiva-"));
+        assert_eq!(std::path::Path::new(&file.name).extension().unwrap(), "pdf");
+        assert_eq!(file.mime, "application/pdf");
+        let pdf = String::from_utf8_lossy(&file.bytes);
+        assert!(pdf.starts_with("%PDF-1.7"));
+        assert!(pdf.contains(&format!("(dutiva-export-id:{})", file.export_id)));
+        assert!(pdf.contains("/Subtype /Image /Width 2 /Height 1"));
+        {
+            let s = fake.0.lock().unwrap();
+            let org = &s.orgs[0].0;
+            let path = format!("{org}/{id}/{}.pdf", file.export_id);
+            assert_eq!(s.uploads.get(&path), Some(&file.bytes.len()));
+            let row = s.tables["hr_document_exports"].values().next().unwrap();
+            assert_eq!(row["export_event_id"], json!(file.export_id));
+            assert_eq!(row["storage_path"], json!(path));
+            assert_eq!(row["file_sha256"].as_str().unwrap().len(), 64);
+            assert_eq!(
+                s.tables["hr_generated_documents"][&id]["status"],
+                json!("exported")
+            );
+            assert!(
+                s.tables["hr_document_audit_events"]
+                    .values()
+                    .any(|e| e["event_type"] == "document_exported")
+            );
+        }
+        assert_eq!(
+            core.hr_document(&id, "en").unwrap().document.status,
+            "exported"
+        );
+        let stored = core.hr_document_exports(&id).unwrap();
+        assert_eq!(stored.len(), 1);
+        let link = core.hr_stored_export_link(&stored[0].id, "fr").unwrap();
+        assert!(link.starts_with("https://files.example/hr-document-exports/"));
+        let record = core.hr_completion_record(&id, "fr").unwrap();
+        assert!(record.name.ends_with("-completion.txt"));
+        let text = String::from_utf8(record.bytes).unwrap();
+        assert!(text.contains("Signataires :"));
+        assert!(text.contains("1. Ada Lovelace <ada@maple.ca> — 2026-11-20T15:00:00Z"));
+        assert_eq!(fake.0.lock().unwrap().claims, 3);
+        // The server's refusal is final.
+        fake.0.lock().unwrap().refuse_claim = true;
+        assert!(matches!(
+            core.hr_completion_record(&id, "fr"),
+            Err(CoreError::InvalidHr(c)) if c == "export_limit"
+        ));
+    }
+
+    #[test]
+    fn the_device_guard_stops_a_burst_of_exports() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        for i in 0..12 {
+            core.db()
+                .put_quiet(
+                    Kind::ExportTrail,
+                    &org,
+                    &format!("e{i}"),
+                    &json!({"id": format!("e{i}"), "at": crate::api::now_rfc3339()}),
+                )
+                .unwrap();
+        }
+        assert!(matches!(
+            core.claim_export_for_test(&org),
+            Err(CoreError::InvalidHr(c)) if c == "export_limit"
+        ));
+        // The server was never asked.
+        assert_eq!(fake.0.lock().unwrap().claims, 0);
     }
 
     #[test]
