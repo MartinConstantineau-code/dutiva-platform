@@ -494,6 +494,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrMembership dco_decode_hr_membership(dynamic raw);
 
   @protected
+  HrMemoryFact dco_decode_hr_memory_fact(dynamic raw);
+
+  @protected
   HrNewDocument dco_decode_hr_new_document(dynamic raw);
 
   @protected
@@ -558,6 +561,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTerminationPay dco_decode_hr_termination_pay(dynamic raw);
+
+  @protected
+  HrTicket dco_decode_hr_ticket(dynamic raw);
 
   @protected
   int dco_decode_i_32(dynamic raw);
@@ -759,6 +765,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrMembership> dco_decode_list_hr_membership(dynamic raw);
+
+  @protected
+  List<HrMemoryFact> dco_decode_list_hr_memory_fact(dynamic raw);
 
   @protected
   List<HrNotification> dco_decode_list_hr_notification(dynamic raw);
@@ -1702,6 +1711,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrMembership sse_decode_hr_membership(SseDeserializer deserializer);
 
   @protected
+  HrMemoryFact sse_decode_hr_memory_fact(SseDeserializer deserializer);
+
+  @protected
   HrNewDocument sse_decode_hr_new_document(SseDeserializer deserializer);
 
   @protected
@@ -1766,6 +1778,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   HrTerminationPay sse_decode_hr_termination_pay(SseDeserializer deserializer);
+
+  @protected
+  HrTicket sse_decode_hr_ticket(SseDeserializer deserializer);
 
   @protected
   int sse_decode_i_32(SseDeserializer deserializer);
@@ -1967,6 +1982,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrMembership> sse_decode_list_hr_membership(SseDeserializer deserializer);
+
+  @protected
+  List<HrMemoryFact> sse_decode_list_hr_memory_fact(SseDeserializer deserializer);
 
   @protected
   List<HrNotification> sse_decode_list_hr_notification(SseDeserializer deserializer);
@@ -2927,6 +2945,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_membership(HrMembership self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_memory_fact(HrMemoryFact self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_new_document(HrNewDocument self, SseSerializer serializer);
 
   @protected
@@ -2991,6 +3012,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_hr_termination_pay(HrTerminationPay self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_hr_ticket(HrTicket self, SseSerializer serializer);
 
   @protected
   void sse_encode_i_32(int self, SseSerializer serializer);
@@ -3195,6 +3219,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_membership(List<HrMembership> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_memory_fact(List<HrMemoryFact> self, SseSerializer serializer);
 
   @protected
   void sse_encode_list_hr_notification(List<HrNotification> self, SseSerializer serializer);

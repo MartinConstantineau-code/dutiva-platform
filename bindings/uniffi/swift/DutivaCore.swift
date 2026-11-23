@@ -1244,6 +1244,16 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrComplianceScore() throws  -> HrScore
     
     /**
+     * Confirms a fact the Advisor inferred.
+     */
+    func hrConfirmMemory(id: String) throws 
+    
+    /**
+     * Corrects a fact's words.
+     */
+    func hrCorrectMemory(id: String, statement: String) throws 
+    
+    /**
      * Makes a document from a template; returns its id.
      */
     func hrCreateDocument(new: HrNewDocument) throws  -> String
@@ -1270,6 +1280,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * member's organizations. Run after sign-in.
      */
     func hrDoor() throws  -> HrDoor
+    
+    /**
+     * Everything the member may read in the organization, as JSON.
+     */
+    func hrExport() throws  -> String
     
     /**
      * The findings: open first, most severe first.
@@ -1302,6 +1317,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrFlowStart(slug: String, lang: String) throws  -> HrFlowRun
     
     /**
+     * Forgets a fact.
+     */
+    func hrForgetMemory(id: String) throws 
+    
+    /**
      * Invitations not yet accepted (online).
      */
     func hrInvitations() throws  -> [HrInvitation]
@@ -1325,6 +1345,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * The member's organizations, as last read.
      */
     func hrMemberships() throws  -> [HrMembership]
+    
+    /**
+     * The Advisor's facts, for one person, case or conversation when given.
+     */
+    func hrMemoryFacts(scope: String?, entityId: String?, lang: String) throws  -> [HrMemoryFact]
     
     /**
      * The member's notifications, newest first.
@@ -1425,6 +1450,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Changes a scoped member's modules and end date (online).
      */
     func hrSetMemberScope(memberId: String, grantedModules: [String], accessExpiresAt: String?) throws 
+    
+    /**
+     * Asks Dutiva for help (online); the request's reference.
+     */
+    func hrSupportRequest(category: String, subject: String, description: String, lang: String) throws  -> HrTicket
     
     /**
      * The tasks: unfinished first by due date, then the rest.
@@ -4037,6 +4067,31 @@ open func hrComplianceScore()throws  -> HrScore  {
 }
     
     /**
+     * Confirms a fact the Advisor inferred.
+     */
+open func hrConfirmMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_confirm_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
+     * Corrects a fact's words.
+     */
+open func hrCorrectMemory(id: String, statement: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_correct_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),
+        FfiConverterString.lower(statement),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Makes a document from a template; returns its id.
      */
 open func hrCreateDocument(new: HrNewDocument)throws  -> String  {
@@ -4100,6 +4155,18 @@ open func hrDoor()throws  -> HrDoor  {
     return try  FfiConverterTypeHrDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Everything the member may read in the organization, as JSON.
+     */
+open func hrExport()throws  -> String  {
+    return try  FfiConverterString.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
             self.uniffiCloneHandle(),uniffiCallStatus
     )
 })
@@ -4188,6 +4255,18 @@ open func hrFlowStart(slug: String, lang: String)throws  -> HrFlowRun  {
 }
     
     /**
+     * Forgets a fact.
+     */
+open func hrForgetMemory(id: String)throws   {try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_forget_memory(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(id),uniffiCallStatus
+    )
+}
+}
+    
+    /**
      * Invitations not yet accepted (online).
      */
 open func hrInvitations()throws  -> [HrInvitation]  {
@@ -4248,6 +4327,21 @@ open func hrMemberships()throws  -> [HrMembership]  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The Advisor's facts, for one person, case or conversation when given.
+     */
+open func hrMemoryFacts(scope: String?, entityId: String?, lang: String)throws  -> [HrMemoryFact]  {
+    return try  FfiConverterSequenceTypeHrMemoryFact.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memory_facts(
+            self.uniffiCloneHandle(),
+        FfiConverterOptionString.lower(scope),
+        FfiConverterOptionString.lower(entityId),
+        FfiConverterString.lower(lang),uniffiCallStatus
     )
 })
 }
@@ -4507,6 +4601,22 @@ open func hrSetMemberScope(memberId: String, grantedModules: [String], accessExp
         FfiConverterOptionString.lower(accessExpiresAt),uniffiCallStatus
     )
 }
+}
+    
+    /**
+     * Asks Dutiva for help (online); the request's reference.
+     */
+open func hrSupportRequest(category: String, subject: String, description: String, lang: String)throws  -> HrTicket  {
+    return try  FfiConverterTypeHrTicket_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_support_request(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(category),
+        FfiConverterString.lower(subject),
+        FfiConverterString.lower(description),
+        FfiConverterString.lower(lang),uniffiCallStatus
+    )
+})
 }
     
     /**
@@ -15681,6 +15791,185 @@ public func FfiConverterTypeHrMembership_lower(_ value: HrMembership) -> RustBuf
 
 
 /**
+ * One fact the Advisor keeps.
+ */
+public struct HrMemoryFact: Equatable, Hashable {
+    /**
+     * Its id.
+     */
+    public var id: String
+    /**
+     * `person`, `case` or `thread`.
+     */
+    public var scope: String
+    /**
+     * Whose.
+     */
+    public var entityId: String
+    /**
+     * Its category.
+     */
+    public var category: String
+    /**
+     * The fact.
+     */
+    public var statement: String
+    /**
+     * A person confirmed it.
+     */
+    public var confirmed: Bool
+    /**
+     * Its status.
+     */
+    public var status: String?
+    /**
+     * Where it came from.
+     */
+    public var source: String
+    /**
+     * When it was learned.
+     */
+    public var learnedAt: String?
+    /**
+     * It is sensitive.
+     */
+    public var sensitive: Bool
+    /**
+     * When a legal hold was placed on it.
+     */
+    public var legalHoldSince: String?
+    /**
+     * Not yet on the server.
+     */
+    public var pendingSync: Bool
+    /**
+     * The server's refusal.
+     */
+    public var syncError: String?
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its id.
+         */id: String, 
+        /**
+         * `person`, `case` or `thread`.
+         */scope: String, 
+        /**
+         * Whose.
+         */entityId: String, 
+        /**
+         * Its category.
+         */category: String, 
+        /**
+         * The fact.
+         */statement: String, 
+        /**
+         * A person confirmed it.
+         */confirmed: Bool, 
+        /**
+         * Its status.
+         */status: String?, 
+        /**
+         * Where it came from.
+         */source: String, 
+        /**
+         * When it was learned.
+         */learnedAt: String?, 
+        /**
+         * It is sensitive.
+         */sensitive: Bool, 
+        /**
+         * When a legal hold was placed on it.
+         */legalHoldSince: String?, 
+        /**
+         * Not yet on the server.
+         */pendingSync: Bool, 
+        /**
+         * The server's refusal.
+         */syncError: String?) {
+        self.id = id
+        self.scope = scope
+        self.entityId = entityId
+        self.category = category
+        self.statement = statement
+        self.confirmed = confirmed
+        self.status = status
+        self.source = source
+        self.learnedAt = learnedAt
+        self.sensitive = sensitive
+        self.legalHoldSince = legalHoldSince
+        self.pendingSync = pendingSync
+        self.syncError = syncError
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrMemoryFact: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrMemoryFact: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrMemoryFact {
+        return
+            try HrMemoryFact(
+                id: FfiConverterString.read(from: &buf), 
+                scope: FfiConverterString.read(from: &buf), 
+                entityId: FfiConverterString.read(from: &buf), 
+                category: FfiConverterString.read(from: &buf), 
+                statement: FfiConverterString.read(from: &buf), 
+                confirmed: FfiConverterBool.read(from: &buf), 
+                status: FfiConverterOptionString.read(from: &buf), 
+                source: FfiConverterString.read(from: &buf), 
+                learnedAt: FfiConverterOptionString.read(from: &buf), 
+                sensitive: FfiConverterBool.read(from: &buf), 
+                legalHoldSince: FfiConverterOptionString.read(from: &buf), 
+                pendingSync: FfiConverterBool.read(from: &buf), 
+                syncError: FfiConverterOptionString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrMemoryFact, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.id, into: &buf)
+        FfiConverterString.write(value.scope, into: &buf)
+        FfiConverterString.write(value.entityId, into: &buf)
+        FfiConverterString.write(value.category, into: &buf)
+        FfiConverterString.write(value.statement, into: &buf)
+        FfiConverterBool.write(value.confirmed, into: &buf)
+        FfiConverterOptionString.write(value.status, into: &buf)
+        FfiConverterString.write(value.source, into: &buf)
+        FfiConverterOptionString.write(value.learnedAt, into: &buf)
+        FfiConverterBool.write(value.sensitive, into: &buf)
+        FfiConverterOptionString.write(value.legalHoldSince, into: &buf)
+        FfiConverterBool.write(value.pendingSync, into: &buf)
+        FfiConverterOptionString.write(value.syncError, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMemoryFact_lift(_ buf: RustBuffer) throws -> HrMemoryFact {
+    return try FfiConverterTypeHrMemoryFact.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrMemoryFact_lower(_ value: HrMemoryFact) -> RustBuffer {
+    return FfiConverterTypeHrMemoryFact.lower(value)
+}
+
+
+/**
  * A new document from a template.
  */
 public struct HrNewDocument: Equatable, Hashable {
@@ -18234,6 +18523,75 @@ public func FfiConverterTypeHrTerminationPay_lift(_ buf: RustBuffer) throws -> H
 #endif
 public func FfiConverterTypeHrTerminationPay_lower(_ value: HrTerminationPay) -> RustBuffer {
     return FfiConverterTypeHrTerminationPay.lower(value)
+}
+
+
+/**
+ * A support request's receipt.
+ */
+public struct HrTicket: Equatable, Hashable {
+    /**
+     * Its reference.
+     */
+    public var reference: String
+    /**
+     * Its status.
+     */
+    public var status: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * Its reference.
+         */reference: String, 
+        /**
+         * Its status.
+         */status: String) {
+        self.reference = reference
+        self.status = status
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrTicket: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrTicket: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrTicket {
+        return
+            try HrTicket(
+                reference: FfiConverterString.read(from: &buf), 
+                status: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrTicket, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.reference, into: &buf)
+        FfiConverterString.write(value.status, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTicket_lift(_ buf: RustBuffer) throws -> HrTicket {
+    return try FfiConverterTypeHrTicket.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrTicket_lower(_ value: HrTicket) -> RustBuffer {
+    return FfiConverterTypeHrTicket.lower(value)
 }
 
 
@@ -27743,6 +28101,31 @@ fileprivate struct FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer 
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrMemoryFact: FfiConverterRustBuffer {
+    typealias SwiftType = [HrMemoryFact]
+
+    public static func write(_ value: [HrMemoryFact], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrMemoryFact.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrMemoryFact] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrMemoryFact]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrMemoryFact.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrNotification: FfiConverterRustBuffer {
     typealias SwiftType = [HrNotification]
 
@@ -29903,6 +30286,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() != 45029) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_confirm_memory() != 21105) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_correct_memory() != 15417) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_document() != 52513) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29916,6 +30305,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door() != 25152) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() != 19863) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() != 13302) {
@@ -29936,6 +30328,9 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() != 64249) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_forget_memory() != 7076) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations() != 31992) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -29949,6 +30344,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships() != 13196) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts() != 4459) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() != 60426) {
@@ -30009,6 +30407,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() != 65500) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request() != 47961) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() != 7448) {

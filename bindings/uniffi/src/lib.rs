@@ -2881,6 +2881,57 @@ impl DutivaCore {
         Ok(self.0.hr_billing_portal()?)
     }
 
+    /// Everything the member may read in the organization, as JSON.
+    pub fn hr_export(&self) -> Result<String> {
+        Ok(self.0.hr_export()?)
+    }
+
+    /// Asks Dutiva for help (online); the request's reference.
+    pub fn hr_support_request(
+        &self,
+        category: String,
+        subject: String,
+        description: String,
+        lang: String,
+    ) -> Result<HrTicket> {
+        Ok(hr_ticket_out(self.0.hr_support_request(
+            &category,
+            &subject,
+            &description,
+            &lang,
+        )?))
+    }
+
+    /// The Advisor's facts, for one person, case or conversation when given.
+    pub fn hr_memory_facts(
+        &self,
+        scope: Option<String>,
+        entity_id: Option<String>,
+        lang: String,
+    ) -> Result<Vec<HrMemoryFact>> {
+        Ok(self
+            .0
+            .hr_memory_facts(scope.as_deref(), entity_id.as_deref(), &lang)?
+            .into_iter()
+            .map(hr_memory_fact_out)
+            .collect())
+    }
+
+    /// Confirms a fact the Advisor inferred.
+    pub fn hr_confirm_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_confirm_memory(&id)?)
+    }
+
+    /// Corrects a fact's words.
+    pub fn hr_correct_memory(&self, id: String, statement: String) -> Result<()> {
+        Ok(self.0.hr_correct_memory(&id, &statement)?)
+    }
+
+    /// Forgets a fact.
+    pub fn hr_forget_memory(&self, id: String) -> Result<()> {
+        Ok(self.0.hr_forget_memory(&id)?)
+    }
+
     /// Wellness's seeded, always-offline preview vault: sample memories in
     /// every state, no ledger, nobody signed in.
     ///
@@ -8334,5 +8385,72 @@ fn hr_invitation_out(x: dutiva_core::hr_settings::HrInvitation) -> HrInvitation 
         email: x.email,
         role: x.role,
         expires_at: x.expires_at,
+    }
+}
+
+// ------------------------------------- HR export, support, memory (ADR-0020)
+
+/// One fact the Advisor keeps.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrMemoryFact {
+    /// Its id.
+    pub id: String,
+    /// `person`, `case` or `thread`.
+    pub scope: String,
+    /// Whose.
+    pub entity_id: String,
+    /// Its category.
+    pub category: String,
+    /// The fact.
+    pub statement: String,
+    /// A person confirmed it.
+    pub confirmed: bool,
+    /// Its status.
+    pub status: Option<String>,
+    /// Where it came from.
+    pub source: String,
+    /// When it was learned.
+    pub learned_at: Option<String>,
+    /// It is sensitive.
+    pub sensitive: bool,
+    /// When a legal hold was placed on it.
+    pub legal_hold_since: Option<String>,
+    /// Not yet on the server.
+    pub pending_sync: bool,
+    /// The server's refusal.
+    pub sync_error: Option<String>,
+}
+
+/// A support request's receipt.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct HrTicket {
+    /// Its reference.
+    pub reference: String,
+    /// Its status.
+    pub status: String,
+}
+
+fn hr_memory_fact_out(x: dutiva_core::hr_care::HrMemoryFact) -> HrMemoryFact {
+    HrMemoryFact {
+        id: x.id,
+        scope: x.scope,
+        entity_id: x.entity_id,
+        category: x.category,
+        statement: x.statement,
+        confirmed: x.confirmed,
+        status: x.status,
+        source: x.source,
+        learned_at: x.learned_at,
+        sensitive: x.sensitive,
+        legal_hold_since: x.legal_hold_since,
+        pending_sync: x.pending_sync,
+        sync_error: x.sync_error,
+    }
+}
+
+fn hr_ticket_out(x: dutiva_core::hr_care::HrTicket) -> HrTicket {
+    HrTicket {
+        reference: x.reference,
+        status: x.status,
     }
 }

@@ -945,6 +945,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_confirm_memory(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_correct_memory(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_document(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_organization(
@@ -954,6 +958,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_documents(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings(
     ): Int
@@ -967,6 +973,8 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_forget_memory(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite(
@@ -976,6 +984,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_mark_notifications_read(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications(
     ): Int
@@ -1016,6 +1026,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_role(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks(
     ): Int
@@ -1627,6 +1639,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_confirm_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_correct_memory(`ptr`: Long,`id`: RustBuffer.ByValue,`statement`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_document(`ptr`: Long,`new`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_create_organization(`ptr`: Long,`name`: RustBuffer.ByValue,`legalName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1636,6 +1652,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_documents(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_findings(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1649,6 +1667,8 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_flow_start(`ptr`: Long,`slug`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_forget_memory(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invitations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_invite(`ptr`: Long,`email`: RustBuffer.ByValue,`role`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -1658,6 +1678,8 @@ internal object UniffiLib {
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_mark_notifications_read(`ptr`: Long,`id`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memory_facts(`ptr`: Long,`scope`: RustBuffer.ByValue,`entityId`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_notifications(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
@@ -1699,6 +1721,8 @@ internal object UniffiLib {
     ): Unit
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_set_member_scope(`ptr`: Long,`memberId`: RustBuffer.ByValue,`grantedModules`: RustBuffer.ByValue,`accessExpiresAt`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): Unit
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_support_request(`ptr`: Long,`category`: RustBuffer.ByValue,`subject`: RustBuffer.ByValue,`description`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_tasks(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_team(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -2651,6 +2675,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score() and 0xFFFF) != 45029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_confirm_memory() and 0xFFFF) != 21105) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_correct_memory() and 0xFFFF) != 15417) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_create_document() and 0xFFFF) != 52513) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2664,6 +2694,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_door() and 0xFFFF) != 25152) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_export() and 0xFFFF) != 19863) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_findings() and 0xFFFF) != 13302) {
@@ -2684,6 +2717,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_flow_start() and 0xFFFF) != 64249) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_forget_memory() and 0xFFFF) != 7076) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invitations() and 0xFFFF) != 31992) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2697,6 +2733,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memberships() and 0xFFFF) != 13196) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_memory_facts() and 0xFFFF) != 4459) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_notifications() and 0xFFFF) != 60426) {
@@ -2757,6 +2796,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_set_member_scope() and 0xFFFF) != 65500) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_support_request() and 0xFFFF) != 47961) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_tasks() and 0xFFFF) != 7448) {
@@ -4484,6 +4526,16 @@ public interface DutivaCoreInterface {
     fun `hrComplianceScore`(): HrScore
     
     /**
+     * Confirms a fact the Advisor inferred.
+     */
+    fun `hrConfirmMemory`(`id`: kotlin.String)
+    
+    /**
+     * Corrects a fact's words.
+     */
+    fun `hrCorrectMemory`(`id`: kotlin.String, `statement`: kotlin.String)
+    
+    /**
      * Makes a document from a template; returns its id.
      */
     fun `hrCreateDocument`(`new`: HrNewDocument): kotlin.String
@@ -4510,6 +4562,11 @@ public interface DutivaCoreInterface {
      * member's organizations. Run after sign-in.
      */
     fun `hrDoor`(): HrDoor
+    
+    /**
+     * Everything the member may read in the organization, as JSON.
+     */
+    fun `hrExport`(): kotlin.String
     
     /**
      * The findings: open first, most severe first.
@@ -4542,6 +4599,11 @@ public interface DutivaCoreInterface {
     fun `hrFlowStart`(`slug`: kotlin.String, `lang`: kotlin.String): HrFlowRun
     
     /**
+     * Forgets a fact.
+     */
+    fun `hrForgetMemory`(`id`: kotlin.String)
+    
+    /**
      * Invitations not yet accepted (online).
      */
     fun `hrInvitations`(): List<HrInvitation>
@@ -4565,6 +4627,11 @@ public interface DutivaCoreInterface {
      * The member's organizations, as last read.
      */
     fun `hrMemberships`(): List<HrMembership>
+    
+    /**
+     * The Advisor's facts, for one person, case or conversation when given.
+     */
+    fun `hrMemoryFacts`(`scope`: kotlin.String?, `entityId`: kotlin.String?, `lang`: kotlin.String): List<HrMemoryFact>
     
     /**
      * The member's notifications, newest first.
@@ -4665,6 +4732,11 @@ public interface DutivaCoreInterface {
      * Changes a scoped member's modules and end date (online).
      */
     fun `hrSetMemberScope`(`memberId`: kotlin.String, `grantedModules`: List<kotlin.String>, `accessExpiresAt`: kotlin.String?)
+    
+    /**
+     * Asks Dutiva for help (online); the request's reference.
+     */
+    fun `hrSupportRequest`(`category`: kotlin.String, `subject`: kotlin.String, `description`: kotlin.String, `lang`: kotlin.String): HrTicket
     
     /**
      * The tasks: unfinished first by due date, then the rest.
@@ -7646,6 +7718,41 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Confirms a fact the Advisor inferred.
+     */
+    @Throws(DutivaException::class)override fun `hrConfirmMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_confirm_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
+     * Corrects a fact's words.
+     */
+    @Throws(DutivaException::class)override fun `hrCorrectMemory`(`id`: kotlin.String, `statement`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_correct_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),
+        FfiConverterString.lower(`statement`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Makes a document from a template; returns its id.
      */
     @Throws(DutivaException::class)override fun `hrCreateDocument`(`new`: HrNewDocument): kotlin.String {
@@ -7730,6 +7837,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     callWithHandle {
     uniffiRustCallWithError(DutivaException) { _status ->
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_door(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Everything the member may read in the organization, as JSON.
+     */
+    @Throws(DutivaException::class)override fun `hrExport`(): kotlin.String {
+            return FfiConverterString.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_export(
         it,
         _status)
 }
@@ -7852,6 +7976,23 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Forgets a fact.
+     */
+    @Throws(DutivaException::class)override fun `hrForgetMemory`(`id`: kotlin.String)
+        = 
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_forget_memory(
+        it,
+        
+        FfiConverterString.lower(`id`),_status)
+}
+    }
+    
+    
+
+    
+    /**
      * Invitations not yet accepted (online).
      */
     @Throws(DutivaException::class)override fun `hrInvitations`(): List<HrInvitation> {
@@ -7934,6 +8075,26 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memberships(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The Advisor's facts, for one person, case or conversation when given.
+     */
+    @Throws(DutivaException::class)override fun `hrMemoryFacts`(`scope`: kotlin.String?, `entityId`: kotlin.String?, `lang`: kotlin.String): List<HrMemoryFact> {
+            return FfiConverterSequenceTypeHrMemoryFact.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_memory_facts(
+        it,
+        
+        FfiConverterOptionalString.lower(`scope`),
+        FfiConverterOptionalString.lower(`entityId`),
+        FfiConverterString.lower(`lang`),_status)
 }
     }
     )
@@ -8295,6 +8456,27 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 }
     }
     
+    
+
+    
+    /**
+     * Asks Dutiva for help (online); the request's reference.
+     */
+    @Throws(DutivaException::class)override fun `hrSupportRequest`(`category`: kotlin.String, `subject`: kotlin.String, `description`: kotlin.String, `lang`: kotlin.String): HrTicket {
+            return FfiConverterTypeHrTicket.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_support_request(
+        it,
+        
+        FfiConverterString.lower(`category`),
+        FfiConverterString.lower(`subject`),
+        FfiConverterString.lower(`description`),
+        FfiConverterString.lower(`lang`),_status)
+}
+    }
+    )
+    }
     
 
     
@@ -19665,6 +19847,141 @@ public object FfiConverterTypeHrMembership: FfiConverterRustBuffer<HrMembership>
 
 
 /**
+ * One fact the Advisor keeps.
+ */
+data class HrMemoryFact (
+    /**
+     * Its id.
+     */
+    var `id`: kotlin.String
+    , 
+    /**
+     * `person`, `case` or `thread`.
+     */
+    var `scope`: kotlin.String
+    , 
+    /**
+     * Whose.
+     */
+    var `entityId`: kotlin.String
+    , 
+    /**
+     * Its category.
+     */
+    var `category`: kotlin.String
+    , 
+    /**
+     * The fact.
+     */
+    var `statement`: kotlin.String
+    , 
+    /**
+     * A person confirmed it.
+     */
+    var `confirmed`: kotlin.Boolean
+    , 
+    /**
+     * Its status.
+     */
+    var `status`: kotlin.String?
+    , 
+    /**
+     * Where it came from.
+     */
+    var `source`: kotlin.String
+    , 
+    /**
+     * When it was learned.
+     */
+    var `learnedAt`: kotlin.String?
+    , 
+    /**
+     * It is sensitive.
+     */
+    var `sensitive`: kotlin.Boolean
+    , 
+    /**
+     * When a legal hold was placed on it.
+     */
+    var `legalHoldSince`: kotlin.String?
+    , 
+    /**
+     * Not yet on the server.
+     */
+    var `pendingSync`: kotlin.Boolean
+    , 
+    /**
+     * The server's refusal.
+     */
+    var `syncError`: kotlin.String?
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrMemoryFact: FfiConverterRustBuffer<HrMemoryFact> {
+    override fun read(buf: ByteBuffer): HrMemoryFact {
+        return HrMemoryFact(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+            FfiConverterBoolean.read(buf),
+            FfiConverterOptionalString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrMemoryFact) = (
+            FfiConverterString.allocationSize(value.`id`) +
+            FfiConverterString.allocationSize(value.`scope`) +
+            FfiConverterString.allocationSize(value.`entityId`) +
+            FfiConverterString.allocationSize(value.`category`) +
+            FfiConverterString.allocationSize(value.`statement`) +
+            FfiConverterBoolean.allocationSize(value.`confirmed`) +
+            FfiConverterOptionalString.allocationSize(value.`status`) +
+            FfiConverterString.allocationSize(value.`source`) +
+            FfiConverterOptionalString.allocationSize(value.`learnedAt`) +
+            FfiConverterBoolean.allocationSize(value.`sensitive`) +
+            FfiConverterOptionalString.allocationSize(value.`legalHoldSince`) +
+            FfiConverterBoolean.allocationSize(value.`pendingSync`) +
+            FfiConverterOptionalString.allocationSize(value.`syncError`)
+    )
+
+    override fun write(value: HrMemoryFact, buf: ByteBuffer) {
+            FfiConverterString.write(value.`id`, buf)
+            FfiConverterString.write(value.`scope`, buf)
+            FfiConverterString.write(value.`entityId`, buf)
+            FfiConverterString.write(value.`category`, buf)
+            FfiConverterString.write(value.`statement`, buf)
+            FfiConverterBoolean.write(value.`confirmed`, buf)
+            FfiConverterOptionalString.write(value.`status`, buf)
+            FfiConverterString.write(value.`source`, buf)
+            FfiConverterOptionalString.write(value.`learnedAt`, buf)
+            FfiConverterBoolean.write(value.`sensitive`, buf)
+            FfiConverterOptionalString.write(value.`legalHoldSince`, buf)
+            FfiConverterBoolean.write(value.`pendingSync`, buf)
+            FfiConverterOptionalString.write(value.`syncError`, buf)
+    }
+}
+
+
+
+/**
  * A new document from a template.
  */
 data class HrNewDocument (
@@ -21537,6 +21854,53 @@ public object FfiConverterTypeHrTerminationPay: FfiConverterRustBuffer<HrTermina
             FfiConverterUInt.write(value.`weeks`, buf)
             FfiConverterString.write(value.`weeklyWage`, buf)
             FfiConverterString.write(value.`pay`, buf)
+    }
+}
+
+
+
+/**
+ * A support request's receipt.
+ */
+data class HrTicket (
+    /**
+     * Its reference.
+     */
+    var `reference`: kotlin.String
+    , 
+    /**
+     * Its status.
+     */
+    var `status`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrTicket: FfiConverterRustBuffer<HrTicket> {
+    override fun read(buf: ByteBuffer): HrTicket {
+        return HrTicket(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrTicket) = (
+            FfiConverterString.allocationSize(value.`reference`) +
+            FfiConverterString.allocationSize(value.`status`)
+    )
+
+    override fun write(value: HrTicket, buf: ByteBuffer) {
+            FfiConverterString.write(value.`reference`, buf)
+            FfiConverterString.write(value.`status`, buf)
     }
 }
 
@@ -29974,6 +30338,34 @@ public object FfiConverterSequenceTypeHrMembership: FfiConverterRustBuffer<List<
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrMembership.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrMemoryFact: FfiConverterRustBuffer<List<HrMemoryFact>> {
+    override fun read(buf: ByteBuffer): List<HrMemoryFact> {
+        val len = buf.getInt()
+        return List<HrMemoryFact>(len) {
+            FfiConverterTypeHrMemoryFact.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrMemoryFact>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrMemoryFact.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrMemoryFact>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrMemoryFact.write(it, buf)
         }
     }
 }

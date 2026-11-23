@@ -69,7 +69,7 @@ pub enum CoreError {
     /// `bad_category`, `bad_priority`, `bad_severity`, `no_template`,
     /// `missing_answers`, `bad_language`, `pending_sync`, `no_signers`,
     /// `no_flow`, `no_step`, `bad_answer`, `no_kind`, `bad_number`,
-    /// `bad_role`, `bad_module`, `bad_plan`, `not_yourself`,
+    /// `bad_role`, `bad_module`, `bad_plan`, `not_yourself`, `legal_hold`,
     /// `too_long`, `not_found`, `no_case`, `no_organization`,
     /// `not_a_member`, `not_allowed` (the member's role or scope does not
     /// write it), or `not_hr` (another product).

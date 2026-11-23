@@ -149,10 +149,14 @@ pub(crate) enum Kind {
     /// The organization's own row (`organizations`): read by its id, and
     /// only ever patched with the fields a member may change.
     Organization,
+    /// A fact the Advisor keeps (`hr_advisor_memory_facts`): patched.
+    MemoryFact,
+    /// A memory change's audit line (`hr_advisor_memory_audit`): sent once.
+    MemoryAudit,
 }
 
 impl Kind {
-    const FIXED: [Self; 18] = [
+    const FIXED: [Self; 20] = [
         Self::Person,
         Self::Case,
         Self::CaseNote,
@@ -171,7 +175,18 @@ impl Kind {
         Self::FlowRun,
         Self::LawUpdate,
         Self::Organization,
+        Self::MemoryFact,
+        Self::MemoryAudit,
     ];
+
+    /// The kinds an export carries: the organization's records and the
+    /// device's own conversations and runs (not the law feed, everyone's).
+    pub(crate) fn exported() -> Vec<Self> {
+        Self::all()
+            .into_iter()
+            .filter(|k| !matches!(k, Self::LawUpdate | Self::MemoryAudit))
+            .collect()
+    }
 
     /// Every kind: the fixed ones, then `hr_more`'s.
     fn all() -> Vec<Self> {
@@ -210,6 +225,8 @@ impl Kind {
             Self::FlowRun => "flow_run",
             Self::LawUpdate => "law_update",
             Self::Organization => "organization",
+            Self::MemoryFact => "memory_fact",
+            Self::MemoryAudit => "memory_audit",
             Self::More(_) => "",
         }
     }
@@ -235,6 +252,8 @@ impl Kind {
             Self::DocRecipient => "hr_document_recipients",
             Self::LawUpdate => "law_updates",
             Self::Organization => "organizations",
+            Self::MemoryFact => "hr_advisor_memory_facts",
+            Self::MemoryAudit => "hr_advisor_memory_audit",
             Self::FlowRun | Self::More(_) => "",
         }
     }
@@ -293,7 +312,11 @@ impl Kind {
                  jurisdictions,enabled_modules,policy_review_days,signing_reminder_days,plan,\
                  subscription_status,billing_period,created_at"
             }
-            Self::FlowRun | Self::More(_) => "",
+            Self::MemoryFact => {
+                "id,scope,entity_id,category,statement_en,statement_fr,confidence,status,\
+                 source_type,learned_at,sensitive,legal_hold_placed_at,forgotten_at,created_at"
+            }
+            Self::FlowRun | Self::MemoryAudit | Self::More(_) => "",
         })
     }
 
@@ -307,7 +330,9 @@ impl Kind {
                 Some(HrModule::Compliance)
             }
             Self::Policy => Some(HrModule::Policies),
-            Self::Conversation | Self::AdvisorLocal => Some(HrModule::Advisor),
+            Self::Conversation | Self::AdvisorLocal | Self::MemoryFact | Self::MemoryAudit => {
+                Some(HrModule::Advisor)
+            }
             Self::Document | Self::DocVersion | Self::DocAudit | Self::DocRecipient => {
                 Some(HrModule::Documents)
             }
@@ -359,18 +384,30 @@ impl Kind {
                 "policy_review_days",
                 "signing_reminder_days",
             ]),
+            Self::MemoryFact => Some(&[
+                "statement_en",
+                "statement_fr",
+                "confidence",
+                "confirmed_at",
+                "status",
+                "forgotten_at",
+                "advisor_usable",
+                "updated_at",
+            ]),
             _ => None,
         }
     }
 
     fn insert_only(self) -> bool {
-        matches!(self, Self::CaseNote | Self::DocVersion | Self::DocAudit)
-            || self.spec().is_some_and(|s| s.insert_only)
+        matches!(
+            self,
+            Self::CaseNote | Self::DocVersion | Self::DocAudit | Self::MemoryAudit
+        ) || self.spec().is_some_and(|s| s.insert_only)
     }
 
     /// Whether a sync reads it from the server (a local conversation never).
     fn pulled(self) -> bool {
-        !matches!(self, Self::AdvisorLocal | Self::FlowRun)
+        !matches!(self, Self::AdvisorLocal | Self::FlowRun | Self::MemoryAudit)
     }
 
     /// The rows a sync reads, past the select: the organization's (newest
@@ -382,6 +419,9 @@ impl Kind {
                  &order=detected_at.desc&limit=50"
                 .to_owned(),
             Self::Organization => format!("&id=eq.{org}"),
+            Self::MemoryFact => format!(
+                "&organization_id=eq.{org}&forgotten_at=is.null&order=created_at.desc&limit={ROWS_KEPT}"
+            ),
             Self::Notification | Self::Conversation => format!(
                 "&organization_id=eq.{org}&user_id=eq.{user}&order=created_at.desc&limit={ROWS_KEPT}"
             ),
@@ -1506,6 +1546,12 @@ mod tests {
             Ok(())
         }
         fn call_function(&self, _: &str, name: &str, body: &Value) -> Result<Value> {
+            if name == "create-support-ticket" {
+                assert_eq!(body["category"], json!("privacy"));
+                return Ok(
+                    json!({"data": {"id": "t1", "public_reference": "DUT-1234", "status": "new"}}),
+                );
+            }
             if name == "send-org-invite" {
                 return Ok(json!({"emailed": true}));
             }
@@ -2288,6 +2334,88 @@ mod tests {
         assert!(matches!(
             core.hr_billing_checkout("enterprise", "annual"),
             Err(CoreError::InvalidHr(c)) if c == "bad_plan"
+        ));
+    }
+
+    #[test]
+    fn memory_is_confirmed_and_forgotten_with_its_audit_and_the_export_carries_it_all() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        let (f1, f2) = (Uuid::new_v4().to_string(), Uuid::new_v4().to_string());
+        {
+            let mut s = fake.0.lock().unwrap();
+            let t = s
+                .tables
+                .entry("hr_advisor_memory_facts".into())
+                .or_default();
+            t.insert(f1.clone(), json!({"id": f1, "organization_id": org, "scope": "person", "entity_id": "p1",
+                "category": "employment", "statement_en": "Prefers mornings", "statement_fr": "Préfère le matin",
+                "confidence": "inferred", "status": "proposed", "source_type": "chat",
+                "learned_at": "2026-11-20T00:00:00Z", "sensitive": false, "forgotten_at": null}));
+            t.insert(
+                f2.clone(),
+                json!({"id": f2, "organization_id": org, "scope": "case", "entity_id": "c1",
+                "category": "matter", "statement_en": "Under review", "statement_fr": "En révision",
+                "confidence": "confirmed", "source_type": "manual", "sensitive": true,
+                "legal_hold_placed_at": "2026-11-01T00:00:00Z", "forgotten_at": null}),
+            );
+        }
+        core.sync().unwrap();
+        let facts = core.hr_memory_facts(None, None, "fr").unwrap();
+        assert_eq!(facts.len(), 2);
+        // Inferred facts first: they wait on a person.
+        assert!(!facts[0].confirmed);
+        assert_eq!(facts[0].statement, "Préfère le matin");
+        assert_eq!(
+            core.hr_memory_facts(Some("person"), Some("p1"), "en")
+                .unwrap()
+                .len(),
+            1
+        );
+
+        core.hr_confirm_memory(&f1).unwrap();
+        assert!(
+            matches!(core.hr_forget_memory(&f2), Err(CoreError::InvalidHr(c)) if c == "legal_hold")
+        );
+        core.hr_correct_memory(&f1, "Prefers early shifts").unwrap();
+        core.sync().unwrap();
+        {
+            let s = fake.0.lock().unwrap();
+            let row = &s.tables["hr_advisor_memory_facts"][&f1];
+            assert_eq!(row["confidence"], json!("confirmed"));
+            assert_eq!(row["statement_en"], json!("Prefers early shifts"));
+            assert_eq!(s.tables["hr_advisor_memory_audit"].len(), 2);
+        }
+        core.hr_forget_memory(&f1).unwrap();
+        // Gone from the Advisor's view at once, before it is sent.
+        assert_eq!(
+            core.hr_memory_facts(Some("person"), None, "en")
+                .unwrap()
+                .len(),
+            0
+        );
+
+        core.hr_save_person(person("Ada")).unwrap();
+        let export: Value = serde_json::from_str(&core.hr_export().unwrap()).unwrap();
+        assert_eq!(export["format"], json!("dutiva-hr-export@1"));
+        assert_eq!(export["records"]["person"].as_array().unwrap().len(), 1);
+        assert!(export["records"]["memory_fact"].is_array());
+        assert!(export["records"].get("law_update").is_none());
+
+        let t = core
+            .hr_support_request(
+                "privacy",
+                "Delete our data",
+                "Please delete the organization.",
+                "fr",
+            )
+            .unwrap();
+        assert_eq!(t.reference, "DUT-1234");
+        assert!(matches!(
+            core.hr_support_request("gossip", "x", "y", "en"),
+            Err(CoreError::InvalidHr(c)) if c == "bad_category"
         ));
     }
 
