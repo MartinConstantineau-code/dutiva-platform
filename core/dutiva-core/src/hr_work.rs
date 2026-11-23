@@ -1,0 +1,1289 @@
+//! Dutiva HR's workspace (ADR-0020): the member's organizations, the
+//! door that gets them one, and the organization's records, cached on the
+//! device and synced.
+//!
+//! HR's records are an organization's, shared by its members under the HR
+//! project's row-level security, not one person's (decision 4). The core
+//! keeps the records the member may read, per organization, in the
+//! encrypted store, so the app opens and reads offline. A change is
+//! drafted on the device and sent through the per-row revision outbox
+//! (the client's id is the idempotency key); the server decides, and a
+//! refusal comes back to the row. Signing out wipes it all.
+//!
+//! Every record kind is one row shape in `hr_records` (kind, id,
+//! organization, the server row as JSON), so a new kind is a table name,
+//! its columns and its rules, not a new outbox.
+
+use rusqlite::{OptionalExtension, params};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use uuid::Uuid;
+
+use crate::api::Core;
+use crate::error::{CoreError, Result};
+use crate::hr_access::{HrModule, HrRole, module_visible};
+use crate::remote::Session;
+use crate::store::Store;
+
+/// The meta key holding the organization the member is working in.
+const ACTIVE_ORG: &str = "hr_active_organization";
+/// Rows read per kind and sync (newest first).
+const ROWS_KEPT: u32 = 1000;
+
+fn invalid(code: &str) -> CoreError {
+    CoreError::InvalidHr(code.to_owned())
+}
+
+// ------------------------------------------------------------ memberships
+
+/// One organization the member belongs to.
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HrMembership {
+    /// The organization's id.
+    pub organization_id: String,
+    /// The organization's name.
+    pub organization_name: String,
+    /// The member's role in it.
+    pub role: HrRole,
+    /// `granted_modules` as the server holds it (honoured for consultant
+    /// and viewer roles only).
+    pub granted_modules: Vec<String>,
+    /// When the member's access ends (RFC 3339), if it does.
+    pub access_expires_at: Option<String>,
+}
+
+impl HrMembership {
+    /// Whether this member may change the organization's records.
+    #[must_use]
+    pub fn writes(&self) -> bool {
+        self.role.writes()
+    }
+
+    /// The HR modules this member may open, in the navigation's order.
+    #[must_use]
+    pub fn modules(&self) -> Vec<HrModule> {
+        HrModule::ALL
+            .into_iter()
+            .filter(|m| module_visible(self.role, &self.granted_modules, *m))
+            .collect()
+    }
+}
+
+/// Where the door leaves the member.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum HrDoor {
+    /// In at least one organization; the active one is set.
+    Member(Vec<HrMembership>),
+    /// Signed in, in no organization: they create one (self-serve).
+    NeedsOrganization,
+}
+
+#[derive(Deserialize)]
+struct MembershipRow {
+    organization_id: String,
+    role: String,
+    #[serde(default)]
+    granted_modules: Option<Vec<String>>,
+    #[serde(default)]
+    access_expires_at: Option<String>,
+    #[serde(default)]
+    organizations: Option<OrgName>,
+}
+
+#[derive(Deserialize)]
+struct OrgName {
+    #[serde(default)]
+    name: Option<String>,
+}
+
+fn parse_memberships(rows: &Value) -> Vec<HrMembership> {
+    let rows: Vec<MembershipRow> = serde_json::from_value(rows.clone()).unwrap_or_default();
+    rows.into_iter()
+        .filter_map(|r| {
+            Some(HrMembership {
+                role: HrRole::from_code(&r.role)?,
+                organization_id: r.organization_id,
+                organization_name: r.organizations.and_then(|o| o.name).unwrap_or_default(),
+                granted_modules: r.granted_modules.unwrap_or_default(),
+                access_expires_at: r.access_expires_at,
+            })
+        })
+        .collect()
+}
+
+// ---------------------------------------------------------------- records
+
+/// The record kinds the core caches, each one server table.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Kind {
+    Person,
+    Case,
+    CaseNote,
+}
+
+impl Kind {
+    const ALL: [Self; 3] = [Self::Person, Self::Case, Self::CaseNote];
+
+    fn code(self) -> &'static str {
+        match self {
+            Self::Person => "person",
+            Self::Case => "case",
+            Self::CaseNote => "case_note",
+        }
+    }
+
+    fn table(self) -> &'static str {
+        match self {
+            Self::Person => "employees",
+            Self::Case => "hr_cases",
+            Self::CaseNote => "hr_case_notes",
+        }
+    }
+
+    /// The columns read and written (the server's names).
+    fn columns(self) -> &'static str {
+        match self {
+            Self::Person => {
+                "id,name,title,email,phone,department,employment_type,jurisdiction,\
+                 start_date,probation_end_date,termination_date,status,manager_id,created_at"
+            }
+            Self::Case => "id,title,case_type,employee_id,jurisdiction,status,due_date,created_at",
+            Self::CaseNote => "id,case_id,body,created_by,created_at",
+        }
+    }
+
+    fn module(self) -> HrModule {
+        match self {
+            Self::Person => HrModule::Employees,
+            Self::Case | Self::CaseNote => HrModule::Cases,
+        }
+    }
+}
+
+/// A record's sync state, as every view carries it.
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HrSyncState {
+    /// Changed on this device and not yet accepted by the server.
+    pub pending: bool,
+    /// The server's refusal code, if it refused the last change.
+    pub error: Option<String>,
+}
+
+/// A person on the team (`employees`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HrPerson {
+    /// The record's id (empty for a new one).
+    #[serde(default)]
+    pub id: String,
+    /// The person's name.
+    pub name: String,
+    /// The title.
+    #[serde(default)]
+    pub title: Option<String>,
+    /// The person's work email.
+    #[serde(default)]
+    pub email: Option<String>,
+    /// A phone number.
+    #[serde(default)]
+    pub phone: Option<String>,
+    /// Their department.
+    #[serde(default)]
+    pub department: Option<String>,
+    /// `full_time`, `part_time`, `contract` or `intern`.
+    #[serde(default)]
+    pub employment_type: Option<String>,
+    /// The server's jurisdiction name (`Ontario`, `Quebec`, `Federal`…).
+    #[serde(default = "default_jurisdiction")]
+    pub jurisdiction: String,
+    /// `YYYY-MM-DD`.
+    #[serde(default)]
+    pub start_date: Option<String>,
+    /// When probation ends (`YYYY-MM-DD`).
+    #[serde(default)]
+    pub probation_end_date: Option<String>,
+    /// When employment ended (`YYYY-MM-DD`).
+    #[serde(default)]
+    pub termination_date: Option<String>,
+    /// `active`, `on_leave` or `terminated`.
+    #[serde(default = "default_person_status")]
+    pub status: String,
+    /// Who they report to (a person's id).
+    #[serde(default)]
+    pub manager_id: Option<String>,
+    /// When the record was made (RFC 3339).
+    #[serde(default)]
+    pub created_at: Option<String>,
+    /// Whether it waits for the server, or was refused.
+    #[serde(skip)]
+    pub sync: HrSyncState,
+}
+
+/// A case (`hr_cases`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HrCase {
+    /// The record's id (empty for a new one).
+    #[serde(default)]
+    pub id: String,
+    /// The case's title.
+    pub title: String,
+    /// `Termination`, `Performance`, `Accommodation` or `Onboarding`.
+    pub case_type: String,
+    /// The person the case is about, if any.
+    #[serde(default)]
+    pub employee_id: Option<String>,
+    /// The jurisdiction whose rules apply.
+    #[serde(default = "default_jurisdiction")]
+    pub jurisdiction: String,
+    /// `open`, `in_review` or `resolved`.
+    #[serde(default = "default_case_status")]
+    pub status: String,
+    /// When it is due (`YYYY-MM-DD`).
+    #[serde(default)]
+    pub due_date: Option<String>,
+    /// When the record was made (RFC 3339).
+    #[serde(default)]
+    pub created_at: Option<String>,
+    /// Whether it waits for the server, or was refused.
+    #[serde(skip)]
+    pub sync: HrSyncState,
+}
+
+/// A note on a case (`hr_case_notes`).
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct HrCaseNote {
+    /// The record's id (empty for a new one).
+    #[serde(default)]
+    pub id: String,
+    /// The case it belongs to.
+    pub case_id: String,
+    /// The note.
+    pub body: String,
+    /// Who wrote it (a user id).
+    #[serde(default)]
+    pub created_by: Option<String>,
+    /// When the record was made (RFC 3339).
+    #[serde(default)]
+    pub created_at: Option<String>,
+    /// Whether it waits for the server, or was refused.
+    #[serde(skip)]
+    pub sync: HrSyncState,
+}
+
+fn default_jurisdiction() -> String {
+    "Ontario".to_owned()
+}
+fn default_person_status() -> String {
+    "active".to_owned()
+}
+fn default_case_status() -> String {
+    "open".to_owned()
+}
+
+/// The jurisdictions the HR project accepts on a person or a case.
+pub const HR_JURISDICTIONS: [&str; 6] = [
+    "Ontario",
+    "Quebec",
+    "British Columbia",
+    "Alberta",
+    "Federal",
+    "Remote Federal",
+];
+
+fn text(value: Option<String>, max: usize, code: &str) -> Result<Option<String>> {
+    match value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()) {
+        Some(v) if v.chars().count() > max => Err(invalid(code)),
+        other => Ok(other),
+    }
+}
+
+fn required(value: &str, max: usize, code: &str) -> Result<String> {
+    text(Some(value.to_owned()), max, code)?.ok_or_else(|| invalid(code))
+}
+
+fn day(value: Option<String>) -> Result<Option<String>> {
+    let Some(v) = value.map(|v| v.trim().to_owned()).filter(|v| !v.is_empty()) else {
+        return Ok(None);
+    };
+    let fmt = time::macros::format_description!("[year]-[month]-[day]");
+    time::Date::parse(&v, fmt).map_err(|_| invalid("bad_date"))?;
+    Ok(Some(v))
+}
+
+fn one_of(value: &str, allowed: &[&str], code: &str) -> Result<String> {
+    if allowed.contains(&value) {
+        Ok(value.to_owned())
+    } else {
+        Err(invalid(code))
+    }
+}
+
+fn uuid_or(value: Option<String>, code: &str) -> Result<Option<String>> {
+    match value.filter(|v| !v.is_empty()) {
+        Some(v) => Uuid::parse_str(&v)
+            .map(|u| Some(u.to_string()))
+            .map_err(|_| invalid(code)),
+        None => Ok(None),
+    }
+}
+
+fn clean_person(p: HrPerson) -> Result<HrPerson> {
+    let email = text(p.email, 254, "bad_email")?;
+    if let Some(e) = &email {
+        let ok = e.split_once('@').is_some_and(|(a, b)| {
+            !a.is_empty() && b.contains('.') && !b.starts_with('.') && !e.contains(' ')
+        });
+        if !ok {
+            return Err(invalid("bad_email"));
+        }
+    }
+    let employment_type = match text(p.employment_type, 20, "bad_employment_type")? {
+        Some(t) => Some(one_of(
+            &t,
+            &["full_time", "part_time", "contract", "intern"],
+            "bad_employment_type",
+        )?),
+        None => None,
+    };
+    let start_date = day(p.start_date)?;
+    let termination_date = day(p.termination_date)?;
+    if let (Some(s), Some(t)) = (&start_date, &termination_date)
+        && t < s
+    {
+        return Err(invalid("ends_before_start"));
+    }
+    Ok(HrPerson {
+        name: required(&p.name, 200, "blank_name")?,
+        title: text(p.title, 200, "too_long")?,
+        email,
+        phone: text(p.phone, 40, "too_long")?,
+        department: text(p.department, 120, "too_long")?,
+        employment_type,
+        jurisdiction: one_of(&p.jurisdiction, &HR_JURISDICTIONS, "bad_jurisdiction")?,
+        start_date,
+        probation_end_date: day(p.probation_end_date)?,
+        termination_date,
+        status: one_of(
+            &p.status,
+            &["active", "on_leave", "terminated"],
+            "bad_status",
+        )?,
+        manager_id: uuid_or(p.manager_id, "bad_manager")?,
+        ..p
+    })
+}
+
+fn clean_case(c: HrCase) -> Result<HrCase> {
+    Ok(HrCase {
+        title: required(&c.title, 200, "blank_title")?,
+        case_type: one_of(
+            &c.case_type,
+            &["Termination", "Performance", "Accommodation", "Onboarding"],
+            "bad_case_type",
+        )?,
+        employee_id: uuid_or(c.employee_id, "bad_person")?,
+        jurisdiction: one_of(&c.jurisdiction, &HR_JURISDICTIONS, "bad_jurisdiction")?,
+        status: one_of(&c.status, &["open", "in_review", "resolved"], "bad_status")?,
+        due_date: day(c.due_date)?,
+        ..c
+    })
+}
+
+// ------------------------------------------------------------------ store
+
+impl Store {
+    fn replace_memberships(&self, memberships: &[HrMembership]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute("DELETE FROM hr_memberships", [])?;
+        for m in memberships {
+            tx.execute(
+                "INSERT INTO hr_memberships
+                   (organization_id, organization_name, role, granted_modules, access_expires_at)
+                 VALUES (?1, ?2, ?3, ?4, ?5)",
+                params![
+                    m.organization_id,
+                    m.organization_name,
+                    m.role.code(),
+                    serde_json::to_string(&m.granted_modules)?,
+                    m.access_expires_at,
+                ],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+
+    fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
+        self.conn
+            .prepare(
+                "SELECT organization_id, organization_name, role, granted_modules, access_expires_at
+                 FROM hr_memberships ORDER BY organization_name, organization_id",
+            )?
+            .query_map([], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    r.get::<_, String>(1)?,
+                    r.get::<_, String>(2)?,
+                    r.get::<_, String>(3)?,
+                    r.get::<_, Option<String>>(4)?,
+                ))
+            })?
+            .filter_map(|row| {
+                let (id, name, role, granted, expires) = match row {
+                    Ok(r) => r,
+                    Err(e) => return Some(Err(e.into())),
+                };
+                Some(Ok(HrMembership {
+                    organization_id: id,
+                    organization_name: name,
+                    role: HrRole::from_code(&role)?,
+                    granted_modules: serde_json::from_str(&granted).unwrap_or_default(),
+                    access_expires_at: expires,
+                }))
+            })
+            .collect()
+    }
+
+    /// Saves one record drafted on this device: a new revision, queued.
+    fn put_record(&self, kind: Kind, org: &str, id: &str, body: &Value) -> Result<()> {
+        self.conn.execute(
+            "INSERT INTO hr_records (kind, id, organization_id, body, revision, sent, error)
+             VALUES (?1, ?2, ?3, ?4, 1, 0, NULL)
+             ON CONFLICT (kind, id) DO UPDATE SET
+               body = excluded.body, revision = hr_records.revision + 1, error = NULL",
+            params![kind.code(), id, org, body.to_string()],
+        )?;
+        Ok(())
+    }
+
+    fn record(&self, kind: Kind, org: &str, id: &str) -> Result<Option<Value>> {
+        self.conn
+            .query_row(
+                "SELECT body FROM hr_records WHERE kind = ?1 AND organization_id = ?2 AND id = ?3",
+                params![kind.code(), org, id],
+                |r| r.get::<_, String>(0),
+            )
+            .optional()?
+            .map(|b| serde_json::from_str(&b).map_err(Into::into))
+            .transpose()
+    }
+
+    /// Every record of `kind` in `org`, with its sync state.
+    fn records(&self, kind: Kind, org: &str) -> Result<Vec<(Value, HrSyncState)>> {
+        self.conn
+            .prepare(
+                "SELECT body, revision > sent AND error IS NULL, error FROM hr_records
+                 WHERE kind = ?1 AND organization_id = ?2",
+            )?
+            .query_map(params![kind.code(), org], |r| {
+                Ok((
+                    r.get::<_, String>(0)?,
+                    HrSyncState {
+                        pending: r.get(1)?,
+                        error: r.get(2)?,
+                    },
+                ))
+            })?
+            .map(|row| {
+                let (body, state) = row?;
+                Ok((serde_json::from_str(&body)?, state))
+            })
+            .collect()
+    }
+
+    fn queued_records(&self, org: &str) -> Result<Vec<(Kind, String, i64, Value)>> {
+        let rows: Vec<(String, String, i64, String)> = self
+            .conn
+            .prepare(
+                "SELECT kind, id, revision, body FROM hr_records
+                 WHERE organization_id = ?1 AND revision > sent AND error IS NULL
+                 ORDER BY rowid",
+            )?
+            .query_map(params![org], |r| {
+                Ok((r.get(0)?, r.get(1)?, r.get(2)?, r.get(3)?))
+            })?
+            .collect::<std::result::Result<_, _>>()?;
+        rows.into_iter()
+            .filter_map(|(kind, id, rev, body)| {
+                let kind = Kind::ALL.into_iter().find(|k| k.code() == kind)?;
+                Some(
+                    serde_json::from_str(&body)
+                        .map(|b| (kind, id, rev, b))
+                        .map_err(Into::into),
+                )
+            })
+            .collect()
+    }
+
+    fn record_sent(&self, kind: Kind, id: &str, revision: i64, error: Option<&str>) -> Result<()> {
+        self.conn.execute(
+            "UPDATE hr_records SET sent = max(sent, ?3), error = ?4
+             WHERE kind = ?1 AND id = ?2",
+            params![kind.code(), id, revision, error],
+        )?;
+        Ok(())
+    }
+
+    /// Replaces `org`'s rows of `kind` with the server's, keeping every row
+    /// still held on this device (queued or refused).
+    fn apply_records(&self, kind: Kind, org: &str, rows: &[Value]) -> Result<()> {
+        let tx = self.conn.unchecked_transaction()?;
+        tx.execute(
+            "DELETE FROM hr_records WHERE kind = ?1 AND organization_id = ?2
+             AND revision <= sent AND error IS NULL",
+            params![kind.code(), org],
+        )?;
+        for row in rows {
+            let Some(id) = row.get("id").and_then(Value::as_str) else {
+                continue;
+            };
+            tx.execute(
+                "INSERT INTO hr_records (kind, id, organization_id, body, revision, sent, error)
+                 VALUES (?1, ?2, ?3, ?4, 0, 0, NULL)
+                 ON CONFLICT (kind, id) DO NOTHING",
+                params![kind.code(), id, org, row.to_string()],
+            )?;
+        }
+        tx.commit()?;
+        Ok(())
+    }
+}
+
+// ------------------------------------------------------------------- core
+
+impl Core {
+    fn hr_product(&self) -> Result<()> {
+        if self.remote.domain() == "hr" {
+            Ok(())
+        } else {
+            Err(invalid("not_hr"))
+        }
+    }
+
+    /// The organizations this member belongs to, as last read (offline).
+    ///
+    /// # Errors
+    /// `InvalidHr("not_hr")` outside HR; a store failure.
+    pub fn hr_memberships(&self) -> Result<Vec<HrMembership>> {
+        self.hr_product()?;
+        self.db().hr_memberships()
+    }
+
+    /// The organization the member is working in: the one they chose, else
+    /// the first they belong to.
+    ///
+    /// # Errors
+    /// As [`Core::hr_memberships`].
+    pub fn hr_active_membership(&self) -> Result<Option<HrMembership>> {
+        let all = self.hr_memberships()?;
+        let chosen = self.db().meta_get(ACTIVE_ORG)?;
+        Ok(chosen
+            .and_then(|id| all.iter().find(|m| m.organization_id == id).cloned())
+            .or_else(|| all.into_iter().next()))
+    }
+
+    /// Works in another of the member's organizations.
+    ///
+    /// # Errors
+    /// `InvalidHr("not_a_member")` for an organization not theirs.
+    pub fn set_hr_active_organization(&self, organization_id: &str) -> Result<()> {
+        if !self
+            .hr_memberships()?
+            .iter()
+            .any(|m| m.organization_id == organization_id)
+        {
+            return Err(invalid("not_a_member"));
+        }
+        self.db().meta_set(ACTIVE_ORG, Some(organization_id))
+    }
+
+    fn hr_active(&self) -> Result<HrMembership> {
+        self.hr_active_membership()?
+            .ok_or_else(|| invalid("no_organization"))
+    }
+
+    fn hr_writer(&self, kind: Kind) -> Result<HrMembership> {
+        let m = self.hr_active()?;
+        if !m.writes() || !module_visible(m.role, &m.granted_modules, kind.module()) {
+            return Err(invalid("not_allowed"));
+        }
+        Ok(m)
+    }
+
+    fn hr_reader(&self, kind: Kind) -> Result<Option<HrMembership>> {
+        Ok(self
+            .hr_active_membership()?
+            .filter(|m| module_visible(m.role, &m.granted_modules, kind.module())))
+    }
+
+    /// The door (online): claims any invitation waiting for this email,
+    /// then reads the member's organizations. Run after sign-in.
+    ///
+    /// # Errors
+    /// `SignedOut`, `Offline`, `Server`; `InvalidHr("not_hr")` outside HR.
+    pub fn hr_door(&self) -> Result<HrDoor> {
+        self.hr_product()?;
+        let mut session = self.fresh_session()?;
+        self.hr_read_memberships(&mut session)
+    }
+
+    fn hr_read_memberships(&self, session: &mut Session) -> Result<HrDoor> {
+        // A refused claim (no invitation, say) still lets the door read.
+        let _ = self.with_renewal(session, |t| {
+            self.remote
+                .rpc(t, "claim_org_invitations", &json!({}))
+                .map(|_| ())
+        })?;
+        let now = crate::api::now_rfc3339();
+        let path = format!(
+            "/rest/v1/organization_members?select=organization_id,role,granted_modules,\
+             access_expires_at,organizations!inner(name)&user_id=eq.{}&status=eq.active\
+             &or=(access_expires_at.is.null,access_expires_at.gt.{now})",
+            Uuid::parse_str(&session.user_id).map_err(|_| CoreError::SignedOut)?
+        );
+        let rows = match self.remote.get_rows(&session.access_token, &path) {
+            Err(CoreError::SignedOut) => {
+                *session = self.renew(session)?;
+                self.remote.get_rows(&session.access_token, &path)
+            }
+            other => other,
+        }?;
+        let memberships = parse_memberships(&rows);
+        self.db().replace_memberships(&memberships)?;
+        Ok(if memberships.is_empty() {
+            HrDoor::NeedsOrganization
+        } else {
+            HrDoor::Member(memberships)
+        })
+    }
+
+    /// Creates the member's organization (self-serve) and lets them in.
+    ///
+    /// # Errors
+    /// `InvalidHr("blank_name")`; `Rejected("waitlist")` when the platform
+    /// is at capacity and the member joined the waitlist,
+    /// `Rejected("capacity_reached")` when it is full; the trait's errors.
+    pub fn hr_create_organization(&self, name: &str, legal_name: Option<String>) -> Result<HrDoor> {
+        self.hr_product()?;
+        let name = required(name, 200, "blank_name")?;
+        let legal = text(legal_name, 200, "too_long")?;
+        let mut session = self.fresh_session()?;
+        let answer = std::cell::RefCell::new(Value::Null);
+        if let Some(code) = self.with_renewal(&mut session, |t| {
+            *answer.borrow_mut() = self.remote.rpc(
+                t,
+                "create_organization",
+                &json!({ "org_name": name, "org_legal_name": legal }),
+            )?;
+            Ok(())
+        })? {
+            return Err(CoreError::Rejected(code));
+        }
+        let answer = answer.into_inner();
+        match answer.get("error").and_then(Value::as_str) {
+            Some("WAITLIST") => return Err(CoreError::Rejected("waitlist".into())),
+            Some("CAPACITY_REACHED") => {
+                return Err(CoreError::Rejected("capacity_reached".into()));
+            }
+            Some(other) => return Err(CoreError::Rejected(other.to_lowercase())),
+            None => {}
+        }
+        if let Some(id) = answer.get("id").and_then(Value::as_str) {
+            self.db().meta_set(ACTIVE_ORG, Some(id))?;
+        }
+        self.hr_read_memberships(&mut session)
+    }
+
+    fn typed<T: serde::de::DeserializeOwned>(
+        rows: Vec<(Value, HrSyncState)>,
+    ) -> Vec<(T, HrSyncState)> {
+        rows.into_iter()
+            .filter_map(|(v, s)| serde_json::from_value(v).ok().map(|t| (t, s)))
+            .collect()
+    }
+
+    /// The team, by name (offline). Empty when the member may not open
+    /// People.
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn hr_people(&self) -> Result<Vec<HrPerson>> {
+        let Some(m) = self.hr_reader(Kind::Person)? else {
+            return Ok(Vec::new());
+        };
+        let mut people: Vec<HrPerson> =
+            Self::typed(self.db().records(Kind::Person, &m.organization_id)?)
+                .into_iter()
+                .map(|(mut p, s): (HrPerson, _)| {
+                    p.sync = s;
+                    p
+                })
+                .collect();
+        people.sort_by(|a, b| {
+            a.name
+                .to_lowercase()
+                .cmp(&b.name.to_lowercase())
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        Ok(people)
+    }
+
+    /// Adds a person (an empty `id`) or changes one; queued for the server.
+    /// Returns the person's id.
+    ///
+    /// # Errors
+    /// `InvalidHr` with the broken rule (`blank_name`, `bad_email`,
+    /// `bad_date`, `ends_before_start`, `bad_jurisdiction`…), or
+    /// `not_allowed` for a member who does not write; a store failure.
+    pub fn hr_save_person(&self, person: HrPerson) -> Result<String> {
+        let m = self.hr_writer(Kind::Person)?;
+        let mut p = clean_person(person)?;
+        p.id = self.hr_id(Kind::Person, &m.organization_id, &p.id)?;
+        if p.manager_id.as_deref() == Some(p.id.as_str()) {
+            return Err(invalid("bad_manager"));
+        }
+        let mut body = serde_json::to_value(&p)?;
+        self.keep_created_at(Kind::Person, &m.organization_id, &p.id, &mut body)?;
+        self.db()
+            .put_record(Kind::Person, &m.organization_id, &p.id, &body)?;
+        Ok(p.id)
+    }
+
+    /// The cases: open ones first (by due date), resolved ones at the end
+    /// (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn hr_cases(&self) -> Result<Vec<HrCase>> {
+        let Some(m) = self.hr_reader(Kind::Case)? else {
+            return Ok(Vec::new());
+        };
+        let mut cases: Vec<HrCase> =
+            Self::typed(self.db().records(Kind::Case, &m.organization_id)?)
+                .into_iter()
+                .map(|(mut c, s): (HrCase, _)| {
+                    c.sync = s;
+                    c
+                })
+                .collect();
+        cases.sort_by(|a, b| {
+            let rank = |c: &HrCase| u8::from(c.status == "resolved");
+            rank(a)
+                .cmp(&rank(b))
+                .then_with(|| match (&a.due_date, &b.due_date) {
+                    (Some(x), Some(y)) => x.cmp(y),
+                    (Some(_), None) => std::cmp::Ordering::Less,
+                    (None, Some(_)) => std::cmp::Ordering::Greater,
+                    (None, None) => std::cmp::Ordering::Equal,
+                })
+                .then_with(|| b.created_at.cmp(&a.created_at))
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        Ok(cases)
+    }
+
+    /// Opens a case (an empty `id`) or changes one; queued. Returns its id.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`blank_title`, `bad_case_type`, `bad_status`,
+    /// `bad_person`, `not_allowed`…); a store failure.
+    pub fn hr_save_case(&self, case: HrCase) -> Result<String> {
+        let m = self.hr_writer(Kind::Case)?;
+        let mut c = clean_case(case)?;
+        c.id = self.hr_id(Kind::Case, &m.organization_id, &c.id)?;
+        let mut body = serde_json::to_value(&c)?;
+        self.keep_created_at(Kind::Case, &m.organization_id, &c.id, &mut body)?;
+        self.db()
+            .put_record(Kind::Case, &m.organization_id, &c.id, &body)?;
+        Ok(c.id)
+    }
+
+    /// A case's notes, oldest first (offline).
+    ///
+    /// # Errors
+    /// A store failure.
+    pub fn hr_case_notes(&self, case_id: &str) -> Result<Vec<HrCaseNote>> {
+        let Some(m) = self.hr_reader(Kind::CaseNote)? else {
+            return Ok(Vec::new());
+        };
+        let mut notes: Vec<HrCaseNote> =
+            Self::typed(self.db().records(Kind::CaseNote, &m.organization_id)?)
+                .into_iter()
+                .filter(|(n, _): &(HrCaseNote, _)| n.case_id == case_id)
+                .map(|(mut n, s)| {
+                    n.sync = s;
+                    n
+                })
+                .collect();
+        notes.sort_by(|a, b| {
+            a.created_at
+                .cmp(&b.created_at)
+                .then_with(|| a.id.cmp(&b.id))
+        });
+        Ok(notes)
+    }
+
+    /// Adds a note to a case; queued. Returns its id.
+    ///
+    /// # Errors
+    /// `InvalidHr` (`blank_note`, `no_case`, `not_allowed`); a store failure.
+    pub fn hr_add_case_note(&self, case_id: &str, body: &str) -> Result<String> {
+        let m = self.hr_writer(Kind::CaseNote)?;
+        let body = required(body, 10_000, "blank_note")?;
+        if self
+            .db()
+            .record(Kind::Case, &m.organization_id, case_id)?
+            .is_none()
+        {
+            return Err(invalid("no_case"));
+        }
+        let id = Uuid::new_v4().to_string();
+        let note = HrCaseNote {
+            id: id.clone(),
+            case_id: case_id.to_owned(),
+            body,
+            created_by: self.signed_in_user_id(),
+            created_at: Some(crate::api::now_rfc3339()),
+            sync: HrSyncState::default(),
+        };
+        self.db().put_record(
+            Kind::CaseNote,
+            &m.organization_id,
+            &id,
+            &serde_json::to_value(&note)?,
+        )?;
+        Ok(id)
+    }
+
+    fn signed_in_user_id(&self) -> Option<String> {
+        self.fresh_session().ok().map(|s| s.user_id)
+    }
+
+    /// A new id for an empty one; an existing one must be this
+    /// organization's record of that kind.
+    fn hr_id(&self, kind: Kind, org: &str, id: &str) -> Result<String> {
+        if id.is_empty() {
+            return Ok(Uuid::new_v4().to_string());
+        }
+        if self.db().record(kind, org, id)?.is_none() {
+            return Err(invalid("not_found"));
+        }
+        Ok(id.to_owned())
+    }
+
+    /// Keeps the server's `created_at` on a change, or stamps a new record.
+    fn keep_created_at(&self, kind: Kind, org: &str, id: &str, body: &mut Value) -> Result<()> {
+        let created = self
+            .db()
+            .record(kind, org, id)?
+            .and_then(|v| v.get("created_at").cloned())
+            .filter(|v| !v.is_null())
+            .unwrap_or_else(|| Value::String(crate::api::now_rfc3339()));
+        body["created_at"] = created;
+        Ok(())
+    }
+
+    /// HR's step of a sync: the member's organizations, then the active
+    /// organization's queued changes (oldest first) and its records.
+    pub(crate) fn sync_hr(&self, session: &mut Session) -> Result<u32> {
+        if let HrDoor::NeedsOrganization = self.hr_read_memberships(session)? {
+            return Ok(0);
+        }
+        let Some(m) = self.hr_active_membership()? else {
+            return Ok(0);
+        };
+        let org = m.organization_id.clone();
+        let mut pushed = 0;
+        let queued = self.db().queued_records(&org)?;
+        for (kind, id, revision, body) in queued {
+            let mut row = body;
+            row["organization_id"] = Value::String(org.clone());
+            if let Some(obj) = row.as_object_mut() {
+                // The server stamps who created a row; a note keeps its author.
+                if kind != Kind::CaseNote {
+                    obj.remove("created_by");
+                }
+            }
+            let refused = self.with_renewal(session, |t| {
+                self.remote.upsert_member_row(t, kind.table(), "id", &row)
+            })?;
+            self.db()
+                .record_sent(kind, &id, revision, refused.as_deref())?;
+            if refused.is_none() {
+                pushed += 1;
+            }
+        }
+        for kind in Kind::ALL {
+            if !module_visible(m.role, &m.granted_modules, kind.module()) {
+                continue;
+            }
+            let path = format!(
+                "/rest/v1/{}?select={}&organization_id=eq.{}&order=created_at.desc&limit={ROWS_KEPT}",
+                kind.table(),
+                kind.columns(),
+                Uuid::parse_str(&org).map_err(|_| invalid("bad_organization"))?,
+            );
+            let rows = match self.remote.get_rows(&session.access_token, &path) {
+                Err(CoreError::SignedOut) => {
+                    *session = self.renew(session)?;
+                    self.remote.get_rows(&session.access_token, &path)
+                }
+                other => other,
+            }?;
+            let rows = rows.as_array().cloned().unwrap_or_default();
+            self.db().apply_records(kind, &org, &rows)?;
+        }
+        Ok(pushed)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::ledger::{PendingCash, ServerAccount, ServerCashEvent};
+    use crate::remote::{AuthUser, Remote};
+    use std::collections::BTreeMap;
+    use std::sync::{Arc, Mutex};
+
+    const USER: &str = "6f1c1f9e-3b55-4d8a-9a52-0c7d1f0d4a11";
+
+    /// HR's project, as far as the door and sync reach it.
+    #[derive(Default)]
+    struct Server {
+        orgs: Vec<(String, String)>,
+        role: String,
+        tables: BTreeMap<String, BTreeMap<String, Value>>,
+        refuse: Option<String>,
+        waitlist: bool,
+    }
+
+    #[derive(Clone, Default)]
+    struct Fake(Arc<Mutex<Server>>);
+
+    impl Remote for Fake {
+        fn domain(&self) -> &'static str {
+            "hr"
+        }
+        fn request_code(&self, _: &str) -> Result<()> {
+            Ok(())
+        }
+        fn verify_code(&self, email: &str, _: &str) -> Result<Session> {
+            Ok(Session {
+                access_token: "t".into(),
+                refresh_token: "r".into(),
+                expires_at: i64::MAX / 2,
+                user_id: USER.into(),
+                email: email.into(),
+            })
+        }
+        fn get_user(&self, _: &str) -> Result<AuthUser> {
+            Err(CoreError::Offline)
+        }
+        fn refresh(&self, _: &str) -> Result<Session> {
+            Err(CoreError::SignedOut)
+        }
+        fn record_cash(&self, _: &str, _: &PendingCash) -> Result<()> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_accounts(&self, _: &str) -> Result<Vec<ServerAccount>> {
+            Err(CoreError::Offline)
+        }
+        fn fetch_cash_events(&self, _: &str, _: u32) -> Result<Vec<ServerCashEvent>> {
+            Err(CoreError::Offline)
+        }
+        #[cfg(feature = "memory")]
+        fn push_memory(&self, _: &str, _: &crate::memory::MemoryOp) -> Result<()> {
+            panic!("HR has no personal memory vault")
+        }
+        #[cfg(feature = "memory")]
+        fn fetch_memory_changes(
+            &self,
+            _: &str,
+            _: Option<&str>,
+            _: Option<&str>,
+            _: u32,
+        ) -> Result<Vec<crate::memory::ServerMemory>> {
+            panic!("HR has no personal memory vault")
+        }
+        #[cfg(feature = "checkin")]
+        fn push_checkin(&self, _: &str, _: &crate::checkin::CheckinPush) -> Result<()> {
+            panic!("HR has no check-ins")
+        }
+        #[cfg(feature = "checkin")]
+        fn fetch_checkins(&self, _: &str, _: u32) -> Result<Vec<crate::checkin::ServerCheckin>> {
+            panic!("HR has no check-ins")
+        }
+        fn rpc(&self, _: &str, name: &str, args: &Value) -> Result<Value> {
+            let mut s = self.0.lock().unwrap();
+            match name {
+                "claim_org_invitations" => Ok(json!(0)),
+                "create_organization" if s.waitlist => Ok(json!({"error": "WAITLIST"})),
+                "create_organization" => {
+                    let id = Uuid::new_v4().to_string();
+                    let name = args["org_name"].as_str().unwrap_or_default().to_owned();
+                    s.orgs.push((id.clone(), name));
+                    s.role = "owner".into();
+                    Ok(json!({"id": id, "member_role": "owner"}))
+                }
+                _ => Err(CoreError::Rejected("unknown".into())),
+            }
+        }
+        fn get_rows(&self, _: &str, path: &str) -> Result<Value> {
+            let s = self.0.lock().unwrap();
+            if path.starts_with("/rest/v1/organization_members") {
+                assert!(path.contains(&format!("user_id=eq.{USER}")));
+                return Ok(Value::Array(
+                    s.orgs
+                        .iter()
+                        .map(|(id, name)| {
+                            json!({"organization_id": id, "role": s.role,
+                                   "granted_modules": [], "organizations": {"name": name}})
+                        })
+                        .collect(),
+                ));
+            }
+            let table = path
+                .trim_start_matches("/rest/v1/")
+                .split('?')
+                .next()
+                .unwrap_or_default();
+            let org = path
+                .split("organization_id=eq.")
+                .nth(1)
+                .unwrap()
+                .split('&')
+                .next()
+                .unwrap();
+            Ok(Value::Array(s.tables.get(table).map_or_else(
+                Vec::new,
+                |rows| {
+                    rows.values()
+                        .filter(|r| r["organization_id"] == org)
+                        .cloned()
+                        .collect()
+                },
+            )))
+        }
+        fn upsert_member_row(&self, _: &str, table: &str, on: &str, row: &Value) -> Result<()> {
+            assert_eq!(on, "id");
+            let mut s = self.0.lock().unwrap();
+            if let Some(code) = &s.refuse {
+                return Err(CoreError::Rejected(code.clone()));
+            }
+            let id = row["id"].as_str().unwrap().to_owned();
+            s.tables
+                .entry(table.into())
+                .or_default()
+                .insert(id, row.clone());
+            Ok(())
+        }
+    }
+
+    fn core(fake: &Fake) -> Core {
+        let core = Core::with_store(
+            Store::open_in_memory(&[7; 32]).unwrap(),
+            Box::new(fake.clone()),
+        );
+        core.verify_code("owner@example.ca", "123456").unwrap();
+        core
+    }
+
+    #[test]
+    fn the_door_creates_an_organization_and_lets_the_owner_in() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        assert_eq!(core.hr_door().unwrap(), HrDoor::NeedsOrganization);
+        assert!(core.hr_active_membership().unwrap().is_none());
+        let door = core
+            .hr_create_organization("  Maple Bakery ", None)
+            .unwrap();
+        let HrDoor::Member(m) = door else {
+            panic!("not in")
+        };
+        assert_eq!(m[0].organization_name, "Maple Bakery");
+        let active = core.hr_active_membership().unwrap().unwrap();
+        assert!(active.writes());
+        assert_eq!(active.modules().len(), HrModule::ALL.len());
+    }
+
+    #[test]
+    fn a_full_platform_puts_the_member_on_the_waitlist() {
+        let fake = Fake::default();
+        fake.0.lock().unwrap().waitlist = true;
+        let core = core(&fake);
+        assert!(matches!(
+            core.hr_create_organization("Maple", None),
+            Err(CoreError::Rejected(c)) if c == "waitlist"
+        ));
+    }
+
+    #[test]
+    fn people_and_cases_are_drafted_offline_then_synced() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+
+        let ada = core.hr_save_person(person("Ada Lovelace")).unwrap();
+        let case = core
+            .hr_save_case(HrCase {
+                title: "Accommodation request".into(),
+                case_type: "Accommodation".into(),
+                employee_id: Some(ada.clone()),
+                jurisdiction: "Ontario".into(),
+                status: "open".into(),
+                ..HrCase::default()
+            })
+            .unwrap();
+        core.hr_add_case_note(&case, "Met; an ergonomic chair is ordered.")
+            .unwrap();
+        assert!(core.hr_people().unwrap()[0].sync.pending);
+
+        let report = core.sync().unwrap();
+        assert_eq!(report.pushed, 3);
+        let people = core.hr_people().unwrap();
+        assert_eq!(people.len(), 1);
+        assert!(!people[0].sync.pending);
+        assert_eq!(
+            core.hr_cases().unwrap()[0].employee_id.as_deref(),
+            Some(ada.as_str())
+        );
+        let notes = core.hr_case_notes(&case).unwrap();
+        assert_eq!(notes[0].created_by.as_deref(), Some(USER));
+
+        // The server's copy carries the organization, not the device's guess.
+        let s = fake.0.lock().unwrap();
+        let org = &s.orgs[0].0;
+        assert_eq!(s.tables["employees"][&ada]["organization_id"], json!(org));
+        assert!(s.tables["employees"][&ada].get("created_by").is_none());
+    }
+
+    #[test]
+    fn a_refused_change_keeps_its_reason_and_a_new_edit_retries_it() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        let id = core.hr_save_person(person("Ada")).unwrap();
+        fake.0.lock().unwrap().refuse = Some("42501".into());
+        core.sync().unwrap();
+        let p = core.hr_people().unwrap()[0].clone();
+        assert_eq!(p.sync.error.as_deref(), Some("42501"));
+        assert!(!p.sync.pending);
+
+        fake.0.lock().unwrap().refuse = None;
+        let mut again = p;
+        again.title = Some("Engineer".into());
+        core.hr_save_person(again).unwrap();
+        core.sync().unwrap();
+        let p = &core.hr_people().unwrap()[0];
+        assert_eq!(p.id, id);
+        assert_eq!(p.title.as_deref(), Some("Engineer"));
+        assert_eq!(p.sync.error, None);
+    }
+
+    #[test]
+    fn a_reader_cannot_write_and_a_scoped_consultant_sees_only_their_module() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        core.hr_save_person(person("Ada")).unwrap();
+        core.sync().unwrap();
+
+        fake.0.lock().unwrap().role = "manager".into();
+        core.sync().unwrap();
+        assert!(matches!(
+            core.hr_save_person(person("Grace")),
+            Err(CoreError::InvalidHr(c)) if c == "not_allowed"
+        ));
+        assert_eq!(core.hr_people().unwrap().len(), 1);
+
+        let org = fake.0.lock().unwrap().orgs[0].0.clone();
+        core.db()
+            .replace_memberships(&[HrMembership {
+                organization_id: org,
+                organization_name: "Maple".into(),
+                role: HrRole::Consultant,
+                granted_modules: vec!["cases".into()],
+                access_expires_at: None,
+            }])
+            .unwrap();
+        assert_eq!(core.hr_people().unwrap().len(), 0);
+    }
+
+    #[test]
+    fn signing_out_wipes_the_organizations_records() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple", None).unwrap();
+        core.hr_save_person(person("Ada")).unwrap();
+        core.sign_out().unwrap();
+        assert_eq!(core.hr_memberships().unwrap().len(), 0);
+        assert_eq!(core.hr_people().unwrap().len(), 0);
+    }
+
+    fn person(name: &str) -> HrPerson {
+        HrPerson {
+            name: name.into(),
+            jurisdiction: "Ontario".into(),
+            status: "active".into(),
+            ..HrPerson::default()
+        }
+    }
+
+    #[test]
+    fn a_person_needs_a_name_and_real_dates() {
+        assert!(
+            matches!(clean_person(person("  ")), Err(CoreError::InvalidHr(c)) if c == "blank_name")
+        );
+        let mut p = person("Ada");
+        p.start_date = Some("2026-02-30".into());
+        assert!(matches!(clean_person(p), Err(CoreError::InvalidHr(c)) if c == "bad_date"));
+        let mut p = person("Ada");
+        p.start_date = Some("2026-03-01".into());
+        p.termination_date = Some("2026-02-01".into());
+        assert!(
+            matches!(clean_person(p), Err(CoreError::InvalidHr(c)) if c == "ends_before_start")
+        );
+        let mut p = person("Ada");
+        p.email = Some("ada@".into());
+        assert!(matches!(clean_person(p), Err(CoreError::InvalidHr(c)) if c == "bad_email"));
+        let mut p = person(" Ada ");
+        p.title = Some("   ".into());
+        let p = clean_person(p).unwrap();
+        assert_eq!((p.name.as_str(), p.title), ("Ada", None));
+    }
+
+    #[test]
+    fn a_case_takes_only_the_servers_words() {
+        let c = HrCase {
+            title: "Leave request".into(),
+            case_type: "Accommodation".into(),
+            jurisdiction: "Quebec".into(),
+            status: "open".into(),
+            ..HrCase::default()
+        };
+        assert!(clean_case(c.clone()).is_ok());
+        let bad = HrCase {
+            case_type: "Gossip".into(),
+            ..c.clone()
+        };
+        assert!(matches!(clean_case(bad), Err(CoreError::InvalidHr(x)) if x == "bad_case_type"));
+        let bad = HrCase {
+            jurisdiction: "Mars".into(),
+            ..c
+        };
+        assert!(matches!(clean_case(bad), Err(CoreError::InvalidHr(x)) if x == "bad_jurisdiction"));
+    }
+
+    #[test]
+    fn memberships_skip_unknown_roles() {
+        let rows = json!([
+            {"organization_id": "o1", "role": "owner", "granted_modules": [], "organizations": {"name": "Acme"}},
+            {"organization_id": "o2", "role": "emperor"},
+            {"organization_id": "o3", "role": "consultant", "granted_modules": ["cases"]}
+        ]);
+        let m = parse_memberships(&rows);
+        assert_eq!(m.len(), 2);
+        assert_eq!(m[0].organization_name, "Acme");
+        assert!(m[0].writes());
+        assert_eq!(m[1].modules(), vec![HrModule::Cases]);
+    }
+}

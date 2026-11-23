@@ -62,6 +62,15 @@ pub enum CoreError {
     /// (a stream without its end), or `recipe` (not a voice recipe).
     #[error("invalid_speech: {0}")]
     InvalidSpeech(String),
+    /// An HR change its rules refuse (ADR-0020): the code names the rule —
+    /// `blank_name`, `blank_title`, `blank_note`, `bad_email`, `bad_date`,
+    /// `ends_before_start`, `bad_jurisdiction`, `bad_status`,
+    /// `bad_case_type`, `bad_employment_type`, `bad_person`, `bad_manager`,
+    /// `too_long`, `not_found`, `no_case`, `no_organization`,
+    /// `not_a_member`, `not_allowed` (the member's role or scope does not
+    /// write it), or `not_hr` (another product).
+    #[error("invalid_hr: {0}")]
+    InvalidHr(String),
     /// The database key is wrong, or the file is not a Dutiva database.
     #[error("store_locked")]
     StoreLocked,
@@ -80,6 +89,12 @@ pub enum CoreError {
     /// The server answered with something the core does not understand.
     #[error("server: {0}")]
     Server(String),
+}
+
+impl From<serde_json::Error> for CoreError {
+    fn from(e: serde_json::Error) -> Self {
+        Self::Store(format!("json: {e}"))
+    }
 }
 
 /// Shorthand for core results.

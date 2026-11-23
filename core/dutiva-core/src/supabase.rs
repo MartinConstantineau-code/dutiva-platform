@@ -70,11 +70,19 @@ impl Supabase {
         Self::for_domain(base_url, anon_key, "wellness")
     }
 
+    /// Dutiva HR's project (ADR-0020): auth, organizations and their
+    /// records; no cash ledger, no memory vault of the person's own.
+    #[must_use]
+    pub fn hr(base_url: &str, anon_key: &str) -> Self {
+        Self::for_domain(base_url, anon_key, "hr")
+    }
+
     /// Whether a new email may make an account by asking for a code.
     /// Wellness is open (ADR-0011: anyone signs up; its cloud AI stays
-    /// invite-only, decided by its server); Invest stays invite-only.
+    /// invite-only, decided by its server), and so is HR (self-serve: an
+    /// organization signs itself up, AGENTS.md); Invest stays invite-only.
     fn open_signup(&self) -> bool {
-        self.domain == "wellness"
+        matches!(self.domain, "wellness" | "hr")
     }
 
     fn for_domain(base_url: &str, anon_key: &str, domain: &'static str) -> Self {
@@ -282,7 +290,7 @@ impl Remote for Supabase {
         self.delete_where(access_token, path)
     }
 
-    #[cfg(feature = "mira")]
+    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
     fn upsert_member_row(
         &self,
         access_token: &str,
@@ -1556,7 +1564,7 @@ impl Remote for Supabase {
         Ok(rows.into_iter().next())
     }
 
-    #[cfg(feature = "practice")]
+    #[cfg(any(feature = "practice", feature = "hr_workspace"))]
     fn rpc(&self, access_token: &str, name: &str, args: &Value) -> Result<Value> {
         let (status, body) = self.write(
             false,
@@ -1569,7 +1577,12 @@ impl Remote for Supabase {
         Ok(body)
     }
 
-    #[cfg(any(feature = "community", feature = "mira", feature = "guide"))]
+    #[cfg(any(
+        feature = "community",
+        feature = "mira",
+        feature = "guide",
+        feature = "hr_workspace"
+    ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<Value> {
         self.get(path, access_token)
     }

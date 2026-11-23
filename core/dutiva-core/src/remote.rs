@@ -711,7 +711,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "practice")]
+    #[cfg(any(feature = "practice", feature = "hr_workspace"))]
     fn rpc(
         &self,
         access_token: &str,
@@ -746,7 +746,7 @@ pub trait Remote: Send + Sync {
     ///
     /// # Errors
     /// See the trait's error contract.
-    #[cfg(feature = "mira")]
+    #[cfg(any(feature = "mira", feature = "hr_workspace"))]
     fn upsert_member_row(
         &self,
         access_token: &str,
@@ -773,7 +773,8 @@ pub trait Remote: Send + Sync {
         feature = "community",
         feature = "mira",
         feature = "guide",
-        feature = "journal"
+        feature = "journal",
+        feature = "hr_workspace"
     ))]
     fn get_rows(&self, access_token: &str, path: &str) -> Result<serde_json::Value> {
         let _ = (access_token, path);

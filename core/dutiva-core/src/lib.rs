@@ -46,6 +46,10 @@ pub mod checkups;
 pub mod community;
 #[cfg(feature = "hr")]
 pub mod hr;
+#[cfg(feature = "hr")]
+pub mod hr_access;
+#[cfg(feature = "hr_workspace")]
+pub mod hr_work;
 #[cfg(feature = "sync")]
 mod http;
 #[cfg(feature = "practice")]

@@ -111,10 +111,41 @@ impl Core {
         )
     }
 
-    /// Whether this product keeps a cash ledger (Invest does; Wellness does
-    /// not, so its sync never asks for one).
+    /// [`Core::open`] against Dutiva HR's Supabase project (ADR-0020): an
+    /// organization's records, no cash ledger, no personal vault. A
+    /// database file and key of its own.
+    ///
+    /// # Errors
+    /// As [`Core::open`].
+    #[cfg(feature = "hr_workspace")]
+    pub fn open_hr(db_path: &Path, key: &[u8; 32], url: &str, anon_key: &str) -> Result<Self> {
+        Self::open(
+            db_path,
+            key,
+            Box::new(crate::supabase::Supabase::hr(url, anon_key)),
+        )
+    }
+
+    /// Whether this product keeps a cash ledger (Invest does; Wellness and
+    /// HR do not, so their sync never asks for one).
     fn has_ledger(&self) -> bool {
         self.remote.domain() == "invest"
+    }
+
+    /// Whether this is Wellness, whose personal records (check-ins, the
+    /// guide, habits, the journal) sync. Named, not "not Invest": HR is a
+    /// third product (ADR-0020).
+    #[cfg_attr(
+        not(any(
+            feature = "checkin",
+            feature = "guide",
+            feature = "habits",
+            feature = "journal"
+        )),
+        allow(dead_code)
+    )]
+    fn is_wellness(&self) -> bool {
+        self.remote.domain() == "wellness"
     }
 
     #[cfg(test)]
@@ -373,27 +404,34 @@ impl Core {
         let personal = true;
 
         #[cfg(feature = "checkin")]
-        if personal && !self.has_ledger() {
+        if personal && self.is_wellness() {
             self.sync_checkins(&mut session)?;
         }
         #[cfg(feature = "guide")]
-        if personal && !self.has_ledger() {
+        if personal && self.is_wellness() {
             self.sync_guide(&mut session)?;
         }
         #[cfg(feature = "habits")]
-        if personal && !self.has_ledger() {
+        if personal && self.is_wellness() {
             self.sync_habits(&mut session)?;
         }
         #[cfg(feature = "journal")]
-        if personal && !self.has_ledger() {
+        if personal && self.is_wellness() {
             self.sync_journal(&mut session)?;
             self.sync_record(&mut session)?;
         }
 
         // A project without its memory vault yet: memories stay queued on
         // the device, and the sync still lands (Sync, Memories).
+        // HR has no personal memory vault (its memory is the
+        // organization's, ADR-0020): the step is skipped.
         #[cfg(feature = "memory")]
-        let vault = personal && self.push_memories(&mut session)?;
+        let vault = personal && self.remote.domain() != "hr" && self.push_memories(&mut session)?;
+
+        #[cfg(feature = "hr_workspace")]
+        if self.remote.domain() == "hr" {
+            report.pushed += self.sync_hr(&mut session)?;
+        }
 
         if self.has_ledger() {
             let accounts = self.remote.fetch_accounts(&session.access_token)?;
