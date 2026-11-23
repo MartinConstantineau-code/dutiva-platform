@@ -957,6 +957,10 @@ internal object IntegrityCheckingUniffiLib {
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases(
     ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_close_organization(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_closing_organizations(
+    ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_compliance_score(
@@ -1002,6 +1006,8 @@ internal object IntegrityCheckingUniffiLib {
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_invite(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff(
+    ): Int
+    external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_keep_organization(
     ): Int
     external fun uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates(
     ): Int
@@ -1695,6 +1701,10 @@ internal object UniffiLib {
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_cases(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_close_organization(`ptr`: Long,`confirmName`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_closing_organizations(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_completion_record(`ptr`: Long,`id`: RustBuffer.ByValue,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_compliance_score(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
@@ -1741,6 +1751,8 @@ internal object UniffiLib {
     ): Byte
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(`ptr`: Long,uniffi_out_err: UniffiRustCallStatus, 
     ): Byte
+    external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_keep_organization(`ptr`: Long,`organizationId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
+    ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_law_updates(`ptr`: Long,`lang`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
     ): RustBuffer.ByValue
     external fun uniffi_dutiva_uniffi_fn_method_dutivacore_hr_manager_choices(`ptr`: Long,`personId`: RustBuffer.ByValue,uniffi_out_err: UniffiRustCallStatus, 
@@ -2781,6 +2793,12 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() and 0xFFFF) != 49029) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_close_organization() and 0xFFFF) != 50836) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_closing_organizations() and 0xFFFF) != 11879) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record() and 0xFFFF) != 48764) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
@@ -2848,6 +2866,9 @@ private fun uniffiCheckApiChecksums(lib: IntegrityCheckingUniffiLib) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff() and 0xFFFF) != 18238) {
+        throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
+    }
+    if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_keep_organization() and 0xFFFF) != 59218) {
         throw RuntimeException("UniFFI API checksum mismatch: try cleaning and rebuilding your project")
     }
     if ((lib.uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() and 0xFFFF) != 48410) {
@@ -4733,6 +4754,18 @@ public interface DutivaCoreInterface {
     fun `hrCases`(): List<HrCase>
     
     /**
+     * Asks to delete the active organization (online; its owner only),
+     * typing its name. It closes to every member at once and is purged in
+     * 30 days unless an owner keeps it; the door as it now stands.
+     */
+    fun `hrCloseOrganization`(`confirmName`: kotlin.String): HrDoor
+    
+    /**
+     * The organizations the signed-in person owns and asked to delete.
+     */
+    fun `hrClosingOrganizations`(): List<HrClosingOrganization>
+    
+    /**
      * A signed document's completion record as text.
      */
     fun `hrCompletionRecord`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile
@@ -4849,6 +4882,11 @@ public interface DutivaCoreInterface {
      * Whether the signed-in person is Dutiva staff (online).
      */
     fun `hrIsStaff`(): kotlin.Boolean
+    
+    /**
+     * Keeps an organization its owner asked to delete, before its purge.
+     */
+    fun `hrKeepOrganization`(`organizationId`: kotlin.String): HrDoor
     
     /**
      * The law changes Dutiva noticed, newest first.
@@ -8113,6 +8151,43 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
 
     
     /**
+     * Asks to delete the active organization (online; its owner only),
+     * typing its name. It closes to every member at once and is purged in
+     * 30 days unless an owner keeps it; the door as it now stands.
+     */
+    @Throws(DutivaException::class)override fun `hrCloseOrganization`(`confirmName`: kotlin.String): HrDoor {
+            return FfiConverterTypeHrDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_close_organization(
+        it,
+        
+        FfiConverterString.lower(`confirmName`),_status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * The organizations the signed-in person owns and asked to delete.
+     */
+    @Throws(DutivaException::class)override fun `hrClosingOrganizations`(): List<HrClosingOrganization> {
+            return FfiConverterSequenceTypeHrClosingOrganization.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_closing_organizations(
+        it,
+        _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
      * A signed document's completion record as text.
      */
     @Throws(DutivaException::class)override fun `hrCompletionRecord`(`id`: kotlin.String, `lang`: kotlin.String): HrExportFile {
@@ -8525,6 +8600,24 @@ open class DutivaCore: Disposable, AutoCloseable, DutivaCoreInterface
     UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(
         it,
         _status)
+}
+    }
+    )
+    }
+    
+
+    
+    /**
+     * Keeps an organization its owner asked to delete, before its purge.
+     */
+    @Throws(DutivaException::class)override fun `hrKeepOrganization`(`organizationId`: kotlin.String): HrDoor {
+            return FfiConverterTypeHrDoor.lift(
+    callWithHandle {
+    uniffiRustCallWithError(DutivaException) { _status ->
+    UniffiLib.uniffi_dutiva_uniffi_fn_method_dutivacore_hr_keep_organization(
+        it,
+        
+        FfiConverterString.lower(`organizationId`),_status)
 }
     }
     )
@@ -19338,6 +19431,69 @@ public object FfiConverterTypeHrClaim: FfiConverterRustBuffer<HrClaim> {
             FfiConverterString.write(value.`quality`, buf)
             FfiConverterSequenceString.write(value.`metrics`, buf)
             FfiConverterOptionalString.write(value.`missing`, buf)
+    }
+}
+
+
+
+/**
+ * An organization its owner asked to delete, still theirs to keep.
+ */
+data class HrClosingOrganization (
+    /**
+     * The organization's id.
+     */
+    var `organizationId`: kotlin.String
+    , 
+    /**
+     * Its name.
+     */
+    var `name`: kotlin.String
+    , 
+    /**
+     * When deletion was asked (RFC 3339).
+     */
+    var `requestedAt`: kotlin.String
+    , 
+    /**
+     * When it is purged (RFC 3339); it may be kept until then.
+     */
+    var `purgeAfter`: kotlin.String
+    
+){
+    
+
+    
+
+    
+    companion object
+}
+
+/**
+ * @suppress
+ */
+public object FfiConverterTypeHrClosingOrganization: FfiConverterRustBuffer<HrClosingOrganization> {
+    override fun read(buf: ByteBuffer): HrClosingOrganization {
+        return HrClosingOrganization(
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+            FfiConverterString.read(buf),
+        )
+    }
+
+    override fun allocationSize(value: HrClosingOrganization) = (
+            FfiConverterString.allocationSize(value.`organizationId`) +
+            FfiConverterString.allocationSize(value.`name`) +
+            FfiConverterString.allocationSize(value.`requestedAt`) +
+            FfiConverterString.allocationSize(value.`purgeAfter`)
+    )
+
+    override fun write(value: HrClosingOrganization, buf: ByteBuffer) {
+            FfiConverterString.write(value.`organizationId`, buf)
+            FfiConverterString.write(value.`name`, buf)
+            FfiConverterString.write(value.`requestedAt`, buf)
+            FfiConverterString.write(value.`purgeAfter`, buf)
     }
 }
 
@@ -32935,6 +33091,34 @@ public object FfiConverterSequenceTypeHrClaim: FfiConverterRustBuffer<List<HrCla
         buf.putInt(value.size)
         value.iterator().forEach {
             FfiConverterTypeHrClaim.write(it, buf)
+        }
+    }
+}
+
+
+
+
+/**
+ * @suppress
+ */
+public object FfiConverterSequenceTypeHrClosingOrganization: FfiConverterRustBuffer<List<HrClosingOrganization>> {
+    override fun read(buf: ByteBuffer): List<HrClosingOrganization> {
+        val len = buf.getInt()
+        return List<HrClosingOrganization>(len) {
+            FfiConverterTypeHrClosingOrganization.read(buf)
+        }
+    }
+
+    override fun allocationSize(value: List<HrClosingOrganization>): ULong {
+        val sizeForLength = 4UL
+        val sizeForItems = value.map { FfiConverterTypeHrClosingOrganization.allocationSize(it) }.sum()
+        return sizeForLength + sizeForItems
+    }
+
+    override fun write(value: List<HrClosingOrganization>, buf: ByteBuffer) {
+        buf.putInt(value.size)
+        value.iterator().forEach {
+            FfiConverterTypeHrClosingOrganization.write(it, buf)
         }
     }
 }

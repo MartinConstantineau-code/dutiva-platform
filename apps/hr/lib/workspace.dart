@@ -40,6 +40,9 @@ class Workspace extends ChangeNotifier {
   String? email;
   HrMembership? active;
   List<HrMembership> memberships = const [];
+
+  /// The organizations this owner asked to delete, still theirs to keep.
+  List<HrClosingOrganization> closing = const [];
   List<HrPerson> people = const [];
   List<HrCase> cases = const [];
   List<HrTask> tasks = const [];
@@ -157,6 +160,41 @@ class Workspace extends ChangeNotifier {
     await _readLocal();
     stage = door.needsOrganization ? Stage.needsOrganization : Stage.ready;
     notifyListeners();
+    if (stage == Stage.ready) unawaited(sync());
+    unawaited(readClosing());
+  }
+
+  /// Reads the organizations this owner asked to delete (online; nothing
+  /// shown when it cannot be read).
+  Future<void> readClosing() async {
+    try {
+      closing = await core.closingOrganizations();
+    } on Failure {
+      return;
+    }
+    notifyListeners();
+  }
+
+  /// Deletes the active organization (its owner, typing its name): it
+  /// leaves this device and the member's list at once. Throws the core's
+  /// [Failure].
+  Future<void> closeOrganization(String confirmName) async {
+    await core.closeOrganization(confirmName);
+    await _afterDoor();
+  }
+
+  /// Keeps an organization its owner asked to delete; it is the one worked
+  /// in again. Throws the core's [Failure].
+  Future<void> keepOrganization(String organizationId) async {
+    await core.keepOrganization(organizationId);
+    await _afterDoor();
+  }
+
+  Future<void> _afterDoor() async {
+    await _readLocal();
+    stage = active == null ? Stage.needsOrganization : Stage.ready;
+    notifyListeners();
+    await readClosing();
     if (stage == Stage.ready) unawaited(sync());
   }
 

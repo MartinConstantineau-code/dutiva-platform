@@ -13,6 +13,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import 'adaptive.dart';
 import 'care.dart';
+import 'close.dart';
 import 'core_port.dart';
 import 'models.dart';
 import 'records.dart' show ChoiceField, DateField, SyncLine;
@@ -104,6 +105,7 @@ class SettingsLinks extends StatelessWidget {
     );
     return Column(
       children: [
+        ClosingOrganizations(workspace: workspace),
         link(
           'open-organization',
           HrSettings.organization,
@@ -145,6 +147,14 @@ class SettingsLinks extends StatelessWidget {
             () => BillingScreen(workspace: workspace),
           ),
         ],
+        // Its owner only: the server says the same.
+        if (workspace.active?.role == 'owner')
+          link(
+            'open-close-organization',
+            HrClose.link,
+            LucideIcons.trash2,
+            () => CloseOrganizationScreen(workspace: workspace),
+          ),
       ],
     );
   }

@@ -64,6 +64,7 @@ export 'package:dutiva_bridge/dutiva_bridge.dart'
         HrCase,
         HrCaseNote,
         HrDoor,
+        HrClosingOrganization,
         HrFieldSpec,
         HrFieldValue,
         HrFinding,
@@ -134,6 +135,12 @@ abstract interface class CorePort {
   Future<List<HrMembership>> memberships();
   Future<HrMembership?> activeMembership();
   Future<void> setActiveOrganization(String organizationId);
+
+  /// An organization's own deletion (online; its owner only): asked by
+  /// typing its name, closed at once, purged in 30 days unless kept.
+  Future<HrDoor> closeOrganization(String confirmName);
+  Future<List<HrClosingOrganization>> closingOrganizations();
+  Future<HrDoor> keepOrganization(String organizationId);
 
   Future<List<HrPerson>> people();
 
@@ -336,6 +343,14 @@ class BridgeCore implements CorePort {
   @override
   Future<void> setActiveOrganization(String organizationId) =>
       _core.setHrActiveOrganization(organizationId: organizationId);
+  @override
+  Future<HrDoor> closeOrganization(String confirmName) =>
+      _core.hrCloseOrganization(confirmName: confirmName);
+  @override
+  Future<List<HrClosingOrganization>> closingOrganizations() => _core.hrClosingOrganizations();
+  @override
+  Future<HrDoor> keepOrganization(String organizationId) =>
+      _core.hrKeepOrganization(organizationId: organizationId);
 
   @override
   Future<List<HrPerson>> people() => _core.hrPeople();

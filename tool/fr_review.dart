@@ -65,6 +65,7 @@ const _sources = [
   'packages/dutiva_l10n/lib/src/hr/signing.dart',
   'packages/dutiva_l10n/lib/src/hr/actions.dart',
   'packages/dutiva_l10n/lib/src/hr/models.dart',
+  'packages/dutiva_l10n/lib/src/hr/close.dart',
 ];
 
 /// A file's screen, as a reviewer would name it.

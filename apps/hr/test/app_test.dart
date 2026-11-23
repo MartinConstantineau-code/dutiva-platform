@@ -627,6 +627,72 @@ void main() {
     });
   });
 
+  group('an organization deleted by its owner', () {
+    Future<void> openClose(WidgetTester tester, {bool french = false}) async {
+      await openTab(tester, HrCommon.allAreas, french: french);
+      await reach(tester, find.byKey(const ValueKey('open-close-organization')));
+      await press(tester, 'open-close-organization');
+    }
+
+    testWidgets('asked, refused while paid, then closed and kept', (tester) async {
+      final core = FakeCore(signedIn: 'owner@example.ca', organization: 'Maple Bakery')
+        ..closeRefusal = 'billing_active';
+      await pumpApp(tester, core: core);
+      await openClose(tester);
+      expect(find.text(HrClose.closesNow.en), findsOneWidget);
+      expect(find.byKey(const ValueKey('close-export')), findsOneWidget);
+      // Nothing typed: nothing to press.
+      final submit = find.byKey(const ValueKey('close-submit'));
+      await reach(tester, submit);
+      expect(tester.widget<ButtonStyleButton>(submit).onPressed, isNull);
+
+      await type(tester, 'close-name', 'Maple');
+      await press(tester, 'close-submit');
+      expect(find.text(HrClose.wrongName.en), findsOneWidget);
+
+      await type(tester, 'close-name', 'maple bakery');
+      await press(tester, 'close-submit');
+      expect(find.text(HrClose.billingActive.en), findsOneWidget);
+      await reach(tester, find.byKey(const ValueKey('close-billing')));
+      expect(find.byKey(const ValueKey('close-billing')), findsOneWidget);
+
+      // Asked again (the plan ended): the organization is gone from here.
+      await press(tester, 'close-submit');
+      expect(core.asked, contains('close maple bakery'));
+      expect(find.text(HrAccess.doorTitle.en), findsOneWidget);
+      expect(find.textContaining('Maple Bakery is closed'), findsOneWidget);
+      expect(find.textContaining('Dec 23, 2026'), findsOneWidget);
+
+      // Kept: back in the workspace.
+      await press(tester, 'keep-org-1');
+      expect(core.asked, contains('keep org-1'));
+      expect(find.text(HrAccess.doorTitle.en), findsNothing);
+      expect(find.text(HrCommon.home.en), findsWidgets);
+    });
+
+    testWidgets('an admin who is not an owner is never offered it', (tester) async {
+      await pumpApp(
+        tester,
+        core: FakeCore(signedIn: 'admin@example.ca', organization: 'Maple Bakery', role: 'admin'),
+      );
+      await openTab(tester, HrCommon.allAreas);
+      await reach(tester, find.byKey(const ValueKey('open-billing')));
+      expect(find.byKey(const ValueKey('open-close-organization')), findsNothing);
+    });
+
+    testWidgets('offline, in French, on a laptop, dark', (tester) async {
+      final core = FakeCore(signedIn: 'owner@example.ca', organization: 'Maple Bakery');
+      await pumpApp(tester, core: core, size: laptop, french: true, theme: ThemeMode.dark);
+      await openClose(tester, french: true);
+      expect(find.text(HrClose.purgedLater.fr), findsOneWidget);
+      core.offline = true;
+      await type(tester, 'close-name', 'Maple Bakery');
+      await press(tester, 'close-submit');
+      expect(find.text(HrClose.offline.fr), findsOneWidget);
+      expect(core.closed, isEmpty);
+    });
+  });
+
   group('the Advisor', () {
     tearDown(() => advisorFilePicker = pickAdvisorFiles);
 

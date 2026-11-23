@@ -177,6 +177,58 @@ class FakeCore implements CorePort {
   @override
   Future<void> setActiveOrganization(String organizationId) async {}
 
+  // An organization's own deletion: the server's rules, as far as the
+  // screens reach them.
+  final closed = <HrClosingOrganization>[];
+
+  /// The server's next refusal of a deletion (`billing_active`…).
+  String? closeRefusal;
+
+  @override
+  Future<HrDoor> closeOrganization(String confirmName) async {
+    asked.add('close $confirmName');
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    final m = _membership;
+    if (m == null || role != 'owner') {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'not_allowed');
+    }
+    if (confirmName.trim().toLowerCase() != m.organizationName.toLowerCase()) {
+      throw const Failure(kind: FailureKind.invalidHr, code: 'wrong_name');
+    }
+    if (closeRefusal case final code?) {
+      closeRefusal = null;
+      throw Failure(kind: FailureKind.invalidHr, code: code);
+    }
+    closed.add(
+      HrClosingOrganization(
+        organizationId: m.organizationId,
+        name: m.organizationName,
+        requestedAt: '2026-11-23T12:00:00+00:00',
+        purgeAfter: '2026-12-23T12:00:00+00:00',
+      ),
+    );
+    organization = null;
+    _people.clear();
+    _cases.clear();
+    return door();
+  }
+
+  @override
+  Future<List<HrClosingOrganization>> closingOrganizations() async {
+    if (offline) throw const Failure(kind: FailureKind.offline, code: '');
+    return List.of(closed);
+  }
+
+  @override
+  Future<HrDoor> keepOrganization(String organizationId) async {
+    asked.add('keep $organizationId');
+    final at = closed.indexWhere((o) => o.organizationId == organizationId);
+    if (at < 0) throw const Failure(kind: FailureKind.invalidHr, code: 'not_requested');
+    organization = closed.removeAt(at).name;
+    role = 'owner';
+    return door();
+  }
+
   @override
   Future<List<HrPerson>> people() async =>
       _people.values.toList()..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));

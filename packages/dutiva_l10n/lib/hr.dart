@@ -15,6 +15,7 @@ export 'src/msg.dart';
 
 part 'src/hr/advisor.dart';
 part 'src/hr/care.dart';
+part 'src/hr/close.dart';
 part 'src/hr/stats.dart';
 part 'src/hr/hiring.dart';
 part 'src/hr/signing.dart';

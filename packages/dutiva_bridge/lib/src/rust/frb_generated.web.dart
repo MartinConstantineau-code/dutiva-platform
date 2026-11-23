@@ -461,6 +461,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrClaim dco_decode_hr_claim(dynamic raw);
 
   @protected
+  HrClosingOrganization dco_decode_hr_closing_organization(dynamic raw);
+
+  @protected
   HrCount dco_decode_hr_count(dynamic raw);
 
   @protected
@@ -813,6 +816,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrClaim> dco_decode_list_hr_claim(dynamic raw);
+
+  @protected
+  List<HrClosingOrganization> dco_decode_list_hr_closing_organization(dynamic raw);
 
   @protected
   List<HrCount> dco_decode_list_hr_count(dynamic raw);
@@ -1834,6 +1840,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   HrClaim sse_decode_hr_claim(SseDeserializer deserializer);
 
   @protected
+  HrClosingOrganization sse_decode_hr_closing_organization(SseDeserializer deserializer);
+
+  @protected
   HrCount sse_decode_hr_count(SseDeserializer deserializer);
 
   @protected
@@ -2186,6 +2195,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   List<HrClaim> sse_decode_list_hr_claim(SseDeserializer deserializer);
+
+  @protected
+  List<HrClosingOrganization> sse_decode_list_hr_closing_organization(SseDeserializer deserializer);
 
   @protected
   List<HrCount> sse_decode_list_hr_count(SseDeserializer deserializer);
@@ -3224,6 +3236,9 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
   void sse_encode_hr_claim(HrClaim self, SseSerializer serializer);
 
   @protected
+  void sse_encode_hr_closing_organization(HrClosingOrganization self, SseSerializer serializer);
+
+  @protected
   void sse_encode_hr_count(HrCount self, SseSerializer serializer);
 
   @protected
@@ -3579,6 +3594,12 @@ abstract class RustLibApiImplPlatform extends BaseApiImpl<RustLibWire> {
 
   @protected
   void sse_encode_list_hr_claim(List<HrClaim> self, SseSerializer serializer);
+
+  @protected
+  void sse_encode_list_hr_closing_organization(
+    List<HrClosingOrganization> self,
+    SseSerializer serializer,
+  );
 
   @protected
   void sse_encode_list_hr_count(List<HrCount> self, SseSerializer serializer);

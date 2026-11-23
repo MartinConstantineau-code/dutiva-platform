@@ -74,7 +74,8 @@ pub enum CoreError {
     /// `no_signature`, `unknown_tool`, `bad_param`, `already_sent`,
     /// `too_many_files`, `unsupported_file`, `file_too_large`, `empty_file`,
     /// `unreadable_file`, `too_much_text`, `image_dutiva_only`, `bad_address`,
-    /// `bad_secret_name`, `bad_modality`, `blank_model`, `too_long`, `not_found`, `no_case`, `no_organization`,
+    /// `bad_secret_name`, `bad_modality`, `blank_model`, `not_requested`, `too_late`,
+    /// `wrong_name`, `already_requested`, `billing_active`, `too_long`, `not_found`, `no_case`, `no_organization`,
     /// `not_a_member`, `not_allowed` (the member's role or scope does not
     /// write it), or `not_hr` (another product).
     #[error("invalid_hr: {0}")]

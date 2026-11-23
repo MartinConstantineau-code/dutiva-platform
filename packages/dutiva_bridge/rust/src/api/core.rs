@@ -2434,6 +2434,28 @@ impl DutivaCore {
         Ok(hr_door(self.0.hr_create_organization(&name, legal_name)?))
     }
 
+    /// Asks to delete the active organization (online; its owner only),
+    /// typing its name. It closes to every member at once and is purged in
+    /// 30 days unless an owner keeps it; the door as it now stands.
+    pub fn hr_close_organization(&self, confirm_name: String) -> Result<HrDoor, Failure> {
+        Ok(hr_door(self.0.hr_close_organization(&confirm_name)?))
+    }
+
+    /// The organizations the signed-in person owns and asked to delete.
+    pub fn hr_closing_organizations(&self) -> Result<Vec<HrClosingOrganization>, Failure> {
+        Ok(self
+            .0
+            .hr_closing_organizations()?
+            .into_iter()
+            .map(hr_closing_organization_out)
+            .collect())
+    }
+
+    /// Keeps an organization its owner asked to delete, before its purge.
+    pub fn hr_keep_organization(&self, organization_id: String) -> Result<HrDoor, Failure> {
+        Ok(hr_door(self.0.hr_keep_organization(&organization_id)?))
+    }
+
     /// The member's organizations, as last read.
     pub fn hr_memberships(&self) -> Result<Vec<HrMembership>, Failure> {
         Ok(self
@@ -9176,5 +9198,31 @@ fn hr_model_route_out(x: dutiva_core::hr_models::HrModelRoute) -> HrModelRoute {
         model_name: x.model_name,
         active: x.active,
         modalities: x.modalities,
+    }
+}
+
+// ------------------------------------------------- HR: an organization's own deletion (ADR-0020)
+
+/// An organization its owner asked to delete, still theirs to keep.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct HrClosingOrganization {
+    /// The organization's id.
+    pub organization_id: String,
+    /// Its name.
+    pub name: String,
+    /// When deletion was asked (RFC 3339).
+    pub requested_at: String,
+    /// When it is purged (RFC 3339); it may be kept until then.
+    pub purge_after: String,
+}
+
+fn hr_closing_organization_out(
+    x: dutiva_core::hr_close::HrClosingOrganization,
+) -> HrClosingOrganization {
+    HrClosingOrganization {
+        organization_id: x.organization_id,
+        name: x.name,
+        requested_at: x.requested_at,
+        purge_after: x.purge_after,
     }
 }

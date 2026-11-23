@@ -9,6 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import 'adaptive.dart';
+import 'close.dart' show ClosingOrganizations;
 import 'core_port.dart';
 import 'screens.dart';
 import 'workspace.dart';
@@ -245,6 +246,8 @@ class _OrganizationDoorState extends State<OrganizationDoor> {
     title: context.t(HrAccess.doorTitle),
     intro: context.t(HrAccess.doorIntro),
     children: [
+      // An organization this owner closed, still theirs to keep.
+      ClosingOrganizations(workspace: widget.workspace),
       TextField(
         key: const ValueKey('org-name'),
         controller: _name,

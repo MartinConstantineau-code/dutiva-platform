@@ -1290,6 +1290,18 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
     func hrCases() throws  -> [HrCase]
     
     /**
+     * Asks to delete the active organization (online; its owner only),
+     * typing its name. It closes to every member at once and is purged in
+     * 30 days unless an owner keeps it; the door as it now stands.
+     */
+    func hrCloseOrganization(confirmName: String) throws  -> HrDoor
+    
+    /**
+     * The organizations the signed-in person owns and asked to delete.
+     */
+    func hrClosingOrganizations() throws  -> [HrClosingOrganization]
+    
+    /**
      * A signed document's completion record as text.
      */
     func hrCompletionRecord(id: String, lang: String) throws  -> HrExportFile
@@ -1406,6 +1418,11 @@ public protocol DutivaCoreProtocol: AnyObject, Sendable {
      * Whether the signed-in person is Dutiva staff (online).
      */
     func hrIsStaff() throws  -> Bool
+    
+    /**
+     * Keeps an organization its owner asked to delete, before its purge.
+     */
+    func hrKeepOrganization(organizationId: String) throws  -> HrDoor
     
     /**
      * The law changes Dutiva noticed, newest first.
@@ -4274,6 +4291,33 @@ open func hrCases()throws  -> [HrCase]  {
 }
     
     /**
+     * Asks to delete the active organization (online; its owner only),
+     * typing its name. It closes to every member at once and is purged in
+     * 30 days unless an owner keeps it; the door as it now stands.
+     */
+open func hrCloseOrganization(confirmName: String)throws  -> HrDoor  {
+    return try  FfiConverterTypeHrDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_close_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(confirmName),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * The organizations the signed-in person owns and asked to delete.
+     */
+open func hrClosingOrganizations()throws  -> [HrClosingOrganization]  {
+    return try  FfiConverterSequenceTypeHrClosingOrganization.lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_closing_organizations(
+            self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
      * A signed document's completion record as text.
      */
 open func hrCompletionRecord(id: String, lang: String)throws  -> HrExportFile  {
@@ -4574,6 +4618,19 @@ open func hrIsStaff()throws  -> Bool  {
         uniffiCallStatus in
     uniffi_dutiva_uniffi_fn_method_dutivacore_hr_is_staff(
             self.uniffiCloneHandle(),uniffiCallStatus
+    )
+})
+}
+    
+    /**
+     * Keeps an organization its owner asked to delete, before its purge.
+     */
+open func hrKeepOrganization(organizationId: String)throws  -> HrDoor  {
+    return try  FfiConverterTypeHrDoor_lift(try rustCallWithError(FfiConverterTypeDutivaError_lift) {
+        uniffiCallStatus in
+    uniffi_dutiva_uniffi_fn_method_dutivacore_hr_keep_organization(
+            self.uniffiCloneHandle(),
+        FfiConverterString.lower(organizationId),uniffiCallStatus
     )
 })
 }
@@ -14553,6 +14610,95 @@ public func FfiConverterTypeHrClaim_lift(_ buf: RustBuffer) throws -> HrClaim {
 #endif
 public func FfiConverterTypeHrClaim_lower(_ value: HrClaim) -> RustBuffer {
     return FfiConverterTypeHrClaim.lower(value)
+}
+
+
+/**
+ * An organization its owner asked to delete, still theirs to keep.
+ */
+public struct HrClosingOrganization: Equatable, Hashable {
+    /**
+     * The organization's id.
+     */
+    public var organizationId: String
+    /**
+     * Its name.
+     */
+    public var name: String
+    /**
+     * When deletion was asked (RFC 3339).
+     */
+    public var requestedAt: String
+    /**
+     * When it is purged (RFC 3339); it may be kept until then.
+     */
+    public var purgeAfter: String
+
+    // Default memberwise initializers are never public by default, so we
+    // declare one manually.
+    public init(
+        /**
+         * The organization's id.
+         */organizationId: String, 
+        /**
+         * Its name.
+         */name: String, 
+        /**
+         * When deletion was asked (RFC 3339).
+         */requestedAt: String, 
+        /**
+         * When it is purged (RFC 3339); it may be kept until then.
+         */purgeAfter: String) {
+        self.organizationId = organizationId
+        self.name = name
+        self.requestedAt = requestedAt
+        self.purgeAfter = purgeAfter
+    }
+
+    
+
+    
+}
+
+#if compiler(>=6)
+extension HrClosingOrganization: Sendable {}
+#endif
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public struct FfiConverterTypeHrClosingOrganization: FfiConverterRustBuffer {
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> HrClosingOrganization {
+        return
+            try HrClosingOrganization(
+                organizationId: FfiConverterString.read(from: &buf), 
+                name: FfiConverterString.read(from: &buf), 
+                requestedAt: FfiConverterString.read(from: &buf), 
+                purgeAfter: FfiConverterString.read(from: &buf)
+        )
+    }
+
+    public static func write(_ value: HrClosingOrganization, into buf: inout [UInt8]) {
+        FfiConverterString.write(value.organizationId, into: &buf)
+        FfiConverterString.write(value.name, into: &buf)
+        FfiConverterString.write(value.requestedAt, into: &buf)
+        FfiConverterString.write(value.purgeAfter, into: &buf)
+    }
+}
+
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrClosingOrganization_lift(_ buf: RustBuffer) throws -> HrClosingOrganization {
+    return try FfiConverterTypeHrClosingOrganization.lift(buf)
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
+public func FfiConverterTypeHrClosingOrganization_lower(_ value: HrClosingOrganization) -> RustBuffer {
+    return FfiConverterTypeHrClosingOrganization.lower(value)
 }
 
 
@@ -31243,6 +31389,31 @@ fileprivate struct FfiConverterSequenceTypeHrClaim: FfiConverterRustBuffer {
 #if swift(>=5.8)
 @_documentation(visibility: private)
 #endif
+fileprivate struct FfiConverterSequenceTypeHrClosingOrganization: FfiConverterRustBuffer {
+    typealias SwiftType = [HrClosingOrganization]
+
+    public static func write(_ value: [HrClosingOrganization], into buf: inout [UInt8]) {
+        let len = Int32(value.count)
+        writeInt(&buf, len)
+        for item in value {
+            FfiConverterTypeHrClosingOrganization.write(item, into: &buf)
+        }
+    }
+
+    public static func read(from buf: inout (data: Data, offset: Data.Index)) throws -> [HrClosingOrganization] {
+        let len: Int32 = try readInt(&buf)
+        var seq = [HrClosingOrganization]()
+        seq.reserveCapacity(Int(len))
+        for _ in 0 ..< len {
+            seq.append(try FfiConverterTypeHrClosingOrganization.read(from: &buf))
+        }
+        return seq
+    }
+}
+
+#if swift(>=5.8)
+@_documentation(visibility: private)
+#endif
 fileprivate struct FfiConverterSequenceTypeHrCount: FfiConverterRustBuffer {
     typealias SwiftType = [HrCount]
 
@@ -34221,6 +34392,12 @@ private let initializationResult: InitializationResult = {
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_cases() != 49029) {
         return InitializationResult.apiChecksumMismatch
     }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_close_organization() != 50836) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_closing_organizations() != 11879) {
+        return InitializationResult.apiChecksumMismatch
+    }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_completion_record() != 48764) {
         return InitializationResult.apiChecksumMismatch
     }
@@ -34288,6 +34465,9 @@ private let initializationResult: InitializationResult = {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_is_staff() != 18238) {
+        return InitializationResult.apiChecksumMismatch
+    }
+    if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_keep_organization() != 59218) {
         return InitializationResult.apiChecksumMismatch
     }
     if (uniffi_dutiva_uniffi_checksum_method_dutivacore_hr_law_updates() != 48410) {

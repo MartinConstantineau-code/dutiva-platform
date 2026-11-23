@@ -769,6 +769,19 @@ impl Store {
     fn replace_memberships(&self, memberships: &[HrMembership]) -> Result<()> {
         let tx = self.conn.unchecked_transaction()?;
         tx.execute("DELETE FROM hr_memberships", [])?;
+        // An organization no longer theirs (closed, or they were removed)
+        // leaves the device with its records.
+        let kept = serde_json::to_string(
+            &memberships
+                .iter()
+                .map(|m| m.organization_id.as_str())
+                .collect::<Vec<_>>(),
+        )?;
+        tx.execute(
+            "DELETE FROM hr_records
+             WHERE organization_id NOT IN (SELECT value FROM json_each(?1))",
+            params![kept],
+        )?;
         for m in memberships {
             tx.execute(
                 "INSERT INTO hr_memberships
@@ -957,7 +970,7 @@ impl Store {
 // ------------------------------------------------------------------- core
 
 impl Core {
-    fn hr_product(&self) -> Result<()> {
+    pub(crate) fn hr_product(&self) -> Result<()> {
         if self.remote.domain() == "hr" {
             Ok(())
         } else {
@@ -1471,6 +1484,10 @@ mod tests {
         advisor_extra: Option<Value>,
         /// The signed-in person is Dutiva staff (`is_admin_user`).
         staff: bool,
+        /// Organizations their owner asked to delete: id, name.
+        closing: Vec<(String, String)>,
+        /// The server's next refusal of a deletion (`billing_active`…).
+        refuse_close: Option<String>,
     }
 
     #[derive(Clone, Default)]
@@ -1534,6 +1551,41 @@ mod tests {
             match name {
                 "claim_org_invitations" => Ok(json!(0)),
                 "is_admin_user" => Ok(json!(s.staff)),
+                "request_organization_deletion" => {
+                    let id = args["p_organization_id"].as_str().unwrap().to_owned();
+                    if let Some(code) = s.refuse_close.take() {
+                        return Ok(json!({ "error": code }));
+                    }
+                    let Some(at) = s.orgs.iter().position(|(o, _)| *o == id) else {
+                        return Ok(json!({"error": "not_allowed"}));
+                    };
+                    if s.role != "owner" {
+                        return Ok(json!({"error": "not_allowed"}));
+                    }
+                    let org = s.orgs.remove(at);
+                    s.tables.get_mut("organizations").map(|t| t.remove(&org.0));
+                    s.closing.push(org);
+                    Ok(json!({"purge_after": "2026-12-23T12:00:00+00:00"}))
+                }
+                "my_organization_deletions" => Ok(Value::Array(
+                    s.closing
+                        .iter()
+                        .map(|(id, name)| {
+                            json!({"organization_id": id, "name": name,
+                                   "requested_at": "2026-11-23T12:00:00+00:00",
+                                   "purge_after": "2026-12-23T12:00:00+00:00"})
+                        })
+                        .collect(),
+                )),
+                "cancel_organization_deletion" => {
+                    let id = args["p_organization_id"].as_str().unwrap();
+                    let Some(at) = s.closing.iter().position(|(o, _)| o == id) else {
+                        return Ok(json!({"error": "not_requested"}));
+                    };
+                    let org = s.closing.remove(at);
+                    s.orgs.push(org);
+                    Ok(json!({}))
+                }
                 "org_member_directory" => Ok(json!([
                     {"member_id": "11111111-1111-4111-8111-111111111111", "user_id": USER,
                      "email": "owner@example.ca", "role": s.role, "status": "active"},
@@ -2383,6 +2435,78 @@ mod tests {
                 {"order": 2, "name": "Grace Hopper", "email": "grace@example.ca", "status": status}
             ]
         })
+    }
+
+    #[test]
+    fn an_owner_deletes_their_organization_and_may_keep_it() {
+        let fake = Fake::default();
+        let core = core(&fake);
+        core.hr_create_organization("Maple Bakery", None).unwrap();
+        let other = Uuid::new_v4().to_string();
+        fake.0
+            .lock()
+            .unwrap()
+            .orgs
+            .push((other.clone(), "Zinc Co".into()));
+        core.hr_door().unwrap();
+        let maple = core
+            .hr_active_membership()
+            .unwrap()
+            .unwrap()
+            .organization_id;
+        core.hr_save_person(person("Ada Lovelace")).unwrap();
+        core.sync().unwrap();
+        let refused = |r: Result<HrDoor>| match r {
+            Err(CoreError::InvalidHr(c)) => c,
+            other => panic!("{other:?}"),
+        };
+
+        // The name must be typed; the server's refusals come through.
+        assert_eq!(refused(core.hr_close_organization("Maple")), "wrong_name");
+        assert_eq!(refused(core.hr_close_organization("  ")), "wrong_name");
+        fake.0.lock().unwrap().refuse_close = Some("billing_active".into());
+        assert_eq!(
+            refused(core.hr_close_organization("maple bakery")),
+            "billing_active"
+        );
+
+        // Asked: Maple leaves the list and the device; Zinc is the one left.
+        let door = core.hr_close_organization(" maple bakery ").unwrap();
+        let HrDoor::Member(left) = door else {
+            panic!("{door:?}")
+        };
+        assert_eq!(left.len(), 1);
+        assert_eq!(left[0].organization_id, other);
+        assert_eq!(core.db().records(Kind::Person, &maple).unwrap().len(), 0);
+        let closing = core.hr_closing_organizations().unwrap();
+        assert_eq!(closing.len(), 1);
+        assert_eq!(closing[0].organization_id, maple);
+        assert_eq!(closing[0].name, "Maple Bakery");
+        assert_eq!(closing[0].purge_after, "2026-12-23T12:00:00+00:00");
+
+        // Kept: back, and the one worked in.
+        let door = core.hr_keep_organization(&maple).unwrap();
+        assert!(matches!(door, HrDoor::Member(ref all) if all.len() == 2));
+        assert_eq!(
+            core.hr_active_membership()
+                .unwrap()
+                .unwrap()
+                .organization_id,
+            maple
+        );
+        assert_eq!(core.hr_closing_organizations().unwrap().len(), 0);
+        assert!(matches!(
+            core.hr_keep_organization(&maple),
+            Err(CoreError::InvalidHr(c)) if c == "not_requested"
+        ));
+
+        // Only an owner may ask.
+        fake.0.lock().unwrap().role = "admin".into();
+        core.hr_door().unwrap();
+        assert_eq!(
+            refused(core.hr_close_organization("Maple Bakery")),
+            "not_allowed"
+        );
     }
 
     #[test]

@@ -59,6 +59,8 @@ pub mod hr_attach;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_care;
 #[cfg(feature = "hr_workspace")]
+pub mod hr_close;
+#[cfg(feature = "hr_workspace")]
 pub mod hr_compliance;
 #[cfg(feature = "hr_workspace")]
 pub mod hr_documents;
